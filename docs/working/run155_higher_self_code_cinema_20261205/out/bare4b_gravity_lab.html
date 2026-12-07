@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>3D Gravitational N-Body Simulator</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+      font-family: 'Arial', sans-serif;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      user-select: none;
+    }
+    canvas {
+      display: block;
+      border: 1px solid #333;
+      box-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
+    }
+    #hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      pointer-events: auto;
+      font-size: 14px;
+      z-index: 10;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #444;
+    }
+    #hud button {
+      margin: 5px;
+      padding: 8px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      border: 1px solid #555;
+      background: #222;
+      color: white;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+    #hud button:hover {
+      background: #444;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <button id="pause-btn">Pause</button>
+    <button id="clear-btn">Clear</button>
+    <button id="bodies-btn">Bodies: 4</button>
+  </div>
+  <canvas id="canvas"></canvas>
+
+  <script>
+    // === CONFIGURATION ===
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    let u = Math.min(W / 16, H / 9);
+
+    // Canvas setup
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = W;
+    canvas.height = H;
+
+    // === STATE ===
+    let bodies = [];
+    let paused = false;
+    let frameCount = 0;
+    let lastTime = 0;
+
+    // === HELPER FUNCTIONS ===
+    function dist(a, b) {
+      return Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2);
+    }
+
+    function normalize(v) {
+      const len = Math.sqrt(v.x ** 2 + v.y ** 2);
+      return len > 0 ? { x: v.x / len, y: v.y / len } : { x: 0, y: 0 };
+    }
+
+    function addVector(a, b) {
+      return { x: a.x + b.x, y: a.y + b.y };
+    }
+
+    function scaleVector(v, s) {
+      return { x: v.x * s, y: v.y * s };
+    }
+
+    function randomInRange(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function randomColor() {
+      return `hsl(${Math.random() * 360}, 70%, 60%)`;
+    }
+
+    // === BODY CLASS ===
+    class Body {
+      constructor(x, y, mass, color, radius, orbitRadius, orbitAngle, velocity) {
+        this.x = x;
+        this.y = y;
+        this.mass = mass;
+        this.color = color;
+        this.radius = radius;
+        this.orbitRadius = orbitRadius;
+        this.orbitAngle = orbitAngle;
+        this.velocity = velocity || { x: 0, y: 0 };
+        this.trail = [];
+        this.trailLength = 10;
+        this.trailFade = 0.95;
+        this.lastUpdate = Date.now();
+      }
+
+      update(dt) {
+        // Update trail
+        this.trail.push({ x: this.x, y: this.y });
+        if (this.trail.length > this.trailLength) {
+          this.trail.shift();
+        }
+
+        // Apply gravity from all other bodies
+        let force = { x: 0, y: 0 };
+        for (let other of bodies) {
+          if (other === this) continue;
+
+          const dx = other.x - this.x;
+          const dy = other.y - this.y;
+          const r = dist(this, other);
+          const r2 = r * r;
+
+          // Softened gravity: avoid division by zero
+          const softening = 1e3;
+          const r3 = r * r2;
+          const g = 1e-4; // Gravitational constant scaled for visual stability
+          const f = g * this.mass * other.mass / (r3 + softening * softening);
+
+          const fx = f * dx / r;
+          const fy = f * dy / r;
+
+          force.x += fx;
+          force.y += fy;
+        }
+
+        // Apply force to velocity
+        const acc = { x: force.x / this.mass, y: force.y / this.mass };
+        this.velocity = addVector(this.velocity, scaleVector(acc, dt * 1000));
+
+        // Update position
+        this.x += this.velocity.x * dt;
+        this.y += this.velocity.y * dt;
+
+        // Keep in bounds (soft boundary)
+        if (this.x < -1000) this.x = 1000;
+        if (this.x > 1000) this.x = -1000;
+        if (this.y < -1000) this.y = 1000;
+        if (this.y > 1000) this.y = -1000;
+      }
+
+      draw(ctx, starCenter) {
+        // Calculate direction from star to body
+        const dx = this.x - starCenter.x;
+        const dy = this.y - starCenter.y;
+        const angle = Math.atan2(dy, dx);
+
+        // Light direction (from star to body)
+        const lightDir = normalize({ x: -dx, y: -dy });
+
+        // Calculate brightness based on facing the star
+        const dot = lightDir.x * 0.5 + lightDir.y * 0.5;
+        const brightness = Math.max(0, dot) * 0.8 + 0.2;
+
+        // Draw glow trail
+        ctx.save();
+        ctx.globalAlpha = 0.3;
+        ctx.strokeStyle = this.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y);
+        for (let i = 0; i < this.trail.length; i++) {
+          const p = this.trail[i];
+          ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw body with lighting
+        ctx.save();
+        ctx.globalAlpha = 0.8;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${brightness})`;
+        ctx.fill();
+        ctx.strokeStyle = this.color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        // Add subtle glow
+        ctx.save();
+        ctx.globalAlpha = 0.3;
+        ctx.shadowColor = this.color;
+        ctx.shadowBlur = 15;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // === STAR CLASS ===
+    class Star {
+      constructor(x, y, mass, radius, color) {
+        this.x = x;
+        this.y = y;
+        this.mass = mass;
+        this.radius = radius;
+        this.color = color;
+        this.flareAngle = 0;
+      }
+
+      update(dt) {
+        this.flareAngle += 0.005;
+      }
+
+      draw(ctx) {
+        // Star center
+        ctx.save();
+        ctx.globalAlpha = 1.0;
+        ctx.shadowColor = 'white';
+        ctx.shadowBlur = 30;
+
+        // Draw corona rays
+        ctx.beginPath();
+        for (let i = 0; i < 12; i++) {
+          const angle = (i / 12) * Math.PI * 2;
+          const len = 100;
+          const x = this.x + Math.cos(angle) * len;
+          const y = this.y + Math.sin(angle) * len;
+          ctx.moveTo(this.x, this.y);
+          ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Draw main glow
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius * 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+        ctx.fill();
+
+        // Draw core
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+
+        // Add twinkling effect
+        ctx.globalAlpha = 0.3;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius * 0.8, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // === INITIALIZATION ===
+    function initSimulation() {
+      // Central star
+      const star = new Star(0, 0, 1e6, 20, 'yellow');
+
+      // Pre-loaded planets (4 bodies)
+      const planets = [
+        new Body(150, 0, 1000, 'blue', 8, 150, 0, { x: 0, y: 1 }),
+        new Body(0, 150, 1200, 'red', 10, 150, Math.PI / 2, { x: 1, y: 0 }),
+        new Body(-100, 100, 800, 'green', 7, 120, Math.PI, { x: 0, y: -1 }),
+        new Body(80, -100, 1500, 'purple', 9, 130, Math.PI * 1.5, { x: -1, y: 0 })
+      ];
+
+      bodies = [star, ...planets];
+    }
+
+    // === UPDATE PHYSICS ===
+    function updatePhysics(dt) {
+      if (paused) return;
+
+      for (let body of bodies) {
+        body.update(dt);
+      }
+    }
+
+    // === RENDER ===
+    function render() {
+      ctx.clearRect(0, 0, W, H);
+
+      // Background stars
+      ctx.save();
+      ctx.globalAlpha = 0.05;
+      for (let i = 0; i < 100; i++) {
+        const x = randomInRange(-W, W);
+        const y = randomInRange(-H, H);
+        const size = randomInRange(0.5, 2);
+        ctx.beginPath();
+        ctx.arc(x, y, size, 0, Math.PI * 2);
+        ctx.fillStyle = `hsl(${randomInRange(0, 360)}, 80%, 80%)`;
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Draw star and planets
+      for (let body of bodies) {
+        if (body instanceof Star) {
+          body.update(1 / 60);
+          body.draw(ctx);
+        } else {
+          body.draw(ctx, { x: 0, y: 0 });
+        }
+      }
+    }
+
+    // === EVENT HANDLERS ===
+    document.getElementById('pause-btn').addEventListener('click', () => {
+      paused = !paused;
+      document.getElementById('pause-btn').textContent = paused ? 'Resume' : 'Pause';
+    });
+
+    document.getElementById('clear-btn').addEventListener('click', () => {
+      bodies = [];
+      initSimulation();
+    });
+
+    document.getElementById('bodies-btn').addEventListener('click', () => {
+      const newCount = bodies.length + 1;
+      bodies = [];
+      initSimulation();
+      for (let i = 0; i < newCount; i++) {
+        const angle = (i / newCount) * Math.PI * 2;
+        const r = 150 + i * 20;
+        const vel = { x: Math.cos(angle), y: Math.sin(angle) };
+        const body = new Body(
+          r * Math.cos(angle),
+          r * Math.sin(angle),
+          500 + i * 100,
+          randomColor(),
+          6 + i,
+          r,
+          angle,
+          vel
+        );
+        bodies.push(body);
+      }
+      document.getElementById('bodies-btn').textContent = `Bodies: ${newCount}`;
+    });
+
+    // === CLICK TO ADD PLANET ===
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      // Add new planet at clicked position
+      const angle = Math.atan2(y, x);
+      const r = Math.sqrt(x * x + y * y);
+      const vel = { x: Math.cos(angle), y: Math.sin(angle) };
+      const body = new Body(
+        x,
+        y,
+        500,
+        randomColor(),
+        6,
+        r,
+        angle,
+        vel
+      );
+      bodies.push(body);
+    });
+
+    // === ANIMATION LOOP ===
+    function animate(time) {
+      const dt = (time - lastTime) / 1000;
+      lastTime = time;
+
+      if (!paused) {
+        updatePhysics(dt);
+      }
+
+      render();
+      frameCount++;
+      requestAnimationFrame(animate);
+    }
+
+    // === START ===
+    initSimulation();
+    requestAnimationFrame(animate);
+
+    // === RESIZE HANDLER ===
+    window.__helmForceResize = (tw, th) => {
+      W = tw;
+      H = th;
+      u = Math.min(W / 16, H / 9);
+      canvas.width = W;
+      canvas.height = H;
+      // Re-render on resize (optional, can be optimized)
+      render();
+    };
+
+    // Handle window resize
+    window.addEventListener('resize', () => {
+      window.__helmForceResize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>

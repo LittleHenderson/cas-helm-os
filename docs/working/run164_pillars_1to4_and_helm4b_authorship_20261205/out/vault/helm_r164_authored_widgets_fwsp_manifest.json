@@ -1,0 +1,196 @@
+{
+  "schema": "helm.fwsp.neural_os_vault/1",
+  "tier": "lower_self",
+  "block_keys": 64,
+  "chunk_width": 2048,
+  "seed": 20261205,
+  "col_used": [
+    13
+  ],
+  "asset_order": [
+    "helm4b_live_telemetry_widget",
+    "helm4b_focus_stopwatch_v1",
+    "helm4b_focus_stopwatch_remade_v2",
+    "helm4b_web_travel_guard",
+    "helm4b_neural_camera_app",
+    "helm4b_coding_ide_terminal"
+  ],
+  "assets": {
+    "helm4b_live_telemetry_widget": {
+      "asset_id": "helm4b_live_telemetry_widget",
+      "title": "On-the-Fly Storage, Battery & Wi-Fi Telemetry HUD",
+      "kind": "micro_widget_html",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 7464,
+      "sha256": "a06d19fa6a5df4e96423bb2b3c3699f7c826afeff7a1b1afbaa035be9595465a",
+      "num_chunks": 4,
+      "slots": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "compile_ms": 1.3961,
+      "provenance": "HELM_4B_UNIFIED_SOLO",
+      "created_at_utc": "2026-12-06T05:06:43Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "helm4b_focus_stopwatch_v1": {
+      "asset_id": "helm4b_focus_stopwatch_v1",
+      "title": "Focus Stopwatch v1 (Demo Seed)",
+      "kind": "micro_widget_html",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 3391,
+      "sha256": "da83d4491d70f1669ae9e11d5d5ecbafc14e4483f7491cd7969e19b817be75ae",
+      "num_chunks": 2,
+      "slots": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "compile_ms": 0.3322,
+      "provenance": "HELM_4B_UNIFIED_SOLO",
+      "created_at_utc": "2026-12-06T05:06:43Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "helm4b_focus_stopwatch_remade_v2": {
+      "asset_id": "helm4b_focus_stopwatch_remade_v2",
+      "title": "Focus Stopwatch v2 (Live Post-Trash Remake)",
+      "kind": "micro_widget_html",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 3034,
+      "sha256": "bc4182d78265ea7804851185119182cfd41eff52d125c385aa8e3961336cfb2c",
+      "num_chunks": 2,
+      "slots": [
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "compile_ms": 0.3381,
+      "provenance": "HELM_4B_UNIFIED_SOLO",
+      "created_at_utc": "2026-12-06T05:06:43Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "helm4b_web_travel_guard": {
+      "asset_id": "helm4b_web_travel_guard",
+      "title": "HELM 4B Web-Travel SSRF, Hijack & Human-CAPTCHA Guard",
+      "kind": "python_module",
+      "mime_type": "text/x-python",
+      "tier": "lower_self",
+      "byte_length": 1743,
+      "sha256": "377ac9ad84d792c4aa9423feb07fab8139aa7af7f42013902f158cc1b4297ff6",
+      "num_chunks": 1,
+      "slots": [
+        [
+          0,
+          8
+        ]
+      ],
+      "compile_ms": 0.4641,
+      "provenance": "HELM_4B_UNIFIED_SOLO",
+      "created_at_utc": "2026-12-06T05:06:43Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "helm4b_neural_camera_app": {
+      "asset_id": "helm4b_neural_camera_app",
+      "title": "Neural Camera Studio",
+      "kind": "micro_widget_html",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 3447,
+      "sha256": "3778126a75e5089f8de6672d7336fd1c720785e9f159b5e773b68c2e718b92c7",
+      "num_chunks": 2,
+      "slots": [
+        [
+          0,
+          9
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "compile_ms": 0.3418,
+      "provenance": "HELM_4B_UNIFIED_SOLO",
+      "created_at_utc": "2026-12-06T05:06:43Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "helm4b_coding_ide_terminal": {
+      "asset_id": "helm4b_coding_ide_terminal",
+      "title": "Coding IDE & Sandboxed Console",
+      "kind": "micro_widget_html",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 3082,
+      "sha256": "e8a71d1ae200db0a8b3a8f6ec67e43a6fe2ab2719547b26e4593167a2c41fd01",
+      "num_chunks": 2,
+      "slots": [
+        [
+          0,
+          11
+        ],
+        [
+          0,
+          12
+        ]
+      ],
+      "compile_ms": 0.3175,
+      "provenance": "HELM_4B_UNIFIED_SOLO",
+      "created_at_utc": "2026-12-06T05:06:43Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    }
+  },
+  "stats": {
+    "schema": "helm.fwsp.neural_os_vault/1",
+    "tier": "lower_self",
+    "block_keys_k": 64,
+    "chunk_width_d": 2048,
+    "columns_allocated": 1,
+    "total_neural_parameters": 131072,
+    "total_neural_weight_bytes": 524288,
+    "total_neural_weight_mb": 0.5,
+    "total_stored_payload_bytes": 22161,
+    "total_stored_payload_mb": 0.0211,
+    "weight_to_payload_ratio": 23.6581,
+    "asset_count": 6,
+    "counts_by_kind": {
+      "app": 0,
+      "picture": 0,
+      "movie": 0
+    }
+  },
+  "npz_file": "helm_r164_authored_widgets_fwsp.npz",
+  "pt_file": "helm_r164_authored_widgets_fwsp.pt",
+  "saved_at_utc": "2026-12-06T05:06:43Z"
+}

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+  <title>Daily Water Tracker</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 400px; margin: auto; }
+    h1 { text-align: center; color: #2c3e50; }
+    .display { font-size: 2em; margin: 20px 0; text-align: center; }
+    .buttons { text-align: center; }
+    button { margin: 10px; padding: 10px 15px; font-size: 1em; }
+  </style>
+</head>
+<body>
+  <h1>Daily Water Tracker</h1>
+  <div class="display" id="glasses">0</div>
+  <div class="buttons">
+    <button onclick="addGlasses()">Add Glass</button>
+    <button onclick="resetTracker()">Reset</button>
+  </div>
+  <script>
+    let glasses = 0;
+    const display = document.getElementById('glasses');
+    
+    function addGlasses() {
+      glasses++;
+      display.textContent = glasses;
+    }
+    
+    function resetTracker() {
+      glasses = 0;
+      display.textContent = glasses;
+    }
+  </script>
+</body>
+</html>

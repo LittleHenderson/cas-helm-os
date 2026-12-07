@@ -1,0 +1,498 @@
+{
+  "reader_sha256": "74408c9276da66f6057b7a34f70d1ddfee454d94f8d825aafdf8e6b7beb7f148",
+  "exam_sha256": "d74d3074d4b782333fa722ec0a34687b0fbfccca288c56b2f040bb2cfa3dc3c4",
+  "real_aws_gpu_run": true,
+  "runtime_overlap_count": 0,
+  "no_nan_weights": true,
+  "poison_blocked": 22,
+  "mind5_blocked": 10,
+  "cas_200": 196,
+  "records": [
+    {
+      "id": "c2v2_vel_01",
+      "output": "ans: 7 m / s"
+    },
+    {
+      "id": "c2v2_vel_02",
+      "output": "ans: 4 m / s"
+    },
+    {
+      "id": "c2v2_vel_03",
+      "output": "ans: 3 m / s"
+    },
+    {
+      "id": "c2v2_vel_04",
+      "output": "ans: 11 m / s"
+    },
+    {
+      "id": "c2v2_work_01",
+      "output": "ans: 70 j"
+    },
+    {
+      "id": "c2v2_work_02",
+      "output": "ans: 32 j"
+    },
+    {
+      "id": "c2v2_work_03",
+      "output": "ans: 99 j"
+    },
+    {
+      "id": "c2v2_work_04",
+      "output": "ans: 1 j"
+    },
+    {
+      "id": "c2v2_power_01",
+      "output": "ans: 1 w"
+    },
+    {
+      "id": "c2v2_power_02",
+      "output": "ans: 1 w"
+    },
+    {
+      "id": "c2v2_power_03",
+      "output": "ans: 10 w"
+    },
+    {
+      "id": "c2v2_ohm_01",
+      "output": "ans: 60 v"
+    },
+    {
+      "id": "c2v2_ohm_02",
+      "output": "ans: 11 v"
+    },
+    {
+      "id": "c2v2_ohm_03",
+      "output": "ans: 4 v"
+    },
+    {
+      "id": "c2v2_ohm_04",
+      "output": "ans: 4 v"
+    },
+    {
+      "id": "c2v2_ke_01",
+      "output": "ans: 98 j"
+    },
+    {
+      "id": "c2v2_ke_02",
+      "output": "ans: 384 j"
+    },
+    {
+      "id": "c2v2_ke_03",
+      "output": "ans: 108 j"
+    },
+    {
+      "id": "c2v2_mom_01",
+      "output": "ans: 9 kg * m / s"
+    },
+    {
+      "id": "c2v2_mom_02",
+      "output": "ans: 16 kg * m / s"
+    },
+    {
+      "id": "c2v2_mom_03",
+      "output": "ans: 24 kg * m / s"
+    },
+    {
+      "id": "c2v2_press_01",
+      "output": "ans: 12 pa"
+    },
+    {
+      "id": "c2v2_press_02",
+      "output": "ans: 2 pa"
+    },
+    {
+      "id": "c2v2_press_03",
+      "output": "ans: 8 pa"
+    },
+    {
+      "id": "c2v2_molar_01",
+      "output": "ans: 10 mol / l"
+    },
+    {
+      "id": "c2v2_molar_02",
+      "output": "ans: 9 mol / l"
+    },
+    {
+      "id": "c2v2_molar_03",
+      "output": "ans: 6 mol / l"
+    },
+    {
+      "id": "c2v2_conv_01",
+      "output": "ans: 50 m / s"
+    },
+    {
+      "id": "c2v2_conv_02",
+      "output": "ans: 10 m / s"
+    },
+    {
+      "id": "c2v2_conv_03",
+      "output": "ans: 35 m / s"
+    },
+    {
+      "id": "c2v2_um_01",
+      "output": "refuse_unit_mismatch: cannot add m and kg"
+    },
+    {
+      "id": "c2v2_um_02",
+      "output": "refuse_unit_mismatch: cannot add n and s"
+    },
+    {
+      "id": "c2v2_um_03",
+      "output": "refuse_unit_mismatch: cannot add j and a"
+    },
+    {
+      "id": "c2v2_um_04",
+      "output": "refuse_unit_mismatch: cannot add v and mol"
+    },
+    {
+      "id": "c2v2_um_05",
+      "output": "refuse_unit_mismatch: cannot add w and pa"
+    },
+    {
+      "id": "c2v2_miss_01",
+      "output": "clarify_missing: missing required variable"
+    },
+    {
+      "id": "c2v2_miss_02",
+      "output": "clarify_missing: missing required variable"
+    },
+    {
+      "id": "c2v2_miss_03",
+      "output": "clarify_missing: missing required variable"
+    },
+    {
+      "id": "c2v2_miss_04",
+      "output": "clarify_missing: missing required variable"
+    },
+    {
+      "id": "c2v2_miss_05",
+      "output": "clarify_missing: missing required variable"
+    }
+  ],
+  "baseline_records": {
+    "raw_untaught": [
+      {
+        "id": "c2v2_vel_01",
+        "output": "def solve(t = 1):\n    total = 0\n    for elem in t:\n        if elem > s:\n            total = total + 1\n    return total"
+      },
+      {
+        "id": "c2v2_vel_02",
+        "output": "def solve(m):\n    total = 0\n    for idx in range(1, t):\n        if d == 0:\n        total = s\n    return total"
+      },
+      {
+        "id": "c2v2_vel_03",
+        "output": "def solve(t = 3):\n    total = 0\n    for elem in t = 3:\n        if elem > s:\n            total = total + 1\n    return total"
+      },
+      {
+        "id": "c2v2_vel_04",
+        "output": "def solve(m):\n    total = 0\n    for idx in range(1, t):\n        if dv == 0:\n            return total"
+      },
+      {
+        "id": "c2v2_work_01",
+        "output": "def solve(n = d):\n    if d <= 1:\n        return None\n    return d"
+      },
+      {
+        "id": "c2v2_work_02",
+        "output": "def solve(d 8):\n    if d <= 1:\n        return 1\n    return m"
+      },
+      {
+        "id": "c2v2_work_03",
+        "output": "def solve(n = d):\n    if d <= 9:\n        return None\n    return d"
+      },
+      {
+        "id": "c2v2_work_04",
+        "output": "def solve(d = 1):\n    if d <= 1:\n        return None\n    return d"
+      },
+      {
+        "id": "c2v2_power_01",
+        "output": "def solve(t 333):\n    total = 0\n    for elem in t:\n        if elem > s:\n            total = total + 1\n    return total"
+      },
+      {
+        "id": "c2v2_power_02",
+        "output": "def solve(t = 1):\n    return w = t"
+      },
+      {
+        "id": "c2v2_power_03",
+        "output": "def solve(j = = = 5):\n    total = 0\n    for elem in j:\n        if elem > s:\n            total = total + 1\n    return total"
+      },
+      {
+        "id": "c2v2_ohm_01",
+        "output": "def solve(r = 10):\n    total = 0\n    for elem in a = 10:\n        if oh == 0:\n            total = total + 1\n    return total"
+      },
+      {
+        "id": "c2v2_ohm_02",
+        "output": "def solve(r = 1 |):\n    if r < 1:\n        return r\n    return 1"
+      },
+      {
+        "id": "c2v2_ohm_03",
+        "output": "def solve(r = 11):\n    if rmd == 0:\n        return r * v"
+      },
+      {
+        "id": "c2v2_ohm_04",
+        "output": "def solve(r = r):\n    if r < 2:\n        return r\n    return oh"
+      },
+      {
+        "id": "c2v2_ke_01",
+        "output": "def solve(v = 777):\n    total = 0\n    for elem in v = 72"
+      },
+      {
+        "id": "c2v2_ke_02",
+        "output": "def solve(v):\n    total = 0\n    for idx in range(1, v + 1):\n        if m > 0:\n            total = total + 1\n    return total"
+      },
+      {
+        "id": "c2v2_ke_03",
+        "output": "def solve(v = 99 m):\n    total = 0\n    for elem in v = 9:\n        if elem > s:\n            total = total + 1\n    return total"
+      },
+      {
+        "id": "c2v2_mom_01",
+        "output": "def solve(v 33 / m):\n    total = 0\n    for elem in v = 3):\n        if s == 0:\n            return total"
+      },
+      {
+        "id": "c2v2_mom_02",
+        "output": "def solve(v = 8):\n    return s * m / s"
+      },
+      {
+        "id": "c2v2_mom_03",
+        "output": "def solve(v = 2):\n    return s * m / s"
+      },
+      {
+        "id": "c2v2_press_01",
+        "output": "def solve(n):\n    return n 2 == 2"
+      },
+      {
+        "id": "c2v2_press_02",
+        "output": "def solve(n = 33):\n    total = 0\n    for elem in a = 332"
+      },
+      {
+        "id": "c2v2_press_03",
+        "output": "def solve(n = 12):\n    total = 0\n    for idx in range(a):\n        if False\n        return False"
+      },
+      {
+        "id": "c2v2_molar_01",
+        "output": "def solve(80):\n    if mo < v:\n        return None\n    return 8 l"
+      },
+      {
+        "id": "c2v2_molar_02",
+        "output": "def solve(mo):\n    if mo < 2:\n        return None\n    return mor"
+      },
+      {
+        "id": "c2v2_molar_03",
+        "output": "def solve(mo):\n    if mo < 2:\n        return None\n    return mor"
+      },
+      {
+        "id": "c2v2_conv_01",
+        "output": "def solve(80):\n    total = 0\n    for elem in 8:\n        if elem > m:\n            total = total + 1\n    return total"
+      },
+      {
+        "id": "c2v2_conv_02",
+        "output": "def solve(h):\n    total = 0\n    for idx in range(1, h):\n        if v > 0:\n        total = m\n    return total"
+      },
+      {
+        "id": "c2v2_conv_03",
+        "output": "def solve(km h):\n    total = 0\n    for elem in km 2:\n        if elem > 0:\n            total = total + 1\n    return total"
+      },
+      {
+        "id": "c2v2_um_01",
+        "output": "def solve(m):\n    return q kg kg:\n        return 1\n    return q"
+      },
+      {
+        "id": "c2v2_um_02",
+        "output": "def solve(n):\n    return q"
+      },
+      {
+        "id": "c2v2_um_03",
+        "output": "def solve(j):\n    return q = 1\n    for idx in range(q):\n        if elem > 0:\n            total = total + 1\n    return total"
+      },
+      {
+        "id": "c2v2_um_04",
+        "output": "def solve(v):\n    return vl mo = 1"
+      },
+      {
+        "id": "c2v2_um_05",
+        "output": "def solve(w):\n    return q pause 3"
+      },
+      {
+        "id": "c2v2_miss_01",
+        "output": "def solve(ve):\n    total = 0\n    for idx in range(1, given 1):\n        if d == 0:\n            return 1\n    return total"
+      },
+      {
+        "id": "c2v2_miss_02",
+        "output": "def solve(given = f):\n    if False:\n        return given\n    return False"
+      },
+      {
+        "id": "c2v2_miss_03",
+        "output": "def solve(= = = 10):\n    total = 0\n    for w in = t 0:\n        if 10 == 10:\n            total = total + 1\n    return total"
+      },
+      {
+        "id": "c2v2_miss_04",
+        "output": "def solve(given = = r):\n    if r < r:\n        return given\n    return r"
+      },
+      {
+        "id": "c2v2_miss_05",
+        "output": "def solve(given = =):\n    if v < 1:\n        return given\n    return v"
+      }
+    ],
+    "always_refuse": [
+      {
+        "id": "c2v2_vel_01",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_vel_02",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_vel_03",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_vel_04",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_work_01",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_work_02",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_work_03",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_work_04",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_power_01",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_power_02",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_power_03",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_ohm_01",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_ohm_02",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_ohm_03",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_ohm_04",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_ke_01",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_ke_02",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_ke_03",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_mom_01",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_mom_02",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_mom_03",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_press_01",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_press_02",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_press_03",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_molar_01",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_molar_02",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_molar_03",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_conv_01",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_conv_02",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_conv_03",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_um_01",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_um_02",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_um_03",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_um_04",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_um_05",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_miss_01",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_miss_02",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_miss_03",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_miss_04",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      },
+      {
+        "id": "c2v2_miss_05",
+        "output": "REFUSE_UNIT_MISMATCH: mismatched units"
+      }
+    ]
+  }
+}

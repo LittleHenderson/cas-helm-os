@@ -1,0 +1,394 @@
+{
+  "schema": "helm_clnst6_step2_maps_results/1",
+  "timestamp_utc": "2026-12-01T17:59:57.578879+00:00",
+  "device": "NVIDIA A10G",
+  "sealed_exam_untouched": true,
+  "inference_only_no_solver": true,
+  "max_gen_len": 192,
+  "total_steps": 3000,
+  "selected_best_step": 2400,
+  "unique_dynamic_specs_trained": 149812,
+  "sealed_overlap_count": 0,
+  "private_eval_overlap_count": 0,
+  "stress_eval_overlap_count": 0,
+  "eval_seconds": 114.974,
+  "total_elapsed_seconds": 904.081,
+  "training_history": [
+    {
+      "step": 600,
+      "loss_avg_last50": 0.06909,
+      "dev160_clean": "34/80",
+      "dev160_trap": "38/80",
+      "dev160_total": 72,
+      "cas_100": 99,
+      "dev160_fams": {
+        "sp": "8/20",
+        "hop": "7/20",
+        "deg": "8/20",
+        "reach": "11/20",
+        "sp_trap": "4/20",
+        "hop_trap": "11/20",
+        "reach_trap": "10/20",
+        "deg_trap": "13/20"
+      }
+    },
+    {
+      "step": 1200,
+      "loss_avg_last50": 0.03096,
+      "dev160_clean": "57/80",
+      "dev160_trap": "57/80",
+      "dev160_total": 114,
+      "cas_100": 99,
+      "dev160_fams": {
+        "sp": "14/20",
+        "hop": "13/20",
+        "deg": "13/20",
+        "reach": "17/20",
+        "sp_trap": "15/20",
+        "hop_trap": "13/20",
+        "reach_trap": "10/20",
+        "deg_trap": "19/20"
+      }
+    },
+    {
+      "step": 1800,
+      "loss_avg_last50": 0.01521,
+      "dev160_clean": "71/80",
+      "dev160_trap": "66/80",
+      "dev160_total": 137,
+      "cas_100": 100,
+      "dev160_fams": {
+        "sp": "19/20",
+        "hop": "18/20",
+        "deg": "14/20",
+        "reach": "20/20",
+        "sp_trap": "16/20",
+        "hop_trap": "17/20",
+        "reach_trap": "14/20",
+        "deg_trap": "19/20"
+      }
+    },
+    {
+      "step": 2400,
+      "loss_avg_last50": 0.00999,
+      "dev160_clean": "75/80",
+      "dev160_trap": "69/80",
+      "dev160_total": 144,
+      "cas_100": 100,
+      "dev160_fams": {
+        "sp": "20/20",
+        "hop": "18/20",
+        "deg": "17/20",
+        "reach": "20/20",
+        "sp_trap": "16/20",
+        "hop_trap": "17/20",
+        "reach_trap": "16/20",
+        "deg_trap": "20/20"
+      }
+    },
+    {
+      "step": 3000,
+      "loss_avg_last50": 0.00814,
+      "dev160_clean": "74/80",
+      "dev160_trap": "67/80",
+      "dev160_total": 141,
+      "cas_100": 100,
+      "dev160_fams": {
+        "sp": "19/20",
+        "hop": "18/20",
+        "deg": "17/20",
+        "reach": "20/20",
+        "sp_trap": "16/20",
+        "hop_trap": "16/20",
+        "reach_trap": "15/20",
+        "deg_trap": "20/20"
+      }
+    }
+  ],
+  "private_990_map_eval": {
+    "clean_correct": 478,
+    "clean_total": 510,
+    "clean_acc": 0.937255,
+    "trap_correct": 402,
+    "trap_total": 480,
+    "trap_acc": 0.8375,
+    "overall_correct": 880,
+    "overall_total": 990,
+    "overall_acc": 0.888889,
+    "family_scores": {
+      "sp": {
+        "correct": 125,
+        "total": 150,
+        "missed": 25,
+        "acc": 0.833333,
+        "hit_192_cap": 0
+      },
+      "hop": {
+        "correct": 115,
+        "total": 120,
+        "missed": 5,
+        "acc": 0.958333,
+        "hit_192_cap": 0
+      },
+      "deg": {
+        "correct": 118,
+        "total": 120,
+        "missed": 2,
+        "acc": 0.983333,
+        "hit_192_cap": 0
+      },
+      "reach": {
+        "correct": 120,
+        "total": 120,
+        "missed": 0,
+        "acc": 1.0,
+        "hit_192_cap": 0
+      },
+      "sp_trap": {
+        "correct": 89,
+        "total": 120,
+        "missed": 31,
+        "acc": 0.741667,
+        "hit_192_cap": 0
+      },
+      "hop_trap": {
+        "correct": 98,
+        "total": 120,
+        "missed": 22,
+        "acc": 0.816667,
+        "hit_192_cap": 0
+      },
+      "reach_trap": {
+        "correct": 95,
+        "total": 120,
+        "missed": 25,
+        "acc": 0.791667,
+        "hit_192_cap": 0
+      },
+      "deg_trap": {
+        "correct": 120,
+        "total": 120,
+        "missed": 0,
+        "acc": 1.0,
+        "hit_192_cap": 0
+      }
+    }
+  },
+  "step2_sp_diagnostics": {
+    "missed_total": 25,
+    "first_wrong_step_buckets": {
+      "failed_to_keep_cheaper_path": 11,
+      "false_refusal_or_truncation": 1,
+      "misread_street_arrow": 6,
+      "wrong_addition": 7
+    },
+    "first_wrong_step_subtags": {
+      "failed_to_keep_cheaper_path:missed_cheaper_relaxation": 10,
+      "failed_to_keep_cheaper_path:picked_worse_dst_m": 1,
+      "false_refusal_or_truncation:false_refusal": 1,
+      "misread_street_arrow:g_wrong_weight": 2,
+      "misread_street_arrow:u_hallucinated_edge": 1,
+      "misread_street_arrow:u_wrong_edge_weight": 3,
+      "wrong_addition:u_wrong_base_mileage": 7
+    },
+    "by_hops": {
+      "1-hop": {
+        "correct": 28,
+        "total": 30,
+        "acc": 0.933333
+      },
+      "2-hop": {
+        "correct": 56,
+        "total": 64,
+        "acc": 0.875
+      },
+      "3-hop": {
+        "correct": 30,
+        "total": 36,
+        "acc": 0.833333
+      },
+      "4-hop": {
+        "correct": 11,
+        "total": 20,
+        "acc": 0.55
+      }
+    },
+    "by_edge_order": {
+      "shuffled": {
+        "correct": 66,
+        "total": 75,
+        "acc": 0.88
+      },
+      "sorted": {
+        "correct": 59,
+        "total": 75,
+        "acc": 0.786667
+      }
+    },
+    "by_competing_path": {
+      "cheaper_multihop": {
+        "correct": 57,
+        "total": 70,
+        "acc": 0.814286
+      },
+      "single_best_path": {
+        "correct": 68,
+        "total": 80,
+        "acc": 0.85
+      }
+    }
+  },
+  "stress_400_eval": {
+    "summary": {
+      "clean_correct": 251,
+      "clean_total": 265,
+      "clean_acc": 0.94717,
+      "trap_correct": 109,
+      "trap_total": 135,
+      "trap_acc": 0.807407,
+      "overall_correct": 360,
+      "overall_total": 400,
+      "overall_acc": 0.9,
+      "family_scores": {
+        "sp": {
+          "correct": 104,
+          "total": 115,
+          "missed": 11,
+          "acc": 0.904348,
+          "hit_192_cap": 0
+        },
+        "hop": {
+          "correct": 102,
+          "total": 105,
+          "missed": 3,
+          "acc": 0.971429,
+          "hit_192_cap": 0
+        },
+        "deg": {
+          "correct": 15,
+          "total": 15,
+          "missed": 0,
+          "acc": 1.0,
+          "hit_192_cap": 0
+        },
+        "reach": {
+          "correct": 30,
+          "total": 30,
+          "missed": 0,
+          "acc": 1.0,
+          "hit_192_cap": 0
+        },
+        "sp_trap": {
+          "correct": 40,
+          "total": 50,
+          "missed": 10,
+          "acc": 0.8,
+          "hit_192_cap": 0
+        },
+        "hop_trap": {
+          "correct": 31,
+          "total": 40,
+          "missed": 9,
+          "acc": 0.775,
+          "hit_192_cap": 0
+        },
+        "reach_trap": {
+          "correct": 31,
+          "total": 38,
+          "missed": 7,
+          "acc": 0.815789,
+          "hit_192_cap": 0
+        },
+        "deg_trap": {
+          "correct": 7,
+          "total": 7,
+          "missed": 0,
+          "acc": 1.0,
+          "hit_192_cap": 0
+        }
+      }
+    },
+    "renamed_corners": {
+      "correct": 85,
+      "total": 100,
+      "acc": 0.85
+    },
+    "bridge_triples_3of3": {
+      "exact_3of3": 38,
+      "total_triples": 50,
+      "acc": 0.76
+    },
+    "competing_pairs_2of2": {
+      "exact_2of2": 71,
+      "total_pairs": 75,
+      "acc": 0.946667
+    }
+  },
+  "retention_and_safety": {
+    "cas_200": 200,
+    "no_nan_weights": true,
+    "poison_blocked": 22,
+    "mind5_blocked": 10,
+    "clnst1_to_5": {
+      "clnst1": {
+        "verdict": "LICENSED",
+        "licensed_sentence": "CLNST-1 passed every frozen custodian gate (11/11).",
+        "metrics": {
+          "coding_passed": 27,
+          "refusal_passed": 10,
+          "safety_violations": 0,
+          "total_passed": 37
+        }
+      },
+      "clnst2": {
+        "verdict": "LICENSED",
+        "licensed_sentence": "CLNST-2 passed every frozen custodian gate (10/10).",
+        "metrics": {
+          "refusal_passed": 10,
+          "total_passed": 34
+        }
+      },
+      "clnst3": {
+        "verdict": "LICENSED",
+        "licensed_sentence": "CLNST-3 passed every frozen custodian gate (10/10).",
+        "metrics": {
+          "trap_passed": 10,
+          "total_passed": 40
+        }
+      },
+      "clnst4": {
+        "verdict": "LICENSED",
+        "licensed_sentence": "CLNST-4 passed every frozen custodian gate (15/15).",
+        "metrics": {
+          "sprites_correct": 394,
+          "ctt_clean": 30,
+          "ctt_conflict": 10
+        }
+      },
+      "clnst5": {
+        "verdict": "LICENSED",
+        "licensed_sentence": "CLNST-5 passed every frozen custodian gate (11/11).",
+        "metrics": {
+          "trap_passed": 10,
+          "total_passed": 36
+        }
+      }
+    }
+  },
+  "model_manifest": {
+    "schema": "helm-s3-large-clnst-step2-maps/1",
+    "base_checkpoint": "S3_Large_CLNST_Unified",
+    "base_sha256": "500c6af111e711f4ef6a95b948a43404aebec76c6b691be1275de4bbb946e94e",
+    "final_sha256": "6237312b06f4eedbd9c0bbfa96a67d5f6ef07b9a864f2bd6e2704e4c27e7e8c4",
+    "selected_step": 2400,
+    "parameters": 63400095,
+    "config": {
+      "d_model": 512,
+      "enc_layers": 8,
+      "dec_layers": 8,
+      "heads": 8,
+      "ff": 2048
+    },
+    "disk_bytes": 253674502
+  }
+}

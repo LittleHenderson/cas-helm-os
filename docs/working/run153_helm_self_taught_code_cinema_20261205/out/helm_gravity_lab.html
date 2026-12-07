@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>N-Body Gravity Simulator</title><style>
+html,body{margin:0;height:100%;background:#060910;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+.hud{position:fixed;top:12px;left:14px;color:#F8FAFC;font:600 14px monospace;pointer-events:none}
+button{position:fixed;top:12px;right:14px;background:#1E2533;color:#F8FAFC;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:6px 10px;cursor:pointer}
+</style></head><body><div class="hud" id="cnt">BODIES: 0</div><button id="bPause">Pause</button><canvas id="c"></canvas><script>
+const c=document.getElementById("c"),ctx=c.getContext("2d"),bPause=document.getElementById("bPause"),cnt=document.getElementById("cnt");
+let W=1280,H=720,paused=false,bodies=[],trailMax=120;
+function resize(tw,th){if(tw&&th){W=c.width=tw;H=c.height=th;}else{W=c.width=innerWidth;H=c.height=innerHeight;}bPause.style.left=(W-68)+"px";cnt.style.left=(W-68)+"px";}
+window.__helmForceResize=resize;addEventListener("resize",()=>resize(0,0));resize(0,0);
+function reset(){bodies=[];paused=false;cnt.textContent="BODIES: 0";}
+bPause.addEventListener("pointerdown",()=>{paused=!paused;bPause.textContent=paused?"Resume":"Pause";});
+c.addEventListener("pointerdown",e=>{
+  const r=c.getBoundingClientRect(),mx=(e.clientX-r.left)*(W/r.width),my=(e.clientY-r.top)*(H/r.height);
+  const d2=Math.min(40000,(mx-W/2)*(mx-W/2)+(my-H/2)*(my-H/2)),dist=Math.sqrt(d2),a=20000/dist;
+  if(dist>40||bodies.length>=10)return;
+  bodies.push({x:mx,y:my,vx:-a*(my-H/2)/dist,vy:a*(mx-W/2)/dist,col:"#34D399",trail:[]});
+  cnt.textContent="BODIES: "+(bodies.length);
+});
+function loop(){
+  if(paused)return;
+  const g=1200000000,u=Math.min(W/16,H/9),cx=W/2,cy=H/2;
+  ctx.fillStyle="rgba(6,9,16,0.14)";ctx.fillRect(0,0,W,H);
+  for(const b of bodies){
+    b.trail.push({x:b.x,y:b.y,col:b.col});
+    while(b.trail.length>trailMax)b.trail.shift();
+    ctx.fillStyle=b.col;ctx.beginPath();ctx.arc(b.x,b.y,u*2.4,0,Math.PI*2);ctx.fill();
+  }
+  for(let i=0;i<bodies.length;i++){
+    const a=bodies[i];
+    for(let j=i+1;j<bodies.length;j++){
+      const b=bodies[j];
+      const dx=b.x-a.x,dy=b.y-a.y,dist=Math.max(u*2.8,Math.hypot(dx,dy)),d2=dist*dist;
+      const g2=g*g/d2,a2=Math.sqrt(g2)*u*2.4;
+      a.vx+=a2*dx/dist;a.vy+=a2*dy/dist;
+    }
+  }
+  for(const b of bodies){b.x+=b.vx;b.y+=b.vy;}
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script></body></html>

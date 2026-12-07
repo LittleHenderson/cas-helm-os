@@ -1,0 +1,7563 @@
+[
+  {
+    "id": "diag_sp_comp_0",
+    "family": "sp",
+    "spec": "sp | src=n2 | dst=n4 | edges=[n1->n2:6,n2->n4:4,n2->n6:1,n6->n4:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n2",
+          6
+        ],
+        [
+          "n2",
+          "n4",
+          4
+        ],
+        [
+          "n2",
+          "n6",
+          1
+        ],
+        [
+          "n6",
+          "n4",
+          1
+        ]
+      ],
+      "src": "n2",
+      "dst": "n4"
+    },
+    "expected_ans": "2",
+    "pred_final": "ans: 4",
+    "full_working_text": "p: n 2 = 0; n 2 - > n 4: 0 + 4 = 4; min = 4 | final: ans: 4",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=4 (tracked[n4]=4, true=2)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_1",
+    "family": "sp",
+    "spec": "sp | src=n3 | dst=n5 | edges=[n6->n5:2,n4->n2:5,n3->n5:5,n3->n6:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n6",
+          "n5",
+          2
+        ],
+        [
+          "n4",
+          "n2",
+          5
+        ],
+        [
+          "n3",
+          "n5",
+          5
+        ],
+        [
+          "n3",
+          "n6",
+          2
+        ]
+      ],
+      "src": "n3",
+      "dst": "n5"
+    },
+    "expected_ans": "4",
+    "pred_final": "ans: 5",
+    "full_working_text": "p: n 3 = 0; n 3 - > n 5: 0 + 5 = 5; min = 5 | final: ans: 5",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=5 (tracked[n5]=5, true=4)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_2",
+    "family": "sp",
+    "spec": "sp | src=n3 | dst=n1 | edges=[n1->n2:5,n2->n6:4,n3->n1:6,n3->n6:1,n5->n1:1,n6->n3:4,n6->n5:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n2",
+          5
+        ],
+        [
+          "n2",
+          "n6",
+          4
+        ],
+        [
+          "n3",
+          "n1",
+          6
+        ],
+        [
+          "n3",
+          "n6",
+          1
+        ],
+        [
+          "n5",
+          "n1",
+          1
+        ],
+        [
+          "n6",
+          "n3",
+          4
+        ],
+        [
+          "n6",
+          "n5",
+          1
+        ]
+      ],
+      "src": "n3",
+      "dst": "n1"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 1",
+    "full_working_text": "p: n 3 = 0; n 3 - > n 1: 0 + 6 = 6; n 3 - > n 6: 0 + 1 = 1; min = 1 | final: ans: 1",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=1 (tracked[n1]=6, true=3)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 7
+    }
+  },
+  {
+    "id": "diag_sp_comp_3",
+    "family": "sp",
+    "spec": "sp | src=n5 | dst=n4 | edges=[n3->n4:2,n5->n4:6,n1->n5:4,n5->n3:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n3",
+          "n4",
+          2
+        ],
+        [
+          "n5",
+          "n4",
+          6
+        ],
+        [
+          "n1",
+          "n5",
+          4
+        ],
+        [
+          "n5",
+          "n3",
+          1
+        ]
+      ],
+      "src": "n5",
+      "dst": "n4"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 5 = 0; n 5 - > n 4: 0 + 6 = 6; min = 6 | final: ans: 6",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=6 (tracked[n4]=6, true=3)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_4",
+    "family": "sp",
+    "spec": "sp | src=n2 | dst=n4 | edges=[n2->n3:1,n2->n4:3,n3->n4:1,n3->n5:6,n4->n5:2,n5->n6:5]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n3",
+          1
+        ],
+        [
+          "n2",
+          "n4",
+          3
+        ],
+        [
+          "n3",
+          "n4",
+          1
+        ],
+        [
+          "n3",
+          "n5",
+          6
+        ],
+        [
+          "n4",
+          "n5",
+          2
+        ],
+        [
+          "n5",
+          "n6",
+          5
+        ]
+      ],
+      "src": "n2",
+      "dst": "n4"
+    },
+    "expected_ans": "2",
+    "pred_final": "ans: 3",
+    "full_working_text": "p: n 2 = 0; n 2 - > n 3: 0 + 1 = 1; n 2 - > n 4: 0 + 3 = 3; min = 3 | final: ans: 3",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=3 (tracked[n4]=3, true=2)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_comp_6",
+    "family": "sp",
+    "spec": "sp | src=n1 | dst=n2 | edges=[n1->n2:6,n1->n6:2,n2->n3:4,n3->n1:3,n6->n2:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n2",
+          6
+        ],
+        [
+          "n1",
+          "n6",
+          2
+        ],
+        [
+          "n2",
+          "n3",
+          4
+        ],
+        [
+          "n3",
+          "n1",
+          3
+        ],
+        [
+          "n6",
+          "n2",
+          1
+        ]
+      ],
+      "src": "n1",
+      "dst": "n2"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 1 = 0; n 1 - > n 2: 0 + 6 = 6; min = 6 | final: ans: 6",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=6 (tracked[n2]=6, true=3)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_8",
+    "family": "sp",
+    "spec": "sp | src=n2 | dst=n1 | edges=[n1->n5:3,n2->n1:6,n2->n6:1,n5->n1:1,n6->n5:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n5",
+          3
+        ],
+        [
+          "n2",
+          "n1",
+          6
+        ],
+        [
+          "n2",
+          "n6",
+          1
+        ],
+        [
+          "n5",
+          "n1",
+          1
+        ],
+        [
+          "n6",
+          "n5",
+          1
+        ]
+      ],
+      "src": "n2",
+      "dst": "n1"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 2 = 0; n 2 - > n 1: 0 + 6 = 6; min = 6 | final: ans: 6",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=6 (tracked[n1]=6, true=3)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_9",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n6 | edges=[n3->n6:2,n1->n2:5,n4->n6:4,n4->n3:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n3",
+          "n6",
+          2
+        ],
+        [
+          "n1",
+          "n2",
+          5
+        ],
+        [
+          "n4",
+          "n6",
+          4
+        ],
+        [
+          "n4",
+          "n3",
+          1
+        ]
+      ],
+      "src": "n4",
+      "dst": "n6"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 4",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 6: 0 + 4 = 4; min = 4 | final: ans: 4",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=4 (tracked[n6]=4, true=3)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_10",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n3 | edges=[n1->n3:5,n2->n1:6,n2->n3:2,n6->n2:2,n6->n3:6]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n3",
+          5
+        ],
+        [
+          "n2",
+          "n1",
+          6
+        ],
+        [
+          "n2",
+          "n3",
+          2
+        ],
+        [
+          "n6",
+          "n2",
+          2
+        ],
+        [
+          "n6",
+          "n3",
+          6
+        ]
+      ],
+      "src": "n6",
+      "dst": "n3"
+    },
+    "expected_ans": "4",
+    "pred_final": "ans: 8",
+    "full_working_text": "p: n 6 = 0; n 6 - > n 2: 0 + 2 = 2; n 2 - > n 1: 2 + 6 = 8; n 2 - > n 3: 2 + 2 = 4; min = 8 | final: ans: 8",
+    "gen_tokens": 56,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "picked_worse_min",
+    "first_wrong_step_detail": "min=8 (tracked[n3]=4)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_11",
+    "family": "sp",
+    "spec": "sp | src=n5 | dst=n1 | edges=[n4->n2:1,n5->n1:5,n5->n4:1,n2->n1:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n4",
+          "n2",
+          1
+        ],
+        [
+          "n5",
+          "n1",
+          5
+        ],
+        [
+          "n5",
+          "n4",
+          1
+        ],
+        [
+          "n2",
+          "n1",
+          1
+        ]
+      ],
+      "src": "n5",
+      "dst": "n1"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 5",
+    "full_working_text": "p: n 5 = 0; n 5 - > n 1: 0 + 5 = 5; min = 5 | final: ans: 5",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=5 (tracked[n1]=5, true=3)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_12",
+    "family": "sp",
+    "spec": "sp | src=n5 | dst=n3 | edges=[n5->n3:5,n5->n6:2,n6->n3:2,n6->n5:6]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n5",
+          "n3",
+          5
+        ],
+        [
+          "n5",
+          "n6",
+          2
+        ],
+        [
+          "n6",
+          "n3",
+          2
+        ],
+        [
+          "n6",
+          "n5",
+          6
+        ]
+      ],
+      "src": "n5",
+      "dst": "n3"
+    },
+    "expected_ans": "4",
+    "pred_final": "ans: 5",
+    "full_working_text": "p: n 5 = 0; n 5 - > n 3: 0 + 5 = 5; min = 5 | final: ans: 5",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=5 (tracked[n3]=5, true=4)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_13",
+    "family": "sp",
+    "spec": "sp | src=n1 | dst=n6 | edges=[n4->n3:6,n1->n6:6,n1->n5:1,n5->n6:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n4",
+          "n3",
+          6
+        ],
+        [
+          "n1",
+          "n6",
+          6
+        ],
+        [
+          "n1",
+          "n5",
+          1
+        ],
+        [
+          "n5",
+          "n6",
+          1
+        ]
+      ],
+      "src": "n1",
+      "dst": "n6"
+    },
+    "expected_ans": "2",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 1 = 0; n 1 - > n 6: 0 + 6 = 6; n 1 - > n 5: 0 + 6 = 6; min = 6 | final: ans: 6",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n1->n5:0+6=6 (true w=1)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_14",
+    "family": "sp",
+    "spec": "sp | src=n2 | dst=n3 | edges=[n1->n3:1,n2->n3:6,n2->n4:1,n3->n1:5,n4->n1:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n3",
+          1
+        ],
+        [
+          "n2",
+          "n3",
+          6
+        ],
+        [
+          "n2",
+          "n4",
+          1
+        ],
+        [
+          "n3",
+          "n1",
+          5
+        ],
+        [
+          "n4",
+          "n1",
+          1
+        ]
+      ],
+      "src": "n2",
+      "dst": "n3"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 2 = 0; n 2 - > n 3: 0 + 6 = 6; min = 6 | final: ans: 6",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=6 (tracked[n3]=6, true=3)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_15",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n1 | edges=[n5->n6:4,n2->n1:4,n6->n5:1,n6->n4:6,n6->n1:6,n5->n1:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n5",
+          "n6",
+          4
+        ],
+        [
+          "n2",
+          "n1",
+          4
+        ],
+        [
+          "n6",
+          "n5",
+          1
+        ],
+        [
+          "n6",
+          "n4",
+          6
+        ],
+        [
+          "n6",
+          "n1",
+          6
+        ],
+        [
+          "n5",
+          "n1",
+          2
+        ]
+      ],
+      "src": "n6",
+      "dst": "n1"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 14",
+    "full_working_text": "p: n 6 = 0; n 6 - > n 5: 0 + 4 = 4; n 6 - > n 4: 0 + 6 = 6; n 5 - > n 6: 4 + 4 = 8; n 6 - > n 1: 8 + 6 = 14; min = 14 | final: ans: 14",
+    "gen_tokens": 72,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n6->n5:0+4=4 (true w=1)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_comp_16",
+    "family": "sp",
+    "spec": "sp | src=n5 | dst=n3 | edges=[n1->n3:5,n5->n1:5,n5->n3:6,n5->n6:2,n6->n2:6,n6->n3:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n3",
+          5
+        ],
+        [
+          "n5",
+          "n1",
+          5
+        ],
+        [
+          "n5",
+          "n3",
+          6
+        ],
+        [
+          "n5",
+          "n6",
+          2
+        ],
+        [
+          "n6",
+          "n2",
+          6
+        ],
+        [
+          "n6",
+          "n3",
+          2
+        ]
+      ],
+      "src": "n5",
+      "dst": "n3"
+    },
+    "expected_ans": "4",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 5 = 0; n 5 - > n 1: 0 + 5 = 5; n 5 - > n 3: 0 + 6 = 6; n 5 - > n 6: 0 + 2 = 2; min = 6 | final: ans: 6",
+    "gen_tokens": 56,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=6 (tracked[n3]=6, true=4)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_comp_17",
+    "family": "sp",
+    "spec": "sp | src=n5 | dst=n3 | edges=[n5->n6:1,n2->n6:4,n2->n3:1,n6->n2:1,n5->n3:5]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n5",
+          "n6",
+          1
+        ],
+        [
+          "n2",
+          "n6",
+          4
+        ],
+        [
+          "n2",
+          "n3",
+          1
+        ],
+        [
+          "n6",
+          "n2",
+          1
+        ],
+        [
+          "n5",
+          "n3",
+          5
+        ]
+      ],
+      "src": "n5",
+      "dst": "n3"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 5 = 0; n 5 - > n 6: 0 + 1 = 1; n 6 - > n 2: 1 + 1 = 2; n 2 - > n 3: 2 + 4 = 6; min = 6 | final: ans: 6",
+    "gen_tokens": 56,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n2->n3:2+4=6 (true w=1)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_18",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n3 | edges=[n1->n3:1,n1->n4:6,n4->n6:6,n5->n3:3,n6->n1:2,n6->n3:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n3",
+          1
+        ],
+        [
+          "n1",
+          "n4",
+          6
+        ],
+        [
+          "n4",
+          "n6",
+          6
+        ],
+        [
+          "n5",
+          "n3",
+          3
+        ],
+        [
+          "n6",
+          "n1",
+          2
+        ],
+        [
+          "n6",
+          "n3",
+          4
+        ]
+      ],
+      "src": "n6",
+      "dst": "n3"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 7",
+    "full_working_text": "p: n 6 = 0; n 6 - > n 1: 0 + 6 = 6; n 1 - > n 3: 6 + 1 = 7; min = 7 | final: ans: 7",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n6->n1:0+6=6 (true w=2)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_comp_19",
+    "family": "sp",
+    "spec": "sp | src=n2 | dst=n5 | edges=[n2->n6:2,n6->n4:6,n4->n5:3,n6->n5:1,n2->n5:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n6",
+          2
+        ],
+        [
+          "n6",
+          "n4",
+          6
+        ],
+        [
+          "n4",
+          "n5",
+          3
+        ],
+        [
+          "n6",
+          "n5",
+          1
+        ],
+        [
+          "n2",
+          "n5",
+          4
+        ]
+      ],
+      "src": "n2",
+      "dst": "n5"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 10",
+    "full_working_text": "p: n 2 = 0; n 2 - > n 6: 0 + 2 = 2; n 6 - > n 4: 0 + 4 = 4; n 6 - > n 5: 4 + 6 = 10; min = 10 | final: ans: 10",
+    "gen_tokens": 59,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n6->n4:0+4=4 (true w=6)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_21",
+    "family": "sp",
+    "spec": "sp | src=n1 | dst=n3 | edges=[n3->n1:4,n2->n3:1,n1->n2:1,n1->n3:5]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n3",
+          "n1",
+          4
+        ],
+        [
+          "n2",
+          "n3",
+          1
+        ],
+        [
+          "n1",
+          "n2",
+          1
+        ],
+        [
+          "n1",
+          "n3",
+          5
+        ]
+      ],
+      "src": "n1",
+      "dst": "n3"
+    },
+    "expected_ans": "2",
+    "pred_final": "ans: 1",
+    "full_working_text": "p: n 1 = 0; n 1 - > n 2: 0 + 1 = 1; n 1 - > n 3: 0 + 1 = 1; min = 1 | final: ans: 1",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n1->n3:0+1=1 (true w=5)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_22",
+    "family": "sp",
+    "spec": "sp | src=n3 | dst=n2 | edges=[n3->n2:6,n3->n6:1,n4->n2:5,n4->n3:2,n6->n2:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n3",
+          "n2",
+          6
+        ],
+        [
+          "n3",
+          "n6",
+          1
+        ],
+        [
+          "n4",
+          "n2",
+          5
+        ],
+        [
+          "n4",
+          "n3",
+          2
+        ],
+        [
+          "n6",
+          "n2",
+          1
+        ]
+      ],
+      "src": "n3",
+      "dst": "n2"
+    },
+    "expected_ans": "2",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 3 = 0; n 3 - > n 2: 0 + 6 = 6; min = 6 | final: ans: 6",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=6 (tracked[n2]=6, true=2)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_23",
+    "family": "sp",
+    "spec": "sp | src=n5 | dst=n3 | edges=[n3->n1:6,n1->n2:1,n5->n3:5,n5->n1:1,n2->n3:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n3",
+          "n1",
+          6
+        ],
+        [
+          "n1",
+          "n2",
+          1
+        ],
+        [
+          "n5",
+          "n3",
+          5
+        ],
+        [
+          "n5",
+          "n1",
+          1
+        ],
+        [
+          "n2",
+          "n3",
+          1
+        ]
+      ],
+      "src": "n5",
+      "dst": "n3"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 2",
+    "full_working_text": "p: n 5 = 0; n 5 - > n 1: 0 + 1 = 1; n 5 - > n 3: 0 + 5 = 5; n 1 - > n 2: 1 + 1 = 2; min = 2 | final: ans: 2",
+    "gen_tokens": 56,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=2 (tracked[n3]=5, true=3)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_24",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n5 | edges=[n1->n5:2,n2->n3:5,n3->n5:6,n4->n1:2,n4->n5:6,n5->n3:5]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n5",
+          2
+        ],
+        [
+          "n2",
+          "n3",
+          5
+        ],
+        [
+          "n3",
+          "n5",
+          6
+        ],
+        [
+          "n4",
+          "n1",
+          2
+        ],
+        [
+          "n4",
+          "n5",
+          6
+        ],
+        [
+          "n5",
+          "n3",
+          5
+        ]
+      ],
+      "src": "n4",
+      "dst": "n5"
+    },
+    "expected_ans": "4",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 1: 0 + 2 = 2; n 4 - > n 5: 0 + 6 = 6; min = 6 | final: ans: 6",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=6 (tracked[n5]=6, true=4)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_comp_25",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n1 | edges=[n5->n1:2,n1->n2:6,n1->n3:4,n6->n1:6,n5->n2:4,n6->n5:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n5",
+          "n1",
+          2
+        ],
+        [
+          "n1",
+          "n2",
+          6
+        ],
+        [
+          "n1",
+          "n3",
+          4
+        ],
+        [
+          "n6",
+          "n1",
+          6
+        ],
+        [
+          "n5",
+          "n2",
+          4
+        ],
+        [
+          "n6",
+          "n5",
+          1
+        ]
+      ],
+      "src": "n6",
+      "dst": "n1"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 2",
+    "full_working_text": "p: n 6 = 0; n 6 - > n 1: 0 + 2 = 2; min = 2 | final: ans: 2",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n6->n1:0+2=2 (true w=6)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_comp_26",
+    "family": "sp",
+    "spec": "sp | src=n5 | dst=n2 | edges=[n1->n3:1,n2->n5:3,n3->n2:1,n3->n5:5,n5->n1:1,n5->n2:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n3",
+          1
+        ],
+        [
+          "n2",
+          "n5",
+          3
+        ],
+        [
+          "n3",
+          "n2",
+          1
+        ],
+        [
+          "n3",
+          "n5",
+          5
+        ],
+        [
+          "n5",
+          "n1",
+          1
+        ],
+        [
+          "n5",
+          "n2",
+          4
+        ]
+      ],
+      "src": "n5",
+      "dst": "n2"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 4",
+    "full_working_text": "p: n 5 = 0; n 5 - > n 1: 0 + 1 = 1; n 5 - > n 2: 0 + 4 = 4; min = 4 | final: ans: 4",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=4 (tracked[n2]=4, true=3)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_comp_27",
+    "family": "sp",
+    "spec": "sp | src=n1 | dst=n5 | edges=[n3->n6:6,n2->n5:2,n1->n5:6,n6->n2:6,n6->n3:5,n1->n2:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n3",
+          "n6",
+          6
+        ],
+        [
+          "n2",
+          "n5",
+          2
+        ],
+        [
+          "n1",
+          "n5",
+          6
+        ],
+        [
+          "n6",
+          "n2",
+          6
+        ],
+        [
+          "n6",
+          "n3",
+          5
+        ],
+        [
+          "n1",
+          "n2",
+          2
+        ]
+      ],
+      "src": "n1",
+      "dst": "n5"
+    },
+    "expected_ans": "4",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 1 = 0; n 1 - > n 5: 0 + 6 = 6; n 1 - > n 2: 0 + 6 = 6; min = 6 | final: ans: 6",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n1->n2:0+6=6 (true w=2)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_comp_28",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n3 | edges=[n1->n6:3,n2->n3:1,n4->n2:2,n4->n3:6,n6->n4:3]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n6",
+          3
+        ],
+        [
+          "n2",
+          "n3",
+          1
+        ],
+        [
+          "n4",
+          "n2",
+          2
+        ],
+        [
+          "n4",
+          "n3",
+          6
+        ],
+        [
+          "n6",
+          "n4",
+          3
+        ]
+      ],
+      "src": "n4",
+      "dst": "n3"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 2: 0 + 2 = 2; n 4 - > n 3: 0 + 6 = 6; min = 6 | final: ans: 6",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=6 (tracked[n3]=6, true=3)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_29",
+    "family": "sp",
+    "spec": "sp | src=n3 | dst=n6 | edges=[n3->n2:1,n3->n4:5,n3->n6:5,n2->n1:1,n1->n6:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n3",
+          "n2",
+          1
+        ],
+        [
+          "n3",
+          "n4",
+          5
+        ],
+        [
+          "n3",
+          "n6",
+          5
+        ],
+        [
+          "n2",
+          "n1",
+          1
+        ],
+        [
+          "n1",
+          "n6",
+          1
+        ]
+      ],
+      "src": "n3",
+      "dst": "n6"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 5",
+    "full_working_text": "p: n 3 = 0; n 3 - > n 2: 0 + 1 = 1; n 3 - > n 6: 0 + 5 = 5; min = 5 | final: ans: 5",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=5 (tracked[n6]=5, true=3)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_30",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n3 | edges=[n1->n5:6,n4->n3:5,n4->n6:1,n6->n3:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n5",
+          6
+        ],
+        [
+          "n4",
+          "n3",
+          5
+        ],
+        [
+          "n4",
+          "n6",
+          1
+        ],
+        [
+          "n6",
+          "n3",
+          1
+        ]
+      ],
+      "src": "n4",
+      "dst": "n3"
+    },
+    "expected_ans": "2",
+    "pred_final": "ans: 5",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 3: 0 + 5 = 5; min = 5 | final: ans: 5",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=5 (tracked[n3]=5, true=2)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_31",
+    "family": "sp",
+    "spec": "sp | src=n2 | dst=n4 | edges=[n2->n4:6,n1->n4:2,n2->n1:2,n6->n2:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n4",
+          6
+        ],
+        [
+          "n1",
+          "n4",
+          2
+        ],
+        [
+          "n2",
+          "n1",
+          2
+        ],
+        [
+          "n6",
+          "n2",
+          4
+        ]
+      ],
+      "src": "n2",
+      "dst": "n4"
+    },
+    "expected_ans": "4",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 2 = 0; n 2 - > n 4: 0 + 6 = 6; min = 6 | final: ans: 6",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=6 (tracked[n4]=6, true=4)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_32",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n6 | edges=[n2->n6:1,n4->n5:1,n4->n6:6,n5->n2:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n6",
+          1
+        ],
+        [
+          "n4",
+          "n5",
+          1
+        ],
+        [
+          "n4",
+          "n6",
+          6
+        ],
+        [
+          "n5",
+          "n2",
+          1
+        ]
+      ],
+      "src": "n4",
+      "dst": "n6"
+    },
+    "expected_ans": "3",
+    "pred_final": "refuse_unreachable: no path from n 4 to n 6",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 5: 0 + 1 = 1; no n 6 | final: refuse_unreachable: no path from n 4 to n 6",
+    "gen_tokens": 41,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "false_refusal_or_truncation",
+    "first_wrong_step_subtag": "false_refusal",
+    "first_wrong_step_detail": "no n6",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_33",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n1 | edges=[n6->n1:4,n2->n1:1,n6->n2:2,n6->n4:3,n1->n2:6]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n6",
+          "n1",
+          4
+        ],
+        [
+          "n2",
+          "n1",
+          1
+        ],
+        [
+          "n6",
+          "n2",
+          2
+        ],
+        [
+          "n6",
+          "n4",
+          3
+        ],
+        [
+          "n1",
+          "n2",
+          6
+        ]
+      ],
+      "src": "n6",
+      "dst": "n1"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 4",
+    "full_working_text": "p: n 6 = 0; n 6 - > n 1: 0 + 4 = 4; min = 4 | final: ans: 4",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=4 (tracked[n1]=4, true=3)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_34",
+    "family": "sp",
+    "spec": "sp | src=n5 | dst=n4 | edges=[n3->n4:1,n4->n1:6,n5->n3:2,n5->n4:6,n6->n1:6]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n3",
+          "n4",
+          1
+        ],
+        [
+          "n4",
+          "n1",
+          6
+        ],
+        [
+          "n5",
+          "n3",
+          2
+        ],
+        [
+          "n5",
+          "n4",
+          6
+        ],
+        [
+          "n6",
+          "n1",
+          6
+        ]
+      ],
+      "src": "n5",
+      "dst": "n4"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 7",
+    "full_working_text": "p: n 5 = 0; n 5 - > n 3: 0 + 6 = 6; n 3 - > n 4: 6 + 1 = 7; min = 7 | final: ans: 7",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n5->n3:0+6=6 (true w=2)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_35",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n2 | edges=[n6->n2:4,n3->n5:3,n6->n5:1,n5->n3:1,n3->n2:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n6",
+          "n2",
+          4
+        ],
+        [
+          "n3",
+          "n5",
+          3
+        ],
+        [
+          "n6",
+          "n5",
+          1
+        ],
+        [
+          "n5",
+          "n3",
+          1
+        ],
+        [
+          "n3",
+          "n2",
+          1
+        ]
+      ],
+      "src": "n6",
+      "dst": "n2"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 4",
+    "full_working_text": "p: n 6 = 0; n 6 - > n 2: 0 + 4 = 4; min = 4 | final: ans: 4",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=4 (tracked[n2]=4, true=3)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_36",
+    "family": "sp",
+    "spec": "sp | src=n5 | dst=n1 | edges=[n2->n6:4,n5->n1:4,n5->n6:2,n6->n1:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n6",
+          4
+        ],
+        [
+          "n5",
+          "n1",
+          4
+        ],
+        [
+          "n5",
+          "n6",
+          2
+        ],
+        [
+          "n6",
+          "n1",
+          1
+        ]
+      ],
+      "src": "n5",
+      "dst": "n1"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 4",
+    "full_working_text": "p: n 5 = 0; n 5 - > n 1: 0 + 4 = 4; min = 4 | final: ans: 4",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=4 (tracked[n1]=4, true=3)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_37",
+    "family": "sp",
+    "spec": "sp | src=n3 | dst=n6 | edges=[n3->n6:6,n3->n4:2,n4->n6:1,n5->n6:3]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n3",
+          "n6",
+          6
+        ],
+        [
+          "n3",
+          "n4",
+          2
+        ],
+        [
+          "n4",
+          "n6",
+          1
+        ],
+        [
+          "n5",
+          "n6",
+          3
+        ]
+      ],
+      "src": "n3",
+      "dst": "n6"
+    },
+    "expected_ans": "3",
+    "pred_final": "refuse_unreachable: no path from n 3 to n 6",
+    "full_working_text": "p: n 3 = 0; n 3 - > n 6: 0 + 6 = 6; no n 6 | final: refuse_unreachable: no path from n 3 to n 6",
+    "gen_tokens": 41,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "false_refusal_or_truncation",
+    "first_wrong_step_subtag": "false_refusal",
+    "first_wrong_step_detail": "no n6",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_38",
+    "family": "sp",
+    "spec": "sp | src=n5 | dst=n6 | edges=[n3->n4:1,n4->n3:6,n4->n6:1,n5->n3:1,n5->n6:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n3",
+          "n4",
+          1
+        ],
+        [
+          "n4",
+          "n3",
+          6
+        ],
+        [
+          "n4",
+          "n6",
+          1
+        ],
+        [
+          "n5",
+          "n3",
+          1
+        ],
+        [
+          "n5",
+          "n6",
+          4
+        ]
+      ],
+      "src": "n5",
+      "dst": "n6"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 8",
+    "full_working_text": "p: n 5 = 0; n 5 - > n 3: 0 + 1 = 1; n 5 - > n 4: 0 + 4 = 4; n 3 - > n 1: 1 + 1 = 2; n 4 - > n 6: 2 + 6 = 8; min = 8 | final: ans: 8",
+    "gen_tokens": 69,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "hallucinated_edge",
+    "first_wrong_step_detail": "n5->n4:0+4=4",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_39",
+    "family": "sp",
+    "spec": "sp | src=n5 | dst=n6 | edges=[n2->n5:5,n5->n6:4,n1->n4:3,n4->n6:1,n5->n4:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n5",
+          5
+        ],
+        [
+          "n5",
+          "n6",
+          4
+        ],
+        [
+          "n1",
+          "n4",
+          3
+        ],
+        [
+          "n4",
+          "n6",
+          1
+        ],
+        [
+          "n5",
+          "n4",
+          2
+        ]
+      ],
+      "src": "n5",
+      "dst": "n6"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 4",
+    "full_working_text": "p: n 5 = 0; n 5 - > n 6: 0 + 4 = 4; min = 4 | final: ans: 4",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=4 (tracked[n6]=4, true=3)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_40",
+    "family": "sp",
+    "spec": "sp | src=n1 | dst=n5 | edges=[n1->n5:6,n1->n6:2,n2->n1:6,n5->n2:5,n5->n6:5,n6->n5:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n5",
+          6
+        ],
+        [
+          "n1",
+          "n6",
+          2
+        ],
+        [
+          "n2",
+          "n1",
+          6
+        ],
+        [
+          "n5",
+          "n2",
+          5
+        ],
+        [
+          "n5",
+          "n6",
+          5
+        ],
+        [
+          "n6",
+          "n5",
+          2
+        ]
+      ],
+      "src": "n1",
+      "dst": "n5"
+    },
+    "expected_ans": "4",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 1 = 0; n 1 - > n 5: 0 + 6 = 6; n 1 - > n 6: 0 + 2 = 2; min = 6 | final: ans: 6",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=6 (tracked[n5]=6, true=4)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_comp_41",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n5 | edges=[n1->n5:1,n2->n1:1,n4->n5:4,n4->n2:1,n1->n2:6]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n5",
+          1
+        ],
+        [
+          "n2",
+          "n1",
+          1
+        ],
+        [
+          "n4",
+          "n5",
+          4
+        ],
+        [
+          "n4",
+          "n2",
+          1
+        ],
+        [
+          "n1",
+          "n2",
+          6
+        ]
+      ],
+      "src": "n4",
+      "dst": "n5"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 2: 0 + 4 = 4; n 2 - > n 1: 4 + 1 = 5; n 1 - > n 5: 5 + 1 = 6; min = 6 | final: ans: 6",
+    "gen_tokens": 56,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n4->n2:0+4=4 (true w=1)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_42",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n6 | edges=[n1->n6:1,n4->n1:2,n4->n6:5,n6->n5:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n6",
+          1
+        ],
+        [
+          "n4",
+          "n1",
+          2
+        ],
+        [
+          "n4",
+          "n6",
+          5
+        ],
+        [
+          "n6",
+          "n5",
+          4
+        ]
+      ],
+      "src": "n4",
+      "dst": "n6"
+    },
+    "expected_ans": "3",
+    "pred_final": "refuse_unreachable: no path from n 4 to n 6",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 1: 0 + 2 = 2; no n 6 | final: refuse_unreachable: no path from n 4 to n 6",
+    "gen_tokens": 41,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "false_refusal_or_truncation",
+    "first_wrong_step_subtag": "false_refusal",
+    "first_wrong_step_detail": "no n6",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_43",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n6 | edges=[n4->n3:2,n4->n5:5,n4->n6:4,n5->n3:6,n3->n6:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n4",
+          "n3",
+          2
+        ],
+        [
+          "n4",
+          "n5",
+          5
+        ],
+        [
+          "n4",
+          "n6",
+          4
+        ],
+        [
+          "n5",
+          "n3",
+          6
+        ],
+        [
+          "n3",
+          "n6",
+          1
+        ]
+      ],
+      "src": "n4",
+      "dst": "n6"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 7",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 3: 0 + 2 = 2; n 4 - > n 5: 0 + 4 = 4; n 3 - > n 6: 2 + 5 = 7; min = 7 | final: ans: 7",
+    "gen_tokens": 56,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n4->n5:0+4=4 (true w=5)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_45",
+    "family": "sp",
+    "spec": "sp | src=n2 | dst=n3 | edges=[n2->n3:3,n2->n4:1,n4->n3:1,n4->n1:2,n1->n4:6]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n3",
+          3
+        ],
+        [
+          "n2",
+          "n4",
+          1
+        ],
+        [
+          "n4",
+          "n3",
+          1
+        ],
+        [
+          "n4",
+          "n1",
+          2
+        ],
+        [
+          "n1",
+          "n4",
+          6
+        ]
+      ],
+      "src": "n2",
+      "dst": "n3"
+    },
+    "expected_ans": "2",
+    "pred_final": "ans: 3",
+    "full_working_text": "p: n 2 = 0; n 2 - > n 3: 0 + 3 = 3; min = 3 | final: ans: 3",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=3 (tracked[n3]=3, true=2)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_46",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n4 | edges=[n1->n4:2,n4->n1:5,n4->n5:4,n6->n1:1,n6->n4:5]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n4",
+          2
+        ],
+        [
+          "n4",
+          "n1",
+          5
+        ],
+        [
+          "n4",
+          "n5",
+          4
+        ],
+        [
+          "n6",
+          "n1",
+          1
+        ],
+        [
+          "n6",
+          "n4",
+          5
+        ]
+      ],
+      "src": "n6",
+      "dst": "n4"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 7",
+    "full_working_text": "p: n 6 = 0; n 6 - > n 1: 0 + 5 = 5; n 1 - > n 4: 5 + 2 = 7; min = 7 | final: ans: 7",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n6->n1:0+5=5 (true w=1)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_47",
+    "family": "sp",
+    "spec": "sp | src=n5 | dst=n3 | edges=[n3->n4:5,n4->n1:1,n5->n4:1,n5->n3:6,n1->n3:1,n1->n2:3]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n3",
+          "n4",
+          5
+        ],
+        [
+          "n4",
+          "n1",
+          1
+        ],
+        [
+          "n5",
+          "n4",
+          1
+        ],
+        [
+          "n5",
+          "n3",
+          6
+        ],
+        [
+          "n1",
+          "n3",
+          1
+        ],
+        [
+          "n1",
+          "n2",
+          3
+        ]
+      ],
+      "src": "n5",
+      "dst": "n3"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 2",
+    "full_working_text": "p: n 5 = 0; n 5 - > n 4: 0 + 1 = 1; n 5 - > n 1: 0 + 1 = 1; n 1 - > n 2: 1 + 3 = 4; n 1 - > n 3: 1 + 1 = 2; min = 2 | final: ans: 2",
+    "gen_tokens": 69,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "hallucinated_edge",
+    "first_wrong_step_detail": "n5->n1:0+1=1",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_comp_48",
+    "family": "sp",
+    "spec": "sp | src=n2 | dst=n5 | edges=[n1->n5:1,n2->n1:1,n2->n5:4,n6->n2:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n5",
+          1
+        ],
+        [
+          "n2",
+          "n1",
+          1
+        ],
+        [
+          "n2",
+          "n5",
+          4
+        ],
+        [
+          "n6",
+          "n2",
+          4
+        ]
+      ],
+      "src": "n2",
+      "dst": "n5"
+    },
+    "expected_ans": "2",
+    "pred_final": "ans: 4",
+    "full_working_text": "p: n 2 = 0; n 2 - > n 1: 0 + 1 = 1; n 2 - > n 5: 0 + 4 = 4; min = 4 | final: ans: 4",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=4 (tracked[n5]=4, true=2)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_49",
+    "family": "sp",
+    "spec": "sp | src=n5 | dst=n3 | edges=[n5->n6:1,n5->n3:3,n6->n3:1,n4->n5:3]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n5",
+          "n6",
+          1
+        ],
+        [
+          "n5",
+          "n3",
+          3
+        ],
+        [
+          "n6",
+          "n3",
+          1
+        ],
+        [
+          "n4",
+          "n5",
+          3
+        ]
+      ],
+      "src": "n5",
+      "dst": "n3"
+    },
+    "expected_ans": "2",
+    "pred_final": "ans: 4",
+    "full_working_text": "p: n 5 = 0; n 5 - > n 6: 0 + 1 = 1; n 6 - > n 3: 1 + 3 = 4; min = 4 | final: ans: 4",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n6->n3:1+3=4 (true w=1)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_51",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n3 | edges=[n2->n3:1,n4->n3:4,n5->n2:4,n4->n2:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n3",
+          1
+        ],
+        [
+          "n4",
+          "n3",
+          4
+        ],
+        [
+          "n5",
+          "n2",
+          4
+        ],
+        [
+          "n4",
+          "n2",
+          1
+        ]
+      ],
+      "src": "n4",
+      "dst": "n3"
+    },
+    "expected_ans": "2",
+    "pred_final": "ans: 4",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 3: 0 + 4 = 4; min = 4 | final: ans: 4",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=4 (tracked[n3]=4, true=2)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_52",
+    "family": "sp",
+    "spec": "sp | src=n2 | dst=n1 | edges=[n2->n1:6,n2->n3:2,n3->n1:2,n4->n3:6]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n1",
+          6
+        ],
+        [
+          "n2",
+          "n3",
+          2
+        ],
+        [
+          "n3",
+          "n1",
+          2
+        ],
+        [
+          "n4",
+          "n3",
+          6
+        ]
+      ],
+      "src": "n2",
+      "dst": "n1"
+    },
+    "expected_ans": "4",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 2 = 0; n 2 - > n 1: 0 + 6 = 6; min = 6 | final: ans: 6",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=6 (tracked[n1]=6, true=4)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_53",
+    "family": "sp",
+    "spec": "sp | src=n2 | dst=n1 | edges=[n2->n1:5,n1->n6:6,n6->n1:1,n3->n6:1,n2->n3:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n1",
+          5
+        ],
+        [
+          "n1",
+          "n6",
+          6
+        ],
+        [
+          "n6",
+          "n1",
+          1
+        ],
+        [
+          "n3",
+          "n6",
+          1
+        ],
+        [
+          "n2",
+          "n3",
+          1
+        ]
+      ],
+      "src": "n2",
+      "dst": "n1"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 5",
+    "full_working_text": "p: n 2 = 0; n 2 - > n 1: 0 + 5 = 5; min = 5 | final: ans: 5",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=5 (tracked[n1]=5, true=3)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_54",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n4 | edges=[n2->n4:2,n4->n2:6,n5->n4:4,n6->n2:1,n6->n4:6]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n4",
+          2
+        ],
+        [
+          "n4",
+          "n2",
+          6
+        ],
+        [
+          "n5",
+          "n4",
+          4
+        ],
+        [
+          "n6",
+          "n2",
+          1
+        ],
+        [
+          "n6",
+          "n4",
+          6
+        ]
+      ],
+      "src": "n6",
+      "dst": "n4"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 8",
+    "full_working_text": "p: n 6 = 0; n 6 - > n 2: 0 + 6 = 6; n 2 - > n 4: 6 + 2 = 8; min = 8 | final: ans: 8",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n6->n2:0+6=6 (true w=1)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_55",
+    "family": "sp",
+    "spec": "sp | src=n2 | dst=n1 | edges=[n2->n1:5,n2->n4:6,n2->n6:2,n6->n1:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n1",
+          5
+        ],
+        [
+          "n2",
+          "n4",
+          6
+        ],
+        [
+          "n2",
+          "n6",
+          2
+        ],
+        [
+          "n6",
+          "n1",
+          2
+        ]
+      ],
+      "src": "n2",
+      "dst": "n1"
+    },
+    "expected_ans": "4",
+    "pred_final": "ans: 5",
+    "full_working_text": "p: n 2 = 0; n 2 - > n 1: 0 + 5 = 5; min = 5 | final: ans: 5",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=5 (tracked[n1]=5, true=4)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_56",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n6 | edges=[n1->n2:4,n1->n3:4,n1->n6:1,n4->n3:6,n4->n5:1,n4->n6:4,n5->n1:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n2",
+          4
+        ],
+        [
+          "n1",
+          "n3",
+          4
+        ],
+        [
+          "n1",
+          "n6",
+          1
+        ],
+        [
+          "n4",
+          "n3",
+          6
+        ],
+        [
+          "n4",
+          "n5",
+          1
+        ],
+        [
+          "n4",
+          "n6",
+          4
+        ],
+        [
+          "n5",
+          "n1",
+          1
+        ]
+      ],
+      "src": "n4",
+      "dst": "n6"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 3: 0 + 6 = 6; n 4 - > n 5: 0 + 1 = 1; n 5 - > n 1: 1 + 4 = 5; n 1 - > n 6: 5 + 1 = 6; min = 6 | final: ans: 6",
+    "gen_tokens": 69,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n5->n1:1+4=5 (true w=1)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 7
+    }
+  },
+  {
+    "id": "diag_sp_comp_57",
+    "family": "sp",
+    "spec": "sp | src=n5 | dst=n4 | edges=[n5->n3:2,n3->n2:6,n2->n1:5,n5->n4:6,n3->n4:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n5",
+          "n3",
+          2
+        ],
+        [
+          "n3",
+          "n2",
+          6
+        ],
+        [
+          "n2",
+          "n1",
+          5
+        ],
+        [
+          "n5",
+          "n4",
+          6
+        ],
+        [
+          "n3",
+          "n4",
+          2
+        ]
+      ],
+      "src": "n5",
+      "dst": "n4"
+    },
+    "expected_ans": "4",
+    "pred_final": "ans: 13",
+    "full_working_text": "p: n 5 = 0; n 5 - > n 3: 0 + 2 = 2; n 3 - > n 2: 2 + 6 = 8; n 2 - > n 1: 8 + 5 = 13; n 2 - > n 4: 8 + 5 = 13; min = 13 | final: ans: 13",
+    "gen_tokens": 73,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "hallucinated_edge",
+    "first_wrong_step_detail": "n2->n4:8+5=13",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_58",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n6 | edges=[n1->n3:6,n3->n6:1,n4->n3:1,n4->n6:6]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n3",
+          6
+        ],
+        [
+          "n3",
+          "n6",
+          1
+        ],
+        [
+          "n4",
+          "n3",
+          1
+        ],
+        [
+          "n4",
+          "n6",
+          6
+        ]
+      ],
+      "src": "n4",
+      "dst": "n6"
+    },
+    "expected_ans": "2",
+    "pred_final": "refuse_unreachable: no path from n 4 to n 6",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 3: 0 + 1 = 1; no n 6 | final: refuse_unreachable: no path from n 4 to n 6",
+    "gen_tokens": 41,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "false_refusal_or_truncation",
+    "first_wrong_step_subtag": "false_refusal",
+    "first_wrong_step_detail": "no n6",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_59",
+    "family": "sp",
+    "spec": "sp | src=n3 | dst=n6 | edges=[n1->n4:3,n5->n6:1,n3->n1:1,n1->n3:4,n1->n5:1,n4->n3:5,n3->n6:6]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n4",
+          3
+        ],
+        [
+          "n5",
+          "n6",
+          1
+        ],
+        [
+          "n3",
+          "n1",
+          1
+        ],
+        [
+          "n1",
+          "n3",
+          4
+        ],
+        [
+          "n1",
+          "n5",
+          1
+        ],
+        [
+          "n4",
+          "n3",
+          5
+        ],
+        [
+          "n3",
+          "n6",
+          6
+        ]
+      ],
+      "src": "n3",
+      "dst": "n6"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 4",
+    "full_working_text": "p: n 3 = 0; n 3 - > n 1: 0 + 1 = 1; n 1 - > n 4: 1 + 3 = 4; n 4 - > n 5: 4 + 5 = 9; n 1 - > n 6: 1 + 3 = 4; min = 4 | final: ans: 4",
+    "gen_tokens": 69,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "hallucinated_edge",
+    "first_wrong_step_detail": "n4->n5:4+5=9",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 7
+    }
+  },
+  {
+    "id": "diag_sp_comp_60",
+    "family": "sp",
+    "spec": "sp | src=n5 | dst=n1 | edges=[n4->n1:2,n5->n1:6,n5->n2:4,n5->n4:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n4",
+          "n1",
+          2
+        ],
+        [
+          "n5",
+          "n1",
+          6
+        ],
+        [
+          "n5",
+          "n2",
+          4
+        ],
+        [
+          "n5",
+          "n4",
+          1
+        ]
+      ],
+      "src": "n5",
+      "dst": "n1"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 5 = 0; n 5 - > n 1: 0 + 6 = 6; min = 6 | final: ans: 6",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=6 (tracked[n1]=6, true=3)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_61",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n1 | edges=[n4->n6:2,n1->n4:3,n4->n1:5,n6->n1:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n4",
+          "n6",
+          2
+        ],
+        [
+          "n1",
+          "n4",
+          3
+        ],
+        [
+          "n4",
+          "n1",
+          5
+        ],
+        [
+          "n6",
+          "n1",
+          1
+        ]
+      ],
+      "src": "n4",
+      "dst": "n1"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 1",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 6: 0 + 2 = 2; n 4 - > n 1: 0 + 1 = 1; min = 1 | final: ans: 1",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n4->n1:0+1=1 (true w=5)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_62",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n1 | edges=[n2->n1:1,n3->n2:1,n3->n4:5,n4->n1:6,n4->n3:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n1",
+          1
+        ],
+        [
+          "n3",
+          "n2",
+          1
+        ],
+        [
+          "n3",
+          "n4",
+          5
+        ],
+        [
+          "n4",
+          "n1",
+          6
+        ],
+        [
+          "n4",
+          "n3",
+          1
+        ]
+      ],
+      "src": "n4",
+      "dst": "n1"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 1: 0 + 6 = 6; n 4 - > n 3: 0 + 1 = 1; min = 6 | final: ans: 6",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=6 (tracked[n1]=6, true=3)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_63",
+    "family": "sp",
+    "spec": "sp | src=n1 | dst=n4 | edges=[n1->n6:5,n5->n4:2,n1->n4:6,n1->n5:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n6",
+          5
+        ],
+        [
+          "n5",
+          "n4",
+          2
+        ],
+        [
+          "n1",
+          "n4",
+          6
+        ],
+        [
+          "n1",
+          "n5",
+          1
+        ]
+      ],
+      "src": "n1",
+      "dst": "n4"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 5",
+    "full_working_text": "p: n 1 = 0; n 1 - > n 6: 0 + 5 = 5; n 1 - > n 4: 0 + 6 = 6; min = 5 | final: ans: 5",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=5 (tracked[n4]=6, true=3)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_64",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n2 | edges=[n1->n2:6,n1->n6:5,n3->n2:2,n6->n1:4,n6->n2:5,n6->n3:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n2",
+          6
+        ],
+        [
+          "n1",
+          "n6",
+          5
+        ],
+        [
+          "n3",
+          "n2",
+          2
+        ],
+        [
+          "n6",
+          "n1",
+          4
+        ],
+        [
+          "n6",
+          "n2",
+          5
+        ],
+        [
+          "n6",
+          "n3",
+          2
+        ]
+      ],
+      "src": "n6",
+      "dst": "n2"
+    },
+    "expected_ans": "4",
+    "pred_final": "ans: 10",
+    "full_working_text": "p: n 6 = 0; n 6 - > n 1: 0 + 4 = 4; n 6 - > n 3: 0 + 2 = 2; n 1 - > n 2: 4 + 6 = 10; min = 10 | final: ans: 10",
+    "gen_tokens": 59,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=10 (tracked[n2]=10, true=4)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_h1_0",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n1 | edges=[n6->n3:3,n3->n1:3,n6->n1:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n6",
+          "n3",
+          3
+        ],
+        [
+          "n3",
+          "n1",
+          3
+        ],
+        [
+          "n6",
+          "n1",
+          2
+        ]
+      ],
+      "src": "n6",
+      "dst": "n1"
+    },
+    "expected_ans": "2",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 6 = 0; n 6 - > n 3: 0 + 3 = 3; n 3 - > n 1: 3 + 3 = 6; min = 6 | final: ans: 6",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=6 (tracked[n1]=6, true=2)",
+    "meta": {
+      "target_hops": 1,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 3
+    }
+  },
+  {
+    "id": "diag_sp_h1_5",
+    "family": "sp",
+    "spec": "sp | src=n1 | dst=n4 | edges=[n1->n4:5,n2->n4:3,n6->n1:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n4",
+          5
+        ],
+        [
+          "n2",
+          "n4",
+          3
+        ],
+        [
+          "n6",
+          "n1",
+          4
+        ]
+      ],
+      "src": "n1",
+      "dst": "n4"
+    },
+    "expected_ans": "5",
+    "pred_final": "refuse_unreachable: no path from n 1 to n 4",
+    "full_working_text": "p: n 1 = 0; n 1 - > n 4: 0 + 5 = 5; no n 4 | final: refuse_unreachable: no path from n 1 to n 4",
+    "gen_tokens": 41,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "false_refusal_or_truncation",
+    "first_wrong_step_subtag": "false_refusal",
+    "first_wrong_step_detail": "no n4",
+    "meta": {
+      "target_hops": 1,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 3
+    }
+  },
+  {
+    "id": "diag_sp_h1_9",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n6 | edges=[n1->n4:4,n4->n1:6,n4->n2:2,n4->n6:6,n6->n1:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n4",
+          4
+        ],
+        [
+          "n4",
+          "n1",
+          6
+        ],
+        [
+          "n4",
+          "n2",
+          2
+        ],
+        [
+          "n4",
+          "n6",
+          6
+        ],
+        [
+          "n6",
+          "n1",
+          2
+        ]
+      ],
+      "src": "n4",
+      "dst": "n6"
+    },
+    "expected_ans": "6",
+    "pred_final": "ans: 10",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 1: 0 + 6 = 6; n 4 - > n 2: 0 + 2 = 2; n 1 - > n 4: 6 + 4 = 10; min = 10 | final: ans: 10",
+    "gen_tokens": 59,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=10 (tracked[n6]=None, true=6)",
+    "meta": {
+      "target_hops": 1,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h1_10",
+    "family": "sp",
+    "spec": "sp | src=n2 | dst=n1 | edges=[n4->n1:3,n2->n4:4,n2->n1:5]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n4",
+          "n1",
+          3
+        ],
+        [
+          "n2",
+          "n4",
+          4
+        ],
+        [
+          "n2",
+          "n1",
+          5
+        ]
+      ],
+      "src": "n2",
+      "dst": "n1"
+    },
+    "expected_ans": "5",
+    "pred_final": "ans: 7",
+    "full_working_text": "p: n 2 = 0; n 2 - > n 4: 0 + 4 = 4; n 4 - > n 1: 4 + 3 = 7; min = 7 | final: ans: 7",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=7 (tracked[n1]=7, true=5)",
+    "meta": {
+      "target_hops": 1,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 3
+    }
+  },
+  {
+    "id": "diag_sp_h1_11",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n4 | edges=[n1->n4:3,n2->n1:2,n2->n5:4,n2->n6:4,n6->n4:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n4",
+          3
+        ],
+        [
+          "n2",
+          "n1",
+          2
+        ],
+        [
+          "n2",
+          "n5",
+          4
+        ],
+        [
+          "n2",
+          "n6",
+          4
+        ],
+        [
+          "n6",
+          "n4",
+          2
+        ]
+      ],
+      "src": "n6",
+      "dst": "n4"
+    },
+    "expected_ans": "2",
+    "pred_final": "refuse_unreachable: no path from n 6 to n 4",
+    "full_working_text": "p: missing; no n 4 | final: refuse_unreachable: no path from n 6 to n 4",
+    "gen_tokens": 27,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "false_refusal_or_truncation",
+    "first_wrong_step_subtag": "false_refusal",
+    "first_wrong_step_detail": "missing",
+    "meta": {
+      "target_hops": 1,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h1_22",
+    "family": "sp",
+    "spec": "sp | src=n3 | dst=n6 | edges=[n3->n1:4,n3->n6:3]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n3",
+          "n1",
+          4
+        ],
+        [
+          "n3",
+          "n6",
+          3
+        ]
+      ],
+      "src": "n3",
+      "dst": "n6"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 4",
+    "full_working_text": "p: n 3 = 0; n 3 - > n 1: 0 + 4 = 4; n 3 - > n 6: 0 + 3 = 3; min = 4 | final: ans: 4",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "picked_worse_min",
+    "first_wrong_step_detail": "min=4 (tracked[n6]=3)",
+    "meta": {
+      "target_hops": 1,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 2
+    }
+  },
+  {
+    "id": "diag_sp_h2_4",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n4 | edges=[n5->n2:5,n6->n5:3,n1->n6:6,n3->n4:2,n5->n4:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n5",
+          "n2",
+          5
+        ],
+        [
+          "n6",
+          "n5",
+          3
+        ],
+        [
+          "n1",
+          "n6",
+          6
+        ],
+        [
+          "n3",
+          "n4",
+          2
+        ],
+        [
+          "n5",
+          "n4",
+          1
+        ]
+      ],
+      "src": "n6",
+      "dst": "n4"
+    },
+    "expected_ans": "4",
+    "pred_final": "ans: 10",
+    "full_working_text": "p: n 6 = 0; n 6 - > n 5: 0 + 5 = 5; n 5 - > n 2: 5 + 5 = 10; n 5 - > n 4: 5 + 1 = 6; min = 10 | final: ans: 10",
+    "gen_tokens": 59,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n6->n5:0+5=5 (true w=3)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 2,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h2_5",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n5 | edges=[n1->n4:5,n2->n6:6,n4->n6:4,n5->n3:4,n6->n5:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n4",
+          5
+        ],
+        [
+          "n2",
+          "n6",
+          6
+        ],
+        [
+          "n4",
+          "n6",
+          4
+        ],
+        [
+          "n5",
+          "n3",
+          4
+        ],
+        [
+          "n6",
+          "n5",
+          2
+        ]
+      ],
+      "src": "n4",
+      "dst": "n5"
+    },
+    "expected_ans": "6",
+    "pred_final": "refuse_unreachable: no path from n 4 to n 5",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 6: 0 + 4 = 4; no n 5 | final: refuse_unreachable: no path from n 4 to n 5",
+    "gen_tokens": 41,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "false_refusal_or_truncation",
+    "first_wrong_step_subtag": "false_refusal",
+    "first_wrong_step_detail": "no n5",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 2,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h2_7",
+    "family": "sp",
+    "spec": "sp | src=n1 | dst=n6 | edges=[n1->n2:2,n1->n4:4,n2->n5:5,n2->n6:2,n6->n1:6]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n2",
+          2
+        ],
+        [
+          "n1",
+          "n4",
+          4
+        ],
+        [
+          "n2",
+          "n5",
+          5
+        ],
+        [
+          "n2",
+          "n6",
+          2
+        ],
+        [
+          "n6",
+          "n1",
+          6
+        ]
+      ],
+      "src": "n1",
+      "dst": "n6"
+    },
+    "expected_ans": "4",
+    "pred_final": "ans: 12",
+    "full_working_text": "p: n 1 = 0; n 1 - > n 2: 0 + 2 = 2; n 1 - > n 4: 0 + 4 = 4; n 2 - > n 5: 2 + 5 = 7; n 2 - > n 6: 7 + 5 = 12; min = 12 | final: ans: 12",
+    "gen_tokens": 72,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n2->n6:7+5=12 (true w=2)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 2,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h2_8",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n3 | edges=[n4->n6:2,n3->n4:5,n6->n1:2,n6->n3:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n4",
+          "n6",
+          2
+        ],
+        [
+          "n3",
+          "n4",
+          5
+        ],
+        [
+          "n6",
+          "n1",
+          2
+        ],
+        [
+          "n6",
+          "n3",
+          4
+        ]
+      ],
+      "src": "n4",
+      "dst": "n3"
+    },
+    "expected_ans": "6",
+    "pred_final": "ans: 2",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 6: 0 + 2 = 2; n 6 - > n 3: 0 + 4 = 4; min = 2 | final: ans: 2",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_addition",
+    "first_wrong_step_subtag": "wrong_base_dist_du",
+    "first_wrong_step_detail": "n6->n3:0+4=4 (tracked[n6]=2)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 2,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_h2_13",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n3 | edges=[n3->n2:6,n4->n3:2,n6->n4:5]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n3",
+          "n2",
+          6
+        ],
+        [
+          "n4",
+          "n3",
+          2
+        ],
+        [
+          "n6",
+          "n4",
+          5
+        ]
+      ],
+      "src": "n6",
+      "dst": "n3"
+    },
+    "expected_ans": "7",
+    "pred_final": "refuse_unreachable: no path from n 6 to n 3",
+    "full_working_text": "p: n 6 = 0; n 6 - > n 4: 0 + 2 = 2; no n 3 | final: refuse_unreachable: no path from n 6 to n 3",
+    "gen_tokens": 41,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n6->n4:0+2=2 (true w=5)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 2,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 3
+    }
+  },
+  {
+    "id": "diag_sp_h2_14",
+    "family": "sp",
+    "spec": "sp | src=n2 | dst=n4 | edges=[n2->n6:5,n2->n1:2,n1->n5:2,n6->n4:6,n5->n1:5]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n6",
+          5
+        ],
+        [
+          "n2",
+          "n1",
+          2
+        ],
+        [
+          "n1",
+          "n5",
+          2
+        ],
+        [
+          "n6",
+          "n4",
+          6
+        ],
+        [
+          "n5",
+          "n1",
+          5
+        ]
+      ],
+      "src": "n2",
+      "dst": "n4"
+    },
+    "expected_ans": "11",
+    "pred_final": "refuse_unreachable: no path from n 2 to n 4",
+    "full_working_text": "p: n 2 = 0; n 2 - > n 6: 0 + 5 = 5; no n 4 | final: refuse_unreachable: no path from n 2 to n 4",
+    "gen_tokens": 41,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "false_refusal_or_truncation",
+    "first_wrong_step_subtag": "false_refusal",
+    "first_wrong_step_detail": "no n4",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 2,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h2_17",
+    "family": "sp",
+    "spec": "sp | src=n1 | dst=n6 | edges=[n1->n4:3,n4->n1:4,n4->n6:6]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n4",
+          3
+        ],
+        [
+          "n4",
+          "n1",
+          4
+        ],
+        [
+          "n4",
+          "n6",
+          6
+        ]
+      ],
+      "src": "n1",
+      "dst": "n6"
+    },
+    "expected_ans": "9",
+    "pred_final": "refuse_unreachable: no path from n 1 to n 6",
+    "full_working_text": "p: missing; no n 6 | final: refuse_unreachable: no path from n 1 to n 6",
+    "gen_tokens": 27,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "false_refusal_or_truncation",
+    "first_wrong_step_subtag": "false_refusal",
+    "first_wrong_step_detail": "missing",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 2,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 3
+    }
+  },
+  {
+    "id": "diag_sp_h2_18",
+    "family": "sp",
+    "spec": "sp | src=n3 | dst=n6 | edges=[n4->n6:1,n5->n6:2,n4->n5:2,n6->n5:2,n3->n4:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n4",
+          "n6",
+          1
+        ],
+        [
+          "n5",
+          "n6",
+          2
+        ],
+        [
+          "n4",
+          "n5",
+          2
+        ],
+        [
+          "n6",
+          "n5",
+          2
+        ],
+        [
+          "n3",
+          "n4",
+          2
+        ]
+      ],
+      "src": "n3",
+      "dst": "n6"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 5",
+    "full_working_text": "p: n 3 = 0; n 3 - > n 4: 0 + 2 = 2; n 4 - > n 5: 2 + 1 = 3; n 5 - > n 6: 3 + 2 = 5; min = 5 | final: ans: 5",
+    "gen_tokens": 56,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n4->n5:2+1=3 (true w=2)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 2,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h3_0",
+    "family": "sp",
+    "spec": "sp | src=n1 | dst=n5 | edges=[n6->n5:5,n4->n2:3,n2->n5:1,n3->n2:4,n5->n2:6,n1->n3:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n6",
+          "n5",
+          5
+        ],
+        [
+          "n4",
+          "n2",
+          3
+        ],
+        [
+          "n2",
+          "n5",
+          1
+        ],
+        [
+          "n3",
+          "n2",
+          4
+        ],
+        [
+          "n5",
+          "n2",
+          6
+        ],
+        [
+          "n1",
+          "n3",
+          1
+        ]
+      ],
+      "src": "n1",
+      "dst": "n5"
+    },
+    "expected_ans": "6",
+    "pred_final": "ans: 3",
+    "full_working_text": "p: n 1 = 0; n 1 - > n 5: 0 + 3 = 3; min = 3 | final: ans: 3",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "hallucinated_edge",
+    "first_wrong_step_detail": "n1->n5:0+3=3",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 3,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_h3_1",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n1 | edges=[n2->n5:3,n5->n1:4,n6->n2:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n5",
+          3
+        ],
+        [
+          "n5",
+          "n1",
+          4
+        ],
+        [
+          "n6",
+          "n2",
+          1
+        ]
+      ],
+      "src": "n6",
+      "dst": "n1"
+    },
+    "expected_ans": "8",
+    "pred_final": "refuse_unreachable: no path from n 6 to n 1",
+    "full_working_text": "p: n 6 = 0; n 6 - > n 2: 0 + 1 = 1; no n 1 | final: refuse_unreachable: no path from n 6 to n 1",
+    "gen_tokens": 41,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "false_refusal_or_truncation",
+    "first_wrong_step_subtag": "false_refusal",
+    "first_wrong_step_detail": "no n1",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 3,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 3
+    }
+  },
+  {
+    "id": "diag_sp_h3_4",
+    "family": "sp",
+    "spec": "sp | src=n2 | dst=n1 | edges=[n6->n1:2,n5->n6:1,n2->n5:4,n1->n4:3,n1->n2:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n6",
+          "n1",
+          2
+        ],
+        [
+          "n5",
+          "n6",
+          1
+        ],
+        [
+          "n2",
+          "n5",
+          4
+        ],
+        [
+          "n1",
+          "n4",
+          3
+        ],
+        [
+          "n1",
+          "n2",
+          2
+        ]
+      ],
+      "src": "n2",
+      "dst": "n1"
+    },
+    "expected_ans": "7",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 2 = 0; n 2 - > n 5: 0 + 4 = 4; n 2 - > n 5: 0 + 4 = 4; n 5 - > n 6: 4 + 1 = 5; n 6 - > n 1: 4 + 2 = 6; min = 6 | final: ans: 6",
+    "gen_tokens": 69,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_addition",
+    "first_wrong_step_subtag": "wrong_base_dist_du",
+    "first_wrong_step_detail": "n6->n1:4+2=6 (tracked[n6]=5)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 3,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h3_6",
+    "family": "sp",
+    "spec": "sp | src=n1 | dst=n3 | edges=[n6->n5:4,n1->n4:3,n5->n2:4,n2->n3:3,n2->n5:4,n4->n2:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n6",
+          "n5",
+          4
+        ],
+        [
+          "n1",
+          "n4",
+          3
+        ],
+        [
+          "n5",
+          "n2",
+          4
+        ],
+        [
+          "n2",
+          "n3",
+          3
+        ],
+        [
+          "n2",
+          "n5",
+          4
+        ],
+        [
+          "n4",
+          "n2",
+          4
+        ]
+      ],
+      "src": "n1",
+      "dst": "n3"
+    },
+    "expected_ans": "10",
+    "pred_final": "ans: 11",
+    "full_working_text": "p: n 1 = 0; n 1 - > n 4: 0 + 3 = 3; n 1 - > n 2: 0 + 3 = 3; n 4 - > n 5: 3 + 4 = 7; n 5 - > n 3: 7 + 4 = 11; min = 11 | final: ans: 11",
+    "gen_tokens": 72,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "hallucinated_edge",
+    "first_wrong_step_detail": "n1->n2:0+3=3",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 3,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_h3_7",
+    "family": "sp",
+    "spec": "sp | src=n2 | dst=n4 | edges=[n1->n4:1,n1->n5:5,n1->n6:3,n2->n3:4,n3->n1:1,n6->n1:3,n6->n4:5]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n4",
+          1
+        ],
+        [
+          "n1",
+          "n5",
+          5
+        ],
+        [
+          "n1",
+          "n6",
+          3
+        ],
+        [
+          "n2",
+          "n3",
+          4
+        ],
+        [
+          "n3",
+          "n1",
+          1
+        ],
+        [
+          "n6",
+          "n1",
+          3
+        ],
+        [
+          "n6",
+          "n4",
+          5
+        ]
+      ],
+      "src": "n2",
+      "dst": "n4"
+    },
+    "expected_ans": "6",
+    "pred_final": "ans: 10",
+    "full_working_text": "p: n 2 = 0; n 2 - > n 3: 0 + 4 = 4; n 3 - > n 1: 4 + 1 = 5; n 1 - > n 4: 5 + 5 = 10; min = 10 | final: ans: 10",
+    "gen_tokens": 59,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n1->n4:5+5=10 (true w=1)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 3,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 7
+    }
+  },
+  {
+    "id": "diag_sp_h3_9",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n4 | edges=[n1->n3:4,n3->n4:2,n3->n6:3,n6->n1:1,n6->n3:6]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n3",
+          4
+        ],
+        [
+          "n3",
+          "n4",
+          2
+        ],
+        [
+          "n3",
+          "n6",
+          3
+        ],
+        [
+          "n6",
+          "n1",
+          1
+        ],
+        [
+          "n6",
+          "n3",
+          6
+        ]
+      ],
+      "src": "n6",
+      "dst": "n4"
+    },
+    "expected_ans": "7",
+    "pred_final": "ans: 8",
+    "full_working_text": "p: n 6 = 0; n 6 - > n 3: 0 + 6 = 6; n 6 - > n 1: 0 + 1 = 1; n 3 - > n 4: 6 + 2 = 8; min = 8 | final: ans: 8",
+    "gen_tokens": 56,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=8 (tracked[n4]=8, true=7)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 2,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h3_10",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n6 | edges=[n2->n3:1,n4->n2:4,n3->n6:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n3",
+          1
+        ],
+        [
+          "n4",
+          "n2",
+          4
+        ],
+        [
+          "n3",
+          "n6",
+          2
+        ]
+      ],
+      "src": "n4",
+      "dst": "n6"
+    },
+    "expected_ans": "7",
+    "pred_final": "refuse_unreachable: no path from n 4 to n 6",
+    "full_working_text": "p: missing; no n 6 | final: refuse_unreachable: no path from n 4 to n 6",
+    "gen_tokens": 27,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "false_refusal_or_truncation",
+    "first_wrong_step_subtag": "false_refusal",
+    "first_wrong_step_detail": "missing",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 3,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 3
+    }
+  },
+  {
+    "id": "diag_sp_h3_11",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n5 | edges=[n1->n6:1,n4->n1:3,n5->n4:5,n5->n6:4,n6->n5:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n6",
+          1
+        ],
+        [
+          "n4",
+          "n1",
+          3
+        ],
+        [
+          "n5",
+          "n4",
+          5
+        ],
+        [
+          "n5",
+          "n6",
+          4
+        ],
+        [
+          "n6",
+          "n5",
+          1
+        ]
+      ],
+      "src": "n4",
+      "dst": "n5"
+    },
+    "expected_ans": "5",
+    "pred_final": "ans: 4",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 1: 0 + 3 = 3; n 1 - > n 6: 3 + 1 = 4; min = 4 | final: ans: 4",
+    "gen_tokens": 43,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=4 (tracked[n5]=None, true=5)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 3,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h3_12",
+    "family": "sp",
+    "spec": "sp | src=n1 | dst=n2 | edges=[n3->n2:3,n1->n4:4,n2->n3:6,n3->n1:5,n4->n3:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n3",
+          "n2",
+          3
+        ],
+        [
+          "n1",
+          "n4",
+          4
+        ],
+        [
+          "n2",
+          "n3",
+          6
+        ],
+        [
+          "n3",
+          "n1",
+          5
+        ],
+        [
+          "n4",
+          "n3",
+          4
+        ]
+      ],
+      "src": "n1",
+      "dst": "n2"
+    },
+    "expected_ans": "11",
+    "pred_final": "ans: 12",
+    "full_working_text": "p: n 1 = 0; n 1 - > n 4: 0 + 4 = 4; n 1 - > n 3: 0 + 4 = 4; n 4 - > n 3: 4 + 4 = 8; n 3 - > n 2: 8 + 4 = 12; min = 12 | final: ans: 12",
+    "gen_tokens": 72,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "reversed_arrow",
+    "first_wrong_step_detail": "n1->n3:0+4=4",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 3,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h3_13",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n3 | edges=[n1->n3:3,n1->n4:6,n3->n2:5,n4->n1:4,n6->n4:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n3",
+          3
+        ],
+        [
+          "n1",
+          "n4",
+          6
+        ],
+        [
+          "n3",
+          "n2",
+          5
+        ],
+        [
+          "n4",
+          "n1",
+          4
+        ],
+        [
+          "n6",
+          "n4",
+          1
+        ]
+      ],
+      "src": "n6",
+      "dst": "n3"
+    },
+    "expected_ans": "8",
+    "pred_final": "refuse_unreachable: no path from n 6 to n 3",
+    "full_working_text": "p: n 6 = 0; n 6 - > n 4: 0 + 1 = 1; no n 3 | final: refuse_unreachable: no path from n 6 to n 3",
+    "gen_tokens": 41,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "false_refusal_or_truncation",
+    "first_wrong_step_subtag": "false_refusal",
+    "first_wrong_step_detail": "no n3",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 3,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h3_14",
+    "family": "sp",
+    "spec": "sp | src=n2 | dst=n5 | edges=[n6->n3:4,n3->n6:2,n3->n5:3,n5->n3:5,n2->n6:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n6",
+          "n3",
+          4
+        ],
+        [
+          "n3",
+          "n6",
+          2
+        ],
+        [
+          "n3",
+          "n5",
+          3
+        ],
+        [
+          "n5",
+          "n3",
+          5
+        ],
+        [
+          "n2",
+          "n6",
+          4
+        ]
+      ],
+      "src": "n2",
+      "dst": "n5"
+    },
+    "expected_ans": "11",
+    "pred_final": "refuse_unreachable: no path from n 2 to n 5",
+    "full_working_text": "p: n 2 = 0; n 2 - > n 3: 0 + 4 = 4; n 3 - > n 6: 4 + 2 = 6; no n 5 | final: refuse_unreachable: no path from n 2 to n 5",
+    "gen_tokens": 54,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "hallucinated_edge",
+    "first_wrong_step_detail": "n2->n3:0+4=4",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 3,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h4_1",
+    "family": "sp",
+    "spec": "sp | src=n2 | dst=n5 | edges=[n6->n4:1,n6->n5:6,n3->n2:3,n5->n4:4,n4->n5:4,n3->n6:3,n2->n3:3]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n6",
+          "n4",
+          1
+        ],
+        [
+          "n6",
+          "n5",
+          6
+        ],
+        [
+          "n3",
+          "n2",
+          3
+        ],
+        [
+          "n5",
+          "n4",
+          4
+        ],
+        [
+          "n4",
+          "n5",
+          4
+        ],
+        [
+          "n3",
+          "n6",
+          3
+        ],
+        [
+          "n2",
+          "n3",
+          3
+        ]
+      ],
+      "src": "n2",
+      "dst": "n5"
+    },
+    "expected_ans": "11",
+    "pred_final": "ans: 12",
+    "full_working_text": "p: n 2 = 0; n 2 - > n 4: 0 + 6 = 6; n 4 - > n 5: 6 + 6 = 12; min = 12 | final: ans: 12",
+    "gen_tokens": 46,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "hallucinated_edge",
+    "first_wrong_step_detail": "n2->n4:0+6=6",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 3,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 7
+    }
+  },
+  {
+    "id": "diag_sp_h4_2",
+    "family": "sp",
+    "spec": "sp | src=n3 | dst=n6 | edges=[n2->n6:4,n3->n4:3,n4->n1:6,n4->n5:4,n5->n2:3,n6->n3:3]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n6",
+          4
+        ],
+        [
+          "n3",
+          "n4",
+          3
+        ],
+        [
+          "n4",
+          "n1",
+          6
+        ],
+        [
+          "n4",
+          "n5",
+          4
+        ],
+        [
+          "n5",
+          "n2",
+          3
+        ],
+        [
+          "n6",
+          "n3",
+          3
+        ]
+      ],
+      "src": "n3",
+      "dst": "n6"
+    },
+    "expected_ans": "14",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 3 = 0; n 3 - > n 4: 0 + 3 = 3; n 4 - > n 1: 3 + 6 = 9; n 4 - > n 5: 3 + 4 = 7; n 5 - > n 6: 3 + 3 = 6; min = 6 | final: ans: 6",
+    "gen_tokens": 69,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "hallucinated_edge",
+    "first_wrong_step_detail": "n5->n6:3+3=6",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_h4_3",
+    "family": "sp",
+    "spec": "sp | src=n1 | dst=n3 | edges=[n5->n2:4,n2->n3:3,n2->n1:5,n6->n5:4,n1->n6:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n5",
+          "n2",
+          4
+        ],
+        [
+          "n2",
+          "n3",
+          3
+        ],
+        [
+          "n2",
+          "n1",
+          5
+        ],
+        [
+          "n6",
+          "n5",
+          4
+        ],
+        [
+          "n1",
+          "n6",
+          4
+        ]
+      ],
+      "src": "n1",
+      "dst": "n3"
+    },
+    "expected_ans": "15",
+    "pred_final": "refuse_unreachable: no path from n 1 to n 3",
+    "full_working_text": "p: n 1 = 0; n 1 - > n 6: 0 + 4 = 4; no n 3 | final: refuse_unreachable: no path from n 1 to n 3",
+    "gen_tokens": 41,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "false_refusal_or_truncation",
+    "first_wrong_step_subtag": "false_refusal",
+    "first_wrong_step_detail": "no n3",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h4_4",
+    "family": "sp",
+    "spec": "sp | src=n3 | dst=n4 | edges=[n1->n2:4,n1->n4:4,n2->n3:4,n2->n5:1,n3->n2:3,n3->n6:6,n5->n1:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n2",
+          4
+        ],
+        [
+          "n1",
+          "n4",
+          4
+        ],
+        [
+          "n2",
+          "n3",
+          4
+        ],
+        [
+          "n2",
+          "n5",
+          1
+        ],
+        [
+          "n3",
+          "n2",
+          3
+        ],
+        [
+          "n3",
+          "n6",
+          6
+        ],
+        [
+          "n5",
+          "n1",
+          2
+        ]
+      ],
+      "src": "n3",
+      "dst": "n4"
+    },
+    "expected_ans": "10",
+    "pred_final": "ans: 13",
+    "full_working_text": "p: n 3 = 0; n 3 - > n 2: 0 + 3 = 3; n 2 - > n 5: 3 + 4 = 7; n 5 - > n 1: 7 + 2 = 9; n 1 - > n 4: 9 + 4 = 13; min = 13 | final: ans: 13",
+    "gen_tokens": 72,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n2->n5:3+4=7 (true w=1)",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 7
+    }
+  },
+  {
+    "id": "diag_sp_h4_5",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n5 | edges=[n3->n2:2,n1->n5:1,n2->n1:2,n2->n5:4,n5->n4:3,n4->n3:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n3",
+          "n2",
+          2
+        ],
+        [
+          "n1",
+          "n5",
+          1
+        ],
+        [
+          "n2",
+          "n1",
+          2
+        ],
+        [
+          "n2",
+          "n5",
+          4
+        ],
+        [
+          "n5",
+          "n4",
+          3
+        ],
+        [
+          "n4",
+          "n3",
+          1
+        ]
+      ],
+      "src": "n4",
+      "dst": "n5"
+    },
+    "expected_ans": "6",
+    "pred_final": "ans: 7",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 3: 0 + 1 = 1; n 3 - > n 2: 1 + 2 = 3; n 2 - > n 1: 3 + 2 = 5; n 2 - > n 5: 3 + 4 = 7; min = 7 | final: ans: 7",
+    "gen_tokens": 69,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=7 (tracked[n5]=7, true=6)",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 3,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_h4_6",
+    "family": "sp",
+    "spec": "sp | src=n3 | dst=n6 | edges=[n1->n5:4,n2->n1:6,n2->n6:2,n3->n1:2,n4->n6:1,n5->n4:3,n6->n5:6]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n5",
+          4
+        ],
+        [
+          "n2",
+          "n1",
+          6
+        ],
+        [
+          "n2",
+          "n6",
+          2
+        ],
+        [
+          "n3",
+          "n1",
+          2
+        ],
+        [
+          "n4",
+          "n6",
+          1
+        ],
+        [
+          "n5",
+          "n4",
+          3
+        ],
+        [
+          "n6",
+          "n5",
+          6
+        ]
+      ],
+      "src": "n3",
+      "dst": "n6"
+    },
+    "expected_ans": "10",
+    "pred_final": "ans: 12",
+    "full_working_text": "p: n 3 = 0; n 3 - > n 1: 0 + 2 = 2; n 3 - > n 4: 0 + 2 = 2; n 1 - > n 5: 2 + 4 = 6; n 5 - > n 6: 6 + 6 = 12; min = 12 | final: ans: 12",
+    "gen_tokens": 72,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "hallucinated_edge",
+    "first_wrong_step_detail": "n3->n4:0+2=2",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 7
+    }
+  },
+  {
+    "id": "diag_sp_h4_7",
+    "family": "sp",
+    "spec": "sp | src=n1 | dst=n3 | edges=[n5->n3:2,n4->n2:3,n2->n6:1,n2->n4:4,n5->n2:5,n2->n1:2,n6->n5:1,n1->n2:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n5",
+          "n3",
+          2
+        ],
+        [
+          "n4",
+          "n2",
+          3
+        ],
+        [
+          "n2",
+          "n6",
+          1
+        ],
+        [
+          "n2",
+          "n4",
+          4
+        ],
+        [
+          "n5",
+          "n2",
+          5
+        ],
+        [
+          "n2",
+          "n1",
+          2
+        ],
+        [
+          "n6",
+          "n5",
+          1
+        ],
+        [
+          "n1",
+          "n2",
+          4
+        ]
+      ],
+      "src": "n1",
+      "dst": "n3"
+    },
+    "expected_ans": "8",
+    "pred_final": "ans: 5",
+    "full_working_text": "p: n 1 = 0; n 1 - > n 2: 0 + 1 = 1; n 2 - > n 6: 1 + 1 = 2; n 2 - > n 3: 1 + 4 = 5; min = 5 | final: ans: 5",
+    "gen_tokens": 56,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n1->n2:0+1=1 (true w=4)",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 8
+    }
+  },
+  {
+    "id": "diag_sp_h4_8",
+    "family": "sp",
+    "spec": "sp | src=n5 | dst=n6 | edges=[n1->n6:4,n3->n1:2,n4->n3:4,n4->n5:2,n5->n4:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n6",
+          4
+        ],
+        [
+          "n3",
+          "n1",
+          2
+        ],
+        [
+          "n4",
+          "n3",
+          4
+        ],
+        [
+          "n4",
+          "n5",
+          2
+        ],
+        [
+          "n5",
+          "n4",
+          4
+        ]
+      ],
+      "src": "n5",
+      "dst": "n6"
+    },
+    "expected_ans": "14",
+    "pred_final": "ans: 10",
+    "full_working_text": "p: n 5 = 0; n 5 - > n 4: 0 + 4 = 4; n 4 - > n 3: 4 + 2 = 6; n 3 - > n 1: 6 + 2 = 8; n 1 - > n 6: 8 + 4 = 10; min = 10 | final: ans: 10",
+    "gen_tokens": 72,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n4->n3:4+2=6 (true w=4)",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h4_9",
+    "family": "sp",
+    "spec": "sp | src=n3 | dst=n5 | edges=[n4->n1:2,n5->n2:5,n2->n4:4,n1->n5:1,n3->n6:4,n4->n6:4,n2->n6:5,n3->n2:3]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n4",
+          "n1",
+          2
+        ],
+        [
+          "n5",
+          "n2",
+          5
+        ],
+        [
+          "n2",
+          "n4",
+          4
+        ],
+        [
+          "n1",
+          "n5",
+          1
+        ],
+        [
+          "n3",
+          "n6",
+          4
+        ],
+        [
+          "n4",
+          "n6",
+          4
+        ],
+        [
+          "n2",
+          "n6",
+          5
+        ],
+        [
+          "n3",
+          "n2",
+          3
+        ]
+      ],
+      "src": "n3",
+      "dst": "n5"
+    },
+    "expected_ans": "10",
+    "pred_final": "ans: 13",
+    "full_working_text": "p: n 3 = 0; n 3 - > n 6: 0 + 4 = 4; n 3 - > n 2: 0 + 4 = 4; n 2 - > n 4: 4 + 4 = 8; n 2 - > n 5: 8 + 4 = 13; min = 13 | final: ans: 13",
+    "gen_tokens": 72,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "wrong_edge_weight",
+    "first_wrong_step_detail": "n3->n2:0+4=4 (true w=3)",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 8
+    }
+  },
+  {
+    "id": "diag_sp_h4_10",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n1 | edges=[n1->n3:2,n2->n4:4,n2->n5:1,n3->n1:6,n4->n2:1,n5->n1:3,n5->n2:2,n6->n4:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n3",
+          2
+        ],
+        [
+          "n2",
+          "n4",
+          4
+        ],
+        [
+          "n2",
+          "n5",
+          1
+        ],
+        [
+          "n3",
+          "n1",
+          6
+        ],
+        [
+          "n4",
+          "n2",
+          1
+        ],
+        [
+          "n5",
+          "n1",
+          3
+        ],
+        [
+          "n5",
+          "n2",
+          2
+        ],
+        [
+          "n6",
+          "n4",
+          1
+        ]
+      ],
+      "src": "n6",
+      "dst": "n1"
+    },
+    "expected_ans": "6",
+    "pred_final": "refuse_unreachable: no path from n 6 to n 1",
+    "full_working_text": "p: missing; no n 1 | final: refuse_unreachable: no path from n 6 to n 1",
+    "gen_tokens": 27,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "false_refusal_or_truncation",
+    "first_wrong_step_subtag": "false_refusal",
+    "first_wrong_step_detail": "missing",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 8
+    }
+  },
+  {
+    "id": "diag_sp_h4_11",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n3 | edges=[n4->n2:4,n5->n6:4,n2->n5:2,n2->n4:2,n3->n2:4,n6->n3:2,n3->n6:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n4",
+          "n2",
+          4
+        ],
+        [
+          "n5",
+          "n6",
+          4
+        ],
+        [
+          "n2",
+          "n5",
+          2
+        ],
+        [
+          "n2",
+          "n4",
+          2
+        ],
+        [
+          "n3",
+          "n2",
+          4
+        ],
+        [
+          "n6",
+          "n3",
+          2
+        ],
+        [
+          "n3",
+          "n6",
+          2
+        ]
+      ],
+      "src": "n4",
+      "dst": "n3"
+    },
+    "expected_ans": "12",
+    "pred_final": "ans: 10",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 2: 0 + 4 = 4; n 2 - > n 5: 4 + 2 = 6; n 5 - > n 3: 6 + 4 = 10; min = 10 | final: ans: 10",
+    "gen_tokens": 59,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "hallucinated_edge",
+    "first_wrong_step_detail": "n5->n3:6+4=10",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 7
+    }
+  },
+  {
+    "id": "diag_sp_h4_12",
+    "family": "sp",
+    "spec": "sp | src=n1 | dst=n2 | edges=[n1->n3:2,n2->n3:2,n3->n4:3,n4->n2:6,n4->n6:4,n6->n2:1,n6->n4:5]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n3",
+          2
+        ],
+        [
+          "n2",
+          "n3",
+          2
+        ],
+        [
+          "n3",
+          "n4",
+          3
+        ],
+        [
+          "n4",
+          "n2",
+          6
+        ],
+        [
+          "n4",
+          "n6",
+          4
+        ],
+        [
+          "n6",
+          "n2",
+          1
+        ],
+        [
+          "n6",
+          "n4",
+          5
+        ]
+      ],
+      "src": "n1",
+      "dst": "n2"
+    },
+    "expected_ans": "10",
+    "pred_final": "ans: 11",
+    "full_working_text": "p: n 1 = 0; n 1 - > n 3: 0 + 2 = 2; n 3 - > n 4: 2 + 3 = 5; n 4 - > n 2: 5 + 6 = 11; min = 11 | final: ans: 11",
+    "gen_tokens": 59,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "min=11 (tracked[n2]=11, true=10)",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 3,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 7
+    }
+  },
+  {
+    "id": "diag_sp_h4_13",
+    "family": "sp",
+    "spec": "sp | src=n5 | dst=n4 | edges=[n2->n4:1,n1->n6:3,n5->n1:1,n4->n6:6,n6->n2:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n4",
+          1
+        ],
+        [
+          "n1",
+          "n6",
+          3
+        ],
+        [
+          "n5",
+          "n1",
+          1
+        ],
+        [
+          "n4",
+          "n6",
+          6
+        ],
+        [
+          "n6",
+          "n2",
+          4
+        ]
+      ],
+      "src": "n5",
+      "dst": "n4"
+    },
+    "expected_ans": "9",
+    "pred_final": "ans: 5",
+    "full_working_text": "p: n 5 = 0; n 5 - > n 1: 0 + 1 = 1; n 5 - > n 2: 0 + 4 = 4; n 2 - > n 4: 4 + 1 = 5; min = 5 | final: ans: 5",
+    "gen_tokens": 56,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "hallucinated_edge",
+    "first_wrong_step_detail": "n5->n2:0+4=4",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h4_14",
+    "family": "sp",
+    "spec": "sp | src=n1 | dst=n3 | edges=[n1->n4:3,n3->n1:4,n3->n5:2,n4->n5:4,n5->n6:3,n6->n3:3]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n4",
+          3
+        ],
+        [
+          "n3",
+          "n1",
+          4
+        ],
+        [
+          "n3",
+          "n5",
+          2
+        ],
+        [
+          "n4",
+          "n5",
+          4
+        ],
+        [
+          "n5",
+          "n6",
+          3
+        ],
+        [
+          "n6",
+          "n3",
+          3
+        ]
+      ],
+      "src": "n1",
+      "dst": "n3"
+    },
+    "expected_ans": "13",
+    "pred_final": "refuse_unreachable: no path from n 1 to n 3",
+    "full_working_text": "p: n 1 = 0; n 1 - > n 4: 0 + 3 = 3; no n 3 | final: refuse_unreachable: no path from n 1 to n 3",
+    "gen_tokens": 41,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "false_refusal_or_truncation",
+    "first_wrong_step_subtag": "false_refusal",
+    "first_wrong_step_detail": "no n3",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_h4_15",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n4 | edges=[n3->n6:3,n1->n3:2,n3->n4:3,n6->n5:3,n5->n1:3]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n3",
+          "n6",
+          3
+        ],
+        [
+          "n1",
+          "n3",
+          2
+        ],
+        [
+          "n3",
+          "n4",
+          3
+        ],
+        [
+          "n6",
+          "n5",
+          3
+        ],
+        [
+          "n5",
+          "n1",
+          3
+        ]
+      ],
+      "src": "n6",
+      "dst": "n4"
+    },
+    "expected_ans": "11",
+    "pred_final": "ans: 6",
+    "full_working_text": "p: n 6 = 0; n 6 - > n 5: 0 + 3 = 3; n 5 - > n 1: 3 + 3 = 6; n 5 - > n 4: 3 + 3 = 6; min = 6 | final: ans: 6",
+    "gen_tokens": 56,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "hallucinated_edge",
+    "first_wrong_step_detail": "n5->n4:3+3=6",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h4_16",
+    "family": "sp",
+    "spec": "sp | src=n4 | dst=n5 | edges=[n1->n5:1,n2->n1:4,n3->n2:2,n4->n6:1,n5->n3:6,n6->n2:3]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n5",
+          1
+        ],
+        [
+          "n2",
+          "n1",
+          4
+        ],
+        [
+          "n3",
+          "n2",
+          2
+        ],
+        [
+          "n4",
+          "n6",
+          1
+        ],
+        [
+          "n5",
+          "n3",
+          6
+        ],
+        [
+          "n6",
+          "n2",
+          3
+        ]
+      ],
+      "src": "n4",
+      "dst": "n5"
+    },
+    "expected_ans": "9",
+    "pred_final": "refuse_unreachable: no path from n 4 to n 5",
+    "full_working_text": "p: n 4 = 0; n 4 - > n 6: 0 + 1 = 1; no n 5 | final: refuse_unreachable: no path from n 4 to n 5",
+    "gen_tokens": 41,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "false_refusal_or_truncation",
+    "first_wrong_step_subtag": "false_refusal",
+    "first_wrong_step_detail": "no n5",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_h4_18",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n3 | edges=[n1->n3:3,n2->n4:4,n4->n2:4,n4->n5:2,n5->n3:2,n6->n2:3]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n3",
+          3
+        ],
+        [
+          "n2",
+          "n4",
+          4
+        ],
+        [
+          "n4",
+          "n2",
+          4
+        ],
+        [
+          "n4",
+          "n5",
+          2
+        ],
+        [
+          "n5",
+          "n3",
+          2
+        ],
+        [
+          "n6",
+          "n2",
+          3
+        ]
+      ],
+      "src": "n6",
+      "dst": "n3"
+    },
+    "expected_ans": "11",
+    "pred_final": "refuse_unreachable: no path from n 6 to n 3",
+    "full_working_text": "p: missing; no n 3 | final: refuse_unreachable: no path from n 6 to n 3",
+    "gen_tokens": 27,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "false_refusal_or_truncation",
+    "first_wrong_step_subtag": "false_refusal",
+    "first_wrong_step_detail": "missing",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_h4_19",
+    "family": "sp",
+    "spec": "sp | src=n6 | dst=n4 | edges=[n5->n4:4,n2->n5:4,n2->n3:4,n4->n2:6,n3->n2:1,n4->n6:6,n6->n3:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n5",
+          "n4",
+          4
+        ],
+        [
+          "n2",
+          "n5",
+          4
+        ],
+        [
+          "n2",
+          "n3",
+          4
+        ],
+        [
+          "n4",
+          "n2",
+          6
+        ],
+        [
+          "n3",
+          "n2",
+          1
+        ],
+        [
+          "n4",
+          "n6",
+          6
+        ],
+        [
+          "n6",
+          "n3",
+          1
+        ]
+      ],
+      "src": "n6",
+      "dst": "n4"
+    },
+    "expected_ans": "10",
+    "pred_final": "ans: 8",
+    "full_working_text": "p: n 6 = 0; n 6 - > n 2: 0 + 4 = 4; n 2 - > n 5: 4 + 4 = 8; n 2 - > n 3: 4 + 4 = 8; n 2 - > n 4: 4 + 4 = 8; min = 8 | final: ans: 8",
+    "gen_tokens": 69,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "hallucinated_edge",
+    "first_wrong_step_detail": "n6->n2:0+4=4",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 7
+    }
+  },
+  {
+    "id": "diag_comb_13_1",
+    "family": "comb",
+    "spec": "comb | n=13 | k=1",
+    "problem": {
+      "kind": "ncr",
+      "n": 13,
+      "k": 1
+    },
+    "expected_ans": "13",
+    "pred_final": "ans: 78",
+    "full_working_text": "c: 13 - 1 = 12; 10 * 12 = 120 + 3 * 12 = 36 = 156; 140 / 2 = 70 + 16 / 2 = 8 = 78 | final: ans: 78",
+    "gen_tokens": 58,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "bad_k1_setup",
+    "first_wrong_step_detail": "13-1=12",
+    "meta": {
+      "n": 13,
+      "k": 1,
+      "comb_tag": "k1",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_17_3",
+    "family": "comb",
+    "spec": "comb | n=17 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 17,
+      "k": 3
+    },
+    "expected_ans": "680",
+    "pred_final": "ans: 120",
+    "full_working_text": "c: 17 - 1 = 16; 10 * 16 = 160 + 7 * 16 = 112 = 272; 200 / 2 = 100 + 60 / 2 = 30 + 12 / 2 = 6 = 136; 10 / 3 = 10 + 6 * 10 = 60 / 3 = 20 | final: ans: 120",
+    "gen_tokens": 91,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "bad_decrement_syntax",
+    "first_wrong_step_detail": "10/3=10+6*10=60/3=20",
+    "meta": {
+      "n": 17,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_7_4",
+    "family": "comb",
+    "spec": "comb | n=7 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 7,
+      "k": 4
+    },
+    "expected_ans": "35",
+    "pred_final": "ans: 21",
+    "full_working_text": "c: 7 - 1 = 6; 7 * 6 = 42; 40 / 2 = 20 + 2 / 2 = 1 = 21 | final: ans: 21",
+    "gen_tokens": 39,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "stopped_early_before_k",
+    "first_wrong_step_detail": "missing dec at j=3/4",
+    "meta": {
+      "n": 7,
+      "k": 4,
+      "comb_tag": "sym_n_minus_3",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_19_3",
+    "family": "comb",
+    "spec": "comb | n=19 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 19,
+      "k": 3
+    },
+    "expected_ans": "969",
+    "pred_final": "ans: 165",
+    "full_working_text": "c: 11 - 1 = 10; 10 * 10 = 100 + 1 * 10 = 10 = 110; 100 / 2 = 50 + 10 / 2 = 5 = 55; 10 - 1 = 9; 50 * 9 = 450 + 5 * 9 = 45 = 495; 300 / 3 = 100 + 180 / 3 = 60 + 15 / 3 = 5 = 165 | final: ans: 165",
+    "gen_tokens": 116,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "11-1=10 (expected 19-1=18)",
+    "meta": {
+      "n": 19,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_50_2",
+    "family": "comb",
+    "spec": "comb | n=50 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 50,
+      "k": 2
+    },
+    "expected_ans": "1225",
+    "pred_final": "ans: 10",
+    "full_working_text": "c: 5 - 1 = 4; 5 * 4 = 20; 20 / 2 = 10 | final: ans: 10",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "5-1=4 (expected 50-1=49)",
+    "meta": {
+      "n": 50,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_18_3",
+    "family": "comb",
+    "spec": "comb | n=18 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 18,
+      "k": 3
+    },
+    "expected_ans": "816",
+    "pred_final": "ans: 153",
+    "full_working_text": "c: 18 - 1 = 17; 10 * 17 = 170 + 8 * 17 = 136 = 306; 200 / 2 = 100 + 100 / 2 = 50 + 6 / 2 = 3 = 153 | final: ans: 153",
+    "gen_tokens": 70,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "stopped_early_before_k",
+    "first_wrong_step_detail": "missing dec at j=3/3",
+    "meta": {
+      "n": 18,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_6_1",
+    "family": "comb",
+    "spec": "comb | n=6 | k=1",
+    "problem": {
+      "kind": "ncr",
+      "n": 6,
+      "k": 1
+    },
+    "expected_ans": "6",
+    "pred_final": "ans: 20",
+    "full_working_text": "c: 6 - 1 = 5; 6 * 5 = 30; 20 / 2 = 10 + 10 / 2 = 5 = 15; 5 - 1 = 4; 10 * 4 = 40 + 5 * 4 = 20 = 60; 60 / 160 = 20 | final: ans: 20",
+    "gen_tokens": 74,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "bad_k1_setup",
+    "first_wrong_step_detail": "6-1=5",
+    "meta": {
+      "n": 6,
+      "k": 1,
+      "comb_tag": "k1",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_17_1",
+    "family": "comb",
+    "spec": "comb | n=17 | k=1",
+    "problem": {
+      "kind": "ncr",
+      "n": 17,
+      "k": 1
+    },
+    "expected_ans": "17",
+    "pred_final": "ans: 136",
+    "full_working_text": "c: 17 - 1 = 16; 10 * 16 = 160 + 7 * 16 = 112 = 272; 200 / 2 = 100 + 60 / 2 = 30 + 12 / 2 = 6 = 136 | final: ans: 136",
+    "gen_tokens": 70,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "bad_k1_setup",
+    "first_wrong_step_detail": "17-1=16",
+    "meta": {
+      "n": 17,
+      "k": 1,
+      "comb_tag": "k1",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_8_4",
+    "family": "comb",
+    "spec": "comb | n=8 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 8,
+      "k": 4
+    },
+    "expected_ans": "70",
+    "pred_final": "ans: 56",
+    "full_working_text": "c: 8 - 1 = 7; 8 * 7 = 56; 40 / 2 = 20 + 16 / 2 = 8 = 28; 7 - 1 = 6; 20 * 6 = 120 + 8 * 6 = 48 = 168; 150 / 4 = 50 + 18 / 4 = 56 | final: ans: 56",
+    "gen_tokens": 83,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_carry_or_division",
+    "first_wrong_step_subtag": "wrong_div_divisor",
+    "first_wrong_step_detail": "150/4=50 (expected /3)",
+    "meta": {
+      "n": 8,
+      "k": 4,
+      "comb_tag": "k4",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_47_2",
+    "family": "comb",
+    "spec": "comb | n=47 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 47,
+      "k": 2
+    },
+    "expected_ans": "1081",
+    "pred_final": "ans: 21",
+    "full_working_text": "c: 4 - 1 = 7; 4 * 7 = 28; 40 / 2 = 20 + 12 / 2 = 7 = 21 | final: ans: 21",
+    "gen_tokens": 40,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "4-1=7 (expected 47-1=46)",
+    "meta": {
+      "n": 47,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_9_4",
+    "family": "comb",
+    "spec": "comb | n=9 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 9,
+      "k": 4
+    },
+    "expected_ans": "126",
+    "pred_final": "ans: 84",
+    "full_working_text": "c: 9 - 1 = 8; 9 * 8 = 72; 60 / 2 = 30 + 12 / 2 = 6 = 36; 8 - 1 = 7; 30 * 7 = 210 + 6 * 7 = 42 = 252; 240 / 4 = 80 + 12 / 4 = 84 = 84 | final: ans: 84",
+    "gen_tokens": 86,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_carry_or_division",
+    "first_wrong_step_subtag": "wrong_div_divisor",
+    "first_wrong_step_detail": "240/4=80 (expected /3)",
+    "meta": {
+      "n": 9,
+      "k": 4,
+      "comb_tag": "k4",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_9_7",
+    "family": "comb",
+    "spec": "comb | n=9 | k=7",
+    "problem": {
+      "kind": "ncr",
+      "n": 9,
+      "k": 7
+    },
+    "expected_ans": "36",
+    "pred_final": "ans: 84",
+    "full_working_text": "c: 9 - 1 = 8; 9 * 8 = 72; 60 / 2 = 30 + 12 / 2 = 6 = 36; 8 - 1 = 7; 30 * 7 = 210 + 6 * 7 = 42 = 252; 240 / 70 + 12 / 7 = 4 = 84 | final: ans: 84",
+    "gen_tokens": 83,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "truncation_or_format",
+    "first_wrong_step_subtag": "unparseable_div_clause",
+    "first_wrong_step_detail": "240/70+12/7=4=84",
+    "meta": {
+      "n": 9,
+      "k": 7,
+      "comb_tag": "sym_n_minus_2",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_32_3",
+    "family": "comb",
+    "spec": "comb | n=32 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 32,
+      "k": 3
+    },
+    "expected_ans": "4960",
+    "pred_final": "ans: 220",
+    "full_working_text": "c: 3 - 1 = 2; 3 * 2 = 6; 6 / 2 = 3; 2 - 1 = 1; 3 * 1 = 3; 20 / 2 = 60 + 12 / 2 = 6 = 66; 11 - 1 = 10; 60 * 10 = 600 + 6 * 10 = 60 = 660; 600 / 3 = 200 + 60 / 3 = 20 = 2220 | final: ans: 220",
+    "gen_tokens": 111,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "3-1=2 (expected 32-1=31)",
+    "meta": {
+      "n": 32,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_13_4",
+    "family": "comb",
+    "spec": "comb | n=13 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 13,
+      "k": 4
+    },
+    "expected_ans": "715",
+    "pred_final": "ans: 78",
+    "full_working_text": "c: 13 - 1 = 12; 10 * 12 = 120 + 3 * 12 = 36 = 156; 140 / 2 = 70 + 16 / 2 = 8 = 78 | final: ans: 78",
+    "gen_tokens": 58,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "stopped_early_before_k",
+    "first_wrong_step_detail": "missing dec at j=3/4",
+    "meta": {
+      "n": 13,
+      "k": 4,
+      "comb_tag": "k4",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_10_1",
+    "family": "comb",
+    "spec": "comb | n=10 | k=1",
+    "problem": {
+      "kind": "ncr",
+      "n": 10,
+      "k": 1
+    },
+    "expected_ans": "10",
+    "pred_final": "ans: 45",
+    "full_working_text": "c: 10 - 1 = 9; 10 * 9 = 90; 80 / 2 = 40 + 10 / 2 = 5 = 45 | final: ans: 45",
+    "gen_tokens": 42,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "bad_k1_setup",
+    "first_wrong_step_detail": "10-1=9",
+    "meta": {
+      "n": 10,
+      "k": 1,
+      "comb_tag": "k1",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_27_3",
+    "family": "comb",
+    "spec": "comb | n=27 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 27,
+      "k": 3
+    },
+    "expected_ans": "2925",
+    "pred_final": "ans: 1",
+    "full_working_text": "c: 2 - 1 = 1; 2 * 1 = 2; 2 / 2 = 1 | final: ans: 1",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "2-1=1 (expected 27-1=26)",
+    "meta": {
+      "n": 27,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_12_9",
+    "family": "comb",
+    "spec": "comb | n=12 | k=9",
+    "problem": {
+      "kind": "ncr",
+      "n": 12,
+      "k": 9
+    },
+    "expected_ans": "220",
+    "pred_final": "ans: 66",
+    "full_working_text": "c: 12 - 1 = 11; 10 * 11 = 110 + 2 * 11 = 22 = 132; 120 / 2 = 60 + 12 / 2 = 6 = 66 | final: ans: 66",
+    "gen_tokens": 58,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "stopped_early_before_k",
+    "first_wrong_step_detail": "missing dec at j=3/9",
+    "meta": {
+      "n": 12,
+      "k": 9,
+      "comb_tag": "sym_n_minus_3",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_8_1",
+    "family": "comb",
+    "spec": "comb | n=8 | k=1",
+    "problem": {
+      "kind": "ncr",
+      "n": 8,
+      "k": 1
+    },
+    "expected_ans": "8",
+    "pred_final": "ans: 28",
+    "full_working_text": "c: 8 - 1 = 7; 8 * 7 = 56; 40 / 2 = 20 + 16 / 2 = 8 = 28 | final: ans: 28",
+    "gen_tokens": 40,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "bad_k1_setup",
+    "first_wrong_step_detail": "8-1=7",
+    "meta": {
+      "n": 8,
+      "k": 1,
+      "comb_tag": "k1",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_37_2",
+    "family": "comb",
+    "spec": "comb | n=37 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 37,
+      "k": 2
+    },
+    "expected_ans": "666",
+    "pred_final": "ans: 3",
+    "full_working_text": "c: 3 - 1 = 2; 3 * 2 = 6; 6 / 2 = 3 | final: ans: 3",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "3-1=2 (expected 37-1=36)",
+    "meta": {
+      "n": 37,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_45_2",
+    "family": "comb",
+    "spec": "comb | n=45 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 45,
+      "k": 2
+    },
+    "expected_ans": "990",
+    "pred_final": "ans: 10",
+    "full_working_text": "c: 5 - 1 = 4; 5 * 4 = 20; 20 / 2 = 10 | final: ans: 10",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "5-1=4 (expected 45-1=44)",
+    "meta": {
+      "n": 45,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_30_3",
+    "family": "comb",
+    "spec": "comb | n=30 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 30,
+      "k": 3
+    },
+    "expected_ans": "4060",
+    "pred_final": "ans: 1",
+    "full_working_text": "c: 3 - 1 = 2; 3 * 2 = 6; 6 / 2 = 3; 2 - 1 = 1; 3 * 1 = 3; 3 / 3 = 1 | final: ans: 1",
+    "gen_tokens": 44,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "3-1=2 (expected 30-1=29)",
+    "meta": {
+      "n": 30,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_12_10",
+    "family": "comb",
+    "spec": "comb | n=12 | k=10",
+    "problem": {
+      "kind": "ncr",
+      "n": 12,
+      "k": 10
+    },
+    "expected_ans": "66",
+    "pred_final": "ans: 260",
+    "full_working_text": "c: 12 - 1 = 11; 10 * 11 = 110 + 2 * 11 = 22 = 132; 120 / 2 = 60 + 12 / 2 = 6 = 66; 11 - 1 = 10; 60 * 10 = 600 + 6 * 10 = 60 = 660; 600 / 1200 + 60 / 120 = 20 = 20 | final: ans: 260",
+    "gen_tokens": 111,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "truncation_or_format",
+    "first_wrong_step_subtag": "unparseable_div_clause",
+    "first_wrong_step_detail": "600/1200+60/120=20=20",
+    "meta": {
+      "n": 12,
+      "k": 10,
+      "comb_tag": "sym_n_minus_2",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_27_2",
+    "family": "comb",
+    "spec": "comb | n=27 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 27,
+      "k": 2
+    },
+    "expected_ans": "351",
+    "pred_final": "ans: 1",
+    "full_working_text": "c: 2 - 1 = 1; 2 * 1 = 2; 2 / 2 = 1 | final: ans: 1",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "2-1=1 (expected 27-1=26)",
+    "meta": {
+      "n": 27,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_25_2",
+    "family": "comb",
+    "spec": "comb | n=25 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 25,
+      "k": 2
+    },
+    "expected_ans": "300",
+    "pred_final": "ans: 1",
+    "full_working_text": "c: 2 - 1 = 1; 2 * 1 = 2; 2 / 2 = 1 | final: ans: 1",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "2-1=1 (expected 25-1=24)",
+    "meta": {
+      "n": 25,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_19_16",
+    "family": "comb",
+    "spec": "comb | n=19 | k=16",
+    "problem": {
+      "kind": "ncr",
+      "n": 19,
+      "k": 16
+    },
+    "expected_ans": "969",
+    "pred_final": "ans: 165",
+    "full_working_text": "c: 11 - 1 = 10; 10 * 10 = 100 + 1 * 10 = 10 = 110; 100 / 2 = 50 + 10 / 2 = 5 = 55; 10 - 1 = 9; 50 * 9 = 450 + 5 * 9 = 45 = 495; 300 / 100 + 5 / 180 / 160 + 3 = 15 / 15 = 165 | final: ans: 165",
+    "gen_tokens": 116,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "11-1=10 (expected 19-1=18)",
+    "meta": {
+      "n": 19,
+      "k": 16,
+      "comb_tag": "sym_n_minus_3",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_13_10",
+    "family": "comb",
+    "spec": "comb | n=13 | k=10",
+    "problem": {
+      "kind": "ncr",
+      "n": 13,
+      "k": 10
+    },
+    "expected_ans": "286",
+    "pred_final": "ans: 78",
+    "full_working_text": "c: 13 - 1 = 12; 10 * 12 = 120 + 3 * 12 = 36 = 156; 140 / 2 = 70 + 16 / 2 = 8 = 78 | final: ans: 78",
+    "gen_tokens": 58,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "stopped_early_before_k",
+    "first_wrong_step_detail": "missing dec at j=3/10",
+    "meta": {
+      "n": 13,
+      "k": 10,
+      "comb_tag": "sym_n_minus_3",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_14_11",
+    "family": "comb",
+    "spec": "comb | n=14 | k=11",
+    "problem": {
+      "kind": "ncr",
+      "n": 14,
+      "k": 11
+    },
+    "expected_ans": "364",
+    "pred_final": "ans: 120",
+    "full_working_text": "c: 14 - 1 = 13; 10 * 13 = 130 + 4 * 13 = 52 = 182; 180 / 2 = 90 + 12 / 2 = 9 = 18; 9 - 1 = 11; 90 * 9 = 9100 + 5 * 9 = 49 = 10960; 600 / 100 + 240 / 1 = 20 + 13 = 20 | final: ans: 120",
+    "gen_tokens": 112,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_carry_or_division",
+    "first_wrong_step_subtag": "wrong_div_dividend_split",
+    "first_wrong_step_detail": "sum=192 != 182",
+    "meta": {
+      "n": 14,
+      "k": 11,
+      "comb_tag": "sym_n_minus_3",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_10_7",
+    "family": "comb",
+    "spec": "comb | n=10 | k=7",
+    "problem": {
+      "kind": "ncr",
+      "n": 10,
+      "k": 7
+    },
+    "expected_ans": "120",
+    "pred_final": "ans: 45",
+    "full_working_text": "c: 10 - 1 = 9; 10 * 9 = 90; 80 / 2 = 40 + 10 / 2 = 5 = 45 | final: ans: 45",
+    "gen_tokens": 42,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "stopped_early_before_k",
+    "first_wrong_step_detail": "missing dec at j=3/7",
+    "meta": {
+      "n": 10,
+      "k": 7,
+      "comb_tag": "sym_n_minus_3",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_19_4",
+    "family": "comb",
+    "spec": "comb | n=19 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 19,
+      "k": 4
+    },
+    "expected_ans": "3876",
+    "pred_final": "ans: 55",
+    "full_working_text": "c: 11 - 1 = 10; 10 * 10 = 100 + 1 * 10 = 10 = 110; 100 / 2 = 50 + 10 / 2 = 5 = 55 | final: ans: 55",
+    "gen_tokens": 58,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "11-1=10 (expected 19-1=18)",
+    "meta": {
+      "n": 19,
+      "k": 4,
+      "comb_tag": "k4",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_49_2",
+    "family": "comb",
+    "spec": "comb | n=49 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 49,
+      "k": 2
+    },
+    "expected_ans": "1176",
+    "pred_final": "ans: 84",
+    "full_working_text": "c: 4 - 1 = 8; 4 * 8 = 72; 60 / 2 = 30 + 12 / 2 = 6 = 36; 8 - 1 = 7; 30 * 7 = 210 + 6 * 7 = 42 = 252; 240 / 2 = 80 + 12 / 2 = 4 = 84 | final: ans: 84",
+    "gen_tokens": 85,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "4-1=8 (expected 49-1=48)",
+    "meta": {
+      "n": 49,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_11_8",
+    "family": "comb",
+    "spec": "comb | n=11 | k=8",
+    "problem": {
+      "kind": "ncr",
+      "n": 11,
+      "k": 8
+    },
+    "expected_ans": "165",
+    "pred_final": "ans: 55",
+    "full_working_text": "c: 11 - 1 = 10; 10 * 10 = 100 + 1 * 10 = 10 = 110; 100 / 2 = 50 + 10 / 2 = 5 = 55 | final: ans: 55",
+    "gen_tokens": 58,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "stopped_early_before_k",
+    "first_wrong_step_detail": "missing dec at j=3/8",
+    "meta": {
+      "n": 11,
+      "k": 8,
+      "comb_tag": "sym_n_minus_3",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_8_6",
+    "family": "comb",
+    "spec": "comb | n=8 | k=6",
+    "problem": {
+      "kind": "ncr",
+      "n": 8,
+      "k": 6
+    },
+    "expected_ans": "28",
+    "pred_final": "ans: 56",
+    "full_working_text": "c: 8 - 1 = 7; 8 * 7 = 56; 40 / 2 = 20 + 16 / 2 = 8 = 28; 7 - 1 = 6; 20 * 6 = 120 + 8 * 6 = 48 = 168; 150 / 6 = 50 + 18 / 6 = 56 | final: ans: 56",
+    "gen_tokens": 83,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_carry_or_division",
+    "first_wrong_step_subtag": "wrong_div_divisor",
+    "first_wrong_step_detail": "150/6=50 (expected /3)",
+    "meta": {
+      "n": 8,
+      "k": 6,
+      "comb_tag": "sym_n_minus_2",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_16_3",
+    "family": "comb",
+    "spec": "comb | n=16 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 16,
+      "k": 3
+    },
+    "expected_ans": "560",
+    "pred_final": "ans: 120",
+    "full_working_text": "c: 16 - 1 = 15; 10 * 15 = 150 + 6 * 15 = 90 = 240; 200 / 2 = 100 + 40 / 2 = 20 = 120 | final: ans: 120",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "stopped_early_before_k",
+    "first_wrong_step_detail": "missing dec at j=3/3",
+    "meta": {
+      "n": 16,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_15_12",
+    "family": "comb",
+    "spec": "comb | n=15 | k=12",
+    "problem": {
+      "kind": "ncr",
+      "n": 15,
+      "k": 12
+    },
+    "expected_ans": "455",
+    "pred_final": "ans: 155",
+    "full_working_text": "c: 15 - 1 = 10; 10 * 10 = 100 + 5 * 10 = 10 = 150; 100 / 2 = 50 + 10 / 2 = 5 = 55 | final: ans: 155",
+    "gen_tokens": 59,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "15-1=10 (expected 15-1=14)",
+    "meta": {
+      "n": 15,
+      "k": 12,
+      "comb_tag": "sym_n_minus_3",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_17_4",
+    "family": "comb",
+    "spec": "comb | n=17 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 17,
+      "k": 4
+    },
+    "expected_ans": "2380",
+    "pred_final": "ans: 136",
+    "full_working_text": "c: 17 - 1 = 16; 10 * 16 = 160 + 7 * 16 = 112 = 272; 200 / 2 = 100 + 60 / 2 = 30 + 12 / 2 = 6 = 136 | final: ans: 136",
+    "gen_tokens": 70,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "stopped_early_before_k",
+    "first_wrong_step_detail": "missing dec at j=3/4",
+    "meta": {
+      "n": 17,
+      "k": 4,
+      "comb_tag": "k4",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_20_17",
+    "family": "comb",
+    "spec": "comb | n=20 | k=17",
+    "problem": {
+      "kind": "ncr",
+      "n": 20,
+      "k": 17
+    },
+    "expected_ans": "1140",
+    "pred_final": "ans: 8",
+    "full_working_text": "c: 2 = 2 | final: ans: 8",
+    "gen_tokens": 12,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "bad_decrement_syntax",
+    "first_wrong_step_detail": "2=2",
+    "meta": {
+      "n": 20,
+      "k": 17,
+      "comb_tag": "sym_n_minus_3",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_31_3",
+    "family": "comb",
+    "spec": "comb | n=31 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 31,
+      "k": 3
+    },
+    "expected_ans": "4495",
+    "pred_final": "ans: 286",
+    "full_working_text": "c: 13 - 1 = 12; 10 * 12 = 120 + 3 * 12 = 36 = 156; 140 / 2 = 70 + 16 / 2 = 8 = 78; 12 - 1 = 11; 70 * 11 = 770 + 8 * 11 = 88 = 858; 600 / 3 = 200 + 240 / 3 = 80 + 18 / 3 = 6 = 286 | final: ans: 286",
+    "gen_tokens": 119,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "13-1=12 (expected 31-1=30)",
+    "meta": {
+      "n": 31,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_11_1",
+    "family": "comb",
+    "spec": "comb | n=11 | k=1",
+    "problem": {
+      "kind": "ncr",
+      "n": 11,
+      "k": 1
+    },
+    "expected_ans": "11",
+    "pred_final": "ans: 55",
+    "full_working_text": "c: 11 - 1 = 10; 10 * 10 = 100 + 1 * 10 = 10 = 110; 100 / 2 = 50 + 10 / 2 = 5 = 55 | final: ans: 55",
+    "gen_tokens": 58,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "bad_k1_setup",
+    "first_wrong_step_detail": "11-1=10",
+    "meta": {
+      "n": 11,
+      "k": 1,
+      "comb_tag": "k1",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_4_4",
+    "family": "comb",
+    "spec": "comb | n=4 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 4,
+      "k": 4
+    },
+    "expected_ans": "1",
+    "pred_final": "ans: 3",
+    "full_working_text": "c: 4 - 1 = 2; 4 * 2 = 6; 6 / 2 = 3 | final: ans: 3",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "4-1=2 (expected 4-1=3)",
+    "meta": {
+      "n": 4,
+      "k": 4,
+      "comb_tag": "k4",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_15_4",
+    "family": "comb",
+    "spec": "comb | n=15 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 15,
+      "k": 4
+    },
+    "expected_ans": "1365",
+    "pred_final": "ans: 120",
+    "full_working_text": "c: 15 - 1 = 9; 10 * 9 = 90; 90 / 2 = 40 + 10 / 2 = 5 = 45; 9 - 1 = 8; 40 * 8 = 320 + 5 * 4 = 120 = 120; 100 / 40 + 60 / 4 = 20 = 120 | final: ans: 120",
+    "gen_tokens": 89,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "15-1=9 (expected 15-1=14)",
+    "meta": {
+      "n": 15,
+      "k": 4,
+      "comb_tag": "k4",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_38_2",
+    "family": "comb",
+    "spec": "comb | n=38 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 38,
+      "k": 2
+    },
+    "expected_ans": "703",
+    "pred_final": "ans: 3",
+    "full_working_text": "c: 3 - 1 = 2; 3 * 2 = 6; 6 / 2 = 3 | final: ans: 3",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "3-1=2 (expected 38-1=37)",
+    "meta": {
+      "n": 38,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_28_3",
+    "family": "comb",
+    "spec": "comb | n=28 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 28,
+      "k": 3
+    },
+    "expected_ans": "3276",
+    "pred_final": "ans: 1",
+    "full_working_text": "c: 2 - 1 = 1; 2 * 1 = 2; 2 / 2 = 1 | final: ans: 1",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "2-1=1 (expected 28-1=27)",
+    "meta": {
+      "n": 28,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_22_2",
+    "family": "comb",
+    "spec": "comb | n=22 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 22,
+      "k": 2
+    },
+    "expected_ans": "231",
+    "pred_final": "ans: 1",
+    "full_working_text": "c: 2 - 1 = 1; 2 * 1 = 2; 2 / 2 = 1 | final: ans: 1",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "2-1=1 (expected 22-1=21)",
+    "meta": {
+      "n": 22,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_9_1",
+    "family": "comb",
+    "spec": "comb | n=9 | k=1",
+    "problem": {
+      "kind": "ncr",
+      "n": 9,
+      "k": 1
+    },
+    "expected_ans": "9",
+    "pred_final": "ans: 84",
+    "full_working_text": "c: 9 - 1 = 8; 9 * 8 = 72; 60 / 2 = 30 + 12 / 2 = 6 = 36; 8 - 1 = 7; 30 * 7 = 210 + 6 * 7 = 42 = 252; 240 / 124 = 80 + 12 / 1 = 4 = 84 | final: ans: 84",
+    "gen_tokens": 87,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "bad_k1_setup",
+    "first_wrong_step_detail": "9-1=8",
+    "meta": {
+      "n": 9,
+      "k": 1,
+      "comb_tag": "k1",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_21_3",
+    "family": "comb",
+    "spec": "comb | n=21 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 21,
+      "k": 3
+    },
+    "expected_ans": "1330",
+    "pred_final": "ans: 220",
+    "full_working_text": "c: 12 - 1 = 11; 10 * 11 = 110 + 2 * 11 = 22 = 132; 120 / 2 = 60 + 12 / 2 = 6 = 66; 11 - 1 = 10; 60 * 10 = 600 + 6 * 10 = 60 = 660; 600 / 3 = 200 + 60 / 3 = 20 = 220 | final: ans: 220",
+    "gen_tokens": 111,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "12-1=11 (expected 21-1=20)",
+    "meta": {
+      "n": 21,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_26_3",
+    "family": "comb",
+    "spec": "comb | n=26 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 26,
+      "k": 3
+    },
+    "expected_ans": "2600",
+    "pred_final": "ans: 1",
+    "full_working_text": "c: 2 - 1 = 1; 2 * 1 = 2; 2 / 2 = 1 | final: ans: 1",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "2-1=1 (expected 26-1=25)",
+    "meta": {
+      "n": 26,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_7_1",
+    "family": "comb",
+    "spec": "comb | n=7 | k=1",
+    "problem": {
+      "kind": "ncr",
+      "n": 7,
+      "k": 1
+    },
+    "expected_ans": "7",
+    "pred_final": "ans: 21",
+    "full_working_text": "c: 7 - 1 = 6; 7 * 6 = 42; 40 / 2 = 20 + 2 / 2 = 1 = 21 | final: ans: 21",
+    "gen_tokens": 39,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "bad_k1_setup",
+    "first_wrong_step_detail": "7-1=6",
+    "meta": {
+      "n": 7,
+      "k": 1,
+      "comb_tag": "k1",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_22_3",
+    "family": "comb",
+    "spec": "comb | n=22 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 22,
+      "k": 3
+    },
+    "expected_ans": "1540",
+    "pred_final": "ans: 1",
+    "full_working_text": "c: 2 - 1 = 1; 2 * 1 = 2; 2 / 2 = 1 | final: ans: 1",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "2-1=1 (expected 22-1=21)",
+    "meta": {
+      "n": 22,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_14_1",
+    "family": "comb",
+    "spec": "comb | n=14 | k=1",
+    "problem": {
+      "kind": "ncr",
+      "n": 14,
+      "k": 1
+    },
+    "expected_ans": "14",
+    "pred_final": "ans: 91",
+    "full_working_text": "c: 14 - 1 = 13; 10 * 13 = 130 + 4 * 13 = 52 = 182; 180 / 2 = 90 + 2 / 2 = 1 = 91 | final: ans: 91",
+    "gen_tokens": 57,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "bad_k1_setup",
+    "first_wrong_step_detail": "14-1=13",
+    "meta": {
+      "n": 14,
+      "k": 1,
+      "comb_tag": "k1",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_7_5",
+    "family": "comb",
+    "spec": "comb | n=7 | k=5",
+    "problem": {
+      "kind": "ncr",
+      "n": 7,
+      "k": 5
+    },
+    "expected_ans": "21",
+    "pred_final": "ans: 120",
+    "full_working_text": "c: 7 - 1 = 5; 7 * 5 = 22; 20 / 2 = 10 + 10 / 2 = 5 = 15; 20 / 2 = 100 + 6 / 5 = 20 = 120 | final: ans: 120",
+    "gen_tokens": 61,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "7-1=5 (expected 7-1=6)",
+    "meta": {
+      "n": 7,
+      "k": 5,
+      "comb_tag": "sym_n_minus_2",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_29_2",
+    "family": "comb",
+    "spec": "comb | n=29 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 29,
+      "k": 2
+    },
+    "expected_ans": "406",
+    "pred_final": "ans: 1",
+    "full_working_text": "c: 2 - 1 = 1; 2 * 1 = 2; 2 / 2 = 1 | final: ans: 1",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "2-1=1 (expected 29-1=28)",
+    "meta": {
+      "n": 29,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_41_2",
+    "family": "comb",
+    "spec": "comb | n=41 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 41,
+      "k": 2
+    },
+    "expected_ans": "820",
+    "pred_final": "ans: 91",
+    "full_working_text": "c: 14 - 1 = 13; 10 * 13 = 130 + 4 * 13 = 52 = 182; 180 / 2 = 90 + 2 / 2 = 1 = 91 | final: ans: 91",
+    "gen_tokens": 57,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "14-1=13 (expected 41-1=40)",
+    "meta": {
+      "n": 41,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_15_1",
+    "family": "comb",
+    "spec": "comb | n=15 | k=1",
+    "problem": {
+      "kind": "ncr",
+      "n": 15,
+      "k": 1
+    },
+    "expected_ans": "15",
+    "pred_final": "ans: 155",
+    "full_working_text": "c: 15 - 1 = 10; 10 * 10 = 100 + 5 * 10 = 10 = 150; 100 / 2 = 50 + 10 / 2 = 5 = 55 | final: ans: 155",
+    "gen_tokens": 59,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "bad_k1_setup",
+    "first_wrong_step_detail": "15-1=10",
+    "meta": {
+      "n": 15,
+      "k": 1,
+      "comb_tag": "k1",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_18_15",
+    "family": "comb",
+    "spec": "comb | n=18 | k=15",
+    "problem": {
+      "kind": "ncr",
+      "n": 18,
+      "k": 15
+    },
+    "expected_ans": "816",
+    "pred_final": "ans: 153",
+    "full_working_text": "c: 18 - 1 = 17; 10 * 17 = 170 + 8 * 17 = 136 = 306; 200 / 2 = 100 + 100 / 2 = 50 + 6 / 2 = 3 = 153 | final: ans: 153",
+    "gen_tokens": 70,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "stopped_early_before_k",
+    "first_wrong_step_detail": "missing dec at j=3/15",
+    "meta": {
+      "n": 18,
+      "k": 15,
+      "comb_tag": "sym_n_minus_3",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_23_3",
+    "family": "comb",
+    "spec": "comb | n=23 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 23,
+      "k": 3
+    },
+    "expected_ans": "1771",
+    "pred_final": "ans: 1",
+    "full_working_text": "c: 2 - 1 = 1; 2 * 1 = 2; 2 / 2 = 1 | final: ans: 1",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "2-1=1 (expected 23-1=22)",
+    "meta": {
+      "n": 23,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_18_4",
+    "family": "comb",
+    "spec": "comb | n=18 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 18,
+      "k": 4
+    },
+    "expected_ans": "3060",
+    "pred_final": "ans: 153",
+    "full_working_text": "c: 18 - 1 = 17; 10 * 17 = 170 + 8 * 17 = 136 = 306; 200 / 2 = 100 + 100 / 2 = 50 + 6 / 2 = 3 = 153 | final: ans: 153",
+    "gen_tokens": 70,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "stopped_early_before_k",
+    "first_wrong_step_detail": "missing dec at j=3/4",
+    "meta": {
+      "n": 18,
+      "k": 4,
+      "comb_tag": "k4",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_20_4",
+    "family": "comb",
+    "spec": "comb | n=20 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 20,
+      "k": 4
+    },
+    "expected_ans": "4845",
+    "pred_final": "ans: 1",
+    "full_working_text": "c: 2 - 1 = 1; 2 * 1 = 2; 2 / 2 = 1 | final: ans: 1",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "2-1=1 (expected 20-1=19)",
+    "meta": {
+      "n": 20,
+      "k": 4,
+      "comb_tag": "k4",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_26_2",
+    "family": "comb",
+    "spec": "comb | n=26 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 26,
+      "k": 2
+    },
+    "expected_ans": "325",
+    "pred_final": "ans: 16",
+    "full_working_text": "c: 6 - 1 = 15; 2 * 5 = 15; 15 - 1 = 16; 10 * 1 = 150; 20 / 2 = 100 + 60 / 2 = 6 = 16 | final: ans: 16",
+    "gen_tokens": 59,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "6-1=15 (expected 26-1=25)",
+    "meta": {
+      "n": 26,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_31_2",
+    "family": "comb",
+    "spec": "comb | n=31 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 31,
+      "k": 2
+    },
+    "expected_ans": "465",
+    "pred_final": "ans: 78",
+    "full_working_text": "c: 13 - 1 = 12; 10 * 12 = 120 + 3 * 12 = 36 = 156; 140 / 2 = 70 + 16 / 2 = 8 = 78 | final: ans: 78",
+    "gen_tokens": 58,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "13-1=12 (expected 31-1=30)",
+    "meta": {
+      "n": 31,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_34_2",
+    "family": "comb",
+    "spec": "comb | n=34 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 34,
+      "k": 2
+    },
+    "expected_ans": "561",
+    "pred_final": "ans: 3",
+    "full_working_text": "c: 3 - 1 = 2; 4 * 2 = 6; 6 / 2 = 3 | final: ans: 3",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "3-1=2 (expected 34-1=33)",
+    "meta": {
+      "n": 34,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_35_2",
+    "family": "comb",
+    "spec": "comb | n=35 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 35,
+      "k": 2
+    },
+    "expected_ans": "595",
+    "pred_final": "ans: 3",
+    "full_working_text": "c: 3 - 1 = 2; 3 * 2 = 6; 6 / 2 = 3 | final: ans: 3",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "3-1=2 (expected 35-1=34)",
+    "meta": {
+      "n": 35,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_30_2",
+    "family": "comb",
+    "spec": "comb | n=30 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 30,
+      "k": 2
+    },
+    "expected_ans": "435",
+    "pred_final": "ans: 3",
+    "full_working_text": "c: 3 - 1 = 2; 3 * 2 = 6; 6 / 2 = 3 | final: ans: 3",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "3-1=2 (expected 30-1=29)",
+    "meta": {
+      "n": 30,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_5_4",
+    "family": "comb",
+    "spec": "comb | n=5 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 5,
+      "k": 4
+    },
+    "expected_ans": "5",
+    "pred_final": "ans: 10",
+    "full_working_text": "c: 5 - 1 = 4; 5 * 4 = 20; 20 / 2 = 10 | final: ans: 10",
+    "gen_tokens": 30,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "stopped_early_before_k",
+    "first_wrong_step_detail": "missing dec at j=3/4",
+    "meta": {
+      "n": 5,
+      "k": 4,
+      "comb_tag": "k4",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_48_2",
+    "family": "comb",
+    "spec": "comb | n=48 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 48,
+      "k": 2
+    },
+    "expected_ans": "1128",
+    "pred_final": "ans: 28",
+    "full_working_text": "c: 4 - 1 = 7; 4 * 7 = 26; 40 / 2 = 20 + 16 / 2 = 8 = 28 | final: ans: 28",
+    "gen_tokens": 40,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "4-1=7 (expected 48-1=47)",
+    "meta": {
+      "n": 48,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_12_1",
+    "family": "comb",
+    "spec": "comb | n=12 | k=1",
+    "problem": {
+      "kind": "ncr",
+      "n": 12,
+      "k": 1
+    },
+    "expected_ans": "12",
+    "pred_final": "ans: 66",
+    "full_working_text": "c: 12 - 1 = 11; 10 * 11 = 110 + 2 * 11 = 22 = 132; 120 / 2 = 60 + 12 / 2 = 6 = 66 | final: ans: 66",
+    "gen_tokens": 58,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "bad_k1_setup",
+    "first_wrong_step_detail": "12-1=11",
+    "meta": {
+      "n": 12,
+      "k": 1,
+      "comb_tag": "k1",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_10_4",
+    "family": "comb",
+    "spec": "comb | n=10 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 10,
+      "k": 4
+    },
+    "expected_ans": "210",
+    "pred_final": "ans: 45",
+    "full_working_text": "c: 10 - 1 = 9; 10 * 9 = 90; 80 / 2 = 40 + 10 / 2 = 5 = 45 | final: ans: 45",
+    "gen_tokens": 42,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "stopped_early_before_k",
+    "first_wrong_step_detail": "missing dec at j=3/4",
+    "meta": {
+      "n": 10,
+      "k": 4,
+      "comb_tag": "k4",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_11_4",
+    "family": "comb",
+    "spec": "comb | n=11 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 11,
+      "k": 4
+    },
+    "expected_ans": "330",
+    "pred_final": "ans: 55",
+    "full_working_text": "c: 11 - 1 = 10; 10 * 10 = 100 + 1 * 10 = 10 = 110; 100 / 2 = 50 + 10 / 2 = 5 = 55 | final: ans: 55",
+    "gen_tokens": 58,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "stopped_early_before_k",
+    "first_wrong_step_detail": "missing dec at j=3/4",
+    "meta": {
+      "n": 11,
+      "k": 4,
+      "comb_tag": "k4",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_21_2",
+    "family": "comb",
+    "spec": "comb | n=21 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 21,
+      "k": 2
+    },
+    "expected_ans": "210",
+    "pred_final": "ans: 66",
+    "full_working_text": "c: 12 - 1 = 11; 10 * 11 = 110 + 2 * 11 = 22 = 132; 120 / 2 = 60 + 12 / 2 = 6 = 66 | final: ans: 66",
+    "gen_tokens": 58,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "12-1=11 (expected 21-1=20)",
+    "meta": {
+      "n": 21,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_42_2",
+    "family": "comb",
+    "spec": "comb | n=42 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 42,
+      "k": 2
+    },
+    "expected_ans": "861",
+    "pred_final": "ans: 1",
+    "full_working_text": "c: 2 - 1 = 1; 2 * 1 = 2; 2 / 2 = 1 | final: ans: 1",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "2-1=1 (expected 42-1=41)",
+    "meta": {
+      "n": 42,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_44_2",
+    "family": "comb",
+    "spec": "comb | n=44 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 44,
+      "k": 2
+    },
+    "expected_ans": "946",
+    "pred_final": "ans: 3",
+    "full_working_text": "c: 4 - 1 = 2; 4 * 2 = 6; 6 / 2 = 3 | final: ans: 3",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "4-1=2 (expected 44-1=43)",
+    "meta": {
+      "n": 44,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_24_2",
+    "family": "comb",
+    "spec": "comb | n=24 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 24,
+      "k": 2
+    },
+    "expected_ans": "276",
+    "pred_final": "ans: 1",
+    "full_working_text": "c: 2 - 1 = 1; 2 * 1 = 2; 2 / 2 = 1 | final: ans: 1",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "2-1=1 (expected 24-1=23)",
+    "meta": {
+      "n": 24,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_46_2",
+    "family": "comb",
+    "spec": "comb | n=46 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 46,
+      "k": 2
+    },
+    "expected_ans": "1035",
+    "pred_final": "ans: 18",
+    "full_working_text": "c: 6 - 1 = 5; 4 * 5 = 30; 20 / 2 = 10 + 10 / 2 = 5 = 18 | final: ans: 18",
+    "gen_tokens": 40,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "6-1=5 (expected 46-1=45)",
+    "meta": {
+      "n": 46,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_36_2",
+    "family": "comb",
+    "spec": "comb | n=36 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 36,
+      "k": 2
+    },
+    "expected_ans": "630",
+    "pred_final": "ans: 15",
+    "full_working_text": "c: 6 - 1 = 5; 6 * 5 = 30; 20 / 2 = 10 + 10 / 2 = 5 = 15 | final: ans: 15",
+    "gen_tokens": 40,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "6-1=5 (expected 36-1=35)",
+    "meta": {
+      "n": 36,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_15_13",
+    "family": "comb",
+    "spec": "comb | n=15 | k=13",
+    "problem": {
+      "kind": "ncr",
+      "n": 15,
+      "k": 13
+    },
+    "expected_ans": "105",
+    "pred_final": "ans: 165",
+    "full_working_text": "c: 15 - 1 = 10; 10 * 10 = 100 + 1 * 10 = 10 = 150; 100 / 2 = 50 + 10 / 2 = 5 = 55; 10 - 1 = 9; 50 * 9 = 450 + 5 * 9 = 45 = 495; 300 / 100 + 60 / 3 = 180 / 3 = 15 | final: ans: 165",
+    "gen_tokens": 108,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "15-1=10 (expected 15-1=14)",
+    "meta": {
+      "n": 15,
+      "k": 13,
+      "comb_tag": "sym_n_minus_2",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_17_14",
+    "family": "comb",
+    "spec": "comb | n=17 | k=14",
+    "problem": {
+      "kind": "ncr",
+      "n": 17,
+      "k": 14
+    },
+    "expected_ans": "680",
+    "pred_final": "ans: 136",
+    "full_working_text": "c: 17 - 1 = 16; 10 * 16 = 160 + 7 * 16 = 112 = 272; 200 / 2 = 100 + 60 / 2 = 30 + 12 / 2 = 6 = 136 | final: ans: 136",
+    "gen_tokens": 70,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "stopped_early_before_k",
+    "first_wrong_step_detail": "missing dec at j=3/14",
+    "meta": {
+      "n": 17,
+      "k": 14,
+      "comb_tag": "sym_n_minus_3",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_20_3",
+    "family": "comb",
+    "spec": "comb | n=20 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 20,
+      "k": 3
+    },
+    "expected_ans": "1140",
+    "pred_final": "ans: 1",
+    "full_working_text": "c: 2 - 1 = 1; 2 * 1 = 2; 2 / 2 = 1 | final: ans: 1",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "2-1=1 (expected 20-1=19)",
+    "meta": {
+      "n": 20,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_23_2",
+    "family": "comb",
+    "spec": "comb | n=23 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 23,
+      "k": 2
+    },
+    "expected_ans": "253",
+    "pred_final": "ans: 1",
+    "full_working_text": "c: 2 - 1 = 1; 2 * 1 = 2; 2 / 2 = 1 | final: ans: 1",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "2-1=1 (expected 23-1=22)",
+    "meta": {
+      "n": 23,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_16_4",
+    "family": "comb",
+    "spec": "comb | n=16 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 16,
+      "k": 4
+    },
+    "expected_ans": "1820",
+    "pred_final": "ans: 120",
+    "full_working_text": "c: 16 - 1 = 15; 10 * 15 = 150 + 6 * 15 = 90 = 240; 200 / 2 = 100 + 40 / 2 = 20 = 120 | final: ans: 120",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "stopped_early_before_k",
+    "first_wrong_step_detail": "missing dec at j=3/4",
+    "meta": {
+      "n": 16,
+      "k": 4,
+      "comb_tag": "k4",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_6_4",
+    "family": "comb",
+    "spec": "comb | n=6 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 6,
+      "k": 4
+    },
+    "expected_ans": "15",
+    "pred_final": "ans: 20",
+    "full_working_text": "c: 6 - 1 = 5; 6 * 5 = 30; 20 / 2 = 10 + 10 / 2 = 5 = 15; 5 - 1 = 4; 10 * 4 = 40 + 5 * 4 = 20 = 60; 60 / 4 = 20 | final: ans: 20",
+    "gen_tokens": 72,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_carry_or_division",
+    "first_wrong_step_subtag": "wrong_div_divisor",
+    "first_wrong_step_detail": "60/4=20 (expected /3)",
+    "meta": {
+      "n": 6,
+      "k": 4,
+      "comb_tag": "k4",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_20_2",
+    "family": "comb",
+    "spec": "comb | n=20 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 20,
+      "k": 2
+    },
+    "expected_ans": "190",
+    "pred_final": "ans: 1",
+    "full_working_text": "c: 2 - 1 = 1; 2 * 1 = 2; 2 / 2 = 1 | final: ans: 1",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "2-1=1 (expected 20-1=19)",
+    "meta": {
+      "n": 20,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_33_2",
+    "family": "comb",
+    "spec": "comb | n=33 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 33,
+      "k": 2
+    },
+    "expected_ans": "528",
+    "pred_final": "ans: 3",
+    "full_working_text": "c: 3 - 1 = 2; 3 * 2 = 6; 6 / 2 = 3 | final: ans: 3",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "3-1=2 (expected 33-1=32)",
+    "meta": {
+      "n": 33,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_32_2",
+    "family": "comb",
+    "spec": "comb | n=32 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 32,
+      "k": 2
+    },
+    "expected_ans": "496",
+    "pred_final": "ans: 3",
+    "full_working_text": "c: 3 - 1 = 2; 3 * 2 = 6; 6 / 2 = 3 | final: ans: 3",
+    "gen_tokens": 26,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "3-1=2 (expected 32-1=31)",
+    "meta": {
+      "n": 32,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_19_2",
+    "family": "comb",
+    "spec": "comb | n=19 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 19,
+      "k": 2
+    },
+    "expected_ans": "171",
+    "pred_final": "ans: 153",
+    "full_working_text": "c: 19 - 1 = 17; 10 * 17 = 170 + 8 * 17 = 136 = 306; 200 / 2 = 100 + 100 / 2 = 50 + 6 / 2 = 3 = 153 | final: ans: 153",
+    "gen_tokens": 70,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "19-1=17 (expected 19-1=18)",
+    "meta": {
+      "n": 19,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "in_run25_bank",
+      "in_run25_train": true
+    }
+  },
+  {
+    "id": "diag_comb_15_2",
+    "family": "comb",
+    "spec": "comb | n=15 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 15,
+      "k": 2
+    },
+    "expected_ans": "105",
+    "pred_final": "ans: 55",
+    "full_working_text": "c: 15 - 1 = 10; 10 * 10 = 100 + 5 * 10 = 50 = 250; 100 / 2 = 50 + 10 / 2 = 5 = 55 | final: ans: 55",
+    "gen_tokens": 58,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "15-1=10 (expected 15-1=14)",
+    "meta": {
+      "n": 15,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "in_run25_bank",
+      "in_run25_train": true
+    }
+  },
+  {
+    "id": "diag_comb_12_4",
+    "family": "comb",
+    "spec": "comb | n=12 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 12,
+      "k": 4
+    },
+    "expected_ans": "495",
+    "pred_final": "ans: 66",
+    "full_working_text": "c: 12 - 1 = 11; 10 * 11 = 110 + 2 * 11 = 22 = 132; 120 / 2 = 60 + 12 / 2 = 6 = 66 | final: ans: 66",
+    "gen_tokens": 58,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "stopped_early_before_k",
+    "first_wrong_step_detail": "missing dec at j=3/4",
+    "meta": {
+      "n": 12,
+      "k": 4,
+      "comb_tag": "k4",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_18_1",
+    "family": "comb",
+    "spec": "comb | n=18 | k=1",
+    "problem": {
+      "kind": "ncr",
+      "n": 18,
+      "k": 1
+    },
+    "expected_ans": "18",
+    "pred_final": "ans: 153",
+    "full_working_text": "c: 18 - 1 = 17; 10 * 17 = 170 + 8 * 17 = 136 = 306; 200 / 2 = 100 + 100 / 2 = 50 + 6 / 1 = 3 = 53 | final: ans: 153",
+    "gen_tokens": 69,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "bad_k1_setup",
+    "first_wrong_step_detail": "18-1=17",
+    "meta": {
+      "n": 18,
+      "k": 1,
+      "comb_tag": "k1",
+      "comb_subset": "unseen_k1_or_k4_or_sym",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_29_3",
+    "family": "comb",
+    "spec": "comb | n=29 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 29,
+      "k": 3
+    },
+    "expected_ans": "3654",
+    "pred_final": "ans: 84",
+    "full_working_text": "c: 2 - 1 = 8; 9 * 8 = 72; 60 / 2 = 30 + 12 / 2 = 6 = 36; 8 - 1 = 7; 30 * 7 = 210 + 6 * 7 = 42 = 252; 240 / 3 = 80 + 12 / 3 = 4 = 84 | final: ans: 84",
+    "gen_tokens": 85,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_setup_or_factor",
+    "first_wrong_step_subtag": "wrong_decrement_factor",
+    "first_wrong_step_detail": "2-1=8 (expected 29-1=28)",
+    "meta": {
+      "n": 29,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  }
+]

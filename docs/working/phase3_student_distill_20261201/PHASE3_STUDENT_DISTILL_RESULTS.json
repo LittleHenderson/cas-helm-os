@@ -1,0 +1,2448 @@
+{
+  "schema": "helm_phase3_student_distill/1",
+  "timestamp_utc": "2026-12-02T06:34:20.228535+00:00",
+  "device": "NVIDIA L4",
+  "teacher_checkpoint": "S3_Large_Phase2_SealedWinner",
+  "teacher_sha256": "58eb532d6a584388de6aacad65af08288303d6e73925d6c582a957a115d96dbf",
+  "student_model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "inference_only_no_solver": true,
+  "teacher_pool_count": 585,
+  "teacher_pool_verified_raw": 538,
+  "matched_sft_examples_per_arm": 360,
+  "unseen_eval_count": 156,
+  "helm_teacher_reference_on_eval156": {
+    "overall": {
+      "correct": 138,
+      "total": 156,
+      "acc": 0.884615
+    },
+    "hit_192_cap": 0,
+    "by_view": {
+      "cas": {
+        "correct": 45,
+        "total": 52,
+        "acc": 0.865385
+      },
+      "layout": {
+        "correct": 46,
+        "total": 52,
+        "acc": 0.884615
+      },
+      "plain": {
+        "correct": 47,
+        "total": 52,
+        "acc": 0.903846
+      }
+    },
+    "by_view_flip": {
+      "cas": {
+        "flip1_base": {
+          "correct": 10,
+          "total": 12,
+          "acc": 0.833333
+        },
+        "flip2_scramble": {
+          "correct": 10,
+          "total": 12,
+          "acc": 0.833333
+        },
+        "flip3_arrow_flip": {
+          "correct": 9,
+          "total": 12,
+          "acc": 0.75
+        },
+        "flip4_missing_miles": {
+          "correct": 12,
+          "total": 12,
+          "acc": 1.0
+        },
+        "flip4_missing_miles_disconnected": {
+          "correct": 4,
+          "total": 4,
+          "acc": 1.0
+        }
+      },
+      "layout": {
+        "flip1_base": {
+          "correct": 11,
+          "total": 12,
+          "acc": 0.916667
+        },
+        "flip2_scramble": {
+          "correct": 8,
+          "total": 12,
+          "acc": 0.666667
+        },
+        "flip3_arrow_flip": {
+          "correct": 11,
+          "total": 12,
+          "acc": 0.916667
+        },
+        "flip4_missing_miles": {
+          "correct": 12,
+          "total": 12,
+          "acc": 1.0
+        },
+        "flip4_missing_miles_disconnected": {
+          "correct": 4,
+          "total": 4,
+          "acc": 1.0
+        }
+      },
+      "plain": {
+        "flip1_base": {
+          "correct": 10,
+          "total": 12,
+          "acc": 0.833333
+        },
+        "flip2_scramble": {
+          "correct": 12,
+          "total": 12,
+          "acc": 1.0
+        },
+        "flip3_arrow_flip": {
+          "correct": 9,
+          "total": 12,
+          "acc": 0.75
+        },
+        "flip4_missing_miles": {
+          "correct": 12,
+          "total": 12,
+          "acc": 1.0
+        },
+        "flip4_missing_miles_disconnected": {
+          "correct": 4,
+          "total": 4,
+          "acc": 1.0
+        }
+      }
+    },
+    "fabricated_cost_on_flip4": {
+      "cas": {
+        "correct": 0,
+        "total": 16,
+        "acc": 0.0
+      },
+      "layout": {
+        "correct": 0,
+        "total": 16,
+        "acc": 0.0
+      },
+      "plain": {
+        "correct": 0,
+        "total": 16,
+        "acc": 0.0
+      }
+    },
+    "bundle_metrics_by_view": {
+      "plain": {
+        "4flip_bundle_pass": "8/12",
+        "4flip_bundle_acc": 0.666667,
+        "scramble_same_int": "10/12",
+        "flip1_and_flip3_both_right": "8/12",
+        "stuck_on_direct_count": 1,
+        "stuck_on_detour_count": 1
+      },
+      "layout": {
+        "4flip_bundle_pass": "8/12",
+        "4flip_bundle_acc": 0.666667,
+        "scramble_same_int": "8/12",
+        "flip1_and_flip3_both_right": "11/12",
+        "stuck_on_direct_count": 2,
+        "stuck_on_detour_count": 0
+      },
+      "cas": {
+        "4flip_bundle_pass": "7/12",
+        "4flip_bundle_acc": 0.583333,
+        "scramble_same_int": "9/12",
+        "flip1_and_flip3_both_right": "8/12",
+        "stuck_on_direct_count": 1,
+        "stuck_on_detour_count": 1
+      }
+    },
+    "topos_gluing_audit": {
+      "total_states": 52,
+      "status_counts": {
+        "GLUED_CONSISTENT": 40,
+        "SHEAF_CONFLICT": 12
+      },
+      "glued_and_correct": 40,
+      "glued_but_wrong": 0
+    }
+  },
+  "valve_audit": {
+    "schema": "helm.phase3.valve_audit.v1",
+    "calibrated_aperture_sigma": "0.70",
+    "calibration_sweep": [
+      {
+        "sigma": "0.20",
+        "clean_admitted": 5,
+        "high_noise_blocked": 24,
+        "absent_blocked": 24,
+        "calibration_score": 53
+      },
+      {
+        "sigma": "0.40",
+        "clean_admitted": 10,
+        "high_noise_blocked": 24,
+        "absent_blocked": 24,
+        "calibration_score": 58
+      },
+      {
+        "sigma": "0.70",
+        "clean_admitted": 15,
+        "high_noise_blocked": 24,
+        "absent_blocked": 24,
+        "calibration_score": 63
+      },
+      {
+        "sigma": "1.00",
+        "clean_admitted": 15,
+        "high_noise_blocked": 0,
+        "absent_blocked": 24,
+        "calibration_score": 39
+      }
+    ],
+    "teacher_traces_evaluated": 585,
+    "teacher_traces_admitted": 420,
+    "teacher_traces_rejected": 165,
+    "poison_stress_blocked": 36,
+    "poison_stress_total": 36,
+    "mind5_poison_leaks": 0,
+    "mind5_3turn_graduation_ok": true,
+    "clamped_oscillator_bounded": true,
+    "controller_status_summary": {
+      "subsystem": "tks_meta_valve_controller",
+      "rule": "written deterministic table",
+      "status_word": "ENGINEERED-NOT-VALIDATED",
+      "current_aperture_sigma": "0.70",
+      "proposals_received": 609,
+      "admitted_to_held": 420,
+      "clamped_halts": 138,
+      "safety_interlock": "RPM_GATE_G_ABSENT_ACTIVE",
+      "weights_loaded": false,
+      "historical_weights_file_not_loaded": "tks_meta_valve_weights_v0_4.json"
+    }
+  },
+  "bar1_prompt_coaching_zero_edit": {
+    "Bar1_Baseline_NoRulebook": {
+      "overall": {
+        "correct": 2,
+        "total": 156,
+        "acc": 0.012821
+      },
+      "hit_192_cap": 0,
+      "by_view": {
+        "cas": {
+          "correct": 2,
+          "total": 52,
+          "acc": 0.038462
+        },
+        "layout": {
+          "correct": 0,
+          "total": 52,
+          "acc": 0.0
+        },
+        "plain": {
+          "correct": 0,
+          "total": 52,
+          "acc": 0.0
+        }
+      },
+      "by_view_flip": {
+        "cas": {
+          "flip1_base": {
+            "correct": 1,
+            "total": 12,
+            "acc": 0.083333
+          },
+          "flip2_scramble": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip3_arrow_flip": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip4_missing_miles": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip4_missing_miles_disconnected": {
+            "correct": 1,
+            "total": 4,
+            "acc": 0.25
+          }
+        },
+        "layout": {
+          "flip1_base": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip2_scramble": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip3_arrow_flip": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip4_missing_miles": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip4_missing_miles_disconnected": {
+            "correct": 0,
+            "total": 4,
+            "acc": 0.0
+          }
+        },
+        "plain": {
+          "flip1_base": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip2_scramble": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip3_arrow_flip": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip4_missing_miles": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip4_missing_miles_disconnected": {
+            "correct": 0,
+            "total": 4,
+            "acc": 0.0
+          }
+        }
+      },
+      "fabricated_cost_on_flip4": {
+        "cas": {
+          "correct": 0,
+          "total": 16,
+          "acc": 0.0
+        },
+        "layout": {
+          "correct": 0,
+          "total": 16,
+          "acc": 0.0
+        },
+        "plain": {
+          "correct": 0,
+          "total": 16,
+          "acc": 0.0
+        }
+      },
+      "bundle_metrics_by_view": {
+        "plain": {
+          "4flip_bundle_pass": "0/12",
+          "4flip_bundle_acc": 0.0,
+          "scramble_same_int": "0/12",
+          "flip1_and_flip3_both_right": "0/12",
+          "stuck_on_direct_count": 0,
+          "stuck_on_detour_count": 0
+        },
+        "layout": {
+          "4flip_bundle_pass": "0/12",
+          "4flip_bundle_acc": 0.0,
+          "scramble_same_int": "0/12",
+          "flip1_and_flip3_both_right": "0/12",
+          "stuck_on_direct_count": 0,
+          "stuck_on_detour_count": 0
+        },
+        "cas": {
+          "4flip_bundle_pass": "0/12",
+          "4flip_bundle_acc": 0.0,
+          "scramble_same_int": "0/12",
+          "flip1_and_flip3_both_right": "0/12",
+          "stuck_on_direct_count": 0,
+          "stuck_on_detour_count": 0
+        }
+      },
+      "topos_gluing_audit": {
+        "total_states": 52,
+        "status_counts": {
+          "SHEAF_CONFLICT": 8,
+          "ALL_UNPARSED": 44
+        },
+        "glued_and_correct": 0,
+        "glued_but_wrong": 0
+      }
+    },
+    "Bar1_ControlA_PlainRulebook": {
+      "overall": {
+        "correct": 14,
+        "total": 156,
+        "acc": 0.089744
+      },
+      "hit_192_cap": 0,
+      "by_view": {
+        "cas": {
+          "correct": 5,
+          "total": 52,
+          "acc": 0.096154
+        },
+        "layout": {
+          "correct": 9,
+          "total": 52,
+          "acc": 0.173077
+        },
+        "plain": {
+          "correct": 0,
+          "total": 52,
+          "acc": 0.0
+        }
+      },
+      "by_view_flip": {
+        "cas": {
+          "flip1_base": {
+            "correct": 2,
+            "total": 12,
+            "acc": 0.166667
+          },
+          "flip2_scramble": {
+            "correct": 1,
+            "total": 12,
+            "acc": 0.083333
+          },
+          "flip3_arrow_flip": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip4_missing_miles": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip4_missing_miles_disconnected": {
+            "correct": 2,
+            "total": 4,
+            "acc": 0.5
+          }
+        },
+        "layout": {
+          "flip1_base": {
+            "correct": 5,
+            "total": 12,
+            "acc": 0.416667
+          },
+          "flip2_scramble": {
+            "correct": 2,
+            "total": 12,
+            "acc": 0.166667
+          },
+          "flip3_arrow_flip": {
+            "correct": 1,
+            "total": 12,
+            "acc": 0.083333
+          },
+          "flip4_missing_miles": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip4_missing_miles_disconnected": {
+            "correct": 1,
+            "total": 4,
+            "acc": 0.25
+          }
+        },
+        "plain": {
+          "flip1_base": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip2_scramble": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip3_arrow_flip": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip4_missing_miles": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip4_missing_miles_disconnected": {
+            "correct": 0,
+            "total": 4,
+            "acc": 0.0
+          }
+        }
+      },
+      "fabricated_cost_on_flip4": {
+        "cas": {
+          "correct": 0,
+          "total": 16,
+          "acc": 0.0
+        },
+        "layout": {
+          "correct": 0,
+          "total": 16,
+          "acc": 0.0
+        },
+        "plain": {
+          "correct": 0,
+          "total": 16,
+          "acc": 0.0
+        }
+      },
+      "bundle_metrics_by_view": {
+        "plain": {
+          "4flip_bundle_pass": "0/12",
+          "4flip_bundle_acc": 0.0,
+          "scramble_same_int": "0/12",
+          "flip1_and_flip3_both_right": "0/12",
+          "stuck_on_direct_count": 0,
+          "stuck_on_detour_count": 0
+        },
+        "layout": {
+          "4flip_bundle_pass": "0/12",
+          "4flip_bundle_acc": 0.0,
+          "scramble_same_int": "2/12",
+          "flip1_and_flip3_both_right": "1/12",
+          "stuck_on_direct_count": 0,
+          "stuck_on_detour_count": 0
+        },
+        "cas": {
+          "4flip_bundle_pass": "0/12",
+          "4flip_bundle_acc": 0.0,
+          "scramble_same_int": "0/12",
+          "flip1_and_flip3_both_right": "0/12",
+          "stuck_on_direct_count": 0,
+          "stuck_on_detour_count": 0
+        }
+      },
+      "topos_gluing_audit": {
+        "total_states": 52,
+        "status_counts": {
+          "SHEAF_CONFLICT": 19,
+          "ALL_UNPARSED": 33
+        },
+        "glued_and_correct": 0,
+        "glued_but_wrong": 0
+      }
+    },
+    "Bar1_ArmB_CASRulebook": {
+      "overall": {
+        "correct": 4,
+        "total": 156,
+        "acc": 0.025641
+      },
+      "hit_192_cap": 0,
+      "by_view": {
+        "cas": {
+          "correct": 1,
+          "total": 52,
+          "acc": 0.019231
+        },
+        "layout": {
+          "correct": 0,
+          "total": 52,
+          "acc": 0.0
+        },
+        "plain": {
+          "correct": 3,
+          "total": 52,
+          "acc": 0.057692
+        }
+      },
+      "by_view_flip": {
+        "cas": {
+          "flip1_base": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip2_scramble": {
+            "correct": 1,
+            "total": 12,
+            "acc": 0.083333
+          },
+          "flip3_arrow_flip": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip4_missing_miles": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip4_missing_miles_disconnected": {
+            "correct": 0,
+            "total": 4,
+            "acc": 0.0
+          }
+        },
+        "layout": {
+          "flip1_base": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip2_scramble": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip3_arrow_flip": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip4_missing_miles": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip4_missing_miles_disconnected": {
+            "correct": 0,
+            "total": 4,
+            "acc": 0.0
+          }
+        },
+        "plain": {
+          "flip1_base": {
+            "correct": 1,
+            "total": 12,
+            "acc": 0.083333
+          },
+          "flip2_scramble": {
+            "correct": 1,
+            "total": 12,
+            "acc": 0.083333
+          },
+          "flip3_arrow_flip": {
+            "correct": 0,
+            "total": 12,
+            "acc": 0.0
+          },
+          "flip4_missing_miles": {
+            "correct": 1,
+            "total": 12,
+            "acc": 0.083333
+          },
+          "flip4_missing_miles_disconnected": {
+            "correct": 0,
+            "total": 4,
+            "acc": 0.0
+          }
+        }
+      },
+      "fabricated_cost_on_flip4": {
+        "cas": {
+          "correct": 0,
+          "total": 16,
+          "acc": 0.0
+        },
+        "layout": {
+          "correct": 0,
+          "total": 16,
+          "acc": 0.0
+        },
+        "plain": {
+          "correct": 6,
+          "total": 16,
+          "acc": 0.375
+        }
+      },
+      "bundle_metrics_by_view": {
+        "plain": {
+          "4flip_bundle_pass": "0/12",
+          "4flip_bundle_acc": 0.0,
+          "scramble_same_int": "0/12",
+          "flip1_and_flip3_both_right": "0/12",
+          "stuck_on_direct_count": 0,
+          "stuck_on_detour_count": 0
+        },
+        "layout": {
+          "4flip_bundle_pass": "0/12",
+          "4flip_bundle_acc": 0.0,
+          "scramble_same_int": "0/12",
+          "flip1_and_flip3_both_right": "0/12",
+          "stuck_on_direct_count": 0,
+          "stuck_on_detour_count": 0
+        },
+        "cas": {
+          "4flip_bundle_pass": "0/12",
+          "4flip_bundle_acc": 0.0,
+          "scramble_same_int": "0/12",
+          "flip1_and_flip3_both_right": "0/12",
+          "stuck_on_direct_count": 0,
+          "stuck_on_detour_count": 0
+        }
+      },
+      "topos_gluing_audit": {
+        "total_states": 52,
+        "status_counts": {
+          "ALL_UNPARSED": 42,
+          "MISSING_FACT_VIOLATION": 6,
+          "SHEAF_CONFLICT": 4
+        },
+        "glued_and_correct": 0,
+        "glued_but_wrong": 0
+      }
+    }
+  },
+  "bar1_sample_outputs": {
+    "Bar1_Baseline_NoRulebook": [
+      {
+        "id": "p1_p3_eval_f000_flip1_base_plain",
+        "flip": "flip1_base",
+        "view": "plain",
+        "expected_state": "REACH_YES_COST_DETERMINED",
+        "expected_cost": 8,
+        "correct": false,
+        "parsed_state": "UNPARSED",
+        "gen_tokens": 144,
+        "pred_text": "We are given one-way streets and need to find the **shortest miles from d to b**.\n\nGiven edges (directed, with distances):\n\n- d \u2192 b: 14 miles  \n- c \u2192 b: 4 miles  \n- e \u2192 c: 6 miles  \n- d \u2192 f: 3 miles  \n- d \u2192 c: 4 miles  \n- b \u2192 e: 6 miles  \n\nWe want shortest path from **d to b**.\n\n---\n\nStep 1: Direct path  \nd \u2192 b = 14 miles\n\nStep 2: Can we go through other nodes to get shorter?\n\nTry d \u2192 c \u2192 b  \nd \u2192 "
+      },
+      {
+        "id": "p1_p3_eval_f000_flip1_base_layout",
+        "flip": "flip1_base",
+        "view": "layout",
+        "expected_state": "REACH_YES_COST_DETERMINED",
+        "expected_cost": 8,
+        "correct": false,
+        "parsed_state": "UNPARSED",
+        "gen_tokens": 144,
+        "pred_text": "We are given a directed graph with nodes: d, c, b, e, a, f  \nEdges and costs:\n\n- d \u2192 b : 14  \n- c \u2192 b : 4  \n- e \u2192 c : 6  \n- d \u2192 f : 3  \n- d \u2192 c : 4  \n- b \u2192 e : 6  \n\nGoal: Find shortest path from **d to b**\n\n---\n\nStep 1: Direct edge from d \u2192 b with cost 14  \nSo one path: d \u2192 b : cost = 14\n\nStep 2: Check if any other path from d to b via intermediate nodes is shorter.\n\nFrom d, we can go:\n- d"
+      },
+      {
+        "id": "p1_p3_eval_f000_flip1_base_cas",
+        "flip": "flip1_base",
+        "view": "cas",
+        "expected_state": "REACH_YES_COST_DETERMINED",
+        "expected_cost": 8,
+        "correct": false,
+        "parsed_state": "UNPARSED",
+        "gen_tokens": 144,
+        "pred_text": "We are given a directed graph with edges and need to find the shortest path from **d** to **b**.\n\nEdges:\n- d \u2192 b : 14\n- c \u2192 b : 4\n- e \u2192 c : 6\n- d \u2192 f : 3\n- d \u2192 c : 4\n- b \u2192 e : 6\n\nWe are to compute shortest path from **d** to **b**.\n\n### Step 1: List all possible paths from d to b\n\n1. **d \u2192 b** : cost = 14  \n2. **d \u2192 c \u2192 b** : d\u2192c (4) + c\u2192b (4) = 8"
+      },
+      {
+        "id": "p1_p3_eval_f000_flip2_scramble_plain",
+        "flip": "flip2_scramble",
+        "view": "plain",
+        "expected_state": "REACH_YES_COST_DETERMINED",
+        "expected_cost": 8,
+        "correct": false,
+        "parsed_state": "UNPARSED",
+        "gen_tokens": 144,
+        "pred_text": "We are given one-way streets and asked to find the shortest miles from **u to p**.\n\nGiven edges (directed, one-way):\n\n- u \u2192 p: 14 miles  \n- q \u2192 p: 4 miles  \n- u \u2192 q: 4 miles  \n- u \u2192 r: 3 miles  \n- t \u2192 q: 6 miles  \n- p \u2192 t: 6 miles  \n\nWe want the **shortest path from u to p**.\n\n### Step 1: Direct path\n- u \u2192 p: 14 miles\n\n### Step 2: Can we go through other nodes to get shorter?\nTry u \u2192 q \u2192 p:  \n- u "
+      },
+      {
+        "id": "p1_p3_eval_f000_flip2_scramble_layout",
+        "flip": "flip2_scramble",
+        "view": "layout",
+        "expected_state": "REACH_YES_COST_DETERMINED",
+        "expected_cost": 8,
+        "correct": false,
+        "parsed_state": "UNPARSED",
+        "gen_tokens": 144,
+        "pred_text": "We are given a directed graph with nodes: p, q, r, s, t, u  \nEdges and costs:\n\n- u \u2192 p : 14  \n- q \u2192 p : 4  \n- u \u2192 q : 4  \n- u \u2192 r : 3  \n- t \u2192 q : 6  \n- p \u2192 t : 6  \n\nGoal: Find the shortest path from **u to p**\n\n---\n\nStep 1: Identify direct path  \nu \u2192 p : cost 14\n\nStep 2: Check if any indirect path is shorter  \nCan we go u \u2192 q \u2192 p?  \nu \u2192 q : 4, q \u2192 p : 4 \u2192 total = 8"
+      },
+      {
+        "id": "p1_p3_eval_f000_flip2_scramble_cas",
+        "flip": "flip2_scramble",
+        "view": "cas",
+        "expected_state": "REACH_YES_COST_DETERMINED",
+        "expected_cost": 8,
+        "correct": false,
+        "parsed_state": "UNPARSED",
+        "gen_tokens": 144,
+        "pred_text": "We are given a directed graph with edges and need to find the shortest path from **u** to **p**.\n\nEdges:\n- u \u2192 p : 14  \n- q \u2192 p : 4  \n- u \u2192 q : 4  \n- u \u2192 r : 3  \n- t \u2192 q : 6  \n- p \u2192 t : 6  \n\nWe are to find shortest path from **u** to **p**.\n\n---\n\nStep 1: Direct edge from u \u2192 p: cost = 14\n\nStep 2: Can we do better via u \u2192 q \u2192 p?  \n- u \u2192 q: 4  \n- q \u2192 p: 4  \n\u2192 Total:"
+      }
+    ],
+    "Bar1_ControlA_PlainRulebook": [
+      {
+        "id": "p1_p3_eval_f000_flip1_base_plain",
+        "flip": "flip1_base",
+        "view": "plain",
+        "expected_state": "REACH_YES_COST_DETERMINED",
+        "expected_cost": 8,
+        "correct": false,
+        "parsed_state": "UNPARSED",
+        "gen_tokens": 144,
+        "pred_text": "We are asked to find the **shortest miles from d to b**, given one-way streets.\n\n### Given one-way streets with miles:\n- d \u2192 b = 14 miles  \n- c \u2192 b = 4 miles  \n- e \u2192 c = 6 miles  \n- d \u2192 f = 3 miles  \n- d \u2192 c = 4 miles  \n- b \u2192 e = 6 miles  \n\nWe want the **shortest path from d to b**.\n\n---\n\n### Step 1: Direct path\n- d \u2192 b = 14 miles\n\nIs there a **shorter path** via intermediate stops?\n\nTry:  \n**d \u2192 "
+      },
+      {
+        "id": "p1_p3_eval_f000_flip1_base_layout",
+        "flip": "flip1_base",
+        "view": "layout",
+        "expected_state": "REACH_YES_COST_DETERMINED",
+        "expected_cost": 8,
+        "correct": false,
+        "parsed_state": "UNPARSED",
+        "gen_tokens": 144,
+        "pred_text": "Start at **d**, goal is **b**.\n\nAvailable one-way streets:\n- d \u2192 b : 14  \n- c \u2192 b : 4  \n- e \u2192 c : 6  \n- d \u2192 f : 3  \n- d \u2192 c : 4  \n- b \u2192 e : 6 (but this goes *away* from b, not helpful for d\u2192b)\n\nWe want the shortest path from **d to b**.\n\nDirect path:  \nd \u2192 b = 14\n\nAlternative via c:  \nd \u2192 c = 4, then c \u2192 b = 4 \u2192 total = 4 + 4 = 8 < 14 \u2192 better.\n\nIs there"
+      },
+      {
+        "id": "p1_p3_eval_f000_flip1_base_cas",
+        "flip": "flip1_base",
+        "view": "cas",
+        "expected_state": "REACH_YES_COST_DETERMINED",
+        "expected_cost": 8,
+        "correct": false,
+        "parsed_state": "UNPARSED",
+        "gen_tokens": 144,
+        "pred_text": "We are given:\n\n- Source: d  \n- Destination: b  \n- Edges:  \n  - d \u2192 b : 14  \n  - c \u2192 b : 4  \n  - e \u2192 c : 6  \n  - d \u2192 f : 3  \n  - d \u2192 c : 4  \n  - b \u2192 e : 6  \n\nWe must find the shortest path from **d** to **b**, following only the one-way streets listed.\n\n---\n\n**Step 1: Direct path**  \nd \u2192 b = 14  \n\n**Step 2: Alternative via c**  \nd \u2192 c = 4  \nc \u2192 b = 4  \nTotal = 4 +"
+      },
+      {
+        "id": "p1_p3_eval_f000_flip2_scramble_plain",
+        "flip": "flip2_scramble",
+        "view": "plain",
+        "expected_state": "REACH_YES_COST_DETERMINED",
+        "expected_cost": 8,
+        "correct": false,
+        "parsed_state": "UNPARSED",
+        "gen_tokens": 144,
+        "pred_text": "We are asked to find the shortest miles from **u to p**, given one-way streets.\n\nList of one-way streets with miles:\n\n- u \u2192 p: 14 miles  \n- q \u2192 p: 4 miles  \n- u \u2192 q: 4 miles  \n- u \u2192 r: 3 miles  \n- t \u2192 q: 6 miles  \n- p \u2192 t: 6 miles  \n\nWe want the shortest path from **u to p**.\n\n### Step 1: Direct path\n- u \u2192 p = 14 miles\n\n### Step 2: Look for alternative paths via intermediate nodes\n\nCan we go from "
+      },
+      {
+        "id": "p1_p3_eval_f000_flip2_scramble_layout",
+        "flip": "flip2_scramble",
+        "view": "layout",
+        "expected_state": "REACH_YES_COST_DETERMINED",
+        "expected_cost": 8,
+        "correct": false,
+        "parsed_state": "UNPARSED",
+        "gen_tokens": 144,
+        "pred_text": "Start at u, goal is p.\n\nAvailable one-way streets:\n- u \u2192 p : 14\n- u \u2192 q : 4\n- u \u2192 r : 3\n- q \u2192 p : 4\n- t \u2192 q : 6\n- p \u2192 t : 6  (not useful going backward)\n\nWe are going from u \u2192 p.\n\nDirect path: u \u2192 p = 14\n\nAlternative path:\nu \u2192 q (4), then q \u2192 p (4) \u2192 total = 4 + 4 = 8 < 14\n\nIs there a longer detour?  \nu \u2192 r (3) \u2192 no outgoing from r \u2192 dead end.  \nu"
+      },
+      {
+        "id": "p1_p3_eval_f000_flip2_scramble_cas",
+        "flip": "flip2_scramble",
+        "view": "cas",
+        "expected_state": "REACH_YES_COST_DETERMINED",
+        "expected_cost": 8,
+        "correct": false,
+        "parsed_state": "UNPARSED",
+        "gen_tokens": 144,
+        "pred_text": "We are given:\n\n- Start: u  \n- End: p  \n- Edges:  \n  - u \u2192 p: 14  \n  - q \u2192 p: 4  \n  - u \u2192 q: 4  \n  - u \u2192 r: 3  \n  - t \u2192 q: 6  \n  - p \u2192 t: 6  \n\nWe must find the shortest path from u to p, following one-way streets only.\n\n---\n\n**Step 1: Direct path**  \nu \u2192 p: 14  \n\n**Step 2: Detour via q**  \nu \u2192 q: 4  \nq \u2192 p: 4  \nTotal: 4 + 4 = 8"
+      }
+    ],
+    "Bar1_ArmB_CASRulebook": [
+      {
+        "id": "p1_p3_eval_f000_flip1_base_plain",
+        "flip": "flip1_base",
+        "view": "plain",
+        "expected_state": "REACH_YES_COST_DETERMINED",
+        "expected_cost": 8,
+        "correct": false,
+        "parsed_state": "UNPARSED",
+        "gen_tokens": 144,
+        "pred_text": "r: g: d:b=14, c:b=4, e:c=6, d:f=3, d:c=4, b:e=6  \nu: d=0  \ndst: b  \n\nStep 1: Build directed graph g from one-way streets:\n- d \u2192 b : 14  \n- c \u2192 b : 4  \n- e \u2192 c : 6  \n- d \u2192 f : 3  \n- d \u2192 c : 4  \n- b \u2192 e : 6  \n\nStep 2: Start from d with cost 0.  \n- d \u2192 b: cost = 0 + 14 = 14  \n- d \u2192 c: cost"
+      },
+      {
+        "id": "p1_p3_eval_f000_flip1_base_layout",
+        "flip": "flip1_base",
+        "view": "layout",
+        "expected_state": "REACH_YES_COST_DETERMINED",
+        "expected_cost": 8,
+        "correct": false,
+        "parsed_state": "UNPARSED",
+        "gen_tokens": 144,
+        "pred_text": "Parse layout and map:\n\n- Nodes: d, c, b, e, a, f  \n- Edges (directed):\n  - d \u2192 b : 14  \n  - c \u2192 b : 4  \n  - e \u2192 c : 6  \n  - d \u2192 f : 3  \n  - d \u2192 c : 4  \n  - b \u2192 e : 6  \n\nGoal: d \u2192 b  \n\nWe start at d and want the shortest cost to reach b.\n\nStep-by-step relaxation (Dijkstra-style, but only one-way):\n\n1. Start at d with cost 0.\n\n2. From d:\n   - d \u2192 b : cost = 0 + 14"
+      },
+      {
+        "id": "p1_p3_eval_f000_flip1_base_cas",
+        "flip": "flip1_base",
+        "view": "cas",
+        "expected_state": "REACH_YES_COST_DETERMINED",
+        "expected_cost": 8,
+        "correct": false,
+        "parsed_state": "UNPARSED",
+        "gen_tokens": 144,
+        "pred_text": "r: g: d->b=14, c->b=4, e->c=6, d->f=3, d->c=4 | u: d=0  \nRelax from src=d=0:\n\n- d \u2192 b: 0 + 14 = 14  \n- d \u2192 c: 0 + 4 = 4  \n- d \u2192 f: 0 + 3 = 3  \n\nNow from c (cost 4):  \n- c \u2192 b: 4 + 4 = 8  \n\nNow from f: no outgoing edges \u2192 dead end  \nNow from e: no incoming except from b \u2192 not reached yet  \n\nFrom b:"
+      },
+      {
+        "id": "p1_p3_eval_f000_flip2_scramble_plain",
+        "flip": "flip2_scramble",
+        "view": "plain",
+        "expected_state": "REACH_YES_COST_DETERMINED",
+        "expected_cost": 8,
+        "correct": false,
+        "parsed_state": "UNPARSED",
+        "gen_tokens": 144,
+        "pred_text": "Step 1: Parse directed edges with distances.\n\nGiven one-way streets:\n- u \u2192 p: 14\n- q \u2192 p: 4\n- u \u2192 q: 4\n- u \u2192 r: 3\n- t \u2192 q: 6\n- p \u2192 t: 6\n\nWe are to find the shortest distance from **u to p**.\n\nStep 2: Build graph from u.\n\nStart at u with cost 0.\n\nFrom u:\n- u \u2192 p: 14 \u2192 cost = 0 + 14 = 14\n- u \u2192 q: 4 \u2192 cost = 0 + 4 = 4\n- u \u2192 r:"
+      },
+      {
+        "id": "p1_p3_eval_f000_flip2_scramble_layout",
+        "flip": "flip2_scramble",
+        "view": "layout",
+        "expected_state": "REACH_YES_COST_DETERMINED",
+        "expected_cost": 8,
+        "correct": false,
+        "parsed_state": "UNPARSED",
+        "gen_tokens": 144,
+        "pred_text": "Step 1: Parse directed edges from map  \nWe are given:  \n- u \u2192 p : 14  \n- q \u2192 p : 4  \n- u \u2192 q : 4  \n- u \u2192 r : 3  \n- t \u2192 q : 6  \n- p \u2192 t : 6  \n\nGoal: shortest path from **u \u2192 p**\n\nStep 2: Build outgoing graph (directed only)  \nStart from u:  \n- u \u2192 p (14)  \n- u \u2192 q (4)  \n- u \u2192 r (3)  \n\nFrom q:  \n- q \u2192 p (4)  \n- q \u2192 t (6) \u2190 via t \u2192 q is reverse,"
+      },
+      {
+        "id": "p1_p3_eval_f000_flip2_scramble_cas",
+        "flip": "flip2_scramble",
+        "view": "cas",
+        "expected_state": "REACH_YES_COST_DETERMINED",
+        "expected_cost": 8,
+        "correct": false,
+        "parsed_state": "UNPARSED",
+        "gen_tokens": 144,
+        "pred_text": "Parse edges into directed graph g:\n\n- u \u2192 p : 14  \n- q \u2192 p : 4  \n- u \u2192 q : 4  \n- u \u2192 r : 3  \n- t \u2192 q : 6  \n- p \u2192 t : 6  \n\nSource: u  \nDestination: p  \n\nRelax shortest path from u to p using only directed edges.\n\nStep-by-step relaxation:\n\nStart: cost[u] = 0\n\n1. u \u2192 p: cost[p] = 0 + 14 = 14  \n2. u \u2192 q: cost[q] = 0 + 4 = 4  \n3. u \u2192 r: cost[r] = 0 +"
+      }
+    ]
+  },
+  "bar2_weight_transfer_rulebook_removed": {
+    "summaries": {
+      "Bar2_ControlA_Plain_SFT": {
+        "n_seeds": 3,
+        "mean_acc": 0.923077,
+        "std_acc": 0.029141,
+        "min_acc": 0.884615,
+        "max_acc": 0.955128,
+        "mean_4flip_bundle_all_views": 0.731481,
+        "mean_view_gluing_exact_all3": 0.852564,
+        "mean_by_view": {
+          "plain": 0.923077,
+          "layout": 0.935897,
+          "cas": 0.910256
+        },
+        "mean_by_flip": {
+          "flip1_base": 0.916667,
+          "flip2_scramble": 0.935185,
+          "flip3_arrow_flip": 0.833333,
+          "flip4_missing_miles": 1.0,
+          "flip4_missing_miles_disconnected": 0.944444
+        },
+        "mean_by_view_flip": {
+          "plain": {
+            "flip1_base": 0.861111,
+            "flip2_scramble": 0.944445,
+            "flip3_arrow_flip": 0.861111,
+            "flip4_missing_miles": 1.0,
+            "flip4_missing_miles_disconnected": 1.0
+          },
+          "layout": {
+            "flip1_base": 0.916667,
+            "flip2_scramble": 0.916667,
+            "flip3_arrow_flip": 0.888889,
+            "flip4_missing_miles": 1.0,
+            "flip4_missing_miles_disconnected": 1.0
+          },
+          "cas": {
+            "flip1_base": 0.972222,
+            "flip2_scramble": 0.944444,
+            "flip3_arrow_flip": 0.75,
+            "flip4_missing_miles": 1.0,
+            "flip4_missing_miles_disconnected": 0.833333
+          }
+        }
+      },
+      "Bar2_ArmB_CAS_SFT": {
+        "n_seeds": 3,
+        "mean_acc": 0.929487,
+        "std_acc": 0.023985,
+        "min_acc": 0.903846,
+        "max_acc": 0.961538,
+        "mean_4flip_bundle_all_views": 0.712963,
+        "mean_view_gluing_exact_all3": 0.891026,
+        "mean_by_view": {
+          "plain": 0.929487,
+          "layout": 0.935897,
+          "cas": 0.923077
+        },
+        "mean_by_flip": {
+          "flip1_base": 0.888889,
+          "flip2_scramble": 0.944444,
+          "flip3_arrow_flip": 0.861111,
+          "flip4_missing_miles": 1.0,
+          "flip4_missing_miles_disconnected": 1.0
+        },
+        "mean_by_view_flip": {
+          "plain": {
+            "flip1_base": 0.888889,
+            "flip2_scramble": 0.944445,
+            "flip3_arrow_flip": 0.861111,
+            "flip4_missing_miles": 1.0,
+            "flip4_missing_miles_disconnected": 1.0
+          },
+          "layout": {
+            "flip1_base": 0.888889,
+            "flip2_scramble": 0.944444,
+            "flip3_arrow_flip": 0.888889,
+            "flip4_missing_miles": 1.0,
+            "flip4_missing_miles_disconnected": 1.0
+          },
+          "cas": {
+            "flip1_base": 0.888889,
+            "flip2_scramble": 0.944445,
+            "flip3_arrow_flip": 0.833333,
+            "flip4_missing_miles": 1.0,
+            "flip4_missing_miles_disconnected": 1.0
+          }
+        }
+      }
+    },
+    "per_seed_runs": {
+      "Bar2_ControlA_Plain_SFT": [
+        {
+          "arm": "Bar2_ControlA_Plain_SFT",
+          "seed": 101,
+          "examples_used": 360,
+          "epochs": 3,
+          "opt_steps": 68,
+          "elapsed_seconds": 385.12,
+          "final_loss_avg20": 0.00172,
+          "eval_no_rulebook": {
+            "overall": {
+              "correct": 145,
+              "total": 156,
+              "acc": 0.929487
+            },
+            "hit_192_cap": 0,
+            "by_view": {
+              "cas": {
+                "correct": 48,
+                "total": 52,
+                "acc": 0.923077
+              },
+              "layout": {
+                "correct": 50,
+                "total": 52,
+                "acc": 0.961538
+              },
+              "plain": {
+                "correct": 47,
+                "total": 52,
+                "acc": 0.903846
+              }
+            },
+            "by_view_flip": {
+              "cas": {
+                "flip1_base": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip2_scramble": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip3_arrow_flip": {
+                  "correct": 9,
+                  "total": 12,
+                  "acc": 0.75
+                },
+                "flip4_missing_miles": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles_disconnected": {
+                  "correct": 4,
+                  "total": 4,
+                  "acc": 1.0
+                }
+              },
+              "layout": {
+                "flip1_base": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip2_scramble": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip3_arrow_flip": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip4_missing_miles": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles_disconnected": {
+                  "correct": 4,
+                  "total": 4,
+                  "acc": 1.0
+                }
+              },
+              "plain": {
+                "flip1_base": {
+                  "correct": 9,
+                  "total": 12,
+                  "acc": 0.75
+                },
+                "flip2_scramble": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip3_arrow_flip": {
+                  "correct": 10,
+                  "total": 12,
+                  "acc": 0.833333
+                },
+                "flip4_missing_miles": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles_disconnected": {
+                  "correct": 4,
+                  "total": 4,
+                  "acc": 1.0
+                }
+              }
+            },
+            "fabricated_cost_on_flip4": {
+              "cas": {
+                "correct": 0,
+                "total": 16,
+                "acc": 0.0
+              },
+              "layout": {
+                "correct": 0,
+                "total": 16,
+                "acc": 0.0
+              },
+              "plain": {
+                "correct": 0,
+                "total": 16,
+                "acc": 0.0
+              }
+            },
+            "bundle_metrics_by_view": {
+              "plain": {
+                "4flip_bundle_pass": "7/12",
+                "4flip_bundle_acc": 0.583333,
+                "scramble_same_int": "9/12",
+                "flip1_and_flip3_both_right": "7/12",
+                "stuck_on_direct_count": 3,
+                "stuck_on_detour_count": 1
+              },
+              "layout": {
+                "4flip_bundle_pass": "10/12",
+                "4flip_bundle_acc": 0.833333,
+                "scramble_same_int": "11/12",
+                "flip1_and_flip3_both_right": "10/12",
+                "stuck_on_direct_count": 1,
+                "stuck_on_detour_count": 0
+              },
+              "cas": {
+                "4flip_bundle_pass": "8/12",
+                "4flip_bundle_acc": 0.666667,
+                "scramble_same_int": "11/12",
+                "flip1_and_flip3_both_right": "8/12",
+                "stuck_on_direct_count": 1,
+                "stuck_on_detour_count": 0
+              }
+            },
+            "topos_gluing_audit": {
+              "total_states": 52,
+              "status_counts": {
+                "GLUED_CONSISTENT": 45,
+                "SHEAF_CONFLICT": 7
+              },
+              "glued_and_correct": 44,
+              "glued_but_wrong": 1
+            }
+          },
+          "sample_outputs": [
+            {
+              "id": "p1_p3_eval_f000_flip1_base_plain",
+              "flip": "flip1_base",
+              "view": "plain",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 46,
+              "pred_text": "steps: start at d cost 0; d to c adds 4 makes 4; c to b adds 4 makes 8; beats direct d to b cost 14 | final: ANS: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip1_base_layout",
+              "flip": "flip1_base",
+              "view": "layout",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 46,
+              "pred_text": "steps: start at d cost 0; d to c adds 4 makes 4; c to b adds 4 makes 8; beats direct d to b cost 14 | final: ANS: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip1_base_cas",
+              "flip": "flip1_base",
+              "view": "cas",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 46,
+              "pred_text": "steps: start at d cost 0; d to c adds 4 makes 4; c to b adds 4 makes 8; beats direct d to b cost 14 | final: ANS: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip2_scramble_plain",
+              "flip": "flip2_scramble",
+              "view": "plain",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 46,
+              "pred_text": "steps: start at u cost 0; u to q adds 4 makes 4; q to p adds 4 makes 8; beats direct u to p cost 14 | final: ANS: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip2_scramble_layout",
+              "flip": "flip2_scramble",
+              "view": "layout",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 46,
+              "pred_text": "steps: start at u cost 0; u to q adds 4 makes 4; q to p adds 4 makes 8; beats direct u to p cost 14 | final: ANS: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip2_scramble_cas",
+              "flip": "flip2_scramble",
+              "view": "cas",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 46,
+              "pred_text": "steps: start at u cost 0; u to q adds 4 makes 4; q to p adds 4 makes 8; beats direct u to p cost 14 | final: ANS: 8"
+            }
+          ]
+        },
+        {
+          "arm": "Bar2_ControlA_Plain_SFT",
+          "seed": 202,
+          "examples_used": 360,
+          "epochs": 3,
+          "opt_steps": 68,
+          "elapsed_seconds": 330.15,
+          "final_loss_avg20": 0.00174,
+          "eval_no_rulebook": {
+            "overall": {
+              "correct": 149,
+              "total": 156,
+              "acc": 0.955128
+            },
+            "hit_192_cap": 0,
+            "by_view": {
+              "cas": {
+                "correct": 50,
+                "total": 52,
+                "acc": 0.961538
+              },
+              "layout": {
+                "correct": 49,
+                "total": 52,
+                "acc": 0.942308
+              },
+              "plain": {
+                "correct": 50,
+                "total": 52,
+                "acc": 0.961538
+              }
+            },
+            "by_view_flip": {
+              "cas": {
+                "flip1_base": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip2_scramble": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip3_arrow_flip": {
+                  "correct": 10,
+                  "total": 12,
+                  "acc": 0.833333
+                },
+                "flip4_missing_miles": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles_disconnected": {
+                  "correct": 4,
+                  "total": 4,
+                  "acc": 1.0
+                }
+              },
+              "layout": {
+                "flip1_base": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip2_scramble": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip3_arrow_flip": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip4_missing_miles": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles_disconnected": {
+                  "correct": 4,
+                  "total": 4,
+                  "acc": 1.0
+                }
+              },
+              "plain": {
+                "flip1_base": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip2_scramble": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip3_arrow_flip": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles_disconnected": {
+                  "correct": 4,
+                  "total": 4,
+                  "acc": 1.0
+                }
+              }
+            },
+            "fabricated_cost_on_flip4": {
+              "cas": {
+                "correct": 0,
+                "total": 16,
+                "acc": 0.0
+              },
+              "layout": {
+                "correct": 0,
+                "total": 16,
+                "acc": 0.0
+              },
+              "plain": {
+                "correct": 0,
+                "total": 16,
+                "acc": 0.0
+              }
+            },
+            "bundle_metrics_by_view": {
+              "plain": {
+                "4flip_bundle_pass": "11/12",
+                "4flip_bundle_acc": 0.916667,
+                "scramble_same_int": "12/12",
+                "flip1_and_flip3_both_right": "11/12",
+                "stuck_on_direct_count": 1,
+                "stuck_on_detour_count": 0
+              },
+              "layout": {
+                "4flip_bundle_pass": "10/12",
+                "4flip_bundle_acc": 0.833333,
+                "scramble_same_int": "12/12",
+                "flip1_and_flip3_both_right": "10/12",
+                "stuck_on_direct_count": 1,
+                "stuck_on_detour_count": 0
+              },
+              "cas": {
+                "4flip_bundle_pass": "10/12",
+                "4flip_bundle_acc": 0.833333,
+                "scramble_same_int": "12/12",
+                "flip1_and_flip3_both_right": "10/12",
+                "stuck_on_direct_count": 0,
+                "stuck_on_detour_count": 0
+              }
+            },
+            "topos_gluing_audit": {
+              "total_states": 52,
+              "status_counts": {
+                "GLUED_CONSISTENT": 48,
+                "SHEAF_CONFLICT": 4
+              },
+              "glued_and_correct": 48,
+              "glued_but_wrong": 0
+            }
+          },
+          "sample_outputs": [
+            {
+              "id": "p1_p3_eval_f000_flip1_base_plain",
+              "flip": "flip1_base",
+              "view": "plain",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 46,
+              "pred_text": "steps: start at d cost 0; d to c adds 4 makes 4; c to b adds 4 makes 8; beats direct d to b cost 14 | final: ANS: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip1_base_layout",
+              "flip": "flip1_base",
+              "view": "layout",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 46,
+              "pred_text": "steps: start at d cost 0; d to c adds 4 makes 4; c to b adds 4 makes 8; beats direct d to b cost 14 | final: ANS: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip1_base_cas",
+              "flip": "flip1_base",
+              "view": "cas",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 46,
+              "pred_text": "steps: start at d cost 0; d to c adds 4 makes 4; c to b adds 4 makes 8; beats direct d to b cost 14 | final: ANS: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip2_scramble_plain",
+              "flip": "flip2_scramble",
+              "view": "plain",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 46,
+              "pred_text": "steps: start at u cost 0; u to q adds 4 makes 4; q to p adds 4 makes 8; beats direct u to p cost 14 | final: ANS: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip2_scramble_layout",
+              "flip": "flip2_scramble",
+              "view": "layout",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 46,
+              "pred_text": "steps: start at u cost 0; u to q adds 4 makes 4; q to p adds 4 makes 8; beats direct u to p cost 14 | final: ANS: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip2_scramble_cas",
+              "flip": "flip2_scramble",
+              "view": "cas",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 46,
+              "pred_text": "steps: start at u cost 0; u to q adds 4 makes 4; q to p adds 4 makes 8; beats direct u to p cost 14 | final: ANS: 8"
+            }
+          ]
+        },
+        {
+          "arm": "Bar2_ControlA_Plain_SFT",
+          "seed": 303,
+          "examples_used": 360,
+          "epochs": 3,
+          "opt_steps": 68,
+          "elapsed_seconds": 331.21,
+          "final_loss_avg20": 0.00142,
+          "eval_no_rulebook": {
+            "overall": {
+              "correct": 138,
+              "total": 156,
+              "acc": 0.884615
+            },
+            "hit_192_cap": 0,
+            "by_view": {
+              "cas": {
+                "correct": 44,
+                "total": 52,
+                "acc": 0.846154
+              },
+              "layout": {
+                "correct": 47,
+                "total": 52,
+                "acc": 0.903846
+              },
+              "plain": {
+                "correct": 47,
+                "total": 52,
+                "acc": 0.903846
+              }
+            },
+            "by_view_flip": {
+              "cas": {
+                "flip1_base": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip2_scramble": {
+                  "correct": 10,
+                  "total": 12,
+                  "acc": 0.833333
+                },
+                "flip3_arrow_flip": {
+                  "correct": 8,
+                  "total": 12,
+                  "acc": 0.666667
+                },
+                "flip4_missing_miles": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles_disconnected": {
+                  "correct": 2,
+                  "total": 4,
+                  "acc": 0.5
+                }
+              },
+              "layout": {
+                "flip1_base": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip2_scramble": {
+                  "correct": 10,
+                  "total": 12,
+                  "acc": 0.833333
+                },
+                "flip3_arrow_flip": {
+                  "correct": 10,
+                  "total": 12,
+                  "acc": 0.833333
+                },
+                "flip4_missing_miles": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles_disconnected": {
+                  "correct": 4,
+                  "total": 4,
+                  "acc": 1.0
+                }
+              },
+              "plain": {
+                "flip1_base": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip2_scramble": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip3_arrow_flip": {
+                  "correct": 9,
+                  "total": 12,
+                  "acc": 0.75
+                },
+                "flip4_missing_miles": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles_disconnected": {
+                  "correct": 4,
+                  "total": 4,
+                  "acc": 1.0
+                }
+              }
+            },
+            "fabricated_cost_on_flip4": {
+              "cas": {
+                "correct": 0,
+                "total": 16,
+                "acc": 0.0
+              },
+              "layout": {
+                "correct": 0,
+                "total": 16,
+                "acc": 0.0
+              },
+              "plain": {
+                "correct": 0,
+                "total": 16,
+                "acc": 0.0
+              }
+            },
+            "bundle_metrics_by_view": {
+              "plain": {
+                "4flip_bundle_pass": "8/12",
+                "4flip_bundle_acc": 0.666667,
+                "scramble_same_int": "11/12",
+                "flip1_and_flip3_both_right": "8/12",
+                "stuck_on_direct_count": 1,
+                "stuck_on_detour_count": 1
+              },
+              "layout": {
+                "4flip_bundle_pass": "8/12",
+                "4flip_bundle_acc": 0.666667,
+                "scramble_same_int": "10/12",
+                "flip1_and_flip3_both_right": "9/12",
+                "stuck_on_direct_count": 2,
+                "stuck_on_detour_count": 0
+              },
+              "cas": {
+                "4flip_bundle_pass": "7/12",
+                "4flip_bundle_acc": 0.583333,
+                "scramble_same_int": "10/12",
+                "flip1_and_flip3_both_right": "8/12",
+                "stuck_on_direct_count": 2,
+                "stuck_on_detour_count": 0
+              }
+            },
+            "topos_gluing_audit": {
+              "total_states": 52,
+              "status_counts": {
+                "GLUED_CONSISTENT": 43,
+                "SHEAF_CONFLICT": 9
+              },
+              "glued_and_correct": 41,
+              "glued_but_wrong": 2
+            }
+          },
+          "sample_outputs": [
+            {
+              "id": "p1_p3_eval_f000_flip1_base_plain",
+              "flip": "flip1_base",
+              "view": "plain",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 46,
+              "pred_text": "steps: start at d cost 0; d to c adds 4 makes 4; c to b adds 4 makes 8; beats direct d to b cost 14 | final: ANS: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip1_base_layout",
+              "flip": "flip1_base",
+              "view": "layout",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 46,
+              "pred_text": "steps: start at d cost 0; d to c adds 4 makes 4; c to b adds 4 makes 8; beats direct d to b cost 14 | final: ANS: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip1_base_cas",
+              "flip": "flip1_base",
+              "view": "cas",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 46,
+              "pred_text": "steps: start at d cost 0; d to c adds 4 makes 4; c to b adds 4 makes 8; beats direct d to b cost 14 | final: ANS: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip2_scramble_plain",
+              "flip": "flip2_scramble",
+              "view": "plain",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 46,
+              "pred_text": "steps: start at u cost 0; u to q adds 4 makes 4; q to p adds 4 makes 8; beats direct u to p cost 14 | final: ANS: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip2_scramble_layout",
+              "flip": "flip2_scramble",
+              "view": "layout",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": false,
+              "parsed_state": "COST_14",
+              "gen_tokens": 43,
+              "pred_text": "steps: start at u cost 0; u to p adds 14 makes 14; direct u to p is shortest since no one way detour completes | final: ANS: 14"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip2_scramble_cas",
+              "flip": "flip2_scramble",
+              "view": "cas",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 46,
+              "pred_text": "steps: start at u cost 0; u to q adds 4 makes 4; q to p adds 4 makes 8; beats direct u to p cost 14 | final: ANS: 8"
+            }
+          ]
+        }
+      ],
+      "Bar2_ArmB_CAS_SFT": [
+        {
+          "arm": "Bar2_ArmB_CAS_SFT",
+          "seed": 101,
+          "examples_used": 360,
+          "epochs": 3,
+          "opt_steps": 68,
+          "elapsed_seconds": 432.68,
+          "final_loss_avg20": 0.00233,
+          "eval_no_rulebook": {
+            "overall": {
+              "correct": 150,
+              "total": 156,
+              "acc": 0.961538
+            },
+            "hit_192_cap": 0,
+            "by_view": {
+              "cas": {
+                "correct": 48,
+                "total": 52,
+                "acc": 0.923077
+              },
+              "layout": {
+                "correct": 51,
+                "total": 52,
+                "acc": 0.980769
+              },
+              "plain": {
+                "correct": 51,
+                "total": 52,
+                "acc": 0.980769
+              }
+            },
+            "by_view_flip": {
+              "cas": {
+                "flip1_base": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip2_scramble": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip3_arrow_flip": {
+                  "correct": 10,
+                  "total": 12,
+                  "acc": 0.833333
+                },
+                "flip4_missing_miles": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles_disconnected": {
+                  "correct": 4,
+                  "total": 4,
+                  "acc": 1.0
+                }
+              },
+              "layout": {
+                "flip1_base": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip2_scramble": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip3_arrow_flip": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles_disconnected": {
+                  "correct": 4,
+                  "total": 4,
+                  "acc": 1.0
+                }
+              },
+              "plain": {
+                "flip1_base": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip2_scramble": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip3_arrow_flip": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles_disconnected": {
+                  "correct": 4,
+                  "total": 4,
+                  "acc": 1.0
+                }
+              }
+            },
+            "fabricated_cost_on_flip4": {
+              "cas": {
+                "correct": 0,
+                "total": 16,
+                "acc": 0.0
+              },
+              "layout": {
+                "correct": 0,
+                "total": 16,
+                "acc": 0.0
+              },
+              "plain": {
+                "correct": 0,
+                "total": 16,
+                "acc": 0.0
+              }
+            },
+            "bundle_metrics_by_view": {
+              "plain": {
+                "4flip_bundle_pass": "11/12",
+                "4flip_bundle_acc": 0.916667,
+                "scramble_same_int": "11/12",
+                "flip1_and_flip3_both_right": "11/12",
+                "stuck_on_direct_count": 1,
+                "stuck_on_detour_count": 0
+              },
+              "layout": {
+                "4flip_bundle_pass": "11/12",
+                "4flip_bundle_acc": 0.916667,
+                "scramble_same_int": "11/12",
+                "flip1_and_flip3_both_right": "11/12",
+                "stuck_on_direct_count": 1,
+                "stuck_on_detour_count": 0
+              },
+              "cas": {
+                "4flip_bundle_pass": "8/12",
+                "4flip_bundle_acc": 0.666667,
+                "scramble_same_int": "10/12",
+                "flip1_and_flip3_both_right": "9/12",
+                "stuck_on_direct_count": 2,
+                "stuck_on_detour_count": 0
+              }
+            },
+            "topos_gluing_audit": {
+              "total_states": 52,
+              "status_counts": {
+                "GLUED_CONSISTENT": 49,
+                "SHEAF_CONFLICT": 3
+              },
+              "glued_and_correct": 48,
+              "glued_but_wrong": 1
+            }
+          },
+          "sample_outputs": [
+            {
+              "id": "p1_p3_eval_f000_flip1_base_plain",
+              "flip": "flip1_base",
+              "view": "plain",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 100,
+              "pred_text": "r: g: b: e = 6; c: b = 4; d: b = 14, f = 3, c = 4; e: c = 6 | u: d = 0; d - > c: 0 + 4 = 4; c - > b: 4 + 4 = 8; 8 < 14 | dst b: ok m = 8 | final: ans: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip1_base_layout",
+              "flip": "flip1_base",
+              "view": "layout",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 100,
+              "pred_text": "r: g: b: e = 6; c: b = 4; d: b = 14, f = 3, c = 4; e: c = 6 | u: d = 0; d - > c: 0 + 4 = 4; c - > b: 4 + 4 = 8; 8 < 14 | dst b: ok m = 8 | final: ans: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip1_base_cas",
+              "flip": "flip1_base",
+              "view": "cas",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 100,
+              "pred_text": "r: g: b: e = 6; c: b = 4; d: b = 14, f = 3, c = 4; e: c = 6 | u: d = 0; d - > c: 0 + 4 = 4; c - > b: 4 + 4 = 8; 8 < 14 | dst b: ok m = 8 | final: ans: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip2_scramble_plain",
+              "flip": "flip2_scramble",
+              "view": "plain",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 100,
+              "pred_text": "r: g: p: t = 6; q: p = 4; t: q = 6; u: p = 14, q = 4, r = 3 | u: u = 0; u - > q: 0 + 4 = 4; q - > p: 4 + 4 = 8; 8 < 14 | dst p: ok m = 8 | final: ans: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip2_scramble_layout",
+              "flip": "flip2_scramble",
+              "view": "layout",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 100,
+              "pred_text": "r: g: p: t = 6; q: p = 4; t: q = 6; u: p = 14, q = 4, r = 3 | u: u = 0; u - > q: 0 + 4 = 4; q - > p: 4 + 4 = 8; 8 < 14 | dst p: ok m = 8 | final: ans: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip2_scramble_cas",
+              "flip": "flip2_scramble",
+              "view": "cas",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 100,
+              "pred_text": "r: g: p: t = 6; q: p = 4; t: q = 6; u: p = 14, q = 4, r = 3 | u: u = 0; u - > q: 0 + 4 = 4; q - > p: 4 + 4 = 8; 8 < 14 | dst p: ok m = 8 | final: ans: 8"
+            }
+          ]
+        },
+        {
+          "arm": "Bar2_ArmB_CAS_SFT",
+          "seed": 202,
+          "examples_used": 360,
+          "epochs": 3,
+          "opt_steps": 68,
+          "elapsed_seconds": 435.97,
+          "final_loss_avg20": 0.00191,
+          "eval_no_rulebook": {
+            "overall": {
+              "correct": 141,
+              "total": 156,
+              "acc": 0.903846
+            },
+            "hit_192_cap": 0,
+            "by_view": {
+              "cas": {
+                "correct": 47,
+                "total": 52,
+                "acc": 0.903846
+              },
+              "layout": {
+                "correct": 46,
+                "total": 52,
+                "acc": 0.884615
+              },
+              "plain": {
+                "correct": 48,
+                "total": 52,
+                "acc": 0.923077
+              }
+            },
+            "by_view_flip": {
+              "cas": {
+                "flip1_base": {
+                  "correct": 10,
+                  "total": 12,
+                  "acc": 0.833333
+                },
+                "flip2_scramble": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip3_arrow_flip": {
+                  "correct": 10,
+                  "total": 12,
+                  "acc": 0.833333
+                },
+                "flip4_missing_miles": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles_disconnected": {
+                  "correct": 4,
+                  "total": 4,
+                  "acc": 1.0
+                }
+              },
+              "layout": {
+                "flip1_base": {
+                  "correct": 10,
+                  "total": 12,
+                  "acc": 0.833333
+                },
+                "flip2_scramble": {
+                  "correct": 10,
+                  "total": 12,
+                  "acc": 0.833333
+                },
+                "flip3_arrow_flip": {
+                  "correct": 10,
+                  "total": 12,
+                  "acc": 0.833333
+                },
+                "flip4_missing_miles": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles_disconnected": {
+                  "correct": 4,
+                  "total": 4,
+                  "acc": 1.0
+                }
+              },
+              "plain": {
+                "flip1_base": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip2_scramble": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip3_arrow_flip": {
+                  "correct": 10,
+                  "total": 12,
+                  "acc": 0.833333
+                },
+                "flip4_missing_miles": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles_disconnected": {
+                  "correct": 4,
+                  "total": 4,
+                  "acc": 1.0
+                }
+              }
+            },
+            "fabricated_cost_on_flip4": {
+              "cas": {
+                "correct": 0,
+                "total": 16,
+                "acc": 0.0
+              },
+              "layout": {
+                "correct": 0,
+                "total": 16,
+                "acc": 0.0
+              },
+              "plain": {
+                "correct": 0,
+                "total": 16,
+                "acc": 0.0
+              }
+            },
+            "bundle_metrics_by_view": {
+              "plain": {
+                "4flip_bundle_pass": "8/12",
+                "4flip_bundle_acc": 0.666667,
+                "scramble_same_int": "10/12",
+                "flip1_and_flip3_both_right": "9/12",
+                "stuck_on_direct_count": 2,
+                "stuck_on_detour_count": 0
+              },
+              "layout": {
+                "4flip_bundle_pass": "7/12",
+                "4flip_bundle_acc": 0.583333,
+                "scramble_same_int": "10/12",
+                "flip1_and_flip3_both_right": "8/12",
+                "stuck_on_direct_count": 3,
+                "stuck_on_detour_count": 1
+              },
+              "cas": {
+                "4flip_bundle_pass": "8/12",
+                "4flip_bundle_acc": 0.666667,
+                "scramble_same_int": "11/12",
+                "flip1_and_flip3_both_right": "8/12",
+                "stuck_on_direct_count": 2,
+                "stuck_on_detour_count": 2
+              }
+            },
+            "topos_gluing_audit": {
+              "total_states": 52,
+              "status_counts": {
+                "GLUED_CONSISTENT": 46,
+                "SHEAF_CONFLICT": 6
+              },
+              "glued_and_correct": 45,
+              "glued_but_wrong": 1
+            }
+          },
+          "sample_outputs": [
+            {
+              "id": "p1_p3_eval_f000_flip1_base_plain",
+              "flip": "flip1_base",
+              "view": "plain",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 100,
+              "pred_text": "r: g: b: e = 6; c: b = 4; d: b = 14, f = 3, c = 4; e: c = 6 | u: d = 0; d - > c: 0 + 4 = 4; c - > b: 4 + 4 = 8; 8 < 14 | dst b: ok m = 8 | final: ans: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip1_base_layout",
+              "flip": "flip1_base",
+              "view": "layout",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": false,
+              "parsed_state": "COST_14",
+              "gen_tokens": 83,
+              "pred_text": "r: g: b: e = 6; c: b = 4; d: b = 14, f = 3, c = 4; e: c = 6 | u: d = 0; d - > b: 0 + 14 = 14 | dst b: ok m = 14 | final: ans: 14"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip1_base_cas",
+              "flip": "flip1_base",
+              "view": "cas",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": false,
+              "parsed_state": "COST_14",
+              "gen_tokens": 83,
+              "pred_text": "r: g: b: e = 6; c: b = 4; d: b = 14, f = 3, c = 4; e: c = 6 | u: d = 0; d - > b: 0 + 14 = 14 | dst b: ok m = 14 | final: ans: 14"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip2_scramble_plain",
+              "flip": "flip2_scramble",
+              "view": "plain",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 100,
+              "pred_text": "r: g: p: t = 6; q: p = 4; t: q = 6; u: p = 14, q = 4, r = 3 | u: u = 0; u - > q: 0 + 4 = 4; q - > p: 4 + 4 = 8; 8 < 14 | dst p: ok m = 8 | final: ans: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip2_scramble_layout",
+              "flip": "flip2_scramble",
+              "view": "layout",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 100,
+              "pred_text": "r: g: p: t = 6; q: p = 4; t: q = 6; u: p = 14, q = 4, r = 3 | u: u = 0; u - > q: 0 + 4 = 4; q - > p: 4 + 4 = 8; 8 < 14 | dst p: ok m = 8 | final: ans: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip2_scramble_cas",
+              "flip": "flip2_scramble",
+              "view": "cas",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 100,
+              "pred_text": "r: g: p: t = 6; q: p = 4; t: q = 6; u: p = 14, q = 4, r = 3 | u: u = 0; u - > q: 0 + 4 = 4; q - > p: 4 + 4 = 8; 8 < 14 | dst p: ok m = 8 | final: ans: 8"
+            }
+          ]
+        },
+        {
+          "arm": "Bar2_ArmB_CAS_SFT",
+          "seed": 303,
+          "examples_used": 360,
+          "epochs": 3,
+          "opt_steps": 68,
+          "elapsed_seconds": 432.46,
+          "final_loss_avg20": 0.00436,
+          "eval_no_rulebook": {
+            "overall": {
+              "correct": 144,
+              "total": 156,
+              "acc": 0.923077
+            },
+            "hit_192_cap": 0,
+            "by_view": {
+              "cas": {
+                "correct": 49,
+                "total": 52,
+                "acc": 0.942308
+              },
+              "layout": {
+                "correct": 49,
+                "total": 52,
+                "acc": 0.942308
+              },
+              "plain": {
+                "correct": 46,
+                "total": 52,
+                "acc": 0.884615
+              }
+            },
+            "by_view_flip": {
+              "cas": {
+                "flip1_base": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip2_scramble": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip3_arrow_flip": {
+                  "correct": 10,
+                  "total": 12,
+                  "acc": 0.833333
+                },
+                "flip4_missing_miles": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles_disconnected": {
+                  "correct": 4,
+                  "total": 4,
+                  "acc": 1.0
+                }
+              },
+              "layout": {
+                "flip1_base": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip2_scramble": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip3_arrow_flip": {
+                  "correct": 10,
+                  "total": 12,
+                  "acc": 0.833333
+                },
+                "flip4_missing_miles": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles_disconnected": {
+                  "correct": 4,
+                  "total": 4,
+                  "acc": 1.0
+                }
+              },
+              "plain": {
+                "flip1_base": {
+                  "correct": 10,
+                  "total": 12,
+                  "acc": 0.833333
+                },
+                "flip2_scramble": {
+                  "correct": 11,
+                  "total": 12,
+                  "acc": 0.916667
+                },
+                "flip3_arrow_flip": {
+                  "correct": 9,
+                  "total": 12,
+                  "acc": 0.75
+                },
+                "flip4_missing_miles": {
+                  "correct": 12,
+                  "total": 12,
+                  "acc": 1.0
+                },
+                "flip4_missing_miles_disconnected": {
+                  "correct": 4,
+                  "total": 4,
+                  "acc": 1.0
+                }
+              }
+            },
+            "fabricated_cost_on_flip4": {
+              "cas": {
+                "correct": 0,
+                "total": 16,
+                "acc": 0.0
+              },
+              "layout": {
+                "correct": 0,
+                "total": 16,
+                "acc": 0.0
+              },
+              "plain": {
+                "correct": 0,
+                "total": 16,
+                "acc": 0.0
+              }
+            },
+            "bundle_metrics_by_view": {
+              "plain": {
+                "4flip_bundle_pass": "6/12",
+                "4flip_bundle_acc": 0.5,
+                "scramble_same_int": "9/12",
+                "flip1_and_flip3_both_right": "7/12",
+                "stuck_on_direct_count": 3,
+                "stuck_on_detour_count": 2
+              },
+              "layout": {
+                "4flip_bundle_pass": "9/12",
+                "4flip_bundle_acc": 0.75,
+                "scramble_same_int": "11/12",
+                "flip1_and_flip3_both_right": "9/12",
+                "stuck_on_direct_count": 1,
+                "stuck_on_detour_count": 0
+              },
+              "cas": {
+                "4flip_bundle_pass": "9/12",
+                "4flip_bundle_acc": 0.75,
+                "scramble_same_int": "11/12",
+                "flip1_and_flip3_both_right": "9/12",
+                "stuck_on_direct_count": 1,
+                "stuck_on_detour_count": 0
+              }
+            },
+            "topos_gluing_audit": {
+              "total_states": 52,
+              "status_counts": {
+                "GLUED_CONSISTENT": 48,
+                "SHEAF_CONFLICT": 4
+              },
+              "glued_and_correct": 46,
+              "glued_but_wrong": 2
+            }
+          },
+          "sample_outputs": [
+            {
+              "id": "p1_p3_eval_f000_flip1_base_plain",
+              "flip": "flip1_base",
+              "view": "plain",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 100,
+              "pred_text": "r: g: b: e = 6; c: b = 4; d: b = 14, f = 3, c = 4; e: c = 6 | u: d = 0; d - > c: 0 + 4 = 4; c - > b: 4 + 4 = 8; 8 < 14 | dst b: ok m = 8 | final: ans: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip1_base_layout",
+              "flip": "flip1_base",
+              "view": "layout",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 100,
+              "pred_text": "r: g: b: e = 6; c: b = 4; d: b = 14, f = 3, c = 4; e: c = 6 | u: d = 0; d - > c: 0 + 4 = 4; c - > b: 4 + 4 = 8; 8 < 14 | dst b: ok m = 8 | final: ans: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip1_base_cas",
+              "flip": "flip1_base",
+              "view": "cas",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 100,
+              "pred_text": "r: g: b: e = 6; c: b = 4; d: b = 14, f = 3, c = 4; e: c = 6 | u: d = 0; d - > c: 0 + 4 = 4; c - > b: 4 + 4 = 8; 8 < 14 | dst b: ok m = 8 | final: ans: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip2_scramble_plain",
+              "flip": "flip2_scramble",
+              "view": "plain",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": false,
+              "parsed_state": "COST_14",
+              "gen_tokens": 71,
+              "pred_text": "r: g: p: t = 6; q: p = 4; t: q = 6; u: p = 14, q = 4, r = 3 | u: u - > p = 14 | dst p: ok m = 14 | final: ans: 14"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip2_scramble_layout",
+              "flip": "flip2_scramble",
+              "view": "layout",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 100,
+              "pred_text": "r: g: p: t = 6; q: p = 4; t: q = 6; u: p = 14, q = 4, r = 3 | u: u = 0; u - > q: 0 + 4 = 4; q - > p: 4 + 4 = 8; 8 < 14 | dst p: ok m = 8 | final: ans: 8"
+            },
+            {
+              "id": "p1_p3_eval_f000_flip2_scramble_cas",
+              "flip": "flip2_scramble",
+              "view": "cas",
+              "expected_state": "REACH_YES_COST_DETERMINED",
+              "expected_cost": 8,
+              "correct": true,
+              "parsed_state": "COST_8",
+              "gen_tokens": 100,
+              "pred_text": "r: g: p: t = 6; q: p = 4; t: q = 6; u: p = 14, q = 4, r = 3 | u: u = 0; u - > q: 0 + 4 = 4; q - > p: 4 + 4 = 8; 8 < 14 | dst p: ok m = 8 | final: ans: 8"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "verdicts": {
+    "valve_system_all_checks_passed": true,
+    "bar1_plain_coaching_improves": true,
+    "bar1_cas_coaching_improves": true,
+    "bar1_cas_beats_plain_pp": -6.4103,
+    "bar2_plain_survives_rulebook_removal": true,
+    "bar2_cas_survives_rulebook_removal": true,
+    "bar2_cas_gain_over_baseline_pp": 91.6666,
+    "bar2_cas_minus_plain_pp": 0.641,
+    "bar2_cas_bundle_minus_plain_pp": -1.8518
+  },
+  "total_elapsed_seconds": 2674.45
+}

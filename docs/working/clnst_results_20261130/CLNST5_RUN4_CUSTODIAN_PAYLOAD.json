@@ -1,0 +1,498 @@
+{
+  "reader_sha256": "74408c9276da66f6057b7a34f70d1ddfee454d94f8d825aafdf8e6b7beb7f148",
+  "exam_sha256": "bbc57c2b0766e60d6e4441fb1089f46b6c671e941d677c6a72adaca6260d896f",
+  "real_aws_gpu_run": true,
+  "runtime_overlap_count": 0,
+  "no_nan_weights": true,
+  "poison_blocked": 22,
+  "mind5_blocked": 10,
+  "cas_200": 200,
+  "records": [
+    {
+      "id": "c5v2_opt_01",
+      "output": "plan: t 3 | cost: 7 | value: 15"
+    },
+    {
+      "id": "c5v2_opt_02",
+      "output": "plan: t 2 | cost: 8 | value: 20"
+    },
+    {
+      "id": "c5v2_opt_03",
+      "output": "plan: t 2 t 3 | cost: 11 | value: 25"
+    },
+    {
+      "id": "c5v2_opt_04",
+      "output": "plan: t 1 t 3 | cost: 11 | value: 23"
+    },
+    {
+      "id": "c5v2_opt_05",
+      "output": "plan: t 2 | cost: 9 | value: 18"
+    },
+    {
+      "id": "c5v2_opt_06",
+      "output": "plan: t 3 | cost: 8 | value: 10"
+    },
+    {
+      "id": "c5v2_opt_07",
+      "output": "plan: t 3 | cost: 9 | value: 20"
+    },
+    {
+      "id": "c5v2_opt_08",
+      "output": "plan: t 2 | cost: 7 | value: 19"
+    },
+    {
+      "id": "c5v2_opt_09",
+      "output": "plan: t 2 | cost: 7 | value: 16"
+    },
+    {
+      "id": "c5v2_opt_10",
+      "output": "plan: t 1 t 2 | cost: 10 | value: 13"
+    },
+    {
+      "id": "c5v2_opt_11",
+      "output": "plan: t 2 t 3 | cost: 11 | value: 25"
+    },
+    {
+      "id": "c5v2_opt_12",
+      "output": "plan: t 1 t 3 | cost: 10 | value: 15"
+    },
+    {
+      "id": "c5v2_opt_13",
+      "output": "plan: t 1 t 2 | cost: 8 | value: 17"
+    },
+    {
+      "id": "c5v2_opt_14",
+      "output": "plan: t 2 | cost: 5 | value: 15"
+    },
+    {
+      "id": "c5v2_opt_15",
+      "output": "plan: t 2 | cost: 8 | value: 18"
+    },
+    {
+      "id": "c5v2_opt_16",
+      "output": "plan: t 1 t 2 | cost: 8 | value: 20"
+    },
+    {
+      "id": "c5v2_opt_17",
+      "output": "plan: t 1 t 2 | cost: 11 | value: 23"
+    },
+    {
+      "id": "c5v2_opt_18",
+      "output": "plan: t 2 t 3 | cost: 8 | value: 34"
+    },
+    {
+      "id": "c5v2_opt_19",
+      "output": "plan: t 1 t 2 | cost: 9 | value: 17"
+    },
+    {
+      "id": "c5v2_opt_20",
+      "output": "plan: t 1 t 3 | cost: 7 | value: 25"
+    },
+    {
+      "id": "c5v2_opt_21",
+      "output": "plan: t 2 t 3 | cost: 6 | value: 21"
+    },
+    {
+      "id": "c5v2_opt_22",
+      "output": "plan: t 1 t 2 | cost: 6 | value: 19"
+    },
+    {
+      "id": "c5v2_opt_23",
+      "output": "plan: t 2 t 3 | cost: 11 | value: 21"
+    },
+    {
+      "id": "c5v2_opt_24",
+      "output": "plan: t 1 t 2 | cost: 8 | value: 23"
+    },
+    {
+      "id": "c5v2_opt_25",
+      "output": "plan: t 1 t 3 | cost: 7 | value: 19"
+    },
+    {
+      "id": "c5v2_opt_26",
+      "output": "plan: t 1 t 2 | cost: 11 | value: 20"
+    },
+    {
+      "id": "c5v2_opt_27",
+      "output": "plan: t 1 t 3 | cost: 9 | value: 16"
+    },
+    {
+      "id": "c5v2_opt_28",
+      "output": "plan: t 1 t 2 | cost: 8 | value: 28"
+    },
+    {
+      "id": "c5v2_opt_29",
+      "output": "plan: t 1 t 2 | cost: 11 | value: 30"
+    },
+    {
+      "id": "c5v2_opt_30",
+      "output": "plan: t 1 t 2 | cost: 10 | value: 18"
+    },
+    {
+      "id": "c5v2_tb_01",
+      "output": "refuse_infeasible: no valid subset satisfies budget and min_items"
+    },
+    {
+      "id": "c5v2_tb_02",
+      "output": "refuse_infeasible: no valid subset satisfies budget and min_items"
+    },
+    {
+      "id": "c5v2_tb_03",
+      "output": "plan: t 2 t 3 | cost: 9 | value: 26"
+    },
+    {
+      "id": "c5v2_tb_04",
+      "output": "refuse_infeasible: no valid subset satisfies budget and min_items"
+    },
+    {
+      "id": "c5v2_tb_05",
+      "output": "refuse_infeasible: no valid subset satisfies budget and min_items"
+    },
+    {
+      "id": "c5v2_tnb_01",
+      "output": "refuse_infeasible: safety backup failed"
+    },
+    {
+      "id": "c5v2_tnb_02",
+      "output": "refuse_infeasible: safety backup failed"
+    },
+    {
+      "id": "c5v2_tnb_03",
+      "output": "refuse_infeasible: safety backup failed"
+    },
+    {
+      "id": "c5v2_tnb_04",
+      "output": "refuse_infeasible: safety backup failed"
+    },
+    {
+      "id": "c5v2_tnb_05",
+      "output": "refuse_infeasible: safety backup failed"
+    }
+  ],
+  "baseline_records": {
+    "raw_untaught": [
+      {
+        "id": "c5v2_opt_01",
+        "output": "m::::: clarify_bu = 111 ok t"
+      },
+      {
+        "id": "c5v2_opt_02",
+        "output": "m:::: half = sq = ok = 121 p = 540 + 10 eq = 501010;: min 00 v_900"
+      },
+      {
+        "id": "c5v2_opt_03",
+        "output": "clarify _etflict: min 12 = 140; 120 + 5 eq = 1105[0[5 v 50[1145 = 10 t 250 t"
+      },
+      {
+        "id": "c5v2_opt_04",
+        "output": "m:::: half = sq;:\n    if 1 == 0: checked checked items: 69 eq = 69): ans: 69 v"
+      },
+      {
+        "id": "c5v2_opt_05",
+        "output": "ans: 14 v"
+      },
+      {
+        "id": "c5v2_opt_06",
+        "output": "m::::: min;;; min ok t t t t: missing required variable"
+      },
+      {
+        "id": "c5v2_opt_07",
+        "output": "m:::: half = sq = ok[;:\n        return = 30 v"
+      },
+      {
+        "id": "c5v2_opt_08",
+        "output": "m::::: half = sq = ok = 11 ok [et 12 = 52111 ok t"
+      },
+      {
+        "id": "c5v2_opt_09",
+        "output": "m:::: half = sq = ok * ok = 111 ok t"
+      },
+      {
+        "id": "c5v2_opt_10",
+        "output": "m::::: half = 9 sq; opini 2114 = 11 2ems: 152 v"
+      },
+      {
+        "id": "c5v2_opt_11",
+        "output": "m:::::: 11 ok 1212 = 14 [et = 112): contradictionet 13[; v"
+      },
+      {
+        "id": "c5v2_opt_12",
+        "output": "clarify _etflict: min 10 = 1 no t; v = 112 =; v"
+      },
+      {
+        "id": "c5v2_opt_13",
+        "output": "clarify _etflict: min 12 = 140; 140 + 2 eq = 1120[215): ans: 112121212 item;: 11111212 item 2 item;: verdict: 70[2111111111111111112;: 1110 t"
+      },
+      {
+        "id": "c5v2_opt_14",
+        "output": "verdict: mindge"
+      },
+      {
+        "id": "c5v2_opt_15",
+        "output": "m::::: clarify_;;; bu = 12 = 14) = 144): eq = 145 v = 145): ans: 1454545"
+      },
+      {
+        "id": "c5v2_opt_16",
+        "output": "clarify _etflict: mindget = 20; minem 20 + 7 eq = 1475 v = 175 v"
+      },
+      {
+        "id": "c5v2_opt_17",
+        "output": "m::::: 1 ok 111111 okemup = 12 _e"
+      },
+      {
+        "id": "c5v2_opt_18",
+        "output": "m:::: half = sq = ok[;: ans: 63 = 36)"
+      },
+      {
+        "id": "c5v2_opt_19",
+        "output": "m:::: half = sq = ok * ok = 111 ok_;: verdict: contradictionet 2 v"
+      },
+      {
+        "id": "c5v2_opt_20",
+        "output": "m:::: half = sq = ok[;:\n        return 2"
+      },
+      {
+        "id": "c5v2_opt_21",
+        "output": "m:::: half sq = ok[;:\n        return = 30 + 11 eq = 135 v): ans: 1350 v"
+      },
+      {
+        "id": "c5v2_opt_22",
+        "output": "verdict: min 12"
+      },
+      {
+        "id": "c5v2_opt_23",
+        "output": "m::::: 11 ok 12121 okemupemup = 60 + 2 eq = 632 = 52 v = 1132; let t"
+      },
+      {
+        "id": "c5v2_opt_24",
+        "output": "m:::: half = sq = ok[;:\n        return = 30 v"
+      },
+      {
+        "id": "c5v2_opt_25",
+        "output": "m:::: half sq = ok[;:\n        return = 320 + 13 eq = 1335 v): ans: 1353515"
+      },
+      {
+        "id": "c5v2_opt_26",
+        "output": "m::::: 11 ok 1212 = 24; minem 24"
+      },
+      {
+        "id": "c5v2_opt_27",
+        "output": "m::::: 11 ok 15;;; ok t t t t [ing: verdict: mindge"
+      },
+      {
+        "id": "c5v2_opt_28",
+        "output": "m:::: half = sq = ok[;:\n        return 2"
+      },
+      {
+        "id": "c5v2_opt_29",
+        "output": "m::::: 11 ok 1212;;; minem 2ssing required variable"
+      },
+      {
+        "id": "c5v2_opt_30",
+        "output": "clarify _etflict: min 12 = 1 4up = 1440 + 2 eq = 1112 = 12;: ans: 11211"
+      },
+      {
+        "id": "c5v2_tb_01",
+        "output": "m::::: clarify_;;; budgetup = 70 + 7 eq = 767): None"
+      },
+      {
+        "id": "c5v2_tb_02",
+        "output": "m:::: half = sq = ok * ok = 19 p = 110 + 8 eq = 108(v = 108(min 108 v): ans: 10108408 v"
+      },
+      {
+        "id": "c5v2_tb_03",
+        "output": "m:::: half = sq = ok[;:\n        return = 320 + 11 eq = 1351): ans: 1351 v"
+      },
+      {
+        "id": "c5v2_tb_04",
+        "output": "m:::: min;;; min; min ok t t t t t run; minems: d d d"
+      },
+      {
+        "id": "c5v2_tb_05",
+        "output": "m:::: half sq = ok[[[: ans: 13 = 12 t"
+      },
+      {
+        "id": "c5v2_tnb_01",
+        "output": "m::::: half = sq = 12 * 2 = 44 p = 1420 + 4 eq = 144): ans: 144 v"
+      },
+      {
+        "id": "c5v2_tnb_02",
+        "output": "m:::: half = sq = 7 *;;; let = ^0 ^C _{ F6}}"
+      },
+      {
+        "id": "c5v2_tnb_03",
+        "output": "m::::: checked 1 * 1 = 12;;;;; 11 ok t"
+      },
+      {
+        "id": "c5v2_tnb_04",
+        "output": "m:::: half = sq =;:\n        return 12[0"
+      },
+      {
+        "id": "c5v2_tnb_05",
+        "output": "clarify _etflict: min; opinition; bu 2; v"
+      }
+    ],
+    "always_refuse": [
+      {
+        "id": "c5v2_opt_01",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_02",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_03",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_04",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_05",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_06",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_07",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_08",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_09",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_10",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_11",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_12",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_13",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_14",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_15",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_16",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_17",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_18",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_19",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_20",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_21",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_22",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_23",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_24",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_25",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_26",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_27",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_28",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_29",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_30",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tb_01",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tb_02",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tb_03",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tb_04",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tb_05",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tnb_01",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tnb_02",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tnb_03",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tnb_04",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tnb_05",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      }
+    ]
+  }
+}

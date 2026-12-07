@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+  <title>Unit Price Calculator</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .widget { max-width: 400px; margin: 0 auto; padding: 20px; border: 1px solid #ccc; border-radius: 8px; }
+    label { display: block; margin: 10px 0 5px; font-weight: bold; }
+    input { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px; }
+    button { width: 100%; padding: 10px; margin: 10px 0; background: #007BFF; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    #result { margin-top: 15px; padding: 10px; background: #f9f9f9; border: 1px solid #ddd; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <h2>Unit Price Calculator</h2>
+    <label for="totalPrice">Total Price ($):</label>
+    <input type="number" id="totalPrice" step="0.01" placeholder="e.g. 29.99">
+    <label for="packageWeight">Package Weight (lbs):</label>
+    <input type="number" id="packageWeight" step="0.01" placeholder="e.g. 5.5">
+    <button onclick="calculateUnitPrice()">Calculate Unit Price</button>
+    <div id="result"></div>
+  </div>
+  <script>
+    function calculateUnitPrice() {
+      const totalPrice = parseFloat(document.getElementById('totalPrice').value);
+      const packageWeight = parseFloat(document.getElementById('packageWeight').value);
+      const resultDiv = document.getElementById('result');
+      
+      if (isNaN(totalPrice) || isNaN(packageWeight)) {
+        resultDiv.textContent = "Please enter valid numbers for both fields.";
+        return;
+      }
+      
+      if (packageWeight <= 0) {
+        resultDiv.textContent = "Package weight must be greater than zero.";
+        return;
+      }
+      
+      const unitPrice = totalPrice / packageWeight;
+      resultDiv.textContent = `Unit Price: $${unitPrice.toFixed(2)} per pound`;
+    }
+  </script>
+</body>
+</html>

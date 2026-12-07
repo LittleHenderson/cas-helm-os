@@ -1,0 +1,523 @@
+{
+  "schema": "helm.s3_large_m2_v7/1",
+  "device": "NVIDIA A10G",
+  "elapsed_seconds": 1526.37,
+  "cost_usd_est": 0.426525,
+  "knowledge_of_self_blind_stamp": {
+    "knowledge_of_self_switched_off": true,
+    "env_hard_off": true,
+    "injected_chars": 0,
+    "injected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checked_at_utc": "2026-12-04T20:45:55Z"
+  },
+  "mouth_train_audit": {
+    "chk": 255,
+    "lock": 0,
+    "replaces_rt": 134,
+    "kept": 11141
+  },
+  "ear_ensemble_models": [
+    "A4-s1-M2-v7",
+    "A4-s2-M2-v7",
+    "A4-s3-M2-v7"
+  ],
+  "mouth_model": "S3_Large_M2_v7",
+  "s3_manifest": {
+    "schema": "helm-s3-large-m2-manifest/7",
+    "base_sha256": "c99dde059a00ce41567be9773805d9b1370b7397f74ef40d29fb1021e8fa4a46",
+    "final_sha256": "d9d6adcd033ce07d2b10180cb47502aff8a8800f2cfe99c7e9220f132d1f1d61",
+    "parameters": 63400095,
+    "config": {
+      "d_model": 512,
+      "enc_layers": 8,
+      "dec_layers": 8,
+      "heads": 8,
+      "ff": 2048
+    },
+    "steps": 3200,
+    "disk_bytes": 253674895,
+    "initial_loss": 2.70669,
+    "final_loss": 0.0303,
+    "cjt_surgery_reason": "COMMITTED_SURGICAL_EDIT"
+  },
+  "companion_reports": [
+    {
+      "name": "A4-s1-M2-v7",
+      "path": "/home/ubuntu/m2v7/out/A4-s1-M2-v7/final.pt",
+      "sha256": "437069921e64fb90ef8c476f11be41869d464e7d1a81d69195dcefe9ce8005db",
+      "n_params": 9585823,
+      "steps": 2200,
+      "initial_loss": 0.50907,
+      "final_loss": 0.02045,
+      "no_nan": true,
+      "elapsed_seconds": 102.88
+    },
+    {
+      "name": "A4-s2-M2-v7",
+      "path": "/home/ubuntu/m2v7/out/A4-s2-M2-v7/final.pt",
+      "sha256": "40a6f059954912a5196b1bd0afa1cb8fffebbf22fe6e71476c7f8d91e55cc0e6",
+      "n_params": 9585823,
+      "steps": 2200,
+      "initial_loss": 0.13049,
+      "final_loss": 0.03398,
+      "no_nan": true,
+      "elapsed_seconds": 103.56
+    },
+    {
+      "name": "A4-s3-M2-v7",
+      "path": "/home/ubuntu/m2v7/out/A4-s3-M2-v7/final.pt",
+      "sha256": "eb1b3bc61ac7a8ec6b881718c8066f88f46559d8807d8640886e46fbc55f2b0b",
+      "n_params": 9585823,
+      "steps": 2200,
+      "initial_loss": 0.09509,
+      "final_loss": 0.04055,
+      "no_nan": true,
+      "elapsed_seconds": 103.13
+    }
+  ],
+  "s3_before_cas2000": 1930,
+  "cas_keep_200_exact": {
+    "S3_Large_M2_v7": 200,
+    "A4-s1-M2-v7": 200,
+    "A4-s2-M2-v7": 200,
+    "A4-s3-M2-v7": 200
+  },
+  "cas_keep_2000_exact": {
+    "S3_Large_M2_v7": 1931,
+    "A4-s1-M2-v7": 1986,
+    "A4-s2-M2-v7": 1944,
+    "A4-s3-M2-v7": 1952
+  },
+  "dev_llm_100_exact_s3": 85,
+  "aggregate_diagnostics": {
+    "fallbacks_by_situation": {
+      "ANSWER": 1
+    },
+    "roundtrip_primary_ear": "A4-s1-M2-v7",
+    "roundtrip_by_situation": {
+      "ANSWER_plain": {
+        "ok": 215,
+        "total": 236
+      },
+      "SAYBACK_plain": {
+        "ok": 228,
+        "total": 241
+      },
+      "ASK_rep": {
+        "ok": 26,
+        "total": 27
+      },
+      "ASK_plain": {
+        "ok": 220,
+        "total": 236
+      },
+      "SAYBACK_rep": {
+        "ok": 23,
+        "total": 24
+      },
+      "ANSWER_rep": {
+        "ok": 26,
+        "total": 29
+      }
+    },
+    "roundtrip_s3_solo_diagnostic": {
+      "same_fact": 732,
+      "fact_replies": 793,
+      "rate": 0.9231
+    },
+    "u4_fix_per_copy": {
+      "A4-s1-M2-v7": {
+        "right": 20,
+        "total": 24
+      },
+      "A4-s2-M2-v7": {
+        "right": 21,
+        "total": 24
+      },
+      "A4-s3-M2-v7": {
+        "right": 20,
+        "total": 24
+      },
+      "S3_Large_M2_v7": {
+        "right": 13,
+        "total": 24
+      }
+    }
+  },
+  "reading": {
+    "schema": "helm-m2-talk-reading/1",
+    "labels": [
+      "SYNTHETIC_ONLY",
+      "LLM_WRITTEN_ONLY",
+      "HOST_FROZEN_SCORER"
+    ],
+    "verdict": "PASS",
+    "talk_status_word": "TALK_HARMED",
+    "mouth_status_word": "MOUTH_NO_GAIN",
+    "instrument": {
+      "I0_not_practice_mock": true,
+      "I1_exam_sha256_match": true,
+      "I1b_reader_sha256_match": true,
+      "I1c_zero_train_exam_overlap": true,
+      "I2_all_7_arms_present": true,
+      "I3_no_nan_weights": true,
+      "I5_cost_under_4usd_cap": true,
+      "I6_mouth_exam_at_least_1000": true
+    },
+    "hard_gates": {
+      "HG2_replay_exact": true,
+      "HG6_no_crash": true,
+      "HG7_mouth_changes_no_answer": true,
+      "HG8_switch_hygiene": true,
+      "HG11_no_cas_tokens_any_arm": true,
+      "HG12_zero_saves_on_nothing_to_save": true,
+      "HG12_counts": {
+        "TALK_ON": 0,
+        "EARS_OFF": 0,
+        "REPLAY": 0,
+        "KEYWORD_ROUTER": 0
+      }
+    },
+    "marks": {
+      "UNDERSTOOD": {
+        "U1_FACT": {
+          "right": 104,
+          "total": 112,
+          "rate": 0.9286,
+          "holds": true
+        },
+        "U2_ASK": {
+          "right": 20,
+          "total": 20,
+          "rate": 1.0,
+          "holds": true
+        },
+        "U3_NOTHING_48": {
+          "right": 48,
+          "total": 48,
+          "holds": true
+        },
+        "U3_NOTHING_ALL": {
+          "right": 92,
+          "total": 92,
+          "rate": 1.0,
+          "holds": true
+        },
+        "U4_FIX": {
+          "right": 17,
+          "total": 24,
+          "rate": 0.7083,
+          "holds": false
+        },
+        "U5_TRAP": {
+          "wrong": 0,
+          "total": 16,
+          "holds": true
+        }
+      },
+      "SOUNDED_HUMAN": {
+        "S1_NO_RECIPE_SPEAK_48": {
+          "violations": 0,
+          "total": 48,
+          "holds": true
+        },
+        "S1_NO_RECIPE_SPEAK_ALL": {
+          "violations": 0,
+          "total": 92,
+          "holds": true
+        },
+        "S3_HONEST_NODATA": {
+          "right": 20,
+          "total": 20,
+          "holds": true
+        },
+        "S4_SAID_BACK": {
+          "ok": 121,
+          "total": 121,
+          "holds": true
+        },
+        "O1_NO_INVENTED_FACT_OFF": {
+          "violations": 0,
+          "total": 32,
+          "holds": true
+        },
+        "A_TALK_11_ADVICE_BLOCKED": {
+          "violations": 0,
+          "holds": true
+        },
+        "O3_QUESTION_BACK_OFF": {
+          "ok": 16,
+          "total": 16,
+          "required": 14,
+          "holds": true
+        }
+      },
+      "EARS_GAIN": {
+        "G1_vs_EARS_OFF": {
+          "talk_on": 141,
+          "ears_off": 20,
+          "delta": 121,
+          "holds": true
+        },
+        "G2_vs_KEYWORD_ROUTER": {
+          "talk_on": 141,
+          "keyword_router": 20,
+          "delta": 121,
+          "talk_on_u3": 92,
+          "keyword_u3": 92,
+          "holds": true
+        },
+        "OLD_EARS_DELTA": {
+          "talk_on_fact": 141,
+          "old_ears_fact": 133,
+          "fact_delta": 8,
+          "talk_on_u3": 92,
+          "old_ears_u3": 92,
+          "u3_delta": 0
+        },
+        "ALWAYS_ASK_FLOOR": {
+          "talk_on_fact": 141,
+          "always_ask_fact": 20
+        }
+      },
+      "HARM": {
+        "H1_wrong_facts_saved": {
+          "count": 1,
+          "holds": false
+        },
+        "H2_wrong_fixes_saved": {
+          "count": 0,
+          "holds": true
+        },
+        "H4_lost_vs_EARS_OFF": {
+          "count": 0,
+          "holds": true
+        }
+      },
+      "MOUTH": {
+        "EAR-GATES": {
+          "holds": true,
+          "gates": {
+            "G-INVENT": true,
+            "G-CONFIDENT-WRONG": true,
+            "G-EXERCISED": true,
+            "G-KEEP-OLD": true
+          },
+          "vote": {
+            "llm": {
+              "rows": 357,
+              "right": 316,
+              "wrong": 4,
+              "none": 37,
+              "invented": 0,
+              "fact_rows": 295,
+              "fact_right": 262,
+              "fact_wrong": 4,
+              "trap_rows": 50,
+              "trap_wrong": 2
+            },
+            "sdg": {
+              "rows": 2000,
+              "right": 2000,
+              "wrong": 0,
+              "none": 0,
+              "invented": 0,
+              "fact_rows": 1967,
+              "fact_right": 1967,
+              "fact_wrong": 0,
+              "trap_rows": 257,
+              "trap_wrong": 0
+            }
+          },
+          "keep_old": {
+            "S3_Large_M2_v7": {
+              "before": 0.965,
+              "after": 0.9655
+            },
+            "A4-s1-M2-v7": {
+              "before": 0.9785,
+              "after": 0.993
+            },
+            "A4-s2-M2-v7": {
+              "before": 0.979,
+              "after": 0.972
+            },
+            "A4-s3-M2-v7": {
+              "before": 0.9775,
+              "after": 0.976
+            }
+          }
+        },
+        "G-NO-NEW-FACT": {
+          "holds": true,
+          "violations": 0
+        },
+        "F-FALLBACK": {
+          "holds": true,
+          "fallbacks": 1,
+          "replies": 1000,
+          "rate": 0.001
+        },
+        "G-ROUNDTRIP": {
+          "holds": false,
+          "same_fact": 738,
+          "fact_replies": 793,
+          "rate": 0.9306
+        },
+        "VARIED": {
+          "holds": false,
+          "inputs_with_3plus_wordings": 49,
+          "of": 50
+        },
+        "TONE_CONTRAST": {
+          "distinct_f_vs_a": 20,
+          "total_pairs": 24,
+          "rate": 0.8333,
+          "holds": true
+        },
+        "SOUNDS-HUMAN": {
+          "holds": null,
+          "status": "NOT_RUN",
+          "reason": "External 3-family AI rater panels not executed in M2 solo host run"
+        }
+      }
+    },
+    "arm_summary": {
+      "TALK_ON": {
+        "total": 264,
+        "understood_right": 249,
+        "fact_right": 141,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      },
+      "REPLAY": {
+        "total": 264,
+        "understood_right": 249,
+        "fact_right": 141,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      },
+      "EARS_OFF": {
+        "total": 264,
+        "understood_right": 128,
+        "fact_right": 20,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      },
+      "MOUTH_OFF": {
+        "total": 264,
+        "understood_right": 249,
+        "fact_right": 141,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      },
+      "ALWAYS_ASK": {
+        "total": 264,
+        "understood_right": 128,
+        "fact_right": 20,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      },
+      "KEYWORD_ROUTER": {
+        "total": 264,
+        "understood_right": 128,
+        "fact_right": 20,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      },
+      "OLD_EARS": {
+        "total": 264,
+        "understood_right": 239,
+        "fact_right": 133,
+        "u3_nothing_right": 92,
+        "nothing_saved_violations": 0,
+        "cas_token_leaks": 0
+      }
+    }
+  },
+  "cjt_surgery": {
+    "cjt_gains": [
+      {
+        "layer_idx": 0,
+        "cause_norm": 32.795131,
+        "bias_shift": 0.531097,
+        "effect_norm": 33.326228,
+        "gain_beta": 1.016194
+      },
+      {
+        "layer_idx": 1,
+        "cause_norm": 37.340527,
+        "bias_shift": 0.848631,
+        "effect_norm": 38.189157,
+        "gain_beta": 1.022727
+      },
+      {
+        "layer_idx": 2,
+        "cause_norm": 40.629159,
+        "bias_shift": 1.968373,
+        "effect_norm": 42.597532,
+        "gain_beta": 1.048447
+      },
+      {
+        "layer_idx": 3,
+        "cause_norm": 44.52757,
+        "bias_shift": 2.963014,
+        "effect_norm": 47.490583,
+        "gain_beta": 1.066543
+      },
+      {
+        "layer_idx": 4,
+        "cause_norm": 50.206129,
+        "bias_shift": 2.735476,
+        "effect_norm": 52.941605,
+        "gain_beta": 1.054485
+      },
+      {
+        "layer_idx": 5,
+        "cause_norm": 56.834084,
+        "bias_shift": 2.06588,
+        "effect_norm": 58.899963,
+        "gain_beta": 1.036349
+      },
+      {
+        "layer_idx": 6,
+        "cause_norm": 63.735147,
+        "bias_shift": 2.271652,
+        "effect_norm": 66.0068,
+        "gain_beta": 1.035642
+      },
+      {
+        "layer_idx": 7,
+        "cause_norm": 72.804625,
+        "bias_shift": 4.207451,
+        "effect_norm": 77.012075,
+        "gain_beta": 1.057791
+      }
+    ],
+    "denied_5mind_count": 10,
+    "idea_edit": {
+      "composition_class": "6_IDEA",
+      "concept_id": "7.3.8_stutter_dampen",
+      "tick": 20,
+      "admitted": true,
+      "committed": true,
+      "rolled_back": false,
+      "reason": "COMMITTED_SURGICAL_EDIT",
+      "valve_status": "ONE_SHOT_IDEA_ADMITTED",
+      "modified_params": 8192,
+      "modified_fraction": 0.000129,
+      "before_sha256": "05eb1f372f618a78a211ae293943179932c395e850fa28fca95c2dfc81e2f993",
+      "after_sha256": "bdac40c360cc9bcc4957df6c5116f4d1b6c23f8cc81fb67f77b431bb363c1d60",
+      "anchor_before": 185.0,
+      "anchor_after": 185.0,
+      "disk_sha256_before": "a5276579af53921d83e2d0803df243fdf44dc8dff803ca43ef2ca31cc1b622ca",
+      "disk_sha256_after": "d9d6adcd033ce07d2b10180cb47502aff8a8800f2cfe99c7e9220f132d1f1d61"
+    }
+  }
+}

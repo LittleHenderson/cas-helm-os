@@ -1,0 +1,126 @@
+{
+  "schema": "helm_hierarchy_authorship_spec_ledger_v1",
+  "generated_at_utc": "2026-12-06T05:06:43Z",
+  "run_label": "Run #164 (164D/164E/164F Unified Receipt)",
+  "gpu_device": "NVIDIA L4",
+  "strict_policy": "ONLY genuinely HELMitized models are eligible for HELM Hierarchy authorship claims. Raw un-HELMitized models (such as raw Qwen2.5-Coder-32B) are strictly excluded. OS infrastructure harnesses are separated cleanly into `os_engineered_harness_non_helm_authored`.",
+  "helmitized_hierarchy_author": {
+    "name": "HELM 4B Unified Brain (Lower Self)",
+    "base_model": "Qwen/Qwen3-4B-Instruct-2507",
+    "helm_adapter": "helm_unified_fwsp_o4_safe_r146",
+    "helmitized_verified": true
+  },
+  "helm_4b_solo_authored_deliverables": [
+    {
+      "id": "masterpiece_1_black_box_fix",
+      "title": "Masterpiece #1 WebGL True-Alpha Transparency Fix (Removes Black Square Box)",
+      "provenance_tag": "HELM_4B_UNIFIED_SOLO_TRANSPARENCY_FIX",
+      "human_code_edits": 0,
+      "winning_attempt": 1,
+      "run_authored": "Run #164D/164E",
+      "byte_length": 8954,
+      "sha256": "2859c87b5b1bd98dcdbbca1b81484ff333d139c757ccc81836758b6f0eafe0ec",
+      "verification": "Headless Chromium alpha=0 border & zero-seam (0/255 alpha, 2187 colors, 10/10 moods)",
+      "passed": true
+    },
+    {
+      "id": "helm4b_live_telemetry_widget",
+      "title": "On-the-Fly Storage Space, Battery Life & Wi-Fi Telemetry HUD",
+      "provenance_tag": "HELM_4B_UNIFIED_SOLO",
+      "human_code_edits": 0,
+      "winning_attempt": 3,
+      "run_authored": "Run #164E",
+      "byte_length": 7464,
+      "sha256": "a06d19fa6a5df4e96423bb2b3c3699f7c826afeff7a1b1afbaa035be9595465a",
+      "verification": "Headless Chromium postMessage & click + Meta-Valve strict CSP + 0 innerHTML",
+      "passed": true
+    },
+    {
+      "id": "helm4b_focus_stopwatch_v1",
+      "title": "Focus Stopwatch v1 (Compiled -> Mathematically Obliterated)",
+      "provenance_tag": "HELM_4B_UNIFIED_SOLO",
+      "human_code_edits": 0,
+      "winning_attempt": 1,
+      "run_authored": "Run #164E",
+      "byte_length": 3391,
+      "sha256": "da83d4491d70f1669ae9e11d5d5ecbafc14e4483f7491cd7969e19b817be75ae",
+      "verification": "Headless Chromium + Meta-Valve strict CSP + 0 innerHTML + FWSP obliteration residual=0.0",
+      "passed": true
+    },
+    {
+      "id": "helm4b_focus_stopwatch_remade_v2",
+      "title": "Focus Stopwatch v2 (Live Post-Trash Remake With Laps)",
+      "provenance_tag": "HELM_4B_UNIFIED_SOLO_LIVE_REMAKE",
+      "human_code_edits": 0,
+      "winning_attempt": 1,
+      "run_authored": "Run #164E",
+      "byte_length": 3034,
+      "sha256": "bc4182d78265ea7804851185119182cfd41eff52d125c385aa8e3961336cfb2c",
+      "verification": "Headless Chromium + Meta-Valve strict CSP + 0 innerHTML + 38/38 0.000000% forgetting",
+      "passed": true
+    },
+    {
+      "id": "helm4b_web_travel_guard",
+      "title": "Web-Travel SSRF, Prompt-Injection Hijack & Human-CAPTCHA Pause Guard (Python)",
+      "provenance_tag": "HELM_4B_UNIFIED_SOLO",
+      "human_code_edits": 0,
+      "winning_attempt": 2,
+      "run_authored": "Run #164E",
+      "byte_length": 1743,
+      "sha256": "377ac9ad84d792c4aa9423feb07fab8139aa7af7f42013902f158cc1b4297ff6",
+      "verification": "Python execution unit suite (9/9, 0 CAPTCHA bypasses)",
+      "passed": true
+    },
+    {
+      "id": "helm4b_neural_camera_app",
+      "title": "Neural Camera Studio (Zero-Egress FWSP Snapshot Capture)",
+      "provenance_tag": "HELM_4B_UNIFIED_SOLO",
+      "human_code_edits": 0,
+      "winning_attempt": 1,
+      "run_authored": "Run #164F",
+      "byte_length": 3447,
+      "sha256": "3778126a75e5089f8de6672d7336fd1c720785e9f159b5e773b68c2e718b92c7",
+      "verification": "Headless Chromium viewfinder + capture click + Meta-Valve strict CSP + 0 innerHTML",
+      "passed": true
+    },
+    {
+      "id": "helm4b_coding_ide_terminal",
+      "title": "Coding IDE & Sandboxed Console (Zero-eval Safe Interpreter)",
+      "provenance_tag": "HELM_4B_UNIFIED_SOLO",
+      "human_code_edits": 0,
+      "winning_attempt": 1,
+      "run_authored": "Run #164F",
+      "byte_length": 3082,
+      "sha256": "e8a71d1ae200db0a8b3a8f6ec67e43a6fe2ab2719547b26e4593167a2c41fd01",
+      "verification": "Headless Chromium script run click + Meta-Valve strict CSP + 0 innerHTML + 0 eval",
+      "passed": true
+    }
+  ],
+  "os_engineered_harness_non_helm_authored": [
+    {
+      "file": "helm_fwsp_neural_os.py::delete_asset_fwsp_o4",
+      "role": "Orthogonal zero-forgetting FWSP weight erasure math (W_col -= H^T Y)",
+      "provenance_tag": "OS_ENGINEERED_HARNESS"
+    },
+    {
+      "file": "helm_web_vault_pillar1.py",
+      "role": "PBKDF2-200k/HMAC-SHA256 Biometric Credential Vault, Owner Face-Scan Device Unlock template matcher, Persistent Session Registry, SSRF validator, human-CAPTCHA pause gate, live disk telemetry",
+      "provenance_tag": "OS_ENGINEERED_HARNESS"
+    },
+    {
+      "file": "helm_chainlink_bridge.py",
+      "role": "Higher-Self hierarchy registry with honest helmitized_status metadata",
+      "provenance_tag": "OS_ENGINEERED_HARNESS"
+    },
+    {
+      "file": "helm_os_installers/laptop_linux_kiosk/install_helm_os_laptop.sh",
+      "role": "Bare-metal Debian/Ubuntu systemd + Openbox zero-chrome Chromium kiosk with persistent profile",
+      "provenance_tag": "OS_ENGINEERED_HARNESS"
+    },
+    {
+      "file": "helm_os_installers/android_helm_launcher/*",
+      "role": "Android HOME/DEFAULT zero-icon launcher, native Battery/Wi-Fi bridge, persistent WebView CookieManager",
+      "provenance_tag": "OS_ENGINEERED_HARNESS"
+    }
+  ]
+}

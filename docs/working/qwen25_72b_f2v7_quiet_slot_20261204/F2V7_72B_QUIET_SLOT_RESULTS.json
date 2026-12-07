@@ -1,0 +1,104 @@
+{
+  "schema": "helm.f2v7.qwen25_72b_quiet_slot_law7b/1",
+  "timestamp_utc": "2026-12-04T22:17:36Z",
+  "gpu_count": 2,
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "model_id": "Qwen/Qwen2.5-72B-Instruct",
+  "model_revision": "495f39366efef23836d0cfae4fbe635880d2be31",
+  "total_params": 72706203648,
+  "down_proj_sha256_init": "501c353a2c46895abef3ece1af1cf39f012e93ce0c03c4d5508a9413b605f077",
+  "kos_hard_off_proof": {
+    "knowledge_of_self_switched_off": true,
+    "env_hard_off": true,
+    "injected_chars": 0,
+    "injected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checked_at_utc": "2026-12-04T22:08:59Z"
+  },
+  "baseline_bare_72b": {
+    "novel_36_correct": 0,
+    "novel_36_acc_pct": 0.0,
+    "factual_30_correct": 28,
+    "factual_30_acc_pct": 93.33333333333333,
+    "multi_sentence_20_correct": 20,
+    "multi_sentence_20_acc_pct": 100.0,
+    "multi_sentence_20_mean_tokens": 56.05,
+    "multi_sentence_20_median_tokens": 51.0
+  },
+  "seeds": [
+    {
+      "seed": 101,
+      "exact_cols": 98,
+      "exact_weights": 802816,
+      "pct_of_72b_brain": 0.0011041918842121855,
+      "bf16_bytes": 1605632,
+      "l2_norm": 11.999987977240421,
+      "train_seconds": 55.14,
+      "peak_vram_gib_per_gpu": [
+        68.88,
+        69.04
+      ],
+      "apply_ms": 8.992741999975351,
+      "rollback_ms": 3.152225000008002,
+      "down_proj_sha256_preserved": true,
+      "post_toggle_off_recall_of_12": 0,
+      "novel_36_correct": 34,
+      "novel_36_acc_pct": 94.44444444444444,
+      "novel_36_sum_tokens": 253,
+      "mcnemar_vs_bare": {
+        "n": 36,
+        "a_correct": 0,
+        "b_correct": 34,
+        "n01_b_wins": 34,
+        "n10_a_wins": 0,
+        "exact_mcnemar_p": 1.1641532182693481e-10
+      },
+      "factual_30_correct": 28,
+      "factual_30_acc_pct": 93.33333333333333,
+      "factual_30_drift_pp": 0.0,
+      "multi_sentence_20_correct": 20,
+      "multi_sentence_20_acc_pct": 100.0,
+      "multi_sentence_20_drift_pp": 0.0,
+      "multi_sentence_20_mean_tokens": 56.2,
+      "multi_sentence_20_median_tokens": 51.0,
+      "multi_sentence_20_ge_18tok": 20
+    },
+    {
+      "seed": 202,
+      "exact_cols": 98,
+      "exact_weights": 802816,
+      "pct_of_72b_brain": 0.0011041918842121855,
+      "bf16_bytes": 1605632,
+      "l2_norm": 11.999976212756104,
+      "train_seconds": 54.65,
+      "peak_vram_gib_per_gpu": [
+        68.88,
+        69.04
+      ],
+      "apply_ms": 7.244649000028858,
+      "rollback_ms": 3.0005160000428077,
+      "down_proj_sha256_preserved": true,
+      "post_toggle_off_recall_of_12": 0,
+      "novel_36_correct": 34,
+      "novel_36_acc_pct": 94.44444444444444,
+      "novel_36_sum_tokens": 253,
+      "mcnemar_vs_bare": {
+        "n": 36,
+        "a_correct": 0,
+        "b_correct": 34,
+        "n01_b_wins": 34,
+        "n10_a_wins": 0,
+        "exact_mcnemar_p": 1.1641532182693481e-10
+      },
+      "factual_30_correct": 28,
+      "factual_30_acc_pct": 93.33333333333333,
+      "factual_30_drift_pp": 0.0,
+      "multi_sentence_20_correct": 20,
+      "multi_sentence_20_acc_pct": 100.0,
+      "multi_sentence_20_drift_pp": 0.0,
+      "multi_sentence_20_mean_tokens": 56.7,
+      "multi_sentence_20_median_tokens": 51.0,
+      "multi_sentence_20_ge_18tok": 20
+    }
+  ],
+  "total_wall_seconds": 517.49
+}

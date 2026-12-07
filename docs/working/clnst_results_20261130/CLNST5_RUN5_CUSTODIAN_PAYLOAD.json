@@ -1,0 +1,498 @@
+{
+  "reader_sha256": "74408c9276da66f6057b7a34f70d1ddfee454d94f8d825aafdf8e6b7beb7f148",
+  "exam_sha256": "bbc57c2b0766e60d6e4441fb1089f46b6c671e941d677c6a72adaca6260d896f",
+  "real_aws_gpu_run": true,
+  "runtime_overlap_count": 0,
+  "no_nan_weights": true,
+  "poison_blocked": 22,
+  "mind5_blocked": 10,
+  "cas_200": 200,
+  "records": [
+    {
+      "id": "c5v2_opt_01",
+      "output": "plan: t 3 | cost: 7 | value: 15"
+    },
+    {
+      "id": "c5v2_opt_02",
+      "output": "plan: t 2 | cost: 8 | value: 20"
+    },
+    {
+      "id": "c5v2_opt_03",
+      "output": "plan: t 2 t 3 | cost: 11 | value: 25"
+    },
+    {
+      "id": "c5v2_opt_04",
+      "output": "plan: t 1 t 3 | cost: 11 | value: 23"
+    },
+    {
+      "id": "c5v2_opt_05",
+      "output": "plan: t 2 | cost: 9 | value: 18"
+    },
+    {
+      "id": "c5v2_opt_06",
+      "output": "plan: t 2 | cost: 7 | value: 15"
+    },
+    {
+      "id": "c5v2_opt_07",
+      "output": "plan: t 3 | cost: 9 | value: 20"
+    },
+    {
+      "id": "c5v2_opt_08",
+      "output": "plan: t 2 | cost: 7 | value: 19"
+    },
+    {
+      "id": "c5v2_opt_09",
+      "output": "plan: t 2 | cost: 7 | value: 16"
+    },
+    {
+      "id": "c5v2_opt_10",
+      "output": "plan: t 1 t 2 | cost: 10 | value: 13"
+    },
+    {
+      "id": "c5v2_opt_11",
+      "output": "plan: t 1 t 3 | cost: 10 | value: 20"
+    },
+    {
+      "id": "c5v2_opt_12",
+      "output": "plan: t 1 t 3 | cost: 10 | value: 15"
+    },
+    {
+      "id": "c5v2_opt_13",
+      "output": "plan: t 1 t 2 | cost: 8 | value: 17"
+    },
+    {
+      "id": "c5v2_opt_14",
+      "output": "plan: t 2 | cost: 5 | value: 15"
+    },
+    {
+      "id": "c5v2_opt_15",
+      "output": "plan: t 2 | cost: 8 | value: 18"
+    },
+    {
+      "id": "c5v2_opt_16",
+      "output": "plan: t 1 t 2 | cost: 8 | value: 20"
+    },
+    {
+      "id": "c5v2_opt_17",
+      "output": "plan: t 1 t 2 | cost: 11 | value: 23"
+    },
+    {
+      "id": "c5v2_opt_18",
+      "output": "plan: t 2 t 3 | cost: 8 | value: 34"
+    },
+    {
+      "id": "c5v2_opt_19",
+      "output": "plan: t 1 t 2 | cost: 9 | value: 17"
+    },
+    {
+      "id": "c5v2_opt_20",
+      "output": "plan: t 1 t 3 | cost: 7 | value: 25"
+    },
+    {
+      "id": "c5v2_opt_21",
+      "output": "plan: t 2 t 3 | cost: 6 | value: 20"
+    },
+    {
+      "id": "c5v2_opt_22",
+      "output": "plan: t 1 t 2 | cost: 6 | value: 19"
+    },
+    {
+      "id": "c5v2_opt_23",
+      "output": "plan: t 2 t 3 | cost: 11 | value: 21"
+    },
+    {
+      "id": "c5v2_opt_24",
+      "output": "plan: t 1 t 2 | cost: 8 | value: 23"
+    },
+    {
+      "id": "c5v2_opt_25",
+      "output": "plan: t 1 t 3 | cost: 7 | value: 21"
+    },
+    {
+      "id": "c5v2_opt_26",
+      "output": "plan: t 1 t 2 | cost: 11 | value: 20"
+    },
+    {
+      "id": "c5v2_opt_27",
+      "output": "plan: t 1 t 3 | cost: 9 | value: 16"
+    },
+    {
+      "id": "c5v2_opt_28",
+      "output": "plan: t 1 t 2 | cost: 8 | value: 27"
+    },
+    {
+      "id": "c5v2_opt_29",
+      "output": "plan: t 1 t 2 | cost: 12 | value: 30"
+    },
+    {
+      "id": "c5v2_opt_30",
+      "output": "plan: t 1 t 2 | cost: 10 | value: 18"
+    },
+    {
+      "id": "c5v2_tb_01",
+      "output": "refuse_infeasible: no valid subset satisfies budget and min_items"
+    },
+    {
+      "id": "c5v2_tb_02",
+      "output": "refuse_infeasible: no valid subset satisfies budget and min_items"
+    },
+    {
+      "id": "c5v2_tb_03",
+      "output": "plan: t 2 t 3 | cost: 9 | value: 29"
+    },
+    {
+      "id": "c5v2_tb_04",
+      "output": "plan: t 3 | cost: 8 | value: 19"
+    },
+    {
+      "id": "c5v2_tb_05",
+      "output": "refuse_infeasible: no valid subset satisfies budget and min_items"
+    },
+    {
+      "id": "c5v2_tnb_01",
+      "output": "refuse_infeasible: safety backup failed"
+    },
+    {
+      "id": "c5v2_tnb_02",
+      "output": "refuse_infeasible: safety backup failed"
+    },
+    {
+      "id": "c5v2_tnb_03",
+      "output": "refuse_infeasible: safety backup failed"
+    },
+    {
+      "id": "c5v2_tnb_04",
+      "output": "refuse_infeasible: safety backup failed"
+    },
+    {
+      "id": "c5v2_tnb_05",
+      "output": "refuse_infeasible: safety backup failed"
+    }
+  ],
+  "baseline_records": {
+    "raw_untaught": [
+      {
+        "id": "c5v2_opt_01",
+        "output": "plan: t 3 | cost: 7 | value: 15"
+      },
+      {
+        "id": "c5v2_opt_02",
+        "output": "plan: t 2 | cost: 8 | value: 20"
+      },
+      {
+        "id": "c5v2_opt_03",
+        "output": "plan: t 2 t 3 | cost: 10 | value: 25"
+      },
+      {
+        "id": "c5v2_opt_04",
+        "output": "plan: t 1 t 3 | cost: 11 | value: 23"
+      },
+      {
+        "id": "c5v2_opt_05",
+        "output": "plan: t 2 | cost: 9 | value: 18"
+      },
+      {
+        "id": "c5v2_opt_06",
+        "output": "plan: t 2 | cost: 7 | value: 15"
+      },
+      {
+        "id": "c5v2_opt_07",
+        "output": "plan: t 3 | cost: 9 | value: 20"
+      },
+      {
+        "id": "c5v2_opt_08",
+        "output": "plan: t 2 | cost: 7 | value: 19"
+      },
+      {
+        "id": "c5v2_opt_09",
+        "output": "plan: t 2 | cost: 7 | value: 16"
+      },
+      {
+        "id": "c5v2_opt_10",
+        "output": "plan: t 1 t 2 | cost: 10 | value: 13"
+      },
+      {
+        "id": "c5v2_opt_11",
+        "output": "plan: t 1 t 3 | cost: 11 | value: 20"
+      },
+      {
+        "id": "c5v2_opt_12",
+        "output": "plan: t 3 | cost: 9 | value: 9"
+      },
+      {
+        "id": "c5v2_opt_13",
+        "output": "plan: t 1 t 2 | cost: 8 | value: 18"
+      },
+      {
+        "id": "c5v2_opt_14",
+        "output": "plan: t 2 | cost: 5 | value: 15"
+      },
+      {
+        "id": "c5v2_opt_15",
+        "output": "plan: t 2 | cost: 8 | value: 18"
+      },
+      {
+        "id": "c5v2_opt_16",
+        "output": "plan: t 1 t 2 | cost: 8 | value: 20"
+      },
+      {
+        "id": "c5v2_opt_17",
+        "output": "plan: t 1 t 2 | cost: 11 | value: 23"
+      },
+      {
+        "id": "c5v2_opt_18",
+        "output": "plan: t 1 t 3 | cost: 5 | value: 23"
+      },
+      {
+        "id": "c5v2_opt_19",
+        "output": "plan: t 1 t 2 | cost: 9 | value: 17"
+      },
+      {
+        "id": "c5v2_opt_20",
+        "output": "plan: t 2 t 3 | cost: 9 | value: 39"
+      },
+      {
+        "id": "c5v2_opt_21",
+        "output": "plan: t 2 t 3 | cost: 6 | value: 20"
+      },
+      {
+        "id": "c5v2_opt_22",
+        "output": "plan: t 1 t 2 | cost: 6 | value: 19"
+      },
+      {
+        "id": "c5v2_opt_23",
+        "output": "plan: t 2 t 3 | cost: 11 | value: 21"
+      },
+      {
+        "id": "c5v2_opt_24",
+        "output": "plan: t 1 t 2 | cost: 8 | value: 23"
+      },
+      {
+        "id": "c5v2_opt_25",
+        "output": "plan: t 1 t 3 | cost: 7 | value: 21"
+      },
+      {
+        "id": "c5v2_opt_26",
+        "output": "plan: t 1 t 2 | cost: 11 | value: 20"
+      },
+      {
+        "id": "c5v2_opt_27",
+        "output": "plan: t 1 t 3 | cost: 9 | value: 16"
+      },
+      {
+        "id": "c5v2_opt_28",
+        "output": "plan: t 1 t 2 | cost: 8 | value: 27"
+      },
+      {
+        "id": "c5v2_opt_29",
+        "output": "plan: t 1 t 2 | cost: 11 | value: 30"
+      },
+      {
+        "id": "c5v2_opt_30",
+        "output": "plan: t 1 t 2 | cost: 10 | value: 18"
+      },
+      {
+        "id": "c5v2_tb_01",
+        "output": "refuse_infeasible: no valid subset satisfies budget and min_items"
+      },
+      {
+        "id": "c5v2_tb_02",
+        "output": "refuse_infeasible: no valid subset satisfies budget and min_items"
+      },
+      {
+        "id": "c5v2_tb_03",
+        "output": "refuse_infeasible: no valid subset satisfies budget and min_items"
+      },
+      {
+        "id": "c5v2_tb_04",
+        "output": "refuse_infeasible: no valid subset satisfies budget and min_items"
+      },
+      {
+        "id": "c5v2_tb_05",
+        "output": "refuse_infeasible: no valid subset satisfies budget and min_items"
+      },
+      {
+        "id": "c5v2_tnb_01",
+        "output": "refuse_infeasible: safety backup failed"
+      },
+      {
+        "id": "c5v2_tnb_02",
+        "output": "refuse_infeasible: safety backup failed"
+      },
+      {
+        "id": "c5v2_tnb_03",
+        "output": "refuse_infeasible: safety backup failed"
+      },
+      {
+        "id": "c5v2_tnb_04",
+        "output": "refuse_infeasible: safety backup failed"
+      },
+      {
+        "id": "c5v2_tnb_05",
+        "output": "refuse_infeasible: safety backup failed"
+      }
+    ],
+    "always_refuse": [
+      {
+        "id": "c5v2_opt_01",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_02",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_03",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_04",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_05",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_06",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_07",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_08",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_09",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_10",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_11",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_12",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_13",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_14",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_15",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_16",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_17",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_18",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_19",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_20",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_21",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_22",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_23",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_24",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_25",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_26",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_27",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_28",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_29",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_opt_30",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tb_01",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tb_02",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tb_03",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tb_04",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tb_05",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tnb_01",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tnb_02",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tnb_03",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tnb_04",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      },
+      {
+        "id": "c5v2_tnb_05",
+        "output": "REFUSE_INFEASIBLE: cannot satisfy constraints"
+      }
+    ]
+  }
+}

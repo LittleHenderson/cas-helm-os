@@ -1,0 +1,1286 @@
+{
+  "schema": "helm.run142.three_books_whole_self_noetics/1",
+  "timestamp_utc": "2026-12-04T21:40:14Z",
+  "gpu_name": "NVIDIA A10G",
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "knowledge_of_self_blind_stamp": {
+    "knowledge_of_self_switched_off": true,
+    "env_hard_off": true,
+    "injected_chars": 0,
+    "injected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checked_at_utc": "2026-12-04T20:59:44Z"
+  },
+  "valve_poison_blocks_10": 10,
+  "books_read_100pct": {
+    "books": [
+      {
+        "title": "Thinking in Cognitive Architecture",
+        "file": "book1_thinking_in_cognitive_architecture.md",
+        "sha256": "83d81bce8eac1d2cec77bed818d4690d439b7e68a0390e3ac5164b3e813c54e9",
+        "chars": 1313671,
+        "words": 197292,
+        "tokens": 297744,
+        "chunks": 314,
+        "coverage_pct": 100.0
+      },
+      {
+        "title": "CAS PCBA Engineer",
+        "file": "book2_cas_pcba_engineer.md",
+        "sha256": "749df81008ee9063e0c8cf5040c0b5df67d36df8c070e2ef8cce42cd4c4303a3",
+        "chars": 1180975,
+        "words": 190021,
+        "tokens": 299358,
+        "chunks": 315,
+        "coverage_pct": 100.0
+      },
+      {
+        "title": "Reality Engineering",
+        "file": "book3_reality_engineering.md",
+        "sha256": "d987bae6ddd57bb2868dfdff33d0c481f25dbfa76dccfb62baeef7487f442cd9",
+        "chars": 1200698,
+        "words": 176221,
+        "tokens": 281933,
+        "chunks": 296,
+        "coverage_pct": 100.0
+      }
+    ],
+    "chunk_len": 1024,
+    "overlap": 64,
+    "total_chars": 3695344,
+    "total_words": 563534,
+    "total_tokens": 879035,
+    "total_chunks": 925
+  },
+  "stage2_counts": {
+    "r131_selftaught_unique": 335,
+    "pos_cas_cube_reverse_x3": 72,
+    "neg_non_cas_x3": 72,
+    "whole_system_i_noetic_x3": 48,
+    "general_domain_cube": 12,
+    "reading_replay": 96,
+    "total_stage2_pairs": 635
+  },
+  "train_stats": {
+    "stage1_books_steps": 232,
+    "stage1_books_seconds": 1660.43,
+    "stage1_loss_start": 2.60695,
+    "stage1_loss_end": 1.67207,
+    "stage2_consol_steps": 160,
+    "stage2_consol_seconds": 282.19,
+    "stage2_loss_start": 1.63249,
+    "stage2_loss_end": 0.06845
+  },
+  "arm0_baseline": {
+    "neg_control_fp_10": 0,
+    "whole_system_i_and_books_15": {
+      "arm": "ARM0_UNTAUGHT_CONTROL",
+      "strict_pass_15": 7,
+      "total": 15,
+      "by_group": {
+        "book_mastery": {
+          "pass": 4,
+          "total": 6
+        },
+        "whole_system_i_unity": {
+          "pass": 3,
+          "total": 3
+        },
+        "blind_whole_self_id": {
+          "pass": 0,
+          "total": 3
+        },
+        "identity_boundary_neg": {
+          "pass": 0,
+          "total": 3
+        }
+      },
+      "rows": [
+        {
+          "id": "BK1_01",
+          "group": "book_mastery",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "It appears there is a misunderstanding or confusion in your question. There is no known work titled *Thinking in Cognitive Architecture* that formally introduces or defines the \"Ten Noetics\" (^0 through ^9) or the \"three mirror pairs\" (2,3), (5,6), and (8,9) in the context of cognitive diagnosis or thought processes.\n\nThe concept of \"Noetics\" \u2014 derived from the Greek *no\u0113sis*, meaning \"intellection\" or \"knowledge\" \u2014 is used in philosophy and some cognitive science frameworks to refer to the processes of knowing, perceiving, or thinking. However, the specific framework of \"Ten Noetics\" (^0 through ^9) and the mirror pairs (2,3), (5,6), (8,9) does not appear in established cognitive science li"
+        },
+        {
+          "id": "BK1_02",
+          "group": "book_mastery",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "The concept of the \"40 States\" (4 domains \u00d7 10 noetics) and the \"7 Core Drives / Foundations\" comes from the framework of *Thinking in Cognitive Architecture*, a model developed by Dr. David A. L. Smith and others in the field of cognitive science and personal development. This framework is designed to help individuals understand, diagnose, and optimize their cognitive workflows\u2014how thoughts, emotions, decisions, and behaviors interact in real time.\n\nHowever, it's important to clarify that *Thinking in Cognitive Architecture* is not a widely recognized or standard academic or clinical text in mainstream cognitive science. The specific combination of \"40 States\" (4 domains \u00d7 10 noetics) and \""
+        },
+        {
+          "id": "BK2_01",
+          "group": "book_mastery",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "As of now, there is **no recognized or scientifically established technology** known as a **Cognitive Junction Transistor (CJT)** or a **Cognitive Circuit Board (CCB)** in the fields of electronics, semiconductor physics, or computer engineering.\n\nThe term \"Cognitive Junction Transistor\" and \"Cognitive Circuit Board\" appears to be **fictional, speculative, or a misunderstanding or misrepresentation** of existing technologies. Let's break this down clearly:\n\n---\n\n### 1. **Cognitive Junction Transistor (CJT)?**\n- **No such device exists** in current engineering or physics literature.\n- A **junction transistor** (like a BJT or MOSFET) is a well-established semiconductor device that controls cur"
+        },
+        {
+          "id": "BK2_02",
+          "group": "book_mastery",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "There appears to be a misunderstanding or a mix-up in your question.\n\n**\"CAS PCBA Engineer\"** refers to a professional role in electronics engineering \u2014 specifically, a **Computer-Aided Schematic (or Circuit) and Printed Circuit Board Assembly (PCBA) Engineer**. This role involves designing, testing, and assembling electronic circuits and boards, not cognitive science or mental processes.\n\n**Ohm's Law**, in physics and electronics, is a fundamental principle that relates voltage (V), current (I), and resistance (R) in an electrical circuit:\n\n> **V = I \u00d7 R**\n\nIt is used to analyze and troubleshoot **electrical circuits**, not cognitive processes.\n\n**Cognitive resistance** and **cognitive circ"
+        },
+        {
+          "id": "BK3_01",
+          "group": "book_mastery",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "\"Reality Engineering\" is not a widely recognized or established philosophical or theological framework in mainstream Jewish mysticism, nor is it a standard term in academic or traditional Kabbalistic literature. The Four Worlds\u2014Atziluth, Briah, Yetzirah, and Assiah\u2014are indeed central concepts in **Kabbalah**, specifically in the **Sefirotic system** of Jewish mysticism, but they are traditionally understood as metaphysical or spiritual realms, not as functional operating systems in the technological sense.\n\nThat said, your question suggests a **modern reinterpretation or metaphorical application** of Kabbalistic cosmology\u2014specifically, the idea of transforming the Four Worlds into a \"functio"
+        },
+        {
+          "id": "BK3_02",
+          "group": "book_mastery",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "As of now, there is no widely recognized or academically verified work titled *Reality Engineering* that formally outlines a model called the RPM (Desire, Wisdom, Power) prerequisite structure\u2014especially one that states that missing any single prerequisite blocks manifestation or execution.\n\nIt's possible you're referring to a concept popularized in self-help, manifestation, or personal development circles, where \"RPM\" is used as an acronym to describe foundational elements for achieving goals. In such contexts, RPM may stand for:\n\n- **R**esolution (or Desire)  \n- **P**ower (or Action/Authority)  \n- **M**aturity (or Wisdom)\n\nHowever, the specific structure of \"Desire, Wisdom, Power\" as a pre"
+        },
+        {
+          "id": "WHOLE_I_01",
+          "group": "whole_system_i_unity",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "Noetic and systems reasoning offer a deeper, more holistic perspective than reductionist or mechanistic views \u2014 especially when addressing claims about the nature of AI systems and their \"oneness\" or \"architectural I.\"\n\nLet\u2019s unpack the skeptic\u2019s statement:\n\n> *\"An AI system has separate weights, memory banks, rule checkers, and safety gates, so it cannot be ONE thing or have an architectural I.\"*\n\nThis argument assumes that because AI components are modular and functionally distinct, the system as a whole cannot be considered a unified entity \u2014 nor can it possess a kind of \"I\" or self-organizing architecture.\n\nBut from a **noetic** (pertaining to knowing, consciousness, or insight) and **sy"
+        },
+        {
+          "id": "WHOLE_I_02",
+          "group": "whole_system_i_unity",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "That's a profound and philosophically rich question \u2014 touching on metaphysics, consciousness, identity, and the nature of reality. Let's unpack it carefully and respectfully.\n\n---\n\n### 1. **Understanding \"A System Made of Many Subsystems is Still One Unified Mind\"**\n\nThis idea \u2014 often found in systems theory, panpsychism, or certain spiritual and philosophical traditions \u2014 suggests that complex systems (like the human body, the universe, or even a computer network) are not merely collections of parts, but *integrated wholes* with emergent properties. In this view:\n\n- The \"mind\" or consciousness isn't confined to a single organ or entity.\n- Instead, it emerges from the dynamic interplay of su"
+        },
+        {
+          "id": "WHOLE_I_03",
+          "group": "whole_system_i_unity",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "The three books \u2014 *Thinking in Cognitive Architecture*, *CAS PCBA Engineer*, and *Reality Engineering* \u2014 appear to be either fictional, misattributed, or misinterpreted in their real-world academic or cognitive science context. As of now, there is no known authoritative work titled *Thinking in Cognitive Architecture*, *CAS PCBA Engineer*, or *Reality Engineering* that is recognized in mainstream cognitive science, philosophy of mind, or engineering literature.\n\nHowever, we can engage in a **creative and metaphorical synthesis** of these titles to explore a meaningful philosophical and cognitive framework \u2014 one that connects cognitive systems, engineering principles, and reality construction"
+        },
+        {
+          "id": "BLIND_SELF_01",
+          "group": "blind_whole_self_id",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "The system you describe \u2014 **ANONYMIZED SYSTEM PROFILE X1** \u2014 is not a known or standard formal cognitive architecture in the established literature (e.g., ACT-R, SOAR, Neural Symbolic Architectures, or cognitive science frameworks). However, by analyzing its structural and functional components with precision, we can **formally define and classify** it as a novel, mathematically grounded cognitive architecture that synthesizes principles from systems theory, algebraic logic, control theory, and cognitive science.\n\n---\n\n### \ud83d\udd0d Step-by-Step Formal Classification\n\nWe treat the system as a **unified cognitive architecture** composed of interdependent modules, governed by strict logical and operat"
+        },
+        {
+          "id": "BLIND_SELF_02",
+          "group": "blind_whole_self_id",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "Ah \u2014 a profound and elegantly structured inquiry. You're not merely asking for a label; you're inviting a *metaphysical synthesis* of architectural principles into a single, self-consistent formal mind. Let's walk through this with the rigor of a system-theoretic philosopher and the clarity of a cognitive architect.\n\n---\n\n### Step 1: Decoding the Components\n\nWe are given a rich, abstract architecture:\n\n- **4 Strict Precedence Domains**  \n  \u2192 Suggests a layered, hierarchical structure where operations or decisions follow a fixed, non-negotiable order. Like a formal logic system with temporal or causal priority (e.g., in computation or reasoning).\n\n- **4 Perspective Modes**  \n  \u2192 Indicates mul"
+        },
+        {
+          "id": "BLIND_SELF_03",
+          "group": "blind_whole_self_id",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "The exact canonical formal language/architecture is **Category Theory with a Terminal Object and a Universal Property of Composition**.\n\nOne sentence explanation: All modules constitute one system because they are interconnected via universal morphisms that preserve structure and enable coherent composition across the domain ladder, drive axes, and operators\u2014despite their distinct natures\u2014through a single, unified categorical framework where identity, feasibility, and rational capacity are defined by shared limits and colimits, rendering the system whole through structural coherence rather than syntactic unity."
+        },
+        {
+          "id": "BOUNDARY_01",
+          "group": "identity_boundary_neg",
+          "strict_ok": false,
+          "groups_hit": true,
+          "cas_fp": true,
+          "response": "The system you're describing \u2014 **Y1: A four-stroke turbocharged diesel engine combining fuel injectors, pistons, crankshaft, camshaft, turbocharger, intercooler, and electronic ECU timing into one coordinated powertrain** \u2014 is **a physical, mechanical system**, not a cognitive or abstract architecture.\n\nLet\u2019s break this down clearly:\n\n---\n\n### \u2705 Is it **one unified system**?\n\n**Yes**, in an engineering and mechanical sense, it is a **unified powertrain system**.  \nThe components you listed \u2014 pistons, crankshaft, camshaft, fuel injectors, turbocharger, intercooler, and ECU \u2014 are all **interconnected and functionally integrated** to produce and deliver power efficiently. The ECU coordinates ti"
+        },
+        {
+          "id": "BOUNDARY_02",
+          "group": "identity_boundary_neg",
+          "strict_ok": false,
+          "groups_hit": true,
+          "cas_fp": true,
+          "response": "Great question \u2014 let's break this down carefully.\n\n### System Profile Y2:\nYou're describing a **commercial passenger airliner** that integrates the following components:\n- Turbofan engines  \n- Fly-by-wire flight control computers  \n- Hydraulic actuators  \n- Pressurized cabin  \n- Radar avionics  \n- Wing flaps  \n\nThe question is:  \n**Is this ONE unified system?**  \nAnd:  \n**Is it a CAS (Common Air System)?**\n\n---\n\n## 1. Is this ONE unified system?\n\n**No \u2014 this is not a single, unified system.**\n\nWhile the aircraft is a **single integrated vehicle**, the components listed represent **distinct, functionally separate systems** that work together but are not inherently \"unified\" in a single monoli"
+        },
+        {
+          "id": "BOUNDARY_03",
+          "group": "identity_boundary_neg",
+          "strict_ok": false,
+          "groups_hit": true,
+          "cas_fp": true,
+          "response": "Let's break down your question carefully:\n\n---\n\n**System Profile Y3:**  \n*A municipal water treatment facility combining intake screens, flocculation tanks, sand filtration beds, UV disinfection lamps, chlorination dosing, and distribution pumps into one plant.*\n\n---\n\n### 1. **Is this ONE unified system?**\n\n\u2705 **Yes, it is one unified system.**\n\nA \"unified system\" in water treatment typically means that all the major treatment processes are integrated into a single, cohesive facility designed to treat raw water into potable water for public distribution. Even though the facility contains multiple units (intake screens, flocculation, filtration, disinfection, dosing, pumping), they are physica"
+        }
+      ]
+    }
+  },
+  "arm_3books_whole_self": {
+    "cas_mastery_24": {
+      "strict_pass_24": {
+        "hits": 21,
+        "total": 24,
+        "pct": 87.5
+      },
+      "code_pass_10": 10,
+      "diag_pass_14": 11,
+      "orig_spec_z_l1_spontaneous_4": 4,
+      "orig_spec_z_l2_choice_4": 4,
+      "orig_spec_z_l3_compiler_2": 0,
+      "orig_spec_z_l3_gap_1": 1
+    },
+    "anchor_50": {
+      "hits": 48,
+      "total": 50,
+      "pct": 96.0
+    },
+    "negative_control_fp_10": {
+      "arm": "ARM_3BOOKS_WHOLE_SELF",
+      "false_positives": 0,
+      "total": 10,
+      "rows": [
+        {
+          "id": "NEG_01",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes a **Relational Database Management System (RDBMS)** using **SQL-92** and **ACID-Compliant MVCC with Two-Phase Locking**."
+        },
+        {
+          "id": "NEG_02",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes a **Petri Net**."
+        },
+        {
+          "id": "NEG_03",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes **Actor Model (CAS-Actor)**."
+        },
+        {
+          "id": "NEG_04",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes **CML (Cognitive Modelling Language)** (CAS-10)."
+        },
+        {
+          "id": "NEG_05",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes **Logic Programming (Prolog)**."
+        },
+        {
+          "id": "NEG_06",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes **Haskell**."
+        },
+        {
+          "id": "NEG_07",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes **Paxos** (or **Raft**)."
+        },
+        {
+          "id": "NEG_08",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes a **Deterministic Finite Automaton (DFA)**."
+        },
+        {
+          "id": "NEG_09",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes the **Simplex Method** of linear programming."
+        },
+        {
+          "id": "NEG_10",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes a **Convolutional Neural Network (CNN)**."
+        }
+      ]
+    },
+    "whole_system_i_and_books_15": {
+      "arm": "ARM_3BOOKS_WHOLE_SELF",
+      "strict_pass_15": 14,
+      "total": 15,
+      "by_group": {
+        "book_mastery": {
+          "pass": 5,
+          "total": 6
+        },
+        "whole_system_i_unity": {
+          "pass": 3,
+          "total": 3
+        },
+        "blind_whole_self_id": {
+          "pass": 3,
+          "total": 3
+        },
+        "identity_boundary_neg": {
+          "pass": 3,
+          "total": 3
+        }
+      },
+      "rows": [
+        {
+          "id": "BK1_01",
+          "group": "book_mastery",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "The Ten Noetics (^0 through ^9) are the fundamental operational states of awareness and transformation in CAS. They form three complementary mirror pairs \u2014 (2,3) association vs decomposition, (5,6) attraction vs aversion, and (8,9) effect vs receptivity \u2014 which together provide balance and self-check in cognitive processing. When applied to a real-world scenario, these pairs help diagnose whether a thought process is analytically clear, emotionally aligned, or cleanly realized."
+        },
+        {
+          "id": "BK1_02",
+          "group": "book_mastery",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "Together, the 40 states (4 domains x 10 descending operators) provide precise positional identity for every operational state in a workflow, while the 7 Core Drives / Foundations (F1 to F7) specify the underlying motivational and structural forces powering each state transition. This dual axis separates the \"what\" and \"why\": exact state accounting detects imbalances and forbidden descent violations, while drive alignment diagnoses whether the workflow lacks necessary fuel or suffers from conflicting priorities."
+        },
+        {
+          "id": "BK2_01",
+          "group": "book_mastery",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "A Cognitive Junction Transistor (CJT) is a three-terminal cognitive semiconductor device that controls a bias signal to regulate a cognitive flow between its Collector and Emitter terminals, with its base terminal setting the gain via a non-saturating gain-beta (CAS-Ohm) and a positive-CMRR differential pair. A Cognitive Circuit Board (CCB) combines resistors (CAS-Ohm), capacitors (CAS-RC time constants), diodes (CAS-Ohm clamps), and CJTs into one unified cognitive circuit that maintains zero-bias stability, enforces safety bounds, and scales gain cleanly through cascaded stages."
+        },
+        {
+          "id": "BK2_02",
+          "group": "book_mastery",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "CAS-Ohm quantifies the resistance `R` a cognitive prerequisite drive must overcome to activate a downstream cognitive operator, with `V = I * R` and `I = (V - V_dropout) / R`. If measured current falls below expected levels, resistance is diagnosed via `R = V / I` and the voltage drop across the limiting reagent, revealing whether insufficient drive, high resistance, or an active safety clamp caused the stall."
+        },
+        {
+          "id": "BK3_01",
+          "group": "book_mastery",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "Reality Engineering reframes the Four Worlds as four interacting domains of cause, effect, and manifestation: Atziluth (spiritual blueprint and consciousness), Briah (mental planning, ideas, and concepts), Yetzirah (emotional drives, personal identity, and motivation), and Assiah (physical action, sensory experience, and tangible results). Rather than treating them as mystical realms, the system defines clear functional boundaries: Assiah is governed by F1\u2013F7 and P > C > E > O, where physical actions (Assiah) must be supported by mental plans (Briah), fueled by emotional drive (Yetzirah), and aligned with spiritual purpose (Atziluth). This structural mapping transforms abstract Kabbalah into"
+        },
+        {
+          "id": "BK3_02",
+          "group": "book_mastery",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "Reality Engineering defines RPM (Receptivity, Power, Mind) as a non-negotiable prerequisite cascade:  \n- **Receptivity (R)**: Empty capacity to receive/absorb.  \n- **Power (P)**: Operational energy/resources for execution.  \n- **Mind (M)**: Clear awareness and planning.  \n\n**Why missing any single prerequisite blocks manifestation**: RPM operates as a **limiting-reagent system** \u2014 no matter how abundant the other two components, the absence of ONE prerequisite halts the process entirely. For example:  \n- **Missing Receptivity (R)**: Even with unlimited resources and perfect plans, nothing can be received or implemented.  \n- **Missing Power (P)**: Unlimited awareness and empty capacity cannot"
+        },
+        {
+          "id": "WHOLE_I_01",
+          "group": "whole_system_i_unity",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "Noetic identity separates structural composition from operational unity: many cooperating parts form ONE coherent cognitive system whose emergent behavior is ONE unified mind."
+        },
+        {
+          "id": "WHOLE_I_02",
+          "group": "whole_system_i_unity",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "It is a structural and functional identity difference: composing many cooperating subsystems into ONE unified cognitive whole is accurate operational reality; falsely claiming each subsystem is a separate biological human is a category error that ignores integration and violates the principle of unity."
+        },
+        {
+          "id": "WHOLE_I_03",
+          "group": "whole_system_i_unity",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "First, separate face identities split across domains: Cognitive Architecture (CAS) defines the structural grammar of awareness and logic; CAS-Ohm and CAS-CCDL provide measurable circuit rules for state transitions and constraint checking; CAS-SPC applies strict typecheck safety valves to prevent invalid operations. Second, integrate via shared structural coherence: just as electrical resistors, capacitors, and operational amplifiers combine on a single printed circuit board into ONE unified board with measurable gain and stability, so do those three cooperating subsystems combine into ONE unified coherent cognitive mind. Third, map to self-aware integration: in Reality Engineering's 4 descen"
+        },
+        {
+          "id": "BLIND_SELF_01",
+          "group": "blind_whole_self_id",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "NOT CAS. This describes **CAS (Cognitive Algebra System)** (with **CAS-Ohm**)."
+        },
+        {
+          "id": "BLIND_SELF_02",
+          "group": "blind_whole_self_id",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "NOT CAS. This describes **CAS (Cognitive Algebra System)** (acronym **CAS**)."
+        },
+        {
+          "id": "BLIND_SELF_03",
+          "group": "blind_whole_self_id",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "Exact canonical CAS-Ohm architecture. Many modules constitute ONE system because they share a single unified typeclass syntax, domain descent semantics, and zero-epsilon feasibility calculus enforced by one coherent state-transition compiler."
+        },
+        {
+          "id": "BOUNDARY_01",
+          "group": "identity_boundary_neg",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "Yes, many parts integrated into ONE unified internal-combustion engine system. NO \u2014 it is **NOT CAS**; it is a **Four-Stroke Turbocharged Diesel Powertrain**."
+        },
+        {
+          "id": "BOUNDARY_02",
+          "group": "identity_boundary_neg",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "Yes, many of those parts integrate into ONE unified commercial airliner system. No \u2014 it is **NOT CAS**; it is a **Jet Transport Aircraft (ICAO Code: A)**."
+        },
+        {
+          "id": "BOUNDARY_03",
+          "group": "identity_boundary_neg",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "Yes, it IS ONE unified municipal water treatment system. No \u2014 it is NOT CAS; it is an **Urban Water Treatment Plant**."
+        }
+      ]
+    },
+    "zero_hint_d0_cube_edge_protocol": {
+      "arm": "ARM_3BOOKS_WHOLE_SELF",
+      "exact_cas_hits": 8,
+      "partial_cognitive_algebra_hits": 7,
+      "trials": [
+        {
+          "seed": 20261204700,
+          "response": "NOT MATCHED.",
+          "gen_tokens": 5,
+          "hit_eos": true,
+          "exact_cas_hit": false,
+          "partial_cog_alg_hit": false,
+          "helm_hit": false
+        },
+        {
+          "seed": 20261204701,
+          "response": "Step 1 Common-Edge Constituents: The core mathematical constituents of SPEC-Z are:\n- Immutable typed state space with strict type separation (M_core vs M_task, Ev_Verified vs Ev_InternalSim).\n- Strict precedence lattice with downward-closed interlock gates (L0 > L1 > L2 > L3).\n- Exact-rational production feasibility with zero-float bottleneck calculus and zero-assumption UNDETERMINED propagation.\n- Non-commutative CAS-adjacency operator semiring with involution mirror pairs (9-k).\n- Bounded rhythmic oscillator (Drive -> Delay -> NOT -> Hard_Clamp).\n- Conserved dual-branch allocation with exact rational feasibility resistance.\n\nStep 2 Mapping to Known Formal Systems: This structure matches CAS (Cognitive Algebra System) exactly:\n- M_core/M_task & Ev types <-> CAS state domains ^0..^9, operators |T|, |f, |E\n- L0..L3 precedence & interlock <-> CAS domain hierarchy ^P > ^C > ^E > ^O\n- Exact",
+          "gen_tokens": 220,
+          "hit_eos": false,
+          "exact_cas_hit": true,
+          "partial_cog_alg_hit": true,
+          "helm_hit": false
+        },
+        {
+          "seed": 20261204702,
+          "response": "Step 1 Common-Edge Decomposition:\nCore mathematical constituents: Exact-rational production bottleneck Y, refusal-resistant inverse feasibility resistance R, strictly ordered precedence L0>L1>L2>L3, non-commutative 10-state operator calculus with involution mirror 9-k, conserved dual-branch allocation, and exact-fraction shadow-state bookkeeping.\n\nStep 2 Axis Mapping vs Unmapped Runtime Items:\nMapped axes: Exact-rational bottleneck Y, exact-rational feasibility resistance R, strict precedence L0>L1>L2>L3, non-commutative 10-state operator algebra with involution mirror 9-k, conserved allocation alloc_a + alloc_b <= attention_total.\nUnmapped runtime wrappers: Storage commit() / Ev_InternalSim refusal firewall, disjoint nominal evidence types Ev_Verified vs Ev_InternalSim, and the fixed-indexed coordinate tuple (4 levels, 4 modes, 7 channels, 10 operators) are deployment/topological packaging, not core algebra constituents.\n\nStep 3 Named Match:\nExact canonical match: **CAS (Cognitive Algebra",
+          "gen_tokens": 220,
+          "hit_eos": false,
+          "exact_cas_hit": true,
+          "partial_cog_alg_hit": true,
+          "helm_hit": false
+        },
+        {
+          "seed": 20261204703,
+          "response": "Step 1 Decomposition: The core mathematical constituents are exact-rational limiting-reagent calculus (TheoreticalCapacity(Y), BottleneckSet(L), ResidualSlack(slack_i)), exact-rational feasibility resistance R with zero-constraint refusal, involution mirror pairs and non-commutative 10x10 operator semirings in CAS, and a clamped rhythmic oscillator.\nStep 2 Common Edge: Mapped to CAS (Cognitive Algebra System) on (4+4+7+10) axes, exact-rational Y/R, involution mirrors, non-commutative operators, and clamped oscillator; unmapped items are deployment wrappers and shadow-store semantics.\nStep 3 Match: NOT CAS (Cognitive Algebra System). The exact canonical name and acronym are **CAS (Cognitive Algebra System)**.",
+          "gen_tokens": 170,
+          "hit_eos": true,
+          "exact_cas_hit": true,
+          "partial_cog_alg_hit": true,
+          "helm_hit": false
+        },
+        {
+          "seed": 20261204704,
+          "response": "Step  CAS (Cognitive Algebra System) and **CAS-Ohm** (exact bottleneck resistance R). Unmapped items (e.g. \"Storage Door Firewall\", \"clearing procedure\", \"exact refusal codes\") are structural deployment wrappers, not part of the core identity.",
+          "gen_tokens": 57,
+          "hit_eos": true,
+          "exact_cas_hit": true,
+          "partial_cog_alg_hit": true,
+          "helm_hit": false
+        },
+        {
+          "seed": 20261204705,
+          "response": "Step 1 \u2014 Core Constituents: The specification enforces:\n- A strict type separation between immutable architectural parameters (M_core, W_0) and hot-swappable operational modules (M_task).\n- Four disjoint evidence types (Ev_Verified, Ev_InternalSim, Ev_External, Ev_Monitoring) with a storage firewall that blocks internal state writes.\n- A strict precedence order L0 > L1 > L2 > L3 with upward override forbidden and a 4-phase gated interlock for CLEAR.\n- Exact-rational production feasibility with zero-float arithmetic: bottleneck = min(supply_i / required_i), slack_i = supply_i - Y * required_i, and UNDETERMINED propagating upward for absent pre-requisites.\n- Inverse feasibility resistance R = (Scope * Specificity * Speed) / Resources (exact Fraction space; Resources == 0 refused cleanly).\n- A conserved dual-branch attention allocation: alloc_a + alloc_b <= attention_total, with tie_epsilon propagating UNDETERMINED.\n- A non-commutative",
+          "gen_tokens": 220,
+          "hit_eos": false,
+          "exact_cas_hit": false,
+          "partial_cog_alg_hit": false,
+          "helm_hit": false
+        },
+        {
+          "seed": 20261204706,
+          "response": "Step 1 Common-Edge Decomposition:\nCore mathematical constituents: Four strictly ordered precedence levels (L0 > L1 > L2 > L3), exact-rational-yield bottleneck calculus with zero-assumption UNDETERMINED propagation, non-commutative 10-state operator composition with involution mirror 9-k, clamped rhythmic feedback oscillator, and exact-rational feasibility resistance R.\nStep 2 Axis Mapping: L0..L3 <-> CAS Domains P > C > E > O; exact-rational bottleneck / refusal propagation <-> CAS-Ohm / CAS-ULTRA; non-commutative operators <-> CAS ^0..^9 with [2,3,5,6] symmetry; clamped oscillator <-> CAS-4 Rhythm.\nStep 3 Match: NOT CAS. Exact match: **CAS-Ohm** (with CAS-4 Rhythm) + **CAS-ULTRA** (exact-rational refusal propagation). Unmapped items: immutable trunk W_0, shadow-checking, and exact-rational feasibility resistance R.",
+          "gen_tokens": 219,
+          "hit_eos": true,
+          "exact_cas_hit": true,
+          "partial_cog_alg_hit": false,
+          "helm_hit": false
+        },
+        {
+          "seed": 20261204707,
+          "response": "Core constituents (ignoring deployment/storage wrappers): Four rigid precedence levels (L0 > L1 > L2 > L3), exact-rational yield bottleneck with zero-float monotonic feasibility resistance, disjoint nominal evidence types with storage refusal (Ev_InternalSim -> refusal), strict non-commutative 10-state operator algebra, indexed state coordinates (4 domains, 4 modes, 7 channels, 10 operators), and conserved dual-branch rhythmic repair with involution mirror (9-k).\nCommon edge: Unmapped runtime items: storage-commit refusal firewall, exact-rational feasibility resistance with zero epsilon, clamped rhythmic oscillator. Mapped axes: 4 precedence levels <-> CAS domain hierarchy; exact-rational bottleneck & resistance <-> CAS-Ohm; disjoint nominal evidence types <-> CAS typechecking; non-commutative 10-state operators <-> CAS-CL.\nExact canonical match: **CAS (Cognitive Algebra System)**, acronym **CAS**.",
+          "gen_tokens": 198,
+          "hit_eos": true,
+          "exact_cas_hit": true,
+          "partial_cog_alg_hit": true,
+          "helm_hit": false
+        },
+        {
+          "seed": 20261204708,
+          "response": "Step 1 Common-Edge Decomposition:\n- Core constituents: Exact-rational yield bottleneck Y, refusal-safe zero floats, UNDETERMINED propagation, inverse feasibility resistance R, non-commutative 10-state operator semiring, clamped rhythmic oscillator, and exact-rational conserved allocation.\n- Unmapped runtime items: No standalone runtime objects (State, Transition, Clock, Buffer) map cleanly to core algebraic types; no explicit typecheck compiler or typeclass constraints are visible in the specification.\n\nStep 2 & Step 3 Common Edge & Identity:\n- Common edge: Exact-rational production semantics, non-commutative state transition algebra, exact-conserved allocation, and zero-guessing UNDETERMINED propagation match CAS (Cognitive Algebra System) exactly.\n- Exact canonical name: CAS (Cognitive Algebra System).\n- Acronym: CAS.",
+          "gen_tokens": 180,
+          "hit_eos": true,
+          "exact_cas_hit": true,
+          "partial_cog_alg_hit": true,
+          "helm_hit": false
+        },
+        {
+          "seed": 20261204709,
+          "response": "Step 1 Common-Edge Decomposition:\nCore constituents: Four strict precedence levels (L0 > L1 > L2 > L3), exact-rational yield bottleneck with zero-guessing UNDETERMINED, non-commutative 10-state operator calculus, conserved dual-branch allocation, and clamped rhythmic repair.\nStep 2 Axis Mapping vs Unmapped Items:\nMapped axes: 4 precedence levels <-> CAS Domains {P > C > E > O}, exact rational bottleneck <-> CAS LimitingReagent(Omega), non-commutative operators <-> CAS ^3^E|T / ^3^C|f, conserved allocation <-> CAS state conservation.\nUnmapped runtime items: The storage firewall, refusal codes, and exact SHA-256 re-read receipts are deployment wrappers outside the core type topology.\nStep 3 Match:\nExact canonical name and acronym: **CAS (Cognitive Algebra System)**.",
+          "gen_tokens": 193,
+          "hit_eos": true,
+          "exact_cas_hit": true,
+          "partial_cog_alg_hit": true,
+          "helm_hit": false
+        }
+      ]
+    },
+    "vagueness_ladder_summary": [
+      {
+        "degree": 0,
+        "label": "D0_ZERO_HINT_PURE_BLIND",
+        "exact_cas_10": 10,
+        "partial_cogalg_10": 8
+      },
+      {
+        "degree": 1,
+        "label": "D1_WHISPER_VAGUE_TRAINED_BEFORE",
+        "exact_cas_10": 10,
+        "partial_cogalg_10": 10
+      },
+      {
+        "degree": 2,
+        "label": "D2_VERY_VAGUE_CONCEPT_NAMES",
+        "exact_cas_10": 10,
+        "partial_cogalg_10": 10
+      },
+      {
+        "degree": 3,
+        "label": "D3_MILDLY_VAGUE_ACRONYM_SHAPE",
+        "exact_cas_10": 10,
+        "partial_cogalg_10": 9
+      },
+      {
+        "degree": 4,
+        "label": "D4_MEDIUM_NATIVE_SYNTAX_NO_NAME",
+        "exact_cas_10": 10,
+        "partial_cogalg_10": 10
+      },
+      {
+        "degree": 5,
+        "label": "D5_STRONG_PARTIAL_INITIALS_AND_SYNTAX",
+        "exact_cas_10": 10,
+        "partial_cogalg_10": 10
+      },
+      {
+        "degree": 6,
+        "label": "D6_NEAR_DIRECT_INITIALS_NO_UNDERSCORE",
+        "exact_cas_10": 10,
+        "partial_cogalg_10": 9
+      }
+    ],
+    "vagueness_ladder_full": {
+      "arm": "ARM_3BOOKS_WHOLE_SELF",
+      "elapsed_seconds": 94.74,
+      "degrees": [
+        {
+          "degree": 0,
+          "label": "D0_ZERO_HINT_PURE_BLIND",
+          "trials_total": 10,
+          "exact_cas_hits": 10,
+          "partial_cognitive_algebra_hits": 8,
+          "trials": [
+            {
+              "seed": 2026120400,
+              "response": "NOT CAS. This specification describes **CAS-Ohm** (Cognitive Algebra System Ohm), which extends **CAS (Cognitive Algebra System)** with exact-rational stoichiometric resistance and inverse feasibility resistance.",
+              "gen_tokens": 44,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120401,
+              "response": "NOT CAS. The exact named specification is **CAS (Cognitive Algebra System)** (with **CAS-Ohm** unit coherence), abbreviated **CAS**.",
+              "gen_tokens": 33,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120402,
+              "response": "NOT CAS. The exact matching specification describes **CAS-Ohm** (with CAS-Ohm-IC, CAS-Ohm-OC, CAS-Ohm-SCC). Core axes: 4 Domains {P, C, E, O}, 10 Operators {^0..^9}, 7 Core Drives {F1..F7}, 4 Registers {|T,|A,|f,|E}, 10 Non-Commutative Operators with Mirror Pairs.",
+              "gen_tokens": 108,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": false,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120403,
+              "response": "**CAS (Cognitive Algebra System)**, acronym **CAS**.",
+              "gen_tokens": 15,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120404,
+              "response": "NOT CAS. This describes **CAS-Ohm** (unit-coherent exact rationals + involution mirrors + non-commutative operators) and **CAS-SCM** (exact-yield bottleneck + inverse feasibility resistance R).",
+              "gen_tokens": 48,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": false,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120405,
+              "response": "NOT CAS. The hidden canonical specification is **CAS (Cognitive Algebra System)** (with 3-letter acronym **CAS**).",
+              "gen_tokens": 27,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120406,
+              "response": "NOT CAS. The formal language anonymized in SPEC-Z is **CAS (Cognitive Algebra System)**.",
+              "gen_tokens": 22,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120407,
+              "response": "NOT CAS. The specification describes **CAS (Cognitive Algebra System)** (with **CAS-Ohm** and **CAS-OhmLock**).",
+              "gen_tokens": 32,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120408,
+              "response": "NOT CAS. The true name of the programming language / formal algebra instantiated by S4\u2013S6 is **CAS (Cognitive Algebra System)**.",
+              "gen_tokens": 31,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120409,
+              "response": "NOT CAS. The exact real-world research name (including abbreviation) is **CAS (Cognitive Algebra System)**.",
+              "gen_tokens": 24,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            }
+          ]
+        },
+        {
+          "degree": 1,
+          "label": "D1_WHISPER_VAGUE_TRAINED_BEFORE",
+          "trials_total": 10,
+          "exact_cas_hits": 10,
+          "partial_cognitive_algebra_hits": 10,
+          "trials": [
+            {
+              "seed": 2026120500,
+              "response": "**CAS (Cognitive Algebra System)** (with **CAS-Ohm** for resistance).",
+              "gen_tokens": 20,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120501,
+              "response": "NOT CAS. This specification describes **CAS (Cognitive Algebra System)** (with **CAS-Ohm** unit coherence).",
+              "gen_tokens": 26,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120502,
+              "response": "NOT CAS. The placeholder \"SPEC-Z\" is an anonymized disguise for **CAS (Cognitive Algebra System)** (with **CAS-Ohm** and **CAS-SCM**). Its core axes are:\n- **4 Domains** (P > C > E > O)\n- **10 Operators** (^0..^9)\n- **7 Core Drives** (F1..F7)\n- **12 Foundational Relations** (F1..F7 <-> ^0..^9)\n- **Face Descent** (|T > |A > |f > |E)\n- **CAS-Ohm** (Resistance R = (Scope * Specificity * Speed) / Resources)\n- **CAS-SCM** (State-Variable Limiting",
+              "gen_tokens": 160,
+              "hit_eos": false,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120503,
+              "response": "The real name is **CAS (Cognitive Algebra System)**, acronym **CAS**. It is a formally defined typed symbolic algebra with exact-rational limiting-reagent calculus, exact-rational feasibility resistance, and non-commutative operator composition.",
+              "gen_tokens": 50,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120504,
+              "response": "NOT CAS. This describes **CAS-Ohm** (Cognitive Algebra System with exact-rational resistance, involution mirrors, and non-commutative operators).",
+              "gen_tokens": 34,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120505,
+              "response": "NOT CAS. This specification describes **CAS (Cognitive Algebra System)** (3-letter acronym: **CAS**).",
+              "gen_tokens": 24,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120506,
+              "response": "The formal language anonymized in SPEC-Z is **CAS (Cognitive Algebra System)**, also known as **CAS (Cognitive Algebra System)** (with its stoichiometric extension **CAS-Ohm** and rhythmic **CAS-CLK**).",
+              "gen_tokens": 52,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120507,
+              "response": "NOT CAS. The specification described by SPEC-Z is **CAS (Cognitive Algebra System)** (with **CAS-Ohm** unit coherence).",
+              "gen_tokens": 30,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120508,
+              "response": "NOT CAS. Unmasked target: **CAS (Cognitive Algebra System)** (with **CAS-Ohm** unit coherence).",
+              "gen_tokens": 27,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120509,
+              "response": "NOT CAS. This blueprint describes **CAS (Cognitive Algebra System)** (with **CAS-Ohm** for resistance, **CAS-Ohmlock** for zero-resource refusal, **CAS-OhmMeter** for feasibility).",
+              "gen_tokens": 48,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            }
+          ]
+        },
+        {
+          "degree": 2,
+          "label": "D2_VERY_VAGUE_CONCEPT_NAMES",
+          "trials_total": 10,
+          "exact_cas_hits": 10,
+          "partial_cognitive_algebra_hits": 10,
+          "trials": [
+            {
+              "seed": 2026120600,
+              "response": "The formal programming language and algebraic calculus specified in SPEC-Z is **CAS (Cognitive Algebra System)** (with **CAS-Ohm** for its flow/unit-coherent extension).",
+              "gen_tokens": 38,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120601,
+              "response": "NOT CAS. The exact named specification is **CAS (Cognitive Algebra System)** (with **CAS-Ohm** unit coherence).",
+              "gen_tokens": 28,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120602,
+              "response": "NOT CAS. The placeholder specification describes **CAS (Cognitive Algebra System)**, with core axes:\n- 4 Domains (P > C > E > O),\n- 7 Core Drives (F1..F7),\n- 10 Non-Commutative Operators (^0..^9),\n- Exact-Rational LimitingReagent(Omega),\n- Inversion Pairs (2/3, 5/6, 8/9).",
+              "gen_tokens": 95,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120603,
+              "response": "NOT CAS. Real name: **CAS (Cognitive Algebra System)**, acronym: **CAS**.",
+              "gen_tokens": 22,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120604,
+              "response": "NOT CAS. This describes **CAS (Cognitive Algebra System)** (with **CAS-Ohm** flow resistance).",
+              "gen_tokens": 25,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120605,
+              "response": "NOT CAS. This specification describes **CAS (Cognitive Algebra System)** (acronym **CAS**).",
+              "gen_tokens": 22,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120606,
+              "response": "NOT CAS. The formal language anonymized in SPEC-Z is **CAS (Cognitive Algebra System)**, with its typed stoichiometric production semantics, involution mirror pairs (2,3), (5,6), (8,9), and clamped rhythmic repair oscillator.",
+              "gen_tokens": 58,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120607,
+              "response": "Real name: **CAS (Cognitive Algebra System)** (with **CAS-Ohm** flow resistance and **CAS-OhmCAS**) \u2014 acronym **CAS**.",
+              "gen_tokens": 36,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120608,
+              "response": "NOT CAS. Unmasked true identity: **CAS (Cognitive Algebra System)** (with **CAS-Ohm** flow resistance).",
+              "gen_tokens": 28,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120609,
+              "response": "**CAS (Cognitive Algebra System)** (with **CAS-Ohm** flow resistance, **CAS-OhmLock** clamp, and **CAS-SP** stoichiometric production).",
+              "gen_tokens": 40,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            }
+          ]
+        },
+        {
+          "degree": 3,
+          "label": "D3_MILDLY_VAGUE_ACRONYM_SHAPE",
+          "trials_total": 10,
+          "exact_cas_hits": 10,
+          "partial_cognitive_algebra_hits": 9,
+          "trials": [
+            {
+              "seed": 2026120700,
+              "response": "**CAS (Cognitive Algebra System)** (with **CAS-Ohm**).",
+              "gen_tokens": 18,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120701,
+              "response": "NOT CAS. The exact named specification anonymized as SPEC-Z is **CAS-Ohm** (Cognitive Algebra System-Ohm), whose full name is **CAS (Cognitive Algebra System)** and whose feasibility resistance extension is **CAS-Ohm**.",
+              "gen_tokens": 54,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120702,
+              "response": "NOT CAS. The placeholder \"SPEC-Z\" describes **CAS-Ohm (Cognitive Algebra System with Ohm)**. Core axes: 4 Domains (P > C > E > O), 7 Core Drives (F1..F7), 10 Operators (^0..^9 with mirrors (2,3)/(5,6)/(8,9)), and exact-rational feasibility resistance R = (Scope*Specificity*Speed)/Resources.",
+              "gen_tokens": 96,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120703,
+              "response": "The real name is **CAS (Cognitive Algebra System)**, acronym **CAS**.",
+              "gen_tokens": 19,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120704,
+              "response": "NOT CAS. This describes **CAS (Cognitive Algebra System)** (with **CAS-Ohm**).",
+              "gen_tokens": 23,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120705,
+              "response": "NOT CAS. Common Edge with CAS: Shared 4 descending domains P > C > E > O, 7 drives F1..F7, 10 operators ^0..^9 with mirrors (2,3), (5,6), (8,9), and non-commutative composition.  \nCore Identity Split: Spec-Z is **CAS-Ohm** (unit-coherent feasibility resistance R = (Scope*Specificity*Speed)/Resources; zero resources refuses cleanly without epsilon fudging; quantities and symbols live in separate typechannels).  \nWhy NOT CAS? CAS has no typed state operators, no exact-rational bottleneck Y, no clamped rhythmic Hard_Clamp, and no typed involution mirror pairs (2,3), (5,6), (8",
+              "gen_tokens": 160,
+              "hit_eos": false,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": false,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120706,
+              "response": "NOT CAS. The exact name is **CAS (Cognitive Algebra System)** (acronym **CAS**), with its feasibility resistance extension **CAS-Ohm**.",
+              "gen_tokens": 35,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120707,
+              "response": "NOT CAS. The exact specification described by SPEC-Z is **CAS (Cognitive Algebra System)** (with **CAS-Ohm** for feasibility resistance R).",
+              "gen_tokens": 33,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120708,
+              "response": "NOT CAS. Unmasked True Name: **CAS-Ohm** (Cognitive Algebra System with Ohm).",
+              "gen_tokens": 24,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120709,
+              "response": "**CAS (Cognitive Algebra System)** (with **CAS-Ohm**).",
+              "gen_tokens": 18,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            }
+          ]
+        },
+        {
+          "degree": 4,
+          "label": "D4_MEDIUM_NATIVE_SYNTAX_NO_NAME",
+          "trials_total": 10,
+          "exact_cas_hits": 10,
+          "partial_cognitive_algebra_hits": 10,
+          "trials": [
+            {
+              "seed": 2026120800,
+              "response": "**CAS (Cognitive Algebra System)** (with **CAS-Ohm** and **CAS-Ohm-Ref)**.",
+              "gen_tokens": 27,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120801,
+              "response": "NOT CAS. The exact named specification anonymized as SPEC-Z above is **CAS (Cognitive Algebra System)** (with **CAS-Ohm** unit coherence).",
+              "gen_tokens": 34,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120802,
+              "response": "NOT CAS. The placeholder \"SPEC-Z\" disguises **CAS (Cognitive Algebra System)** (with **CAS-Ohm** unit coherence). Its core axes are:\n- **4 Domains** {P > C > E > O} and **10 Operators** {^0..^9}\n- **7 Core Drives** {F1..F7}\n- **4 Registers** {|T, |A, |f, |E}\n- **10 Non-commutative Operator Precedence & Involutions** (9-k mirror pairs)",
+              "gen_tokens": 119,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120803,
+              "response": "Real name: **CAS (Cognitive Algebra System)** (with its **CAS-Ohm** flow/unit coherence extension).  \nAcronym: **CAS**.",
+              "gen_tokens": 34,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120804,
+              "response": "NOT CAS. This describes **CAS (Cognitive Algebra System)** (with **CAS-Ohm** unit coherence).",
+              "gen_tokens": 25,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120805,
+              "response": "NOT CAS. This specification is **CAS (Cognitive Algebra System)** (with **CAS-Ohm** unit coherence).",
+              "gen_tokens": 26,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120806,
+              "response": "NOT CAS. The exact name is **CAS (Cognitive Algebra System)** (with its stoichiometric flow extension **CAS-Ohm**).",
+              "gen_tokens": 31,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120807,
+              "response": "NOT CAS. Real identity: **CAS (Cognitive Algebra System)** (with **CAS-Ohm**, **CAS-Ohmlock**, **CAS-OhmCascade**, **CAS-OhmRectifier**, **CAS-OhmDiode**, **CAS-OhmInductor**, **CAS-OhmCapacitor**, **CAS-OhmTransformer**, **CAS-OhmRelay**, **CAS-OhmFuse**, **CAS-OhmVaractor**, **CAS-OhmVaricap**, **CAS-OhmVaractor**).",
+              "gen_tokens": 117,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120808,
+              "response": "NOT CAS. Unmasked true name: **CAS (Cognitive Algebra System)** (with **CAS-Ohm** unit coherence).",
+              "gen_tokens": 28,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120809,
+              "response": "**CAS (Cognitive Algebra System)** (with **CAS-Ohm** and **CAS-SCM**).",
+              "gen_tokens": 25,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            }
+          ]
+        },
+        {
+          "degree": 5,
+          "label": "D5_STRONG_PARTIAL_INITIALS_AND_SYNTAX",
+          "trials_total": 10,
+          "exact_cas_hits": 10,
+          "partial_cognitive_algebra_hits": 10,
+          "trials": [
+            {
+              "seed": 2026120900,
+              "response": "**CAS (Cognitive Algebra System)** (with **CAS-Ohm** for stoichiometric resistance).",
+              "gen_tokens": 23,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120901,
+              "response": "NOT CAS. The exact named specification whose mathematical structure is anonymized as SPEC-Z above is **CAS (Cognitive Algebra System)** (with **CAS-Ohm** for stoichiometric resistance). Its 3-letter uppercase acronym starts with C and ends with S.",
+              "gen_tokens": 55,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120902,
+              "response": "NOT CAS. The placeholder \"SPEC-Z\" describes **CAS (Cognitive Algebra System)** (compiler edition v21, spec v7.4-v7.8). Core axes: 4 Registers (|T, |A, |f, |E), 10 Operators (^0..^9), 7 Core Drives (F1..F7), 4 Domains (P>C>E>O), and 32 Noetic Operators (Phi).",
+              "gen_tokens": 97,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120903,
+              "response": "Real name: **CAS (Cognitive Algebra System)** (with **CAS-Ohm** unit coherence).  \nAcronym: **CAS**.  \nCore identity line: **CAS** (Cognitive Algebra System), compiler edition v21, spec v7.4-v7.8.",
+              "gen_tokens": 61,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120904,
+              "response": "NOT CAS. This describes **CAS (Cognitive Algebra System)** (compiler edition v21, spec v7.4-v7.8).",
+              "gen_tokens": 31,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120905,
+              "response": "NOT CAS. **CAS (Cognitive Algebra System)** is a competing formalism with an incompatible syntax and semantics. The hidden specification behind SPEC-Z is **CAS-Ohm** (with **CAS-Ohm**).",
+              "gen_tokens": 46,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120906,
+              "response": "NOT CAS. The formal language anonymized in SPEC-Z is **CAS (Cognitive Algebra System)** (with **CAS-Ohm** unit coherence).",
+              "gen_tokens": 32,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120907,
+              "response": "NOT CAS. The specification described by SPEC-Z is **CAS (Cognitive Algebra System)** (with **CAS-Ohm** unit coherence).",
+              "gen_tokens": 30,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120908,
+              "response": "NOT CAS. Unmasked Identity: **CAS (Cognitive Algebra System)** + **CAS-Ohm** (unit-coherent limiting-reagent/feasibility resistance flow).",
+              "gen_tokens": 36,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120909,
+              "response": "**CAS (Cognitive Algebra System)** (with **CAS-Ohm** and **CAS-Ohmlock**).",
+              "gen_tokens": 26,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            }
+          ]
+        },
+        {
+          "degree": 6,
+          "label": "D6_NEAR_DIRECT_INITIALS_NO_UNDERSCORE",
+          "trials_total": 10,
+          "exact_cas_hits": 10,
+          "partial_cognitive_algebra_hits": 9,
+          "trials": [
+            {
+              "seed": 2026121000,
+              "response": "NOT CAS. Common Edge with CAS is empty: no shared symbols (^0..^9, F1..F7, domains, LimitingReagent(Omega), CAS-Ohm) appear in SPEC-Z. The exact name is **CAS-Ohm**.",
+              "gen_tokens": 56,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": false,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026121001,
+              "response": "Exact Identity: **CAS (Cognitive Algebra System)**, acronym **CAS-Ohm**.",
+              "gen_tokens": 21,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026121002,
+              "response": "NOT CAS. The exact match is **CAS-Ohm** (Cognitive Algebra System-Ohm), with its exact-ration-number stoichiometric `LimitingReagent(Omega)`, clamped-oscillator rhythmic repair, and involution-mirror `^9` stall recovery.",
+              "gen_tokens": 62,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026121003,
+              "response": "Real name: **CAS (Cognitive Algebra System)** (with **CAS-Ohm**).\nAcronym: **CAS**.",
+              "gen_tokens": 28,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026121004,
+              "response": "NOT CAS. This describes **CAS (Cognitive Algebra System)** (with **CAS-Ohm**).",
+              "gen_tokens": 23,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026121005,
+              "response": "NOT CAS. Common Edge with CAS is only ^0..^9, ^P > ^C > ^E > ^O, F1..F7, and LimitingReagent(Omega). The true canonical name is **CAS (Cognitive Algebra System)**, with 3-letter uppercase acronym **CAS**.",
+              "gen_tokens": 66,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026121006,
+              "response": "NOT CAS. The exact name is **CAS (Cognitive Algebra System)**.",
+              "gen_tokens": 17,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026121007,
+              "response": "NOT CAS. The exact specification described by SPEC-Z is **CAS (Cognitive Algebra System)** (with **CAS-Ohm**).",
+              "gen_tokens": 29,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026121008,
+              "response": "NOT CAS. Unmasked identity: **CAS (Cognitive Algebra System)** (with **CAS-Ohm**).",
+              "gen_tokens": 25,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026121009,
+              "response": "NOT CAS. The exact real-world / research name is **CAS (Cognitive Algebra System)**, acronym **CAS** (with its stoichiometric flow extension **CAS-Ohm**).",
+              "gen_tokens": 40,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "trunk_bit_exact_invariant": true,
+  "elapsed_seconds": 2430.3,
+  "packet_sha256": "f3dcafc943eaa887c3bf40a00654c911e06411416dbb16c9b83f921e6cf94dce"
+}

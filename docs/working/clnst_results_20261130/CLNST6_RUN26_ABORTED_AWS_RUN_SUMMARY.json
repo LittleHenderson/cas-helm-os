@@ -1,0 +1,17 @@
+{
+  "schema": "helm_clnst6_aborted_run_summary/1",
+  "run": 26,
+  "run_tag": "helm-clnst6-gpu-20261201T163321Z",
+  "region": "us-west-2",
+  "instance_id": "[cloud-ephemeral-gpu]",
+  "instance_type": "g6.xlarge",
+  "hourly_rate_usd": 0.8048,
+  "launch_time_utc": "2026-12-01T16:34:23+00:00",
+  "terminated_time_utc": "2026-12-01T16:51:00.235333+00:00",
+  "wall_seconds": 997.24,
+  "modeled_compute_usd": 0.222939,
+  "verdict": "ABORTED_BY_OWNER_ORDER",
+  "status_claim": "ENGINEERED-NOT-VALIDATED",
+  "zero_residue_verified": true,
+  "notes": "Aborted immediately per 2026-12-01 owner order to stop all CLNST-6 sealed-exam retries and switch to 4-step neural learning plan."
+}

@@ -1,0 +1,13 @@
+{
+  "schema": "helm.clnst7.stage1/1",
+  "pytest_suite": "test_helm_clnst7_sandbox.py",
+  "gates": [
+    "7A",
+    "7B",
+    "7C",
+    "7D"
+  ],
+  "mock_world_pages": 46,
+  "all_gates_passed": true,
+  "status": "VALIDATED_OFFLINE_SANDBOX"
+}

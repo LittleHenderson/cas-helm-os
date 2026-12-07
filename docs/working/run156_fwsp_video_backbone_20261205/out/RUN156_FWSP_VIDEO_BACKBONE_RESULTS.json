@@ -1,0 +1,150 @@
+{
+  "schema": "helm.run156.fwsp_video_backbone/1",
+  "timestamp_utc": "2026-12-05T20:10:10Z",
+  "device": "NVIDIA L40S",
+  "video_backbone": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+  "video_revision": "b8fff7315c76",
+  "seed": 20261205,
+  "base_trunk_sha256_before": "5743e3ca249b7be222e38c09cbe9513fb25e828eca77212e70109351a4d61d3b",
+  "base_trunk_sha256_after": "5743e3ca249b7be222e38c09cbe9513fb25e828eca77212e70109351a4d61d3b",
+  "trunk_bit_exact_invariant": true,
+  "fwsp_o1_live_scan": {
+    "tensors_scanned": 306,
+    "flagged_count": 0,
+    "zero_mutation_verified": true,
+    "elapsed_ms": 87354.23
+  },
+  "fwsp_o1_cloned_spike_heal": {
+    "cloned_tensors": [
+      "blocks.0.attn1.to_q.weight",
+      "blocks.0.attn1.to_k.weight",
+      "blocks.0.attn1.to_v.weight",
+      "blocks.0.attn2.to_q.weight"
+    ],
+    "spiked_tensor": "blocks.0.attn1.to_k.weight",
+    "shape": [
+      3072,
+      3072
+    ],
+    "tensors_scanned": 4,
+    "flagged_count": 1,
+    "total_repaired_entries": 3172,
+    "total_repaired_rows": 2,
+    "top_anomaly_name": "layers.1.weight",
+    "top_anomaly_score": 13.12,
+    "heal_ms": 919.6963619999678
+  },
+  "fwsp_gauge_ms": 0.186,
+  "fwsp_pre_edit_gauge": {
+    "schema": "helm.fwsp.pre_edit_gauge/1",
+    "timestamp_utc": "2026-12-05T20:05:48Z",
+    "task_name": "run156_fwsp_wan22_video_physics",
+    "rho_span": 0.92,
+    "rho_span_exact_eq4": null,
+    "rho_spread": 0.8,
+    "rho_ent": 0.16,
+    "tau_span": 0.7,
+    "tau_spread": 0.45,
+    "tau_ent": 0.35,
+    "recommended_solver": "GRADIENT_LORA_HANDOFF",
+    "recommended_scope": "MULTI_LAYER",
+    "protection_required": false,
+    "n_samples": 4,
+    "feature_dim": 3072,
+    "elapsed_ms": 0.0,
+    "payload_sha256": "08bb729dd33f06a794d897699b693e2ebafb7c357f95751ff5a51800a146c289"
+  },
+  "physics_curriculum": [
+    "alpine_snowfall",
+    "twilight_ripples",
+    "buoyant_embers",
+    "breeze_ribbon"
+  ],
+  "zero_overlap_hits": [],
+  "train_steps": 20,
+  "train_seconds": 8.93,
+  "train_losses": [
+    0.31821,
+    0.13681,
+    0.13964,
+    0.16176,
+    0.21978,
+    0.33055,
+    0.12717,
+    0.21501,
+    0.2692,
+    0.18078,
+    0.21529,
+    0.16069,
+    0.26502,
+    0.12091,
+    0.23251,
+    0.05547,
+    0.18262,
+    0.10998,
+    0.12123,
+    0.09954
+  ],
+  "adapter_target_modules": [
+    "to_k",
+    "to_out.0",
+    "to_q",
+    "to_v"
+  ],
+  "hot_swap_roundtrip_median_ms": 14.5572,
+  "japan_sunset_i2v": {
+    "keyframe_png": "old_japan_temple_keyframe_720p.png",
+    "bare_fwsp_off": {
+      "n_frames": 49,
+      "width": 1280,
+      "height": 704,
+      "anchor_frame0_psnr": 36.1605,
+      "laplacian_sharpness_mean": 191.381,
+      "motion_l1_mean": 7.0794,
+      "temporal_accel_jitter": 0.6535,
+      "render_seconds": 97.73,
+      "mp4_bytes": 577001
+    },
+    "fwsp_on": {
+      "n_frames": 49,
+      "width": 1280,
+      "height": 704,
+      "anchor_frame0_psnr": 36.1605,
+      "laplacian_sharpness_mean": 191.325,
+      "motion_l1_mean": 6.7628,
+      "temporal_accel_jitter": 0.6304,
+      "render_seconds": 104.32,
+      "mp4_bytes": 557886,
+      "mp4_4k_bytes": 7939476
+    },
+    "off_vs_on_pixel_diff_mean": 4.5983
+  },
+  "pelican_anchor_i2v": {
+    "keyframe_png": "owner_pelican_anchor_720p.png",
+    "bare_fwsp_off": {
+      "n_frames": 49,
+      "width": 1280,
+      "height": 704,
+      "anchor_frame0_psnr": 47.9624,
+      "laplacian_sharpness_mean": 37.182,
+      "motion_l1_mean": 8.9188,
+      "temporal_accel_jitter": 0.8413,
+      "render_seconds": 98.76,
+      "mp4_bytes": 676857
+    },
+    "fwsp_on": {
+      "n_frames": 49,
+      "width": 1280,
+      "height": 704,
+      "anchor_frame0_psnr": 47.9624,
+      "laplacian_sharpness_mean": 35.963,
+      "motion_l1_mean": 8.8957,
+      "temporal_accel_jitter": 0.791,
+      "render_seconds": 105.12,
+      "mp4_bytes": 657559,
+      "mp4_4k_bytes": 8215798
+    },
+    "off_vs_on_pixel_diff_mean": 4.8827
+  },
+  "elapsed_seconds": 648.16
+}

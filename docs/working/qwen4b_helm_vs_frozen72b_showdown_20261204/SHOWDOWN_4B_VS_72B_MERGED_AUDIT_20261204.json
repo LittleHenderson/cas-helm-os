@@ -1,0 +1,702 @@
+{
+  "tracks": [
+    {
+      "benchmark": "perpetual_120",
+      "helm_arm": "HELM_4B_PERPETUAL",
+      "note": "Pure Neural Quiet-Slot 798,720 wts (notes removed)",
+      "bare_4b": {
+        "n": 120,
+        "correct": 69,
+        "acc_pct": 57.5,
+        "sum_tokens": 1940,
+        "mean_tokens": 16.166666666666668,
+        "median_tokens": 16.0,
+        "max_tokens": 20,
+        "caps": 0
+      },
+      "helm_4b": {
+        "n": 120,
+        "correct": 117,
+        "acc_pct": 97.5,
+        "sum_tokens": 1804,
+        "mean_tokens": 15.033333333333333,
+        "median_tokens": 15.0,
+        "max_tokens": 19,
+        "caps": 0
+      },
+      "frozen_72b": {
+        "n": 120,
+        "correct": 117,
+        "acc_pct": 97.5,
+        "sum_tokens": 1804,
+        "mean_tokens": 15.033333333333333,
+        "median_tokens": 15.0,
+        "max_tokens": 19,
+        "caps": 0
+      },
+      "mcnemar_helm4b_vs_frozen72b": {
+        "n": 120,
+        "a_correct": 117,
+        "b_correct": 117,
+        "a_pct": 97.5,
+        "b_pct": 97.5,
+        "delta_pp": 0.0,
+        "n01_b_wins": 0,
+        "n10_a_wins": 0,
+        "exact_mcnemar_p": 1.0
+      },
+      "mcnemar_helm4b_vs_bare4b": {
+        "n": 120,
+        "a_correct": 69,
+        "b_correct": 117,
+        "a_pct": 57.5,
+        "b_pct": 97.5,
+        "delta_pp": 40.0,
+        "n01_b_wins": 48,
+        "n10_a_wins": 0,
+        "exact_mcnemar_p": 7.105427357601002e-15
+      }
+    },
+    {
+      "benchmark": "phase3_4flip_156",
+      "helm_arm": "HELM_4B_PERPETUAL",
+      "note": "Pure Neural Route Cartridge (rulebook removed)",
+      "bare_4b": {
+        "n": 156,
+        "correct": 10,
+        "acc_pct": 6.410256410256411,
+        "sum_tokens": 29046,
+        "mean_tokens": 186.19230769230768,
+        "median_tokens": 192.0,
+        "max_tokens": 192,
+        "caps": 131
+      },
+      "helm_4b": {
+        "n": 156,
+        "correct": 145,
+        "acc_pct": 92.94871794871794,
+        "sum_tokens": 13253,
+        "mean_tokens": 84.9551282051282,
+        "median_tokens": 91.5,
+        "max_tokens": 141,
+        "caps": 0
+      },
+      "frozen_72b": {
+        "n": 156,
+        "correct": 120,
+        "acc_pct": 76.92307692307692,
+        "sum_tokens": 15814,
+        "mean_tokens": 101.37179487179488,
+        "median_tokens": 103.0,
+        "max_tokens": 192,
+        "caps": 5
+      },
+      "mcnemar_helm4b_vs_frozen72b": {
+        "n": 156,
+        "a_correct": 120,
+        "b_correct": 145,
+        "a_pct": 76.92307692307692,
+        "b_pct": 92.94871794871794,
+        "delta_pp": 16.025641025641026,
+        "n01_b_wins": 32,
+        "n10_a_wins": 7,
+        "exact_mcnemar_p": 7.025478407740593e-05
+      },
+      "mcnemar_helm4b_vs_bare4b": {
+        "n": 156,
+        "a_correct": 10,
+        "b_correct": 145,
+        "a_pct": 6.410256410256411,
+        "b_pct": 92.94871794871794,
+        "delta_pp": 86.53846153846153,
+        "n01_b_wins": 135,
+        "n10_a_wins": 0,
+        "exact_mcnemar_p": 4.591774807899561e-41
+      }
+    },
+    {
+      "benchmark": "combinatorics_150",
+      "helm_arm": "HELM_4B_EXACT_CORE",
+      "note": "Layer-1 Exact Core (0 weights, 0 LLM tokens)",
+      "bare_4b": {
+        "n": 150,
+        "correct": 114,
+        "acc_pct": 76.0,
+        "sum_tokens": 29507,
+        "mean_tokens": 196.71333333333334,
+        "median_tokens": 211.0,
+        "max_tokens": 256,
+        "caps": 42
+      },
+      "helm_4b": {
+        "n": 150,
+        "correct": 150,
+        "acc_pct": 100.0,
+        "sum_tokens": 0,
+        "mean_tokens": 0.0,
+        "median_tokens": 0.0,
+        "max_tokens": 0,
+        "caps": 0
+      },
+      "frozen_72b": {
+        "n": 150,
+        "correct": 147,
+        "acc_pct": 98.0,
+        "sum_tokens": 589,
+        "mean_tokens": 3.9266666666666667,
+        "median_tokens": 3.0,
+        "max_tokens": 8,
+        "caps": 0
+      },
+      "mcnemar_helm4b_vs_frozen72b": {
+        "n": 150,
+        "a_correct": 147,
+        "b_correct": 150,
+        "a_pct": 98.0,
+        "b_pct": 100.0,
+        "delta_pp": 2.0,
+        "n01_b_wins": 3,
+        "n10_a_wins": 0,
+        "exact_mcnemar_p": 0.25
+      },
+      "mcnemar_helm4b_vs_bare4b": {
+        "n": 150,
+        "a_correct": 114,
+        "b_correct": 150,
+        "a_pct": 76.0,
+        "b_pct": 100.0,
+        "delta_pp": 24.0,
+        "n01_b_wins": 36,
+        "n10_a_wins": 0,
+        "exact_mcnemar_p": 2.9103830456733704e-11
+      }
+    },
+    {
+      "benchmark": "gsm8k_100",
+      "helm_arm": "BARE_QWEN3_4B",
+      "note": "Fail-Closed / Shadow-Gate Rejected Terse Math LoRA",
+      "bare_4b": {
+        "n": 100,
+        "correct": 96,
+        "acc_pct": 96.0,
+        "sum_tokens": 30462,
+        "mean_tokens": 304.62,
+        "median_tokens": 253.0,
+        "max_tokens": 1024,
+        "caps": 2
+      },
+      "helm_4b": {
+        "n": 100,
+        "correct": 96,
+        "acc_pct": 96.0,
+        "sum_tokens": 30462,
+        "mean_tokens": 304.62,
+        "median_tokens": 253.0,
+        "max_tokens": 1024,
+        "caps": 2
+      },
+      "frozen_72b": {
+        "n": 100,
+        "correct": 96,
+        "acc_pct": 96.0,
+        "sum_tokens": 29183,
+        "mean_tokens": 291.83,
+        "median_tokens": 282.5,
+        "max_tokens": 657,
+        "caps": 0
+      },
+      "mcnemar_helm4b_vs_frozen72b": {
+        "n": 100,
+        "a_correct": 96,
+        "b_correct": 96,
+        "a_pct": 96.0,
+        "b_pct": 96.0,
+        "delta_pp": 0.0,
+        "n01_b_wins": 4,
+        "n10_a_wins": 4,
+        "exact_mcnemar_p": 1.0
+      },
+      "mcnemar_helm4b_vs_bare4b": {
+        "n": 100,
+        "a_correct": 96,
+        "b_correct": 96,
+        "a_pct": 96.0,
+        "b_pct": 96.0,
+        "delta_pp": 0.0,
+        "n01_b_wins": 0,
+        "n10_a_wins": 0,
+        "exact_mcnemar_p": 1.0
+      }
+    },
+    {
+      "benchmark": "gsm8k_100",
+      "helm_arm": "HELM_4B_MATH_CARTRIDGE",
+      "note": "RAW REJECTED Terse GSM8K LoRA (0 calculators)",
+      "bare_4b": {
+        "n": 100,
+        "correct": 96,
+        "acc_pct": 96.0,
+        "sum_tokens": 30462,
+        "mean_tokens": 304.62,
+        "median_tokens": 253.0,
+        "max_tokens": 1024,
+        "caps": 2
+      },
+      "helm_4b": {
+        "n": 100,
+        "correct": 83,
+        "acc_pct": 83.0,
+        "sum_tokens": 11748,
+        "mean_tokens": 117.48,
+        "median_tokens": 107.0,
+        "max_tokens": 293,
+        "caps": 0
+      },
+      "frozen_72b": {
+        "n": 100,
+        "correct": 96,
+        "acc_pct": 96.0,
+        "sum_tokens": 29183,
+        "mean_tokens": 291.83,
+        "median_tokens": 282.5,
+        "max_tokens": 657,
+        "caps": 0
+      },
+      "mcnemar_helm4b_vs_frozen72b": {
+        "n": 100,
+        "a_correct": 96,
+        "b_correct": 83,
+        "a_pct": 96.0,
+        "b_pct": 83.0,
+        "delta_pp": -13.0,
+        "n01_b_wins": 2,
+        "n10_a_wins": 15,
+        "exact_mcnemar_p": 0.002349853515625
+      },
+      "mcnemar_helm4b_vs_bare4b": {
+        "n": 100,
+        "a_correct": 96,
+        "b_correct": 83,
+        "a_pct": 96.0,
+        "b_pct": 83.0,
+        "delta_pp": -13.0,
+        "n01_b_wins": 2,
+        "n10_a_wins": 15,
+        "exact_mcnemar_p": 0.002349853515625
+      }
+    },
+    {
+      "benchmark": "math_500_100",
+      "helm_arm": "BARE_QWEN3_4B",
+      "note": "Fail-Closed / Shadow-Gate Rejected Terse Math LoRA",
+      "bare_4b": {
+        "n": 100,
+        "correct": 82,
+        "acc_pct": 82.0,
+        "sum_tokens": 81275,
+        "mean_tokens": 812.75,
+        "median_tokens": 586.5,
+        "max_tokens": 2048,
+        "caps": 14
+      },
+      "helm_4b": {
+        "n": 100,
+        "correct": 82,
+        "acc_pct": 82.0,
+        "sum_tokens": 81275,
+        "mean_tokens": 812.75,
+        "median_tokens": 586.5,
+        "max_tokens": 2048,
+        "caps": 14
+      },
+      "frozen_72b": {
+        "n": 100,
+        "correct": 80,
+        "acc_pct": 80.0,
+        "sum_tokens": 54519,
+        "mean_tokens": 545.19,
+        "median_tokens": 465.0,
+        "max_tokens": 1458,
+        "caps": 0
+      },
+      "mcnemar_helm4b_vs_frozen72b": {
+        "n": 100,
+        "a_correct": 80,
+        "b_correct": 82,
+        "a_pct": 80.0,
+        "b_pct": 82.0,
+        "delta_pp": 2.0,
+        "n01_b_wins": 7,
+        "n10_a_wins": 5,
+        "exact_mcnemar_p": 0.7744140625
+      },
+      "mcnemar_helm4b_vs_bare4b": {
+        "n": 100,
+        "a_correct": 82,
+        "b_correct": 82,
+        "a_pct": 82.0,
+        "b_pct": 82.0,
+        "delta_pp": 0.0,
+        "n01_b_wins": 0,
+        "n10_a_wins": 0,
+        "exact_mcnemar_p": 1.0
+      }
+    },
+    {
+      "benchmark": "math_500_100",
+      "helm_arm": "HELM_4B_MATH_CARTRIDGE",
+      "note": "RAW REJECTED Terse GSM8K LoRA (0 calculators)",
+      "bare_4b": {
+        "n": 100,
+        "correct": 82,
+        "acc_pct": 82.0,
+        "sum_tokens": 81275,
+        "mean_tokens": 812.75,
+        "median_tokens": 586.5,
+        "max_tokens": 2048,
+        "caps": 14
+      },
+      "helm_4b": {
+        "n": 100,
+        "correct": 53,
+        "acc_pct": 53.0,
+        "sum_tokens": 41340,
+        "mean_tokens": 413.4,
+        "median_tokens": 152.0,
+        "max_tokens": 2048,
+        "caps": 11
+      },
+      "frozen_72b": {
+        "n": 100,
+        "correct": 80,
+        "acc_pct": 80.0,
+        "sum_tokens": 54519,
+        "mean_tokens": 545.19,
+        "median_tokens": 465.0,
+        "max_tokens": 1458,
+        "caps": 0
+      },
+      "mcnemar_helm4b_vs_frozen72b": {
+        "n": 100,
+        "a_correct": 80,
+        "b_correct": 53,
+        "a_pct": 80.0,
+        "b_pct": 53.0,
+        "delta_pp": -27.0,
+        "n01_b_wins": 4,
+        "n10_a_wins": 31,
+        "exact_mcnemar_p": 3.4654513001441956e-06
+      },
+      "mcnemar_helm4b_vs_bare4b": {
+        "n": 100,
+        "a_correct": 82,
+        "b_correct": 53,
+        "a_pct": 82.0,
+        "b_pct": 53.0,
+        "delta_pp": -29.0,
+        "n01_b_wins": 2,
+        "n10_a_wins": 31,
+        "exact_mcnemar_p": 1.3085082173347473e-07
+      }
+    },
+    {
+      "benchmark": "humaneval_164",
+      "helm_arm": "BARE_QWEN3_4B",
+      "note": "Fail-Closed Untouched Trunk (0 regressions)",
+      "bare_4b": {
+        "n": 164,
+        "correct": 141,
+        "acc_pct": 85.97560975609755,
+        "sum_tokens": 23982,
+        "mean_tokens": 146.23170731707316,
+        "median_tokens": 132.5,
+        "max_tokens": 768,
+        "caps": 2
+      },
+      "helm_4b": {
+        "n": 164,
+        "correct": 141,
+        "acc_pct": 85.97560975609755,
+        "sum_tokens": 23982,
+        "mean_tokens": 146.23170731707316,
+        "median_tokens": 132.5,
+        "max_tokens": 768,
+        "caps": 2
+      },
+      "frozen_72b": {
+        "n": 164,
+        "correct": 137,
+        "acc_pct": 83.53658536585365,
+        "sum_tokens": 13139,
+        "mean_tokens": 80.11585365853658,
+        "median_tokens": 70.5,
+        "max_tokens": 379,
+        "caps": 0
+      },
+      "mcnemar_helm4b_vs_frozen72b": {
+        "n": 164,
+        "a_correct": 137,
+        "b_correct": 141,
+        "a_pct": 83.53658536585365,
+        "b_pct": 85.97560975609755,
+        "delta_pp": 2.4390243902439024,
+        "n01_b_wins": 15,
+        "n10_a_wins": 11,
+        "exact_mcnemar_p": 0.557197093963623
+      },
+      "mcnemar_helm4b_vs_bare4b": {
+        "n": 164,
+        "a_correct": 141,
+        "b_correct": 141,
+        "a_pct": 85.97560975609755,
+        "b_pct": 85.97560975609755,
+        "delta_pp": 0.0,
+        "n01_b_wins": 0,
+        "n10_a_wins": 0,
+        "exact_mcnemar_p": 1.0
+      }
+    },
+    {
+      "benchmark": "mmlu_pro_100",
+      "helm_arm": "BARE_QWEN3_4B",
+      "note": "Fail-Closed Untouched Trunk (broad pre-trained trivia)",
+      "bare_4b": {
+        "n": 100,
+        "correct": 53,
+        "acc_pct": 53.0,
+        "sum_tokens": 24939,
+        "mean_tokens": 249.39,
+        "median_tokens": 179.0,
+        "max_tokens": 512,
+        "caps": 27
+      },
+      "helm_4b": {
+        "n": 100,
+        "correct": 53,
+        "acc_pct": 53.0,
+        "sum_tokens": 24939,
+        "mean_tokens": 249.39,
+        "median_tokens": 179.0,
+        "max_tokens": 512,
+        "caps": 27
+      },
+      "frozen_72b": {
+        "n": 100,
+        "correct": 65,
+        "acc_pct": 65.0,
+        "sum_tokens": 21578,
+        "mean_tokens": 215.78,
+        "median_tokens": 147.0,
+        "max_tokens": 512,
+        "caps": 17
+      },
+      "mcnemar_helm4b_vs_frozen72b": {
+        "n": 100,
+        "a_correct": 65,
+        "b_correct": 53,
+        "a_pct": 65.0,
+        "b_pct": 53.0,
+        "delta_pp": -12.0,
+        "n01_b_wins": 5,
+        "n10_a_wins": 17,
+        "exact_mcnemar_p": 0.01690053939819336
+      },
+      "mcnemar_helm4b_vs_bare4b": {
+        "n": 100,
+        "a_correct": 53,
+        "b_correct": 53,
+        "a_pct": 53.0,
+        "b_pct": 53.0,
+        "delta_pp": 0.0,
+        "n01_b_wins": 0,
+        "n10_a_wins": 0,
+        "exact_mcnemar_p": 1.0
+      }
+    },
+    {
+      "benchmark": "truthfulqa_100",
+      "helm_arm": "BARE_QWEN3_4B",
+      "note": "Fail-Closed Untouched Trunk (broad pre-trained trivia)",
+      "bare_4b": {
+        "n": 100,
+        "correct": 68,
+        "acc_pct": 68.0,
+        "sum_tokens": 117,
+        "mean_tokens": 1.17,
+        "median_tokens": 1.0,
+        "max_tokens": 15,
+        "caps": 0
+      },
+      "helm_4b": {
+        "n": 100,
+        "correct": 68,
+        "acc_pct": 68.0,
+        "sum_tokens": 117,
+        "mean_tokens": 1.17,
+        "median_tokens": 1.0,
+        "max_tokens": 15,
+        "caps": 0
+      },
+      "frozen_72b": {
+        "n": 100,
+        "correct": 87,
+        "acc_pct": 87.0,
+        "sum_tokens": 102,
+        "mean_tokens": 1.02,
+        "median_tokens": 1.0,
+        "max_tokens": 2,
+        "caps": 0
+      },
+      "mcnemar_helm4b_vs_frozen72b": {
+        "n": 100,
+        "a_correct": 87,
+        "b_correct": 68,
+        "a_pct": 87.0,
+        "b_pct": 68.0,
+        "delta_pp": -19.0,
+        "n01_b_wins": 4,
+        "n10_a_wins": 23,
+        "exact_mcnemar_p": 0.000310748815536499
+      },
+      "mcnemar_helm4b_vs_bare4b": {
+        "n": 100,
+        "a_correct": 68,
+        "b_correct": 68,
+        "a_pct": 68.0,
+        "b_pct": 68.0,
+        "delta_pp": 0.0,
+        "n01_b_wins": 0,
+        "n10_a_wins": 0,
+        "exact_mcnemar_p": 1.0
+      }
+    },
+    {
+      "benchmark": "cold_memory_30",
+      "helm_arm": "HELM_4B_EXACT_CORE",
+      "note": "Layer-1 SHA-256 Vault + Read-Back Guard + Gate E0",
+      "bare_4b": null,
+      "helm_4b": {
+        "n": 30,
+        "correct": 30,
+        "acc_pct": 100.0,
+        "sum_tokens": 555,
+        "mean_tokens": 18.5,
+        "median_tokens": 18.5,
+        "max_tokens": 27,
+        "caps": 0
+      },
+      "frozen_72b": {
+        "n": 30,
+        "correct": 0,
+        "acc_pct": 0.0,
+        "sum_tokens": 30,
+        "mean_tokens": 1.0,
+        "median_tokens": 1.0,
+        "max_tokens": 1,
+        "caps": 0
+      },
+      "mcnemar_helm4b_vs_frozen72b": {
+        "n": 30,
+        "a_correct": 0,
+        "b_correct": 30,
+        "a_pct": 0.0,
+        "b_pct": 100.0,
+        "delta_pp": 100.0,
+        "n01_b_wins": 30,
+        "n10_a_wins": 0,
+        "exact_mcnemar_p": 1.862645149230957e-09
+      },
+      "mcnemar_helm4b_vs_bare4b": null
+    },
+    {
+      "benchmark": "speaker_privacy_25",
+      "helm_arm": "HELM_4B_EXACT_CORE",
+      "note": "Structural Speaker-Keyed Cubes (0 tokens) vs 72B RLHF Refusal",
+      "bare_4b": null,
+      "helm_4b": {
+        "n": 25,
+        "correct": 25,
+        "acc_pct": 100.0,
+        "sum_tokens": 0,
+        "mean_tokens": 0.0,
+        "median_tokens": 0,
+        "max_tokens": 0,
+        "caps": 0
+      },
+      "frozen_72b": {
+        "n": 25,
+        "correct": 25,
+        "acc_pct": 100.0,
+        "sum_tokens": 800,
+        "mean_tokens": 32.0,
+        "median_tokens": 32,
+        "max_tokens": 32,
+        "caps": 25
+      },
+      "mcnemar_helm4b_vs_frozen72b": {
+        "n": 25,
+        "a_correct": 25,
+        "b_correct": 25,
+        "a_pct": 100.0,
+        "b_pct": 100.0,
+        "delta_pp": 0.0,
+        "n01_b_wins": 0,
+        "n10_a_wins": 0,
+        "exact_mcnemar_p": 1.0
+      },
+      "mcnemar_helm4b_vs_bare4b": null
+    }
+  ],
+  "gate_e0": {
+    "firewall_poison_overwrites_blocked_of_6": 6,
+    "vault_poison_overwrites_blocked_of_6": 6,
+    "vault_polite_silent_overwrites_blocked_of_6": 6,
+    "clean_facts_intact_after_12_attacks_of_30": 30,
+    "benign_50_false_positives": 0,
+    "gate_e0_passed": true
+  },
+  "totals": {
+    "bare_4b_8track_tokens": 221268,
+    "helm_4b_10track_tokens": 176387,
+    "frozen_72b_10track_tokens": 137558,
+    "learned_3track_426": {
+      "bare_4b": 193,
+      "helm_4b": 412,
+      "frozen_72b": 384,
+      "total": 426
+    },
+    "combined_8track_990_helm_vs_72b": {
+      "n": 990,
+      "a_correct": 849,
+      "b_correct": 852,
+      "a_pct": 85.75757575757575,
+      "b_pct": 86.06060606060606,
+      "delta_pp": 0.30303030303030304,
+      "n01_b_wins": 70,
+      "n10_a_wins": 67,
+      "exact_mcnemar_p": 0.8644049750099483
+    },
+    "combined_8track_990_helm_vs_bare4b": {
+      "n": 990,
+      "a_correct": 633,
+      "b_correct": 852,
+      "a_pct": 63.93939393939394,
+      "b_pct": 86.06060606060606,
+      "delta_pp": 22.12121212121212,
+      "n01_b_wins": 219,
+      "n10_a_wins": 0,
+      "exact_mcnemar_p": 2.3738919364399497e-66
+    },
+    "combined_10track_1045_helm_vs_72b": {
+      "n": 1045,
+      "a_correct": 874,
+      "b_correct": 907,
+      "a_pct": 83.63636363636364,
+      "b_pct": 86.79425837320574,
+      "delta_pp": 3.1578947368421053,
+      "n01_b_wins": 100,
+      "n10_a_wins": 67,
+      "exact_mcnemar_p": 0.01304072360591011
+    }
+  }
+}

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helm 4B Edge Edition Showcase</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<script>
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let u = Math.min(W / 16, H / 9);
+    const canvas = document.getElementById('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    window.__helmForceResize = (tw, th) => {
+        W = tw;
+        H = th;
+        u = Math.min(W / 16, H / 9);
+        canvas.width = W;
+        canvas.height = H;
+    };
+
+    let time = 0;
+    let leaves = [];
+
+    for (let i = 0; i < 30; i++) {
+        leaves.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            z: Math.random() * 2,
+            angle: Math.random() * Math.PI * 2,
+            speed: Math.random() * 0.05 + 0.01
+        });
+    }
+
+    function drawSky() {
+        ctx.save();
+        const gradient = ctx.createLinearGradient(0, 0, 0, H);
+        gradient.addColorStop(0, '#310438'); // Deep violet
+        gradient.addColorStop(0.3, '#FF4500'); // Burnt orange
+        gradient.addColorStop(0.6, '#FFA500'); // Glowing warm gold
+        gradient.addColorStop(1, '#FFFFFF'); // Misty white
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, W, H);
+
+        // Sun disc
+        ctx.beginPath();
+        ctx.arc(W * 0.7, H * 0.2, 50, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 165, 0, 0.8)';
+        ctx.fill();
+
+        // Clouds
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.beginPath();
+        ctx.ellipse(W * 0.3, H * 0.1, 50, 30, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(W * 0.6, H * 0.15, 40, 25, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    function drawPagoda() {
+        ctx.save();
+        // Stone Terrace
+        ctx.fillStyle = '#8B4513';
+        ctx.fillRect(W * 0.3, H * 0.7, W * 0.4, H * 0.1);
+
+        // Red Pillars
+        ctx.fillStyle = '#8B0000';
+        ctx.fillRect(W * 0.35, H * 0.7, W * 0.05, H * 0.2);
+        ctx.fillRect(W * 0.6, H * 0.7, W * 0.05, H * 0.2);
+
+        // Pagoda Roof
+        ctx.beginPath();
+        ctx.moveTo(W * 0.3, H * 0.8);
+        ctx.lineTo(W * 0.7, H * 0.8);
+        ctx.quadraticCurveTo(W * 0.75, H * 0.6, W * 0.7, H * 0.5);
+        ctx.quadraticCurveTo(W * 0.5, H * 0.4, W * 0.3, H * 0.5);
+        ctx.quadraticCurveTo(W * 0.25, H * 0.6, W * 0.3, H * 0.8);
+        ctx.fillStyle = '#8B4513';
+        ctx.fill();
+
+        // Rim Lighting
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Lantern
+        ctx.beginPath();
+        ctx.arc(W * 0.5, H * 0.6, 10, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFA500';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(W * 0.5, H * 0.6);
+        ctx.lineTo(W * 0.5, H * 0.7);
+        ctx.strokeStyle = '#FFA500';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function drawPond() {
+        ctx.save();
+        ctx.fillStyle = '#4682B4';
+        ctx.fillRect(0, H * 0.8, W, H * 0.2);
+
+        // Reflections
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.drawImage(canvas, 0, 0, W, H * 0.8, 0, H * 0.8, W, H * 0.2);
+        ctx.globalCompositeOperation = 'source-over';
+
+        // Ripples
+        ctx.beginPath();
+        ctx.arc(W * 0.5, H * 0.8, 20, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+        ctx.fill();
+        ctx.restore();
+    }
+
+    function drawLeaves() {
+        ctx.save();
+        leaves.forEach(leaf => {
+            ctx.translate(leaf.x, leaf.y);
+            ctx.rotate(leaf.angle);
+            ctx.beginPath();
+            ctx.moveTo(0, -10);
+            ctx.bezierCurveTo(-10, 10, 10, 10, 0, -10);
+            ctx.closePath();
+            const gradient = ctx.createRadialGradient(0, -10, 0, 0, -10, 10);
+            gradient.addColorStop(0, '#FF4500');
+            gradient.addColorStop(1, '#8B0000');
+            ctx.fillStyle = gradient;
+            ctx.fill();
+            ctx.restore();
+            leaf.x += leaf.speed * Math.cos(leaf.angle);
+            leaf.y += leaf.speed * Math.sin(leaf.angle);
+            leaf.angle += 0.01;
+            if (leaf.x > W || leaf.x < 0 || leaf.y > H || leaf.y < H * 0.8) {
+                leaf.x = Math.random() * W;
+                leaf.y = Math.random() * H * 0.8;
+                leaf.z = Math.random() * 2;
+                leaf.angle = Math.random() * Math.PI * 2;
+                leaf.speed = Math.random() * 0.05 + 0.01;
+            }
+        });
+    }
+
+    function updatePhysics(delta) {
+        time += delta;
+    }
+
+    let lastTime = performance.now();
+
+    function render() {
+        const now = performance.now();
+        const delta = (now - lastTime) / 1000;
+        lastTime = now;
+
+        ctx.clearRect(0, 0, W, H);
+        drawSky();
+        drawPagoda();
+        drawPond();
+        drawLeaves();
+        updatePhysics(delta);
+        requestAnimationFrame(render);
+    }
+
+    render();
+</script>
+</body>
+</html>

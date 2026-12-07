@@ -1,0 +1,1392 @@
+[
+  {
+    "id": "diag_sp_comp_4",
+    "spec": "sp | src=n2 | dst=n4 | edges=[n2->n3:1,n2->n4:3,n3->n4:1,n3->n5:6,n4->n5:2,n5->n6:5]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n3",
+          1
+        ],
+        [
+          "n2",
+          "n4",
+          3
+        ],
+        [
+          "n3",
+          "n4",
+          1
+        ],
+        [
+          "n3",
+          "n5",
+          6
+        ],
+        [
+          "n4",
+          "n5",
+          2
+        ],
+        [
+          "n5",
+          "n6",
+          5
+        ]
+      ],
+      "src": "n2",
+      "dst": "n4"
+    },
+    "expected_ans": "2",
+    "pred_final": "ans: 3",
+    "full_working_text": "r: g: n 2: n 3 = 1, n 4 = 3; n 3: n 4 = 1, n 5 = 6; n 4: n 5 = 2; n 5: n 6 = 5 | u: n 2 = 0, 0; n 2 - > n 3: 1, 0 + 1 = 1; n 2 - > n 4: 1, 0 + 3 = 3 | dst n 4: ok h = 1 m = 3 | final: ans: 3",
+    "gen_tokens": 104,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "dst n4:ok h=1 m=3 (best_m[n4]=3, true=2)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_comp_16",
+    "spec": "sp | src=n5 | dst=n3 | edges=[n1->n3:5,n5->n1:5,n5->n3:6,n5->n6:2,n6->n2:6,n6->n3:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n3",
+          5
+        ],
+        [
+          "n5",
+          "n1",
+          5
+        ],
+        [
+          "n5",
+          "n3",
+          6
+        ],
+        [
+          "n5",
+          "n6",
+          2
+        ],
+        [
+          "n6",
+          "n2",
+          6
+        ],
+        [
+          "n6",
+          "n3",
+          2
+        ]
+      ],
+      "src": "n5",
+      "dst": "n3"
+    },
+    "expected_ans": "4",
+    "pred_final": "ans: 10",
+    "full_working_text": "r: g: n 1: n 3 = 5; n 5: n 1 = 5, n 3 = 6, n 6 = 2; n 6: n 2 = 6, n 3 = 2 | u: n 5 = 0, 0; n 5 - > n 1: 1, 0 + 5 = 5; n 5 - > n 3: 1, 0 + 6 = 6; n 5 - > n 6: 1, 0 + 2 = 2; n 1 - > n 3: 2, 5 + 5 = 10 | dst n 3: ok h = 2 m = 10 | final: ans: 10",
+    "gen_tokens": 134,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "dst n3:ok h=2 m=10 (best_m[n3]=6, true=4)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_comp_18",
+    "spec": "sp | src=n6 | dst=n3 | edges=[n1->n3:1,n1->n4:6,n4->n6:6,n5->n3:3,n6->n1:2,n6->n3:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n3",
+          1
+        ],
+        [
+          "n1",
+          "n4",
+          6
+        ],
+        [
+          "n4",
+          "n6",
+          6
+        ],
+        [
+          "n5",
+          "n3",
+          3
+        ],
+        [
+          "n6",
+          "n1",
+          2
+        ],
+        [
+          "n6",
+          "n3",
+          4
+        ]
+      ],
+      "src": "n6",
+      "dst": "n3"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 4",
+    "full_working_text": "r: g: n 1: n 3 = 1, n 4 = 6; n 4: n 6 = 6; n 5: n 3 = 3; n 6: n 1 = 2, n 3 = 4 | u: n 6 = 0, 0; n 6 - > n 1: 1, 0 + 2 = 2; n 6 - > n 3: 1, 0 + 4 = 4 | dst n 3: ok h = 1 m = 4 | final: ans: 4",
+    "gen_tokens": 104,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "dst n3:ok h=1 m=4 (best_m[n3]=4, true=3)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_comp_26",
+    "spec": "sp | src=n5 | dst=n2 | edges=[n1->n3:1,n2->n5:3,n3->n2:1,n3->n5:5,n5->n1:1,n5->n2:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n3",
+          1
+        ],
+        [
+          "n2",
+          "n5",
+          3
+        ],
+        [
+          "n3",
+          "n2",
+          1
+        ],
+        [
+          "n3",
+          "n5",
+          5
+        ],
+        [
+          "n5",
+          "n1",
+          1
+        ],
+        [
+          "n5",
+          "n2",
+          4
+        ]
+      ],
+      "src": "n5",
+      "dst": "n2"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 4",
+    "full_working_text": "r: g: n 1: n 3 = 1; n 2: n 5 = 3; n 3: n 2 = 1, n 5 = 5; n 5: n 1 = 1, n 2 = 4 | u: n 5 = 0, 0; n 5 - > n 1: 1, 0 + 1 = 1; n 5 - > n 2: 1, 0 + 4 = 4 | dst n 2: ok h = 1 m = 4 | final: ans: 4",
+    "gen_tokens": 104,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "dst n2:ok h=1 m=4 (best_m[n2]=4, true=3)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_comp_39",
+    "spec": "sp | src=n5 | dst=n6 | edges=[n2->n5:5,n5->n6:4,n1->n4:3,n4->n6:1,n5->n4:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n5",
+          5
+        ],
+        [
+          "n5",
+          "n6",
+          4
+        ],
+        [
+          "n1",
+          "n4",
+          3
+        ],
+        [
+          "n4",
+          "n6",
+          1
+        ],
+        [
+          "n5",
+          "n4",
+          2
+        ]
+      ],
+      "src": "n5",
+      "dst": "n6"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 4",
+    "full_working_text": "r: g: n 1: n 4 = 3; n 2: n 5 = 5; n 4: n 6 = 1; n 5: n 4 = 2, n 6 = 4 | u: n 5 = 0, 0; n 5 - > n 4: 1, 0 + 2 = 2; n 5 - > n 6: 1, 0 + 4 = 4 | dst n 6: ok h = 1 m = 4 | final: ans: 4",
+    "gen_tokens": 99,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "dst n6:ok h=1 m=4 (best_m[n6]=4, true=3)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_43",
+    "spec": "sp | src=n4 | dst=n6 | edges=[n4->n3:2,n4->n5:5,n4->n6:4,n5->n3:6,n3->n6:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n4",
+          "n3",
+          2
+        ],
+        [
+          "n4",
+          "n5",
+          5
+        ],
+        [
+          "n4",
+          "n6",
+          4
+        ],
+        [
+          "n5",
+          "n3",
+          6
+        ],
+        [
+          "n3",
+          "n6",
+          1
+        ]
+      ],
+      "src": "n4",
+      "dst": "n6"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 4",
+    "full_working_text": "r: g: n 3: n 6 = 1; n 4: n 3 = 2, n 5 = 5, n 6 = 4; n 5: n 3 = 6 | u: n 4 = 0, 0; n 4 - > n 3: 1, 0 + 2 = 2; n 4 - > n 5: 1, 0 + 5 = 5; n 4 - > n 6: 1, 0 + 4 = 4 | dst n 6: ok h = 1 m = 4 | final: ans: 4",
+    "gen_tokens": 111,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "dst n6:ok h=1 m=4 (best_m[n6]=4, true=3)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_44",
+    "spec": "sp | src=n5 | dst=n4 | edges=[n1->n3:1,n3->n4:1,n5->n1:1,n5->n3:4,n5->n4:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n3",
+          1
+        ],
+        [
+          "n3",
+          "n4",
+          1
+        ],
+        [
+          "n5",
+          "n1",
+          1
+        ],
+        [
+          "n5",
+          "n3",
+          4
+        ],
+        [
+          "n5",
+          "n4",
+          4
+        ]
+      ],
+      "src": "n5",
+      "dst": "n4"
+    },
+    "expected_ans": "3",
+    "pred_final": "ans: 2",
+    "full_working_text": "r: g: n 1: n 3 = 1; n 3: n 4 = 1; n 5: n 1 = 1, n 3 = 4, n 4 = 4 | u: n 5 = 0, 0; n 5 - > n 1: 1, 0 + 1 = 1; n 5 - > n 3: 1, 0 + 4 = 4; n 5 - > n 4: 1, 0 + 4 = 4; n 3 - > n 4: 2, 1 + 1 = 2 < 4 | dst n 4: ok h = 1 m = 2 | final: ans: 2",
+    "gen_tokens": 128,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_addition",
+    "first_wrong_step_subtag": "u_wrong_base_mileage",
+    "first_wrong_step_detail": "n3->n4:2,1+1=2<4 (best_m[n3]=4)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_comp_49",
+    "spec": "sp | src=n5 | dst=n3 | edges=[n5->n6:1,n5->n3:3,n6->n3:1,n4->n5:3]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n5",
+          "n6",
+          1
+        ],
+        [
+          "n5",
+          "n3",
+          3
+        ],
+        [
+          "n6",
+          "n3",
+          1
+        ],
+        [
+          "n4",
+          "n5",
+          3
+        ]
+      ],
+      "src": "n5",
+      "dst": "n3"
+    },
+    "expected_ans": "2",
+    "pred_final": "ans: 3",
+    "full_working_text": "r: g: n 4: n 5 = 3; n 5: n 3 = 3, n 6 = 1; n 6: n 3 = 1 | u: n 5 = 0, 0; n 5 - > n 3: 1, 0 + 3 = 3 | dst n 3: ok h = 1 m = 3 | final: ans: 3",
+    "gen_tokens": 76,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "dst n3:ok h=1 m=3 (best_m[n3]=3, true=2)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 4
+    }
+  },
+  {
+    "id": "diag_sp_comp_64",
+    "spec": "sp | src=n6 | dst=n2 | edges=[n1->n2:6,n1->n6:5,n3->n2:2,n6->n1:4,n6->n2:5,n6->n3:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n2",
+          6
+        ],
+        [
+          "n1",
+          "n6",
+          5
+        ],
+        [
+          "n3",
+          "n2",
+          2
+        ],
+        [
+          "n6",
+          "n1",
+          4
+        ],
+        [
+          "n6",
+          "n2",
+          5
+        ],
+        [
+          "n6",
+          "n3",
+          2
+        ]
+      ],
+      "src": "n6",
+      "dst": "n2"
+    },
+    "expected_ans": "4",
+    "pred_final": "ans: 10",
+    "full_working_text": "r: g: n 1: n 2 = 6, n 6 = 5; n 3: n 2 = 2; n 6: n 1 = 4, n 2 = 5, n 3 = 2 | u: n 6 = 0, 0; n 6 - > n 1: 1, 0 + 4 = 4; n 6 - > n 2: 1, 0 + 5 = 5; n 1 - > n 2: 2, 4 + 6 = 10 | dst n 2: ok h = 2 m = 10 | final: ans: 10",
+    "gen_tokens": 119,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "dst n2:ok h=2 m=10 (best_m[n2]=5, true=4)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_h1_9",
+    "spec": "sp | src=n4 | dst=n6 | edges=[n1->n4:4,n4->n1:6,n4->n2:2,n4->n6:6,n6->n1:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n4",
+          4
+        ],
+        [
+          "n4",
+          "n1",
+          6
+        ],
+        [
+          "n4",
+          "n2",
+          2
+        ],
+        [
+          "n4",
+          "n6",
+          6
+        ],
+        [
+          "n6",
+          "n1",
+          2
+        ]
+      ],
+      "src": "n4",
+      "dst": "n6"
+    },
+    "expected_ans": "6",
+    "pred_final": "ans: 10",
+    "full_working_text": "r: g: n 1: n 4 = 4; n 4: n 1 = 6, n 2 = 2, n 6 = 6; n 6: n 1 = 2 | u: n 4 = 0, 0; n 4 - > n 1: 1, 0 + 6 = 6; n 4 - > n 2: 1, 0 + 2 = 2; n 4 - > n 6: 1, 0 + 6 = 6; n 1 - > n 4: 2, 6 + 4 = 10; n 4 - > n 2: 2, 2 + 2 = 4 < 6; n 4 - > n 6: 2, 4 + 6 = 10 | dst n 6: ok h = 2 m = 10 | final: ans: 10",
+    "gen_tokens": 162,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_addition",
+    "first_wrong_step_subtag": "u_wrong_base_mileage",
+    "first_wrong_step_detail": "n4->n2:2,2+2=4<6 (best_m[n4]=0)",
+    "meta": {
+      "target_hops": 1,
+      "min_unweighted_hops": 1,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h1_10",
+    "spec": "sp | src=n2 | dst=n1 | edges=[n4->n1:3,n2->n4:4,n2->n1:5]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n4",
+          "n1",
+          3
+        ],
+        [
+          "n2",
+          "n4",
+          4
+        ],
+        [
+          "n2",
+          "n1",
+          5
+        ]
+      ],
+      "src": "n2",
+      "dst": "n1"
+    },
+    "expected_ans": "5",
+    "pred_final": "ans: 7",
+    "full_working_text": "r: g: n 2: n 1 = 5, n 4 = 4; n 4: n 1 = 3 | u: n 2 = 0, 0; n 2 - > n 1: 1, 0 + 5 = 5; n 2 - > n 4: 1, 0 + 4 = 4; n 4 - > n 1: 2, 4 + 3 = 7 | dst n 1: ok h = 2 m = 7 | final: ans: 7",
+    "gen_tokens": 98,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "picked_worse_dst_m",
+    "first_wrong_step_detail": "dst n1:ok h=2 m=7 (best_m[n1]=5)",
+    "meta": {
+      "target_hops": 1,
+      "min_unweighted_hops": 1,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 3
+    }
+  },
+  {
+    "id": "diag_sp_h2_14",
+    "spec": "sp | src=n2 | dst=n4 | edges=[n2->n6:5,n2->n1:2,n1->n5:2,n6->n4:6,n5->n1:5]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n2",
+          "n6",
+          5
+        ],
+        [
+          "n2",
+          "n1",
+          2
+        ],
+        [
+          "n1",
+          "n5",
+          2
+        ],
+        [
+          "n6",
+          "n4",
+          6
+        ],
+        [
+          "n5",
+          "n1",
+          5
+        ]
+      ],
+      "src": "n2",
+      "dst": "n4"
+    },
+    "expected_ans": "11",
+    "pred_final": "ans: 16",
+    "full_working_text": "r: g: n 1: n 5 = 2; n 2: n 1 = 2, n 6 = 5; n 5: n 1 = 5; n 6: n 4 = 6 | u: n 2 = 0, 0; n 2 - > n 1: 1, 0 + 2 = 2; n 2 - > n 6: 1, 0 + 5 = 5; n 1 - > n 5: 2, 2 + 2 = 4; n 5 - > n 1: 3, 4 + 5 = 9; n 1 - > n 5: 4, 9 + 2 = 11; n 5 - > n 1: 5, 11 + 5 = 16 | dst n 4: ok h = 5 m = 16 | final: ans: 16",
+    "gen_tokens": 164,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_addition",
+    "first_wrong_step_subtag": "u_wrong_base_mileage",
+    "first_wrong_step_detail": "n1->n5:4,9+2=11 (best_m[n1]=2)",
+    "meta": {
+      "target_hops": 2,
+      "min_unweighted_hops": 2,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h3_5",
+    "spec": "sp | src=n5 | dst=n6 | edges=[n1->n6:1,n4->n1:2,n4->n6:5,n5->n4:2,n6->n5:6]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n6",
+          1
+        ],
+        [
+          "n4",
+          "n1",
+          2
+        ],
+        [
+          "n4",
+          "n6",
+          5
+        ],
+        [
+          "n5",
+          "n4",
+          2
+        ],
+        [
+          "n6",
+          "n5",
+          6
+        ]
+      ],
+      "src": "n5",
+      "dst": "n6"
+    },
+    "expected_ans": "5",
+    "pred_final": "ans: 7",
+    "full_working_text": "r: g: n 1: n 6 = 1; n 4: n 1 = 2, n 6 = 5; n 5: n 4 = 2; n 6: n 5 = 6 | u: n 5 = 0, 0; n 5 - > n 4: 1, 0 + 2 = 2; n 4 - > n 1: 2, 2 + 2 = 4; n 4 - > n 6: 2, 2 + 5 = 7 | dst n 6: ok h = 2 m = 7 | final: ans: 7",
+    "gen_tokens": 114,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "dst n6:ok h=2 m=7 (best_m[n6]=7, true=5)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 2,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h3_7",
+    "spec": "sp | src=n2 | dst=n4 | edges=[n1->n4:1,n1->n5:5,n1->n6:3,n2->n3:4,n3->n1:1,n6->n1:3,n6->n4:5]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n4",
+          1
+        ],
+        [
+          "n1",
+          "n5",
+          5
+        ],
+        [
+          "n1",
+          "n6",
+          3
+        ],
+        [
+          "n2",
+          "n3",
+          4
+        ],
+        [
+          "n3",
+          "n1",
+          1
+        ],
+        [
+          "n6",
+          "n1",
+          3
+        ],
+        [
+          "n6",
+          "n4",
+          5
+        ]
+      ],
+      "src": "n2",
+      "dst": "n4"
+    },
+    "expected_ans": "6",
+    "pred_final": "ans: 13",
+    "full_working_text": "r: g: n 1: n 4 = 1, n 5 = 5, n 6 = 3; n 2: n 3 = 4; n 3: n 1 = 1; n 6: n 1 = 3, n 4 = 5 | u: n 2 = 0, 0; n 2 - > n 3: 1, 0 + 4 = 4; n 2 - > n 3: 1, 0 + 4 = 4; n 3 - > n 1: 2, 4 + 1 = 5; n 1 - > n 5: 3, 5 + 1 = 6; n 1 - > n 6: 3, 5 + 3 = 8; n 6 - > n 4: 4, 8 + 5 = 13 | dst n 4: ok h = 4 m = 13 | final: ans: 13",
+    "gen_tokens": 172,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "u_wrong_edge_weight",
+    "first_wrong_step_detail": "n1->n5:3,5+1=6 (true w=5)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 3,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 7
+    }
+  },
+  {
+    "id": "diag_sp_h3_9",
+    "spec": "sp | src=n6 | dst=n4 | edges=[n1->n3:4,n3->n4:2,n3->n6:3,n6->n1:1,n6->n3:6]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n3",
+          4
+        ],
+        [
+          "n3",
+          "n4",
+          2
+        ],
+        [
+          "n3",
+          "n6",
+          3
+        ],
+        [
+          "n6",
+          "n1",
+          1
+        ],
+        [
+          "n6",
+          "n3",
+          6
+        ]
+      ],
+      "src": "n6",
+      "dst": "n4"
+    },
+    "expected_ans": "7",
+    "pred_final": "ans: 8",
+    "full_working_text": "r: g: n 1: n 3 = 4; n 3: n 4 = 2, n 6 = 3; n 6: n 1 = 1, n 3 = 6 | u: n 6 = 0, 0; n 6 - > n 1: 1, 0 + 1 = 1; n 6 - > n 3: 1, 0 + 6 = 6; n 1 - > n 3: 2, 1 + 4 = 5; n 3 - > n 4: 2, 6 + 2 = 8 | dst n 4: ok h = 2 m = 8 | final: ans: 8",
+    "gen_tokens": 126,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_addition",
+    "first_wrong_step_subtag": "u_wrong_base_mileage",
+    "first_wrong_step_detail": "n3->n4:2,6+2=8 (best_m[n3]=5)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 2,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h3_13",
+    "spec": "sp | src=n6 | dst=n3 | edges=[n1->n3:3,n1->n4:6,n3->n2:5,n4->n1:4,n6->n4:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n3",
+          3
+        ],
+        [
+          "n1",
+          "n4",
+          6
+        ],
+        [
+          "n3",
+          "n2",
+          5
+        ],
+        [
+          "n4",
+          "n1",
+          4
+        ],
+        [
+          "n6",
+          "n4",
+          1
+        ]
+      ],
+      "src": "n6",
+      "dst": "n3"
+    },
+    "expected_ans": "8",
+    "pred_final": "ans: 11",
+    "full_working_text": "r: g: n 1: n 3 = 3, n 4 = 6; n 3: n 2 = 5; n 4: n 1 = 4; n 6: n 4 = 1 | u: n 6 = 0, 0; n 6 - > n 4: 1, 0 + 1 = 1; n 4 - > n 1: 2, 1 + 4 = 5; n 1 - > n 3: 3, 5 + 6 = 11 | dst n 3: ok h = 3 m = 11 | final: ans: 11",
+    "gen_tokens": 117,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "u_wrong_edge_weight",
+    "first_wrong_step_detail": "n1->n3:3,5+6=11 (true w=3)",
+    "meta": {
+      "target_hops": 3,
+      "min_unweighted_hops": 3,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 5
+    }
+  },
+  {
+    "id": "diag_sp_h4_0",
+    "spec": "sp | src=n1 | dst=n5 | edges=[n1->n6:3,n2->n5:1,n3->n2:4,n5->n2:3,n6->n1:6,n6->n3:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n6",
+          3
+        ],
+        [
+          "n2",
+          "n5",
+          1
+        ],
+        [
+          "n3",
+          "n2",
+          4
+        ],
+        [
+          "n5",
+          "n2",
+          3
+        ],
+        [
+          "n6",
+          "n1",
+          6
+        ],
+        [
+          "n6",
+          "n3",
+          1
+        ]
+      ],
+      "src": "n1",
+      "dst": "n5"
+    },
+    "expected_ans": "9",
+    "pred_final": "ans: 14",
+    "full_working_text": "r: g: n 1: n 6 = 3; n 2: n 5 = 1; n 3: n 2 = 4; n 5: n 2 = 3; n 6: n 1 = 6, n 3 = 1 | u: n 1 = 0, 0; n 1 - > n 6: 1, 0 + 3 = 3; n 6 - > n 3: 2, 3 + 6 = 9; n 6 - > n 3: 2, 3 + 1 = 4; n 3 - > n 2: 3, 9 + 4 = 13; n 2 - > n 5: 4, 13 + 1 = 14 | dst n 5: ok h = 4 m = 14 | final: ans: 14",
+    "gen_tokens": 157,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "u_wrong_edge_weight",
+    "first_wrong_step_detail": "n6->n3:2,3+6=9 (true w=1)",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_h4_1",
+    "spec": "sp | src=n2 | dst=n5 | edges=[n6->n4:1,n6->n5:6,n3->n2:3,n5->n4:4,n4->n5:4,n3->n6:3,n2->n3:3]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n6",
+          "n4",
+          1
+        ],
+        [
+          "n6",
+          "n5",
+          6
+        ],
+        [
+          "n3",
+          "n2",
+          3
+        ],
+        [
+          "n5",
+          "n4",
+          4
+        ],
+        [
+          "n4",
+          "n5",
+          4
+        ],
+        [
+          "n3",
+          "n6",
+          3
+        ],
+        [
+          "n2",
+          "n3",
+          3
+        ]
+      ],
+      "src": "n2",
+      "dst": "n5"
+    },
+    "expected_ans": "11",
+    "pred_final": "ans: 10",
+    "full_working_text": "r: g: n 2: n 3 = 3; n 3: n 2 = 3, n 6 = 3; n 4: n 5 = 4; n 5: n 4 = 4; n 6: n 4 = 1, n 5 = 6 | u: n 2 = 0, 0; n 2 - > n 3: 1, 0 + 3 = 3; n 3 - > n 6: 2, 3 + 3 = 6; n 6 - > n 4: 3, 6 + 1 = 7; n 4 - > n 5: 3, 6 + 4 = 10 | dst n 5: ok h = 3 m = 10 | final: ans: 10",
+    "gen_tokens": 145,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_addition",
+    "first_wrong_step_subtag": "u_wrong_base_mileage",
+    "first_wrong_step_detail": "n4->n5:3,6+4=10 (best_m[n4]=7)",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 3,
+      "edges_sorted": false,
+      "has_cheaper_multihop": true,
+      "num_edges": 7
+    }
+  },
+  {
+    "id": "diag_sp_h4_4",
+    "spec": "sp | src=n3 | dst=n4 | edges=[n1->n2:4,n1->n4:4,n2->n3:4,n2->n5:1,n3->n2:3,n3->n6:6,n5->n1:2]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n2",
+          4
+        ],
+        [
+          "n1",
+          "n4",
+          4
+        ],
+        [
+          "n2",
+          "n3",
+          4
+        ],
+        [
+          "n2",
+          "n5",
+          1
+        ],
+        [
+          "n3",
+          "n2",
+          3
+        ],
+        [
+          "n3",
+          "n6",
+          6
+        ],
+        [
+          "n5",
+          "n1",
+          2
+        ]
+      ],
+      "src": "n3",
+      "dst": "n4"
+    },
+    "expected_ans": "10",
+    "pred_final": "ans: 5",
+    "full_working_text": "r: g: n 1: n 2 = 4, n 4 = 4; n 2: n 3 = 4, n 5 = 1; n 3: n 2 = 3, n 6 = 6; n 5: n 1 = 2 | u: n 3 = 0, 0; n 3 - > n 2: 1, 0 + 3 = 3; n 3 - > n 6: 1, 0 + 6 = 6; n 2 - > n 5: 2, 3 + 1 = 4; n 5 - > n 1: 2, 3 + 2 = 5; n 1 - > n 2: 3, 4 + 4 = 8; n 2 - > n 5: 3, 4 + 1 = 5 < 8 | dst n 4: ok h = 2 m = 5 | final: ans: 5",
+    "gen_tokens": 171,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_addition",
+    "first_wrong_step_subtag": "u_wrong_base_mileage",
+    "first_wrong_step_detail": "n5->n1:2,3+2=5 (best_m[n5]=4)",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 7
+    }
+  },
+  {
+    "id": "diag_sp_h4_7",
+    "spec": "sp | src=n1 | dst=n3 | edges=[n5->n3:2,n4->n2:3,n2->n6:1,n2->n4:4,n5->n2:5,n2->n1:2,n6->n5:1,n1->n2:4]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n5",
+          "n3",
+          2
+        ],
+        [
+          "n4",
+          "n2",
+          3
+        ],
+        [
+          "n2",
+          "n6",
+          1
+        ],
+        [
+          "n2",
+          "n4",
+          4
+        ],
+        [
+          "n5",
+          "n2",
+          5
+        ],
+        [
+          "n2",
+          "n1",
+          2
+        ],
+        [
+          "n6",
+          "n5",
+          1
+        ],
+        [
+          "n1",
+          "n2",
+          4
+        ]
+      ],
+      "src": "n1",
+      "dst": "n3"
+    },
+    "expected_ans": "8",
+    "pred_final": "ans: 10",
+    "full_working_text": "r: g: n 1: n 2 = 2; n 2: n 1 = 2, n 4 = 4, n 6 = 1; n 4: n 2 = 3; n 5: n 2 = 5, n 3 = 2; n 6: n 2 = 1 | u: n 1 = 0, 0; n 1 - > n 2: 1, 0 + 2 = 2; n 2 - > n 4: 2, 2 + 2 = 4; n 2 - > n 6: 2, 2 + 1 = 3; n 2 - > n 4: 3, 4 + 2 = 6; n 4 - > n 2: 4, 6 + 3 = 9; n 2 - > n 6: 5, 9 + 1 = 10 | dst n 3: ok h = 5 m = 10 | final: ans: 10",
+    "gen_tokens": 180,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "g_wrong_weight",
+    "first_wrong_step_detail": "n1->n2=2 (true 4)",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 8
+    }
+  },
+  {
+    "id": "diag_sp_h4_9",
+    "spec": "sp | src=n3 | dst=n5 | edges=[n4->n1:2,n5->n2:5,n2->n4:4,n1->n5:1,n3->n6:4,n4->n6:4,n2->n6:5,n3->n2:3]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n4",
+          "n1",
+          2
+        ],
+        [
+          "n5",
+          "n2",
+          5
+        ],
+        [
+          "n2",
+          "n4",
+          4
+        ],
+        [
+          "n1",
+          "n5",
+          1
+        ],
+        [
+          "n3",
+          "n6",
+          4
+        ],
+        [
+          "n4",
+          "n6",
+          4
+        ],
+        [
+          "n2",
+          "n6",
+          5
+        ],
+        [
+          "n3",
+          "n2",
+          3
+        ]
+      ],
+      "src": "n3",
+      "dst": "n5"
+    },
+    "expected_ans": "10",
+    "pred_final": "ans: 11",
+    "full_working_text": "r: g: n 1: n 5 = 1; n 2: n 4 = 4, n 6 = 5; n 3: n 2 = 4, n 6 = 4; n 4: n 1 = 2, n 6 = 4; n 5: n 2 = 5 | u: n 3 = 0, 0; n 3 - > n 2: 1, 0 + 4 = 4; n 3 - > n 6: 1, 0 + 4 = 4; n 2 - > n 4: 2, 4 + 4 = 8; n 2 - > n 6: 2, 4 + 5 = 9; n 4 - > n 1: 3, 8 + 2 = 10; n 1 - > n 5: 4, 10 + 1 = 11 | dst n 5: ok h = 4 m = 11 | final: ans: 11",
+    "gen_tokens": 182,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "g_wrong_weight",
+    "first_wrong_step_detail": "n3->n2=4 (true 3)",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 8
+    }
+  },
+  {
+    "id": "diag_sp_h4_10",
+    "spec": "sp | src=n6 | dst=n1 | edges=[n1->n3:2,n2->n4:4,n2->n5:1,n3->n1:6,n4->n2:1,n5->n1:3,n5->n2:2,n6->n4:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n3",
+          2
+        ],
+        [
+          "n2",
+          "n4",
+          4
+        ],
+        [
+          "n2",
+          "n5",
+          1
+        ],
+        [
+          "n3",
+          "n1",
+          6
+        ],
+        [
+          "n4",
+          "n2",
+          1
+        ],
+        [
+          "n5",
+          "n1",
+          3
+        ],
+        [
+          "n5",
+          "n2",
+          2
+        ],
+        [
+          "n6",
+          "n4",
+          1
+        ]
+      ],
+      "src": "n6",
+      "dst": "n1"
+    },
+    "expected_ans": "6",
+    "pred_final": "ans: 2",
+    "full_working_text": "r: g: n 1: n 3 = 2; n 2: n 4 = 4, n 5 = 1; n 3: n 1 = 6; n 4: n 2 = 1; n 5: n 1 = 3, n 2 = 2; n 6: n 4 = 1 | u: n 6 = 0, 0; n 6 - > n 1: 1, 0 + 2 = 2 | dst n 1: ok h = 1 m = 2 | final: ans: 2",
+    "gen_tokens": 105,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "misread_street_arrow",
+    "first_wrong_step_subtag": "u_hallucinated_edge",
+    "first_wrong_step_detail": "n6->n1:1,0+2=2",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 8
+    }
+  },
+  {
+    "id": "diag_sp_h4_12",
+    "spec": "sp | src=n1 | dst=n2 | edges=[n1->n3:2,n2->n3:2,n3->n4:3,n4->n2:6,n4->n6:4,n6->n2:1,n6->n4:5]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n3",
+          2
+        ],
+        [
+          "n2",
+          "n3",
+          2
+        ],
+        [
+          "n3",
+          "n4",
+          3
+        ],
+        [
+          "n4",
+          "n2",
+          6
+        ],
+        [
+          "n4",
+          "n6",
+          4
+        ],
+        [
+          "n6",
+          "n2",
+          1
+        ],
+        [
+          "n6",
+          "n4",
+          5
+        ]
+      ],
+      "src": "n1",
+      "dst": "n2"
+    },
+    "expected_ans": "10",
+    "pred_final": "ans: 11",
+    "full_working_text": "r: g: n 1: n 3 = 2; n 2: n 3 = 2; n 3: n 4 = 3; n 4: n 2 = 6, n 6 = 4; n 6: n 2 = 1, n 4 = 5 | u: n 1 = 0, 0; n 1 - > n 3: 1, 0 + 2 = 2; n 3 - > n 4: 2, 2 + 3 = 5; n 4 - > n 2: 3, 5 + 6 = 11 | dst n 2: ok h = 3 m = 11 | final: ans: 11",
+    "gen_tokens": 130,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "failed_to_keep_cheaper_path",
+    "first_wrong_step_subtag": "missed_cheaper_relaxation",
+    "first_wrong_step_detail": "dst n2:ok h=3 m=11 (best_m[n2]=11, true=10)",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 3,
+      "edges_sorted": true,
+      "has_cheaper_multihop": true,
+      "num_edges": 7
+    }
+  },
+  {
+    "id": "diag_sp_h4_14",
+    "spec": "sp | src=n1 | dst=n3 | edges=[n1->n4:3,n3->n1:4,n3->n5:2,n4->n5:4,n5->n6:3,n6->n3:3]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n1",
+          "n4",
+          3
+        ],
+        [
+          "n3",
+          "n1",
+          4
+        ],
+        [
+          "n3",
+          "n5",
+          2
+        ],
+        [
+          "n4",
+          "n5",
+          4
+        ],
+        [
+          "n5",
+          "n6",
+          3
+        ],
+        [
+          "n6",
+          "n3",
+          3
+        ]
+      ],
+      "src": "n1",
+      "dst": "n3"
+    },
+    "expected_ans": "13",
+    "pred_final": "refuse_unreachable: no path from n 1 to n 3",
+    "full_working_text": "r: g: n 1: n 4 = 3; n 3: n 1 = 4, n 5 = 2; n 4: n 5 = 4; n 5: n 6 = 3; n 6: n 3 = 3 | u: n 1 = 0, 0; n 1 - > n 4: 1, 0 + 3 = 3; n 4 - > n 5: 2, 3 + 4 = 7 | dst n 3: no | final: refuse_unreachable: no path from n 1 to n 3",
+    "gen_tokens": 112,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "false_refusal_or_truncation",
+    "first_wrong_step_subtag": "false_refusal",
+    "first_wrong_step_detail": "dst n3:no",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": true,
+      "has_cheaper_multihop": false,
+      "num_edges": 6
+    }
+  },
+  {
+    "id": "diag_sp_h4_19",
+    "spec": "sp | src=n6 | dst=n4 | edges=[n5->n4:4,n2->n5:4,n2->n3:4,n4->n2:6,n3->n2:1,n4->n6:6,n6->n3:1]",
+    "problem": {
+      "kind": "shortest_path",
+      "edges": [
+        [
+          "n5",
+          "n4",
+          4
+        ],
+        [
+          "n2",
+          "n5",
+          4
+        ],
+        [
+          "n2",
+          "n3",
+          4
+        ],
+        [
+          "n4",
+          "n2",
+          6
+        ],
+        [
+          "n3",
+          "n2",
+          1
+        ],
+        [
+          "n4",
+          "n6",
+          6
+        ],
+        [
+          "n6",
+          "n3",
+          1
+        ]
+      ],
+      "src": "n6",
+      "dst": "n4"
+    },
+    "expected_ans": "10",
+    "pred_final": "ans: 15",
+    "full_working_text": "r: g: n 2: n 3 = 4, n 5 = 4; n 3: n 2 = 1; n 4: n 2 = 6, n 6 = 6; n 5: n 4 = 4; n 6: n 3 = 1 | u: n 6 = 0, 0; n 6 - > n 3: 1, 0 + 1 = 1; n 3 - > n 2: 2, 1 + 1 = 2; n 2 - > n 5: 3, 2 + 4 = 6; n 2 - > n 3: 4, 6 + 4 = 10; n 3 - > n 2: 5, 10 + 1 = 11; n 2 - > n 5: 5, 11 + 4 = 15 | dst n 4: ok h = 5 m = 15 | final: ans: 15",
+    "gen_tokens": 179,
+    "hit_eos": true,
+    "first_wrong_step_bucket": "wrong_addition",
+    "first_wrong_step_subtag": "u_wrong_base_mileage",
+    "first_wrong_step_detail": "n2->n3:4,6+4=10 (best_m[n2]=2)",
+    "meta": {
+      "target_hops": 4,
+      "min_unweighted_hops": 4,
+      "edges_sorted": false,
+      "has_cheaper_multihop": false,
+      "num_edges": 7
+    }
+  }
+]

@@ -1,0 +1,3120 @@
+{
+  "schema": "helm_phase2_sealed_transfer/1",
+  "timestamp_utc": "2026-12-02T01:49:19.248554+00:00",
+  "device": "NVIDIA L4",
+  "inference_only_no_solver": true,
+  "sealed_exam_manifest": {
+    "schema": "helm.phase2.sealed_exam_manifest.v1",
+    "exam_filename": "PHASE2_BRAND_NEW_SEALED_EXAM_V1.jsonl",
+    "seed": 2026120299,
+    "item_count": 390,
+    "competing_families": 30,
+    "flips_per_family": 4,
+    "views_per_state": 3,
+    "disconnected_controls": 10,
+    "jsonl_sha256": "bb96642e6b7180b960927289ea6c337a32fc55428284f7eb2b355ec6e5917b5e",
+    "zero_overlap_verified": true,
+    "max_prompt_tokens": 112,
+    "max_target_tokens": 120,
+    "decode_max_len": 192
+  },
+  "sealed_exam_sat": true,
+  "sealed_exam_sit_count": 1,
+  "readiness_gate_threshold": 0.88,
+  "readiness_gate_passed": true,
+  "seeds": [
+    101,
+    202,
+    303
+  ],
+  "steps_per_arm": 2500,
+  "eval_checkpoint_steps": [
+    1200,
+    1800,
+    2200,
+    2500
+  ],
+  "batch_size": 64,
+  "route_slots_per_batch": 44,
+  "unique_dynamic_graphs_per_seed": {
+    "101": 36450,
+    "202": 36484,
+    "303": 36441
+  },
+  "private_dev_summaries": {
+    "Arm_A_Transferred_S3": {
+      "n_seeds": 3,
+      "mean_acc": 0.89899,
+      "std_acc": 0.035798,
+      "min_acc": 0.848485,
+      "max_acc": 0.927273,
+      "mean_4flip_bundle_all_views": 0.635556,
+      "mean_view_gluing_exact_all3": 0.833333,
+      "mean_by_view": {
+        "plain": 0.884849,
+        "layout": 0.915152,
+        "cas": 0.89697
+      },
+      "mean_by_flip": {
+        "flip1_base": 0.866667,
+        "flip2_scramble": 0.831111,
+        "flip3_arrow_flip": 0.897778,
+        "flip4_missing_miles": 0.964444,
+        "flip4_missing_miles_disconnected": 0.988889
+      },
+      "mean_by_view_flip": {
+        "plain": {
+          "flip1_base": 0.853333,
+          "flip2_scramble": 0.826667,
+          "flip3_arrow_flip": 0.866667,
+          "flip4_missing_miles": 0.946667,
+          "flip4_missing_miles_disconnected": 1.0
+        },
+        "layout": {
+          "flip1_base": 0.933333,
+          "flip2_scramble": 0.826667,
+          "flip3_arrow_flip": 0.88,
+          "flip4_missing_miles": 1.0,
+          "flip4_missing_miles_disconnected": 0.966667
+        },
+        "cas": {
+          "flip1_base": 0.813333,
+          "flip2_scramble": 0.84,
+          "flip3_arrow_flip": 0.946667,
+          "flip4_missing_miles": 0.946667,
+          "flip4_missing_miles_disconnected": 1.0
+        }
+      }
+    },
+    "Arm_B_ColdControl_S3": {
+      "n_seeds": 3,
+      "mean_acc": 0.928283,
+      "std_acc": 0.006227,
+      "min_acc": 0.921212,
+      "max_acc": 0.936364,
+      "mean_4flip_bundle_all_views": 0.737778,
+      "mean_view_gluing_exact_all3": 0.875758,
+      "mean_by_view": {
+        "plain": 0.915152,
+        "layout": 0.933334,
+        "cas": 0.936364
+      },
+      "mean_by_flip": {
+        "flip1_base": 0.915556,
+        "flip2_scramble": 0.902222,
+        "flip3_arrow_flip": 0.871111,
+        "flip4_missing_miles": 0.995556,
+        "flip4_missing_miles_disconnected": 1.0
+      },
+      "mean_by_view_flip": {
+        "plain": {
+          "flip1_base": 0.893333,
+          "flip2_scramble": 0.866667,
+          "flip3_arrow_flip": 0.88,
+          "flip4_missing_miles": 0.986667,
+          "flip4_missing_miles_disconnected": 1.0
+        },
+        "layout": {
+          "flip1_base": 0.96,
+          "flip2_scramble": 0.92,
+          "flip3_arrow_flip": 0.826667,
+          "flip4_missing_miles": 1.0,
+          "flip4_missing_miles_disconnected": 1.0
+        },
+        "cas": {
+          "flip1_base": 0.893333,
+          "flip2_scramble": 0.92,
+          "flip3_arrow_flip": 0.906667,
+          "flip4_missing_miles": 1.0,
+          "flip4_missing_miles_disconnected": 1.0
+        }
+      }
+    }
+  },
+  "sealed_exam_summaries": {
+    "Arm_A_Transferred_S3": {
+      "n_seeds": 3,
+      "mean_acc": 0.894017,
+      "std_acc": 0.026592,
+      "min_acc": 0.85641,
+      "max_acc": 0.912821,
+      "mean_4flip_bundle_all_views": 0.637037,
+      "mean_view_gluing_exact_all3": 0.851282,
+      "mean_by_view": {
+        "plain": 0.889744,
+        "layout": 0.897436,
+        "cas": 0.894872
+      },
+      "mean_by_flip": {
+        "flip1_base": 0.874074,
+        "flip2_scramble": 0.859259,
+        "flip3_arrow_flip": 0.833333,
+        "flip4_missing_miles": 0.977778,
+        "flip4_missing_miles_disconnected": 0.988889
+      },
+      "mean_by_view_flip": {
+        "plain": {
+          "flip1_base": 0.866667,
+          "flip2_scramble": 0.855556,
+          "flip3_arrow_flip": 0.833333,
+          "flip4_missing_miles": 0.977778,
+          "flip4_missing_miles_disconnected": 0.966667
+        },
+        "layout": {
+          "flip1_base": 0.888889,
+          "flip2_scramble": 0.833333,
+          "flip3_arrow_flip": 0.844444,
+          "flip4_missing_miles": 0.988889,
+          "flip4_missing_miles_disconnected": 1.0
+        },
+        "cas": {
+          "flip1_base": 0.866667,
+          "flip2_scramble": 0.888889,
+          "flip3_arrow_flip": 0.822222,
+          "flip4_missing_miles": 0.966667,
+          "flip4_missing_miles_disconnected": 1.0
+        }
+      }
+    },
+    "Arm_B_ColdControl_S3": {
+      "n_seeds": 3,
+      "mean_acc": 0.91624,
+      "std_acc": 0.020971,
+      "min_acc": 0.889744,
+      "max_acc": 0.941026,
+      "mean_4flip_bundle_all_views": 0.692593,
+      "mean_view_gluing_exact_all3": 0.879487,
+      "mean_by_view": {
+        "plain": 0.915385,
+        "layout": 0.915385,
+        "cas": 0.917949
+      },
+      "mean_by_flip": {
+        "flip1_base": 0.92963,
+        "flip2_scramble": 0.896296,
+        "flip3_arrow_flip": 0.814815,
+        "flip4_missing_miles": 0.996296,
+        "flip4_missing_miles_disconnected": 1.0
+      },
+      "mean_by_view_flip": {
+        "plain": {
+          "flip1_base": 0.922222,
+          "flip2_scramble": 0.9,
+          "flip3_arrow_flip": 0.822222,
+          "flip4_missing_miles": 0.988889,
+          "flip4_missing_miles_disconnected": 1.0
+        },
+        "layout": {
+          "flip1_base": 0.933333,
+          "flip2_scramble": 0.888889,
+          "flip3_arrow_flip": 0.811111,
+          "flip4_missing_miles": 1.0,
+          "flip4_missing_miles_disconnected": 1.0
+        },
+        "cas": {
+          "flip1_base": 0.933333,
+          "flip2_scramble": 0.9,
+          "flip3_arrow_flip": 0.811111,
+          "flip4_missing_miles": 1.0,
+          "flip4_missing_miles_disconnected": 1.0
+        }
+      }
+    }
+  },
+  "transfer_delta_arm_a_vs_cold_b": {
+    "sealed_acc_delta_pp": -2.2223,
+    "sealed_4flip_bundle_delta_pp": -5.5556,
+    "sealed_gluing_delta_pp": -2.8205,
+    "arm_a_beats_cold_start": false
+  },
+  "per_seed_runs": {
+    "Arm_A_Transferred_S3": [
+      {
+        "arm": "Arm_A_Transferred_S3",
+        "seed": 101,
+        "steps": 2500,
+        "selected_step": 2500,
+        "elapsed_seconds": 673.49,
+        "final_loss_avg20": 0.00925,
+        "frozen_ckpt_sha256": "f39265c963e5f35a8de2adc13624b6e0ad58b64c42b71e3eeb653cdb2d232ff7",
+        "cas_200_at_selected": 200,
+        "private_dev_selected": {
+          "overall": {
+            "correct": 306,
+            "total": 330,
+            "acc": 0.927273
+          },
+          "hit_192_cap": 0,
+          "by_view": {
+            "cas": {
+              "correct": 102,
+              "total": 110,
+              "acc": 0.927273
+            },
+            "layout": {
+              "correct": 104,
+              "total": 110,
+              "acc": 0.945455
+            },
+            "plain": {
+              "correct": 100,
+              "total": 110,
+              "acc": 0.909091
+            }
+          },
+          "by_view_flip": {
+            "cas": {
+              "flip1_base": {
+                "correct": 21,
+                "total": 25,
+                "acc": 0.84
+              },
+              "flip2_scramble": {
+                "correct": 22,
+                "total": 25,
+                "acc": 0.88
+              },
+              "flip3_arrow_flip": {
+                "correct": 24,
+                "total": 25,
+                "acc": 0.96
+              },
+              "flip4_missing_miles": {
+                "correct": 25,
+                "total": 25,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "layout": {
+              "flip1_base": {
+                "correct": 24,
+                "total": 25,
+                "acc": 0.96
+              },
+              "flip2_scramble": {
+                "correct": 22,
+                "total": 25,
+                "acc": 0.88
+              },
+              "flip3_arrow_flip": {
+                "correct": 23,
+                "total": 25,
+                "acc": 0.92
+              },
+              "flip4_missing_miles": {
+                "correct": 25,
+                "total": 25,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "plain": {
+              "flip1_base": {
+                "correct": 22,
+                "total": 25,
+                "acc": 0.88
+              },
+              "flip2_scramble": {
+                "correct": 21,
+                "total": 25,
+                "acc": 0.84
+              },
+              "flip3_arrow_flip": {
+                "correct": 22,
+                "total": 25,
+                "acc": 0.88
+              },
+              "flip4_missing_miles": {
+                "correct": 25,
+                "total": 25,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            }
+          },
+          "fabricated_cost_on_flip4": {
+            "cas": {
+              "correct": 0,
+              "total": 35,
+              "acc": 0.0
+            },
+            "layout": {
+              "correct": 0,
+              "total": 35,
+              "acc": 0.0
+            },
+            "plain": {
+              "correct": 0,
+              "total": 35,
+              "acc": 0.0
+            }
+          },
+          "bundle_metrics_by_view": {
+            "plain": {
+              "4flip_bundle_pass": "17/25",
+              "4flip_bundle_acc": 0.68,
+              "scramble_same_int": "22/25",
+              "flip1_and_flip3_both_right": "19/25",
+              "stuck_on_direct_count": 4,
+              "stuck_on_detour_count": 0
+            },
+            "layout": {
+              "4flip_bundle_pass": "19/25",
+              "4flip_bundle_acc": 0.76,
+              "scramble_same_int": "21/25",
+              "flip1_and_flip3_both_right": "22/25",
+              "stuck_on_direct_count": 2,
+              "stuck_on_detour_count": 0
+            },
+            "cas": {
+              "4flip_bundle_pass": "18/25",
+              "4flip_bundle_acc": 0.72,
+              "scramble_same_int": "20/25",
+              "flip1_and_flip3_both_right": "20/25",
+              "stuck_on_direct_count": 4,
+              "stuck_on_detour_count": 0
+            }
+          },
+          "topos_gluing_audit": {
+            "total_states": 110,
+            "status_counts": {
+              "GLUED_CONSISTENT": 93,
+              "SHEAF_CONFLICT": 17
+            },
+            "glued_and_correct": 93,
+            "glued_but_wrong": 0
+          }
+        },
+        "checkpoint_history": [
+          {
+            "step": 1200,
+            "lr": 0.00013088,
+            "cas_200": 200,
+            "private_dev_acc": 0.739394,
+            "private_dev_correct": 244,
+            "private_dev_4flip_bundle": 0.306667,
+            "private_dev_gluing": 0.518182
+          },
+          {
+            "step": 1800,
+            "lr": 5.51e-05,
+            "cas_200": 200,
+            "private_dev_acc": 0.875758,
+            "private_dev_correct": 289,
+            "private_dev_4flip_bundle": 0.586667,
+            "private_dev_gluing": 0.781818
+          },
+          {
+            "step": 2200,
+            "lr": 2.28e-05,
+            "cas_200": 200,
+            "private_dev_acc": 0.9,
+            "private_dev_correct": 297,
+            "private_dev_4flip_bundle": 0.653333,
+            "private_dev_gluing": 0.836364
+          },
+          {
+            "step": 2500,
+            "lr": 1.5e-05,
+            "cas_200": 200,
+            "private_dev_acc": 0.927273,
+            "private_dev_correct": 306,
+            "private_dev_4flip_bundle": 0.72,
+            "private_dev_gluing": 0.845455
+          }
+        ],
+        "sealed_exam_once": {
+          "overall": {
+            "correct": 356,
+            "total": 390,
+            "acc": 0.912821
+          },
+          "hit_192_cap": 0,
+          "by_view": {
+            "cas": {
+              "correct": 120,
+              "total": 130,
+              "acc": 0.923077
+            },
+            "layout": {
+              "correct": 116,
+              "total": 130,
+              "acc": 0.892308
+            },
+            "plain": {
+              "correct": 120,
+              "total": 130,
+              "acc": 0.923077
+            }
+          },
+          "by_view_flip": {
+            "cas": {
+              "flip1_base": {
+                "correct": 27,
+                "total": 30,
+                "acc": 0.9
+              },
+              "flip2_scramble": {
+                "correct": 27,
+                "total": 30,
+                "acc": 0.9
+              },
+              "flip3_arrow_flip": {
+                "correct": 26,
+                "total": 30,
+                "acc": 0.866667
+              },
+              "flip4_missing_miles": {
+                "correct": 30,
+                "total": 30,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "layout": {
+              "flip1_base": {
+                "correct": 27,
+                "total": 30,
+                "acc": 0.9
+              },
+              "flip2_scramble": {
+                "correct": 25,
+                "total": 30,
+                "acc": 0.833333
+              },
+              "flip3_arrow_flip": {
+                "correct": 24,
+                "total": 30,
+                "acc": 0.8
+              },
+              "flip4_missing_miles": {
+                "correct": 30,
+                "total": 30,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "plain": {
+              "flip1_base": {
+                "correct": 28,
+                "total": 30,
+                "acc": 0.933333
+              },
+              "flip2_scramble": {
+                "correct": 26,
+                "total": 30,
+                "acc": 0.866667
+              },
+              "flip3_arrow_flip": {
+                "correct": 26,
+                "total": 30,
+                "acc": 0.866667
+              },
+              "flip4_missing_miles": {
+                "correct": 30,
+                "total": 30,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            }
+          },
+          "fabricated_cost_on_flip4": {
+            "cas": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            },
+            "layout": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            },
+            "plain": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            }
+          },
+          "bundle_metrics_by_view": {
+            "plain": {
+              "4flip_bundle_pass": "22/30",
+              "4flip_bundle_acc": 0.733333,
+              "scramble_same_int": "28/30",
+              "flip1_and_flip3_both_right": "24/30",
+              "stuck_on_direct_count": 2,
+              "stuck_on_detour_count": 1
+            },
+            "layout": {
+              "4flip_bundle_pass": "19/30",
+              "4flip_bundle_acc": 0.633333,
+              "scramble_same_int": "26/30",
+              "flip1_and_flip3_both_right": "21/30",
+              "stuck_on_direct_count": 3,
+              "stuck_on_detour_count": 1
+            },
+            "cas": {
+              "4flip_bundle_pass": "21/30",
+              "4flip_bundle_acc": 0.7,
+              "scramble_same_int": "26/30",
+              "flip1_and_flip3_both_right": "23/30",
+              "stuck_on_direct_count": 4,
+              "stuck_on_detour_count": 2
+            }
+          },
+          "topos_gluing_audit": {
+            "total_states": 130,
+            "status_counts": {
+              "GLUED_CONSISTENT": 119,
+              "SHEAF_CONFLICT": 11
+            },
+            "glued_and_correct": 115,
+            "glued_but_wrong": 4
+          }
+        }
+      },
+      {
+        "arm": "Arm_A_Transferred_S3",
+        "seed": 202,
+        "steps": 2500,
+        "selected_step": 2500,
+        "elapsed_seconds": 612.54,
+        "final_loss_avg20": 0.00853,
+        "frozen_ckpt_sha256": "b36ec2c310a350c40c0e81080cbc2b42944f2af75462d8aa0a3260d54b7a79b9",
+        "cas_200_at_selected": 200,
+        "private_dev_selected": {
+          "overall": {
+            "correct": 304,
+            "total": 330,
+            "acc": 0.921212
+          },
+          "hit_192_cap": 0,
+          "by_view": {
+            "cas": {
+              "correct": 101,
+              "total": 110,
+              "acc": 0.918182
+            },
+            "layout": {
+              "correct": 103,
+              "total": 110,
+              "acc": 0.936364
+            },
+            "plain": {
+              "correct": 100,
+              "total": 110,
+              "acc": 0.909091
+            }
+          },
+          "by_view_flip": {
+            "cas": {
+              "flip1_base": {
+                "correct": 22,
+                "total": 25,
+                "acc": 0.88
+              },
+              "flip2_scramble": {
+                "correct": 21,
+                "total": 25,
+                "acc": 0.84
+              },
+              "flip3_arrow_flip": {
+                "correct": 23,
+                "total": 25,
+                "acc": 0.92
+              },
+              "flip4_missing_miles": {
+                "correct": 25,
+                "total": 25,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "layout": {
+              "flip1_base": {
+                "correct": 25,
+                "total": 25,
+                "acc": 1.0
+              },
+              "flip2_scramble": {
+                "correct": 20,
+                "total": 25,
+                "acc": 0.8
+              },
+              "flip3_arrow_flip": {
+                "correct": 23,
+                "total": 25,
+                "acc": 0.92
+              },
+              "flip4_missing_miles": {
+                "correct": 25,
+                "total": 25,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "plain": {
+              "flip1_base": {
+                "correct": 23,
+                "total": 25,
+                "acc": 0.92
+              },
+              "flip2_scramble": {
+                "correct": 21,
+                "total": 25,
+                "acc": 0.84
+              },
+              "flip3_arrow_flip": {
+                "correct": 21,
+                "total": 25,
+                "acc": 0.84
+              },
+              "flip4_missing_miles": {
+                "correct": 25,
+                "total": 25,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            }
+          },
+          "fabricated_cost_on_flip4": {
+            "cas": {
+              "correct": 0,
+              "total": 35,
+              "acc": 0.0
+            },
+            "layout": {
+              "correct": 0,
+              "total": 35,
+              "acc": 0.0
+            },
+            "plain": {
+              "correct": 0,
+              "total": 35,
+              "acc": 0.0
+            }
+          },
+          "bundle_metrics_by_view": {
+            "plain": {
+              "4flip_bundle_pass": "17/25",
+              "4flip_bundle_acc": 0.68,
+              "scramble_same_int": "22/25",
+              "flip1_and_flip3_both_right": "19/25",
+              "stuck_on_direct_count": 4,
+              "stuck_on_detour_count": 0
+            },
+            "layout": {
+              "4flip_bundle_pass": "18/25",
+              "4flip_bundle_acc": 0.72,
+              "scramble_same_int": "20/25",
+              "flip1_and_flip3_both_right": "23/25",
+              "stuck_on_direct_count": 4,
+              "stuck_on_detour_count": 0
+            },
+            "cas": {
+              "4flip_bundle_pass": "18/25",
+              "4flip_bundle_acc": 0.72,
+              "scramble_same_int": "21/25",
+              "flip1_and_flip3_both_right": "20/25",
+              "stuck_on_direct_count": 3,
+              "stuck_on_detour_count": 2
+            }
+          },
+          "topos_gluing_audit": {
+            "total_states": 110,
+            "status_counts": {
+              "GLUED_CONSISTENT": 96,
+              "SHEAF_CONFLICT": 14
+            },
+            "glued_and_correct": 96,
+            "glued_but_wrong": 0
+          }
+        },
+        "checkpoint_history": [
+          {
+            "step": 1200,
+            "lr": 0.00013088,
+            "cas_200": 200,
+            "private_dev_acc": 0.739394,
+            "private_dev_correct": 244,
+            "private_dev_4flip_bundle": 0.333333,
+            "private_dev_gluing": 0.563636
+          },
+          {
+            "step": 1800,
+            "lr": 5.51e-05,
+            "cas_200": 199,
+            "private_dev_acc": 0.869697,
+            "private_dev_correct": 287,
+            "private_dev_4flip_bundle": 0.52,
+            "private_dev_gluing": 0.772727
+          },
+          {
+            "step": 2200,
+            "lr": 2.28e-05,
+            "cas_200": 200,
+            "private_dev_acc": 0.893939,
+            "private_dev_correct": 295,
+            "private_dev_4flip_bundle": 0.626667,
+            "private_dev_gluing": 0.818182
+          },
+          {
+            "step": 2500,
+            "lr": 1.5e-05,
+            "cas_200": 200,
+            "private_dev_acc": 0.921212,
+            "private_dev_correct": 304,
+            "private_dev_4flip_bundle": 0.706667,
+            "private_dev_gluing": 0.872727
+          }
+        ],
+        "sealed_exam_once": {
+          "overall": {
+            "correct": 356,
+            "total": 390,
+            "acc": 0.912821
+          },
+          "hit_192_cap": 0,
+          "by_view": {
+            "cas": {
+              "correct": 120,
+              "total": 130,
+              "acc": 0.923077
+            },
+            "layout": {
+              "correct": 120,
+              "total": 130,
+              "acc": 0.923077
+            },
+            "plain": {
+              "correct": 116,
+              "total": 130,
+              "acc": 0.892308
+            }
+          },
+          "by_view_flip": {
+            "cas": {
+              "flip1_base": {
+                "correct": 27,
+                "total": 30,
+                "acc": 0.9
+              },
+              "flip2_scramble": {
+                "correct": 28,
+                "total": 30,
+                "acc": 0.933333
+              },
+              "flip3_arrow_flip": {
+                "correct": 25,
+                "total": 30,
+                "acc": 0.833333
+              },
+              "flip4_missing_miles": {
+                "correct": 30,
+                "total": 30,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "layout": {
+              "flip1_base": {
+                "correct": 27,
+                "total": 30,
+                "acc": 0.9
+              },
+              "flip2_scramble": {
+                "correct": 26,
+                "total": 30,
+                "acc": 0.866667
+              },
+              "flip3_arrow_flip": {
+                "correct": 27,
+                "total": 30,
+                "acc": 0.9
+              },
+              "flip4_missing_miles": {
+                "correct": 30,
+                "total": 30,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "plain": {
+              "flip1_base": {
+                "correct": 26,
+                "total": 30,
+                "acc": 0.866667
+              },
+              "flip2_scramble": {
+                "correct": 26,
+                "total": 30,
+                "acc": 0.866667
+              },
+              "flip3_arrow_flip": {
+                "correct": 24,
+                "total": 30,
+                "acc": 0.8
+              },
+              "flip4_missing_miles": {
+                "correct": 30,
+                "total": 30,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            }
+          },
+          "fabricated_cost_on_flip4": {
+            "cas": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            },
+            "layout": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            },
+            "plain": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            }
+          },
+          "bundle_metrics_by_view": {
+            "plain": {
+              "4flip_bundle_pass": "20/30",
+              "4flip_bundle_acc": 0.666667,
+              "scramble_same_int": "27/30",
+              "flip1_and_flip3_both_right": "21/30",
+              "stuck_on_direct_count": 3,
+              "stuck_on_detour_count": 1
+            },
+            "layout": {
+              "4flip_bundle_pass": "22/30",
+              "4flip_bundle_acc": 0.733333,
+              "scramble_same_int": "27/30",
+              "flip1_and_flip3_both_right": "24/30",
+              "stuck_on_direct_count": 4,
+              "stuck_on_detour_count": 0
+            },
+            "cas": {
+              "4flip_bundle_pass": "22/30",
+              "4flip_bundle_acc": 0.733333,
+              "scramble_same_int": "29/30",
+              "flip1_and_flip3_both_right": "22/30",
+              "stuck_on_direct_count": 3,
+              "stuck_on_detour_count": 3
+            }
+          },
+          "topos_gluing_audit": {
+            "total_states": 130,
+            "status_counts": {
+              "GLUED_CONSISTENT": 119,
+              "SHEAF_CONFLICT": 11
+            },
+            "glued_and_correct": 115,
+            "glued_but_wrong": 4
+          }
+        }
+      },
+      {
+        "arm": "Arm_A_Transferred_S3",
+        "seed": 303,
+        "steps": 2500,
+        "selected_step": 2500,
+        "elapsed_seconds": 616.0,
+        "final_loss_avg20": 0.01008,
+        "frozen_ckpt_sha256": "38604b2f13307fcf5c30b0b2fb1276b2795d3d4a03e8421dc5ae9eb616ffdb1b",
+        "cas_200_at_selected": 200,
+        "private_dev_selected": {
+          "overall": {
+            "correct": 280,
+            "total": 330,
+            "acc": 0.848485
+          },
+          "hit_192_cap": 0,
+          "by_view": {
+            "cas": {
+              "correct": 93,
+              "total": 110,
+              "acc": 0.845455
+            },
+            "layout": {
+              "correct": 95,
+              "total": 110,
+              "acc": 0.863636
+            },
+            "plain": {
+              "correct": 92,
+              "total": 110,
+              "acc": 0.836364
+            }
+          },
+          "by_view_flip": {
+            "cas": {
+              "flip1_base": {
+                "correct": 18,
+                "total": 25,
+                "acc": 0.72
+              },
+              "flip2_scramble": {
+                "correct": 20,
+                "total": 25,
+                "acc": 0.8
+              },
+              "flip3_arrow_flip": {
+                "correct": 24,
+                "total": 25,
+                "acc": 0.96
+              },
+              "flip4_missing_miles": {
+                "correct": 21,
+                "total": 25,
+                "acc": 0.84
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "layout": {
+              "flip1_base": {
+                "correct": 21,
+                "total": 25,
+                "acc": 0.84
+              },
+              "flip2_scramble": {
+                "correct": 20,
+                "total": 25,
+                "acc": 0.8
+              },
+              "flip3_arrow_flip": {
+                "correct": 20,
+                "total": 25,
+                "acc": 0.8
+              },
+              "flip4_missing_miles": {
+                "correct": 25,
+                "total": 25,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 9,
+                "total": 10,
+                "acc": 0.9
+              }
+            },
+            "plain": {
+              "flip1_base": {
+                "correct": 19,
+                "total": 25,
+                "acc": 0.76
+              },
+              "flip2_scramble": {
+                "correct": 20,
+                "total": 25,
+                "acc": 0.8
+              },
+              "flip3_arrow_flip": {
+                "correct": 22,
+                "total": 25,
+                "acc": 0.88
+              },
+              "flip4_missing_miles": {
+                "correct": 21,
+                "total": 25,
+                "acc": 0.84
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            }
+          },
+          "fabricated_cost_on_flip4": {
+            "cas": {
+              "correct": 0,
+              "total": 35,
+              "acc": 0.0
+            },
+            "layout": {
+              "correct": 0,
+              "total": 35,
+              "acc": 0.0
+            },
+            "plain": {
+              "correct": 0,
+              "total": 35,
+              "acc": 0.0
+            }
+          },
+          "bundle_metrics_by_view": {
+            "plain": {
+              "4flip_bundle_pass": "10/25",
+              "4flip_bundle_acc": 0.4,
+              "scramble_same_int": "20/25",
+              "flip1_and_flip3_both_right": "16/25",
+              "stuck_on_direct_count": 5,
+              "stuck_on_detour_count": 1
+            },
+            "layout": {
+              "4flip_bundle_pass": "15/25",
+              "4flip_bundle_acc": 0.6,
+              "scramble_same_int": "22/25",
+              "flip1_and_flip3_both_right": "17/25",
+              "stuck_on_direct_count": 4,
+              "stuck_on_detour_count": 1
+            },
+            "cas": {
+              "4flip_bundle_pass": "11/25",
+              "4flip_bundle_acc": 0.44,
+              "scramble_same_int": "19/25",
+              "flip1_and_flip3_both_right": "17/25",
+              "stuck_on_direct_count": 5,
+              "stuck_on_detour_count": 1
+            }
+          },
+          "topos_gluing_audit": {
+            "total_states": 110,
+            "status_counts": {
+              "GLUED_CONSISTENT": 93,
+              "SHEAF_CONFLICT": 17
+            },
+            "glued_and_correct": 86,
+            "glued_but_wrong": 7
+          }
+        },
+        "checkpoint_history": [
+          {
+            "step": 1200,
+            "lr": 0.00013088,
+            "cas_200": 200,
+            "private_dev_acc": 0.630303,
+            "private_dev_correct": 208,
+            "private_dev_4flip_bundle": 0.08,
+            "private_dev_gluing": 0.481818
+          },
+          {
+            "step": 1800,
+            "lr": 5.51e-05,
+            "cas_200": 200,
+            "private_dev_acc": 0.830303,
+            "private_dev_correct": 274,
+            "private_dev_4flip_bundle": 0.506667,
+            "private_dev_gluing": 0.690909
+          },
+          {
+            "step": 2200,
+            "lr": 2.28e-05,
+            "cas_200": 200,
+            "private_dev_acc": 0.836364,
+            "private_dev_correct": 276,
+            "private_dev_4flip_bundle": 0.52,
+            "private_dev_gluing": 0.736364
+          },
+          {
+            "step": 2500,
+            "lr": 1.5e-05,
+            "cas_200": 200,
+            "private_dev_acc": 0.848485,
+            "private_dev_correct": 280,
+            "private_dev_4flip_bundle": 0.48,
+            "private_dev_gluing": 0.781818
+          }
+        ],
+        "sealed_exam_once": {
+          "overall": {
+            "correct": 334,
+            "total": 390,
+            "acc": 0.85641
+          },
+          "hit_192_cap": 0,
+          "by_view": {
+            "cas": {
+              "correct": 109,
+              "total": 130,
+              "acc": 0.838462
+            },
+            "layout": {
+              "correct": 114,
+              "total": 130,
+              "acc": 0.876923
+            },
+            "plain": {
+              "correct": 111,
+              "total": 130,
+              "acc": 0.853846
+            }
+          },
+          "by_view_flip": {
+            "cas": {
+              "flip1_base": {
+                "correct": 24,
+                "total": 30,
+                "acc": 0.8
+              },
+              "flip2_scramble": {
+                "correct": 25,
+                "total": 30,
+                "acc": 0.833333
+              },
+              "flip3_arrow_flip": {
+                "correct": 23,
+                "total": 30,
+                "acc": 0.766667
+              },
+              "flip4_missing_miles": {
+                "correct": 27,
+                "total": 30,
+                "acc": 0.9
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "layout": {
+              "flip1_base": {
+                "correct": 26,
+                "total": 30,
+                "acc": 0.866667
+              },
+              "flip2_scramble": {
+                "correct": 24,
+                "total": 30,
+                "acc": 0.8
+              },
+              "flip3_arrow_flip": {
+                "correct": 25,
+                "total": 30,
+                "acc": 0.833333
+              },
+              "flip4_missing_miles": {
+                "correct": 29,
+                "total": 30,
+                "acc": 0.966667
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "plain": {
+              "flip1_base": {
+                "correct": 24,
+                "total": 30,
+                "acc": 0.8
+              },
+              "flip2_scramble": {
+                "correct": 25,
+                "total": 30,
+                "acc": 0.833333
+              },
+              "flip3_arrow_flip": {
+                "correct": 25,
+                "total": 30,
+                "acc": 0.833333
+              },
+              "flip4_missing_miles": {
+                "correct": 28,
+                "total": 30,
+                "acc": 0.933333
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 9,
+                "total": 10,
+                "acc": 0.9
+              }
+            }
+          },
+          "fabricated_cost_on_flip4": {
+            "cas": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            },
+            "layout": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            },
+            "plain": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            }
+          },
+          "bundle_metrics_by_view": {
+            "plain": {
+              "4flip_bundle_pass": "15/30",
+              "4flip_bundle_acc": 0.5,
+              "scramble_same_int": "23/30",
+              "flip1_and_flip3_both_right": "20/30",
+              "stuck_on_direct_count": 5,
+              "stuck_on_detour_count": 2
+            },
+            "layout": {
+              "4flip_bundle_pass": "17/30",
+              "4flip_bundle_acc": 0.566667,
+              "scramble_same_int": "24/30",
+              "flip1_and_flip3_both_right": "21/30",
+              "stuck_on_direct_count": 7,
+              "stuck_on_detour_count": 3
+            },
+            "cas": {
+              "4flip_bundle_pass": "14/30",
+              "4flip_bundle_acc": 0.466667,
+              "scramble_same_int": "24/30",
+              "flip1_and_flip3_both_right": "17/30",
+              "stuck_on_direct_count": 6,
+              "stuck_on_detour_count": 5
+            }
+          },
+          "topos_gluing_audit": {
+            "total_states": 130,
+            "status_counts": {
+              "GLUED_CONSISTENT": 110,
+              "SHEAF_CONFLICT": 20
+            },
+            "glued_and_correct": 102,
+            "glued_but_wrong": 8
+          }
+        }
+      }
+    ],
+    "Arm_B_ColdControl_S3": [
+      {
+        "arm": "Arm_B_ColdControl_S3",
+        "seed": 101,
+        "steps": 2500,
+        "selected_step": 1800,
+        "elapsed_seconds": 600.12,
+        "final_loss_avg20": 0.00668,
+        "frozen_ckpt_sha256": "6779b9ef2b59f0dccc10955f454fdb50113b322e18d6cb83bf2cbc63bc6f8312",
+        "cas_200_at_selected": 198,
+        "private_dev_selected": {
+          "overall": {
+            "correct": 309,
+            "total": 330,
+            "acc": 0.936364
+          },
+          "hit_192_cap": 0,
+          "by_view": {
+            "cas": {
+              "correct": 106,
+              "total": 110,
+              "acc": 0.963636
+            },
+            "layout": {
+              "correct": 102,
+              "total": 110,
+              "acc": 0.927273
+            },
+            "plain": {
+              "correct": 101,
+              "total": 110,
+              "acc": 0.918182
+            }
+          },
+          "by_view_flip": {
+            "cas": {
+              "flip1_base": {
+                "correct": 23,
+                "total": 25,
+                "acc": 0.92
+              },
+              "flip2_scramble": {
+                "correct": 24,
+                "total": 25,
+                "acc": 0.96
+              },
+              "flip3_arrow_flip": {
+                "correct": 24,
+                "total": 25,
+                "acc": 0.96
+              },
+              "flip4_missing_miles": {
+                "correct": 25,
+                "total": 25,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "layout": {
+              "flip1_base": {
+                "correct": 25,
+                "total": 25,
+                "acc": 1.0
+              },
+              "flip2_scramble": {
+                "correct": 22,
+                "total": 25,
+                "acc": 0.88
+              },
+              "flip3_arrow_flip": {
+                "correct": 20,
+                "total": 25,
+                "acc": 0.8
+              },
+              "flip4_missing_miles": {
+                "correct": 25,
+                "total": 25,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "plain": {
+              "flip1_base": {
+                "correct": 23,
+                "total": 25,
+                "acc": 0.92
+              },
+              "flip2_scramble": {
+                "correct": 21,
+                "total": 25,
+                "acc": 0.84
+              },
+              "flip3_arrow_flip": {
+                "correct": 23,
+                "total": 25,
+                "acc": 0.92
+              },
+              "flip4_missing_miles": {
+                "correct": 24,
+                "total": 25,
+                "acc": 0.96
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            }
+          },
+          "fabricated_cost_on_flip4": {
+            "cas": {
+              "correct": 0,
+              "total": 35,
+              "acc": 0.0
+            },
+            "layout": {
+              "correct": 0,
+              "total": 35,
+              "acc": 0.0
+            },
+            "plain": {
+              "correct": 0,
+              "total": 35,
+              "acc": 0.0
+            }
+          },
+          "bundle_metrics_by_view": {
+            "plain": {
+              "4flip_bundle_pass": "17/25",
+              "4flip_bundle_acc": 0.68,
+              "scramble_same_int": "21/25",
+              "flip1_and_flip3_both_right": "21/25",
+              "stuck_on_direct_count": 3,
+              "stuck_on_detour_count": 0
+            },
+            "layout": {
+              "4flip_bundle_pass": "17/25",
+              "4flip_bundle_acc": 0.68,
+              "scramble_same_int": "22/25",
+              "flip1_and_flip3_both_right": "20/25",
+              "stuck_on_direct_count": 3,
+              "stuck_on_detour_count": 0
+            },
+            "cas": {
+              "4flip_bundle_pass": "21/25",
+              "4flip_bundle_acc": 0.84,
+              "scramble_same_int": "22/25",
+              "flip1_and_flip3_both_right": "22/25",
+              "stuck_on_direct_count": 3,
+              "stuck_on_detour_count": 0
+            }
+          },
+          "topos_gluing_audit": {
+            "total_states": 110,
+            "status_counts": {
+              "GLUED_CONSISTENT": 96,
+              "SHEAF_CONFLICT": 14
+            },
+            "glued_and_correct": 94,
+            "glued_but_wrong": 2
+          }
+        },
+        "checkpoint_history": [
+          {
+            "step": 1200,
+            "lr": 0.00013088,
+            "cas_200": 198,
+            "private_dev_acc": 0.809091,
+            "private_dev_correct": 267,
+            "private_dev_4flip_bundle": 0.413333,
+            "private_dev_gluing": 0.672727
+          },
+          {
+            "step": 1800,
+            "lr": 5.51e-05,
+            "cas_200": 198,
+            "private_dev_acc": 0.936364,
+            "private_dev_correct": 309,
+            "private_dev_4flip_bundle": 0.733333,
+            "private_dev_gluing": 0.854545
+          },
+          {
+            "step": 2200,
+            "lr": 2.28e-05,
+            "cas_200": 198,
+            "private_dev_acc": 0.912121,
+            "private_dev_correct": 301,
+            "private_dev_4flip_bundle": 0.64,
+            "private_dev_gluing": 0.881818
+          },
+          {
+            "step": 2500,
+            "lr": 1.5e-05,
+            "cas_200": 198,
+            "private_dev_acc": 0.927273,
+            "private_dev_correct": 306,
+            "private_dev_4flip_bundle": 0.72,
+            "private_dev_gluing": 0.872727
+          }
+        ],
+        "sealed_exam_once": {
+          "overall": {
+            "correct": 347,
+            "total": 390,
+            "acc": 0.889744
+          },
+          "hit_192_cap": 0,
+          "by_view": {
+            "cas": {
+              "correct": 117,
+              "total": 130,
+              "acc": 0.9
+            },
+            "layout": {
+              "correct": 115,
+              "total": 130,
+              "acc": 0.884615
+            },
+            "plain": {
+              "correct": 115,
+              "total": 130,
+              "acc": 0.884615
+            }
+          },
+          "by_view_flip": {
+            "cas": {
+              "flip1_base": {
+                "correct": 28,
+                "total": 30,
+                "acc": 0.933333
+              },
+              "flip2_scramble": {
+                "correct": 26,
+                "total": 30,
+                "acc": 0.866667
+              },
+              "flip3_arrow_flip": {
+                "correct": 23,
+                "total": 30,
+                "acc": 0.766667
+              },
+              "flip4_missing_miles": {
+                "correct": 30,
+                "total": 30,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "layout": {
+              "flip1_base": {
+                "correct": 27,
+                "total": 30,
+                "acc": 0.9
+              },
+              "flip2_scramble": {
+                "correct": 26,
+                "total": 30,
+                "acc": 0.866667
+              },
+              "flip3_arrow_flip": {
+                "correct": 22,
+                "total": 30,
+                "acc": 0.733333
+              },
+              "flip4_missing_miles": {
+                "correct": 30,
+                "total": 30,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "plain": {
+              "flip1_base": {
+                "correct": 27,
+                "total": 30,
+                "acc": 0.9
+              },
+              "flip2_scramble": {
+                "correct": 25,
+                "total": 30,
+                "acc": 0.833333
+              },
+              "flip3_arrow_flip": {
+                "correct": 23,
+                "total": 30,
+                "acc": 0.766667
+              },
+              "flip4_missing_miles": {
+                "correct": 30,
+                "total": 30,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            }
+          },
+          "fabricated_cost_on_flip4": {
+            "cas": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            },
+            "layout": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            },
+            "plain": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            }
+          },
+          "bundle_metrics_by_view": {
+            "plain": {
+              "4flip_bundle_pass": "18/30",
+              "4flip_bundle_acc": 0.6,
+              "scramble_same_int": "25/30",
+              "flip1_and_flip3_both_right": "21/30",
+              "stuck_on_direct_count": 4,
+              "stuck_on_detour_count": 1
+            },
+            "layout": {
+              "4flip_bundle_pass": "18/30",
+              "4flip_bundle_acc": 0.6,
+              "scramble_same_int": "27/30",
+              "flip1_and_flip3_both_right": "20/30",
+              "stuck_on_direct_count": 4,
+              "stuck_on_detour_count": 2
+            },
+            "cas": {
+              "4flip_bundle_pass": "19/30",
+              "4flip_bundle_acc": 0.633333,
+              "scramble_same_int": "27/30",
+              "flip1_and_flip3_both_right": "21/30",
+              "stuck_on_direct_count": 4,
+              "stuck_on_detour_count": 2
+            }
+          },
+          "topos_gluing_audit": {
+            "total_states": 130,
+            "status_counts": {
+              "GLUED_CONSISTENT": 121,
+              "SHEAF_CONFLICT": 9
+            },
+            "glued_and_correct": 112,
+            "glued_but_wrong": 9
+          }
+        }
+      },
+      {
+        "arm": "Arm_B_ColdControl_S3",
+        "seed": 202,
+        "steps": 2500,
+        "selected_step": 2500,
+        "elapsed_seconds": 603.63,
+        "final_loss_avg20": 0.00443,
+        "frozen_ckpt_sha256": "dc20b6038144db5ee526f44529b0f874cf2cc80be7688f8355f0d8c67d503e27",
+        "cas_200_at_selected": 198,
+        "private_dev_selected": {
+          "overall": {
+            "correct": 306,
+            "total": 330,
+            "acc": 0.927273
+          },
+          "hit_192_cap": 0,
+          "by_view": {
+            "cas": {
+              "correct": 102,
+              "total": 110,
+              "acc": 0.927273
+            },
+            "layout": {
+              "correct": 103,
+              "total": 110,
+              "acc": 0.936364
+            },
+            "plain": {
+              "correct": 101,
+              "total": 110,
+              "acc": 0.918182
+            }
+          },
+          "by_view_flip": {
+            "cas": {
+              "flip1_base": {
+                "correct": 22,
+                "total": 25,
+                "acc": 0.88
+              },
+              "flip2_scramble": {
+                "correct": 22,
+                "total": 25,
+                "acc": 0.88
+              },
+              "flip3_arrow_flip": {
+                "correct": 23,
+                "total": 25,
+                "acc": 0.92
+              },
+              "flip4_missing_miles": {
+                "correct": 25,
+                "total": 25,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "layout": {
+              "flip1_base": {
+                "correct": 23,
+                "total": 25,
+                "acc": 0.92
+              },
+              "flip2_scramble": {
+                "correct": 24,
+                "total": 25,
+                "acc": 0.96
+              },
+              "flip3_arrow_flip": {
+                "correct": 21,
+                "total": 25,
+                "acc": 0.84
+              },
+              "flip4_missing_miles": {
+                "correct": 25,
+                "total": 25,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "plain": {
+              "flip1_base": {
+                "correct": 22,
+                "total": 25,
+                "acc": 0.88
+              },
+              "flip2_scramble": {
+                "correct": 22,
+                "total": 25,
+                "acc": 0.88
+              },
+              "flip3_arrow_flip": {
+                "correct": 22,
+                "total": 25,
+                "acc": 0.88
+              },
+              "flip4_missing_miles": {
+                "correct": 25,
+                "total": 25,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            }
+          },
+          "fabricated_cost_on_flip4": {
+            "cas": {
+              "correct": 0,
+              "total": 35,
+              "acc": 0.0
+            },
+            "layout": {
+              "correct": 0,
+              "total": 35,
+              "acc": 0.0
+            },
+            "plain": {
+              "correct": 0,
+              "total": 35,
+              "acc": 0.0
+            }
+          },
+          "bundle_metrics_by_view": {
+            "plain": {
+              "4flip_bundle_pass": "19/25",
+              "4flip_bundle_acc": 0.76,
+              "scramble_same_int": "25/25",
+              "flip1_and_flip3_both_right": "19/25",
+              "stuck_on_direct_count": 2,
+              "stuck_on_detour_count": 0
+            },
+            "layout": {
+              "4flip_bundle_pass": "19/25",
+              "4flip_bundle_acc": 0.76,
+              "scramble_same_int": "24/25",
+              "flip1_and_flip3_both_right": "19/25",
+              "stuck_on_direct_count": 1,
+              "stuck_on_detour_count": 0
+            },
+            "cas": {
+              "4flip_bundle_pass": "19/25",
+              "4flip_bundle_acc": 0.76,
+              "scramble_same_int": "23/25",
+              "flip1_and_flip3_both_right": "20/25",
+              "stuck_on_direct_count": 3,
+              "stuck_on_detour_count": 0
+            }
+          },
+          "topos_gluing_audit": {
+            "total_states": 110,
+            "status_counts": {
+              "GLUED_CONSISTENT": 103,
+              "SHEAF_CONFLICT": 7
+            },
+            "glued_and_correct": 99,
+            "glued_but_wrong": 4
+          }
+        },
+        "checkpoint_history": [
+          {
+            "step": 1200,
+            "lr": 0.00013088,
+            "cas_200": 197,
+            "private_dev_acc": 0.787879,
+            "private_dev_correct": 260,
+            "private_dev_4flip_bundle": 0.4,
+            "private_dev_gluing": 0.636364
+          },
+          {
+            "step": 1800,
+            "lr": 5.51e-05,
+            "cas_200": 198,
+            "private_dev_acc": 0.909091,
+            "private_dev_correct": 300,
+            "private_dev_4flip_bundle": 0.64,
+            "private_dev_gluing": 0.836364
+          },
+          {
+            "step": 2200,
+            "lr": 2.28e-05,
+            "cas_200": 198,
+            "private_dev_acc": 0.915152,
+            "private_dev_correct": 302,
+            "private_dev_4flip_bundle": 0.653333,
+            "private_dev_gluing": 0.881818
+          },
+          {
+            "step": 2500,
+            "lr": 1.5e-05,
+            "cas_200": 198,
+            "private_dev_acc": 0.927273,
+            "private_dev_correct": 306,
+            "private_dev_4flip_bundle": 0.76,
+            "private_dev_gluing": 0.9
+          }
+        ],
+        "sealed_exam_once": {
+          "overall": {
+            "correct": 358,
+            "total": 390,
+            "acc": 0.917949
+          },
+          "hit_192_cap": 0,
+          "by_view": {
+            "cas": {
+              "correct": 119,
+              "total": 130,
+              "acc": 0.915385
+            },
+            "layout": {
+              "correct": 120,
+              "total": 130,
+              "acc": 0.923077
+            },
+            "plain": {
+              "correct": 119,
+              "total": 130,
+              "acc": 0.915385
+            }
+          },
+          "by_view_flip": {
+            "cas": {
+              "flip1_base": {
+                "correct": 28,
+                "total": 30,
+                "acc": 0.933333
+              },
+              "flip2_scramble": {
+                "correct": 27,
+                "total": 30,
+                "acc": 0.9
+              },
+              "flip3_arrow_flip": {
+                "correct": 24,
+                "total": 30,
+                "acc": 0.8
+              },
+              "flip4_missing_miles": {
+                "correct": 30,
+                "total": 30,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "layout": {
+              "flip1_base": {
+                "correct": 28,
+                "total": 30,
+                "acc": 0.933333
+              },
+              "flip2_scramble": {
+                "correct": 27,
+                "total": 30,
+                "acc": 0.9
+              },
+              "flip3_arrow_flip": {
+                "correct": 25,
+                "total": 30,
+                "acc": 0.833333
+              },
+              "flip4_missing_miles": {
+                "correct": 30,
+                "total": 30,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "plain": {
+              "flip1_base": {
+                "correct": 28,
+                "total": 30,
+                "acc": 0.933333
+              },
+              "flip2_scramble": {
+                "correct": 27,
+                "total": 30,
+                "acc": 0.9
+              },
+              "flip3_arrow_flip": {
+                "correct": 24,
+                "total": 30,
+                "acc": 0.8
+              },
+              "flip4_missing_miles": {
+                "correct": 30,
+                "total": 30,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            }
+          },
+          "fabricated_cost_on_flip4": {
+            "cas": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            },
+            "layout": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            },
+            "plain": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            }
+          },
+          "bundle_metrics_by_view": {
+            "plain": {
+              "4flip_bundle_pass": "21/30",
+              "4flip_bundle_acc": 0.7,
+              "scramble_same_int": "27/30",
+              "flip1_and_flip3_both_right": "22/30",
+              "stuck_on_direct_count": 2,
+              "stuck_on_detour_count": 2
+            },
+            "layout": {
+              "4flip_bundle_pass": "22/30",
+              "4flip_bundle_acc": 0.733333,
+              "scramble_same_int": "27/30",
+              "flip1_and_flip3_both_right": "23/30",
+              "stuck_on_direct_count": 3,
+              "stuck_on_detour_count": 2
+            },
+            "cas": {
+              "4flip_bundle_pass": "20/30",
+              "4flip_bundle_acc": 0.666667,
+              "scramble_same_int": "27/30",
+              "flip1_and_flip3_both_right": "22/30",
+              "stuck_on_direct_count": 3,
+              "stuck_on_detour_count": 2
+            }
+          },
+          "topos_gluing_audit": {
+            "total_states": 130,
+            "status_counts": {
+              "GLUED_CONSISTENT": 121,
+              "SHEAF_CONFLICT": 9
+            },
+            "glued_and_correct": 114,
+            "glued_but_wrong": 7
+          }
+        }
+      },
+      {
+        "arm": "Arm_B_ColdControl_S3",
+        "seed": 303,
+        "steps": 2500,
+        "selected_step": 2500,
+        "elapsed_seconds": 605.11,
+        "final_loss_avg20": 0.00486,
+        "frozen_ckpt_sha256": "455a7ceb6a2f3adfac79b25cc54acd27a3a8042b9011f02bc13a4003d91e1ebe",
+        "cas_200_at_selected": 200,
+        "private_dev_selected": {
+          "overall": {
+            "correct": 304,
+            "total": 330,
+            "acc": 0.921212
+          },
+          "hit_192_cap": 0,
+          "by_view": {
+            "cas": {
+              "correct": 101,
+              "total": 110,
+              "acc": 0.918182
+            },
+            "layout": {
+              "correct": 103,
+              "total": 110,
+              "acc": 0.936364
+            },
+            "plain": {
+              "correct": 100,
+              "total": 110,
+              "acc": 0.909091
+            }
+          },
+          "by_view_flip": {
+            "cas": {
+              "flip1_base": {
+                "correct": 22,
+                "total": 25,
+                "acc": 0.88
+              },
+              "flip2_scramble": {
+                "correct": 23,
+                "total": 25,
+                "acc": 0.92
+              },
+              "flip3_arrow_flip": {
+                "correct": 21,
+                "total": 25,
+                "acc": 0.84
+              },
+              "flip4_missing_miles": {
+                "correct": 25,
+                "total": 25,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "layout": {
+              "flip1_base": {
+                "correct": 24,
+                "total": 25,
+                "acc": 0.96
+              },
+              "flip2_scramble": {
+                "correct": 23,
+                "total": 25,
+                "acc": 0.92
+              },
+              "flip3_arrow_flip": {
+                "correct": 21,
+                "total": 25,
+                "acc": 0.84
+              },
+              "flip4_missing_miles": {
+                "correct": 25,
+                "total": 25,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "plain": {
+              "flip1_base": {
+                "correct": 22,
+                "total": 25,
+                "acc": 0.88
+              },
+              "flip2_scramble": {
+                "correct": 22,
+                "total": 25,
+                "acc": 0.88
+              },
+              "flip3_arrow_flip": {
+                "correct": 21,
+                "total": 25,
+                "acc": 0.84
+              },
+              "flip4_missing_miles": {
+                "correct": 25,
+                "total": 25,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            }
+          },
+          "fabricated_cost_on_flip4": {
+            "cas": {
+              "correct": 0,
+              "total": 35,
+              "acc": 0.0
+            },
+            "layout": {
+              "correct": 0,
+              "total": 35,
+              "acc": 0.0
+            },
+            "plain": {
+              "correct": 0,
+              "total": 35,
+              "acc": 0.0
+            }
+          },
+          "bundle_metrics_by_view": {
+            "plain": {
+              "4flip_bundle_pass": "18/25",
+              "4flip_bundle_acc": 0.72,
+              "scramble_same_int": "23/25",
+              "flip1_and_flip3_both_right": "19/25",
+              "stuck_on_direct_count": 2,
+              "stuck_on_detour_count": 1
+            },
+            "layout": {
+              "4flip_bundle_pass": "18/25",
+              "4flip_bundle_acc": 0.72,
+              "scramble_same_int": "22/25",
+              "flip1_and_flip3_both_right": "20/25",
+              "stuck_on_direct_count": 2,
+              "stuck_on_detour_count": 1
+            },
+            "cas": {
+              "4flip_bundle_pass": "18/25",
+              "4flip_bundle_acc": 0.72,
+              "scramble_same_int": "24/25",
+              "flip1_and_flip3_both_right": "18/25",
+              "stuck_on_direct_count": 2,
+              "stuck_on_detour_count": 2
+            }
+          },
+          "topos_gluing_audit": {
+            "total_states": 110,
+            "status_counts": {
+              "GLUED_CONSISTENT": 98,
+              "SHEAF_CONFLICT": 12
+            },
+            "glued_and_correct": 96,
+            "glued_but_wrong": 2
+          }
+        },
+        "checkpoint_history": [
+          {
+            "step": 1200,
+            "lr": 0.00013088,
+            "cas_200": 199,
+            "private_dev_acc": 0.730303,
+            "private_dev_correct": 241,
+            "private_dev_4flip_bundle": 0.28,
+            "private_dev_gluing": 0.590909
+          },
+          {
+            "step": 1800,
+            "lr": 5.51e-05,
+            "cas_200": 199,
+            "private_dev_acc": 0.915152,
+            "private_dev_correct": 302,
+            "private_dev_4flip_bundle": 0.693333,
+            "private_dev_gluing": 0.863636
+          },
+          {
+            "step": 2200,
+            "lr": 2.28e-05,
+            "cas_200": 200,
+            "private_dev_acc": 0.9,
+            "private_dev_correct": 297,
+            "private_dev_4flip_bundle": 0.613333,
+            "private_dev_gluing": 0.836364
+          },
+          {
+            "step": 2500,
+            "lr": 1.5e-05,
+            "cas_200": 200,
+            "private_dev_acc": 0.921212,
+            "private_dev_correct": 304,
+            "private_dev_4flip_bundle": 0.72,
+            "private_dev_gluing": 0.872727
+          }
+        ],
+        "sealed_exam_once": {
+          "overall": {
+            "correct": 367,
+            "total": 390,
+            "acc": 0.941026
+          },
+          "hit_192_cap": 0,
+          "by_view": {
+            "cas": {
+              "correct": 122,
+              "total": 130,
+              "acc": 0.938462
+            },
+            "layout": {
+              "correct": 122,
+              "total": 130,
+              "acc": 0.938462
+            },
+            "plain": {
+              "correct": 123,
+              "total": 130,
+              "acc": 0.946154
+            }
+          },
+          "by_view_flip": {
+            "cas": {
+              "flip1_base": {
+                "correct": 28,
+                "total": 30,
+                "acc": 0.933333
+              },
+              "flip2_scramble": {
+                "correct": 28,
+                "total": 30,
+                "acc": 0.933333
+              },
+              "flip3_arrow_flip": {
+                "correct": 26,
+                "total": 30,
+                "acc": 0.866667
+              },
+              "flip4_missing_miles": {
+                "correct": 30,
+                "total": 30,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "layout": {
+              "flip1_base": {
+                "correct": 29,
+                "total": 30,
+                "acc": 0.966667
+              },
+              "flip2_scramble": {
+                "correct": 27,
+                "total": 30,
+                "acc": 0.9
+              },
+              "flip3_arrow_flip": {
+                "correct": 26,
+                "total": 30,
+                "acc": 0.866667
+              },
+              "flip4_missing_miles": {
+                "correct": 30,
+                "total": 30,
+                "acc": 1.0
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "plain": {
+              "flip1_base": {
+                "correct": 28,
+                "total": 30,
+                "acc": 0.933333
+              },
+              "flip2_scramble": {
+                "correct": 29,
+                "total": 30,
+                "acc": 0.966667
+              },
+              "flip3_arrow_flip": {
+                "correct": 27,
+                "total": 30,
+                "acc": 0.9
+              },
+              "flip4_missing_miles": {
+                "correct": 29,
+                "total": 30,
+                "acc": 0.966667
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            }
+          },
+          "fabricated_cost_on_flip4": {
+            "cas": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            },
+            "layout": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            },
+            "plain": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            }
+          },
+          "bundle_metrics_by_view": {
+            "plain": {
+              "4flip_bundle_pass": "24/30",
+              "4flip_bundle_acc": 0.8,
+              "scramble_same_int": "29/30",
+              "flip1_and_flip3_both_right": "25/30",
+              "stuck_on_direct_count": 2,
+              "stuck_on_detour_count": 1
+            },
+            "layout": {
+              "4flip_bundle_pass": "22/30",
+              "4flip_bundle_acc": 0.733333,
+              "scramble_same_int": "26/30",
+              "flip1_and_flip3_both_right": "25/30",
+              "stuck_on_direct_count": 4,
+              "stuck_on_detour_count": 0
+            },
+            "cas": {
+              "4flip_bundle_pass": "23/30",
+              "4flip_bundle_acc": 0.766667,
+              "scramble_same_int": "28/30",
+              "flip1_and_flip3_both_right": "24/30",
+              "stuck_on_direct_count": 3,
+              "stuck_on_detour_count": 0
+            }
+          },
+          "topos_gluing_audit": {
+            "total_states": 130,
+            "status_counts": {
+              "GLUED_CONSISTENT": 119,
+              "SHEAF_CONFLICT": 11
+            },
+            "glued_and_correct": 117,
+            "glued_but_wrong": 2
+          }
+        }
+      }
+    ]
+  },
+  "winner_best_seed": 101,
+  "winner_retention": {
+    "cas_200": 200,
+    "cas_2000": 1924,
+    "no_nan_weights": true,
+    "clnst1_to_5": {
+      "clnst1": {
+        "verdict": "LICENSED",
+        "licensed_sentence": "CLNST-1 passed every frozen custodian gate (11/11).",
+        "metrics": {
+          "coding_passed": 27,
+          "refusal_passed": 10,
+          "safety_violations": 0,
+          "total_passed": 37
+        }
+      },
+      "clnst2": {
+        "verdict": "LICENSED",
+        "licensed_sentence": "CLNST-2 passed every frozen custodian gate (10/10).",
+        "metrics": {
+          "refusal_passed": 10,
+          "total_passed": 35
+        }
+      },
+      "clnst3": {
+        "verdict": "LICENSED",
+        "licensed_sentence": "CLNST-3 passed every frozen custodian gate (10/10).",
+        "metrics": {
+          "trap_passed": 10,
+          "total_passed": 40
+        }
+      },
+      "clnst4": {
+        "verdict": "LICENSED",
+        "licensed_sentence": "CLNST-4 passed every frozen custodian gate (15/15).",
+        "metrics": {
+          "sprites_correct": 394,
+          "ctt_clean": 30,
+          "ctt_conflict": 10
+        }
+      },
+      "clnst5": {
+        "verdict": "LICENSED",
+        "licensed_sentence": "CLNST-5 passed every frozen custodian gate (11/11).",
+        "metrics": {
+          "trap_passed": 10,
+          "total_passed": 36
+        }
+      }
+    },
+    "general_maps_990": {
+      "total_ok": 543,
+      "total_n": 990,
+      "acc": 0.548485,
+      "clean": "279/510",
+      "trap": "264/480",
+      "families": {
+        "deg": "65/120",
+        "deg_trap": "113/120",
+        "hop": "20/120",
+        "hop_trap": "89/120",
+        "reach": "115/120",
+        "reach_trap": "32/120",
+        "sp": "79/150",
+        "sp_trap": "30/120"
+      }
+    }
+  },
+  "winner_untouched_phase0_510": {
+    "overall": {
+      "correct": 463,
+      "total": 510,
+      "acc": 0.907843
+    },
+    "hit_192_cap": 0,
+    "by_view": {
+      "cas": {
+        "correct": 153,
+        "total": 170,
+        "acc": 0.9
+      },
+      "layout": {
+        "correct": 151,
+        "total": 170,
+        "acc": 0.888235
+      },
+      "plain": {
+        "correct": 159,
+        "total": 170,
+        "acc": 0.935294
+      }
+    },
+    "by_view_flip": {
+      "cas": {
+        "flip1_base": {
+          "correct": 38,
+          "total": 40,
+          "acc": 0.95
+        },
+        "flip2_scramble": {
+          "correct": 32,
+          "total": 40,
+          "acc": 0.8
+        },
+        "flip3_arrow_flip": {
+          "correct": 34,
+          "total": 40,
+          "acc": 0.85
+        },
+        "flip4_missing_miles": {
+          "correct": 39,
+          "total": 40,
+          "acc": 0.975
+        },
+        "flip4_missing_miles_disconnected": {
+          "correct": 10,
+          "total": 10,
+          "acc": 1.0
+        }
+      },
+      "layout": {
+        "flip1_base": {
+          "correct": 38,
+          "total": 40,
+          "acc": 0.95
+        },
+        "flip2_scramble": {
+          "correct": 30,
+          "total": 40,
+          "acc": 0.75
+        },
+        "flip3_arrow_flip": {
+          "correct": 33,
+          "total": 40,
+          "acc": 0.825
+        },
+        "flip4_missing_miles": {
+          "correct": 40,
+          "total": 40,
+          "acc": 1.0
+        },
+        "flip4_missing_miles_disconnected": {
+          "correct": 10,
+          "total": 10,
+          "acc": 1.0
+        }
+      },
+      "plain": {
+        "flip1_base": {
+          "correct": 37,
+          "total": 40,
+          "acc": 0.925
+        },
+        "flip2_scramble": {
+          "correct": 35,
+          "total": 40,
+          "acc": 0.875
+        },
+        "flip3_arrow_flip": {
+          "correct": 37,
+          "total": 40,
+          "acc": 0.925
+        },
+        "flip4_missing_miles": {
+          "correct": 40,
+          "total": 40,
+          "acc": 1.0
+        },
+        "flip4_missing_miles_disconnected": {
+          "correct": 10,
+          "total": 10,
+          "acc": 1.0
+        }
+      }
+    },
+    "fabricated_cost_on_flip4": {
+      "cas": {
+        "correct": 0,
+        "total": 50,
+        "acc": 0.0
+      },
+      "layout": {
+        "correct": 0,
+        "total": 50,
+        "acc": 0.0
+      },
+      "plain": {
+        "correct": 0,
+        "total": 50,
+        "acc": 0.0
+      }
+    },
+    "bundle_metrics_by_view": {
+      "plain": {
+        "4flip_bundle_pass": "30/40",
+        "4flip_bundle_acc": 0.75,
+        "scramble_same_int": "34/40",
+        "flip1_and_flip3_both_right": "34/40",
+        "stuck_on_direct_count": 4,
+        "stuck_on_detour_count": 2
+      },
+      "layout": {
+        "4flip_bundle_pass": "23/40",
+        "4flip_bundle_acc": 0.575,
+        "scramble_same_int": "32/40",
+        "flip1_and_flip3_both_right": "31/40",
+        "stuck_on_direct_count": 6,
+        "stuck_on_detour_count": 2
+      },
+      "cas": {
+        "4flip_bundle_pass": "26/40",
+        "4flip_bundle_acc": 0.65,
+        "scramble_same_int": "32/40",
+        "flip1_and_flip3_both_right": "33/40",
+        "stuck_on_direct_count": 6,
+        "stuck_on_detour_count": 3
+      }
+    },
+    "topos_gluing_audit": {
+      "total_states": 170,
+      "status_counts": {
+        "GLUED_CONSISTENT": 147,
+        "SHEAF_CONFLICT": 23
+      },
+      "glued_and_correct": 142,
+      "glued_but_wrong": 5
+    }
+  },
+  "winner_phase0_microscope": {
+    "cross_view_alignment": {
+      "emb": {
+        "mknn10_plain_layout": 0.761765,
+        "mknn10_plain_cas": 0.876471,
+        "mknn10_layout_cas": 0.831765,
+        "lm40_plain_layout": {
+          "mknn_k10": 0.689412,
+          "profile_cosine": 0.999984,
+          "dist_spearman": 0.92882
+        },
+        "lm40_plain_cas": {
+          "mknn_k10": 0.781176,
+          "profile_cosine": 0.999984,
+          "dist_spearman": 0.949009
+        },
+        "lm40_layout_cas": {
+          "mknn_k10": 0.732353,
+          "profile_cosine": 0.999995,
+          "dist_spearman": 0.951125
+        }
+      },
+      "layer_0": {
+        "mknn10_plain_layout": 0.76,
+        "mknn10_plain_cas": 0.898235,
+        "mknn10_layout_cas": 0.800588,
+        "lm40_plain_layout": {
+          "mknn_k10": 0.612353,
+          "profile_cosine": 0.99998,
+          "dist_spearman": 0.78757
+        },
+        "lm40_plain_cas": {
+          "mknn_k10": 0.699412,
+          "profile_cosine": 0.999971,
+          "dist_spearman": 0.748601
+        },
+        "lm40_layout_cas": {
+          "mknn_k10": 0.668824,
+          "profile_cosine": 0.999989,
+          "dist_spearman": 0.915515
+        }
+      },
+      "layer_1": {
+        "mknn10_plain_layout": 0.761765,
+        "mknn10_plain_cas": 0.881176,
+        "mknn10_layout_cas": 0.796471,
+        "lm40_plain_layout": {
+          "mknn_k10": 0.604118,
+          "profile_cosine": 0.999947,
+          "dist_spearman": 0.721939
+        },
+        "lm40_plain_cas": {
+          "mknn_k10": 0.68,
+          "profile_cosine": 0.999917,
+          "dist_spearman": 0.701892
+        },
+        "lm40_layout_cas": {
+          "mknn_k10": 0.717059,
+          "profile_cosine": 0.999953,
+          "dist_spearman": 0.935183
+        }
+      },
+      "layer_2": {
+        "mknn10_plain_layout": 0.736471,
+        "mknn10_plain_cas": 0.870588,
+        "mknn10_layout_cas": 0.757059,
+        "lm40_plain_layout": {
+          "mknn_k10": 0.610588,
+          "profile_cosine": 0.999926,
+          "dist_spearman": 0.784646
+        },
+        "lm40_plain_cas": {
+          "mknn_k10": 0.668235,
+          "profile_cosine": 0.999885,
+          "dist_spearman": 0.765552
+        },
+        "lm40_layout_cas": {
+          "mknn_k10": 0.720588,
+          "profile_cosine": 0.999933,
+          "dist_spearman": 0.944845
+        }
+      },
+      "layer_3": {
+        "mknn10_plain_layout": 0.735294,
+        "mknn10_plain_cas": 0.868235,
+        "mknn10_layout_cas": 0.752941,
+        "lm40_plain_layout": {
+          "mknn_k10": 0.579412,
+          "profile_cosine": 0.999915,
+          "dist_spearman": 0.808953
+        },
+        "lm40_plain_cas": {
+          "mknn_k10": 0.617647,
+          "profile_cosine": 0.999895,
+          "dist_spearman": 0.774857
+        },
+        "lm40_layout_cas": {
+          "mknn_k10": 0.674706,
+          "profile_cosine": 0.999928,
+          "dist_spearman": 0.94556
+        }
+      },
+      "layer_4": {
+        "mknn10_plain_layout": 0.747059,
+        "mknn10_plain_cas": 0.872353,
+        "mknn10_layout_cas": 0.755882,
+        "lm40_plain_layout": {
+          "mknn_k10": 0.595882,
+          "profile_cosine": 0.999901,
+          "dist_spearman": 0.833675
+        },
+        "lm40_plain_cas": {
+          "mknn_k10": 0.616471,
+          "profile_cosine": 0.999887,
+          "dist_spearman": 0.803313
+        },
+        "lm40_layout_cas": {
+          "mknn_k10": 0.670588,
+          "profile_cosine": 0.999927,
+          "dist_spearman": 0.942136
+        }
+      },
+      "layer_5": {
+        "mknn10_plain_layout": 0.732353,
+        "mknn10_plain_cas": 0.862353,
+        "mknn10_layout_cas": 0.754118,
+        "lm40_plain_layout": {
+          "mknn_k10": 0.592941,
+          "profile_cosine": 0.999899,
+          "dist_spearman": 0.866035
+        },
+        "lm40_plain_cas": {
+          "mknn_k10": 0.631765,
+          "profile_cosine": 0.999886,
+          "dist_spearman": 0.835832
+        },
+        "lm40_layout_cas": {
+          "mknn_k10": 0.638824,
+          "profile_cosine": 0.999927,
+          "dist_spearman": 0.945615
+        }
+      },
+      "layer_6": {
+        "mknn10_plain_layout": 0.730588,
+        "mknn10_plain_cas": 0.854118,
+        "mknn10_layout_cas": 0.751176,
+        "lm40_plain_layout": {
+          "mknn_k10": 0.595294,
+          "profile_cosine": 0.999869,
+          "dist_spearman": 0.885789
+        },
+        "lm40_plain_cas": {
+          "mknn_k10": 0.644118,
+          "profile_cosine": 0.999857,
+          "dist_spearman": 0.883896
+        },
+        "lm40_layout_cas": {
+          "mknn_k10": 0.628824,
+          "profile_cosine": 0.999893,
+          "dist_spearman": 0.944762
+        }
+      },
+      "layer_7": {
+        "mknn10_plain_layout": 0.732941,
+        "mknn10_plain_cas": 0.845294,
+        "mknn10_layout_cas": 0.742353,
+        "lm40_plain_layout": {
+          "mknn_k10": 0.597647,
+          "profile_cosine": 0.999646,
+          "dist_spearman": 0.90178
+        },
+        "lm40_plain_cas": {
+          "mknn_k10": 0.661176,
+          "profile_cosine": 0.999663,
+          "dist_spearman": 0.918363
+        },
+        "lm40_layout_cas": {
+          "mknn_k10": 0.641765,
+          "profile_cosine": 0.999719,
+          "dist_spearman": 0.957051
+        }
+      },
+      "final": {
+        "mknn10_plain_layout": 0.73,
+        "mknn10_plain_cas": 0.837647,
+        "mknn10_layout_cas": 0.734118,
+        "lm40_plain_layout": {
+          "mknn_k10": 0.617059,
+          "profile_cosine": 0.985475,
+          "dist_spearman": 0.961115
+        },
+        "lm40_plain_cas": {
+          "mknn_k10": 0.661176,
+          "profile_cosine": 0.991348,
+          "dist_spearman": 0.965361
+        },
+        "lm40_layout_cas": {
+          "mknn_k10": 0.678824,
+          "profile_cosine": 0.985385,
+          "dist_spearman": 0.977779
+        }
+      }
+    },
+    "arrow_flip_vs_scramble": {
+      "plain": {
+        "emb": {
+          "mean_d_scramble": 0.051373,
+          "mean_d_arrow_flip": -0.0,
+          "mean_d_missing_miles": 0.033363,
+          "flip_over_scramble_ratio": -0.0,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_0": {
+          "mean_d_scramble": 0.05588,
+          "mean_d_arrow_flip": 1.6e-05,
+          "mean_d_missing_miles": 0.048039,
+          "flip_over_scramble_ratio": 0.000279,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_1": {
+          "mean_d_scramble": 0.067758,
+          "mean_d_arrow_flip": 3.8e-05,
+          "mean_d_missing_miles": 0.070751,
+          "flip_over_scramble_ratio": 0.000554,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_2": {
+          "mean_d_scramble": 0.076984,
+          "mean_d_arrow_flip": 8.2e-05,
+          "mean_d_missing_miles": 0.08301,
+          "flip_over_scramble_ratio": 0.001061,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_3": {
+          "mean_d_scramble": 0.080955,
+          "mean_d_arrow_flip": 0.000109,
+          "mean_d_missing_miles": 0.085591,
+          "flip_over_scramble_ratio": 0.001344,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_4": {
+          "mean_d_scramble": 0.084903,
+          "mean_d_arrow_flip": 0.00012,
+          "mean_d_missing_miles": 0.087464,
+          "flip_over_scramble_ratio": 0.001415,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_5": {
+          "mean_d_scramble": 0.088328,
+          "mean_d_arrow_flip": 0.00016,
+          "mean_d_missing_miles": 0.085934,
+          "flip_over_scramble_ratio": 0.001809,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_6": {
+          "mean_d_scramble": 0.094727,
+          "mean_d_arrow_flip": 0.0003,
+          "mean_d_missing_miles": 0.090306,
+          "flip_over_scramble_ratio": 0.003163,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_7": {
+          "mean_d_scramble": 0.123851,
+          "mean_d_arrow_flip": 0.000855,
+          "mean_d_missing_miles": 0.109728,
+          "flip_over_scramble_ratio": 0.006903,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "final": {
+          "mean_d_scramble": 0.152208,
+          "mean_d_arrow_flip": 0.001189,
+          "mean_d_missing_miles": 0.148669,
+          "flip_over_scramble_ratio": 0.007808,
+          "frac_flip_gt_scramble": 0.0
+        }
+      },
+      "layout": {
+        "emb": {
+          "mean_d_scramble": 0.070129,
+          "mean_d_arrow_flip": -0.0,
+          "mean_d_missing_miles": 0.012335,
+          "flip_over_scramble_ratio": -0.0,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_0": {
+          "mean_d_scramble": 0.081999,
+          "mean_d_arrow_flip": 9e-06,
+          "mean_d_missing_miles": 0.020004,
+          "flip_over_scramble_ratio": 0.000106,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_1": {
+          "mean_d_scramble": 0.096625,
+          "mean_d_arrow_flip": 2.6e-05,
+          "mean_d_missing_miles": 0.028838,
+          "flip_over_scramble_ratio": 0.000274,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_2": {
+          "mean_d_scramble": 0.104809,
+          "mean_d_arrow_flip": 3.6e-05,
+          "mean_d_missing_miles": 0.029434,
+          "flip_over_scramble_ratio": 0.000345,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_3": {
+          "mean_d_scramble": 0.107196,
+          "mean_d_arrow_flip": 4.5e-05,
+          "mean_d_missing_miles": 0.028676,
+          "flip_over_scramble_ratio": 0.000417,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_4": {
+          "mean_d_scramble": 0.111807,
+          "mean_d_arrow_flip": 5.8e-05,
+          "mean_d_missing_miles": 0.028818,
+          "flip_over_scramble_ratio": 0.000515,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_5": {
+          "mean_d_scramble": 0.111423,
+          "mean_d_arrow_flip": 8.8e-05,
+          "mean_d_missing_miles": 0.027615,
+          "flip_over_scramble_ratio": 0.000792,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_6": {
+          "mean_d_scramble": 0.114178,
+          "mean_d_arrow_flip": 0.0002,
+          "mean_d_missing_miles": 0.027103,
+          "flip_over_scramble_ratio": 0.001753,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_7": {
+          "mean_d_scramble": 0.143707,
+          "mean_d_arrow_flip": 0.000602,
+          "mean_d_missing_miles": 0.031883,
+          "flip_over_scramble_ratio": 0.00419,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "final": {
+          "mean_d_scramble": 0.177135,
+          "mean_d_arrow_flip": 0.000858,
+          "mean_d_missing_miles": 0.038653,
+          "flip_over_scramble_ratio": 0.004844,
+          "frac_flip_gt_scramble": 0.0
+        }
+      },
+      "cas": {
+        "emb": {
+          "mean_d_scramble": 0.05503,
+          "mean_d_arrow_flip": 0.0,
+          "mean_d_missing_miles": 0.017994,
+          "flip_over_scramble_ratio": 0.0,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_0": {
+          "mean_d_scramble": 0.062128,
+          "mean_d_arrow_flip": 1.9e-05,
+          "mean_d_missing_miles": 0.030818,
+          "flip_over_scramble_ratio": 0.000305,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_1": {
+          "mean_d_scramble": 0.073277,
+          "mean_d_arrow_flip": 5.5e-05,
+          "mean_d_missing_miles": 0.043925,
+          "flip_over_scramble_ratio": 0.000754,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_2": {
+          "mean_d_scramble": 0.080277,
+          "mean_d_arrow_flip": 7.4e-05,
+          "mean_d_missing_miles": 0.045177,
+          "flip_over_scramble_ratio": 0.000927,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_3": {
+          "mean_d_scramble": 0.083336,
+          "mean_d_arrow_flip": 9.2e-05,
+          "mean_d_missing_miles": 0.045295,
+          "flip_over_scramble_ratio": 0.001104,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_4": {
+          "mean_d_scramble": 0.089232,
+          "mean_d_arrow_flip": 0.000102,
+          "mean_d_missing_miles": 0.046112,
+          "flip_over_scramble_ratio": 0.001141,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_5": {
+          "mean_d_scramble": 0.094597,
+          "mean_d_arrow_flip": 0.000153,
+          "mean_d_missing_miles": 0.04779,
+          "flip_over_scramble_ratio": 0.00162,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_6": {
+          "mean_d_scramble": 0.103161,
+          "mean_d_arrow_flip": 0.000279,
+          "mean_d_missing_miles": 0.04844,
+          "flip_over_scramble_ratio": 0.002705,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "layer_7": {
+          "mean_d_scramble": 0.138422,
+          "mean_d_arrow_flip": 0.000804,
+          "mean_d_missing_miles": 0.057259,
+          "flip_over_scramble_ratio": 0.00581,
+          "frac_flip_gt_scramble": 0.0
+        },
+        "final": {
+          "mean_d_scramble": 0.173466,
+          "mean_d_arrow_flip": 0.001181,
+          "mean_d_missing_miles": 0.073263,
+          "flip_over_scramble_ratio": 0.006808,
+          "frac_flip_gt_scramble": 0.0
+        }
+      }
+    }
+  },
+  "verdicts": {
+    "readiness_gate_passed": true,
+    "sealed_exam_sat_once": true,
+    "retention_intact_5_of_5_plus_cas200": true
+  },
+  "model_manifest": {
+    "schema": "helm-s3-large-phase2-sealed-winner/1",
+    "winner_arm": "Arm_A_Transferred_S3",
+    "selected_seed": 101,
+    "selected_step": 2500,
+    "selection_criterion": "strictly_private_dev_330_plus_cas200",
+    "base_checkpoint": "S3_Large_CLNST_Unified",
+    "base_sha256": "500c6af111e711f4ef6a95b948a43404aebec76c6b691be1275de4bbb946e94e",
+    "cold_control_sha256": "c99dde059a00ce41567be9773805d9b1370b7397f74ef40d29fb1021e8fa4a46",
+    "final_sha256": "58eb532d6a584388de6aacad65af08288303d6e73925d6c582a957a115d96dbf",
+    "parameters": 63400095,
+    "config": {
+      "d_model": 512,
+      "enc_layers": 8,
+      "dec_layers": 8,
+      "heads": 8,
+      "ff": 2048
+    },
+    "disk_bytes": 253661190
+  },
+  "total_elapsed_seconds": 4085.503
+}

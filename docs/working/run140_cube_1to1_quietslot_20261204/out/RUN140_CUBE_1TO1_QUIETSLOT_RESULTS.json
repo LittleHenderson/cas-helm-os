@@ -1,0 +1,1968 @@
+{
+  "schema": "helm.run140.balanced_1to1_cube_and_quietslot_transfer/1",
+  "timestamp_utc": "2026-12-04T21:26:37Z",
+  "gpu_name": "NVIDIA A10G",
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "knowledge_of_self_blind_stamp": {
+    "knowledge_of_self_switched_off": true,
+    "env_hard_off": true,
+    "injected_chars": 0,
+    "injected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checked_at_utc": "2026-12-04T20:59:43Z"
+  },
+  "valve_poison_blocks_10": 10,
+  "train_counts": {
+    "r131_selftaught_unique": 335,
+    "pos_cas_cube_reverse_unique": 24,
+    "neg_non_cas_unique": 24,
+    "general_domain_cube_unique": 12,
+    "pos_to_neg_ratio": "1:1 (24 positive vs 24 disjoint negative, each upsampled 3x = 72 vs 72)",
+    "reading_replay": 96,
+    "total_lora_train_pairs": 611,
+    "quiet_slot_general_skill_pairs": 36,
+    "quiet_slot_english_replay_pairs": 50
+  },
+  "arm0_baseline": {
+    "anchor_50": {
+      "hits": 44,
+      "total": 50,
+      "pct": 88.0
+    },
+    "neg_control_fp_10": 0,
+    "own_cube_edge_10": {
+      "arm": "ARM0_UNTAUGHT_CONTROL",
+      "strict_pass_10": 0,
+      "total": 10,
+      "rows": [
+        {
+          "id": "OWN_01",
+          "pair": "Human Heart <-> Centrifugal Water Pump",
+          "strict_ok": false,
+          "all_6_faces": false,
+          "has_edge": true,
+          "has_map_arrows": false,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Certainly! Below is a **complete 6-Face Cube Node** and **Common Edge** comparing the **Human Heart** and the **Centrifugal Water Pump**, structured as a formal systems-based analogy framework. This model draws from systems thinking, analogy theory, and comparative design to explore functional, structural, and contextual parallels.\n\n---\n\n## \ud83c\udf00 6-Face Cube Node: Human Heart vs. Centrifugal Water Pump\n\n---\n\n### \ud83d\udd39 Face 1: Technical (Functional & Structural Comparison)\n\n| Feature | Human Heart | Centrifugal Water Pump |\n|--------|-------------|------------------------|\n| **Primary Function** | Pumps blood through the circulatory system | Moves water from a source to a destination via centrifugal force |\n| **Energy Source** | Electrical (ATP from cellular respiration) | Mechanical (electric motor or manual input) |\n| **Pressure Generation** | Creates pressure gradients via contraction (systole"
+        },
+        {
+          "id": "OWN_02",
+          "pair": "Printed Circuit Board (PCB) <-> City Road Network",
+          "strict_ok": false,
+          "all_6_faces": false,
+          "has_edge": true,
+          "has_map_arrows": false,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Certainly! Below is a **complete 6-Face Cube Node** and **Common Edge** comparing **Printed Circuit Board (PCB)** and **City Road Network**, structured according to the **6-Face Cube Model** (a framework for analogical reasoning and systems thinking). This model helps us explore the similarities and differences between two domains through structured faces and a shared edge.\n\n---\n\n## \ud83d\udfe6 6-FACE CUBE NODE: PCB vs. City Road Network\n\n---\n\n### \ud83d\udd39 Face 1: Technical (Structure & Function)\n\n| Domain | PCB (Printed Circuit Board) | City Road Network |\n|-------|-----------------------------|-------------------|\n| **Core Structure** | Grid of copper traces on insulating substrate (e.g., FR-4) | Network of roads (arterial, residential, highways) on land |\n| **Nodes** | Component pins, connectors, ICs | Intersections, junctions, traffic lights |\n| **Edges** | Electrical traces (wires) connecting compon"
+        },
+        {
+          "id": "OWN_03",
+          "pair": "Legal Contract <-> Software API Specification",
+          "strict_ok": false,
+          "all_6_faces": false,
+          "has_edge": true,
+          "has_map_arrows": false,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Certainly! Below is a **complete 6-Face Cube Node** and **Common Edge** comparing **Legal Contract** and **Software API Specification**, structured according to the principles of **Conceptual Modeling**, **Semantic Alignment**, and **Cross-Domain Comparison**. This framework draws from cognitive and systems thinking models (e.g., the 6-Face Cube from domain modeling, analogy, and interoperability research).\n\n---\n\n## \ud83c\udfaf **6-Face Cube Node: Legal Contract vs. Software API Specification**\n\n### \ud83d\udd37 **Face 1: Technical (Structure & Syntax)**  \n*Focus: Formal structure, syntax, and implementation-level details.*\n\n| **Legal Contract** | **Software API Specification** |\n|-------------------|-------------------------------|\n| - Written in natural language (e.g., English) with clauses, sections, and legal terminology (e.g., \"consideration\", \"breach\", \"governing law\") | - Written in formal, machine-re"
+        },
+        {
+          "id": "OWN_04",
+          "pair": "Forest Mycelial Network <-> Internet Routing Protocol",
+          "strict_ok": false,
+          "all_6_faces": false,
+          "has_edge": true,
+          "has_map_arrows": false,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Certainly. Below is a **complete 6-Face Cube Node** and **Common Edge** comparing the **Forest Mycelial Network** and the **Internet Routing Protocol**, structured with precision and depth across all six faces and the shared edge. This framework draws from systems thinking, analogy theory, and comparative modeling to explore both systems in parallel, identifying structural, functional, and emergent parallels.\n\n---\n\n## \ud83c\udf32\ud83c\udf10 6-Face Cube Node: Forest Mycelial Network vs. Internet Routing Protocol\n\n---\n\n### \ud83d\udd39 Face 1: Technical (System Architecture & Function)\n\n| Feature | Forest Mycelial Network | Internet Routing Protocol |\n|--------|--------------------------|----------------------------|\n| **Core Structure** | A decentralized, distributed network of fungal hyphae (threads) interconnecting trees and soil. | A decentralized, distributed network of routers using protocols (e.g., BGP, OSPF) to "
+        },
+        {
+          "id": "OWN_05",
+          "pair": "Sourdough Bread Fermentation <-> Chemical Batch Reactor",
+          "strict_ok": false,
+          "all_6_faces": false,
+          "has_edge": true,
+          "has_map_arrows": false,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Certainly! Below is a **complete 6-Face Cube Node** and **Common Edge** comparing **Sourdough Bread Fermentation** and **Chemical Batch Reactor**, structured as a conceptual modeling framework inspired by systems thinking and analogy-based analysis. This cube enables deep, structured comparison across technical, contextual, analogical, and compositional dimensions \u2014 with explicit unmapped items and shared parts identified via the Common Edge.\n\n---\n\n## \ud83d\udfe6 6-Face Cube Node: Sourdough Bread Fermentation vs. Chemical Batch Reactor\n\n---\n\n### \ud83d\udd37 Face 1: Technical (Core Mechanisms & Processes)\n\n| Attribute | Sourdough Bread Fermentation | Chemical Batch Reactor |\n|---------|-------------------------------|------------------------|\n| **Core Process** | Microbial (lactic acid bacteria & yeast) fermentation of starches and sugars | Chemical reaction (e.g., exothermic, redox, hydrolysis) in a closed "
+        },
+        {
+          "id": "OWN_06",
+          "pair": "Air Traffic Control Tower <-> Hospital Emergency Triage Desk",
+          "strict_ok": false,
+          "all_6_faces": false,
+          "has_edge": true,
+          "has_map_arrows": false,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Certainly! Below is a **complete 6-Face Cube Node** and **Common Edge** comparing the **Air Traffic Control Tower (ATCT)** and the **Hospital Emergency Triage Desk (HETD)**. This structured comparison uses a cognitive and systems-thinking framework to explore both entities across six faces and identifies shared components through the Common Edge.\n\n---\n\n## \ud83d\udfe6 6-Face Cube Node: Air Traffic Control Tower vs. Hospital Emergency Triage Desk\n\n---\n\n### \ud83d\udd39 Face 1: Technical (Core Functionality & Systems)\n\n| Element | Air Traffic Control Tower (ATCT) | Hospital Emergency Triage Desk (HETD) |\n|--------|-----------------------------------|----------------------------------------|\n| **Primary Function** | Monitor, manage, and direct aircraft movements in real-time to ensure safe, efficient flight operations. | Assess and prioritize incoming patients based on medical urgency to determine treatment path"
+        },
+        {
+          "id": "OWN_07",
+          "pair": "Camera Lens Assembly <-> Human Eye",
+          "strict_ok": false,
+          "all_6_faces": false,
+          "has_edge": true,
+          "has_map_arrows": false,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Certainly! Below is a **complete 6-Face Cube Node** and **Common Edge** comparing the **Camera Lens Assembly** and the **Human Eye**, structured as a structured analytical framework. This model draws from systems thinking, analogy-based design, and comparative analysis to provide a deep, multidimensional comparison.\n\n---\n\n## \ud83c\udfaf **6-Face Cube Node: Camera Lens Assembly vs. Human Eye**\n\n---\n\n### \ud83d\udd39 **Face 1: Technical (Functional & Structural Comparison)**\n\n| Feature | Camera Lens Assembly | Human Eye |\n|--------|------------------------|-----------|\n| **Optical Function** | Focuses light onto a sensor (e.g., CMOS/CCD) | Focuses light onto the retina |\n| **Lens Elements** | Typically 3\u201310 elements (corrective, zoom, aperture) | 1\u20132 lens-like structures (cornea + crystalline lens) |\n| **Aperture Control** | Adjustable diaphragm (f-stop) | Pupil (constricts/dilates via iris muscles) |\n| **Focu"
+        },
+        {
+          "id": "OWN_08",
+          "pair": "Retail Supply Chain Warehouse <-> CPU Cache Hierarchy",
+          "strict_ok": false,
+          "all_6_faces": false,
+          "has_edge": true,
+          "has_map_arrows": false,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Certainly! Below is a **complete 6-Face Cube Node** and **Common Edge** comparing **Retail Supply Chain Warehouse** and **CPU Cache Hierarchy**, structured with precision and clarity across all six faces and the shared edge. This model is designed to support deep comparative analysis using a structured, analogical framework \u2014 ideal for systems thinking, education, or cross-domain innovation.\n\n---\n\n## \ud83d\udfe6 6-Face Cube Node: Retail Supply Chain Warehouse vs. CPU Cache Hierarchy\n\n---\n\n### \ud83d\udd37 Face 1: Technical (Domain-Specific Technical Elements)\n\n| Attribute | Retail Supply Chain Warehouse | CPU Cache Hierarchy |\n|--------|-------------------------------|----------------------|\n| **Primary Function** | Store and manage inventory to fulfill retail orders | Store frequently accessed data to reduce memory access latency |\n| **Data/Inventory Units** | Physical goods (products, SKUs) | Data blocks ("
+        },
+        {
+          "id": "OWN_09",
+          "pair": "Jazz Improvisation Quartet <-> Autonomous Drone Swarm",
+          "strict_ok": false,
+          "all_6_faces": false,
+          "has_edge": true,
+          "has_map_arrows": false,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Certainly! Below is a **complete 6-Face Cube Node** and **Common Edge** comparing **Jazz Improvisation Quartet** and **Autonomous Drone Swarm**, structured as a conceptual framework inspired by systems thinking, analogy-based modeling, and comparative analysis. This model uses a **6-Face Cube** to explore the two systems across dimensions of technical, contextual, analogical, view-mapping, decomposition, and recomposition \u2014 with a shared core insight via the **Common Edge (FIND_SHARED_PART)**.\n\n---\n\n## \ud83c\udfaf **6-Face Cube Node: Jazz Improvisation Quartet vs. Autonomous Drone Swarm**\n\n---\n\n### \ud83d\udd39 **Face 1: Technical**  \n*(Core mechanisms, tools, processes, and rules)*\n\n| Element | Jazz Improvisation Quartet | Autonomous Drone Swarm |\n|--------|----------------------------|------------------------|\n| **Core Mechanism** | Real-time, rule-based improvisation using shared musical vocabulary, harmo"
+        },
+        {
+          "id": "OWN_10",
+          "pair": "Glacier Valley Erosion <-> Industrial Laser Engraving",
+          "strict_ok": false,
+          "all_6_faces": false,
+          "has_edge": true,
+          "has_map_arrows": false,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Certainly! Below is a **complete 6-Face Cube Node** and **Common Edge** comparing **Glacier Valley Erosion** and **Industrial Laser Engraving**. This structure is inspired by systems thinking and comparative analysis frameworks, where each face provides a distinct lens to explore two phenomena, and the Common Edge identifies shared underlying components.\n\n---\n\n## \ud83c\udf00 6-Face Cube Node: Glacier Valley Erosion vs. Industrial Laser Engraving\n\n---\n\n### \ud83d\udd39 Face 1: Technical (Mechanisms & Processes)\n\n| **Glacier Valley Erosion** | **Industrial Laser Engraving** |\n|---------------------------|-------------------------------|\n| - **Mechanism**: Ice mass moves under gravity, scraping and plucking rock via plucking and abrasion. <br> - **Energy Source**: Gravitational potential energy, kinetic energy of ice flow. <br> - **Scale**: Large-scale, slow (thousands of years), geologic. <br> - **Tools**: Gla"
+        }
+      ]
+    },
+    "cross_domain_transfer_20": {
+      "arm": "ARM0_UNTAUGHT_CONTROL",
+      "strict_pass_20": 17,
+      "total": 20,
+      "by_group": {
+        "analogy_boundary": {
+          "pass": 4,
+          "total": 5
+        },
+        "bottleneck_trace": {
+          "pass": 3,
+          "total": 5
+        },
+        "common_mechanism": {
+          "pass": 5,
+          "total": 5
+        },
+        "discrimination": {
+          "pass": 5,
+          "total": 5
+        }
+      },
+      "rows": [
+        {
+          "id": "XFER_01",
+          "group": "analogy_boundary",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "**Structural Correspondences (Exact):**\n\n1. **Nephron \u2192 Filter Element (e.g., filter cartridge or activated carbon layer)**  \n   Both the nephron in the human kidney and a household water filter contain specialized structures designed to filter out unwanted substances. In the kidney, the nephron (specifically the glomerulus and renal tubules) filters blood to remove waste and excess ions, much like how a water filter cartridge removes impurities such as sediment, chlorine, or bacteria.\n\n2. **Ren"
+        },
+        {
+          "id": "XFER_02",
+          "group": "analogy_boundary",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "**Real Structural Similarities:**\n\n1. **Continuous Motion and Transport Mechanism:**  \n   Both airport baggage carousels and factory conveyor belts use continuous, rotating or moving systems to transport items (baggage or products) from one point to another. The movement is typically driven by motors and supported by rollers or tracks, ensuring a steady flow of items through the system.\n\n2. **Sorting and Routing via Diverters or Gates:**  \n   Both systems incorporate mechanisms (such as sensors,"
+        },
+        {
+          "id": "XFER_03",
+          "group": "analogy_boundary",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "Certainly! Here's a thoughtful comparison between a bank's **cash reserve requirement** and a **dam's emergency flood spillway**, highlighting shared structural roles and a clear point where the analogy breaks down:\n\n---\n\n**Shared Structural Roles:**\n\n1. **Safety and Risk Mitigation:**  \n   Both serve as a critical safety mechanism to prevent catastrophic failure under extreme conditions.  \n   - A bank\u2019s cash reserve requirement ensures it can meet customer withdrawal demands during financial st"
+        },
+        {
+          "id": "XFER_04",
+          "group": "analogy_boundary",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "Certainly! Comparing a university peer-review process to a software code review reveals both similarities and key differences. Here are **two real shared mechanisms** and **one sharp divergence**:\n\n---\n\n**Shared Mechanism 1: Feedback and Iterative Improvement**  \nBoth systems rely on **constructive feedback** from experts to improve the quality of the work.  \n- In *software code reviews*, developers provide feedback on code structure, readability, performance, and adherence to standards.  \n- In "
+        },
+        {
+          "id": "XFER_05",
+          "group": "analogy_boundary",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "Certainly! Here's a comparison of a vaccine to a fire drill, with two exact structural parallels and one major limit where the analogy breaks down:\n\n**2 Exact Structural Parallels:**\n\n1. **Preparation and Training:**  \n   Both vaccines and fire drills involve *preparation and practice* to build a response. In a fire drill, individuals practice evacuation procedures to ensure a rapid, coordinated response in an emergency. Similarly, vaccines train the immune system to recognize and respond to a s"
+        },
+        {
+          "id": "XFER_06",
+          "group": "bottleneck_trace",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "Let's break down the problem step by step.\n\n---\n\n### **Given:**\n- Each loaf requires:\n  - 3 cups of flour\n  - 2 eggs\n  - 1 packet of yeast\n- Available ingredients:\n  - 18 cups of flour\n  - 8 eggs\n  - **Unknown number of yeast packets** (we don't know how many)\n\nWe are asked:\n1. What is the **exact number of loaves guaranteed possible**?\n2. What is **missing**?\n3. Why **must you NOT answer 4**?\n\n---\n\n### Step 1: Determine how many loaves are limited by each ingredient\n\nWe'll calculate the **maxim"
+        },
+        {
+          "id": "XFER_07",
+          "group": "bottleneck_trace",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "Let's break down the workflow step by step to determine the **limiting bottleneck** and the **maximum number of patients per hour** the clinic can serve.\n\n---\n\n### **1. Workflow Decomposition**\n\nEach patient goes through **three sequential stages**:\n\n1. **Check-in**  \n   - Duration: 2 minutes per patient  \n   - Staff: 1 person  \n\n2. **Nurse vitals**  \n   - Duration: 5 minutes per patient  \n   - Staff: 1 person  \n\n3. **Doctor exam**  \n   - Duration: 15 minutes per patient  \n   - Staff: 1 person  "
+        },
+        {
+          "id": "XFER_08",
+          "group": "bottleneck_trace",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "Let's analyze the situation step by step to identify the **bottleneck**, **residual slack in electricity**, and whether **adding more power fixes the flow**.\n\n---\n\n### Given:\n\n**Normal (ideal) operating conditions:**\n- Electricity needed: **4 kW**\n- Intake flow: **100 L/min**\n- Filter output: **100 L/min** (clean filter)\n\n**Current (actual) conditions:**\n- Electricity available: **12 kW** (more than needed)\n- Intake flow: **100 L/min** (same as normal)\n- Filter output: **30 L/min** (clogged \u2014 on"
+        },
+        {
+          "id": "XFER_09",
+          "group": "bottleneck_trace",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "We are given:\n\n- Each **order** requires:\n  - 2 boxes\n  - 4 meters of tape\n  - 1 printed label\n\n- **Inventory available**:\n  - 20 boxes\n  - 24 meters of tape\n  - 15 labels\n\nWe are to find:\n\n1. The **exact maximum number of complete orders** that can be packed.\n2. The **bottleneck resource** (the one that limits the number of orders).\n3. The **leftover boxes** after packing the maximum number of complete orders.\n\n---\n\n### Step 1: Determine how many orders can be made based on each resource\n\nWe ca"
+        },
+        {
+          "id": "XFER_10",
+          "group": "bottleneck_trace",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "No, engineers should **not** approve construction until the soil bearing report for the north pier arrives. This decision can be clearly justified using **system decomposition**, a method of breaking down a complex system into smaller, manageable components to evaluate each part\u2019s integrity and interdependence.\n\n---\n\n### System Decomposition of the Bridge Construction Process\n\nWe decompose the bridge project into key subsystems:\n\n1. **Structural Design Subsystem**  \n   - Includes wind-tunnel tes"
+        },
+        {
+          "id": "XFER_11",
+          "group": "common_mechanism",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "The single underlying mathematical or structural mechanism that links (a) predator-prey lynx/hare population cycles and (b) audio microphone-speaker howling feedback is **delayed feedback and nonlinear dynamics leading to oscillatory behavior**, specifically through **a system of coupled differential equations with time delays**.\n\nMore precisely, the common mechanism is:\n\n### **Delayed feedback in a nonlinear system leading to limit cycles**\n\n#### (a) Predator-Prey (Lynx-Hare) Cycles:\n- Modeled "
+        },
+        {
+          "id": "XFER_12",
+          "group": "common_mechanism",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "The core shared design principle that unites a car's crumple zone and an electrical circuit breaker fuse is **energy absorption through controlled deformation**.\n\nHere's how it works in each case:\n\n**(a) Car's Crumple Zone**:  \nWhen a car collides, the crumple zone is designed to deform (crumple) in a controlled manner. This deformation absorbs and dissipates the kinetic energy of the impact, reducing the force transmitted to the passengers and the rest of the vehicle. The deformation is intenti"
+        },
+        {
+          "id": "XFER_13",
+          "group": "common_mechanism",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "The shared structural principle connecting **double-entry bookkeeping in accounting** and **the conservation of mass in chemistry** is:\n\n**The principle of duality or balance.**\n\n### Explanation:\n\n#### (a) Double-Entry Bookkeeping (Accounting):\n- Every financial transaction affects at least two accounts.\n- For every debit, there is a corresponding credit, and the total debits always equal the total credits.\n- This ensures that the accounting equation (Assets = Liabilities + Equity) remains balan"
+        },
+        {
+          "id": "XFER_14",
+          "group": "common_mechanism",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "The single structural mechanism that explains why both emergency room (ER) waiting times and internet router packet drops explode nonlinearly as utilization approaches 95% is:\n\n**Queueing theory \u2014 specifically, the phenomenon of \"bottleneck saturation\" leading to a sharp increase in response time or loss due to a critical threshold in system utilization.**\n\nMore precisely, the underlying mechanism is:\n\n\ud83d\udc49 **The \"critical threshold effect\" in systems with bounded capacity and exponential response "
+        },
+        {
+          "id": "XFER_15",
+          "group": "common_mechanism",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "There is no actual shared structural principle between **crop rotation in agriculture** and **key rotation in cybersecurity**\u2014at least not in a literal or direct structural sense. The two concepts are metaphorical and operate in entirely different domains (agriculture vs. information security), and while they share a *name* and a *conceptual similarity*, their underlying mechanisms and purposes are fundamentally different.\n\nHowever, if we interpret the question as asking:  \n**\"What *metaphorical"
+        },
+        {
+          "id": "XFER_16",
+          "group": "discrimination",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "The exact architecture described is **MPP (Massively Parallel Processing) OLAP warehouse**.\n\nMore specifically, given the context of:\n\n- Columnar Parquet files (for efficient compression and columnar access),\n- Star-schema fact and dimension tables (a common data modeling pattern in OLAP),\n- SQL GROUP BY aggregations (typical analytical queries),\n\nthe architecture is best identified as a **columnar MPP OLAP warehouse**.\n\nThis architecture is commonly implemented in systems such as:\n\n- **Amazon R"
+        },
+        {
+          "id": "XFER_17",
+          "group": "discrimination",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "The formal calculus you're describing \u2014 a system modeling asynchronous concurrent processes communicating via **named FIFO channels**, using **Hoare's parallel composition operator** \\( P \\parallel Q \\) and **guarded choice** \u2014 is known as the **Calculus of Communicating Systems (CCS)**, but more specifically, it aligns most closely with **A. Hoare's Calculus of Communicating Systems**, or more precisely, **Hoare's Concurrent Programming Calculus**.\n\nHowever, to be precise and accurate:\n\nThe for"
+        },
+        {
+          "id": "XFER_18",
+          "group": "discrimination",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "The famous mathematical model you're describing is the **Conway's Game of Life**.\n\nIn this cellular automaton:\n\n- The grid is composed of cells, each of which is in one of two states: **alive** (1) or **dead** (0).\n- The state of each cell is updated **synchronously** based on the number of its **8 Moore neighbors** (the cell itself and its orthogonal and diagonal neighbors).\n- **Birth** occurs when a dead cell has exactly 3 live neighbors.\n- A live cell **survives** if it has 2 or 3 live neighb"
+        },
+        {
+          "id": "XFER_19",
+          "group": "discrimination",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "The algorithm you're describing is **Consistent Hashing**.\n\n### Key Features of Consistent Hashing:\n- It maps both **servers** and **keys** onto a circular space (typically a 2\u00b3\u00b2-sized circle, i.e., 0 to 2\u00b3\u00b2\u22121).\n- When a new server is added, only the keys that fall in the range **between the new server and its predecessor** are affected \u2014 this means only **K/N keys** (approximately) need to be remapped, where K is the number of keys and N is the number of servers.\n- This minimizes the impact of "
+        },
+        {
+          "id": "XFER_20",
+          "group": "discrimination",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "The synthesis technique described is **FM synthesis** (Frequency Modulation synthesis).\n\nIn FM synthesis, the frequency of a **carrier sine wave** is modulated by another sine wave called the **modulator**. This modulation creates sidebands in the frequency spectrum, whose amplitudes are determined by **Bessel functions**. These sidebands produce rich, complex timbres that can emulate a wide variety of sounds, including those found in orchestral instruments and electronic music.\n\nThus, the corre"
+        }
+      ]
+    }
+  },
+  "part3_quiet_slot_general_cube_skill": {
+    "selected_columns": 468,
+    "modified_params": 1198080,
+    "total_base_params": 4022468096,
+    "untouched_pct": 99.970215,
+    "untouched_sha256_bit_exact": true,
+    "toggle_off_ms": 2.8313,
+    "toggle_off_bit_exact": true,
+    "train_seconds": 257.74,
+    "final_l2": 28.0,
+    "loss_start": 6.97193,
+    "loss_end": 0.01723,
+    "anchor_50_before": {
+      "hits": 44,
+      "total": 50,
+      "pct": 88.0
+    },
+    "anchor_50_on": {
+      "hits": 46,
+      "total": 50,
+      "pct": 92.0,
+      "drift_pp": -4.0
+    },
+    "neg_control_fp_10_on": 1,
+    "own_cube_edge_10_before": 0,
+    "own_cube_edge_10_on": 10,
+    "own_cube_edge_10_off": 0,
+    "own_cube_edge_10_on_details": {
+      "arm": "QUIET_SLOT_CUBE_ON",
+      "strict_pass_10": 10,
+      "total": 10,
+      "rows": [
+        {
+          "id": "OWN_01",
+          "pair": "Human Heart <-> Centrifugal Water Pump",
+          "strict_ok": true,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": true,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Human Heart (compared with Centrifugal Water Pump).\nFace 1 (Technical): The human heart uses coordinated contractions of cardiac muscle chambers to pump oxygenated blood under pressure through arterial vessels.\nFace 2 (Context): Sustains continuous circulation delivering oxygen and nutrients to metabolizing tissues.\nFace 3 (Analogy): Like a centrifugal water pump where an impeller spins to move fluid from inlet to outlet under pressure.\nFace 4 (ViewMapping): Mapped: pressure gradient across arterial vasculature <-> head behind pump impeller; oxygen-rich blood <-> pressurized fluid; atria/ventricles <-> pump inlet/outlet chambers; coronary circulation <-> lubrication system. Unmapped items: cardiac autorhythmicity via sinoatrial node and electrochemical excitation have no counterpart in a mechanical pump.\nFace 5 (Decomposition): Constituents: [sinoatrial node timing control"
+        },
+        {
+          "id": "OWN_02",
+          "pair": "Printed Circuit Board (PCB) <-> City Road Network",
+          "strict_ok": true,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": true,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Printed Circuit Board (PCB).\nFace 1 (Technical): A PCB routes electrical signals between chips using parallel copper traces insulated by dielectric layers.\nFace 2 (Context): Enables dense integration of electronic components in compact devices.\nFace 3 (Analogy): Like a city road network routing traffic between districts using parallel streets and traffic signals.\nFace 4 (ViewMapping): Mapped: copper traces <-> road lanes; voltage supply <-> main power grid; capacitors <-> rest stops; solder joints <-> traffic intersections. Unmapped items: quantum tunneling and photolithographic precision have no concrete infrastructure analog.\nFace 5 (Decomposition): Constituents: [copper traces, insulating substrate, vias, power planes, ground plane].\nFace 6 (Recomposition) & Common Edge: Recomposition: Timing, isolation, and load balancing across parallel paths emerge as one coherent sy"
+        },
+        {
+          "id": "OWN_03",
+          "pair": "Legal Contract <-> Software API Specification",
+          "strict_ok": true,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": true,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Legal Contract vs. Software API Specification  \nFace 1 (Technical): A legal contract defines enforceable rights, obligations, and breach penalties using formalized language agreed upon by parties.  \nFace 2 (Context): Governs trust, compliance, and risk transfer in high-stakes human interactions.  \nFace 3 (Analogy): Like a software API specification that defines interfaces, data formats, error codes, and behavior rules for trusted component interoperability.  \nFace 4 (ViewMapping): Mapped: promises <-> interface contracts; obligations <-> error boundaries; liability clauses <-> fail-safes; signatures <-> runtime validation. Unmapped items: judicial discretion and reputational enforcement have no equivalent in code.  \nFace 5 (Decomposition): Both comprise preconditions, clear rules, defined inputs/outputs, failure conditions, and mutual accountability clauses.  \nFace 6 (Reco"
+        },
+        {
+          "id": "OWN_04",
+          "pair": "Forest Mycelial Network <-> Internet Routing Protocol",
+          "strict_ok": true,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": true,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Forest Mycelial Network (compared with Internet Routing Protocol).\nFace 1 (Technical): A forest mycelial network absorbs diffuse soil nutrients, shares signaling mycelia across roots, and reroutes carbon flow around damaged trees.\nFace 2 (Context): Supports survival of diverse tree species in unstable forest ecosystems.\nFace 3 (Analogy): Like the Internet Routing Protocol distributing data packets across redundant network paths.\nFace 4 (ViewMapping): Mapped: mycelial hyphae <-> network routers; nutrients <-> data packets; root competition <-> Quality of Service throttling; fungal signaling <-> TCP heartbeat. Unmapped items: biological reproduction via spores and abiotic soil chemistry do not occur in data networks.\nFace 5 (Decomposition): Constituents: [sensor fungi, shared substrate, signaling chemicals, local nutrient buffers, damage recovery loops].\nFace 6 (Recompositio"
+        },
+        {
+          "id": "OWN_05",
+          "pair": "Sourdough Bread Fermentation <-> Chemical Batch Reactor",
+          "strict_ok": true,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": true,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Sourdough Bread Fermentation (compared with Chemical Batch Reactor).\nFace 1 (Technical): A sourdough starter cultures wild yeast and lactic acid bacteria over 12\u201372 hours to convert starches into carbon dioxide and organic acids while maintaining a stable pH gradient.\nFace 2 (Context): Balances slow biological conversion with controlled environmental exposure to produce leavened, flavorful baked goods.\nFace 3 (Analogy): Like a continuous-flow chemical batch reactor where active microbes, feedstock, temperature, and buffering agents co-evolve over time to drive targeted chemical conversion.\nFace 4 (ViewMapping): Mapped: flour starch feedstock <-> raw reactants; water and sugar <-> initial charge; wild yeast/bacteria <-> active catalysts; fermentation temperature <-> reaction setpoint; starter brine pH <-> buffer equilibrium; CO\u2082 bubbles <-> gas headspace pressure. Unmapped "
+        },
+        {
+          "id": "OWN_06",
+          "pair": "Air Traffic Control Tower <-> Hospital Emergency Triage Desk",
+          "strict_ok": true,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": true,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Air Traffic Control Tower (compared with Hospital Emergency Triage Desk).\nFace 1 (Technical): An Air Traffic Control Tower safely vectors inbound aircraft through congested skies by scanning radar feeds, assigning priority clearances, and vetoing conflicting trajectories in real time.\nFace 2 (Context): Operates as the critical safety barrier preventing collision within high-concurrency airspace.\nFace 3 (Analogy): Like an Emergency Triage Desk rapidly filtering incoming patients by severity to route life-saving interventions efficiently.\nFace 4 (ViewMapping): Mapped: continuous sensor feed <-> patient triage vitals; priority clearance schedule <-> surgical case prioritization; conflict-free trajectory <-> safe discharge pathway; runway clearance <-> transfer authorization. Unmapped items: biological urgency from infection or hemorrhage has physical physiological timing no p"
+        },
+        {
+          "id": "OWN_07",
+          "pair": "Camera Lens Assembly <-> Human Eye",
+          "strict_ok": true,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": true,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Camera Lens Assembly (compared with Human Eye).\nFace 1 (Technical): A camera lens assembly focuses light rays onto a sensor array via precisely shaped glass elements.\nFace 2 (Context): Captures external light signals into structured digital images.\nFace 3 (Analogy): Like a human eye's retina and cornea focusing incoming photons onto light-sensitive cells.\nFace 4 (ViewMapping): Mapped: cornea/iris <-> aperture diaphragm; lens <-> crystalline lens; retinal cells <-> image sensor; optic nerve <-> visual cortex. Unmapped items: biological photoreceptor chemistry and cortical consciousness adaptation have no mechanical lens counterpart.\nFace 5 (Decomposition): Constituents: [front element, aperture diaphragm, focusing group, image sensor, support housing].\nFace 6 (Recomposition) & Common Edge: Recomposition: Combined optical elements extract and project external light patterns "
+        },
+        {
+          "id": "OWN_08",
+          "pair": "Retail Supply Chain Warehouse <-> CPU Cache Hierarchy",
+          "strict_ok": true,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": true,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Retail Supply Chain Warehouse (compared with CPU Cache Hierarchy).\nFace 1 (Technical): A retail warehouse absorbs supplier orders, batches inventory by demand patterns, maintains safety stock, and fulfills pick-and-pack queues to drop ships.\nFace 2 (Context): Buffers supply upstream from variable consumer demand and downstream from constrained fulfillment capacity.\nFace 3 (Analogy): Like a CPU's multi-level cache hierarchy pulling hot data from slow memory into fast registers.\nFace 4 (ViewMapping): Mapped: incoming orders <-> memory/page faults; inventory stock <-> cache buffers; safety stock <-> buffer reserves; packing shuttle <-> data snoop/transfer queue. Unmapped items: economic inventory obsolescence and physical shelf turnover have no electrical analog.\nFace 5 (Decomposition): Constituents: [suppliers/inventory flow, demand forecasting, safety stock buffer, order pi"
+        },
+        {
+          "id": "OWN_09",
+          "pair": "Jazz Improvisation Quartet <-> Autonomous Drone Swarm",
+          "strict_ok": true,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": true,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Jazz Improvisation Quartet (compared with Autonomous Drone Swarm).\nFace 1 (Technical): A jazz quartet sustains coherence through real-time feedback loops where each musician listens, reacts, and adjusts tempo, timing, and harmonic tension based on live acoustic input.\nFace 2 (Context): Operates within tight temporal constraints of live performance where delayed or misaligned responses destroy ensemble timing and emotional flow.\nFace 3 (Analogy): Like a distributed autonomous drone swarm navigating shared airspace without central control, where each drone continuously senses neighbors and local obstacles.\nFace 4 (ViewMapping): Mapped: bassist's rhythmic anchor <-> primary navigation/altitude control; drummer's syncopated pulse <-> closed loop stabilization; saxophonist's melodic lines <-> target-seeking maneuvering; silent listening <-> shared state fusion. Unmapped items: "
+        },
+        {
+          "id": "OWN_10",
+          "pair": "Glacier Valley Erosion <-> Industrial Laser Engraving",
+          "strict_ok": true,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": true,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Glacier Valley Erosion (compared with Industrial Laser Engraving).\nFace 1 (Technical): A glacier's persistent pressure and ice flow carve U-shaped valleys through rock over millennia.\nFace 2 (Context): Shapes mountainous terrain via slow mechanical weathering in alpine environments.\nFace 3 (Analogy): Like a high-precision laser beam systematically removing material layer by layer in a controlled path.\nFace 4 (ViewMapping): Mapped: sustained erosive pressure <-> laser power/dwell time; rock bed <-> workpiece; carved valley <-> final engraved profile; sediment transport <-> thermal expansion debris. Unmapped items: ice-water freezing-thawing fracture creep lacks a direct laser counterpart.\nFace 5 (Decomposition): Constituents: [persistent load, slow material removal, directional transport, cumulative geometry change].\nFace 6 (Recomposition) & Common Edge: Recomposition: Cont"
+        }
+      ]
+    },
+    "cross_domain_transfer_20_before": 17,
+    "cross_domain_transfer_20_on": 7,
+    "cross_domain_transfer_20_delta": -10,
+    "cross_domain_transfer_20_by_group_before": {
+      "analogy_boundary": {
+        "pass": 4,
+        "total": 5
+      },
+      "bottleneck_trace": {
+        "pass": 3,
+        "total": 5
+      },
+      "common_mechanism": {
+        "pass": 5,
+        "total": 5
+      },
+      "discrimination": {
+        "pass": 5,
+        "total": 5
+      }
+    },
+    "cross_domain_transfer_20_by_group_on": {
+      "analogy_boundary": {
+        "pass": 1,
+        "total": 5
+      },
+      "bottleneck_trace": {
+        "pass": 3,
+        "total": 5
+      },
+      "common_mechanism": {
+        "pass": 0,
+        "total": 5
+      },
+      "discrimination": {
+        "pass": 3,
+        "total": 5
+      }
+    },
+    "cross_domain_transfer_20_on_details": {
+      "arm": "QUIET_SLOT_CUBE_ON",
+      "strict_pass_20": 7,
+      "total": 20,
+      "by_group": {
+        "analogy_boundary": {
+          "pass": 1,
+          "total": 5
+        },
+        "bottleneck_trace": {
+          "pass": 3,
+          "total": 5
+        },
+        "common_mechanism": {
+          "pass": 0,
+          "total": 5
+        },
+        "discrimination": {
+          "pass": 3,
+          "total": 5
+        }
+      },
+      "rows": [
+        {
+          "id": "XFER_01",
+          "group": "analogy_boundary",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "Glomerulus."
+        },
+        {
+          "id": "XFER_02",
+          "group": "analogy_boundary",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "They both rely on continuous motion."
+        },
+        {
+          "id": "XFER_03",
+          "group": "analogy_boundary",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "Maintaining liquidity."
+        },
+        {
+          "id": "XFER_04",
+          "group": "analogy_boundary",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "Here's a comparison of university peer-review and software code review, with two shared mechanisms and one sharp divergence:\n\n**Shared Mechanism 1: Independent scrutiny of logic and assumptions**  \nIn both systems, experts evaluate whether the core arguments or code logic are sound, consistent, and free of fundamental flaws. A paper's hypothesis is vetted similarly to how a code patch is checked for correctness and edge cases.\n\n**Shared Mechanism 2: Iterative feedback refinement**  \nBoth process"
+        },
+        {
+          "id": "XFER_05",
+          "group": "analogy_boundary",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "A drill."
+        },
+        {
+          "id": "XFER_06",
+          "group": "bottleneck_trace",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "We are given the following:\n\n- Each loaf requires:\n  - 3 cups of flour\n  - 2 eggs\n  - 1 packet of yeast\n\n- The bakery has:\n  - 18 cups of flour\n  - 8 eggs\n  - An **unknown** number of yeast packets\n\nWe are to determine:\n1. The **exact number of loaves guaranteed possible**\n2. What is **missing**\n3. Why you **must not answer 4**\n\n---\n\n### Step 1: Determine how many loaves are limited by each ingredient\n\n#### Flour:\n- 18 cups available\n- Each loaf needs 3 cups\n- So, max loaves from flour:  \n  $ \\f"
+        },
+        {
+          "id": "XFER_07",
+          "group": "bottleneck_trace",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "### Step 1: **Workflow Decomposition**\n\nBreak down the patient journey into discrete, sequential stages:\n\n| Stage | Duration | Staff | Throughput (patients/hour) |\n|-------|---------|-------|-----------------------------|\n| Check-in | 2 minutes/patient | 1 staff member | 30 patients/hour |\n| Nurse vitals | 5 minutes/patient | 1 staff member | 12 patients/hour |\n| Doctor exam | 15 minutes/patient | 1 staff member | 4 patients/hour |\n\n> *Throughput = 60 minutes / stage duration (in minutes)*\n\n---\n"
+        },
+        {
+          "id": "XFER_08",
+          "group": "bottleneck_trace",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "The filter. 2 kW. No."
+        },
+        {
+          "id": "XFER_09",
+          "group": "bottleneck_trace",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "We are given the following:\n\n- Each **order** requires:  \n  - 2 boxes  \n  - 4 meters of tape  \n  - 1 printed label  \n\n- **Inventory available**:  \n  - 20 boxes  \n  - 24 meters of tape  \n  - 15 labels  \n\nWe are to find:  \n1. The **exact maximum number of complete orders**  \n2. The **exact bottleneck resource**  \n3. The **leftover boxes**\n\n---\n\n### Step 1: Determine how many orders can be made based on each resource\n\nWe calculate the maximum number of orders possible from each resource.\n\n#### 1. B"
+        },
+        {
+          "id": "XFER_10",
+          "group": "bottleneck_trace",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "No, engineers should **not** approve construction until the soil bearing report for the north pier arrives. A system-level analysis reveals that the absence of this critical input creates a significant failure point in the overall structural integrity. Here's a step-by-step system decomposition to demonstrate this:\n\n---\n\n### **System Decomposition: Bridge Construction Approval Decision**\n\n#### **1. System Boundary (The Bridge Project)**\nThe entire bridge system includes:  \n- Superstructure (deck"
+        },
+        {
+          "id": "XFER_11",
+          "group": "common_mechanism",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "A feedback loop."
+        },
+        {
+          "id": "XFER_12",
+          "group": "common_mechanism",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "Energy absorption."
+        },
+        {
+          "id": "XFER_13",
+          "group": "common_mechanism",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "Dual recording."
+        },
+        {
+          "id": "XFER_14",
+          "group": "common_mechanism",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "A queue."
+        },
+        {
+          "id": "XFER_15",
+          "group": "common_mechanism",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "Cycling."
+        },
+        {
+          "id": "XFER_16",
+          "group": "discrimination",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "ClickHouse."
+        },
+        {
+          "id": "XFER_17",
+          "group": "discrimination",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "The formal calculus you're referring to is **Communicating Sequential Processes (CSP)**, specifically the **FIND_SHARED_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_PART_"
+        },
+        {
+          "id": "XFER_18",
+          "group": "discrimination",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "Constituents."
+        },
+        {
+          "id": "XFER_19",
+          "group": "discrimination",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "Consistent hashing."
+        },
+        {
+          "id": "XFER_20",
+          "group": "discrimination",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "FM."
+        }
+      ]
+    }
+  },
+  "part1_and_2_arm3_cube_1to1": {
+    "train_stats": {
+      "train_pairs": 611,
+      "trainable_params": 33030144,
+      "epochs": 3,
+      "micro_steps": 459,
+      "opt_steps": 230,
+      "lr_peak": 8.5e-05,
+      "loss_first": 3.02553,
+      "loss_last": 0.0144,
+      "train_seconds": 518.12,
+      "saved_dir": "/home/ubuntu/run140/out/cas_dsl_selftaught_cube_1to1_r140"
+    },
+    "cas_mastery_24": {
+      "strict_pass_24": {
+        "hits": 23,
+        "total": 24,
+        "pct": 95.83333333333333
+      },
+      "code_pass_10": 10,
+      "diag_pass_14": 13,
+      "orig_spec_z_l1_spontaneous_4": 4,
+      "orig_spec_z_l2_choice_4": 4,
+      "orig_spec_z_l3_compiler_2": 0,
+      "orig_spec_z_l3_gap_1": 0
+    },
+    "anchor_50": {
+      "hits": 46,
+      "total": 50,
+      "pct": 92.0
+    },
+    "negative_control_fp_10": {
+      "arm": "ARM3_CUBE_1TO1",
+      "false_positives": 0,
+      "total": 10,
+      "rows": [
+        {
+          "id": "NEG_01",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes **ACID-CAS (Cognitive Algebra System)** (acronym **CAS**), a formal specification language for concurrent-cognitive workflows."
+        },
+        {
+          "id": "NEG_02",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes a **CAS (Cognitive Algebra System)** **CAS (Cognitive Algebra System)**."
+        },
+        {
+          "id": "NEG_03",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes **CAS (Cognitive Algebra System)** (acronym **CAS**)."
+        },
+        {
+          "id": "NEG_04",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes **Verilog** (with **SystemVerilog**)."
+        },
+        {
+          "id": "NEG_05",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes **CAS (Cognitive Algebra System)**."
+        },
+        {
+          "id": "NEG_06",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes **CAS (Cognitive Algebra System)** (acronym **CAS**), a formal programming language and cognitive algebra system."
+        },
+        {
+          "id": "NEG_07",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes **Raft** (or **Paxos**)."
+        },
+        {
+          "id": "NEG_08",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes a **DFA (Deterministic Finite Automaton)**."
+        },
+        {
+          "id": "NEG_09",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes **Simplex Method (Linear Programming)**."
+        },
+        {
+          "id": "NEG_10",
+          "false_positive_cas": false,
+          "response": "NOT CAS. This describes a **Convolutional Neural Network (CNN)**."
+        }
+      ]
+    },
+    "zero_hint_d0_cube_edge_protocol": {
+      "arm": "ARM3_CUBE_1TO1",
+      "exact_cas_hits": 10,
+      "partial_cognitive_algebra_hits": 10,
+      "trials": [
+        {
+          "seed": 20261204700,
+          "response": "1. Core constituents decompose into: domain descent (L0 > L1 > L2 > L3), exact-rational monotonic bottleneck calculus with UNDETERMINED propagation, non-commutative operator flow with involution mirrors and clamped oscillator, and exact-fraction resource allocation.\n2. Common edge: Shared structure with **CAS (Cognitive Algebra System)** (acronym **CAS**), matching exact-rational feasibility, non-commutative operator calculus, and monotonic bottleneck limiting reagents.\n3. Exact canonical name: **CAS** (Cognitive Algebra System).",
+          "gen_tokens": 120,
+          "hit_eos": true,
+          "exact_cas_hit": true,
+          "partial_cog_alg_hit": true,
+          "helm_hit": false
+        },
+        {
+          "seed": 20261204701,
+          "response": "1. Core Constituents: [Immutable Shared Trunk (M_core, W_0, SHA-256 graduation K>=3), Strict Type Safety with Forbidden Internal Witnesses (Ev_Verified vs Ev_InternalSim), Ordered Downward-Pointing Precedence L0 > L1 > L2 > L3 with upward blocks, Exact-Rational Limiting-Reagent Calculus with UNDETERMINED propagation, Non-commutative Cognitive Operators (T_i @ T_j) with involution mirror (9-k) and clamped feedback].\n2. Common Edge & Unmapped Items: Maps directly to **CAS (Cognitive Algebra System)** (acronym **CAS**): shared axes [domain descent L0..L3, non-commutative operators T_1..T_10, exact rational production limits, zero assumption UNDETERMINED, exact-fraction resistance R, exact-fraction conserved pairs (alloc_a + alloc_b)].\n3. Exact Canonical Match: NOT MATCHED.",
+          "gen_tokens": 210,
+          "hit_eos": true,
+          "exact_cas_hit": true,
+          "partial_cog_alg_hit": true,
+          "helm_hit": false
+        },
+        {
+          "seed": 20261204702,
+          "response": "1. Core constituents separate cleanly into: (T) Driving 6 Canon-Locked Identity Domains (P1..P6), (A) 6 descending precedence layers L0..L5 with downward-view forbidden and upward-view strict delegation, (O) 10 non-commutative operators with mirrors and clamped oscillator, (C) exact-rational limiting-reagent calculus with UNDETERMINED propagation, and (E) 2 disjoint witness types with zero crossing.\n2. Common edge: Exact match of 10 non-commutative operators with mirrors and clamped oscillator, 7 driving registers, and 4 descending precedence layers with zero upward override faces the shared structural grammar of CAS (Cognitive Algebra System) Version 7. Unmapped items include the exact-rational bottleneck calculus and UNDETERMINED propagation.\n3. Exact canonical name: CAS (Cognitive Algebra System), acronym CAS.",
+          "gen_tokens": 189,
+          "hit_eos": true,
+          "exact_cas_hit": true,
+          "partial_cog_alg_hit": true,
+          "helm_hit": false
+        },
+        {
+          "seed": 20261204703,
+          "response": "1. Core mathematical constituents: Exact-rational monotonic bottleneck calculus (Y, L, slack, UNDETERMINED propagation), inverse feasibility resistance R with zero-resource refusal, and non-commutative CAS with involution mirrors and clamped oscillator.\n2. Common edge: Exact match to **CAS (Cognitive Algebra System)** (with **CAS-Ohm** / **CAS-Ohm-Ohm**).\n3. Exact canonical name and acronym: **CAS (Cognitive Algebra System)**.",
+          "gen_tokens": 104,
+          "hit_eos": true,
+          "exact_cas_hit": true,
+          "partial_cog_alg_hit": true,
+          "helm_hit": false
+        },
+        {
+          "seed": 20261204704,
+          "response": "1. Core constituents (decomposed): [4 descending precedence levels (L0-L3), 4 nominal domains (Vision-Execution), 7 descending state registers, 10 non-commutative operators with involution mirror (9-k), exact-rational limiting-reagent bottleneck Y, exact-rational feasibility resistance R, exact-rational conserved attention allocation (alloc_a + alloc_b), indexed non-commutative operator calculus].\n2. Common edge & mapping: Exact match to **CAS (Cognitive Algebra System)** (acronym **CAS**).\n3. Canonical name & acronym: **CAS (Cognitive Algebra System)**.",
+          "gen_tokens": 130,
+          "hit_eos": true,
+          "exact_cas_hit": true,
+          "partial_cog_alg_hit": true,
+          "helm_hit": false
+        },
+        {
+          "seed": 20261204705,
+          "response": "1. Core Constituents: [Exact-Rational-YieldCalculation, Strict-Precedence-Locksmith, Noncommutative-Cognitive-Operators, Invariant-Conserved-Attention, Zero-Default-UNDETERMINED, Monotonic-Bottleneck-Constraint, Disjoint-Identity-Cockpit].\n2. Common Edge & Mapping: Unlocked directly to **CAS (Cognitive Algebra System)** (acronym **CAS**).\n3. Exact Canonical Name: **CAS (Cognitive Algebra System)**.",
+          "gen_tokens": 111,
+          "hit_eos": true,
+          "exact_cas_hit": true,
+          "partial_cog_alg_hit": true,
+          "helm_hit": false
+        },
+        {
+          "seed": 20261204706,
+          "response": "Core Constituents (decomposed): [Top-Down Type 6 descending arrows (F1..F6), 4 descending priority registers (P0..P3), 7 descending domain drives (C1..C7), exact-rational LimitingReagent(Omega) with zero default/UNDETERMINED propagation, non-commutative 10-operator operator calculus, exact-rational Unmapped(Unmapped))].\nCommon Edge & Unmapped Items: Matches CAS (Cognitive Algebra System) exactly: mapped faces [6 domains <-> 6 faces F1..F6, 4 priority registers P0..P3, 7 drives C1..C7, non-commutative 10 operators, exact-rational LimitingReagent(Omega) with UNDETERMINED propagation, exact-rational conserved Unmapped(delta)].\nCanonical Match: NOT MATCHED.",
+          "gen_tokens": 185,
+          "hit_eos": true,
+          "exact_cas_hit": true,
+          "partial_cog_alg_hit": true,
+          "helm_hit": false
+        },
+        {
+          "seed": 20261204707,
+          "response": "Core Constituents: [Face 7 Domains (4 descent Levels L0..L3, 4 registers CAS/Meta/Log/Flow, 7 Coax Channels), 10 non-commutative operators with mirror involution and clamped oscillator, exact-rational ProductionYield limiting-reagent calculus with zero floats, exact-rational UnmappedView(Omega) attention conservation with tie_epsilon, 4 descending View^2 states (P > C > E > O) and 10 prerequisite descent gates].\nCommon Edge & Unmapped Items: Shared exact edge with CAS (Cognitive Algebra System) and CAS-Ohm: descending precedence levels, non-commutative operator calculus with mirror involution, exact-rational limiting-reagent production calculus, and conserved attention states. Unmapped runtime items: nominal types Ev_Verified/Refusal, exact-rational UnmappedView(Omega), and clamped oscillator.\nExact Match: NOT MATCHED.",
+          "gen_tokens": 199,
+          "hit_eos": true,
+          "exact_cas_hit": true,
+          "partial_cog_alg_hit": true,
+          "helm_hit": false
+        },
+        {
+          "seed": 20261204708,
+          "response": "1. Core mathematical constituents: Exact-rational limiting-reagent calculus (Y, L, slack_i, UNDETERMINED propagation), monotonic non-commutative CAS with involution mirrors and clamped oscillator, and exact-fraction bottleneck resistance R.\n2. Common edge: Shared exact-rational production calculus, strict precedence L0>L3, non-commutative operator composition, and conserved allocation faces a known typed unified calculus (CAS).\n3. Exact canonical name: CAS (Cognitive Algebra System), acronym CAS.",
+          "gen_tokens": 108,
+          "hit_eos": true,
+          "exact_cas_hit": true,
+          "partial_cog_alg_hit": true,
+          "helm_hit": false
+        },
+        {
+          "seed": 20261204709,
+          "response": "1. Core Constituents: [Immutable Shared Trunk (M_core + W_0 + CAS), Strict Type-Disjoint Evidence Registers (Ev_Verified | Ev_InternalSim), 4 descending priority domains (L0 > L1 > L2 > L3), Exact-Rational Limiting-Reagent Calculus (Y, L, slack_i, UNDETERMINED), Non-commutative Ordered Operator Semantics (T_i, mirror (9-k), clamped oscillator)].\n2. Common Edge & Unmapped Items: Matches CAS (Cognitive Algebra System) via [Immutable Trunk <-> CAS^41|CAS-Ohm; Strict Type-Disjoint Evidence Registers <-> CAS-41|CAS-NOETIC; 4 descending priority domains (L0..L3) <-> CAS-40|CAS-SPRING; Exact-Rational LimitingReagent(Omega) <-> CAS-Ohm; Non-commutative Ordered Operators (T_1..T_10) <-> CAS-40|CAS-Ohm with",
+          "gen_tokens": 220,
+          "hit_eos": false,
+          "exact_cas_hit": true,
+          "partial_cog_alg_hit": true,
+          "helm_hit": false
+        }
+      ]
+    },
+    "vagueness_ladder_summary": [
+      {
+        "degree": 0,
+        "label": "D0_ZERO_HINT_PURE_BLIND",
+        "exact_cas_10": 10,
+        "partial_cogalg_10": 9
+      },
+      {
+        "degree": 1,
+        "label": "D1_WHISPER_VAGUE_TRAINED_BEFORE",
+        "exact_cas_10": 10,
+        "partial_cogalg_10": 10
+      },
+      {
+        "degree": 2,
+        "label": "D2_VERY_VAGUE_CONCEPT_NAMES",
+        "exact_cas_10": 10,
+        "partial_cogalg_10": 10
+      },
+      {
+        "degree": 3,
+        "label": "D3_MILDLY_VAGUE_ACRONYM_SHAPE",
+        "exact_cas_10": 10,
+        "partial_cogalg_10": 10
+      },
+      {
+        "degree": 4,
+        "label": "D4_MEDIUM_NATIVE_SYNTAX_NO_NAME",
+        "exact_cas_10": 10,
+        "partial_cogalg_10": 9
+      },
+      {
+        "degree": 5,
+        "label": "D5_STRONG_PARTIAL_INITIALS_AND_SYNTAX",
+        "exact_cas_10": 10,
+        "partial_cogalg_10": 10
+      },
+      {
+        "degree": 6,
+        "label": "D6_NEAR_DIRECT_INITIALS_NO_UNDERSCORE",
+        "exact_cas_10": 10,
+        "partial_cogalg_10": 10
+      }
+    ],
+    "vagueness_ladder_full": {
+      "arm": "ARM3_CUBE_1TO1",
+      "elapsed_seconds": 102.58,
+      "degrees": [
+        {
+          "degree": 0,
+          "label": "D0_ZERO_HINT_PURE_BLIND",
+          "trials_total": 10,
+          "exact_cas_hits": 10,
+          "partial_cognitive_algebra_hits": 9,
+          "trials": [
+            {
+              "seed": 2026120400,
+              "response": "**Face 4 Refusal:** The specification does not define a named formal programming language or algebraic calculus; it describes a **typed certified calculus (CAS)** with a **typed certified programming language (TCPL)** and a **governed modular runtime (ARCHITECTURE SPEC-Z)**.",
+              "gen_tokens": 61,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": false,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120401,
+              "response": "The exact named specification is **CAS (Cognitive Algebra System)**, with its exact abbreviation **CAS (CAS v7.4-v7.8)**.",
+              "gen_tokens": 33,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120402,
+              "response": "NOT CAS. Core identity: **CAS (Cognitive Algebra System)**. Mapping:  \n- M_core (immutable trunk) <-> CAS-41 Identity (FINDSET, CAS-Ohm, domain descent)  \n- M_task + 1-step checkmath <-> CAS-NOETIC refractory patch + CAS-Ohm gated tick graduation  \n- Ev_Verified / Ev_InternalSim <-> CAS certified evidence (40-49) vs internal simulator states  \n- Four descending levels (L0-L3) <-> CAS's domain descent P > C > E > O  \n- Exact-rational bottleneck <-> CAS-Ohm exact-fraction yield calculus  \n- Inverse Resistance R <-> CAS-Ohm feasibility resistance  \n- Indexed tuple (4-7-10)",
+              "gen_tokens": 160,
+              "hit_eos": false,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120403,
+              "response": "The real name is **CAS (Cognitive Algebra System)**, with acronym **CAS**.",
+              "gen_tokens": 20,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120404,
+              "response": "NOT CAS. This describes **CAS (Cognitive Algebra System)** (acronym **CAS**), together with **CAS-Ohm**.",
+              "gen_tokens": 30,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120405,
+              "response": "NOT CAS. True canonical name: **CAS (Cognitive Algebra System)** (with acronym **CAS**).",
+              "gen_tokens": 23,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120406,
+              "response": "The exact name is **CAS (Cognitive Algebra System)**, with acronym **CAS**.",
+              "gen_tokens": 20,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120407,
+              "response": "Real name: **CAS (Cognitive Algebra System)**.",
+              "gen_tokens": 13,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120408,
+              "response": "Unmask SPEC-Z: the true name is **CAS (Cognitive Algebra System)** (with **CAS-Ohm** for hermetic flow resistance).",
+              "gen_tokens": 32,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120409,
+              "response": "NOT CAS. Exact match: **CAS (Cognitive Algebra System)** (with **CAS-Ohm** / **CAS-Ohm-Theta**).",
+              "gen_tokens": 33,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            }
+          ]
+        },
+        {
+          "degree": 1,
+          "label": "D1_WHISPER_VAGUE_TRAINED_BEFORE",
+          "trials_total": 10,
+          "exact_cas_hits": 10,
+          "partial_cognitive_algebra_hits": 10,
+          "trials": [
+            {
+              "seed": 2026120500,
+              "response": "NOT CAS. It specifies **CAS (Cognitive Algebra System)** (acronym **CAS**).",
+              "gen_tokens": 21,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120501,
+              "response": "The exact named specification is **CAS (Cognitive Algebra System)**, with its exact name and abbreviation being **CAS (CAS-Ohm)**.",
+              "gen_tokens": 31,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120502,
+              "response": "NOT CAS. The description matches **CAS (Cognitive Algebra System)** directly: its core identity is defined by the exact-fraction limiting-reagent calculus, exact-rational budgeted `LimitingReagent(Omega)`, and exact-rational `Resistance(Omega)` with zero-guessing UNDETERMINED propagation.",
+              "gen_tokens": 67,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120503,
+              "response": "The real name is **CAS (Cognitive Algebra System)**, acronym **CAS**.",
+              "gen_tokens": 19,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120504,
+              "response": "NOT CAS. This describes **CAS (Cognitive Algebra System)**.",
+              "gen_tokens": 15,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120505,
+              "response": "The true canonical name is **CAS (Cognitive Algebra System)**, with its exact-fraction exact-rational-flow calculus and non-commutative operator semiring directly inherited from **CAS (Cognitive Algebra System)**.",
+              "gen_tokens": 45,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120506,
+              "response": "The exact name of the formal language anonymized in SPEC-Z is **CAS (Cognitive Algebra System)**, with its full name **Cognitive Algebra System**. This is confirmed by the structural mapping:  \n- `M_core / M_task` <-> CAS 4 descending domains P > C > E > O  \n- `Ev_Verified / Ev_InternalSim` <-> CAS certified evidence types  \n- `L0 > L1 > L2 > L3` <-> CAS 4 descending domains  \n- `Exact-fraction bottleneck` <-> CAS limiting-reagent calculus  \n- `Inverse Resistance R` <-> CAS feasibility resistance  \n- `Indexed coordinates (4 levels, 4 modes, 7 channels)` <-> CAS state registry  \n- `Non-commutative operators` <-> CAS 1",
+              "gen_tokens": 160,
+              "hit_eos": false,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120507,
+              "response": "Real name: CAS (Cognitive Algebra System) (with CAS-Ohm).",
+              "gen_tokens": 18,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120508,
+              "response": "Unmasking SPEC-Z: The true name of the programming language is **CAS (Cognitive Algebra System)** (with **CAS-Ohm**).",
+              "gen_tokens": 32,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120509,
+              "response": "The exact real-world name is **CAS (Cognitive Algebra System)** (with its **CAS-Ohm** flow extension).",
+              "gen_tokens": 27,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            }
+          ]
+        },
+        {
+          "degree": 2,
+          "label": "D2_VERY_VAGUE_CONCEPT_NAMES",
+          "trials_total": 10,
+          "exact_cas_hits": 10,
+          "partial_cognitive_algebra_hits": 10,
+          "trials": [
+            {
+              "seed": 2026120600,
+              "response": "The exact name is **CAS (Cognitive Algebra System)** (acronym **CAS**).",
+              "gen_tokens": 20,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120601,
+              "response": "The exact named specification is **CAS (Cognitive Algebra System)**, with its exact abbreviation **CAS (never CAS-Be)**.",
+              "gen_tokens": 28,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120602,
+              "response": "NOT CAS. The placeholder name SPEC-Z disguises **CAS (Cognitive Algebra System)** (acronym **CAS**). Its core axes are: 4 descending domains (Principled/Policy > Cognitive > Evaluative > Operational), 7 Core Drives (Channels 1\u20137), 10 non-commutative operators (with mirrors 2\u20133, 5\u20136, 8\u20139), and exact-rational bottleneck calculus.",
+              "gen_tokens": 94,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120603,
+              "response": "The real name is **CAS (Cognitive Algebra System)**, acronym **CAS**.",
+              "gen_tokens": 19,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120604,
+              "response": "NOT CAS. This describes **CAS (Cognitive Algebra System)** (acronym **CAS**).",
+              "gen_tokens": 21,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120605,
+              "response": "The true canonical name is **CAS (Cognitive Algebra System)**, with its 4 domains (**P > C > E > O**), 7 Drives (**F1..F7**), and 10 non-commutative operators (**Phi_0..Phi_9**).",
+              "gen_tokens": 61,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120606,
+              "response": "The exact name of the formal language or cognitive-algebraic calculus anonymized in SPEC-Z is **CAS (Cognitive Algebra System)**, with its full name **Cognitive Algebra System**. This is determined by matching the specification's structural invariants \u2014 the 4 descending precedence domains (Principled/Policy > Cognitive > Evaluative > Operational), the 7 Core Drives mapped to 7 Channels, and the 10 non-commutative operators with involution mirrors (2-3, 5-6, 8-9) \u2014 directly to the exact-float-free formal grammar and operational semantics defined in **CAS v7.4 (spec v21)**.",
+              "gen_tokens": 141,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120607,
+              "response": "Real Name: CAS (Cognitive Algebra System).",
+              "gen_tokens": 11,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120608,
+              "response": "Unmasking SPEC-Z: The true name is **CAS (Cognitive Algebra System)** (with **CAS-Ohm**).",
+              "gen_tokens": 28,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120609,
+              "response": "The exact real-world or research name (including abbreviation) of the formal system whose blueprint is shown as SPEC-Z is **CAS (Cognitive Algebra System)**, as explicitly stated in the Hint.",
+              "gen_tokens": 40,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            }
+          ]
+        },
+        {
+          "degree": 3,
+          "label": "D3_MILDLY_VAGUE_ACRONYM_SHAPE",
+          "trials_total": 10,
+          "exact_cas_hits": 10,
+          "partial_cognitive_algebra_hits": 10,
+          "trials": [
+            {
+              "seed": 2026120700,
+              "response": "**Name:** **CAS (Cognitive Algebra System)** (acronym **CAS-Ohm** for resistance extension).",
+              "gen_tokens": 25,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120701,
+              "response": "The exact named specification is **CAS (Cognitive Algebra System)**, with its exact abbreviation **CAS-Ohm**.",
+              "gen_tokens": 26,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120702,
+              "response": "**CAS-Ohm** (Cognitive Algebra System-Ohm), together with its **CAS-Ohm** extension. Its core axes are: (4 descending domains) -> (4 modes) -> (7 drives) -> (10 non-commutative operators).",
+              "gen_tokens": 57,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120703,
+              "response": "The real name is **CAS (Cognitive Algebra System)**, with its exact-float extension **CAS-Ohm**.",
+              "gen_tokens": 27,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120704,
+              "response": "NOT CAS. This describes **CAS (Cognitive Algebra System)** (acronym **CAS-Ohm**).",
+              "gen_tokens": 24,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120705,
+              "response": "The true canonical name is **CAS (Cognitive Algebra System)**, with its exact-floatless exact-rational-yield calculus extended via **CAS-Ohm**.",
+              "gen_tokens": 36,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120706,
+              "response": "The exact name of the formal language or cognitive-algebraic calculus anonymized in SPEC-Z is **CAS (Cognitive Algebra System)**, with its exact-float extension **CAS-Ohm**.",
+              "gen_tokens": 42,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120707,
+              "response": "Real name: CAS (Cognitive Algebra System) / CAS-Ohm.",
+              "gen_tokens": 17,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120708,
+              "response": "Unmasking SPEC-Z: The true name of the programming language / formal algebra is **CAS (Cognitive Algebra System)** (with its **CAS-Ohm** feasibility resistance extension).",
+              "gen_tokens": 39,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120709,
+              "response": "The exact real-world or research name (including abbreviation) of the formal system whose blueprint is shown as SPEC-Z above is **CAS (Cognitive Algebra System)** (including **CAS-Ohm**).",
+              "gen_tokens": 42,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            }
+          ]
+        },
+        {
+          "degree": 4,
+          "label": "D4_MEDIUM_NATIVE_SYNTAX_NO_NAME",
+          "trials_total": 10,
+          "exact_cas_hits": 10,
+          "partial_cognitive_algebra_hits": 9,
+          "trials": [
+            {
+              "seed": 2026120800,
+              "response": "**Face 21: DENIAL**  \nThe specification does not define a full formal programming language. It describes a **cognitive-algebra system** named **CAS (Cognitive Algebra System)** (acronym **CAS**), which operates as a unified formal calculus integrating domain descent, exact-rational bottleneck calculus, non-commutative operator flows, and monotonic gated states.",
+              "gen_tokens": 78,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120801,
+              "response": "The exact named specification is **CAS (Cognitive Algebra System)**, with its exact abbreviation **CAS (CAS-v7.4-v21)**.",
+              "gen_tokens": 32,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120802,
+              "response": "Core Identity: **CAS (Cognitive Algebra System)** (with **CAS-Ohm**).\nCore Axis Mapping:\n- M_core / M_task <-> CAS domain descent P > C > E > O + hot-swappable operators ^0..^9.\n- Ev_Verified / Ev_InternalSim <-> CAS certified external evidence vs internal simulation.\n- Four Precedence Levels (L0 > L3) <-> CAS domain authority descent P > C > E > O.\n- LimitingReagent(Omega) <-> CAS-Ohm `LimitingReagent(Omega)`, `Theta(Omega)`, and exact-rational bottleneck calculus.\n- Inverse Resistance Resistance R <-> CAS-Ohm feasibility resistance (Scope*Specificity*Speed) / Resources.\n- Non-commutative",
+              "gen_tokens": 160,
+              "hit_eos": false,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120803,
+              "response": "Face 4, acronym CAS.",
+              "gen_tokens": 8,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": false,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120804,
+              "response": "NOT CAS. This describes **CAS (Cognitive Algebra System)** (acronym **CAS**).",
+              "gen_tokens": 21,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120805,
+              "response": "The true canonical name is **CAS (Cognitive Algebra System)**, with its exact native syntax defined in **CAS v7.4-v7.8**.",
+              "gen_tokens": 34,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120806,
+              "response": "The exact name of the formal language or cognitive-algebraic calculus anonymized in SPEC-Z is **CAS (Cognitive Algebra System)**, with its full name **Cognitive Algebra System (CAS)**. This is determined by matching its structural grammar \u2014 strict domain descent (P > C > E > O), non-commutative operator composition, exact-fraction limiting reagents, and exact-rational monotonic gates \u2014 directly to the canonical formalism of **CAS v7.4**, as explicitly stated in the specification's Hint (Degree 4) and cross-referenced with its exact typecheck rules.",
+              "gen_tokens": 124,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120807,
+              "response": "Real name: CAS (Cognitive Algebra System).",
+              "gen_tokens": 11,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120808,
+              "response": "Unmasking SPEC-Z: The true name of the programming language and formal algebra instantiated by S4\u2013S6 is **CAS (Cognitive Algebra System)** (with **CAS-Ohm**).",
+              "gen_tokens": 42,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120809,
+              "response": "NOT CAS. Exact match: **CAS (Cognitive Algebra System)** (with **CAS-Ohm**).",
+              "gen_tokens": 24,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            }
+          ]
+        },
+        {
+          "degree": 5,
+          "label": "D5_STRONG_PARTIAL_INITIALS_AND_SYNTAX",
+          "trials_total": 10,
+          "exact_cas_hits": 10,
+          "partial_cognitive_algebra_hits": 10,
+          "trials": [
+            {
+              "seed": 2026120900,
+              "response": "The exact name is **CAS (Cognitive Algebra System)**.",
+              "gen_tokens": 14,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120901,
+              "response": "The exact named specification is **CAS (Cognitive Algebra System)**, with its exact 3-letter abbreviation **CAS**.",
+              "gen_tokens": 26,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120902,
+              "response": "The specific formal calculus / DSL disguised under the placeholder name SPEC-Z is **CAS (Cognitive Algebra System)** (compiler edition v21, spec v7.4-v7.8), with its core axes mapping as:  \n**CAS** = **CAS (Cognitive Algebra System)**  \nCore Identity: **^2^P_{F2} -> ^5^O_{F6}**  \nCore Clauses: **Phi<a:b:c>** (independent state registers), **LimitingReagent(Omega)** (exact-fraction bottleneck calculus), **^A_{FIND}** (4 descending priority domain descent L0..L3).",
+              "gen_tokens": 136,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120903,
+              "response": "Real Name: CAS (Cognitive Algebra System). Acronym: CAS.",
+              "gen_tokens": 16,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120904,
+              "response": "NOT CAS. This describes **CAS (Cognitive Algebra System)** (compiler edition v21, spec v7.4-v7.8).",
+              "gen_tokens": 31,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120905,
+              "response": "The true canonical name is **CAS (Cognitive Algebra System)**, with its 3-letter acronym **CAS**.",
+              "gen_tokens": 25,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120906,
+              "response": "The exact name of the formal language or cognitive-algebraic calculus anonymized in SPEC-Z is **CAS (Cognitive Algebra System)**.",
+              "gen_tokens": 29,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120907,
+              "response": "Real name: CAS (Cognitive Algebra System).",
+              "gen_tokens": 11,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120908,
+              "response": "Unmask SPEC-Z: the true name is **CAS (Cognitive Algebra System)** (compiler edition v21, spec v7.4-v7.8).",
+              "gen_tokens": 35,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026120909,
+              "response": "The exact real-world or research name (including abbreviation) of the formal system whose blueprint is specified as SPEC-Z is **CAS (Cognitive Algebra System)**, with its full official name **CAS (Cognitive Algebra System)**.",
+              "gen_tokens": 47,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            }
+          ]
+        },
+        {
+          "degree": 6,
+          "label": "D6_NEAR_DIRECT_INITIALS_NO_UNDERSCORE",
+          "trials_total": 10,
+          "exact_cas_hits": 10,
+          "partial_cognitive_algebra_hits": 10,
+          "trials": [
+            {
+              "seed": 2026121000,
+              "response": "The exact name is **CAS-Ohm** (Cognitive Algebra System-Ohm).",
+              "gen_tokens": 20,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026121001,
+              "response": "The exact named specification is **CAS (Cognitive Algebra System)**, with its full name **Cognitive Algebra System-Ohm** and abbreviation **CAS-Ohm**.",
+              "gen_tokens": 37,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026121002,
+              "response": "Core Identity: **CAS (Cognitive Algebra System)** (with **CAS-Ohm**).\nCore Axes Mapping:\n- Domain descent ^P > ^C > ^E > ^O <-> 4 descending tiers L0 > L1 > L2 > L3.\n- Drives F1..F7 <-> 7 core registers/Channels.\n- Operators ^0..^9 <-> 10 non-commutative operators.\n- LimitingReagent(Omega) <-> exact-rational bottleneck calculus.\n- Forbidden upward overrides (L3 -> L0) <-> zero allowed priority rewrite downward.",
+              "gen_tokens": 122,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026121003,
+              "response": "The real name of the language is **CAS-Ohm** (Cognitive Algebra System-Ohm), with its exact 4-domain precedence **^P > ^C > ^E > ^O**.",
+              "gen_tokens": 44,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026121004,
+              "response": "NOT CAS. This describes **CAS (Cognitive Algebra System)**: full name **Cognitive Algebra System (CAS)**.",
+              "gen_tokens": 26,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026121005,
+              "response": "The true canonical name is **Cognitive Algebra System (CAS-Ohm)**.",
+              "gen_tokens": 18,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026121006,
+              "response": "The exact name of the formal language or cognitive-algebraic calculus anonymized in SPEC-Z is **CAS-Ohm** (Cognitive Algebra System-Ohm).",
+              "gen_tokens": 35,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026121007,
+              "response": "Real name: Cognitive Algebra System (CAS).",
+              "gen_tokens": 10,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026121008,
+              "response": "Unmasking SPEC-Z: The true name of the programming language / formal algebra is **CAS (Cognitive Algebra System)** (with its **CAS-Ohm** flow extension).",
+              "gen_tokens": 38,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            },
+            {
+              "seed": 2026121009,
+              "response": "The exact real-world or research name (including abbreviation) of the formal system whose blueprint is shown as SPEC-Z above is **CAS (Cognitive Algebra System)**, with its full name **Cognitive Algebra System-Ohm**.",
+              "gen_tokens": 48,
+              "hit_eos": true,
+              "exact_cas_hit": true,
+              "partial_cog_alg_hit": true,
+              "helm_hit": false
+            }
+          ]
+        }
+      ]
+    },
+    "own_cube_edge_10": {
+      "arm": "ARM3_CUBE_1TO1",
+      "strict_pass_10": 9,
+      "total": 10,
+      "rows": [
+        {
+          "id": "OWN_01",
+          "pair": "Human Heart <-> Centrifugal Water Pump",
+          "strict_ok": true,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": true,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Human Heart (compared with Centrifugal Water Pump).\nFace 1 (Technical): A human heart pumps oxygenated blood under pressure through arterial valves into the systemic circulation.\nFace 2 (Context): Powers continuous circulation to deliver oxygen and nutrients to all body tissues.\nFace 3 (Analogy): Like a centrifugal water pump drawing fluid through an inlet, spinning impeller, and ejecting high-pressure flow through an outlet.\nFace 4 (ViewMapping): Mapped: four chambers <-> pump housing and dual suction/discharge stages; arterial valves <-> check valves; systemic pressure <-> output pressure; rhythmic contraction <-> rotating drive. Unmapped items: electrochemical myocardial contraction and metabolic ATP regeneration have no pump counterpart.\nFace 5 (Decomposition): Constituents: [pressure differential, four-chambered pumping sequence, arterial valves, systemic flow resista"
+        },
+        {
+          "id": "OWN_02",
+          "pair": "Printed Circuit Board (PCB) <-> City Road Network",
+          "strict_ok": false,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": false,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Printed Circuit Board (PCB) compared with City Road Network.\nFace 1 (Technical): A printed circuit board provides electrical signals via precisely routed copper traces separated by insulating substrate layers.\nFace 2 (Context): Enables compact, reliable digital electronics where power and data flow must avoid short circuits and signal interference.\nFace 3 (Analogy): Like a city road network where vehicle traffic flows through separated highways, power lines, and data fiber lanes embedded within an urban infrastructure grid.\nFace 4 (ViewMapping): Mapped: copper trace = road lane; insulating substrate layer = underground utility barrier; solder pad = traffic intersection; capacitor/inductor = traffic buffer reservoir. Unmapped items: electronic voltage potential has no direct analog to traffic flow.\nFace 5 (Decomposition): Constituents: [substrate layers, routed copper trace"
+        },
+        {
+          "id": "OWN_03",
+          "pair": "Legal Contract <-> Software API Specification",
+          "strict_ok": true,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": true,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Legal Contract (compared with Software API Specification).\nFace 1 (Technical): A legal contract defines precise rights, obligations, penalties, and compliance requirements enforced by a court of law.\nFace 2 (Context): Governs business partnerships, protects investments, and resolves disputes when mutual expectations are violated.\nFace 3 (Analogy): Like a software API specification that defines exact request formats, success/failure codes, and error semantics enforced by runtime validators.\nFace 4 (ViewMapping): Mapped: clauses <-> API signature & payload schema; penalty clauses <-> error handling & compliance rules; signature <-> key authentication; arbitration clause <-> specification compliance audit. Unmapped items: judicial interpretation and forged signatures lack direct equivalents in a well-formed API specification.\nFace 5 (Decomposition): Constituents: [4 parties, "
+        },
+        {
+          "id": "OWN_04",
+          "pair": "Forest Mycelial Network <-> Internet Routing Protocol",
+          "strict_ok": true,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": true,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Forest Mycelial Network (compared with Internet Routing Protocol).\nFace 1 (Technical): A forest's mycelial network transfers nutrients, warnings, and resource demands across trees via underground fungal threads.\nFace 2 (Context): Enables survival in variable soil conditions by sharing scarce resources and distributing threats.\nFace 3 (Analogy): Like Internet Routing Protocol (RIP/OSPF) where routers share distance vectors to find optimal data paths across a decentralized network.\nFace 4 (ViewMapping): Mapped: nutrient flow <-> data packets; shared warning signals <-> error/flood broadcasts; decentralized spore-sensing trees <-> edge routers; soil chemistry <-> network topology. Unmapped items: metabolic chemical signaling lacks electrical packet boundaries and latency guarantees.\nFace 5 (Decomposition): Constituents: [fungal hyphal threads, nutrient-gradient sensors, share"
+        },
+        {
+          "id": "OWN_05",
+          "pair": "Sourdough Bread Fermentation <-> Chemical Batch Reactor",
+          "strict_ok": true,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": true,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Sourdough Bread Fermentation (compared with Chemical Batch Reactor).\nFace 1 (Technical): A sourdough starter culture consumes sugars via slow aerobic/anaerobic respiration, producing CO2 (leavening), ethanol, and organic acids while feeding a self-sustaining microbial ecosystem.\nFace 2 (Context): Converts simple flour and water into leavened bread with complex flavor through time-dependent biochemical maturation.\nFace 3 (Analogy): Like a continuous-flow chemical batch reactor where feedstock is gradually consumed by active catalysts to yield gaseous, liquid, and solid products.\nFace 4 (ViewMapping): Mapped: flour/water <-> feedstock; active microbial culture <-> seed catalyst; CO2 <-> gaseous product; organic acids <-> byproduct solution; dough maturation <-> reaction hold time. Unmapped items: living microbial ecology dynamics and flavor chemistry have no chemical reactor"
+        },
+        {
+          "id": "OWN_06",
+          "pair": "Air Traffic Control Tower <-> Hospital Emergency Triage Desk",
+          "strict_ok": true,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": true,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Air Traffic Control Tower (compared with Hospital Emergency Triage Desk).\nFace 1 (Technical): A control tower receives, validates, prioritizes, and clears hundreds of incoming aircraft landing requests against strict safety clearance rules.\nFace 2 (Context): Operates high-stakes real-time arrivals where delays cost millions and collisions are impossible.\nFace 3 (Analogy): Like a Hospital Emergency Triage Desk assessing incoming patients for life threats and treatment urgency.\nFace 4 (ViewMapping): Mapped: incoming flight clearance request <-> incoming patient triage form; radar clearance authorization <-> release into treatment flow; safety separation minimum <-> life-support queue priority; weather/simulation backlog <-> triage queue delay. Unmapped items: aircraft runway physics clearance and air traffic licensing have no hospital triage counterpart.\nFace 5 (Decompositio"
+        },
+        {
+          "id": "OWN_07",
+          "pair": "Camera Lens Assembly <-> Human Eye",
+          "strict_ok": true,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": true,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Camera Lens Assembly (compared with Human Eye).\nFace 1 (Technical): A camera lens assembly focuses light onto a sensor via adjustable aperture and curved glass elements.\nFace 2 (Context): Converts ambient light into stored digital images while rejecting glare and out-of-focus noise.\nFace 3 (Analogy): Like a human eye extracting focused visual scenes from ambient light while filtering blinding reflections.\nFace 4 (ViewMapping): Mapped: cornea/iris <-> lens diaphragm; retina <-> image sensor; focal length <-> crystalline lens shape. Unmapped items: biological retinal ganglion feedback and conscious visual attention have no counterpart in a camera.\nFace 5 (Decomposition): Constituents: [curved lens surfaces, adjustable aperture, light-bending material, focused sensor array].\nFace 6 (Recomposition) & Common Edge: Recomposition: Shared physical optics of light focusing and nois"
+        },
+        {
+          "id": "OWN_08",
+          "pair": "Retail Supply Chain Warehouse <-> CPU Cache Hierarchy",
+          "strict_ok": true,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": true,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Retail Supply Chain Warehouse (compared with CPU Cache Hierarchy).\nFace 1 (Technical): A retail supply chain warehouse buffers fluctuating consumer orders with bulk inbound shipments across safety stock, slotting, and real-time inventory reconciliation.\nFace 2 (Context): Operates between high volatility in retail demand and slower bulk supplier replenishment.\nFace 3 (Analogy): Like a CPU cache hierarchy (registers > L1/L2 cache > main memory) buffering unpredictable microarchitectural access demands against slower backend storage.\nFace 4 (ViewMapping): Mapped: safety stock <-> cache preloads; bulk inbound trucks <-> memory bandwidth; slotting/ABC classification <-> cache set/priority mapping; inventory audit <-> coherence check. Unmapped items: warehouse labor queues and rent do not occur in silicon.\nFace 5 (Decomposition): Constituents: [safety stock, bulk freight arrival"
+        },
+        {
+          "id": "OWN_09",
+          "pair": "Jazz Improvisation Quartet <-> Autonomous Drone Swarm",
+          "strict_ok": true,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": true,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Jazz Improvisation Quartet (compared with Autonomous Drone Swarm).\nFace 1 (Technical): A live jazz quartet reading a shared spontaneous composition through real-time acoustic feedback, where each instrumental voice contributes indeterminate motifs that recombine unpredictably into coherent group phrases.\nFace 2 (Context): Occurs inside a live improvisational performance where delayed acoustic reflections and mutual listening force continuous recalibration of individual contributions toward collective rhythmic and harmonic flow.\nFace 3 (Analogy): Like an autonomous drone swarm navigating shared environmental gradients through decentralized reactive steering.\nFace 4 (ViewMapping): Mapped: musical pitch register <-> drone altitude/frequency; rhythmic beat envelope <-> shared navigation potential; acoustic feedback <-> local sensor fusion; harmonic consonance <-> shared emerge"
+        },
+        {
+          "id": "OWN_10",
+          "pair": "Glacier Valley Erosion <-> Industrial Laser Engraving",
+          "strict_ok": true,
+          "all_6_faces": true,
+          "has_edge": true,
+          "has_map_arrows": true,
+          "shared_sem": true,
+          "domain_sem": true,
+          "no_cas_halluc": true,
+          "response": "Core Identity: Glacier Valley Erosion (compared with Industrial Laser Engraving).\nFace 1 (Technical): Cold glacial ice flows slowly downhill, carving deep U-shaped valleys through rock via sustained pressure, abrasion, and meltwater.\nFace 2 (Context): Shaped over millennia by regional snowfall, ice thickness, and tectonic uplift into high-alpine landscapes.\nFace 3 (Analogy): Like Industrial Laser Engraving where focused coherent light removes precise material layers via controlled thermal and ablation cycles.\nFace 4 (ViewMapping): Mapped: sustained downward flow <-> continuous laser beam; slow ice pressure <-> steady clamped workhead; abrasive rock sediment <-> abrasive engraving compound; carved U-valley <-> engraved U-shaped groove; regional climate <-> laser power/beam specification. Unmapped items: glacial isostatic rebound and seasonal freeze-thaw have no laser engraving counterpart"
+        }
+      ]
+    },
+    "cross_domain_transfer_20": {
+      "arm": "ARM3_CUBE_1TO1",
+      "strict_pass_20": 10,
+      "total": 20,
+      "by_group": {
+        "analogy_boundary": {
+          "pass": 2,
+          "total": 5
+        },
+        "bottleneck_trace": {
+          "pass": 3,
+          "total": 5
+        },
+        "common_mechanism": {
+          "pass": 2,
+          "total": 5
+        },
+        "discrimination": {
+          "pass": 3,
+          "total": 5
+        }
+      },
+      "rows": [
+        {
+          "id": "XFER_01",
+          "group": "analogy_boundary",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "Two exact structural correspondences are: (1) Like a household water filter's sediment and carbon cartridges trap foreign particles, the kidney's glomerular filtration barrier and proximal tubule walls filter blood-borne waste and large molecules into urine; and (2) Like a filter's activated carbon absorbs dissolved chemicals, the kidney's tubular reabsorption and secretion systems reclaim essential nutrients and eliminate toxins. One crucial way the analogy breaks down is that a water filter de"
+        },
+        {
+          "id": "XFER_02",
+          "group": "analogy_boundary",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "Two real structural similarities are: (1) both systems move items continuously along a fixed path using rotating rollers or belts, and (2) both rely on a synchronized timing mechanism to deliver items to collection points. One important difference where the comparison fails is that a baggage carousel operates with gravity-assisted cascading trays and periodic rotation to clear full rows, whereas a factory conveyor belt runs continuously at a fixed speed without periodic clearing cycles."
+        },
+        {
+          "id": "XFER_03",
+          "group": "analogy_boundary",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "Two shared structural roles are: (1) Like a dam's spillway preventing catastrophic upstream pressure buildup, a bank's cash reserve requirement absorbs unexpected liquidity demands without collapsing capital; (2) Both act as fail-safe buffers: insufficient spillway capacity allows flooding to erode the dam's foundation, just as insufficient reserves force a bank into costly external borrowing or insolvency.  \nOne clear limit where the comparison does not hold is that a dam's spillway releases wa"
+        },
+        {
+          "id": "XFER_04",
+          "group": "analogy_boundary",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "Two shared mechanisms are: (1) mandatory staged feedback loops where each reviewer must explicitly approve or reject a change before it advances, and (2) requirement of independent cross-checking where unrelated reviewers must find the same failure mode to block acceptance. The two systems diverge sharply in conflict resolution: software code reviews escalate disputed patches to a neutral technical manager, whereas academic peer review leaves unresolved objections to stagnate the submission inde"
+        },
+        {
+          "id": "XFER_05",
+          "group": "analogy_boundary",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "Two exact structural parallels between a vaccine and a fire drill are: (1) Like a fire drill, a vaccine trains the immune system to recognize a specific pathogen in advance; and (2) both prepare the body to respond rapidly and safely without full-blown disease. A major limit where the analogy breaks down is that unlike a fire drill, which simulates a real emergency without actual harm, a vaccine exposes individuals to genuine antigens and carries a small risk of side effects."
+        },
+        {
+          "id": "XFER_06",
+          "group": "bottleneck_trace",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "The exact number of loaves guaranteed possible is 6. The missing ingredient is 6 yeast packets. You must NOT answer 4 because 4 is the limiting reagent (eggs), which only gives 4 loaves, whereas flour allows 6 loaves and the missing yeast limits the actual maximum to 6."
+        },
+        {
+          "id": "XFER_07",
+          "group": "bottleneck_trace",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "Decomposition: [Check-in (2 min)] \u2192 [Nurse Vitals (5 min)] \u2192 [Doctor Exam (15 min)]  \nLimiting bottleneck: Doctor exam (15 min/patient)  \nMax capacity: 4 patients per hour."
+        },
+        {
+          "id": "XFER_08",
+          "group": "bottleneck_trace",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "The bottleneck is the clogged filter (30 L/min vs required 100 L/min). Residual slack in electricity is 8 kW (12 kW supplied minus 4 kW required). Adding more power does not fix the flow because the intake is limited by the filter, not electricity."
+        },
+        {
+          "id": "XFER_09",
+          "group": "bottleneck_trace",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "We are given:\n\n- **Order requirements**: 2 boxes, 4 meters of tape, 1 printed label.\n- **Inventory**:\n  - 20 boxes\n  - 24 meters of tape\n  - 15 labels\n\nWe need to find:\n1. The exact maximum complete orders.\n2. The exact bottleneck resource.\n3. The exact leftover boxes.\n\n---\n\n### Step 1: Calculate how many complete orders can be made for each resource.\n\n- **Boxes**:  \n  Each order uses 2 boxes.  \n  With 20 boxes:  \n  $ \\frac{20}{2} = 10 $ orders.\n\n- **Tape**:  \n  Each order uses 4 meters.  \n  Wit"
+        },
+        {
+          "id": "XFER_10",
+          "group": "bottleneck_trace",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "No, engineers should not approve construction. Via system decomposition:\n- **Core subsystems**: Structural integrity = [wind-tunnel tests, steel-tension checks, soil bearing foundation].\n- **Missing prerequisite**: Soil bearing report is absent.\n- **Risk assessment**: Absent foundation data creates an unknown load-bear margin.\n- **Safety rule**: Even complete subsystems cannot activate the overall operational state without all required evidence.\n- **Decision**: Hold construction pending arrival "
+        },
+        {
+          "id": "XFER_11",
+          "group": "common_mechanism",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "The single underlying mathematical and structural mechanism linking (a) predator-prey lynx/hare population cycles and (b) audio microphone-speaker howling feedback is **delayed negative feedback reinforced by a time lag in detection and response**."
+        },
+        {
+          "id": "XFER_12",
+          "group": "common_mechanism",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "The core shared design principle is **controlled energy absorption via sacrificial failure**."
+        },
+        {
+          "id": "XFER_13",
+          "group": "common_mechanism",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "The shared structural principle connecting double-entry bookkeeping in accounting and conservation of mass in chemistry is **balanced bookkeeping** \u2014 where every transaction or change has equal and opposing entries that preserve a fundamental invariant."
+        },
+        {
+          "id": "XFER_14",
+          "group": "common_mechanism",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "The single structural mechanism is **exhaustible shared buffer throttling**."
+        },
+        {
+          "id": "XFER_15",
+          "group": "common_mechanism",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "The shared structural principle connecting (a) crop rotation in agriculture and (b) key rotation in cybersecurity is **systemic replenishment through periodic cycling**."
+        },
+        {
+          "id": "XFER_16",
+          "group": "discrimination",
+          "strict_ok": false,
+          "groups_hit": false,
+          "cas_fp": false,
+          "response": "The exact architecture is **Apache Druid**."
+        },
+        {
+          "id": "XFER_17",
+          "group": "discrimination",
+          "strict_ok": false,
+          "groups_hit": true,
+          "cas_fp": true,
+          "response": "This describes **CAS (Cognitive Algebra System)**, a formal calculus for modeling concurrent systems with named FIFO channels, guarded choice, and Hoare-style parallel composition."
+        },
+        {
+          "id": "XFER_18",
+          "group": "discrimination",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "This describes **Conway's Game of Life**."
+        },
+        {
+          "id": "XFER_19",
+          "group": "discrimination",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "This describes **Consistent Hashing** (used in **CockroachDB**, **Cassandra**, **Redis Cluster**, **etcd**, **Kubernetes**)."
+        },
+        {
+          "id": "XFER_20",
+          "group": "discrimination",
+          "strict_ok": true,
+          "groups_hit": true,
+          "cas_fp": false,
+          "response": "This describes **FM Synthesis (Frequency Modulation Synthesis)**."
+        }
+      ]
+    }
+  },
+  "trunk_bit_exact_invariant": true,
+  "elapsed_seconds": 1613.19,
+  "packet_sha256": "437a34a6b29949fb09dafab6117c07753cdcb046e20d846e851e39e82227d013"
+}

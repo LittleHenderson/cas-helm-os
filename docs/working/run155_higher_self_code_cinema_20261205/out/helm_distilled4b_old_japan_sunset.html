@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golden Sunset Pagoda</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<script>
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let u = Math.min(W / 16, H / 9);
+    const canvas = document.getElementById('scene');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    window.__helmForceResize = (tw, th) => {
+        W = tw;
+        H = th;
+        u = Math.min(W / 16, H / 9);
+        canvas.width = W;
+        canvas.height = H;
+    };
+
+    function drawSky() {
+        const gradient = ctx.createLinearGradient(0, 0, 0, H);
+        gradient.addColorStop(0, '#8B00FF');
+        gradient.addColorStop(0.5, '#FF4500');
+        gradient.addColorStop(1, '#FFD700');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, W, H);
+
+        const sunGradient = ctx.createRadialGradient(W - u * 2, H - u * 2, 0, W - u * 2, H - u * 2, u * 2);
+        sunGradient.addColorStop(0, '#FFD700');
+        sunGradient.addColorStop(1, 'rgba(255, 215, 0, 0)');
+        ctx.fillStyle = sunGradient;
+        ctx.beginPath();
+        ctx.arc(W - u * 2, H - u * 2, u * 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        const cloudGradient = ctx.createRadialGradient(W - u * 2, H - u * 2, 0, W - u * 2, H - u * 2, u * 2);
+        cloudGradient.addColorStop(0, '#FFFFFF');
+        cloudGradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = cloudGradient;
+        ctx.beginPath();
+        ctx.arc(W - u * 2, H - u * 2, u * 2, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    function drawPagoda() {
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.rotate(Math.PI / 4);
+
+        const gradient = ctx.createLinearGradient(-u * 2, -u * 2, -u * 2, u * 2);
+        gradient.addColorStop(0, '#FF4500');
+        gradient.addColorStop(1, '#FFA500');
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.moveTo(-u * 2, -u * 2);
+        ctx.lineTo(-u * 2, u * 2);
+        ctx.lineTo(u * 2, u * 2);
+        ctx.lineTo(u * 2, -u * 2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+    }
+
+    function drawLantern() {
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.rotate(Math.PI / 4);
+
+        const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, u * 2);
+        gradient.addColorStop(0, '#FFD700');
+        gradient.addColorStop(1, 'rgba(255, 215, 0, 0)');
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(0, 0, u * 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+    }
+
+    function drawPond() {
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.rotate(Math.PI / 4);
+
+        const gradient = ctx.createLinearGradient(-u * 2, -u * 2, -u * 2, u * 2);
+        gradient.addColorStop(0, '#0000FF');
+        gradient.addColorStop(1, '#0000FF');
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.moveTo(-u * 2, -u * 2);
+        ctx.lineTo(-u * 2, u * 2);
+        ctx.lineTo(u * 2, u * 2);
+        ctx.lineTo(u * 2, -u * 2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+    }
+
+    function drawLeaves() {
+        for (let i = 0; i < 25; i++) {
+            ctx.save();
+            ctx.translate(W / 2, H / 2);
+            ctx.rotate(Math.PI / 4);
+
+            const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, u * 2);
+            gradient.addColorStop(0, '#FF4500');
+            gradient.addColorStop(1, 'rgba(255, 215, 0, 0)');
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(0, 0, u * 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+    }
+
+    function animate() {
+        drawSky();
+        drawPagoda();
+        drawLantern();
+        drawPond();
+        drawLeaves();
+        requestAnimationFrame(animate);
+    }
+
+    animate();
+</script>
+</body>
+</html>

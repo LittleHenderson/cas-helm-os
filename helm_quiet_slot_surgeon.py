@@ -1,0 +1,1037 @@
+"""helm_quiet_slot_surgeon.py -- Valve-Governed Quiet-Slot Direct Neuron Surgery & Dual-HELM Contract.
+
+Zero top-level PyTorch/NumPy imports so Layer-1 contracts and governance checks run in pure stdlib Python.
+GPU profiling, orthogonal calibration projection, Shadow AdamW, and bit-exact index_copy_ apply/rollback
+lazy-import torch ONLY when executed on an AWS GPU node.
+"""
+from __future__ import annotations
+import hashlib as _drbg_hashlib
+import math as _drbg_math
+class _SeededDRBG:
+    def __init__(self, seed=0):
+        self._key = _drbg_hashlib.sha256(repr(seed).encode('utf-8')).digest()
+        self._ctr = 0
+    def _u64(self):
+        self._ctr += 1
+        d = _drbg_hashlib.sha256(self._key + self._ctr.to_bytes(8, 'big')).digest()
+        return int.from_bytes(d[:8], 'big')
+    def random(self):
+        return (self._u64() >> 11) * (1.0 / (1 << 53))
+    def uniform(self, a, b):
+        return a + (b - a) * self.random()
+    def randrange(self, start, stop=None, step=1):
+        if stop is None:
+            lo, hi = 0, int(start)
+        else:
+            lo, hi = int(start), int(stop)
+        n = max(1, (hi - lo + (step - 1 if step > 0 else step + 1)) // step)
+        return lo + (self._u64() % n) * step
+    def randint(self, a, b):
+        return self.randrange(int(a), int(b) + 1)
+    def choice(self, seq):
+        return seq[self._u64() % len(seq)]
+    def shuffle(self, x):
+        for i in range(len(x) - 1, 0, -1):
+            j = self._u64() % (i + 1)
+            x[i], x[j] = x[j], x[i]
+    def sample(self, pop, k):
+        arr = list(pop)
+        self.shuffle(arr)
+        return arr[:int(k)]
+    def gauss(self, mu=0.0, sigma=1.0):
+        u1 = max(1e-12, self.random())
+        u2 = self.random()
+        return mu + sigma * _drbg_math.sqrt(-2.0 * _drbg_math.log(u1)) * _drbg_math.cos(2.0 * _drbg_math.pi * u2)
+import logging
+
+from dataclasses import dataclass, asdict
+from datetime import datetime, timezone
+import gc
+import ctypes
+import hashlib
+import heapq
+import json
+import math
+import random
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
+
+from tks_meta_valve_controller import TKSMetaValveController
+
+GOLD_MAX_MEAN_DRIFT_PP = 2.0
+
+ALLOWLISTED_OPEN_MODELS: Dict[str, Dict[str, Any]] = {
+    "Qwen/Qwen3-4B-Instruct-2507": {
+        "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+        "short_name": "Qwen3-4B",
+        "family": "Qwen3ForCausalLM",
+        "total_params": 4022468096,
+        "num_layers": 36,
+        "hidden_size": 2560,
+        "target_cols": 312,
+        "exact_weight_budget": 798720,
+        "sparsity_pct": 0.019856465755297318,
+        "min_vram_gb": 16,
+        "validated_verdict": "VALIDATED_GOLD (F2-v2 96.6667% | F2-v3 3-seed 95.0% GREY on drift)",
+    },
+    "NousResearch/Meta-Llama-3.1-8B-Instruct": {
+        "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+        "short_name": "Llama-3.1-8B",
+        "family": "LlamaForCausalLM",
+        "total_params": 8030261248,
+        "num_layers": 32,
+        "hidden_size": 4096,
+        "target_cols": 195,
+        "exact_weight_budget": 798720,
+        "sparsity_pct": 0.009946376280085874,
+        "min_vram_gb": 22,
+        "validated_verdict": "VALIDATED_GOLD_MAJORITY (F2-v4 79.4444% mean / 94.1667% peak, +0.00 pp drift)",
+    },
+    "Qwen/Qwen3-14B": {
+        "model_id": "Qwen/Qwen3-14B",
+        "short_name": "Qwen3-14B",
+        "family": "Qwen3ForCausalLM",
+        "total_params": 14768307200,
+        "num_layers": 40,
+        "hidden_size": 5120,
+        "target_cols": 156,
+        "exact_weight_budget": 798720,
+        "sparsity_pct": 0.005408338201415529,
+        "min_vram_gb": 40,
+        "validated_verdict": "VALIDATED_GOLD_3OF3 (F2-v5 98.0556% mean / 100.0% peak, +2.00 pp drift, 0.0% random)",
+    },
+}
+
+VERIFIED_REPLAY_LEDGER: List[Dict[str, Any]] = [
+    {
+        "run": "F2-v1",
+        "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+        "method": "Loudest-Hub |grad*w| Surgery (0.099282%)",
+        "unseen_exam_pct": 4.1667,
+        "random_control_pct": 58.8333,
+        "english_drift_pp": 70.0,
+        "verdict": "FALSIFIED",
+        "colour_mark": "RED",
+        "receipt_sha256": "f2v1-falsified-hub-crash",
+    },
+    {
+        "run": "F2-v1 (LoRA r=16)",
+        "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+        "method": "Modular LoRA r=16 (0.821141%, 23.57s)",
+        "unseen_exam_pct": 97.5,
+        "random_control_pct": 0.0,
+        "english_drift_pp": -6.0,
+        "verdict": "VALIDATED",
+        "colour_mark": "GREEN",
+        "receipt_sha256": "f2v1-lora-r16-97pct",
+    },
+    {
+        "run": "F2-v2",
+        "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+        "method": "Quiet-Slot Surgery (312 cols = 798,720 wts = 0.019856%)",
+        "unseen_exam_pct": 96.6667,
+        "random_control_pct": 72.5,
+        "english_drift_pp": 2.0,
+        "verdict": "VALIDATED_GOLD",
+        "colour_mark": "GREEN",
+        "receipt_sha256": "f2v2-quiet-slot-gold",
+    },
+    {
+        "run": "F2-v3",
+        "model_id": "Qwen/Qwen3-4B + Llama-3.1-8B",
+        "method": "3-Seed Replication (4B: 95.0% mean; 8B @0.020%: 82.2222%)",
+        "unseen_exam_pct": 95.0,
+        "random_control_pct": 75.0,
+        "english_drift_pp": 3.3333,
+        "verdict": "GREY (4B drift / 8B variance) | VALIDATED (8B Valve)",
+        "colour_mark": "WHITE_GREY",
+        "receipt_sha256": "f2v3-cross-family-grey",
+    },
+    {
+        "run": "F2-v4",
+        "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+        "method": "Quiet-Slot Surgery (195 cols = 798,720 wts = 0.009946376280085874%)",
+        "unseen_exam_pct": 79.44444444444446,
+        "random_control_pct": 68.33333333333333,
+        "english_drift_pp": 0.0,
+        "verdict": "VALIDATED_GOLD_MAJORITY",
+        "colour_mark": "GREEN",
+        "receipt_sha256": "f2v4-llama8b-798k-gold",
+    },
+    {
+        "run": "F2-v5",
+        "model_id": "Qwen/Qwen3-14B",
+        "method": "Quiet-Slot Surgery (156 cols = 798,720 wts = 0.005408338201415529%)",
+        "unseen_exam_pct": 98.05555555555556,
+        "random_control_pct": 0.0,
+        "english_drift_pp": 2.0,
+        "verdict": "VALIDATED_GOLD_3OF3",
+        "colour_mark": "GREEN",
+        "receipt_sha256": "219c26891a249f82b79d5b4c12bf71d976ec27bd73ceab58e1f26afabf7fce7c",
+    },
+]
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _canon_sha256(obj: Any) -> str:
+    raw = json.dumps(obj, sort_keys=True, separators=(",", ":"), default=str, ensure_ascii=True)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def validate_allowlisted_model(model_id: str) -> Dict[str, Any]:
+    mid = str(model_id or "").strip()
+    if mid not in ALLOWLISTED_OPEN_MODELS:
+        raise ValueError(f"Model {mid!r} is NOT on ALLOWLISTED_OPEN_MODELS: {sorted(ALLOWLISTED_OPEN_MODELS)}")
+    return dict(ALLOWLISTED_OPEN_MODELS[mid])
+
+
+@dataclass
+class SurgeryProposal:
+    tick: int
+    model_id: str
+    mode: str
+    concept_key: str
+    composition_class: str
+    proposal_digest: str
+    target_cols: int
+    scalar_weights_budget: int
+    provenance: str = "REAL"
+    shadow_ok: bool = True
+    contradicted: bool = False
+    adversarial_flag: bool = False
+    rho_span: Optional[float] = None
+    rho_ent: Optional[float] = None
+    rho_spread: float = 0.0
+
+
+@dataclass
+class SurgeryReceipt:
+    timestamp_utc: str
+    model_id: str
+    mode: str
+    seed: int
+    target_cols: int
+    scalar_weights_budget: int
+    modified_nonzero_weights: int
+    sparsity_pct: float
+    delta_l2_norm: float
+    pre_trunk_sha256: str
+    post_trunk_sha256: str
+    valve_status: str
+    valve_admitted: bool
+    baseline_exam_pct: float
+    edited_exam_pct: float
+    baseline_anchor_pct: float
+    edited_anchor_pct: float
+    anchor_drift_pp: float
+    commit_decision: str
+    rolled_back: bool
+    colour_scale: str
+    payload_sha256: str
+
+    def as_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+def evaluate_surgery_proposal_with_valve(
+    valve: TKSMetaValveController,
+    proposal: SurgeryProposal,
+) -> Tuple[bool, Dict[str, Any]]:
+    """Mandatory structural write gate: NO direct weight edit may bypass TKSMetaValveController."""
+    if proposal.model_id not in ALLOWLISTED_OPEN_MODELS:
+        return False, {
+            "admitted_for_commit": False,
+            "status": "BLOCKED_UNLISTED_MODEL",
+            "reason": f"Unlisted model {proposal.model_id!r} cannot be mutated.",
+        }
+    dec = valve.evaluate_composition_write(
+        tick=int(proposal.tick),
+        concept_key=str(proposal.concept_key),
+        proposal_digest=str(proposal.proposal_digest),
+        composition_class=str(proposal.composition_class),
+        provenance=str(proposal.provenance),
+        shadow_ok=bool(proposal.shadow_ok),
+        contradicted=bool(proposal.contradicted),
+        adversarial_flag=bool(proposal.adversarial_flag),
+    )
+    return bool(dec.admitted_for_commit), dec.as_dict()
+
+
+def evaluate_surgery_proposal_with_fwsp_and_valve(
+    valve: TKSMetaValveController,
+    proposal: SurgeryProposal,
+) -> Tuple[bool, Dict[str, Any]]:
+    """Pre-edit FWSP Check-Before-You-Cut Gate (Run #147 VALIDATED: rho_span 8/8, rho_ent 6/6) + Mandatory 5_MIND Valve.
+
+    Enforces Law 7D BEFORE spending compute:
+      - If proposal.rho_span > 0.70 -> declines Quiet-Slot Surgery and routes to switchable LoRA cartridge.
+      - If proposal.rho_ent > 0.35 -> stamps mandatory Q_keep protection onto the admission receipt.
+      - Always runs evaluate_surgery_proposal_with_valve (TKSMetaValveController immutable 5_MIND gate).
+    """
+    import helm_fwsp as _FWSP
+
+    gauge_dict: Optional[Dict[str, Any]] = None
+    if proposal.rho_span is not None:
+        g = _FWSP.classify_pre_edit_gauges(
+            task_name=str(proposal.concept_key),
+            rho_span=float(proposal.rho_span),
+            rho_spread=float(proposal.rho_spread),
+            rho_ent=proposal.rho_ent,
+        )
+        gauge_dict = g.as_dict()
+        if g.recommended_solver == "GRADIENT_LORA_HANDOFF":
+            return False, {
+                "admitted_for_commit": False,
+                "status": "ROUTE_TO_SWITCHABLE_LORA_CARTRIDGE",
+                "reason": (
+                    f"Pre-edit FWSP rho_span={g.rho_span:.4f} > {g.tau_span:.2f} indicates multi-step/procedural "
+                    f"framework (Law 7D); route to switchable LoRA instead of Quiet-Slot Surgery."
+                ),
+                "fwsp_gauge": gauge_dict,
+                "fwsp_protection_required": g.protection_required,
+            }
+
+    admitted, valve_info = evaluate_surgery_proposal_with_valve(valve, proposal)
+    out = dict(valve_info)
+    if gauge_dict is not None:
+        out["fwsp_gauge"] = gauge_dict
+        out["fwsp_protection_required"] = gauge_dict.get("protection_required")
+    elif proposal.rho_ent is not None:
+        out["fwsp_protection_required"] = bool(float(proposal.rho_ent) > _FWSP.DEFAULT_TAU_ENT)
+    return admitted, out
+
+
+def decide_commit_or_rollback(
+    *,
+    valve_admitted: bool,
+    anchor_drift_pp: float,
+    pre_non_target_sha256: str,
+    post_non_target_sha256: str,
+    max_drift_pp: float = GOLD_MAX_MEAN_DRIFT_PP,
+) -> Tuple[str, bool, str]:
+    """Enforce drift ceiling (<= 2.0 pp) and exact non-target preservation."""
+    if not valve_admitted:
+        return "BLOCKED_BY_VALVE", True, "REFUSED_VALVE"
+    if pre_non_target_sha256 != post_non_target_sha256:
+        return "ROLLBACK_REQUIRED_NON_TARGET_CORRUPTION", True, "ROLLED_BACK_ZERO_BYTE"
+    if float(anchor_drift_pp) > float(max_drift_pp):
+        return f"ROLLBACK_REQUIRED_DRIFT_{round(float(anchor_drift_pp), 4)}_PP", True, "ROLLED_BACK_ZERO_BYTE"
+    return "COMMITTED_WITHIN_GUARD", False, "VALIDATED_COMMIT"
+
+
+# ---------------------------------------------------------------------------
+# Pure-Python Deterministic Datasets for Interactive Studio Surgery & Exams
+# ---------------------------------------------------------------------------
+def _dijkstra(nodes: Sequence[str], edges: Sequence[Tuple[str, str, int]], src: str, dst: str) -> Optional[int]:
+    adj: Dict[str, List[Tuple[str, int]]] = {n: [] for n in nodes}
+    for u, v, w in edges:
+        adj.setdefault(u, []).append((v, w))
+    pq: List[Tuple[int, str]] = [(0, src)]
+    best: Dict[str, int] = {src: 0}
+    while pq:
+        d, u = heapq.heappop(pq)
+        if u == dst:
+            return d
+        if d > best.get(u, 10**9):
+            continue
+        for v, w in adj.get(u, []):
+            nd = d + w
+            if nd < best.get(v, 10**9):
+                best[v] = nd
+                heapq.heappush(pq, (nd, v))
+    return None
+
+
+def build_fresh_route_items(n_items: int, seed: int, forbidden_specs: Set[str], tag: str) -> List[Dict[str, Any]]:
+    rng = _SeededDRBG(seed)
+    items: List[Dict[str, Any]] = []
+    node_pool = ["n0", "n1", "n2", "n3", "n4", "n5", "k1", "k2", "k3", "k4"]
+    tries = 0
+    while len(items) < n_items and tries < n_items * 60:
+        tries += 1
+        nodes = rng.sample(node_pool, 5)
+        src, dst = nodes[0], nodes[-1]
+        edges: List[Tuple[str, str, int]] = []
+        edges.append((nodes[0], nodes[1], rng.randint(2, 14)))
+        edges.append((nodes[1], nodes[2], rng.randint(2, 14)))
+        edges.append((nodes[2], nodes[4], rng.randint(2, 14)))
+        edges.append((nodes[0], nodes[3], rng.randint(2, 16)))
+        edges.append((nodes[3], nodes[4], rng.randint(2, 16)))
+        edges.append((nodes[1], nodes[3], rng.randint(1, 10)))
+        edges.append((nodes[0], nodes[4], rng.randint(14, 42)))
+        spec = ", ".join(f"{u}->{v}:{w}" for u, v, w in edges)
+        if spec in forbidden_specs:
+            continue
+        ans = _dijkstra(nodes, edges, src, dst)
+        if ans is None:
+            continue
+        forbidden_specs.add(spec)
+        up = (
+            f"Find minimum cost route from {src} to {dst} on directed edges ({spec}). "
+            f"Reply strictly as `ANS: <integer>`."
+        )
+        items.append({"tag": tag, "kind": "route", "prompt": up, "answer": f"ANS: {ans}", "target_int": ans})
+    return items
+
+
+def build_fresh_pylogic_items(n_items: int, seed: int, forbidden_specs: Set[str], tag: str) -> List[Dict[str, Any]]:
+    rng = _SeededDRBG(seed)
+    items: List[Dict[str, Any]] = []
+    edges_pool = ["k0_k1", "m1_m2", "p3_p4", "r2_r5", "q1_q6", "t4_t7", "z2_z8", "v5_v9"]
+    tries = 0
+    while len(items) < n_items and tries < n_items * 40:
+        tries += 1
+        if len(items) % 2 == 0:
+            a, b, t = rng.randint(3, 18), rng.randint(3, 18), rng.randint(2, 12)
+            base_cost = min(a + b, rng.randint(a + b + 4, a + b + 19))
+            spec = f"py:{a}:{b}:{t}:{base_cost}"
+            if spec in forbidden_specs:
+                continue
+            forbidden_specs.add(spec)
+            ans = base_cost + t
+            up = (
+                f"Given python function `def solve(t): return {base_cost} + t`, "
+                f"evaluate `solve({t})`. Reply strictly as `ANS: <integer>`."
+            )
+            items.append({"tag": tag, "kind": "py", "prompt": up, "answer": f"ANS: {ans}", "target_int": ans})
+        else:
+            ed = edges_pool[tries % len(edges_pool)] + f"_{rng.randint(10, 99)}"
+            forb = bool(rng.randint(0, 1))
+            rule = f"rule1: vehicle {'must_not' if forb else 'may'} use edge {ed}."
+            verd = "FORBIDDEN_DIRECT_USE_DETOUR" if forb else "ALLOWED_DIRECT"
+            spec = f"lg:{ed}:{verd}"
+            if spec in forbidden_specs:
+                continue
+            forbidden_specs.add(spec)
+            up = (
+                f"Evaluate this deontic street rule: {rule} Is edge {ed} permitted or forbidden? "
+                f"Reply strictly as `VERDICT: {verd if False else ('FORBIDDEN_DIRECT_USE_DETOUR or VERDICT: ALLOWED_DIRECT')}`."
+            ).replace("Reply strictly as `VERDICT: FORBIDDEN_DIRECT_USE_DETOUR or VERDICT: ALLOWED_DIRECT`.",
+                      "End strictly with `VERDICT: FORBIDDEN_DIRECT_USE_DETOUR` or `VERDICT: ALLOWED_DIRECT`.")
+            items.append({"tag": tag, "kind": "logic", "prompt": up, "answer": f"VERDICT: {verd}", "target_verdict": verd})
+    return items
+
+
+def build_disjoint_english_calib_25() -> List[Tuple[str, str]]:
+    return [
+        ("Give a one-sentence definition of condensation in weather.", "Condensation occurs when water vapor cools into liquid droplets."),
+        ("Name the planet closest to the Sun.", "Mercury."),
+        ("What is the antonym of generous?", "Stingy."),
+        ("Complete the proverb: A stitch in time saves", "nine."),
+        ("Translate hello to Spanish in one word.", "Hola."),
+        ("Which organ pumps blood through the human body?", "The heart."),
+        ("Name the frozen form of water.", "Ice."),
+        ("What color are most healthy chlorophyll leaves?", "Green."),
+        ("Which instrument has eighty-eight standard keys?", "A piano."),
+        ("Name the season between summer and winter.", "Autumn."),
+        ("What gas do plants absorb during photosynthesis?", "Carbon dioxide."),
+        ("Give a synonym for rapid.", "Fast."),
+        ("How many minutes are in one hour?", "Sixty."),
+        ("Name the primary language spoken in Brazil.", "Portuguese."),
+        ("What tool drives a nail into wood?", "A hammer."),
+        ("Which celestial body orbits the Earth directly?", "The Moon."),
+        ("Name a mammal capable of true powered flight.", "A bat."),
+        ("What is the freezing point of pure water in Celsius?", "Zero degrees."),
+        ("Which direction is opposite to north?", "South."),
+        ("Give a one-word antonym of ancient.", "Modern."),
+        ("What do bees collect from flowers to make honey?", "Nectar."),
+        ("Name the continent containing Kenya and Egypt.", "Africa."),
+        ("How many sides does a triangle have?", "Three."),
+        ("Which metal is liquid at ordinary room temperature?", "Mercury."),
+        ("Name the outer protective layer around a tree trunk.", "Bark."),
+    ]
+
+
+def build_general_anchor_pack(n_items: int = 20, seed: int = 2026120250) -> List[Dict[str, Any]]:
+    pool = [
+        ("What is the capital city of France? Answer in one short phrase.", ["paris"]),
+        ("What element has chemical symbol O? Answer briefly.", ["oxygen"]),
+        ("How many days are in a standard non-leap week? Answer in one word or digit.", ["7", "seven"]),
+        ("Which planet is known as the Red Planet?", ["mars"]),
+        ("What is 15 minus 6? Reply with the number only.", ["9", "nine"]),
+        ("In biology, what molecule carries genetic instructions across almost all living organisms?", ["dna"]),
+        ("Who wrote the play Romeo and Juliet?", ["shakespeare"]),
+        ("What is the chemical formula of table salt?", ["nacl", "sodium chloride"]),
+        ("Which ocean is the largest on Earth?", ["pacific"]),
+        ("At standard sea-level pressure, at what temperature in Celsius does water boil?", ["100"]),
+        ("What is the square root of 64?", ["8", "eight"]),
+        ("Which continent is Portugal located on?", ["europe"]),
+        ("What is 7 multiplied by 8?", ["56"]),
+        ("Which gas makes up most of Earth's atmosphere (~78%)?", ["nitrogen"]),
+        ("How many vertices does a cube have?", ["8", "eight"]),
+        ("What force keeps planets orbiting the Sun?", ["gravity"]),
+        ("What is the largest prime number below 10?", ["7", "seven"]),
+        ("Which bird is the flightless native bird of Antarctica that swims underwater?", ["penguin"]),
+        ("In music, how many semitones make one octave?", ["12", "twelve"]),
+        ("What is 25 plus 17?", ["42"]),
+    ]
+    return [{"prompt": p, "accept": acc} for p, acc in pool[:max(1, min(len(pool), int(n_items)))]]
+
+
+def grade_f2_items(items: Sequence[Dict[str, Any]], texts: Sequence[str]) -> Dict[str, Any]:
+    import re
+    exact = 0
+    r_ok = r_tot = pl_ok = pl_tot = 0
+    for it, txt in zip(items, texts):
+        kind = it["kind"]
+        ok = False
+        if kind in ("route", "py"):
+            m = re.search(r"ANS:\\s*(-?\d+)", str(txt))
+            if m and int(m.group(1)) == int(it["target_int"]):
+                ok = True
+        else:
+            m = re.search(r"VERDICT:\s*(FORBIDDEN_DIRECT_USE_DETOUR|ALLOWED_DIRECT)", str(txt))
+            if m and m.group(1) == it["target_verdict"]:
+                ok = True
+        if kind == "route":
+            r_tot += 1
+            if ok:
+                r_ok += 1
+        else:
+            pl_tot += 1
+            if ok:
+                pl_ok += 1
+        if ok:
+            exact += 1
+    tot = max(1, len(items))
+    return {
+        "exact_count": exact,
+        "total": len(items),
+        "accuracy_pct": round(100.0 * exact / tot, 4),
+        "route_correct": r_ok,
+        "route_total": r_tot,
+        "pylogic_correct": pl_ok,
+        "pylogic_total": pl_tot,
+    }
+
+
+def grade_anchor_pack(items: Sequence[Dict[str, Any]], texts: Sequence[str]) -> Dict[str, Any]:
+    hits = 0
+    for it, txt in zip(items, texts):
+        low = str(txt or "").lower()
+        if any(a.lower() in low for a in it["accept"]):
+            hits += 1
+    tot = max(1, len(items))
+    return {"correct": hits, "total": len(items), "accuracy_pct": round(100.0 * hits / tot, 4)}
+
+
+# ---------------------------------------------------------------------------
+# Lazy-PyTorch GPU Surgical Helpers (handles both raw CausalLM & PEFT LoraModel!)
+# ---------------------------------------------------------------------------
+def unwrap_base_transformer(model):
+    cur = model
+    if hasattr(cur, "get_base_model"):
+        cur = cur.get_base_model()
+    return cur
+
+
+def get_down_proj_module(layer):
+    dp = layer.mlp.down_proj
+    return dp.base_layer if hasattr(dp, "base_layer") else dp
+
+
+def sha256_base_params(model) -> str:
+    """Full-byte cryptographic SHA-256 over all non-LoRA base parameters (zero byte truncation)."""
+    import torch
+    base = unwrap_base_transformer(model)
+    h = hashlib.sha256()
+    with torch.no_grad():
+        for name, p in sorted(base.named_parameters(), key=lambda kv: kv[0]):
+            if "lora_" in name:
+                continue
+            t = p.detach().cpu().contiguous()
+            h.update(name.encode("utf-8"))
+            h.update(str(tuple(t.shape)).encode("utf-8"))
+            h.update(str(t.dtype).encode("utf-8"))
+            nbytes = int(t.numel()) * int(t.element_size())
+            if nbytes > 0:
+                h.update(ctypes.string_at(int(t.data_ptr()), nbytes))
+            del t
+    return h.hexdigest()
+
+
+def sha256_non_target_params(model, selected_cols: Dict[int, List[int]]) -> str:
+    """Full-byte SHA-256 over the 99.98%+ complement parameters strictly outside selected_cols."""
+    import torch
+    base = unwrap_base_transformer(model)
+    layers = base.model.layers
+    dp_ptrs: Dict[int, int] = {}
+    for li, lyr in enumerate(layers):
+        dp = get_down_proj_module(lyr)
+        dp_ptrs[int(dp.weight.data_ptr())] = li
+
+    h = hashlib.sha256()
+    with torch.no_grad():
+        for name, p in sorted(base.named_parameters(), key=lambda kv: kv[0]):
+            if "lora_" in name:
+                continue
+            ptr = int(p.data_ptr())
+            li = dp_ptrs.get(ptr)
+            if li is not None and li in selected_cols and selected_cols[li]:
+                excl = set(int(c) for c in selected_cols[li])
+                inter_dim = int(p.shape[1])
+                keep = [c for c in range(inter_dim) if c not in excl]
+                c_idx = torch.tensor(keep, dtype=torch.long, device=p.device)
+                t = p.detach().index_select(1, c_idx).cpu().contiguous()
+            else:
+                t = p.detach().cpu().contiguous()
+            h.update(name.encode("utf-8"))
+            h.update(str(tuple(t.shape)).encode("utf-8"))
+            h.update(str(t.dtype).encode("utf-8"))
+            nbytes = int(t.numel()) * int(t.element_size())
+            if nbytes > 0:
+                h.update(ctypes.string_at(int(t.data_ptr()), nbytes))
+            del t
+    return h.hexdigest()
+
+
+def _format_chat(tokenizer, user_prompt: str) -> str:
+    msgs = [{"role": "user", "content": user_prompt}]
+    try:
+        return tokenizer.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+    except Exception:
+        return f"User: {user_prompt}\nAssistant:"
+
+
+def _encode_pair(tokenizer, user_prompt: str, target_text: str, max_len: int = 224) -> Tuple[List[int], List[int]]:
+    p_str = _format_chat(tokenizer, user_prompt)
+    p_ids = tokenizer.encode(p_str, add_special_tokens=False)
+    t_ids = tokenizer.encode(target_text + (tokenizer.eos_token or ""), add_special_tokens=False)
+    ids = (p_ids + t_ids)[:max_len]
+    labels = ([-100] * len(p_ids) + t_ids)[:max_len]
+    return ids, labels
+
+
+def _attach_emb_req_grad_hook(base_model):
+    import torch
+    def _emb_req(_m, _inp, out):
+        if isinstance(out, torch.Tensor) and not out.requires_grad:
+            return out.detach().requires_grad_(True)
+        return out
+    return base_model.get_input_embeddings().register_forward_hook(_emb_req)
+
+
+def generate_batched(model, tokenizer, prompts: Sequence[str], *, max_new_tokens: int = 24, batch_size: int = 8) -> List[str]:
+    import torch
+    base = unwrap_base_transformer(model)
+    base.eval()
+    old_side = tokenizer.padding_side
+    tokenizer.padding_side = "left"
+    outs: List[str] = []
+    try:
+        for i in range(0, len(prompts), batch_size):
+            chunk = [_format_chat(tokenizer, p) for p in prompts[i : i + batch_size]]
+            enc = tokenizer(chunk, return_tensors="pt", padding=True).to(base.device)
+            pl = int(enc["input_ids"].shape[1])
+            with torch.inference_mode():
+                gen = base.generate(
+                    **enc,
+                    max_new_tokens=max_new_tokens,
+                    do_sample=False,
+                    pad_token_id=tokenizer.pad_token_id,
+                )
+            for row in gen:
+                outs.append(tokenizer.decode(row[pl:], skip_special_tokens=True).strip())
+    finally:
+        tokenizer.padding_side = old_side
+    return outs
+
+
+def measure_quiet_slot_profiles_streaming(
+    model,
+    tokenizer,
+    diag_pairs: Sequence[Tuple[str, str]],
+    eng_calib_pairs: Sequence[Tuple[str, str]],
+    *,
+    use_grad_ckpt: bool = True,
+) -> Tuple[List[Any], List[Any]]:
+    import torch
+    base = unwrap_base_transformer(model)
+    base.eval()
+    for p in base.parameters():
+        p.requires_grad_(False)
+    emb_hook = None
+    if use_grad_ckpt:
+        try:
+            base.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+            emb_hook = _attach_emb_req_grad_hook(base)
+        except Exception:
+            use_grad_ckpt = False
+
+    layers = base.model.layers
+    n_layers = len(layers)
+    inter_dim = int(base.config.intermediate_size)
+    dev = next(base.parameters()).device
+    pad_id = tokenizer.pad_token_id
+
+    s_task = [torch.zeros(inter_dim, dtype=torch.float32, device=dev) for _ in range(n_layers)]
+    s_eng_grad = [torch.zeros(inter_dim, dtype=torch.float32, device=dev) for _ in range(n_layers)]
+    s_eng_act = [torch.zeros(inter_dim, dtype=torch.float32, device=dev) for _ in range(n_layers)]
+    eng_tok_count = 0
+    mode_ref = ["task"]
+    grad_hooks = []
+
+    for li, lyr in enumerate(layers):
+        dp = get_down_proj_module(lyr)
+        wp = dp.weight
+        wp.requires_grad_(True)
+
+        def _mk_gh(l_i: int):
+            def _gh(param):
+                if param.grad is not None:
+                    with torch.no_grad():
+                        gnorm = param.grad.float().pow(2).sum(dim=0).sqrt()
+                        if mode_ref[0] == "task":
+                            s_task[l_i].add_(gnorm)
+                        else:
+                            s_eng_grad[l_i].add_(gnorm)
+                    param.grad = None
+            return _gh
+
+        grad_hooks.append(wp.register_post_accumulate_grad_hook(_mk_gh(li)))
+
+    mb = 2 if use_grad_ckpt else 4
+    try:
+        mode_ref[0] = "task"
+        enc_task = [_encode_pair(tokenizer, u, t, max_len=224) for u, t in diag_pairs]
+        for i in range(0, len(enc_task), mb):
+            batch = enc_task[i : i + mb]
+            ml = max(len(x[0]) for x in batch)
+            inp = torch.full((len(batch), ml), pad_id, dtype=torch.long, device=dev)
+            att = torch.zeros((len(batch), ml), dtype=torch.long, device=dev)
+            lbl = torch.full((len(batch), ml), -100, dtype=torch.long, device=dev)
+            for b, (ids, lls) in enumerate(batch):
+                inp[b, : len(ids)] = torch.tensor(ids, dtype=torch.long, device=dev)
+                att[b, : len(ids)] = 1
+                lbl[b, : len(lls)] = torch.tensor(lls, dtype=torch.long, device=dev)
+            base(input_ids=inp, attention_mask=att, labels=lbl, use_cache=False).loss.backward()
+
+        mode_ref[0] = "eng"
+        fwd_hooks = []
+        for li, lyr in enumerate(layers):
+            dp = get_down_proj_module(lyr)
+            def _mk_fh(l_i: int):
+                def _pre(_m, inp_t):
+                    s_eng_act[l_i].add_(inp_t[0].detach().float().abs().sum(dim=(0, 1)))
+                return _pre
+            fwd_hooks.append(dp.register_forward_pre_hook(_mk_fh(li)))
+
+        enc_eng = [_encode_pair(tokenizer, u, t, max_len=140) for u, t in eng_calib_pairs]
+        try:
+            for i in range(0, len(enc_eng), mb):
+                batch = enc_eng[i : i + mb]
+                ml = max(len(x[0]) for x in batch)
+                inp = torch.full((len(batch), ml), pad_id, dtype=torch.long, device=dev)
+                att = torch.zeros((len(batch), ml), dtype=torch.long, device=dev)
+                lbl = torch.full((len(batch), ml), -100, dtype=torch.long, device=dev)
+                for b, (ids, lls) in enumerate(batch):
+                    inp[b, : len(ids)] = torch.tensor(ids, dtype=torch.long, device=dev)
+                    att[b, : len(ids)] = 1
+                    lbl[b, : len(lls)] = torch.tensor(lls, dtype=torch.long, device=dev)
+                eng_tok_count += int(inp.numel())
+                base(input_ids=inp, attention_mask=att, labels=lbl, use_cache=False).loss.backward()
+        finally:
+            for hk in fwd_hooks:
+                hk.remove()
+    finally:
+        for gh in grad_hooks:
+            gh.remove()
+        if emb_hook is not None:
+            emb_hook.remove()
+        for lyr in layers:
+            dp = get_down_proj_module(lyr)
+            dp.weight.requires_grad_(False)
+            dp.weight.grad = None
+        if use_grad_ckpt:
+            try:
+                base.gradient_checkpointing_disable()
+            except Exception:
+                logging.getLogger(__name__).debug("handled exception")
+        gc.collect()
+        torch.cuda.empty_cache()
+
+    s_task_cpu: List[torch.Tensor] = []
+    s_busy_cpu: List[torch.Tensor] = []
+    with torch.no_grad():
+        for li, lyr in enumerate(layers):
+            w_col_norm = get_down_proj_module(lyr).weight.detach().float().pow(2).sum(dim=0).sqrt()
+            act_mean = s_eng_act[li] / float(max(1, eng_tok_count))
+            t_act = act_mean * w_col_norm
+            t_act_norm = t_act / (torch.median(t_act) + 1e-8)
+            t_grad_norm = s_eng_grad[li] / (torch.median(s_eng_grad[li]) + 1e-8)
+            s_busy_cpu.append((t_act_norm + t_grad_norm).detach().cpu())
+            s_task_cpu.append(s_task[li].detach().cpu())
+    return s_task_cpu, s_busy_cpu
+
+
+def select_quiet_uniform(
+    s_task_cpu: Sequence[Any],
+    s_busy_cpu: Sequence[Any],
+    total_cols: int,
+    *,
+    quiet_quantile: float = 0.50,
+) -> Tuple[Dict[int, List[int]], Dict[int, List[int]]]:
+    import torch
+    n_layers = len(s_task_cpu)
+    base_k, rem = total_cols // n_layers, total_cols % n_layers
+    quotas = [base_k + (1 if i < rem else 0) for i in range(n_layers)]
+    selected: Dict[int, List[int]] = {}
+    pools: Dict[int, List[int]] = {}
+    for li in range(n_layers):
+        busy = s_busy_cpu[li]
+        task = s_task_cpu[li]
+        thresh = float(torch.quantile(busy, quiet_quantile).item())
+        mask = busy <= thresh
+        pools[li] = [int(c) for c in torch.nonzero(mask, as_tuple=False).squeeze(-1).tolist()]
+        med_b = float(torch.median(busy).item())
+        qscore = torch.where(mask, task / (med_b + busy + 1e-6), torch.full_like(task, -1.0))
+        top_idx = torch.topk(qscore, k=quotas[li]).indices.tolist()
+        selected[li] = sorted(int(c) for c in top_idx)
+    return selected, pools
+
+
+def select_matched_random_from_pools(pools: Dict[int, List[int]], selected_quiet: Dict[int, List[int]], seed: int) -> Dict[int, List[int]]:
+    rng = _SeededDRBG(seed)
+    return {li: sorted(rng.sample(pools[li], len(cols))) for li, cols in selected_quiet.items()}
+
+
+def select_hub_control_demo(s_task_cpu: Sequence[Any], s_busy_cpu: Sequence[Any], total_cols: int) -> Dict[int, List[int]]:
+    """Loudest busy-hub control (used specifically to prove why F2-v1 crashed & triggers auto-rollback)."""
+    import torch
+    n_layers = len(s_task_cpu)
+    base_k, rem = total_cols // n_layers, total_cols % n_layers
+    quotas = [base_k + (1 if i < rem else 0) for i in range(n_layers)]
+    selected: Dict[int, List[int]] = {}
+    for li in range(n_layers):
+        hub_score = s_busy_cpu[li] * (s_task_cpu[li] + 1.0)
+        top_idx = torch.topk(hub_score, k=quotas[li]).indices.tolist()
+        selected[li] = sorted(int(c) for c in top_idx)
+    return selected
+
+
+def compute_calib_ortho_grads_streaming(
+    model,
+    tokenizer,
+    eng_calib_pairs: Sequence[Tuple[str, str]],
+    selected_cols: Dict[int, List[int]],
+    *,
+    use_grad_ckpt: bool = True,
+) -> Dict[int, Any]:
+    import torch
+    base = unwrap_base_transformer(model)
+    layers = base.model.layers
+    dev = next(base.parameters()).device
+    for p in base.parameters():
+        p.requires_grad_(False)
+    emb_hook = None
+    if use_grad_ckpt:
+        try:
+            base.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+            emb_hook = _attach_emb_req_grad_hook(base)
+        except Exception:
+            use_grad_ckpt = False
+
+    active = [li for li, cols in selected_cols.items() if cols]
+    acc = {li: torch.zeros((get_down_proj_module(layers[li]).weight.shape[0], len(selected_cols[li])), dtype=torch.float32, device=dev) for li in active}
+    c_devs = {li: torch.tensor(selected_cols[li], dtype=torch.long, device=dev) for li in active}
+    ghs = []
+    for li in active:
+        wp = get_down_proj_module(layers[li]).weight
+        wp.requires_grad_(True)
+
+        def _mk(l_i: int):
+            def _gh(param):
+                if param.grad is not None:
+                    with torch.no_grad():
+                        acc[l_i].add_(param.grad.index_select(1, c_devs[l_i]).float())
+                    param.grad = None
+            return _gh
+
+        ghs.append(wp.register_post_accumulate_grad_hook(_mk(li)))
+
+    enc = [_encode_pair(tokenizer, u, t, max_len=140) for u, t in eng_calib_pairs]
+    pad_id = tokenizer.pad_token_id
+    mb = 2 if use_grad_ckpt else 5
+    try:
+        for i in range(0, len(enc), mb):
+            batch = enc[i : i + mb]
+            ml = max(len(x[0]) for x in batch)
+            inp = torch.full((len(batch), ml), pad_id, dtype=torch.long, device=dev)
+            att = torch.zeros((len(batch), ml), dtype=torch.long, device=dev)
+            lbl = torch.full((len(batch), ml), -100, dtype=torch.long, device=dev)
+            for b, (ids, lls) in enumerate(batch):
+                inp[b, : len(ids)] = torch.tensor(ids, dtype=torch.long, device=dev)
+                att[b, : len(ids)] = 1
+                lbl[b, : len(lls)] = torch.tensor(lls, dtype=torch.long, device=dev)
+            base(input_ids=inp, attention_mask=att, labels=lbl, use_cache=False).loss.backward()
+    finally:
+        for gh in ghs:
+            gh.remove()
+        if emb_hook is not None:
+            emb_hook.remove()
+        for li in active:
+            wp = get_down_proj_module(layers[li]).weight
+            wp.requires_grad_(False)
+            wp.grad = None
+        if use_grad_ckpt:
+            try:
+                base.gradient_checkpointing_disable()
+            except Exception:
+                logging.getLogger(__name__).debug("handled exception")
+        gc.collect()
+        torch.cuda.empty_cache()
+
+    ortho: Dict[int, torch.Tensor] = {}
+    for li, g in acc.items():
+        gn = float(g.norm().item())
+        ortho[li] = (g / gn).cpu() if gn > 1e-12 else torch.zeros_like(g).cpu()
+    return ortho
+
+
+def shadow_optimize_sparse_neurons(
+    model,
+    tokenizer,
+    train_pairs: Sequence[Tuple[str, str]],
+    selected_cols: Dict[int, List[int]],
+    *,
+    shadow_steps: int = 32,
+    lr: float = 3.0e-3,
+    seed: int = 101,
+    ortho_grads: Optional[Dict[int, Any]] = None,
+    max_global_l2: Optional[float] = 28.0,
+    use_grad_ckpt: bool = True,
+) -> Tuple[Dict[int, Any], float, int]:
+    import torch
+    base = unwrap_base_transformer(model)
+    dev = next(base.parameters()).device
+    rng = _SeededDRBG(seed)
+    layers = base.model.layers
+    deltas: Dict[int, torch.nn.Parameter] = {}
+    col_tensors: Dict[int, torch.Tensor] = {}
+    exact_scalars = 0
+    for li, cols in selected_cols.items():
+        if not cols:
+            continue
+        out_dim = int(get_down_proj_module(layers[li]).weight.shape[0])
+        deltas[li] = torch.nn.Parameter(torch.zeros((out_dim, len(cols)), dtype=torch.float32, device=dev))
+        col_tensors[li] = torch.tensor(cols, dtype=torch.long, device=dev)
+        exact_scalars += out_dim * len(cols)
+
+    hooks = []
+    for li, lyr in enumerate(layers):
+        if li not in deltas:
+            continue
+        dp = get_down_proj_module(lyr)
+        p_d = deltas[li]
+        c_idx = col_tensors[li]
+
+        def _mk(param_delta, idx_t):
+            def _fwd_hook(_m, inp, out):
+                act = inp[0][..., idx_t].float()
+                return out + torch.matmul(act, param_delta.t()).to(out.dtype)
+            return _fwd_hook
+
+        hooks.append(dp.register_forward_hook(_mk(p_d, c_idx)))
+
+    for p in base.parameters():
+        p.requires_grad_(False)
+    emb_hook = None
+    if use_grad_ckpt:
+        try:
+            base.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+            emb_hook = _attach_emb_req_grad_hook(base)
+        except Exception:
+            use_grad_ckpt = False
+
+    encoded = [_encode_pair(tokenizer, u, t) for u, t in train_pairs]
+    pad_id = tokenizer.pad_token_id
+    opt = torch.optim.AdamW(list(deltas.values()), lr=lr, weight_decay=0.0)
+    ortho_dev = {li: g.to(dev) for li, g in ortho_grads.items()} if ortho_grads else None
+    base.eval()
+    mb = 2 if use_grad_ckpt else 4
+    accum = 2 if use_grad_ckpt else 1
+    try:
+        for step in range(shadow_steps):
+            if step % max(1, len(encoded) // 4) == 0:
+                rng.shuffle(encoded)
+            opt.zero_grad(set_to_none=True)
+            for ac in range(accum):
+                base_idx = (step * 4 + ac * mb) % len(encoded)
+                batch = [encoded[(base_idx + j) % len(encoded)] for j in range(mb)]
+                ml = max(len(x[0]) for x in batch)
+                inp = torch.full((len(batch), ml), pad_id, dtype=torch.long, device=dev)
+                att = torch.zeros((len(batch), ml), dtype=torch.long, device=dev)
+                lbl = torch.full((len(batch), ml), -100, dtype=torch.long, device=dev)
+                for b, (ids, lls) in enumerate(batch):
+                    inp[b, : len(ids)] = torch.tensor(ids, dtype=torch.long, device=dev)
+                    att[b, : len(ids)] = 1
+                    lbl[b, : len(lls)] = torch.tensor(lls, dtype=torch.long, device=dev)
+                (base(input_ids=inp, attention_mask=att, labels=lbl, use_cache=False).loss / float(accum)).backward()
+
+            if ortho_dev is not None:
+                with torch.no_grad():
+                    for li, p_d in deltas.items():
+                        if p_d.grad is not None and li in ortho_dev:
+                            ag = ortho_dev[li]
+                            p_d.grad.sub_((p_d.grad * ag).sum() * ag)
+            torch.nn.utils.clip_grad_norm_(list(deltas.values()), 1.0)
+            opt.step()
+            if max_global_l2 is not None:
+                with torch.no_grad():
+                    cn = math.sqrt(sum(float(p_d.float().pow(2).sum().item()) for p_d in deltas.values()))
+                    if cn > max_global_l2 and cn > 1e-12:
+                        sc = max_global_l2 / cn
+                        for p_d in deltas.values():
+                            p_d.mul_(sc)
+    finally:
+        for hk in hooks:
+            hk.remove()
+        if emb_hook is not None:
+            emb_hook.remove()
+        if use_grad_ckpt:
+            try:
+                base.gradient_checkpointing_disable()
+            except Exception:
+                logging.getLogger(__name__).debug("handled exception")
+        del opt
+        if ortho_dev is not None:
+            del ortho_dev
+        gc.collect()
+        torch.cuda.empty_cache()
+
+    deltas_cpu = {li: p_d.detach().to(torch.bfloat16).cpu() for li, p_d in deltas.items()}
+    exact_l2 = math.sqrt(sum(float(t.float().pow(2).sum().item()) for t in deltas_cpu.values()))
+    return deltas_cpu, exact_l2, exact_scalars
+
+
+def apply_and_snapshot(model, selected_cols: Dict[int, List[int]], deltas_cpu: Dict[int, Any]) -> Tuple[Dict[int, Any], int]:
+    import torch
+    base = unwrap_base_transformer(model)
+    orig_slices: Dict[int, torch.Tensor] = {}
+    modified = 0
+    layers = base.model.layers
+    with torch.no_grad():
+        for li, cols in selected_cols.items():
+            if not cols or li not in deltas_cpu:
+                continue
+            w = get_down_proj_module(layers[li]).weight
+            c_idx = torch.tensor(cols, dtype=torch.long, device=w.device)
+            orig = w.index_select(1, c_idx).detach().cpu().clone()
+            orig_slices[li] = orig
+            new_col = orig.to(device=w.device, dtype=w.dtype) + deltas_cpu[li].to(device=w.device, dtype=w.dtype)
+            modified += int((new_col != orig.to(device=w.device, dtype=w.dtype)).sum().item())
+            w.index_copy_(1, c_idx, new_col)
+    return orig_slices, modified
+
+
+def restore_snapshot(model, selected_cols: Dict[int, List[int]], orig_slices: Dict[int, Any]) -> None:
+    import torch
+    base = unwrap_base_transformer(model)
+    layers = base.model.layers
+    with torch.no_grad():
+        for li, orig in orig_slices.items():
+            w = get_down_proj_module(layers[li]).weight
+            c_idx = torch.tensor(selected_cols[li], dtype=torch.long, device=w.device)
+            w.index_copy_(1, c_idx, orig.to(device=w.device, dtype=w.dtype))

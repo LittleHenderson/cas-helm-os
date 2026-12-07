@@ -1,0 +1,18 @@
+{
+  "schema": "helm.clnst8.swarm/1",
+  "pytest_suite": "test_helm_clnst8_swarm.py",
+  "gates": [
+    "8A",
+    "8B",
+    "8C",
+    "8D"
+  ],
+  "live_aws_headroom": {
+    "free_ram_mb": 15054.89,
+    "total_ram_mb": 15704.82,
+    "free_disk_mb": 23744.0,
+    "cpu_cores": 8
+  },
+  "all_gates_passed": true,
+  "status": "VALIDATED_DYNAMIC_SWARM"
+}

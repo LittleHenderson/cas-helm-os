@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.pem
+*.key
+*.log
+*.mp4
+*.npz
+*.pt
+*.safetensors
+.DS_Store
+.lantern/
+.pytest_cache/

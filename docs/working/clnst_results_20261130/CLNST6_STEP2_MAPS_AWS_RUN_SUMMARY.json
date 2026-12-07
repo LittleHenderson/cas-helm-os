@@ -1,0 +1,11 @@
+{
+  "run_id": "helm-clnst6-step2-20261201T173944Z",
+  "instance_id": "[cloud-ephemeral-gpu]",
+  "instance_type": "g5.xlarge",
+  "hourly_usd": 1.006,
+  "wall_seconds": 1451.6,
+  "actual_compute_usd": 0.405642,
+  "remote_rc": 0,
+  "zero_residue_verified": true,
+  "cleanup_errors": []
+}

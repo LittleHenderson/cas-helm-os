@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dodge & Collect</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #111;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+        canvas {
+            border: 2px solid #333;
+            border-radius: 10px;
+            image-rendering: pixelated;
+        }
+        #game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+            text-align: center;
+            z-index: 10;
+        }
+        #game-over button {
+            margin-top: 20px;
+            padding: 12px 30px;
+            font-size: 18px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        #game-over button:hover {
+            background: #45a049;
+        }
+        #hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px black;
+        }
+    </style>
+</head>
+<body>
+    <div id="hud">Score: 0 | High Score: 0</div>
+    <canvas id="game-canvas"></canvas>
+    <div id="game-over">
+        <h1>GAME OVER</h1>
+        <p>Final Score: <span id="final-score">0</span></p>
+        <button onclick="resetGame()">Play Again</button>
+    </div>
+
+    <script>
+        // Game setup
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const hud = document.getElementById('hud');
+        const gameOverScreen = document.getElementById('game-over');
+        const finalScoreElement = document.getElementById('final-score');
+
+        // Resize canvas to fit window
+        function resizeCanvas() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            canvas.width = w;
+            canvas.height = h;
+            u = Math.min(w / 16, h / 9);
+            updateCanvasScale();
+        }
+
+        // Scale unit for consistent gameplay
+        let u = 1;
+        function updateCanvasScale() {
+            u = Math.min(canvas.width / 16, canvas.height / 9);
+        }
+
+        // Initialize game state
+        const game = {
+            score: 0,
+            highScore: parseInt(localStorage.getItem('dodgeCollectHighScore') || '0'),
+            gameOver: false,
+            lastTime: 0,
+            player: {
+                x: canvas.width / 2,
+                y: canvas.height - 100,
+                width: 30,
+                height: 30,
+                speed: 5,
+                color: '#00ff88'
+            },
+            hazards: [],
+            bonuses: [],
+            particles: [],
+            keys: {
+                ArrowUp: false,
+                ArrowDown: false,
+                ArrowLeft: false,
+                ArrowRight: false
+            },
+            lastBonusSpawn: 0,
+            lastHazardSpawn: 0,
+            bonusSpawnInterval: 3000,
+            hazardSpawnInterval: 1500
+        };
+
+        // Initialize game
+        function initGame() {
+            game.score = 0;
+            game.hazards = [];
+            game.bonuses = [];
+            game.particles = [];
+            game.gameOver = false;
+            game.lastBonusSpawn = 0;
+            game.lastHazardSpawn = 0;
+            updateHUD();
+            spawnHazard();
+            spawnBonus();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Update HUD
+        function updateHUD() {
+            hud.textContent = `Score: ${game.score} | High Score: ${game.highScore}`;
+        }
+
+        // Spawn hazard (red circle)
+        function spawnHazard() {
+            if (game.gameOver) return;
+            if (Date.now() - game.lastHazardSpawn > game.hazardSpawnInterval) {
+                const size = 20 + Math.random() * 10;
+                const x = Math.random() * (canvas.width - size);
+                const y = -size;
+                game.hazards.push({
+                    x: x,
+                    y: y,
+                    width: size,
+                    height: size,
+                    speed: 2 + Math.random() * 2
+                });
+                game.lastHazardSpawn = Date.now();
+            }
+        }
+
+        // Spawn bonus (green orb)
+        function spawnBonus() {
+            if (game.gameOver) return;
+            if (Date.now() - game.lastBonusSpawn > game.bonusSpawnInterval) {
+                const size = 15;
+                const x = Math.random() * (canvas.width - size);
+                const y = -size;
+                game.bonuses.push({
+                    x: x,
+                    y: y,
+                    width: size,
+                    height: size,
+                    glow: 0
+                });
+                game.lastBonusSpawn = Date.now();
+            }
+        }
+
+        // Check collision between two circles
+        function circlesCollide(c1, c2) {
+            const dx = c1.x - c2.x;
+            const dy = c1.y - c2.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            return distance < (c1.width / 2 + c2.width / 2);
+        }
+
+        // Handle player movement
+        function updatePlayer() {
+            const dx = 0;
+            const dy = 0;
+
+            // Arrow key movement
+            if (game.keys.ArrowLeft && game.player.x > 0) {
+                game.player.x -= game.player.speed;
+            }
+            if (game.keys.ArrowRight && game.player.x < canvas.width - game.player.width) {
+                game.player.x += game.player.speed;
+            }
+            if (game.keys.ArrowUp && game.player.y > 0) {
+                game.player.y -= game.player.speed;
+            }
+            if (game.keys.ArrowDown && game.player.y < canvas.height - game.player.height) {
+                game.player.y += game.player.speed;
+            }
+
+            // Mouse/touch movement
+            if (game.keys.ArrowLeft === false && game.keys.ArrowRight === false && game.keys.ArrowUp === false && game.keys.ArrowDown === false) {
+                // If no arrow keys pressed, move toward mouse/touch
+                const mouseX = game.mouseX || canvas.width / 2;
+                const mouseY = game.mouseY || canvas.height / 2;
+                const dx = mouseX - game.player.x;
+                const dy = mouseY - game.player.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance > 10) {
+                    const moveSpeed = 5;
+                    game.player.x += dx / distance * moveSpeed;
+                    game.player.y += dy / distance * moveSpeed;
+                }
+            }
+        }
+
+        // Update game state
+        function update() {
+            if (game.gameOver) return;
+
+            // Update hazards
+            game.hazards.forEach((hazard, i) => {
+                hazard.y += hazard.speed;
+                if (hazard.y > canvas.height) {
+                    game.hazards.splice(i, 1);
+                }
+            });
+
+            // Update bonuses
+            game.bonuses.forEach((bonus, i) => {
+                bonus.y += 2;
+                bonus.glow += 0.1;
+                if (bonus.y > canvas.height) {
+                    game.bonuses.splice(i, 1);
+                }
+            });
+
+            // Update particles
+            game.particles.forEach((particle, i) => {
+                particle.y += particle.speed;
+                particle.alpha -= 0.02;
+                if (particle.alpha <= 0) {
+                    game.particles.splice(i, 1);
+                }
+            });
+
+            // Check collisions
+            // Player vs hazards
+            game.hazards.forEach((hazard, i) => {
+                if (circlesCollide(game.player, hazard)) {
+                    endGame();
+                }
+            });
+
+            // Player vs bonuses
+            game.bonuses.forEach((bonus, i) => {
+                if (circlesCollide(game.player, bonus)) {
+                    game.score += 100;
+                    updateHUD();
+                    // Create particle burst
+                    createParticleBurst(bonus.x, bonus.y, 10, 100);
+                    game.bonuses.splice(i, 1);
+                }
+            });
+
+            // Spawn new hazards and bonuses
+            spawnHazard();
+            spawnBonus();
+        }
+
+        // Create particle burst
+        function createParticleBurst(x, y, count, speed) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2 + Math.random() * 3;
+                const size = 2 + Math.random() * 3;
+                game.particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    width: size,
+                    height: size,
+                    alpha: 1,
+                    speed: speed
+                });
+            }
+        }
+
+        // Draw game elements
+        function draw() {
+            // Clear canvas
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw player
+            ctx.fillStyle = game.player.color;
+            ctx.beginPath();
+            ctx.arc(game.player.x + game.player.width / 2, game.player.y + game.player.height / 2, game.player.width / 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw hazard (red)
+            game.hazards.forEach(hazard => {
+                ctx.fillStyle = 'red';
+                ctx.beginPath();
+                ctx.arc(hazard.x + hazard.width / 2, hazard.y + hazard.width / 2, hazard.width / 2, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Draw bonus (green with glow)
+            game.bonuses.forEach(bonus => {
+                ctx.fillStyle = 'rgba(0, 255, 0, 0.8)';
+                ctx.beginPath();
+                ctx.arc(bonus.x + bonus.width / 2, bonus.y + bonus.width / 2, bonus.width / 2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Glow effect
+                ctx.shadowColor = 'rgba(0, 255, 0, 0.8)';
+                ctx.shadowBlur = bonus.glow * 10;
+                ctx.fillStyle = 'rgba(0, 255, 0, 0.6)';
+                ctx.beginPath();
+                ctx.arc(bonus.x + bonus.width / 2, bonus.y + bonus.width / 2, bonus.width / 2 + 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            });
+
+            // Draw particles
+            game.particles.forEach(particle => {
+                ctx.fillStyle = `rgba(255, 255, 0, ${particle.alpha})`;
+                ctx.beginPath();
+                ctx.arc(particle.x + particle.width / 2, particle.y + particle.height / 2, particle.width / 2, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        // Game loop
+        function gameLoop(timestamp) {
+            if (game.gameOver) {
+                requestAnimationFrame(gameLoop);
+                return;
+            }
+
+            const deltaTime = timestamp - game.lastTime;
+            game.lastTime = timestamp;
+
+            // Update game state
+            update();
+            // Draw game
+            draw();
+            // Continue loop
+            requestAnimationFrame(gameLoop);
+        }
+
+        // End game
+        function endGame() {
+            game.gameOver = true;
+            finalScoreElement.textContent = game.score;
+            gameOverScreen.style.display = 'flex';
+            if (game.score > game.highScore) {
+                game.highScore = game.score;
+                localStorage.setItem('dodgeCollectHighScore', game.highScore);
+            }
+        }
+
+        // Reset game
+        function resetGame() {
+            gameOverScreen.style.display = 'none';
+            initGame();
+        }
+
+        // Handle keyboard input
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                game.keys[e.key] = true;
+            }
+            if (e.key === ' ') {
+                e.preventDefault();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                game.keys[e.key] = false;
+            }
+        });
+
+        // Handle mouse/touch input
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            game.mouseX = e.clientX - rect.left;
+            game.mouseY = e.clientY - rect.top;
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            game.mouseX = e.touches[0].clientX - rect.left;
+            game.mouseY = e.touches[0].clientY - rect.top;
+        });
+
+        // Resize handling
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Start game
+        initGame();
+    </script>
+</body>
+</html>

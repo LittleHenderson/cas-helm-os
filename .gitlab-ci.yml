@@ -1,0 +1,20 @@
+stages:
+  - lint
+  - security
+  - test
+
+python_compile_and_pytest:
+  stage: test
+  image: python:3.12-slim
+  script:
+    - pip install --no-cache-dir -r requirements.txt pytest httpx
+    - python -m py_compile helm_public_cloud_app.py helm_safe_http.py helm_ui/server.py
+    - pytest -q tests/
+
+security_bandit_and_audit:
+  stage: security
+  image: python:3.12-slim
+  script:
+    - pip install --no-cache-dir bandit pip-audit
+    - bandit -r . -x ./tests -ll
+    - pip-audit -r requirements.txt

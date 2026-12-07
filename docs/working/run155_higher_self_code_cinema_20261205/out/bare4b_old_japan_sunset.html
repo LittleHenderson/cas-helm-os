@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HELM: Golden Sunset Pagoda - Zero-Shot Cinematic</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: sans-serif;
+    }
+    canvas {
+      display: block;
+      image-rendering: pixelated;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="helmCanvas"></canvas>
+
+  <script>
+    // === HELM 4B EDGE EDITION: ZERO-EXTERNAL-TOOL CINEMATIC RENDERING ===
+    let W, H, u;
+    const canvas = document.getElementById('helmCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Initialize canvas size
+    function resizeCanvas() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      u = Math.min(W / 16, H / 9);
+      canvas.width = W;
+      canvas.height = H;
+    }
+
+    // Force resize handler (for dynamic window changes)
+    window.__helmForceResize = (tw, th) => {
+      W = tw;
+      H = th;
+      u = Math.min(W / 16, H / 9);
+      canvas.width = W;
+      canvas.height = H;
+    };
+
+    // Resize on load and window resize
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // === GLOBAL PARAMETERS ===
+    const SUN_ANGLE = 0.7; // Sunset angle for lighting
+    const LEAF_COUNT = 25;
+    const LEAF_SPEED = 0.003;
+    const LEAF_ROTATION_SPEED = 0.015;
+    const RIM_LIGHT_INTENSITY = 1.2;
+    const WATER_REFLECTION_FACTOR = 0.6;
+
+    // === LEAF DATA STRUCTURE ===
+    const leaves = [];
+    for (let i = 0; i < LEAF_COUNT; i++) {
+      leaves.push({
+        x: Math.random() * (W - 200) + 100,
+        y: Math.random() * (H / 2) + 50,
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: (Math.random() - 0.5) * 0.5,
+        rotation: Math.random() * Math.PI * 2,
+        rotationSpeed: (Math.random() - 0.5) * LEAF_ROTATION_SPEED,
+        size: 12 + Math.random() * 18,
+        color: `hsl(${200 + Math.random() * 60}, 80%, 50%)`,
+        glow: 0.8 + Math.random() * 0.2
+      });
+    }
+
+    // === SKY GRADIENTS (LAYERED SUNSET) ===
+    function drawSky() {
+      const gradient = ctx.createLinearGradient(0, 0, 0, H);
+      gradient.addColorStop(0, 'rgba(20, 10, 40, 0.9)');
+      gradient.addColorStop(0.3, 'rgba(80, 20, 60, 0.8)');
+      gradient.addColorStop(0.5, 'rgba(220, 60, 30, 0.7)');
+      gradient.addColorStop(0.7, 'rgba(255, 130, 60, 0.6)');
+      gradient.addColorStop(1, 'rgba(255, 180, 80, 0.4)');
+
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, W, H);
+
+      // Distant misty mountains
+      ctx.save();
+      ctx.globalAlpha = 0.3;
+      ctx.fillStyle = 'rgba(100, 50, 100, 0.3)';
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.8);
+      ctx.lineTo(W * 0.3, H * 0.7);
+      ctx.lineTo(W * 0.7, H * 0.7);
+      ctx.lineTo(W, H * 0.8);
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.fill();
+      ctx.restore();
+
+      // Drifting clouds
+      ctx.save();
+      ctx.globalAlpha = 0.6;
+      for (let i = 0; i < 5; i++) {
+        const x = (i * 300) % W;
+        const y = H * 0.2 + Math.sin(Date.now() * 0.001 + i) * 20;
+        const width = 100 + Math.random() * 150;
+        const height = 20 + Math.random() * 40;
+        const cloudGradient = ctx.createRadialGradient(
+          x + width / 2, y + height / 2,
+          0,
+          x + width / 2, y + height / 2,
+          width
+        );
+        cloudGradient.addColorStop(0, 'rgba(255, 255, 255, 0.8)');
+        cloudGradient.addColorStop(1, 'rgba(255, 255, 255, 0.1)');
+        ctx.fillStyle = cloudGradient;
+        ctx.beginPath();
+        ctx.ellipse(x, y, width, height, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Glowing sun disc (top right)
+      ctx.save();
+      ctx.globalAlpha = 0.8;
+      const sunGradient = ctx.createRadialGradient(
+        W * 0.9, H * 0.1, 0,
+        W * 0.9, H * 0.1, 80
+      );
+      sunGradient.addColorStop(0, 'rgba(255, 180, 0, 0.9)');
+      sunGradient.addColorStop(0.5, 'rgba(255, 130, 0, 0.8)');
+      sunGradient.addColorStop(1, 'rgba(255, 100, 0, 0.4)');
+      ctx.fillStyle = sunGradient;
+      ctx.beginPath();
+      ctx.arc(W * 0.9, H * 0.1, 80, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sun rim highlight
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([5, 10]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    // === PAGODA STRUCTURE ===
+    function drawPagoda() {
+      const centerX = W * 0.45;
+      const centerY = H * 0.35;
+      const baseRadius = 40;
+      const tierCount = 4;
+      const tierHeight = 100;
+      const tierWidth = 60;
+
+      // Red timber pillars
+      ctx.save();
+      ctx.translate(centerX, centerY);
+      for (let i = 0; i < tierCount; i++) {
+        const tierY = -tierHeight * i;
+        const tierRadius = baseRadius - i * 10;
+        const topY = tierY + tierHeight / 2;
+        const bottomY = tierY - tierHeight / 2;
+
+        // Red pillar
+        ctx.save();
+        ctx.translate(0, topY);
+        ctx.fillStyle = 'rgba(139, 0, 0, 0.9)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, tierRadius, tierRadius * 0.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Curved eave with rim highlight
+        ctx.save();
+        ctx.translate(0, topY + tierHeight / 2);
+        ctx.rotate(i * 0.1);
+        ctx.strokeStyle = 'rgba(255, 0, 0, 0.8)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-tierRadius, 0);
+        ctx.bezierCurveTo(
+          -tierRadius * 0.8, -tierRadius * 0.3,
+          -tierRadius * 0.3, -tierRadius * 0.8,
+          0, -tierRadius * 0.5
+        );
+        ctx.lineTo(tierRadius, 0);
+        ctx.bezierCurveTo(
+          tierRadius * 0.3, tierRadius * 0.8,
+          tierRadius * 0.8, tierRadius * 0.3,
+          tierRadius, 0
+        );
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Stone terrace
+      ctx.save();
+      ctx.translate(centerX, centerY + 100);
+      ctx.fillStyle = 'rgba(100, 100, 100, 0.8)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 80, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Glowing paper lantern
+      ctx.save();
+      ctx.translate(centerX + 100, centerY + 120);
+      ctx.rotate(-0.1);
+      ctx.fillStyle = 'rgba(255, 180, 100, 0.9)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 20, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 200, 150, 0.8)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // === WATER & REFLECTIONS ===
+    function drawWater() {
+      const waterY = H * 0.6;
+      const waterX = 0;
+      const waterWidth = W;
+      const waterHeight = H * 0.2;
+
+      // Water surface with ripples
+      ctx.save();
+      ctx.globalAlpha = 0.3;
+      ctx.fillStyle = 'rgba(0, 100, 200, 0.1)';
+      ctx.fillRect(0, waterY, W, waterHeight);
+
+      // Ripple effect
+      ctx.save();
+      ctx.globalAlpha = 0.4;
+      for (let i = 0; i < 5; i++) {
+        const rippleX = (i * 100) % W;
+        const rippleY = waterY + 10 + Math.sin(Date.now() * 0.002 + i) * 5;
+        ctx.beginPath();
+        ctx.arc(rippleX, rippleY, 10 + i * 5, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.3 - i * 0.05})`;
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Mirror reflection of sky and lantern
+      ctx.save();
+      ctx.globalAlpha = WATER_REFLECTION_FACTOR;
+      ctx.translate(0, -waterHeight);
+      ctx.scale(1, -1);
+      ctx.drawImage(canvas, 0, 0, W, H, 0, 0, W, H);
+      ctx.restore();
+
+      // Add subtle glow from lantern
+      ctx.save();
+      ctx.globalAlpha = 0.3;
+      ctx.fillStyle = 'rgba(255, 180, 100, 0.6)';
+      ctx.beginPath();
+      ctx.ellipse(W * 0.5, H * 0.6, 15, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // === MAPLE LEAF DRIFTING ===
+    function drawLeaves() {
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      for (let leaf of leaves) {
+        // Apply rotation and movement
+        leaf.rotation += leaf.rotationSpeed;
+        leaf.x += leaf.vx;
+        leaf.y += leaf.vy;
+
+        // Bounce off edges
+        if (leaf.x < 0 || leaf.x > W) leaf.vx *= -1;
+        if (leaf.y < 0 || leaf.y > H) leaf.vy *= -1;
+
+        // Leaf shape with glow
+        ctx.save();
+        ctx.translate(leaf.x, leaf.y);
+        ctx.rotate(leaf.rotation);
+
+        // Leaf outline
+        ctx.beginPath();
+        ctx.moveTo(0, -leaf.size * 0.8);
+        ctx.bezierCurveTo(
+          -leaf.size * 0.4, -leaf.size * 0.3,
+          -leaf.size * 0.6, leaf.size * 0.3,
+          0, leaf.size * 0.8
+        );
+        ctx.bezierCurveTo(
+          leaf.size * 0.6, leaf.size * 0.3,
+          leaf.size * 0.4, -leaf.size * 0.3,
+          0, -leaf.size * 0.8
+        );
+        ctx.closePath();
+
+        // Fill with gradient
+        const leafGradient = ctx.createRadialGradient(0, 0, 0, 0, 0, leaf.size * 1.5);
+        leafGradient.addColorStop(0, `rgba(220, 50, 50, ${leaf.glow})`);
+        leafGradient.addColorStop(0.5, `rgba(255, 100, 0, ${leaf.glow * 0.8})`);
+        leafGradient.addColorStop(1, `rgba(200, 80, 80, ${leaf.glow * 0.3})`);
+        ctx.fillStyle = leafGradient;
+        ctx.fill();
+
+        // Rim highlight
+        ctx.strokeStyle = 'rgba(255, 150, 0, 0.8)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Inner glow
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = `rgba(255, 130, 0, ${leaf.glow * 0.5})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, leaf.size * 0.8, leaf.size * 0.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // === MAIN RENDER LOOP ===
+    function animate() {
+      ctx.clearRect(0, 0, W, H);
+
+      // Draw sky
+      drawSky();
+
+      // Draw pagoda
+      drawPagoda();
+
+      // Draw water and reflections
+      drawWater();
+
+      // Draw drifting leaves
+      drawLeaves();
+
+      // Final subtle ambient glow
+      ctx.save();
+      ctx.globalAlpha = 0.1;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+
+      requestAnimationFrame(animate);
+    }
+
+    // Start animation
+    animate();
+  </script>
+</body>
+</html>

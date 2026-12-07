@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+  <title>Morning Routine Board</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f5f7fa; }
+    h1 { color: #2c3e50; text-align: center; }
+    .board { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .item { display: flex; align-items: center; margin: 10px 0; padding: 10px; background: #f9f9f9; border-radius: 8px; border-left: 4px solid #3498db; }
+    .item input { margin-right: 10px; transform: scale(1.1); cursor: pointer; }
+    .item label { font-size: 1.1em; color: #2c3e50; }
+    .completed { text-decoration: line-through; color: #7f8c8d; border-left-color: #95a5a6; }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <h1>Morning Routine Board</h1>
+    <div class="item">
+      <input type="checkbox" id="water" class="habit">
+      <label for="water">Drink water</label>
+    </div>
+    <div class="item">
+      <input type="checkbox" id="exercise" class="habit">
+      <label for="exercise">Morning exercise</label>
+    </div>
+    <div class="item">
+      <input type="checkbox" id="meditation" class="habit">
+      <label for="meditation">5 minutes meditation</label>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('.habit').forEach(checkbox => {
+      checkbox.addEventListener('change', () => {
+        const label = checkbox.nextElementSibling;
+        if (checkbox.checked) {
+          label.classList.add('completed');
+        } else {
+          label.classList.remove('completed');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

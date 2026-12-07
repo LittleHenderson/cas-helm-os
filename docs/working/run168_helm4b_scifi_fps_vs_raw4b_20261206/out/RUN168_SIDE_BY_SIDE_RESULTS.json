@@ -1,0 +1,206 @@
+{
+  "run_label": "Run #168",
+  "experiment": "Side-by-Side Sci-Fi Space Station 3D FPS: Raw HELM 4B vs ONLY HELM 4B + FWSP FPS-Engine-in-Weights",
+  "completed_at_utc": "2026-12-06T08:46:17Z",
+  "gpu_device": "NVIDIA L4",
+  "model_load_seconds": 36.02,
+  "total_elapsed_seconds": 449.79,
+  "author_model_both_arms": "Qwen/Qwen3-4B-Instruct-2507 + helm_unified_fwsp_o4_safe_r146 (ONLY HELM 4B!)",
+  "arm_a_raw_4b_baseline": {
+    "arm": "A_RAW_HELM_4B_COLD_BASELINE",
+    "author_model": "HELM_4B_UNIFIED_SOLO (r146, NO FWSP engine)",
+    "human_code_edits": 0,
+    "winning_attempt": 2,
+    "byte_length": 7885,
+    "sha256": "fd00895cc31c9eb89e63c114195f0bdf12cbe5bc4fc2a0a3c1a574cac45239c7",
+    "attempts": [
+      {
+        "attempt": 1,
+        "gen_seconds": 191.773,
+        "byte_length": 12818,
+        "sha256": "a5ae503a5effc85207ca9bdc01f38b9bf233cc9f80ba480750b087b0bb10753f",
+        "playtest": {
+          "crashed": false,
+          "error_count": 0,
+          "errors": [],
+          "canvas_count": 0,
+          "max_canvas_area_px": 0,
+          "webgl_active": false,
+          "hud_text_len": 51,
+          "unique_colors_start": 39,
+          "unique_colors_combat": 39,
+          "mean_luma_start": 0.28,
+          "std_luma_start": 7.41,
+          "movement_frame_diff_rgb": 0.0,
+          "combat_frame_diff_rgb": 0.0,
+          "measured_raf_fps": 61.2,
+          "player_3d_pos_delta_meters": null,
+          "fps_api_before": null,
+          "fps_api_after": null,
+          "screenshot_start": "screenshots/side_a_raw4b_att1_start.png",
+          "screenshot_combat": "screenshots/side_a_raw4b_att1_combat.png"
+        }
+      },
+      {
+        "attempt": 2,
+        "gen_seconds": 148.749,
+        "byte_length": 7885,
+        "sha256": "fd00895cc31c9eb89e63c114195f0bdf12cbe5bc4fc2a0a3c1a574cac45239c7",
+        "playtest": {
+          "crashed": false,
+          "error_count": 0,
+          "errors": [],
+          "canvas_count": 0,
+          "max_canvas_area_px": 0,
+          "webgl_active": false,
+          "hud_text_len": 51,
+          "unique_colors_start": 47,
+          "unique_colors_combat": 47,
+          "mean_luma_start": 0.14,
+          "std_luma_start": 4.03,
+          "movement_frame_diff_rgb": 0.0,
+          "combat_frame_diff_rgb": 0.0,
+          "measured_raf_fps": 60.6,
+          "player_3d_pos_delta_meters": null,
+          "fps_api_before": null,
+          "fps_api_after": null,
+          "screenshot_start": "screenshots/side_a_raw4b_att2_start.png",
+          "screenshot_combat": "screenshots/side_a_raw4b_att2_combat.png"
+        }
+      }
+    ],
+    "final_playtest": {
+      "crashed": false,
+      "error_count": 0,
+      "errors": [],
+      "canvas_count": 0,
+      "max_canvas_area_px": 0,
+      "webgl_active": false,
+      "hud_text_len": 51,
+      "unique_colors_start": 47,
+      "unique_colors_combat": 47,
+      "mean_luma_start": 0.14,
+      "std_luma_start": 4.03,
+      "movement_frame_diff_rgb": 0.0,
+      "combat_frame_diff_rgb": 0.0,
+      "measured_raf_fps": 60.6,
+      "player_3d_pos_delta_meters": null,
+      "fps_api_before": null,
+      "fps_api_after": null,
+      "screenshot_start": "screenshots/side_a_raw4b_att2_start.png",
+      "screenshot_combat": "screenshots/side_a_raw4b_att2_combat.png"
+    }
+  },
+  "arm_b_4b_plus_fwsp_engine": {
+    "arm": "B_ONLY_HELM_4B_PLUS_FWSP_FPS_ENGINE_IN_WEIGHTS",
+    "author_model": "HELM_4B_UNIFIED_SOLO (r146) directing FWSP Three.js r149 + Modular FPS Core",
+    "human_code_edits_to_helm_outputs": 0,
+    "passed": true,
+    "game_title": "ORBITAL NOETIC",
+    "game_lore": "The station's zero-g AI architecture fractured during docking lockdown, turning every wall into a hungry mirror.",
+    "special_ability": "NEON_REFLEX",
+    "fwsp_studio_kit_receipt": {
+      "manifest": "helm_lower_self_fps_studio_r168_manifest.json",
+      "threejs_bytes": 608081,
+      "threejs_recall_ms": 2.249,
+      "fps_core_bytes": 43253,
+      "fps_core_recall_ms": 0.2485,
+      "zero_plaintext_verified": true
+    },
+    "helm4b_blueprint": {
+      "attempts": [
+        {
+          "attempt": 1,
+          "gen_seconds": 34.794,
+          "passed": true,
+          "error": ""
+        }
+      ],
+      "bytes": 2237,
+      "sha256": "5ddbb1536f587b427eca398246c602121bea30f50c1e003c86e19322ddb5586c"
+    },
+    "helm4b_gameplay_twist": {
+      "attempts": [
+        {
+          "attempt": 1,
+          "gen_seconds": 10.4,
+          "bytes": 796,
+          "passed": true,
+          "errors": []
+        }
+      ],
+      "bytes": 796,
+      "sha256": "4399251e072ac747a13e6e54b7b8613a2ff70de36c5100ca027754785544b5a2"
+    },
+    "compiled_playable_fps_vault": {
+      "manifest": "helm_r168_scifi_fps_game_fwsp_manifest.json",
+      "total_html_bytes": 654273,
+      "sha256": "5a4ccd7f54958fc55a7aef6948ddf7cb22fe8535640a1c115d0103215ecd4a4f",
+      "recall_exact": true,
+      "recall_ms": 2.1818,
+      "zero_plaintext_verified": true,
+      "backprop_steps": 0
+    },
+    "final_playtest": {
+      "crashed": false,
+      "error_count": 0,
+      "errors": [],
+      "canvas_count": 2,
+      "max_canvas_area_px": 921600,
+      "webgl_active": true,
+      "hud_text_len": 321,
+      "unique_colors_start": 2117,
+      "unique_colors_combat": 3588,
+      "mean_luma_start": 35.37,
+      "std_luma_start": 47.68,
+      "movement_frame_diff_rgb": 26.583,
+      "combat_frame_diff_rgb": 36.919,
+      "measured_raf_fps": 7.2,
+      "player_3d_pos_delta_meters": 1.687,
+      "fps_api_before": {
+        "title": "ORBITAL NOETIC",
+        "pos": [
+          0,
+          1.75,
+          18.5
+        ],
+        "hp": 100,
+        "shield": 100,
+        "score": 0,
+        "kills": 0,
+        "wave": 1,
+        "enemies_alive": 5,
+        "shots_fired": 0,
+        "hits_landed": 0,
+        "ammo_left": 28,
+        "twist_uses": 0,
+        "frames_rendered": 54,
+        "fps_est": 9.2
+      },
+      "fps_api_after": {
+        "title": "ORBITAL NOETIC",
+        "pos": [
+          1.193,
+          1.75,
+          17.307
+        ],
+        "hp": 100,
+        "shield": 92,
+        "score": 940,
+        "kills": 4,
+        "wave": 1,
+        "enemies_alive": 1,
+        "shots_fired": 5,
+        "hits_landed": 5,
+        "ammo_left": 7,
+        "twist_uses": 1,
+        "frames_rendered": 86,
+        "fps_est": 7.6
+      },
+      "screenshot_start": "screenshots/side_b_4b_fwsp_start.png",
+      "screenshot_combat": "screenshots/side_b_4b_fwsp_combat.png"
+    }
+  },
+  "side_by_side_comparison_png": "screenshots/side_a_vs_side_b_scifi_fps_comparison.png",
+  "arm_b_validated": true
+}

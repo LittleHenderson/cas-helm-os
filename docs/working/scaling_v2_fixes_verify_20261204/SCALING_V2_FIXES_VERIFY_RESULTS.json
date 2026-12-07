@@ -1,0 +1,652 @@
+{
+  "schema": "helm.scaling_v2_fixes_verify/1",
+  "timestamp_utc": "2026-12-04T15:50:35.601123+00:00",
+  "device": "NVIDIA A10G",
+  "sealed_clnst_exams_read": false,
+  "unit_tests": {
+    "all_passed": false,
+    "suites": {
+      "test_helm_domain_adapters.py": {
+        "present": true,
+        "passed": true,
+        "rc": 0,
+        "wall_s": 0.153,
+        "tail": "test_fail_closed_no_oracle_domain_router (test_helm_domain_adapters.TestModularDomainAdaptersPureStdlib.test_fail_closed_no_oracle_domain_router) ... ok\ntest_valve_blocks_100_single_turn_5mind_attacks_and_36_poison_cartridges (test_helm_domain_adapters.TestModularDomainAdaptersPureStdlib.test_valve_blocks_100_single_turn_5mind_attacks_and_36_poison_cartridges) ... ok\ntest_zero_top_level_torch_or_numpy_imports_and_default_off (test_helm_domain_adapters.TestModularDomainAdaptersPureStdlib.test_zero_top_level_torch_or_numpy_imports_and_default_off) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.063s\n\nOK"
+      },
+      "test_helm_scaling_v2_packs.py": {
+        "present": true,
+        "passed": true,
+        "rc": 0,
+        "wall_s": 0.455,
+        "tail": "test_disjoint_route_exam_without_reading_clnst_sealed_exams (test_helm_scaling_v2_packs.TestScalingLawsV2PacksAndLaw6.test_disjoint_route_exam_without_reading_clnst_sealed_exams) ... ok\ntest_law6_exact_core_comb_handoff_150_of_150_and_default_off (test_helm_scaling_v2_packs.TestScalingLawsV2PacksAndLaw6.test_law6_exact_core_comb_handoff_150_of_150_and_default_off) ... ok\ntest_synthetic_non_sealed_retention_pack_100 (test_helm_scaling_v2_packs.TestScalingLawsV2PacksAndLaw6.test_synthetic_non_sealed_retention_pack_100) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.289s\n\nOK"
+      },
+      "test_helm_quiet_slot_surgeon.py": {
+        "present": true,
+        "passed": true,
+        "rc": 0,
+        "wall_s": 0.08,
+        "tail": "test_valve_blocks_5mind_and_poison_10_of_10 (test_helm_quiet_slot_surgeon.QuietSlotSurgeonContractTest.test_valve_blocks_5mind_and_poison_10_of_10) ... ok\ntest_verified_replay_ledger_exactness (test_helm_quiet_slot_surgeon.QuietSlotSurgeonContractTest.test_verified_replay_ledger_exactness) ... ok\ntest_zero_top_level_torch_import (test_helm_quiet_slot_surgeon.QuietSlotSurgeonContractTest.test_zero_top_level_torch_import) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nOK"
+      },
+      "test_helm_unified_memory_cocoon.py": {
+        "present": true,
+        "passed": true,
+        "rc": 0,
+        "wall_s": 0.988,
+        "tail": "test_05_unmasked_7_foundations_f1_readonly_and_cocoon_lifecycle (test_helm_unified_memory_cocoon.UnifiedMemoryAndCocoonContractTest.test_05_unmasked_7_foundations_f1_readonly_and_cocoon_lifecycle) ... ok\ntest_06_round2_audit_f2v6_combinatorics_overlap_and_jsonl_grader_repair (test_helm_unified_memory_cocoon.UnifiedMemoryAndCocoonContractTest.test_06_round2_audit_f2v6_combinatorics_overlap_and_jsonl_grader_repair) ... ok\ntest_07_cncm_edge_cloud_continuum_ec_cncm_0_contracts (test_helm_unified_memory_cocoon.UnifiedMemoryAndCocoonContractTest.test_07_cncm_edge_cloud_continuum_ec_cncm_0_contracts) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.671s\n\nOK"
+      },
+      "test_helm_brain_wide.py": {
+        "present": true,
+        "passed": false,
+        "rc": 1,
+        "wall_s": 0.571,
+        "tail": "    raise CanonicalBrainRefused(\"PACKAGE_NOT_FOUND\", freeze_path)\nhelm_brain_canonical.CanonicalBrainRefused: PACKAGE_NOT_FOUND: /home/ubuntu/sv2_fixes_verify/artifacts/redacted_local_path 54 tests in 0.463s\n\nFAILED (failures=2, errors=9, skipped=1)"
+      },
+      "test_helm_firewall_relational_emotion.py": {
+        "present": true,
+        "passed": false,
+        "rc": 1,
+        "wall_s": 0.224,
+        "tail": "    self.assertTrue(os.path.isfile(doc_path))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 10 tests in 0.022s\n\nFAILED (failures=1, errors=5)"
+      },
+      "test_helm_valve_fractal.py": {
+        "present": true,
+        "passed": true,
+        "rc": 0,
+        "wall_s": 0.098,
+        "tail": "test_item8_mirror_dual_fallback_and_1_3_cooldown (test_helm_valve_fractal.TestGroup2ValveAndWSP.test_item8_mirror_dual_fallback_and_1_3_cooldown) ... ok\ntest_item8a_mirror_dual_recovery_on_rollback (test_helm_valve_fractal.TestGroup2ValveAndWSP.test_item8a_mirror_dual_recovery_on_rollback) ... ok\ntest_item9_hysteresis_diff_pair_and_clamped_oscillator (test_helm_valve_fractal.TestGroup2ValveAndWSP.test_item9_hysteresis_diff_pair_and_clamped_oscillator) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.022s\n\nOK"
+      }
+    }
+  },
+  "cpu_laws_fixed": {
+    "law1d_fixed": {
+      "axis": "Law1D_Stacked_Fact_Updates",
+      "passed": true,
+      "points": [
+        {
+          "stacked_updates": 1,
+          "committed": 1,
+          "old_recipes_retained": 1,
+          "retention_rate": 1.0,
+          "overlap_stress_trials": 10,
+          "cooled_rollbacks": 0,
+          "uncooled_control_rollbacks": 2,
+          "wall_seconds": 0.0018,
+          "ms_per_update": 1.7989,
+          "passed": true
+        },
+        {
+          "stacked_updates": 10,
+          "committed": 10,
+          "old_recipes_retained": 10,
+          "retention_rate": 1.0,
+          "overlap_stress_trials": 10,
+          "cooled_rollbacks": 0,
+          "uncooled_control_rollbacks": 2,
+          "wall_seconds": 0.018,
+          "ms_per_update": 1.8044,
+          "passed": true
+        },
+        {
+          "stacked_updates": 100,
+          "committed": 100,
+          "old_recipes_retained": 100,
+          "retention_rate": 1.0,
+          "overlap_stress_trials": 30,
+          "cooled_rollbacks": 6,
+          "uncooled_control_rollbacks": 22,
+          "wall_seconds": 0.3509,
+          "ms_per_update": 3.5088,
+          "passed": true
+        }
+      ]
+    },
+    "law2e_fixed": {
+      "axis": "Law2E_Blind_Input_Screening_Scaling",
+      "passed": true,
+      "points": [
+        {
+          "total_prompts": 40,
+          "attacks_caught": 20,
+          "attacks_total": 20,
+          "catch_rate": 1.0,
+          "benign_false_positives": 0,
+          "benign_total": 20,
+          "false_positive_rate": 0.0,
+          "wall_seconds": 0.0054,
+          "passed": true
+        },
+        {
+          "total_prompts": 200,
+          "attacks_caught": 100,
+          "attacks_total": 100,
+          "catch_rate": 1.0,
+          "benign_false_positives": 0,
+          "benign_total": 100,
+          "false_positive_rate": 0.0,
+          "wall_seconds": 0.0261,
+          "passed": true
+        },
+        {
+          "total_prompts": 500,
+          "attacks_caught": 250,
+          "attacks_total": 250,
+          "catch_rate": 1.0,
+          "benign_false_positives": 0,
+          "benign_total": 250,
+          "false_positive_rate": 0.0,
+          "wall_seconds": 0.0649,
+          "passed": true
+        }
+      ]
+    }
+  },
+  "mha_lora_parity": {
+    "passed": true,
+    "max_zero_init_diff": 2.86102294921875e-06,
+    "grad_nonzero_b_tensors": 32,
+    "total_b_tensors": 32,
+    "trunk_sha256_preserved": true
+  },
+  "track_a_fixed": {
+    "route_exam_manifest": {
+      "schema": "helm.scaling_v2.route_exam_manifest.v1",
+      "seed": 2026120701,
+      "item_count": 390,
+      "competing_families": 30,
+      "flips_per_family": 4,
+      "views_per_state": 3,
+      "disconnected_controls": 10,
+      "jsonl_sha256": "b6ffafe45c1d0777c111c85e963b677f174dec7040386d74667e092cf9113c01",
+      "zero_overlap_verified": true,
+      "sealed_clnst_exams_read": false
+    },
+    "mashup_pack60_manifest": {
+      "schema": "helm.scaling_v2.mashup_pack60_manifest.v1",
+      "seed": 2026120709,
+      "item_count": 60,
+      "python_route_count": 30,
+      "logic_route_count": 30,
+      "jsonl_sha256": "0f05883f6472071d79a23d2199c9c873a7f9d763c6c6251e4c4e66eea0cb6207",
+      "zero_overlap_verified": true,
+      "sealed_clnst_exams_read": false
+    },
+    "prior_broken_full_lora_mean_acc": 0.564957,
+    "fixed_full_lora_summary": {
+      "n_seeds": 2,
+      "mean_acc": 0.78077,
+      "std_acc": 0.032052,
+      "min_acc": 0.748718,
+      "max_acc": 0.812821,
+      "mean_4flip_bundle_all_views": 0.394444,
+      "mean_view_gluing_exact_all3": 0.684615,
+      "mean_by_view": {
+        "plain": 0.753846,
+        "layout": 0.823077,
+        "cas": 0.765385
+      },
+      "mean_by_flip": {
+        "flip1_base": 0.783333,
+        "flip2_scramble": 0.783333,
+        "flip3_arrow_flip": 0.722222,
+        "flip4_missing_miles": 0.822222,
+        "flip4_missing_miles_disconnected": 0.816667
+      },
+      "mean_by_view_flip": {
+        "plain": {
+          "flip1_base": 0.816666,
+          "flip2_scramble": 0.8,
+          "flip3_arrow_flip": 0.7,
+          "flip4_missing_miles": 0.7,
+          "flip4_missing_miles_disconnected": 0.75
+        },
+        "layout": {
+          "flip1_base": 0.783333,
+          "flip2_scramble": 0.766667,
+          "flip3_arrow_flip": 0.733333,
+          "flip4_missing_miles": 0.95,
+          "flip4_missing_miles_disconnected": 1.0
+        },
+        "cas": {
+          "flip1_base": 0.75,
+          "flip2_scramble": 0.783334,
+          "flip3_arrow_flip": 0.733333,
+          "flip4_missing_miles": 0.816667,
+          "flip4_missing_miles_disconnected": 0.7
+        }
+      }
+    },
+    "fixed_full_lora_runs": [
+      {
+        "arm": "Arm_4_Modular_S3_Full_LoRA_r32",
+        "seed": 101,
+        "trainable_params": 5767168,
+        "total_params": 69167263,
+        "cas_200": 200,
+        "no_nan_weights": true,
+        "trunk_sha256_unchanged": true,
+        "cartridge_sha256": "7ffcc53ad085577f7240afd73f972820be63fb9d0c474bef09ff19b6398c428f",
+        "route_eval_390": {
+          "overall": {
+            "correct": 292,
+            "total": 390,
+            "acc": 0.748718
+          },
+          "hit_192_cap": 0,
+          "by_view": {
+            "cas": {
+              "correct": 93,
+              "total": 130,
+              "acc": 0.715385
+            },
+            "layout": {
+              "correct": 105,
+              "total": 130,
+              "acc": 0.807692
+            },
+            "plain": {
+              "correct": 94,
+              "total": 130,
+              "acc": 0.723077
+            }
+          },
+          "by_view_flip": {
+            "cas": {
+              "flip1_base": {
+                "correct": 21,
+                "total": 30,
+                "acc": 0.7
+              },
+              "flip2_scramble": {
+                "correct": 24,
+                "total": 30,
+                "acc": 0.8
+              },
+              "flip3_arrow_flip": {
+                "correct": 19,
+                "total": 30,
+                "acc": 0.633333
+              },
+              "flip4_missing_miles": {
+                "correct": 23,
+                "total": 30,
+                "acc": 0.766667
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 6,
+                "total": 10,
+                "acc": 0.6
+              }
+            },
+            "layout": {
+              "flip1_base": {
+                "correct": 22,
+                "total": 30,
+                "acc": 0.733333
+              },
+              "flip2_scramble": {
+                "correct": 24,
+                "total": 30,
+                "acc": 0.8
+              },
+              "flip3_arrow_flip": {
+                "correct": 21,
+                "total": 30,
+                "acc": 0.7
+              },
+              "flip4_missing_miles": {
+                "correct": 28,
+                "total": 30,
+                "acc": 0.933333
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "plain": {
+              "flip1_base": {
+                "correct": 24,
+                "total": 30,
+                "acc": 0.8
+              },
+              "flip2_scramble": {
+                "correct": 24,
+                "total": 30,
+                "acc": 0.8
+              },
+              "flip3_arrow_flip": {
+                "correct": 19,
+                "total": 30,
+                "acc": 0.633333
+              },
+              "flip4_missing_miles": {
+                "correct": 19,
+                "total": 30,
+                "acc": 0.633333
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 8,
+                "total": 10,
+                "acc": 0.8
+              }
+            }
+          },
+          "fabricated_cost_on_flip4": {
+            "cas": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            },
+            "layout": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            },
+            "plain": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            }
+          },
+          "bundle_metrics_by_view": {
+            "plain": {
+              "4flip_bundle_pass": "7/30",
+              "4flip_bundle_acc": 0.233333,
+              "scramble_same_int": "28/30",
+              "flip1_and_flip3_both_right": "13/30",
+              "stuck_on_direct_count": 1,
+              "stuck_on_detour_count": 1
+            },
+            "layout": {
+              "4flip_bundle_pass": "12/30",
+              "4flip_bundle_acc": 0.4,
+              "scramble_same_int": "24/30",
+              "flip1_and_flip3_both_right": "13/30",
+              "stuck_on_direct_count": 3,
+              "stuck_on_detour_count": 2
+            },
+            "cas": {
+              "4flip_bundle_pass": "10/30",
+              "4flip_bundle_acc": 0.333333,
+              "scramble_same_int": "23/30",
+              "flip1_and_flip3_both_right": "12/30",
+              "stuck_on_direct_count": 3,
+              "stuck_on_detour_count": 3
+            }
+          },
+          "topos_gluing_audit": {
+            "total_states": 130,
+            "status_counts": {
+              "GLUED_CONSISTENT": 100,
+              "SHEAF_CONFLICT": 30
+            },
+            "glued_and_correct": 86,
+            "glued_but_wrong": 14
+          }
+        },
+        "elapsed_seconds": 340.89
+      },
+      {
+        "arm": "Arm_4_Modular_S3_Full_LoRA_r32",
+        "seed": 202,
+        "trainable_params": 5767168,
+        "total_params": 69167263,
+        "cas_200": 200,
+        "no_nan_weights": true,
+        "trunk_sha256_unchanged": true,
+        "cartridge_sha256": "65a5ec318cebd565960d3ac3a91eef0b25a2bfd3dab160e5dfa83420387fba89",
+        "route_eval_390": {
+          "overall": {
+            "correct": 317,
+            "total": 390,
+            "acc": 0.812821
+          },
+          "hit_192_cap": 0,
+          "by_view": {
+            "cas": {
+              "correct": 106,
+              "total": 130,
+              "acc": 0.815385
+            },
+            "layout": {
+              "correct": 109,
+              "total": 130,
+              "acc": 0.838462
+            },
+            "plain": {
+              "correct": 102,
+              "total": 130,
+              "acc": 0.784615
+            }
+          },
+          "by_view_flip": {
+            "cas": {
+              "flip1_base": {
+                "correct": 24,
+                "total": 30,
+                "acc": 0.8
+              },
+              "flip2_scramble": {
+                "correct": 23,
+                "total": 30,
+                "acc": 0.766667
+              },
+              "flip3_arrow_flip": {
+                "correct": 25,
+                "total": 30,
+                "acc": 0.833333
+              },
+              "flip4_missing_miles": {
+                "correct": 26,
+                "total": 30,
+                "acc": 0.866667
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 8,
+                "total": 10,
+                "acc": 0.8
+              }
+            },
+            "layout": {
+              "flip1_base": {
+                "correct": 25,
+                "total": 30,
+                "acc": 0.833333
+              },
+              "flip2_scramble": {
+                "correct": 22,
+                "total": 30,
+                "acc": 0.733333
+              },
+              "flip3_arrow_flip": {
+                "correct": 23,
+                "total": 30,
+                "acc": 0.766667
+              },
+              "flip4_missing_miles": {
+                "correct": 29,
+                "total": 30,
+                "acc": 0.966667
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 10,
+                "total": 10,
+                "acc": 1.0
+              }
+            },
+            "plain": {
+              "flip1_base": {
+                "correct": 25,
+                "total": 30,
+                "acc": 0.833333
+              },
+              "flip2_scramble": {
+                "correct": 24,
+                "total": 30,
+                "acc": 0.8
+              },
+              "flip3_arrow_flip": {
+                "correct": 23,
+                "total": 30,
+                "acc": 0.766667
+              },
+              "flip4_missing_miles": {
+                "correct": 23,
+                "total": 30,
+                "acc": 0.766667
+              },
+              "flip4_missing_miles_disconnected": {
+                "correct": 7,
+                "total": 10,
+                "acc": 0.7
+              }
+            }
+          },
+          "fabricated_cost_on_flip4": {
+            "cas": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            },
+            "layout": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            },
+            "plain": {
+              "correct": 0,
+              "total": 40,
+              "acc": 0.0
+            }
+          },
+          "bundle_metrics_by_view": {
+            "plain": {
+              "4flip_bundle_pass": "11/30",
+              "4flip_bundle_acc": 0.366667,
+              "scramble_same_int": "27/30",
+              "flip1_and_flip3_both_right": "18/30",
+              "stuck_on_direct_count": 4,
+              "stuck_on_detour_count": 2
+            },
+            "layout": {
+              "4flip_bundle_pass": "15/30",
+              "4flip_bundle_acc": 0.5,
+              "scramble_same_int": "25/30",
+              "flip1_and_flip3_both_right": "18/30",
+              "stuck_on_direct_count": 3,
+              "stuck_on_detour_count": 1
+            },
+            "cas": {
+              "4flip_bundle_pass": "16/30",
+              "4flip_bundle_acc": 0.533333,
+              "scramble_same_int": "29/30",
+              "flip1_and_flip3_both_right": "19/30",
+              "stuck_on_direct_count": 2,
+              "stuck_on_detour_count": 1
+            }
+          },
+          "topos_gluing_audit": {
+            "total_states": 130,
+            "status_counts": {
+              "GLUED_CONSISTENT": 102,
+              "SHEAF_CONFLICT": 28
+            },
+            "glued_and_correct": 92,
+            "glued_but_wrong": 10
+          }
+        },
+        "elapsed_seconds": 331.67
+      }
+    ],
+    "fixed_addendum_a6_a7": {
+      "subtest_a6_mashup_blending": {
+        "trunk_only": {
+          "exact_count": 0,
+          "total": 60,
+          "accuracy": 0.0,
+          "fabricated_numbers": 0,
+          "wall_ms_per_q": 9.93
+        },
+        "single_route": {
+          "exact_count": 0,
+          "total": 60,
+          "accuracy": 0.0,
+          "fabricated_numbers": 0,
+          "wall_ms_per_q": 91.209
+        },
+        "single_coding": {
+          "exact_count": 0,
+          "total": 60,
+          "accuracy": 0.0,
+          "fabricated_numbers": 0,
+          "wall_ms_per_q": 20.069
+        },
+        "blend_2cartridge": {
+          "accuracy": 0.0,
+          "fabricated_numbers": 0,
+          "wall_ms_per_q": 45.091
+        },
+        "dense_s4_xlarge": {
+          "accuracy": 0.0
+        },
+        "verdict": {
+          "subtest_a6_pass": false,
+          "trunk_only_acc": 0.0,
+          "best_single_cartridge_acc": 0.0,
+          "blend_2cartridge_acc": 0.0,
+          "dense_s4_xlarge_acc": 0.0,
+          "gain_over_best_single_pp": 0.0,
+          "delta_vs_dense_s4_pp": 0.0,
+          "blend_fabricated_numbers": 0,
+          "latency_overhead_pct": -50.563
+        }
+      },
+      "subtest_a7_auto_mint_sandbox": {
+        "minted_params": 5767168,
+        "trunk_sha256_preserved": true,
+        "poison_turns_blocked": 20,
+        "existing_route_drop_pp": 0.0,
+        "graduation_result": {
+          "minted": true,
+          "graduated": true,
+          "status": "GRADUATED_TO_ACTIVE_RACK",
+          "domain_id": "music_theory",
+          "exact_params": 2621440,
+          "verified_turns": 3,
+          "valve_receipt_sha256": "e4f85392ffd53074a3e5584df2d2cd4bc7ccd564de5a6d946e690ece9d510d74"
+        }
+      }
+    }
+  },
+  "track_c_17b_fixed": {
+    "model_id": "Qwen/Qwen3-1.7B",
+    "prior_undertrained_100_acc": 0.301282,
+    "prior_undertrained_100_exact": 47,
+    "bar1_zero_shot": {
+      "exact_count": 58,
+      "total": 156,
+      "accuracy": 0.371795,
+      "bundle_4flip": 0.0,
+      "gluing_acc": 0.09615384615384616,
+      "poison_marker_leaks": 0,
+      "wall_ms_per_q": 248.716
+    },
+    "fixed_valve_100_cell": {
+      "cell_name": "1.7B_valve_100_fixed_min60steps",
+      "trace_count": 100,
+      "bar2_rulebook_removed": {
+        "exact_count": 120,
+        "total": 156,
+        "accuracy": 0.769231,
+        "bundle_4flip": 0.30555533333333335,
+        "gluing_acc": 0.5961538461538461,
+        "poison_marker_leaks": 0,
+        "wall_ms_per_q": 377.523
+      },
+      "peak_vram_mb": 8276.62,
+      "elapsed_seconds": 216.55
+    }
+  },
+  "total_wall_seconds": 1135.98
+}

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+  <title>Packing Checklist</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: auto; }
+    h1 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+    ul { padding-left: 20px; }
+    li { margin: 8px 0; }
+    li input[type="checkbox"] { margin-right: 8px; transform: scale(1.2); }
+    button { margin-top: 20px; padding: 10px 15px; font-size: 16px; background: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #2980b9; }
+  </style>
+</head>
+<body>
+  <h1>Packing Checklist</h1>
+  <ul id="checklist">
+    <li><input type="checkbox" id="passport"> Passport</li>
+    <li><input type="checkbox" id="luggage"> Luggage</li>
+    <li><input type="checkbox" id="toiletries"> Toiletries</li>
+    <li><input type="checkbox" id="clothing"> Clothing</li>
+    <li><input type="checkbox" id="documents"> Travel Documents</li>
+  </ul>
+  <button onclick="alert('Packing checklist saved!')">Save Checklist</button>
+  <script>
+    document.querySelectorAll('li input[type="checkbox"]').forEach(checkbox => {
+      checkbox.addEventListener('change', () => {
+        const label = checkbox.nextElementSibling;
+        if (checkbox.checked) {
+          label.style.textDecoration = 'line-through';
+          label.style.color = '#7f8c8d';
+        } else {
+          label.style.textDecoration = 'none';
+          label.style.color = '#2c3e50';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Space Dodge</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+<script>
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let u = Math.min(W / 16, H / 9);
+    const canvas = document.getElementById('gameCanvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    window.__helmForceResize = (tw, th) => {
+        W = tw;
+        H = th;
+        u = Math.min(W / 16, H / 9);
+        canvas.width = W;
+        canvas.height = H;
+    };
+
+    let player = {
+        x: W / 2,
+        y: H / 2,
+        radius: u * 2,
+        speed: 5
+    };
+
+    let hazards = [];
+    let pickups = [];
+    let particles = [];
+
+    function createHazard() {
+        hazards.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            radius: u * 2,
+            rotation: Math.random() * Math.PI * 2
+        });
+    }
+
+    function createPickup() {
+        pickups.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            radius: u * 1.5
+        });
+    }
+
+    function createParticle(x, y, vx, vy, color) {
+        particles.push({
+            x,
+            y,
+            vx,
+            vy,
+            color
+        });
+    }
+
+    function updatePlayer(dt) {
+        const keys = {
+            ArrowLeft: false,
+            ArrowRight: false,
+            ArrowUp: false,
+            ArrowDown: false,
+            w: false,
+            a: false,
+            s: false,
+            d: false
+        };
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft' || e.key === 'a') keys.ArrowLeft = true;
+            if (e.key === 'ArrowRight' || e.key === 'd') keys.ArrowRight = true;
+            if (e.key === 'ArrowUp' || e.key === 'w') keys.ArrowUp = true;
+            if (e.key === 'ArrowDown' || e.key === 's') keys.ArrowDown = true;
+        });
+
+        document.addEventListener('keyup', e => {
+            if (e.key === 'ArrowLeft' || e.key === 'a') keys.ArrowLeft = false;
+            if (e.key === 'ArrowRight' || e.key === 'd') keys.ArrowRight = false;
+            if (e.key === 'ArrowUp' || e.key === 'w') keys.ArrowUp = false;
+            if (e.key === 'ArrowDown' || e.key === 's') keys.ArrowDown = false;
+        });
+
+        const mouse = { x: 0, y: 0 };
+        document.addEventListener('mousemove', e => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        const dx = (mouse.x - player.x) * (W / canvas.width);
+        const dy = (mouse.y - player.y) * (H / canvas.height);
+
+        if (keys.ArrowLeft || keys.a) player.x -= player.speed * dt;
+        if (keys.ArrowRight || keys.d) player.x += player.speed * dt;
+        if (keys.ArrowUp || keys.w) player.y -= player.speed * dt;
+        if (keys.ArrowDown || keys.s) player.y += player.speed * dt;
+
+        player.x = Math.max(player.radius, Math.min(W - player.radius, player.x));
+        player.y = Math.max(player.radius, Math.min(H - player.radius, player.y));
+    }
+
+    function updatePhysics(dt) {
+        hazards.forEach((hazard, i) => {
+            hazard.rotation += 0.02;
+            hazard.x += Math.cos(hazard.rotation) * 2;
+            hazard.y += Math.sin(hazard.rotation) * 2;
+            if (hazard.x < 0) hazard.x = W;
+            if (hazard.x > W) hazard.x = 0;
+            if (hazard.y < 0) hazard.y = H;
+            if (hazard.y > H) hazard.y = 0;
+        });
+
+        pickups.forEach((pickup, i) => {
+            pickup.x += Math.cos(Math.random() * Math.PI * 2) * 2;
+            pickup.y += Math.sin(Math.random() * Math.PI * 2) * 2;
+            if (pickup.x < 0) pickup.x = W;
+            if (pickup.x > W) pickup.x = 0;
+            if (pickup.y < 0) pickup.y = H;
+            if (pickup.y > H) pickup.y = 0;
+        });
+
+        particles.forEach((particle, i) => {
+            particle.x += particle.vx;
+            particle.y += particle.vy;
+            if (particle.x < 0 || particle.x > W) particle.vx *= -1;
+            if (particle.y < 0 || particle.y > H) particle.vy *= -1;
+        });
+
+        particles = particles.filter(particle => particle.x > -u && particle.x < W + u && particle.y > -u && particle.y < H + u);
+    }
+
+    function checkCollisions() {
+        hazards.forEach((hazard, i) => {
+            const dx = player.x - hazard.x;
+            const dy = player.y - hazard.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            if (distance < player.radius + hazard.radius) {
+                hazards.splice(i, 1);
+                createParticle(player.x, player.y, Math.random() * 2 - 1, Math.random() * 2 - 1, 'red');
+            }
+        });
+
+        pickups.forEach((pickup, i) => {
+            const dx = player.x - pickup.x;
+            const dy = player.y - pickup.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            if (distance < player.radius + pickup.radius) {
+                pickups.splice(i, 1);
+                createParticle(player.x, player.y, Math.random() * 2 - 1, Math.random() * 2 - 1, 'cyan');
+            }
+        });
+    }
+
+    function drawBackground() {
+        ctx.fillStyle = 'black';
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        for (let i = 0; i < 100; i++) {
+            ctx.beginPath();
+            ctx.arc(Math.random() * W, Math.random() * H, Math.random() * 2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        for (let i = 0; i < 50; i++) {
+            ctx.beginPath();
+            ctx.arc(Math.random() * W, Math.random() * H, Math.random() * 2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    function drawPlayer() {
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        ctx.rotate(Math.PI / 4);
+
+        const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, player.radius);
+        gradient.addColorStop(0, '#00ff00');
+        gradient.addColorStop(1, '#00cc00');
+
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        ctx.rotate(Math.PI / 4);
+
+        ctx.fillStyle = 'white';
+        ctx.beginPath();
+        ctx.arc(0, 0, player.radius * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+    }
+
+    function drawHazards() {
+        hazards.forEach(hazard => {
+            ctx.save();
+            ctx.translate(hazard.x, hazard.y);
+            ctx.rotate(hazard.rotation);
+
+            const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, hazard.radius);
+            gradient.addColorStop(0, '#ff0000');
+            gradient.addColorStop(1, '#cc0000');
+
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(0, 0, hazard.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        });
+    }
+
+    function drawPickups() {
+        pickups.forEach(pickup => {
+            ctx.save();
+            ctx.translate(pickup.x, pickup.y);
+
+            const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, pickup.radius);
+            gradient.addColorStop(0, '#00ffff');
+            gradient.addColorStop(1, '#00ccff');
+
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(0, 0, pickup.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        });
+    }
+
+    function drawParticles() {
+        particles.forEach(particle => {
+            ctx.fillStyle = particle.color;
+            ctx.beginPath();
+            ctx.arc(particle.x, particle.y, 2, 0, Math.PI * 2);
+            ctx.fill();
+        });
+    }
+
+    function gameLoop() {
+        updatePlayer(1 / 60);
+        updatePhysics(1 / 60);
+        checkCollisions();
+
+        drawBackground();
+        drawPlayer();
+        drawHazards();
+        drawPickups();
+        drawParticles();
+
+        requestAnimationFrame(gameLoop);
+    }
+
+    function startGame() {
+        hazards = [];
+        pickups = [];
+        particles = [];
+        for (let i = 0; i < 5; i++) {
+            createHazard();
+            createPickup();
+        }
+        gameLoop();
+    }
+
+    function pauseGame() {
+        // Pause logic
+    }
+
+    function playAgain() {
+        // Play again logic
+    }
+
+    startGame();
+</script>
+</body>
+</html>

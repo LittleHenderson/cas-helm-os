@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+  <title>Workout Rest Clock</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; max-width: 400px; margin: auto; }
+    h1 { text-align: center; }
+    .controls { margin: 15px 0; }
+    button { margin: 5px; padding: 10px; font-size: 1em; }
+    #display { font-size: 3em; text-align: center; margin: 20px 0; }
+  </style>
+</head>
+<body>
+  <h1>Workout Rest Clock</h1>
+  <div class="controls">
+    <button id="reset">Reset</button>
+    <button id="start">Start</button>
+    <button id="pause">Pause</button>
+  </div>
+  <div id="display">00:00</div>
+  <script>
+    const display = document.getElementById('display');
+    const startBtn = document.getElementById('start');
+    const pauseBtn = document.getElementById('pause');
+    const resetBtn = document.getElementById('reset');
+    let timer = null;
+    let secondsLeft = 60;
+    let isRunning = false;
+
+    function updateDisplay() {
+      const mins = Math.floor(secondsLeft / 60);
+      const secs = secondsLeft % 60;
+      display.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function tick() {
+      if (secondsLeft <= 0) {
+        clearInterval(timer);
+        isRunning = false;
+        updateDisplay();
+        return;
+      }
+      secondsLeft--;
+      updateDisplay();
+    }
+
+    startBtn.addEventListener('click', () => {
+      if (!isRunning) {
+        isRunning = true;
+        timer = setInterval(tick, 1000);
+      }
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      clearInterval(timer);
+      isRunning = false;
+    });
+
+    resetBtn.addEventListener('click', () => {
+      clearInterval(timer);
+      secondsLeft = 60;
+      isRunning = false;
+      updateDisplay();
+    });
+
+    // Initial display
+    updateDisplay();
+  </script>
+</body>
+</html>

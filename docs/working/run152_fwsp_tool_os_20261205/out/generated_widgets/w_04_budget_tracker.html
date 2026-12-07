@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+    <title>Quick Budget Ledger</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 20px; }
+      .entry { margin: 10px 0; padding: 10px; border-bottom: 1px solid #eee; }
+      .total { font-weight: bold; font-size: 1.2em; color: #2e8b57; }
+    </style>
+  </head>
+  <body>
+    <h1>Quick Budget Ledger</h1>
+    <div id="ledger"></div>
+    <button onclick="addEntry()">Add Income</button>
+    <button onclick="addExpense()">Add Expense</button>
+    <div id="total" class="total">Total: $0.00</div>
+    <script>
+      let ledger = [];
+      function addEntry() {
+        const entry = prompt("Enter description and amount (e.g., Salary 3000):");
+        if (entry && entry.trim() !== "") {
+          const [desc, amount] = entry.split(" ").slice(0, 2);
+          const val = parseFloat(amount);
+          if (!isNaN(val)) {
+            ledger.push({ type: "income", desc, val });
+            updateDisplay();
+          } else {
+            alert("Invalid amount. Please enter a number.");
+          }
+        }
+      }
+      function addExpense() {
+        const entry = prompt("Enter expense description and amount (e.g., Groceries 50):");
+        if (entry && entry.trim() !== "") {
+          const [desc, amount] = entry.split(" ").slice(0, 2);
+          const val = parseFloat(amount);
+          if (!isNaN(val)) {
+            ledger.push({ type: "expense", desc, val });
+            updateDisplay();
+          } else {
+            alert("Invalid amount. Please enter a number.");
+          }
+        }
+      }
+      function updateDisplay() {
+        const total = ledger.reduce((sum, item) => sum + item.val, 0);
+        const totalEl = document.getElementById("total");
+        totalEl.textContent = `Total: $${total.toFixed(2)}`;
+        const ledgerEl = document.getElementById("ledger");
+        ledgerEl.innerHTML = ledger.map(item => 
+          `<div class="entry">${item.type === "income" ? "✅" : "❌"} ${item.desc}: $${item.val.toFixed(2)}</div>`
+        ).join("");
+      }
+      updateDisplay();
+    </script>
+  </body>
+</html>

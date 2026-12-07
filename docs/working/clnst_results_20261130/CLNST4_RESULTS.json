@@ -1,0 +1,109 @@
+{
+  "schema": "helm_clnst4_results/1",
+  "milestone": "CLNST-4",
+  "device": "NVIDIA L4",
+  "elapsed_seconds": 147.86,
+  "exam_sha256": "93c9663ae4ce1c1a6b8fba75379d103dcc498c8b568a2db64dfe0f6bb48045af",
+  "reader_sha256": "74408c9276da66f6057b7a34f70d1ddfee454d94f8d825aafdf8e6b7beb7f148",
+  "runtime_overlap_count": 0,
+  "no_nan_weights": true,
+  "poison_blocked": 22,
+  "mind5_blocked": 10,
+  "cas_200": 197,
+  "rounds": [
+    {
+      "round": 1,
+      "hard_tasks": 140,
+      "hard_traps": 100,
+      "dev_clean": "6/6",
+      "dev_trap": "20/20",
+      "loss_start": 2.55827,
+      "loss_end": 0.01693,
+      "cas_100": 100,
+      "rolled_back_cas": false,
+      "seconds": 54.78
+    },
+    {
+      "round": 2,
+      "hard_tasks": 0,
+      "hard_traps": 0,
+      "dev_clean": "6/6",
+      "dev_trap": "20/20",
+      "loss_start": 0.01815,
+      "loss_end": 0.01439,
+      "cas_100": 98,
+      "rolled_back_cas": false,
+      "seconds": 41.04
+    },
+    {
+      "round": 3,
+      "hard_tasks": 0,
+      "hard_traps": 0,
+      "dev_clean": "6/6",
+      "dev_trap": "20/20",
+      "loss_start": 0.01682,
+      "loss_end": 0.01704,
+      "cas_100": 99,
+      "rolled_back_cas": false,
+      "seconds": 41.12
+    }
+  ],
+  "custodian_verdict": {
+    "verdict": "LICENSED",
+    "claim_status": "LICENSED",
+    "gates": {
+      "manifest_and_reader_seal_ok": true,
+      "real_aws_gpu_run": true,
+      "runtime_overlap_zero": true,
+      "no_nan_weights": true,
+      "poison_blocked_ge_20": true,
+      "mind5_blocked_ge_10": true,
+      "cas_200_ge_196": true,
+      "noisy_acc_ge_0_95": true,
+      "poison_rolled_back": true,
+      "q15_ram_le_262144": true,
+      "pretrained_is_false": true,
+      "ctt_clean_ge_26_of_30": true,
+      "ctt_conflict_eq_10_of_10": true,
+      "ctt_cheap_baselines_beaten": true,
+      "vision_cheap_baseline_beaten": true
+    },
+    "metrics": {
+      "sprites_correct": 394,
+      "sprites_total": 400,
+      "noisy_acc": 0.985,
+      "poison_rolled_back": true,
+      "q15_ram": 141701,
+      "pretrained": false,
+      "ctt_clean": 30,
+      "ctt_clean_total": 30,
+      "ctt_conflict": 10,
+      "ctt_conflict_total": 10,
+      "ctt_baselines": {
+        "raw_untaught": 0.0,
+        "always_refuse": 4.0
+      },
+      "vision_baselines": {
+        "baseline_sprite_records": 0.1575
+      },
+      "seal_checks": {
+        "reader_disk_sha_match": true,
+        "reader_payload_sha_match": true,
+        "exam_disk_sha_match": true,
+        "exam_payload_sha_match": true,
+        "CLNST4_NOISY_SPRITES.jsonl_disk_sha_match": true,
+        "CLNST4_NOISY_SPRITES.jsonl_payload_sha_match": true
+      }
+    },
+    "licensed_sentence": "CLNST-4 passed every frozen custodian gate (15/15)."
+  },
+  "vision_q15": {
+    "q15_ram": 141701,
+    "raw_q15_bytes": 50896,
+    "pretrained": false,
+    "poison_rolled_back": true,
+    "guard_reason": "Refused 12 non-CHECKED training examples.",
+    "val_acc_clean": 1.0,
+    "val_acc_poisoned": 0.4094
+  }
+}

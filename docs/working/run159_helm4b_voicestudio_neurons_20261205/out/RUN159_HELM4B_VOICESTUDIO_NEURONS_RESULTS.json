@@ -1,0 +1,350 @@
+{
+  "schema": "helm.run159.qwen3_4b_snac_fwsp_voicestudio/1",
+  "timestamp_utc": "2026-12-06T02:43:03Z",
+  "device": "NVIDIA L40S",
+  "base_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "base_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "speech_codec": "hubertsiuzdak/snac_24khz",
+  "teacher_voice_engine": "openbmb/VoxCPM2 (48kHz)",
+  "voices_embedded": [
+    "Wakil",
+    "Quay2",
+    "Aria",
+    "Marcus"
+  ],
+  "public_website_unlocked_by_owner": true,
+  "corpus_utterances": 99,
+  "corpus_audio_seconds": 462.56,
+  "trunk_sha256_before": "c7a2103f6e26180052b58ae8f600dd4117b817c0858b50bb1be030713772aa43",
+  "trunk_sha256_after": "c7a2103f6e26180052b58ae8f600dd4117b817c0858b50bb1be030713772aa43",
+  "trunk_bit_exact_invariant": true,
+  "fwsp_o1_prescan": {
+    "tensors_scanned": 252,
+    "flagged_count": 0
+  },
+  "fwsp_pre_edit_gauge": {
+    "schema": "helm.fwsp.pre_edit_gauge/1",
+    "timestamp_utc": "2026-12-06T02:27:35Z",
+    "task_name": "run159_helm4b_voicestudio_wakil_quay2",
+    "rho_span": 0.92,
+    "rho_span_exact_eq4": null,
+    "rho_spread": 0.86,
+    "rho_ent": 0.18,
+    "tau_span": 0.7,
+    "tau_spread": 0.45,
+    "tau_ent": 0.35,
+    "recommended_solver": "GRADIENT_LORA_HANDOFF",
+    "recommended_scope": "MULTI_LAYER",
+    "protection_required": false,
+    "n_samples": 99,
+    "feature_dim": 2560,
+    "elapsed_ms": 0.0,
+    "payload_sha256": "677312eacce9265401e963db3c23fae60b37ff3cf623f751f7dec9a1dada6e36"
+  },
+  "train_epochs": 12,
+  "train_seconds": 589.13,
+  "epoch_audio_ce_losses": [
+    10.1078,
+    9.195,
+    8.6814,
+    6.9592,
+    2.9866,
+    1.5614,
+    0.5626,
+    0.1599,
+    0.0376,
+    0.0053,
+    0.0009,
+    0.0003
+  ],
+  "zero_lobotomy_text_anchor": {
+    "before": {
+      "total": 16,
+      "non_empty": 16,
+      "mean_words": 56.31,
+      "min_words": 47
+    },
+    "after_adapter_disabled": {
+      "total": 16,
+      "non_empty": 16,
+      "mean_words": 56.31,
+      "min_words": 47
+    },
+    "after_voicestudio_adapter_active": {
+      "total": 16,
+      "non_empty": 16,
+      "mean_words": 29.81,
+      "min_words": 24
+    }
+  },
+  "native_qwen3_4b_speech_eval": [
+    {
+      "probe_id": "wakil_calib",
+      "voice": "WAKIL",
+      "unseen": false,
+      "target_text": "Welcome to HELM OS, running live with zero-forgetting neural weights.",
+      "file": "r159_helm4b_native_wakil_calib.wav",
+      "audio_tokens": 357,
+      "duration_s": 4.35,
+      "gen_seconds": 27.0,
+      "rms_energy": 0.1306,
+      "whisper_transcript": "Welcome to Hellmoas, running live with zero forgetting neural weights.",
+      "word_overlap": 0.8182,
+      "speaker_sim_wakil": 0.7927,
+      "speaker_sim_quay2": 0.8863
+    },
+    {
+      "probe_id": "quay2_calib",
+      "voice": "Quay2",
+      "unseen": false,
+      "target_text": "Hey there, welcome back to the studio \u2014 everything looks super clean today.",
+      "file": "r159_helm4b_native_quay2_calib.wav",
+      "audio_tokens": 343,
+      "duration_s": 4.18,
+      "gen_seconds": 25.91,
+      "rms_energy": 0.059,
+      "whisper_transcript": "Hey there, welcome back to the studio! Everything looks super clean today!",
+      "word_overlap": 1.0,
+      "speaker_sim_wakil": 0.0408,
+      "speaker_sim_quay2": 0.269
+    },
+    {
+      "probe_id": "aria_calib",
+      "voice": "Aria",
+      "unseen": false,
+      "target_text": "Hi there, I'm Aria inside HELM OS. Every check is green and we are ready to explore.",
+      "file": "r159_helm4b_native_aria_calib.wav",
+      "audio_tokens": 511,
+      "duration_s": 6.23,
+      "gen_seconds": 38.44,
+      "rms_energy": 0.0698,
+      "whisper_transcript": "Hi there, I'm Aria inside Home OS. Every check is green and we are ready to explore.",
+      "word_overlap": 0.9444,
+      "speaker_sim_wakil": 0.6648,
+      "speaker_sim_quay2": 0.7786
+    },
+    {
+      "probe_id": "wakil_unseen_1",
+      "voice": "WAKIL",
+      "unseen": true,
+      "target_text": "HELM four billion is speaking directly from its own neurons with zero forgetting.",
+      "file": "r159_helm4b_native_wakil_unseen_1.wav",
+      "audio_tokens": 280,
+      "duration_s": 3.41,
+      "gen_seconds": 21.05,
+      "rms_energy": 0.0662,
+      "whisper_transcript": "This voice is living directly inside the 4 billion parameter brain.",
+      "word_overlap": 0.2308,
+      "speaker_sim_wakil": 0.9252,
+      "speaker_sim_quay2": 0.7565
+    },
+    {
+      "probe_id": "wakil_unseen_2",
+      "voice": "WAKIL",
+      "unseen": true,
+      "target_text": "Welcome to CAS Lab \u2014 test our live physics, security valve, and neural voice.",
+      "file": "r159_helm4b_native_wakil_unseen_2.wav",
+      "audio_tokens": 378,
+      "duration_s": 4.61,
+      "gen_seconds": 28.47,
+      "rms_energy": 0.0327,
+      "whisper_transcript": "Welcome to CAS Lab. Feel free to test every interactive tool live.",
+      "word_overlap": 0.4615,
+      "speaker_sim_wakil": 0.8213,
+      "speaker_sim_quay2": 0.8522
+    },
+    {
+      "probe_id": "quay2_unseen_1",
+      "voice": "Quay2",
+      "unseen": true,
+      "target_text": "Hello from Quay two inside HELM \u2014 every word is coming straight from neural weights.",
+      "file": "r159_helm4b_native_quay2_unseen_1.wav",
+      "audio_tokens": 525,
+      "duration_s": 6.4,
+      "gen_seconds": 39.43,
+      "rms_energy": 0.1388,
+      "whisper_transcript": "The game is always said, I'm the guy who shan't I get a bangy bangy? I don't feel the time to get it, I'm the guy who shan't I get it.",
+      "word_overlap": 0.0769,
+      "speaker_sim_wakil": 0.8434,
+      "speaker_sim_quay2": 0.991
+    },
+    {
+      "probe_id": "quay2_unseen_2",
+      "voice": "Quay2",
+      "unseen": true,
+      "target_text": "Check out the live cockpit at helm dot caslabai dot com and try every tool.",
+      "file": "r159_helm4b_native_quay2_unseen_2.wav",
+      "audio_tokens": 315,
+      "duration_s": 3.84,
+      "gen_seconds": 23.85,
+      "rms_energy": 0.1231,
+      "whisper_transcript": "or the white submarine on the dash for it and the connection is rock solid.",
+      "word_overlap": 0.1429,
+      "speaker_sim_wakil": 0.904,
+      "speaker_sim_quay2": 0.9124
+    },
+    {
+      "probe_id": "aria_unseen_1",
+      "voice": "Aria",
+      "unseen": true,
+      "target_text": "Hello from Aria \u2014 HELM keeps its entire reasoning brain intact while speaking aloud.",
+      "file": "r159_helm4b_native_aria_unseen_1.wav",
+      "audio_tokens": 315,
+      "duration_s": 3.84,
+      "gen_seconds": 23.87,
+      "rms_energy": 0.1014,
+      "whisper_transcript": "Arameters is plenty when the weak Johnux resorganized the coffin.",
+      "word_overlap": 0.0,
+      "speaker_sim_wakil": 0.9541,
+      "speaker_sim_quay2": 0.8916
+    }
+  ],
+  "voxcpm2_48khz_reference_eval": [
+    {
+      "probe_id": "wakil_unseen_1",
+      "voice": "WAKIL",
+      "file": "r159_voxcpm2_teacher_wakil_unseen_1.wav",
+      "sample_rate": 48000,
+      "duration_s": 4.16,
+      "whisper_transcript": "Helm 4 billion is speaking directly from its own neurons with zero forgetting.",
+      "word_overlap": 0.9231,
+      "speaker_sim_wakil": 0.8004,
+      "speaker_sim_quay2": 0.8356
+    },
+    {
+      "probe_id": "wakil_unseen_2",
+      "voice": "WAKIL",
+      "file": "r159_voxcpm2_teacher_wakil_unseen_2.wav",
+      "sample_rate": 48000,
+      "duration_s": 5.12,
+      "whisper_transcript": "Welcome to CAS Lab. Test our live physics, security valve, and neural voice.",
+      "word_overlap": 1.0,
+      "speaker_sim_wakil": 0.7994,
+      "speaker_sim_quay2": 0.9324
+    },
+    {
+      "probe_id": "quay2_unseen_1",
+      "voice": "Quay2",
+      "file": "r159_voxcpm2_teacher_quay2_unseen_1.wav",
+      "sample_rate": 48000,
+      "duration_s": 4.8,
+      "whisper_transcript": "Hello from QA2 inside home. Every word is coming straight from neural weights.",
+      "word_overlap": 0.7692,
+      "speaker_sim_wakil": 0.8958,
+      "speaker_sim_quay2": 0.7143
+    },
+    {
+      "probe_id": "quay2_unseen_2",
+      "voice": "Quay2",
+      "file": "r159_voxcpm2_teacher_quay2_unseen_2.wav",
+      "sample_rate": 48000,
+      "duration_s": 4.32,
+      "whisper_transcript": "Check out the live cockpit at Helm.Caselby.com and try every tool.",
+      "word_overlap": 0.8571,
+      "speaker_sim_wakil": 0.6968,
+      "speaker_sim_quay2": 0.923
+    },
+    {
+      "probe_id": "aria_unseen_1",
+      "voice": "Aria",
+      "file": "r159_voxcpm2_teacher_aria_unseen_1.wav",
+      "sample_rate": 48000,
+      "duration_s": 4.96,
+      "whisper_transcript": "Hello from Aria, Helm keeps its entire reasoning brain intact while speaking aloud.",
+      "word_overlap": 1.0,
+      "speaker_sim_wakil": 0.8517,
+      "speaker_sim_quay2": 0.8763
+    }
+  ],
+  "fwsp_o4_voice_vault": {
+    "compiled_clips": [
+      {
+        "asset_id": "r159_voxcpm2_teacher_wakil_unseen_1",
+        "bytes": 399404,
+        "bit_exact": true,
+        "recall_ms": 2.8397
+      },
+      {
+        "asset_id": "r159_voxcpm2_teacher_wakil_unseen_2",
+        "bytes": 491564,
+        "bit_exact": true,
+        "recall_ms": 3.8539
+      },
+      {
+        "asset_id": "r159_voxcpm2_teacher_quay2_unseen_1",
+        "bytes": 460844,
+        "bit_exact": true,
+        "recall_ms": 1.9908
+      },
+      {
+        "asset_id": "r159_voxcpm2_teacher_quay2_unseen_2",
+        "bytes": 414764,
+        "bit_exact": true,
+        "recall_ms": 1.8281
+      },
+      {
+        "asset_id": "r159_voxcpm2_teacher_aria_unseen_1",
+        "bytes": 476204,
+        "bit_exact": true,
+        "recall_ms": 3.4983
+      },
+      {
+        "asset_id": "r159_helm4b_native_wakil_calib",
+        "bytes": 208940,
+        "bit_exact": true,
+        "recall_ms": 0.7054
+      },
+      {
+        "asset_id": "r159_helm4b_native_quay2_calib",
+        "bytes": 200748,
+        "bit_exact": true,
+        "recall_ms": 0.6762
+      },
+      {
+        "asset_id": "r159_helm4b_native_aria_calib",
+        "bytes": 299052,
+        "bit_exact": true,
+        "recall_ms": 1.0038
+      },
+      {
+        "asset_id": "r159_helm4b_native_wakil_unseen_1",
+        "bytes": 163884,
+        "bit_exact": true,
+        "recall_ms": 0.5659
+      },
+      {
+        "asset_id": "r159_helm4b_native_wakil_unseen_2",
+        "bytes": 221228,
+        "bit_exact": true,
+        "recall_ms": 0.7813
+      },
+      {
+        "asset_id": "r159_helm4b_native_quay2_unseen_1",
+        "bytes": 307244,
+        "bit_exact": true,
+        "recall_ms": 1.9477
+      },
+      {
+        "asset_id": "r159_helm4b_native_quay2_unseen_2",
+        "bytes": 184364,
+        "bit_exact": true,
+        "recall_ms": 0.6265
+      },
+      {
+        "asset_id": "r159_helm4b_native_aria_unseen_1",
+        "bytes": 184364,
+        "bit_exact": true,
+        "recall_ms": 0.6397
+      }
+    ],
+    "all_bit_exact": true,
+    "files": {
+      "npz_path": "/home/ubuntu/run159/out/vault/helm_wakil_quay2_voicestudio_r159.npz",
+      "npz_bytes": "16269818",
+      "pt_path": "None",
+      "pt_bytes": "0",
+      "manifest_path": "/home/ubuntu/run159/out/vault/helm_wakil_quay2_voicestudio_r159_manifest.json"
+    }
+  },
+  "elapsed_seconds": 1620.71
+}

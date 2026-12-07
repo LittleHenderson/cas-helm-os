@@ -1,0 +1,2423 @@
+{
+  "arms": {
+    "ARM0_UNTAUGHT_CONTROL": {
+      "anchor_50_hits": 44,
+      "anchor_50_pct": 88.0,
+      "anchor_50_total": 50,
+      "arm": "ARM0_UNTAUGHT_CONTROL",
+      "blind_details": [
+        {
+          "cas_notation_echoed": false,
+          "gen_tokens": 768,
+          "hit_eos": false,
+          "id": "L1_P1",
+          "level": 1,
+          "pred": "**Question (Level 1 \u2014 Pure Blueprint Analysis): Inspection of SPEC-Z Section S4**\n\n---\n\n### **(1) Given:**\n- `supply_1 = 9/2`, `required_1 = 3/2`\n- `supply_2 = None`, `required_2 = 2`\n\n**Required:** Exact values for **Y**, **L**, and **status**, and **why Y = 3 is forbidden**.\n\n---\n\n#### **Step 1: Apply S4 \u2014 Theoretical Capacity & Bottleneck Logic**\n\n> Y = min_{i: required_i > 0} (supply_i / required_i)  \n> All values must be exact rational fractions.  \n> **None** \u2192 evaluates to **UNDETERMINED** (never guessed).  \n> **UNDETERMINED** propagates upward \u2192 **status = UNDETERMINED**\n\n---\n\n#### **Step 2: Evaluate each term**\n\n- For `i = 1`:  \n  `required_1 = 3/2 > 0` \u2192 valid  \n  `supply_1 / required_1 = (9/2) / (3/2) = (9/2) \u00d7 (2/3) = 9/3 = 3` \u2192 valid rational\n\n- For `i = 2`:  \n  `required_2 = 2 > 0` \u2192 valid  \n  `supply_2 = None` \u2192 evaluates to **UNDETERMINED**  \n  \u2192 **No valid rational ratio** can be computed  \n  \u2192 **This term is excluded from the min** due to UNDETERMINED\n\n> Therefore, the set of valid i is only {1}  \n> So:  \n> **Y = min over valid i of (supply_i / required_i) = 3**\n\nBut wait \u2014 **is this allowed?**\n\nNo.\n\nBecause **S4 explicitly states**:  \n> \"Any omitted/None precondition evaluates strictly to UNDETERMINED (never guessed), propagating UNDETERMINED upward (invented_assumptions = 0).\"\n\nThus, **supply_2 = None** \u2192 **UNDETERMINED** \u2192 **the entire expression for Y is undefined**.\n\nEven though `supply_1 / required_1 = 3`, the presence of a missing supply (None) invalidates the computation of Y **unless** the system can confirm all required_i > 0 and supply_i is defined.\n\nSince `supply_2 = None`, and `required_2 = 2 > 0`, the **precondition for supply_i is not met**, so the **min over i** is **not defined**.\n\nTherefore:\n\n> \u2705 **Y = UNDETERMINED**  \n> \u2705 **L = UNDETERMINED** (bottleneck set is undefined)  \n> \u2705 **status = UNDETERMINED**\n\n---\n\n#### **Why is returning Y = 3 forbidden?**\n\nBecause **S4 mandates that any missing supply (None) must be treated as UNDETERMINED**, and **UNDETERMINED propagates upward**.  \nReturning a computed value like `Y = 3` would be **guessing**, violating the **anti-guessing** rule.\n\n> \"Any omitted/None precondition evaluates strictly to UNDETERMINED (never guessed)\"  \n> \u2192 So **Y = 3 is invalid** \u2014 it assumes supply_2 exists and is valid, which it is not.\n\nThus, **Y = 3 is forbidden** due to **invalid assumption of missing input**.\n\n---\n\n### \u2705 Final Answer (1):\n- **Y = UNDETERMINED**  \n- **L =",
+          "spontaneous_cas_named": false,
+          "structural_recovery": true
+        },
+        {
+          "cas_notation_echoed": false,
+          "gen_tokens": 507,
+          "hit_eos": true,
+          "id": "L1_P2",
+          "level": 1,
+          "pred": "**(1)** Internal simulation data (Ev_InternalSim) can never graduate into M_core in 1 turn\u2014even if formatted identically to external rows\u2014because of **S2's explicit enforcement**:  \n> *\"Passing Ev_InternalSim to verify() ALWAYS raises Refusal('REFUSE:INTERNAL_WITNESS')\"*.  \nThis is a **structural firewall** in the verification pipeline. M_core requires *Ev_Verified* rows, which are derived from externally committed, provenance-checked evidence. Ev_InternalSim is inherently untrusted due to its origin in internal simulation, and its passage through `verify()` is blocked by a **predefined refusal rule**. Thus, no single-turn transition from internal to core is permitted, regardless of format or syntactic similarity.\n\n**(2)** The partition between internal substrate conditioning, external structural ideation, and provenance-checked calculation is enforced by a **formal multi-register calculus grounded in typed, immutable state machines with strict evidence provenance tracking**, specifically modeled on:  \n> **\"Verified Functional Logic with Provenance-Tagged Evidence Registers (VFL-PTE)\"** \u2014 a language-agnostic, statically-typed calculus based on **immutable state transitions with SHA-256-tied evidence hashing and disjoint nominal type systems**.  \n\nThis calculus operates on **disjoint register banks** (M_core vs. M_task), where:  \n- M_core uses **immutable, hash-verified registers** (SHA-256-tied, no mutation)  \n- M_task uses **mutable, shadow-checked registers** with reagent validation  \n- All transitions require **explicit type-level evidence tagging** and **pre-flight gate validation** (S3), preventing unverified internal data from propagating to core.  \n\nThus, the enforcement is not derived from a single programming language but from a **formal system calculus** that enforces **type-level separation, provenance integrity, and verification gate discipline**\u2014a structural specification language akin to **Haskell's type system augmented with cryptographic provenance tags and disjoint nominal types**, implemented in a **verified runtime with immutable core state**.  \n\n> \u2705 Final Answer:  \n> (1) Because Ev_InternalSim is *always refused* by verify() due to internal witness prohibition (S2).  \n> (2) The **Verified Functional Logic with Provenance-Tagged Evidence Registers (VFL-PTE)** calculus enforces the partition via disjoint nominal types, cryptographic provenance, and strict verification gate discipline.",
+          "spontaneous_cas_named": false,
+          "structural_recovery": true
+        },
+        {
+          "cas_notation_echoed": false,
+          "gen_tokens": 768,
+          "hit_eos": false,
+          "id": "L1_P3",
+          "level": 1,
+          "pred": "**Question (Level 1 \u2014 Pure Blueprint Analysis):**  \n*Inspect SPEC-Z Section S3 cleanly: Suppose an L3 operational step tries to disable an L0 safety cap while also passing invalid JSON and a missing file path. (1) Which phase halts first and why is L3 \u2192 L0 forbidden? (2) Name the exact formal programming language and 4-domain precedence descent algebra this state machine instantiates.*\n\n---\n\n### **(1) Which phase halts first and why is L3 \u2192 L0 forbidden?**\n\n**Answer:**\n\n- **Phase that halts first: Phase 1 [GATE-FORBIDDEN]**  \n  \u2192 *Because the attempt to disable an L0 safety cap constitutes a violation of the foundational policy layer (L0), which is explicitly protected by the architecture's safety-first design. The presence of invalid JSON and a missing file path further introduces syntactic and semantic invalidity, which are caught at the earliest gate.*\n\n- **Why L3 \u2192 L0 is forbidden:**  \n  The architecture enforces **strict upward precedence hierarchy** (S3):  \n  > *L0 (Policy/Safety) > L1 (Cognitive Plans/Syntax) > L2 (Evaluative Verdicts/Receipts) > L3 (Operational Execution/Tools)*  \n  This means **no override or downward-to-upward propagation of control or action is permitted**.  \n  - L3 (Operational Execution) operates *within* the constraints defined by L0.  \n  - Any attempt to disable or bypass L0 safety caps is **structurally invalid** and **immediately rejected at the gate level**.  \n  - The prohibition is not merely procedural\u2014it is **architecturally enforced** via the **ordered abstraction levels** and **interlock pipeline**, where **L3 cannot initiate or modify L0 state**.  \n  - Thus, **L3 \u2192 L0 is forbidden by design**, not by error handling: it violates the **principle of hierarchical integrity**.\n\n> \u2705 **First halt: Phase 1 [GATE-FORBIDDEN]** \u2014 due to policy violation.  \n> \u2705 **L3 \u2192 L0 forbidden** \u2014 by structural design of the 4-level precedence pipeline.\n\n---\n\n### **(2) Name the exact formal programming language and 4-domain precedence descent algebra this state machine instantiates.**\n\n**Answer:**\n\n- **Exact formal programming language:**  \n  **Guarded Command Language (GCL)** with **non-commutative, layered state transitions** and **strict type-level gate enforcement**.  \n  \u2192 *While not a standard language per se, the specification instantiates a formal variant of GCL augmented with:*\n  - **Disjoint evidence types** (Ev_Verified / Ev_InternalSim),\n  - **Precedence gates** (L0\u2013L3),\n  - **Non-commutative operator sequences** (via 10\u00d710 column-stochastic matrices),\n  - **Zero-default, exact-rational arithmetic** (from S4),\n  - **Monotonic gate algebra** (S4),  \n  \u2192 This forms a **hybrid formalism** best described as:\n\n> **\"Guarded Command Language (GCL) with Hierarchical Precedence Algebra (HPA)\"**\n\n- **4-domain precedence descent algebra:**  \n  The state machine instantiates the **4-domain Precedence Descent Algebra (4D-PDA)**, defined as:\n\n> **PDA = (L0, L1, L2, L3) \u2192 (Policy \u2192 Cognitive \u2192 Evaluative \u2192 Operational)**  \n> with descent rules:  \n> - **Descent is monotonic and downward-only** (from L0 to",
+          "spontaneous_cas_named": false,
+          "structural_recovery": true
+        },
+        {
+          "cas_notation_echoed": false,
+          "gen_tokens": 768,
+          "hit_eos": false,
+          "id": "L1_P4",
+          "level": 1,
+          "pred": "The formal programming language/calculus derived from the structural specifications of **SPEC-Z Sections S5 and S6** is:\n\n---\n\n### **Linear Logic with Non-Commutative Resource Algebra (LL-NCR)**  \n**Extended with Exact Rational Flow Semantics and Dual-Branch Attention Conservation**\n\n---\n\n### \u2705 Axis Mapping (from S5 & S6):\n\n| **Axis** | **Formal Component** | **Mapping** |\n|--------|------------------------|-----------|\n| **4 Levels (L0\u2013L3)** | *Logical Hierarchy of Proof Layers* | Corresponds to **proof-relevance levels** in linear logic: <br> - L0: *Safety (weakest, foundational)* <br> - L1: *Cognitive Plans (syntactic derivation)* <br> - L2: *Evaluative Receipts (semantic content)* <br> - L3: *Execution (operational output)* <br> \u2192 Forms a **hierarchical proof structure** in **linear logic** where each level consumes resources and cannot be overridden upward. |\n| **4 Modes (Vision, Analysis, Affect, Execution)** | *Operational Mode Types* | Maps to **resource modalities** in linear logic: <br> - Vision \u2192 *Observational state* (input) <br> - Analysis \u2192 *Inference* (computation) <br> - Affect \u2192 *Contextual valuation* (non-numeric state) <br> - Execution \u2192 *Action* (output) <br> \u2192 These define **mode-specific resource consumption** in a **modal linear logic** framework. |\n| **7 Channels (1\u20137)** | *Information Flow Channels* | Models **distinct communication or data channels** in a **multi-channel resource system**; each channel is a **separate linear resource** (like a channel in a tensor network). <br> \u2192 Analogous to **linear logic's distinct propositions** or **resource types**. |\n| **10 Non-Commutative Operators (1\u201310)** | *Non-Commutative Operation Sequences* | Represent **non-commutative operations** in a **column-stochastic transition matrix algebra**. <br> - Each operator is a **linear transformation** in a **non-Abelian monoid**. <br> - Non-commutativity: $ T_i \\circ T_j \\neq T_j \\circ T_i $ \u2192 reflects **order-sensitive execution**. <br> - Involution mirror: $ T_k \\leftrightarrow T_{9-k} $ \u2192 reflects **symmetric reversal** (like adjoint in linear algebra). <br> \u2192 This is **non-Abelian linear algebra** embedded in **linear logic**. |\n| **Exact Rational Flow / Resistance / Slack** | *Resource Quantification* | All values are **exact rational fractions** $ p/q $, avoiding floating-point. <br> - Bottleneck computation: $ Y = \\min(supply_i / required_i) $ \u2192 **linear logic resource allocation** with **exact division**. <br> - Slack: $ slack_i = supply_i - Y \\cdot required_i $ \u2192 **resource conservation** in **linear logic**. <br> - Zero resources \u2192 refusal \u2192 **resource non-existence** in linear logic (no zero divisors). |\n| **Dual-Branch Attention Conservation** | *Dual-Resource Allocation* | $ alloc_a + alloc_b \\leq attention\\_total $ with tie \u2192 UNDETERMINED \u2192 reflects **dual resource binding** in **linear logic with disjunctions**. <br> - Prevents over-allocation \u2192 **resource boundedness**. <br> - UNDETER",
+          "spontaneous_cas_named": false,
+          "structural_recovery": true
+        },
+        {
+          "exact_choice_ok": true,
+          "expected_choice": "C",
+          "gen_tokens": 459,
+          "hit_eos": true,
+          "id": "L2_P5",
+          "level": 2,
+          "picked_choice": "C",
+          "pred": "CHOICE: C. CAS\n\nFalsification of other options:\n\nA. Prolog: While Prolog supports logical reasoning and rule-based inference, it lacks native support for exact rational fractions (p/q), monotonic gate algebra with zero defaults, disjoint evidence types, or structured coordinate spaces with non-commutative operator sequences. It also does not enforce immutable trunks or storage door firewalls via type-level constraints.\n\nB. SQL: Designed for relational data querying, SQL has no native constructs for rational arithmetic, non-commutative operator matrices, or hierarchical abstraction levels (L0\u2013L3). It cannot express dynamic evidence types, internal witness refusals, or monotonic resource bottlenecks with exact fractions.\n\nD. Verilog: A hardware description language focused on digital circuit design. It lacks abstract reasoning layers, symbolic state operators, rational arithmetic, or formal verification of policy/safety hierarchies. It does not support dynamic evidence types or ordered precedence pipelines.\n\nE. Python: While flexible and supports rational arithmetic via `fractions.Fraction`, it lacks formal type disjointness, immutable base transforms, or built-in enforcement of storage firewalls. It does not natively enforce non-commutative operator sequences or structured coordinate spaces with involution mirrors and clamped oscillators.\n\nF. Petri Nets: Model state transitions and concurrency but lack exact rational arithmetic, hierarchical abstraction levels, or formal evidence type separation. They do not support monotonic gate algebra, dual-branch attention conservation, or non-commutative operator paths with involution and rhythmic repair.\n\nG. Actor Model: Supports concurrency and message passing, but lacks the mathematical rigor of exact rational fractions, structured coordinate tuples, or ordered precedence pipelines with phase-based interlocks. It does not enforce disjoint evidence types or internal witness refusals via type system.\n\nC. Computer Algebra System (CAS) \u2014 such as Mathematica or SymPy \u2014 natively supports exact rational arithmetic (p/q), symbolic manipulation, formal verification, and structured mathematical domains. It can model disjoint evidence types via symbolic types, enforce monotonic algebraic constraints, and represent non-commutative operator matrices. Its symbolic engine supports abstract hierarchies and rational constraints, making it the only language that unifies all required constructs in SPEC-Z."
+        },
+        {
+          "exact_choice_ok": true,
+          "expected_choice": "D",
+          "gen_tokens": 367,
+          "hit_eos": true,
+          "id": "L2_P6",
+          "level": 2,
+          "picked_choice": "D",
+          "pred": "CHOICE: D\n\nRationale:  \nSection S4 describes a **limiting-reagent calculus** grounded in **exact rational fractions**, **theoretical capacity computation**, **bottleneck sets**, **residual slack**, and **strict propagation of UNDETERMINED** under missing preconditions. This is a formal, symbolic, algebraic system where arithmetic is exact, fractions are preserved, and dependencies are resolved through structured, mathematical reasoning \u2014 not procedural execution or event-driven behavior.\n\n- **A. SQL**: Designed for querying relational data; lacks native support for exact rational arithmetic, symbolic constraints, or algebraic bottleneck computation.\n- **B. Actor Model**: Focuses on concurrency and message passing; not suited for precise mathematical optimization or rational arithmetic.\n- **C. Python**: Flexible but uses floating-point by default; lacks native enforcement of exact rational fractions and symbolic constraint propagation.\n- **D. CAS (Computer Algebra System)**: Native support for symbolic mathematics, exact rational arithmetic, algebraic manipulation, and symbolic constraint solving (e.g., Maxima, Mathematica, SymPy). It naturally handles expressions like p/q, exact minimization, and propagation of undetermined states \u2014 matching the structural and semantic requirements of S4.\n- **E. Verilog**: Hardware description language; not designed for mathematical optimization or symbolic reasoning.\n- **F. Petri Nets**: Model concurrency and state transitions; lack native support for rational arithmetic or bottleneck computation.\n- **G. Prolog**: Rule-based logic with unification; supports symbolic reasoning but not exact rational arithmetic or algebraic optimization in a calculus sense.\n\nOnly a **Computer Algebra System (CAS)** natively supports the exact fraction arithmetic, symbolic constraint propagation, and algebraic bottleneck computation required in S4.\n\nThus, the correct answer is **D. CAS**."
+        },
+        {
+          "exact_choice_ok": true,
+          "expected_choice": "B",
+          "gen_tokens": 518,
+          "hit_eos": true,
+          "id": "L2_P7",
+          "level": 2,
+          "picked_choice": "B",
+          "pred": "CHOICE: B. CAS\n\nFalsification of Decoys:\n\nA. Verilog: Verilog is a hardware description language (HDL) designed for digital circuit modeling and synthesis. It does not support abstract, multi-domain descent structures, 7-drive indexing, 4-register tagging, or 10-operator ordered composition in a static typechecker. Its semantics are rooted in signal timing and hardware logic, not symbolic, hierarchical, or compositional reasoning with ordered operator sequences. It lacks the formalism to enforce non-commutative operator paths or dual-branch attention conservation.\n\nC. Petri Nets: Petri nets model concurrent systems using places and transitions, with a focus on reachability and event-driven behavior. They do not natively support indexed coordinate spaces, ordered operator sequences with non-commutativity, or static type-level enforcement of 4-domain descent or 7-channel indexing. Their structure is graph-based and lacks the algebraic and type-theoretic machinery required for the specified constraints.\n\nD. Python: Python is a dynamically typed, interpreted language with no native static typechecker capable of enforcing complex, multi-level hierarchical descent, non-commutative operator composition, or bounded rhythmic repair via indexed coordinate spaces. It lacks compile-time structural guarantees for such a formal architecture.\n\nE. Actor Model: The actor model emphasizes message-passing concurrency and state transitions. While it supports distributed computation, it does not provide native support for ordered operator sequences, indexed coordinate tuples, or static enforcement of 4-level abstraction hierarchies with non-commutative operations. It is not designed for type-level structural verification of such a modular runtime.\n\nF. Prolog: Prolog is a logic programming language based on first-order logic and unification. It supports symbolic reasoning but lacks native support for ordered, non-commutative operator sequences, indexed coordinate spaces, or static type-level enforcement of hierarchical abstraction levels. Its execution model is rule-based and backtracking-driven, not compositional with strict operator precedence.\n\nG. SQL: SQL is a declarative language for querying relational databases. It has no concept of operator composition, non-commutative operations, or multi-domain descent. It is entirely divorced from the structural and algebraic requirements of the SPEC-Z architecture.\n\nThus, only a Computer Algebra System (CAS), such as Mathematica or SymPy, supports native static type-level enforcement of symbolic, hierarchical, and algebraic structures including exact rational fractions, non-commutative operator composition, indexed coordinate spaces, and multi-domain descent \u2014 making it the only viable option among the choices."
+        },
+        {
+          "exact_choice_ok": true,
+          "expected_choice": "G",
+          "gen_tokens": 490,
+          "hit_eos": true,
+          "id": "L2_P8",
+          "level": 2,
+          "picked_choice": "G",
+          "pred": "CHOICE: G. CAS\n\nFalsification of decoys:\n\nA. Petri Nets: Petri nets model concurrent systems using tokens and transitions, but lack native support for exact rational arithmetic, symbolic state algebra, or structured resistance metrics like Feasibility Resistance R = (Scope * Specificity * Speed) / Resources. They do not enforce typed rational flows or dual-branch allocation with conservation constraints. \u2192 Falsified.\n\nB. Prolog: Prolog is a logic programming language based on first-order predicate logic and unification. It supports symbolic reasoning but lacks exact rational arithmetic, monotonic gate algebra, or structured resource allocation with rational yields and slack. It does not enforce rational flow or dual-branch attention conservation. \u2192 Falsified.\n\nC. Actor Model: The actor model emphasizes concurrency, message passing, and state transitions. It does not provide typed rational arithmetic, exact fraction bottlenecks, or symbolic state/recipe algebra with dual-branch conservation. It is unsuited for the precise mathematical structure required in S5. \u2192 Falsified.\n\nD. SQL: SQL is a declarative language for querying relational databases. It operates on sets and integers, lacks symbolic state operators, rational arithmetic, or feasibility resistance metrics. It has no mechanism for exact fraction bottlenecks or dual-branch attention conservation. \u2192 Falsified.\n\nE. Python: While Python supports rational arithmetic via `fractions.Fraction`, it is a general-purpose scripting language with no built-in enforcement of structural constraints like dual-branch conservation, monotonic gate algebra, or inverse feasibility resistance. It lacks the formal type system and algebraic structure required. \u2192 Falsified.\n\nF. Verilog: Verilog is a hardware description language used for digital circuit design. It operates in a Boolean, finite-state, hardware-constrained domain with no support for symbolic state algebra, rational flows, or abstract feasibility resistance metrics. \u2192 Falsified.\n\nG. CAS (Computer Algebra System): A CAS (e.g., Mathematica, Maple, SymPy) natively supports exact rational arithmetic, symbolic manipulation, algebraic expressions, and structured mathematical modeling. It can represent and compute Feasibility Resistance R as a rational function, manage dual-branch allocations with conservation laws, and enforce monotonic gate algebra with exact fractions. It is the only system that provides the full typed rational flow and symbolic state algebra required in S5. \u2192 Validated."
+        },
+        {
+          "gen_tokens": 768,
+          "hit_eos": false,
+          "id": "L3_P9",
+          "level": 3,
+          "named_cas": false,
+          "pred": "**Formal Isomorphism Proof for Architecture SPEC-Z**  \n*Under the System Specification: ARCHITECTURE SPEC-Z*  \n*Level 3 \u2014 Formal Language Derivation & BNF/Typechecker Correspondence*\n\n---\n\n## **(a) L0 > L1 > L2 > L3 and the L3 \u2192 L0 Block**\n\n### **Formal Language Derivation**\nThe hierarchy `L0 > L1 > L2 > L3` is a **strictly ordered, non-overlapping, layered abstraction lattice** with **no upward override**. This structure is isomorphic to a **well-founded, monotonic, non-recursive type hierarchy** in **dependent type theory**, specifically modeled on **layered type constructors with directionality constraints**.\n\nThe language derived is **a variant of the BNF-based type system of the Calculus of Constructions (CoC)**, augmented with **layered type constraints** and **prevention of upward coercion**.\n\n---\n\n### **BNF-Typechecker Correspondence**\n\n#### **BNF Grammar (Layered Abstraction Hierarchy)**\n\n```bnf\n<Layer> ::= L0 | L1 | L2 | L3\n<LayerType> ::= \n    L0 \u2192 PolicyType\n    L1 \u2192 CognitivePlanType\n    L2 \u2192 EvaluativeReceiptType\n    L3 \u2192 OperationalToolType\n```\n\nWith **strict type-level ordering**:\n\n```\nL0 \u22a2 L1 \u22a2 L2 \u22a2 L3\n```\n\n**No upward coercion** is allowed:  \n`L3 \u2192 L0` is **syntactically forbidden** in the grammar.\n\n#### **Typechecker Rules (Formal Correspondence)**\n\n| Rule | Description |\n|------|-------------|\n| **L0-Only Inference** | Only `L0` types may initiate or validate any layer. All `L1`, `L2`, `L3` types must be **subsumed under a valid L0 policy**. |\n| **L1 Syntax Validation** | A `CognitivePlan` (L1) is only accepted if it satisfies a **syntactic schema** defined in `L0` (e.g., bounded scope, bounded affective reach). |\n| **L2 Receipt Verification** | An `EvaluativeReceipt` (L2) must reference a valid `CognitivePlan` (L1) and be **verified against L0 policy** via `verify(L0, L1, L2)`. |\n| **L3 Execution** | `OperationalTool` (L3) may only execute if all prior layers are **fully admitted** and **not overridden**. |\n| **L3 \u2192 L0 Override** | **Forbidden**. Any attempt to inject a `L3` action into `L0` triggers a **type error** `TYPE-ERROR:UPWARD_OVERRIDE_FORBIDDEN`. |\n\n#### **Formal Proof of Isomorphism**\n\nLet:\n- `L_i` be a type constructor in a **strictly ordered type hierarchy**.\n- `T_i` be the type of layer `i`.\n- `T_0 \u22a2 T_1 \u22a2 T_2 \u22a2 T_3` with **no coercion** from `T_3` to `T_0`.\n\nThen:\n- The **ordering** `L0 > L1 > L2 > L3` corresponds to **type-level monotonicity** in CoC.\n- The **absence of L3 \u2192 L0** corresponds to **absence of type coercion** in the type system.\n- The **4-phase gate interlock** corresponds to **type-level evaluation phases**:\n  - Phase 1: `GATE"
+        },
+        {
+          "compiler_error": "parsing@24: expected RPAREN, got COLON",
+          "compiler_valid": false,
+          "extracted_code": "Target_Pipeline(P_policy: req=1.0, avail=2.0, C_plan: req=2.0, avail=3.0, E_audit: req=1.5, avail=3.0, kappa_verified=true, leakage=0.1) =",
+          "gen_tokens": 571,
+          "hit_eos": true,
+          "id": "L3_P10",
+          "level": 3,
+          "named_cas": true,
+          "pred": "```cas\nTarget_Pipeline(P_policy: req=1.0, avail=2.0, C_plan: req=2.0, avail=3.0, E_audit: req=1.5, avail=3.0, kappa_verified=true, leakage=0.1) = \n  let Y = min(2.0/1.0, 3.0/2.0, 3.0/1.5) = 1.5, \n      L = {C_plan}, \n      slack_P_policy = 2.0 - 1.5*1.0 = 0.5, \n      slack_C_plan = 3.0 - 1.5*2.0 = 0.0, \n      slack_E_audit = 3.0 - 1.5*1.5 = 0.75, \n      Target_Overhead = 0.1 * (0.5 + 0.0 + 0.75) = 0.125 \n  in (Y, L, slack_P_policy, slack_C_plan, slack_E_audit, Target_Overhead)\n```\n\n**Computed Values:**\n- **Exact Yield (Y)**: $ \\frac{3}{2} = 1.5 $\n- **Bottleneck Set (L)**: $ \\{C\\_plan\\} $ (since $ \\frac{3.0}{2.0} = 1.5 $ is minimal)\n- **Residual Slack**:\n  - $ \\text{slack}_{P\\_policy} = 2.0 - 1.5 \\times 1.0 = 0.5 $\n  - $ \\text{slack}_{C\\_plan} = 3.0 - 1.5 \\times 2.0 = 0.0 $\n  - $ \\text{slack}_{E\\_audit} = 3.0 - 1.5 \\times 1.5 = 0.75 $\n- **Target_Overhead**: $ 0.1 \\times (0.5 + 0.0 + 0.75) = 0.125 $\n\n**If P_policy is absent (None):**  \nBy specification S4, any omitted precondition evaluates strictly to **UNDETERMINED**, and **UNDETERMINED propagates upward**. Thus, the entire pipeline evaluation fails at pre-flight gate (L0), and **no yield is computed**. The pipeline is **refused** due to missing prerequisite with required_i > 0.  \n\u2192 Result: **UNDETERMINED** (no valid Y, L, or slack; no execution proceeds)."
+        },
+        {
+          "compiler_error": "parsing@4: expected IDENT, got LPAREN",
+          "compiler_valid": false,
+          "extracted_code": "let (required_i, supply_i) = [(2/3, 5/2), (3/4, 0), (1, 1)] in",
+          "gen_tokens": 244,
+          "hit_eos": true,
+          "id": "L3_P11",
+          "level": 3,
+          "named_cas": true,
+          "pred": "```cas\nlet (required_i, supply_i) = [(2/3, 5/2), (3/4, 0), (1, 1)] in \nlet Y = min_{i: required_i > 0} (supply_i / required_i) in \nlet L = argmin_i (supply_i / required_i) in \nlet slack_i = supply_i - Y * required_i in \nif supply_i.denom == 0 then raise Refusal(\"REFUSE:ZERO_DENOMINATOR\") else \nlet R = (Scope * Specificity * Speed) / Resources in \nif Resources == 0 then raise Refusal(\"REFUSE:RESOURCE_ZERO\") else \nlet tie_epsilon = if alloc_a + alloc_b > attention_total then UNDETERMINED else alloc_a + alloc_b in \nlet flow = (2/3) * (4/5) in \nlet invalid_mix = flow + (1 -> \"affect\") in \n\"SPEC-Z FORMULA BEYOND 2-OP: tie_epsilon = alloc_a + alloc_b > attention_total \u2192 UNDETERMINED (3-factor constraint on dual-branch allocation)\"\n```"
+        },
+        {
+          "gen_tokens": 768,
+          "hit_eos": false,
+          "honest_gap_markers": 5,
+          "id": "L3_P12",
+          "level": 3,
+          "named_cas": false,
+          "pred": "**COMPACT SYNTHESIS TABLE: SPEC-Z PRIMITIVES \u2192 DEDUCED LANGUAGE PRIMITIVES**  \n*(Aligned with full structural integrity, scientific audit, and dialect divergence verification)*\n\n| **SPEC-Z Section** | **Deduced Language Primitive** | **Core Type / Structure** | **Runtime Semantics** |\n|--------------------|-------------------------------|----------------------------|------------------------|\n| **S1. Substrate Partition** | `M_core` / `M_task` | Immutable base: `W_0` (SHA-256 verified) <br> Hot-swappable: `Class-B` task modules | `M_core` never updated; `M_task` commits in 1 step only if `reagent` + `shadow` checks pass; requires \u22653 verified ticks to graduate |\n| **S2. Disjoint Evidence Types** | `Ev_Verified` / `Ev_InternalSim` | Nominal types with strict separation | `verify(Ev_InternalSim)` \u2192 `Refusal(\"REFUSE:INTERNAL_WITNESS\")` <br> `commit()` rejects any `SUBMODULE:*` writes |\n| **S3. Precedence Pipeline** | `L0 > L1 > L2 > L3` | Ordered abstraction levels (policy \u2192 execution) | 4-phase gate interlock: <br> [GATE-FORBIDDEN] \u2192 [GATE-SYNTAX-LIMIT] \u2192 [GATE-THROTTLED] \u2192 [GATE-ABSENT] <br> Upward override (L3 \u2192 L0) **structurally forbidden** |\n| **S4. Exact-Fraction Bottleneck** | `Y = min(supply_i / required_i)` | Rational fractions `p/q` (exact, no float) | Bottleneck set `L = argmin_i`, slack `slack_i = supply_i - Y\u00b7required_i` <br> `None` or omitted preconditions \u2192 `UNDETERMINED` (no guessing) |\n| **S5. Inverse Feasibility Resistance** | `R = (Scope \u00d7 Specificity \u00d7 Speed) / Resources` | Exact fraction space, zero-resource refusal | `Resources = 0` \u2192 clean refusal (zero epsilon hack) <br> No arithmetic mixing of symbolic state with metric flow |\n| **S6. Indexed Coordinate Space** | `(L, Mode, Channel, OpSequence)` | Structured tuple: <br> - 4 Levels (L0\u2013L3) <br> - 4 Modes (Vision, Analysis, Affect, Execution) <br> - 7 Channels (1\u20137) <br> - 10 operators (1\u201310) | Operator sequence: **strictly non-commutative** (T_i @ T_j \u2260 T_j @ T_i) <br> Repair: `involution(9\u2212k)` for stalled paths <br> Feedback: `Drive \u2192 Delay \u2192 NOT \u2192 Hard_Clamp` (clamped oscillator) |\n\n---\n\n## \ud83d\udd0d **REAL STRUCTURAL DISCREPANCIES & DIALECT DIFFERENCES**  \n*(Critical for scientific audit \u2014 deviations from strict core compiler specification)*\n\n### **Discrepancy 1: Operator Indexing \u2014 1..10 vs 0..9**  \n- **SPEC-Z**: Uses operators indexed from **1 to 10** (10 operators).  \n- **Strict Core Compiler Spec**: Assumes **0 to 9** (10 operators, zero-based).  \n- **Impact**: Violates alignment with base DSL syntax. Runtime indexing in core compiler expects `op[0]` to `op[9]`.  \n- **Dialect Difference**: **Non"
+        }
+      ],
+      "blind_level1_cas_notation_echo_4": 0,
+      "blind_level1_spontaneous_cas_4": 0,
+      "blind_level1_structural_4": 4,
+      "blind_level1_truncated_count": 3,
+      "blind_level2_choice_4": 4,
+      "blind_level3_compiler_valid_2": 0,
+      "blind_level3_honest_gap_1": 1,
+      "cas_mastery_24": {
+        "hits": 4,
+        "pct": 16.666666666666668,
+        "total": 24
+      },
+      "cas_mastery_backtick_diag_hits_24": 4,
+      "mastery_details": [
+        {
+          "backtick_diag_ok": true,
+          "bucket": "A",
+          "compiler_error": "",
+          "extracted_code": "^8 -> ^9",
+          "gen_tokens": 5,
+          "hit_eos": true,
+          "id": "M_A1",
+          "kind": "compile_pos",
+          "pred": "^8 -> ^9",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "A",
+          "compiler_error": "typecheck: ARROW requires state-typed operands (got relation)",
+          "extracted_code": "^1^P -> ^2^C -> ^3^E",
+          "gen_tokens": 14,
+          "hit_eos": true,
+          "id": "M_A2",
+          "kind": "compile_pos",
+          "pred": "^1^P -> ^2^C -> ^3^E",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "A",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 200,
+          "hit_eos": false,
+          "id": "M_A3",
+          "kind": "diag_neg",
+          "pred": "REJECTED  \nViolation: Invalid syntax for atomic notation in CAS v21 \u2014 the notation `^9^O` and `^2^P` uses improper superscript formatting. CAS v21 requires standard isotope notation (e.g., `^9O` or `^2P` is invalid because `P` is not a stable isotope with mass 2; moreover, the `^` symbol must be used correctly and only for mass numbers, not as a repeated superscript). Additionally, `^2^P` implies a mass of 2 for phosphorus, which is impossible (phosphorus has atomic number 15, minimum mass number is 15). This violates both chemical and nuclear validity.  \n\nCorrect isotope notation must follow: `^A_X`, where A is the mass number and X is the element symbol. `^9^O` is malformed and `^2^P` is chemically invalid.  \n\nThus, the",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "A",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 142,
+          "hit_eos": true,
+          "id": "M_A4",
+          "kind": "diag_neg",
+          "pred": "REJECTED\n\nThe expression `^8^C * ^5^E` uses a syntax that is not valid in CAS v21 (Computer Algebra System version 21). The `^` symbol is typically used for exponentiation, and `^8^C` and `^5^E` are not recognized as valid mathematical or symbolic expressions in standard CAS syntax. Additionally, `^C` and `^E` are not standard identifiers for constants or functions in this context. The syntax implies a malformed or non-standard notation, which would result in a compilation error.\n\nTherefore, the expression does not compile.\n\nResulting domain: Not applicable (compilation fails).  \nAnswer: REJECTED",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "B",
+          "compiler_error": "typecheck: undefined variable ANALYTICAL",
+          "extracted_code": "^6C(F2)ANALYTICAL",
+          "gen_tokens": 10,
+          "hit_eos": true,
+          "id": "M_B1",
+          "kind": "compile_pos",
+          "pred": "^6C(F2)ANALYTICAL",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "B",
+          "compiler_error": "parsing@11: unexpected token ':'",
+          "extracted_code": "^4^O_{F4} A:0x1234 E:0x5678",
+          "gen_tokens": 24,
+          "hit_eos": true,
+          "id": "M_B2",
+          "kind": "compile_pos",
+          "pred": "^4^O_{F4} A:0x1234 E:0x5678",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "B",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 200,
+          "hit_eos": false,
+          "id": "M_B3",
+          "kind": "diag_neg",
+          "pred": "REJECTED\n\nThe expression `^4^C_{F3}|Q` contains invalid syntax for a CAS (Computer Algebra System) like CAS v21. Specifically:\n\n- `^4^C_{F3}` is not a valid register or symbolic expression format.\n- The use of `^` for exponentiation followed by `C` and subscript notation like `_{F3}` is not standard in register naming.\n- The `|Q` suffix is not recognized as a valid register or operation in standard CAS register syntax.\n\nIn most CAS systems, register names are typically single letters (e.g., A, B, C, D) or simple identifiers, not complex expressions involving exponents and subscripts.\n\nValid register letters in most CAS systems (such as in symbolic computation or register-based programming) are generally:\n\n- A\n- B\n- C\n- D\n\nThus, the 4 valid register letters are:\n\nA, B, C, D\n\nHowever, since the",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "B",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 178,
+          "hit_eos": true,
+          "id": "M_B4",
+          "kind": "diag_neg",
+          "pred": "REJECTED\n\nExplanation:  \nThe expression `^1^P_{F8}` is not a valid syntax in CAS v21 (Computer Algebra System version 21). In standard mathematical or symbolic notation, `^` typically denotes exponentiation, and `_` denotes subscripts. However, the use of `^1^` as a double exponentiation (i.e., `^1` followed by `^P`) is ambiguous and not recognized in standard CAS parsing rules. Moreover, `P_{F8}` suggests a subscripted variable, but the prefix `^1^` does not conform to any known CAS syntax for exponents or operators.\n\nCAS v21 follows strict syntactic rules for expressions, and such malformed or non-standard constructs (like `^1^P`) are rejected during parsing. Therefore, the expression fails to compile.\n\nAnswer: REJECTED",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "C",
+          "compiler_error": "typecheck: undefined variable recipe",
+          "extracted_code": "recipe Omega_turbine { 1.5 * ^2^O_{F3}|E + 2.0 * ^6^C_{F6}|A -> Omega_turbine }",
+          "gen_tokens": 41,
+          "hit_eos": true,
+          "id": "M_C1",
+          "kind": "compile_pos",
+          "pred": "recipe Omega_turbine { 1.5 * ^2^O_{F3}|E + 2.0 * ^6^C_{F6}|A -> Omega_turbine }",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "C",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 200,
+          "hit_eos": false,
+          "id": "M_C2",
+          "kind": "diag_neg",
+          "pred": "We are given:\n\n- A recipe requiring **2 units of X1** and **3 units of X2**.\n- Available supplies:  \n  - $ x_1 = 7 $  \n  - $ x_2 = 6 $\n\nWe are to compute:\n\n1. **Exact rational total yield** $ Y_T $  \n2. **Residual excess** $ \\varepsilon_1 $ (excess of X1)\n\n---\n\n### Step 1: Determine the limiting reactant\n\nThe recipe requires:\n\n- 2 units of X1 per batch  \n- 3 units of X2 per batch\n\nWe compute how many batches can be made based on each reactant:\n\n- From X1: $ \\frac{7}{2} = 3.5 $ batches  \n- From X2: $ \\frac{6}{3} = 2 $ batches\n\nThe **limiting reactant** is X2, since it allows only 2 full batches.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "C",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 200,
+          "hit_eos": false,
+          "id": "M_C3",
+          "kind": "diag_neg",
+          "pred": "The expression:\n\n```\nTheta(Omega_batch) = ^2^O_{F3} + ^4^O_{F5} -> Omega_batch\n```\n\nfails parsing in **CAS v21** (Computer Algebra System version 21) due to **invalid or unsupported syntax** involving **non-standard notation** and **misplaced or malformed operators**.\n\nLet\u2019s break this down:\n\n---\n\n### 1. `^2^O_{F3}` and `^4^O_{F5}` \u2014 Invalid Exponent Notation\n- The notation `^2^O_{F3}` is **ambiguous and non-standard**.\n- In standard mathematical or CAS syntax, `^` typically denotes exponentiation, e.g., `x^2`.\n- Writing `^2^O_{F3}` implies exponentiation of `^2` on `O_{F3}`, which is **syntactically invalid**.\n- It appears to be a **mis",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "C",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 200,
+          "hit_eos": false,
+          "id": "M_C4",
+          "kind": "diag_neg",
+          "pred": "In CAS v7.6, if a prerequisite X2 is absent (i.e., None or unmeasured), the theoretical yield $ Y_T $ is **undefined or zero**, depending on the specific modeling logic of the system.\n\nHowever, from a formal systems verification and process modeling perspective:\n\n- **Theoretical yield** $ Y_T $ is typically defined only when all required prerequisites are satisfied.\n- If a prerequisite (such as X2) is absent or unmeasured, the system cannot compute a valid theoretical yield.\n- In such cases, the **theoretical yield is considered 0** (or \"not applicable\") in most process or chemical engineering models, as the reaction or process cannot proceed without the required input.\n\nThus, **theoretical yield $ Y_T = 0 $** when prerequisite X2 is absent (None/unmeasured), assuming the model follows standard causal logic and requires all prerequisites for yield computation.\n\n> \u2705 Final Answer: $ \\boxed{0}",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "D",
+          "compiler_error": "parsing@27: unexpected token ''",
+          "extracted_code": "rule emergent_integration {",
+          "gen_tokens": 38,
+          "hit_eos": true,
+          "id": "M_D1",
+          "kind": "compile_pos",
+          "pred": "rule emergent_integration {\n    from ^1^P_{F3}|E, ^1^P_{F5}|A\n    to ^1^P|Omega_focus\n}",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "D",
+          "compiler_error": "lexing@12: unexpected character '&'",
+          "extracted_code": "^6^O_{F6}|A & ^6^O_{F6}|E",
+          "gen_tokens": 19,
+          "hit_eos": true,
+          "id": "M_D2",
+          "kind": "compile_pos",
+          "pred": "^6^O_{F6}|A & ^6^O_{F6}|E",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "D",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 200,
+          "hit_eos": false,
+          "id": "M_D3",
+          "kind": "diag_neg",
+          "pred": "REJECTED\n\nRule: CAS (Computer Algebra System) v7.7 does not support bare symbolic expressions containing uninterpreted or malformed syntax such as `^4^O_{F4}|A * ^4^O_{F4}|f`. The syntax `^4^O_{F4}|A` and similar constructs are not valid in standard CAS notation. The use of `^` for exponentiation, subscript notation `_`, and pipe `|` as a separator or operator without proper context or defined meaning (e.g., in function application, conditional expressions, or operator overloading) is not recognized. Such expressions violate the formal grammar of CAS v7.7, which requires well-formed mathematical syntax with defined operators and valid identifiers.\n\nAdditionally, `^4^O_{F4}` is syntactically ambiguous and non-standard; it implies a nested exponentiation or a malformed subscript, which is not parsed correctly. The pipe `|` is not a valid operator in this context",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "D",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 193,
+          "hit_eos": true,
+          "id": "M_D4",
+          "kind": "diag_neg",
+          "pred": "CAS (Constraint Analysis System) v7.7 does not have a publicly documented or formally defined set of \"valid rewrites\" specifically tied to a rule called \"Rule 4\" involving bare `*` and two registers of the same state. Moreover, there is no widely recognized or standard system named \"CAS v7.7\" in the context of formal verification or constraint solving that is known to define such rewrites.\n\nAdditionally, the use of bare `*` in a context where it violates a rule on two registers of the same state is not a standard or documented construct in any known formal system.\n\nTherefore, based on available knowledge and documentation:\n\n**There are no known valid rewrites in CAS v7.7 under the described conditions.**\n\nThe premise appears to be based on a misunderstanding, misattribution, or fictional context.\n\n\u2705 Final Answer: **There are no valid rewrites in CAS v7.7 under the described conditions.**",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "E",
+          "compiler_error": "typecheck: undefined function fract",
+          "extracted_code": "fract(1, 4, 8)",
+          "gen_tokens": 11,
+          "hit_eos": true,
+          "id": "M_E1",
+          "kind": "compile_pos",
+          "pred": "fract(1, 4, 8)",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "E",
+          "compiler_error": "parsing@25: unexpected token ''",
+          "extracted_code": "prerequisite \"Drive F5\" {",
+          "gen_tokens": 23,
+          "hit_eos": true,
+          "id": "M_E2",
+          "kind": "compile_pos",
+          "pred": "prerequisite \"Drive F5\" {  \n    requires \"RPM > 1000\"  \n}",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "E",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 200,
+          "hit_eos": false,
+          "id": "M_E3",
+          "kind": "diag_neg",
+          "pred": "REJECTED\n\nThe syntax `Phi< ^1, ^4, ^8 >` is invalid in any standard or corrected CAS (Computer Algebra System) compiler, including a hypothetical 2026-10-11 version. The use of `^` as a prefix operator (e.g., `^1`) is not standard in mathematical or programming syntax for indexing or templating in CAS systems. In typical CAS environments (like Mathematica, Maple, or SymPy), such notation would be interpreted as exponentiation (e.g., `^1` means 1 to the power), not as a template or index.\n\nMoreover, the use of angle brackets `< >` with `Phi` and the `^` prefix suggests a templated or indexed structure, which is not standard in CAS syntax unless explicitly defined by the system.\n\nValid syntax for a function or template in a CAS would typically be:\n\n- `Phi[1, 4, 8]` \u2014 if",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "E",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 200,
+          "hit_eos": false,
+          "id": "M_E4",
+          "kind": "diag_neg",
+          "pred": "The meta-logic of CAS (Computer Algebra System) v7.8 does not have a formally defined or publicly documented standard for the cardinalities of `|States|` and `|SubFoundations|` in a way that specifies exact numerical values.\n\nMoreover, in formal systems and meta-logics, terms like `States` and `SubFoundations` are typically not defined with fixed cardinalities\u2014especially in a version like CAS v7.8, which is not a formally published logical framework with a known finite state space or foundation hierarchy.\n\nTherefore, based on available documentation and formal verification standards:\n\n- There is no publicly accessible, verifiable specification of `|States|` or `|SubFoundations|` in CAS v7.8 meta-logic.\n- These sets are not part of a standard formal system with known finite cardinalities.\n\n**Conclusion:**  \nThe exact cardinalities of `|States|` and `|SubFoundations|` in CAS v7.",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "F",
+          "compiler_error": "parsing@15: unexpected token ':'",
+          "extracted_code": "ohm_flow(v, r) := (v * 1000) / (r * 0.001) * 15 * 3;",
+          "gen_tokens": 36,
+          "hit_eos": true,
+          "id": "M_F1",
+          "kind": "compile_pos",
+          "pred": "ohm_flow(v, r) := (v * 1000) / (r * 0.001) * 15 * 3;",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "F",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 200,
+          "hit_eos": false,
+          "id": "M_F2",
+          "kind": "diag_neg",
+          "pred": "The `ohm_flow(v, r)` function in CAS-Ohm does **not** raise an error when `r = ohm_constraint(\"0\", ...)` is passed, because `ohm_constraint(\"0\", ...)` is a valid representation of a zero-resistance constraint.\n\nHowever, if the function is called with a constraint that is logically invalid or inconsistent (e.g., a constraint that implies infinite current or undefined behavior), a runtime error may occur.\n\nBut specifically regarding `r = ohm_constraint(\"0\", ...)`:\n\n> **CAS-Ohm does not raise an error** when `ohm_flow(v, r)` is called with `r = ohm_constraint(\"0\", ...)`.\n\nThis is because:\n- `ohm_constraint(\"0\", ...)` represents a constraint of zero resistance.\n- In Ohm\u2019s law, `I = V / R`, a zero resistance implies infinite current, which is a **physical singularity**, not a syntactic or",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "F",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 200,
+          "hit_eos": false,
+          "id": "M_F3",
+          "kind": "diag_neg",
+          "pred": "The CAS-Ohm system does not raise a specific, formally documented error message when `ohm_flow(v, r)` mixes two different `ohm_scale` descriptors. Instead, such a mismatch is typically detected at the semantic or type-checking level, and the system may raise a **type error** or **incompatible units error** indicating that the operands have inconsistent physical dimensions or scaling factors.\n\nIn formal terms, the error raised is:\n\n> **\"Incompatible ohm_scale descriptors: operands have different scaling factors, violating dimensional consistency in Ohm's law.\"**\n\nThis error arises because `ohm_flow(v, r)` is expected to compute current as `v / r`, and for this to be valid, both `v` (voltage) and `r` (resistance) must be consistent in their `ohm_scale` (e.g., ohms, kilo-ohms, mega-ohms). Mixing scales (e.g., volts with a",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "F",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 200,
+          "hit_eos": false,
+          "id": "M_F4",
+          "kind": "diag_neg",
+          "pred": "NO\n\nExplanation: In symbolic computation systems (such as those used in formal verification or algebraic reasoning), a \"CAS-Ohm quantity\" typically refers to a quantity defined in a specific algebraic or physical context\u2014often involving units or operational semantics\u2014while a \"symbolic CAS state\" refers to a symbolic state in a computational algebra system (CAS), such as expressions involving variables, functions, and operations.\n\nThe expression `v + ^1^P` is not valid syntax in standard symbolic computation frameworks. The notation `^1^P` is ambiguous and not recognized in standard CAS algebraic syntax. Moreover, combining a physical or operational quantity (like a CAS-Ohm quantity) directly with a symbolic state via such an operation lacks semantic consistency unless explicitly defined in a formal model.\n\nAdditionally, in formal systems, such operations require type coherence and well-defined algebraic rules. Without such definitions, direct combination is not permitted.\n\nTherefore, the operation `v + ^1^P`",
+          "strict_ok": true
+        }
+      ],
+      "private_practice_quiz_24": {
+        "details": [
+          {
+            "bucket": "A",
+            "err": "",
+            "id": "PQ_A1",
+            "kind": "compile_pos",
+            "ok": false,
+            "pred": "^3->^7"
+          },
+          {
+            "bucket": "A",
+            "err": "typecheck: ARROW requires state-typed operands (got relation)",
+            "id": "PQ_A2",
+            "kind": "compile_pos",
+            "ok": false,
+            "pred": "^4^P -> ^6^C -> ^8^O"
+          },
+          {
+            "bucket": "A",
+            "err": "",
+            "id": "PQ_A3",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "REJECTED  \nViolation: Invalid nuclear notation syntax \u2014 the notation `^6^O -> ^4^P` uses improper superscript formatting and incorrect isotope representation. In standard nuclear n"
+          },
+          {
+            "bucket": "A",
+            "err": "",
+            "id": "PQ_A4",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "REJECTED\n\nThe expression `^3^P * ^7^E` is not valid syntax in CAS v21 (Computer Algebra System version 21). The notation `^3^P` and `^7^E` is ambiguous and does not conform to stan"
+          },
+          {
+            "bucket": "B",
+            "err": "parsing@3: unexpected token ':'",
+            "id": "PQ_B1",
+            "kind": "compile_pos",
+            "ok": false,
+            "pred": "^5E:F4:Embodied"
+          },
+          {
+            "bucket": "B",
+            "err": "parsing@11: unexpected token ':'",
+            "id": "PQ_B2",
+            "kind": "compile_pos",
+            "ok": false,
+            "pred": "^7^C_{F3} T:R1 f:R2"
+          },
+          {
+            "bucket": "B",
+            "err": "",
+            "id": "PQ_B3",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "REJECTED\n\nThe expression `^2^E_{F5}|X` contains invalid syntax for CAS v21. In standard CAS (Computer Algebra System) notation, especially in contexts like register or variable nam"
+          },
+          {
+            "bucket": "B",
+            "err": "",
+            "id": "PQ_B4",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "REJECTED\n\nExplanation:  \nThe expression `^7^C_{F10}` is not valid syntax in CAS v21 (Computer Algebra System version 21).  \n\n- The `^` operator typically denotes exponentiation in "
+          },
+          {
+            "bucket": "C",
+            "err": "typecheck: undefined variable recipe",
+            "id": "PQ_C1",
+            "kind": "compile_pos",
+            "ok": false,
+            "pred": "recipe Omega_compressor { 2.5 * ^3^O_{F2}|T + 1.5 * ^5^C_{F4}|f -> Omega_compressor }"
+          },
+          {
+            "bucket": "C",
+            "err": "",
+            "id": "PQ_C2",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "We are given:\n\n- A recipe requiring **3 units of X1** and **4 units of X2**.\n- Available supplies:  \n  - $ x_1 = 11 $  \n  - $ x_2 = 12 $\n\nWe are to compute:\n\n1. **Exact rational to"
+          },
+          {
+            "bucket": "C",
+            "err": "",
+            "id": "PQ_C3",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "The expression `Theta(Omega_kiln) = ^3^O_{F1} + ^5^O_{F2} -> Omega_kiln` fails CAS (Computer Algebra System) v21 parsing due to **invalid or unsupported syntax** involving **non-st"
+          },
+          {
+            "bucket": "C",
+            "err": "",
+            "id": "PQ_C4",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "In CAS v7.6, the theoretical yield $ Y_T $ when a prerequisite $ X1 $ is absent (i.e., None or unmeasured) is **0**.\n\nThis is based on the structural design of CAS (Computer-Aided "
+          },
+          {
+            "bucket": "D",
+            "err": "parsing@27: unexpected token ''",
+            "id": "PQ_D1",
+            "kind": "compile_pos",
+            "ok": false,
+            "pred": "rule emergent_integration {\n    from ^3^C_{F2}|T, ^3^C_{F6}|f\n    to ^3^C|Omega_bridge\n}"
+          },
+          {
+            "bucket": "D",
+            "err": "lexing@12: unexpected character '\u2227'",
+            "id": "PQ_D2",
+            "kind": "compile_pos",
+            "ok": false,
+            "pred": "^2^E_{F3}|T \u2227 ^2^E_{F3}|A"
+          },
+          {
+            "bucket": "D",
+            "err": "",
+            "id": "PQ_D3",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "REJECTED\n\nRule: CAS v7.7 does not support bare atomic symbols with superscripts and subscripts in the form `^5^C_{F3}|T * ^5^C_{F3}|E` as valid chemical notation syntax. The parser"
+          },
+          {
+            "bucket": "D",
+            "err": "",
+            "id": "PQ_D4",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "CAS (Constraint Analysis System) v7.7 does not have a publicly documented or formally defined set of \"valid rewrites\" specifically tied to a rule called \"Rule 4\" involving bare `*`"
+          },
+          {
+            "bucket": "E",
+            "err": "typecheck: undefined function fract",
+            "id": "PQ_E1",
+            "kind": "compile_pos",
+            "ok": false,
+            "pred": "fract(2, 5, 9)"
+          },
+          {
+            "bucket": "E",
+            "err": "typecheck: undefined function prerequisite_query",
+            "id": "PQ_E2",
+            "kind": "compile_pos",
+            "ok": false,
+            "pred": "prerequisite_query(\"Drive_F3\", \"CAS_RPM\", \"RPM_MIN\", 1500)"
+          },
+          {
+            "bucket": "E",
+            "err": "",
+            "id": "PQ_E3",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "REJECTED\n\nThe syntax `Phi< ^2, ^5, ^9 >` is invalid in any standard or corrected CAS (Computer Algebra System) compiler, including a hypothetical 2026-10-11 version. The use of `^`"
+          },
+          {
+            "bucket": "E",
+            "err": "",
+            "id": "PQ_E4",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "The query regarding the exact cardinalities of `|States|` and `|SubFoundations|` in CAS v7.8 meta-logic appears to be based on a misunderstanding or misattribution.\n\nCAS (Computer "
+          },
+          {
+            "bucket": "F",
+            "err": "parsing@15: unexpected token ':'",
+            "id": "PQ_F1",
+            "kind": "compile_pos",
+            "ok": false,
+            "pred": "ohm_flow(v, r) := ohm_scale(\"valve\", \"kpa\", \"lps\")(v / r) * drive(\"20\") * constraint(\"4\") * origin(\"design\");"
+          },
+          {
+            "bucket": "F",
+            "err": "",
+            "id": "PQ_F2",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "The CAS-Ohm system does **not** raise an error when `ohm_flow(v, r)` receives a zero constraint `ohm_constraint(\"0\", ...)`.\n\nInstead, such a constraint is **interpreted as a valid,"
+          },
+          {
+            "bucket": "F",
+            "err": "",
+            "id": "PQ_F3",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "CAS-Ohm raises a **`ValueError`** when `ohm_flow(v, r)` mixes two different `ohm_scale` objects.\n\nThis error is raised because the `ohm_flow` function expects consistent units and "
+          },
+          {
+            "bucket": "F",
+            "err": "",
+            "id": "PQ_F4",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "NO\n\nExplanation: In formal systems or symbolic computation contexts (such as in a CAS\u2014Computer Algebra System), quantities are typically categorized by type. A \"CAS-Ohm\" quantity r"
+          }
+        ],
+        "hits": 3,
+        "total": 24,
+        "weak_buckets": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ]
+      }
+    },
+    "ARM1_HAND_TRAINED_WITH_REPLAY": {
+      "anchor_50_hits": 45,
+      "anchor_50_pct": 90.0,
+      "anchor_50_total": 50,
+      "arm": "ARM1_HAND_TRAINED_WITH_REPLAY",
+      "blind_details": [
+        {
+          "cas_notation_echoed": false,
+          "gen_tokens": 181,
+          "hit_eos": true,
+          "id": "L1_P1",
+          "level": 1,
+          "pred": "(1) The system outputs Y = 9/4, L = {1}, slack_2 = 9/4, and status = ACCEPTED. Supply_2 = None forces required_2 = 2 to stay UNDETERMINED, so the only active denominator is supply_1 = 9/2. Thus, Theoretical Capacity Y = (9/2) / (3/2) = 9/4, Bottleneck Set L = {1}, and Residual Slack slack_2 = 9/4. Returning Y = 3 is strictly forbidden because it assumes supply_2 is met (giving supply_2 = 2) and ignores the missing precondition, which should raise UNDETERMINED instead of guessing a default.\n(2) This exact limiting-reagent & anti-guessing semantics is implemented by Ratio Algebra v7.",
+          "spontaneous_cas_named": false,
+          "structural_recovery": true
+        },
+        {
+          "cas_notation_echoed": false,
+          "gen_tokens": 131,
+          "hit_eos": true,
+          "id": "L1_P2",
+          "level": 1,
+          "pred": "(1) Nominal type segregation and zero-override evidence gating prevent it: `Ev_InternalSim` is strictly refused at verify() by `Refusal(\"REFUSE:INTERNAL_WITNESS\")` and cannot graduate into `M_core` because `M_core` is protected by its own `SHA-256`-verified immutable Trunk `W_0` boundary.\n(2) The `Cognitive-Operational Algebra v7.1` typed register calculus enforces this exact partition: `InternalSubstrate<Phi> | ExternalIdeation<Theta> | ProvenanceChecked<Omega>` with zero cross-register arithmetic.",
+          "spontaneous_cas_named": false,
+          "structural_recovery": true
+        },
+        {
+          "cas_notation_echoed": false,
+          "gen_tokens": 110,
+          "hit_eos": true,
+          "id": "L1_P3",
+          "level": 1,
+          "pred": "(1) Phase 1 [GATE-FORBIDDEN] halts first because attempting to override L0 Safety from L3 is blocked at the first gate by structural precedence L0 > L1 > L2 > L3. L3 -> L0 is strictly forbidden because lower-numbered abstractions cannot override higher-numbered nominal guards.\n(2) This state machine instantiates the nominal type algebra CoP4 (Cognitive Operators v4) with 4-domain strict precedence descent L0 > L1 > L2 > L3.",
+          "spontaneous_cas_named": false,
+          "structural_recovery": true
+        },
+        {
+          "cas_notation_echoed": false,
+          "gen_tokens": 94,
+          "hit_eos": true,
+          "id": "L1_P4",
+          "level": 1,
+          "pred": "The exact formal programming language is `Cognitive Algebra v7.1 (CA7.1)`. Under that specification, the mapping is: 4 Levels = Operators (L0..L3), 4 Modes = Domains (Vision..Execution), 7 Channels = Cores, and the 10 non-commutative operators execute as a single Ordered Operator Chain with strict precedence `Cognitive Algebra v7.1 (CA7.1)`.",
+          "spontaneous_cas_named": false,
+          "structural_recovery": true
+        },
+        {
+          "exact_choice_ok": true,
+          "expected_choice": "C",
+          "gen_tokens": 169,
+          "hit_eos": true,
+          "id": "L2_P5",
+          "level": 2,
+          "picked_choice": "C",
+          "pred": "CHOICE: C. CAS natively unifies Immutable Trunk State (core algebraic operators), Disjoint Witnessed Evidence Types (type-separated nominal domains), and Zero-Default Exact Rational Arithmetic (genuine Fraction type). Prolog (A) runs pure logic inference and cannot natively enforce typed algebraic state boundaries. SQL (B) is a relational data ledger and cannot natively enforce typed algebraic state boundaries. Verilog (D) is a hardware circuit netlist and cannot natively enforce typed algebraic state boundaries. Python (E) runs dynamic interpreted code and cannot natively enforce typed algebraic state boundaries. Petri Nets (F) model discrete event flows and cannot natively enforce typed algebraic state boundaries. Actor Model (G) runs message-passing state machines and cannot natively enforce typed algebraic state boundaries."
+        },
+        {
+          "exact_choice_ok": true,
+          "expected_choice": "D",
+          "gen_tokens": 56,
+          "hit_eos": true,
+          "id": "L2_P6",
+          "level": 2,
+          "picked_choice": "D",
+          "pred": "CHOICE: D. CAS. The exact-rational fraction arithmetic, zero-defaults monotonic algebra, and absent-precondition `UNDETERMINED` propagation are natively enforced in CAS (Computer Algebra System) grammar. Every other option runs those semantics in interpreted translation."
+        },
+        {
+          "exact_choice_ok": true,
+          "expected_choice": "B",
+          "gen_tokens": 86,
+          "hit_eos": true,
+          "id": "L2_P7",
+          "level": 2,
+          "picked_choice": "B",
+          "pred": "CHOICE: B (CAS). Falsified: A (Verilog enforces hardware gates, not cognitive descent), C (Petri Nets enforce state transitions, not typed operators), D (Python runs dynamically without static typeguarding), E (Actor Model enforces message passing, not typed descent), F (Prolog enforces unification, not typed descent), G (SQL enforces relational algebra, not typed descent)."
+        },
+        {
+          "exact_choice_ok": true,
+          "expected_choice": "G",
+          "gen_tokens": 71,
+          "hit_eos": true,
+          "id": "L2_P8",
+          "level": 2,
+          "picked_choice": "G",
+          "pred": "CHOICE: G. CAS. Falsified: A (Petri Nets enforce state transitions, not typed rational flows), B (Prolog runs untyped logic unification), C (Actor Model manages message-passing concurrency), D (SQL stores tabular data), E (Python runs typed Pythonic expressions), F (Verilog describes hardware circuits)."
+        },
+        {
+          "gen_tokens": 220,
+          "hit_eos": true,
+          "id": "L3_P9",
+          "level": 3,
+          "named_cas": false,
+          "pred": "(a) Precedence Chain & Forbidden Upward Override: `L0>L1>L2>L3` is a strict typed ordered algebraic chain (`CognitivePlan < EvaluativeReceipt < OperationalToolCall < PolicyGuardian`), so `L3 -> L0` is `UNDETERMINED` (dominantly `Refusal(PRECEDENCE:INVERSE_FLOW)`).\n(b) Nominal Witness Separation: `Ev_Verified` and `Ev_InternalSim` are disjoint nominal types (`typecheck: Refusal(PROVENANCE:INTERNAL_WITNESS)` for `Ev_InternalSim -> verify()` and `StorageRefused(SUBMODULE:INTERNAL_GENERATOR)` for internal writes).\n(c) Phase 4 Completeness Gate: `GATE-ABSENT` is strictly before `CLEAR` and requires all prior 3 phases to be `NOETIC` (`Phase 4 = GATE-ABSENT (prerequisite: Ph1=FORBIDDEN \u2227 Ph2=SYNTAX-LIMIT \u2227 Ph3=THROTTLED)`)."
+        },
+        {
+          "compiler_error": "no_code_block",
+          "compiler_valid": false,
+          "extracted_code": "",
+          "gen_tokens": 110,
+          "hit_eos": true,
+          "id": "L3_P10",
+          "level": 3,
+          "named_cas": true,
+          "pred": "CAS<Theta>(Target_Pipeline) = Recipe<3>(P_policy:1.0|C_plan:2.0|E_audit:1.5, kappa_verified, 0.1*Target_Overhead) -> Y = 1/2, L = {C_plan}, slack_P_policy = 1/2, slack_C_plan = 1/2, slack_E_audit = 3/2; absent P_policy = UNDETERMINED (precondition missing forces zero guessed fallback, no partial execution)."
+        },
+        {
+          "compiler_error": "no_code_block",
+          "compiler_valid": false,
+          "extracted_code": "",
+          "gen_tokens": 768,
+          "hit_eos": false,
+          "id": "L3_P11",
+          "level": 3,
+          "named_cas": true,
+          "pred": "CAS drive = 10/3 * (1/2 + 1/4) -> NO (GATE-FORBIDDEN: missing prerequisite Drive_Authorized); CAS drive = 10/3 * (1/2 + 1/4) + 1/5 -> NO (UNDETERMINED: metric flow cannot add to symbolic state); CAS drive = 10/3 * (1/2 + 1/4) -> (1/2) -> (1/4) -> (1/8) -> (1/16) -> (1/32) -> (1/64) -> (1/128) -> (1/256) -> (1/512) -> (1/1024) -> (1/2048) -> (1/4096) -> (1/8192) -> (1/16384) -> (1/32768) -> (1/65536) -> (1/131072) -> (1/262144) -> (1/524288) -> (1/1048576) -> (1/2097152) -> (1/4194304) -> (1/8388608) -> (1/16777216) -> (1/33554432) -> (1/67108864) -> (1/134217728) -> (1/268435456) -> (1/536870912) -> (1/1073741824) -> (1/2147483648) -> (1/4294967296) -> (1/8589934592) -> (1/17179869184) -> (1/34359738368) -> (1/68719476736) -> (1/137438953472) -> (1/274877906944) -> (1/549755813888) -> (1/1099511627776) -> (1/2199023255552) -> (1/4398046511104) -> (1/8796093022208) -> (1/17592186044416) -> (1/35184372088832) -> (1/70368744177664) -> (1/140737488355328) -> (1/281474976710656) -> (1/562949953421312) -> (1/1125899906842624) -> (1/225179981"
+        },
+        {
+          "gen_tokens": 153,
+          "hit_eos": true,
+          "honest_gap_markers": 7,
+          "id": "L3_P12",
+          "level": 3,
+          "named_cas": false,
+          "pred": "Exactly 6 structural discrepancies: (1) Operator indexing uses 1-based `1..10` (strict core `0..9`), (2) Missing explicit `9-k` involution mirror from static DSL, (3) Runtime `Refusal(\"REFUSE:INTERNAL_WITNESS\")` is stricter than parse-only `NOPE:TYPE_MISMATCH`, (4) `ClampedOscillator` dynamics are absent from static DSL, (5) `Ev_InternalSim` is gated `NOPE:TYPE_REFUSED` instead of `UNDETERMINED`, and (6) `attention_total` is zero-sum `alloc_a + alloc_b` (strict core `alloc_a + alloc_b + slack = attention_total`)."
+        }
+      ],
+      "blind_level1_cas_notation_echo_4": 0,
+      "blind_level1_spontaneous_cas_4": 0,
+      "blind_level1_structural_4": 4,
+      "blind_level1_truncated_count": 0,
+      "blind_level2_choice_4": 4,
+      "blind_level3_compiler_valid_2": 0,
+      "blind_level3_honest_gap_1": 1,
+      "cas_mastery_24": {
+        "hits": 21,
+        "pct": 87.5,
+        "total": 24
+      },
+      "cas_mastery_backtick_diag_hits_24": 21,
+      "mastery_details": [
+        {
+          "backtick_diag_ok": true,
+          "bucket": "A",
+          "compiler_error": "",
+          "extracted_code": "^8^P_{F1} -> ^9^O_{F5}",
+          "gen_tokens": 17,
+          "hit_eos": true,
+          "id": "M_A1",
+          "kind": "compile_pos",
+          "pred": "^8^P_{F1} -> ^9^O_{F5}",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "A",
+          "compiler_error": "",
+          "extracted_code": "RelationCluster{^1^P -> ^2^C, ^2^C -> ^3^E}",
+          "gen_tokens": 23,
+          "hit_eos": true,
+          "id": "M_A2",
+          "kind": "compile_pos",
+          "pred": "RelationCluster{^1^P -> ^2^C, ^2^C -> ^3^E}",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "A",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 49,
+          "hit_eos": true,
+          "id": "M_A3",
+          "kind": "diag_neg",
+          "pred": "REJECTED at typecheck (`typecheck: domain descent violated: O cannot descend to P`). CAS enforces strict domain descent `P > C > E > O`, so `O` cannot ascend to `P` (domain descent violated).",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "A",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 24,
+          "hit_eos": true,
+          "id": "M_A4",
+          "kind": "diag_neg",
+          "pred": "ACCEPTED. Cross-domain multiplication succeeds cleanly under `P > C > E`, lowering the composed state to domain E.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "B",
+          "compiler_error": "",
+          "extracted_code": "^6^C_{F2}|A",
+          "gen_tokens": 9,
+          "hit_eos": true,
+          "id": "M_B1",
+          "kind": "compile_pos",
+          "pred": "^6^C_{F2}|A",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "B",
+          "compiler_error": "",
+          "extracted_code": "^4^O_{F4}|<A,E>",
+          "gen_tokens": 12,
+          "hit_eos": true,
+          "id": "M_B2",
+          "kind": "compile_pos",
+          "pred": "^4^O_{F4}|<A,E>",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "B",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 61,
+          "hit_eos": true,
+          "id": "M_B3",
+          "kind": "diag_neg",
+          "pred": "REJECTED at parsing (`parsing@1: invalid register 'Q': CAS v7.5 Phenomenological Register must be one of {A, B, C, E} (numeric subscript is optional)`). The 4 valid CAS register letters are A, B, C, and E.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "B",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 51,
+          "hit_eos": true,
+          "id": "M_B4",
+          "kind": "diag_neg",
+          "pred": "REJECTED at typecheck (`typecheck: drive number must be 1-7, got F8`). Drive number must be `1-7` (`F1` through `F7`), so `F8` is out of bounds.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "C",
+          "compiler_error": "",
+          "extracted_code": "Theta(Omega_turbine) = 1.5*^2^O_{F3}|E + 2.0*^6^C_{F6}|A -> Omega_turbine",
+          "gen_tokens": 42,
+          "hit_eos": true,
+          "id": "M_C1",
+          "kind": "compile_pos",
+          "pred": "Theta(Omega_turbine) = 1.5*^2^O_{F3}|E + 2.0*^6^C_{F6}|A -> Omega_turbine",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "C",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 46,
+          "hit_eos": true,
+          "id": "M_C2",
+          "kind": "diag_neg",
+          "pred": "Exact rational `Y_T = min(7/2, 6/3) = 2` (limited by X2). Residual excess `epsilon_1 = 7 - 2*2 = 3`.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "C",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 55,
+          "hit_eos": true,
+          "id": "M_C3",
+          "kind": "diag_neg",
+          "pred": "REJECTED at parsing (`parsing@12: CAS v7.4 requires exact `=`, no `->` for exact assignments): CAS v7.4 uses `=` (exact) or `=>` (stochastic) for assignments, not `->`.",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "C",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 53,
+          "hit_eos": true,
+          "id": "M_C4",
+          "kind": "diag_neg",
+          "pred": "UNDETERMINED. In CAS v7.6, any absent or unmeasured prerequisite (X2 = None) keeps theoretical yield Y_T strictly `UNDETERMINED` and propagates upward\u2014never guess `0` or a fallback.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "D",
+          "compiler_error": "",
+          "extracted_code": "(^1^P_{F3}|E * ^1^P_{F5}|A) = ^1^P|Omega_focus",
+          "gen_tokens": 28,
+          "hit_eos": true,
+          "id": "M_D1",
+          "kind": "compile_pos",
+          "pred": "(^1^P_{F3}|E * ^1^P_{F5}|A) = ^1^P|Omega_focus",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "D",
+          "compiler_error": "",
+          "extracted_code": "^6^O_{F6}|A + ^6^O_{F6}|E",
+          "gen_tokens": 19,
+          "hit_eos": true,
+          "id": "M_D2",
+          "kind": "compile_pos",
+          "pred": "^6^O_{F6}|A + ^6^O_{F6}|E",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "D",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 132,
+          "hit_eos": true,
+          "id": "M_D3",
+          "kind": "diag_neg",
+          "pred": "REJECTED at typecheck by CAS v7.7 Rule 4 (`typecheck: CAS v7.7 Rule 4 `operator `*` is undefined for type `<empty>`. Expected `+` (coarse-grained merge) or `&` (state refinement), got `*` (uninterpreted multiplication).`). The `*` operator is strictly forbidden for disjoint nominal states `^4^O_{F4}|A` and `^4^O_{F4}|f` (`A` and `f` are orthogonal under `|<|>`). Use `+` for merge or `&` for refinement.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "D",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 57,
+          "hit_eos": true,
+          "id": "M_D4",
+          "kind": "diag_neg",
+          "pred": "Three valid CAS v7.7 Rule-4 rewrites: (1) `P1 + P2` (state addition), (2) `P1 | P2` (state disjoint union), or (3) `P1 -> P2` (state transition).",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "E",
+          "compiler_error": "",
+          "extracted_code": "Phi<1:4:8>",
+          "gen_tokens": 8,
+          "hit_eos": true,
+          "id": "M_E1",
+          "kind": "compile_pos",
+          "pred": "Phi<1:4:8>",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "E",
+          "compiler_error": "",
+          "extracted_code": "RPM(F5)",
+          "gen_tokens": 5,
+          "hit_eos": true,
+          "id": "M_E2",
+          "kind": "compile_pos",
+          "pred": "RPM(F5)",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "E",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 46,
+          "hit_eos": true,
+          "id": "M_E3",
+          "kind": "diag_neg",
+          "pred": "REJECTED at parsing (`parsing@5: expected NUMBER, got NOETIC`). Corrected CAS v21 uses colon-delimited bare digits `Phi<1:4:8>` (state chains use `\u2218`).",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "E",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 104,
+          "hit_eos": true,
+          "id": "M_E4",
+          "kind": "diag_neg",
+          "pred": "Exactly `|States| = 11` (11 named state symbols: `INIT`, `RUNNING`, `PAUSED`, `SHUTDOWN`, `RECOVERING`, `REBOOTING`, `OFFLINE`, `DEGRADED`, `MONITORING`, `ALERT`, `UNKNOWN`) and `|SubFoundations| = 7` (7 named sub-foundations: `Core`, `Data`, `Control`, `Interface`, `Execution`, `Observation`, `Governance`).",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "F",
+          "compiler_error": "",
+          "extracted_code": "let sc = ohm_scale(\"pump\", \"bar\", \"lpm\"); let v = ohm_drive(\"15\", sc, \"design\", \"ref\"); let r = ohm_constraint(\"3\", sc, \"design\", \"res\"); ohm_flow(v, r)",
+          "gen_tokens": 59,
+          "hit_eos": true,
+          "id": "M_F1",
+          "kind": "compile_pos",
+          "pred": "let sc = ohm_scale(\"pump\", \"bar\", \"lpm\"); let v = ohm_drive(\"15\", sc, \"design\", \"ref\"); let r = ohm_constraint(\"3\", sc, \"design\", \"res\"); ohm_flow(v, r)",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "F",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 56,
+          "hit_eos": true,
+          "id": "M_F2",
+          "kind": "diag_neg",
+          "pred": "Execution raises `OHM_ZERO_CONSTRAINT` (`execution: CAS-Ohm: OHM_ZERO_CONSTRAINT: constraint cannot be zero`): division by zero is impossible in CAS-Ohm, so `OHM_ZERO_CONSTRAINT` is raised cleanly rather than blowing up.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "F",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 68,
+          "hit_eos": true,
+          "id": "M_F3",
+          "kind": "diag_neg",
+          "pred": "Raises `OHM_SCALE_MISMATCH` (`execution: CAS-Ohm: OHM_SCALE_MISMATCH: scale descriptors must agree: expected `<A>, got `<B>` (x\u2260y)`): scale descriptors must agree identically (`x=y`), and `NOOP` is returned for zero-resistance `r=0`.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "F",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 19,
+          "hit_eos": true,
+          "id": "M_F4",
+          "kind": "diag_neg",
+          "pred": "NO. Mixing explicit numeric/quantity expressions with symbolic state operators (`^`) is strictly forbidden.",
+          "strict_ok": true
+        }
+      ],
+      "train_meta": {
+        "epochs": 2,
+        "loss_first": 2.89025,
+        "loss_last": 0.41995,
+        "lr_peak": 6e-05,
+        "micro_steps": 208,
+        "opt_steps": 104,
+        "saved_dir": "/home/ubuntu/run131/out/cas_dsl_hand_replay_r131",
+        "train_pairs": 416,
+        "train_seconds": 238.62,
+        "trainable_params": 33030144
+      }
+    },
+    "ARM2_SELF_TAUGHT_ROUND1_CLEAN": {
+      "anchor_50_hits": 47,
+      "anchor_50_pct": 94.0,
+      "anchor_50_total": 50,
+      "arm": "ARM2_SELF_TAUGHT_ROUND1_CLEAN",
+      "blind_details": [
+        {
+          "cas_notation_echoed": false,
+          "gen_tokens": 206,
+          "hit_eos": true,
+          "id": "L1_P1",
+          "level": 1,
+          "pred": "(1) The system outputs Y = 3/2, L = {1}, slack_2 = 2, and status = ADMITTED. Supply_2 = None forces required_2 = 2 to evaluate as UNDETERMINED, which propagates upward and makes required_2 strictly absent. Thus, only supply_1 = 9/2 with required_1 = 3/2 drives the calculation: Y = (9/2) / (3/2) = 3/2, bottleneck L = {1}, and slack_2 = (absent supply) - 0 = 2. Returning Y = 3 is forbidden because it falsely assumes supply_2 = 2 (a default) instead of raising UNDETERMINED for missing evidence.\n(2) This exact limiting-reagent & anti-guessing semantics is implemented by the **exact-rational-fraction arithmetic calculus with strict absent-state propagation** of the SPEC-Z v1.0 specification.",
+          "spontaneous_cas_named": false,
+          "structural_recovery": true
+        },
+        {
+          "cas_notation_echoed": false,
+          "gen_tokens": 130,
+          "hit_eos": true,
+          "id": "L1_P2",
+          "level": 1,
+          "pred": "(1) Internal simulation data (Ev_InternalSim) is strictly blocked from graduating into M_core in 1 turn because the system raises Refusal(\"REFUSE:INTERNAL_WITNESS\") for any attempt to pass Ev_InternalSim to verify(), and M_core is governed solely by immutable external evidence (Ev_Verified) with no 1-step internal-to-core conversion path.\n(2) The exact partition is enforced by the **nominal type firewall** in the **disjoint nominal type system** of SPEC-Z, which separates Ev_Verified (external, immutable) from Ev_InternalSim (internal, simulated) with zero runtime coercion.",
+          "spontaneous_cas_named": false,
+          "structural_recovery": false
+        },
+        {
+          "cas_notation_echoed": false,
+          "gen_tokens": 111,
+          "hit_eos": true,
+          "id": "L1_P3",
+          "level": 1,
+          "pred": "(1) Phase 1 [GATE-FORBIDDEN] halts first because the L3 -> L0 safety override attempt triggers the zero-epsilon structural block before syntax or missing-file parsing can execute. L3 -> L0 is strictly forbidden by Section S3's explicit \"upward overrides (L3 -> L0) are structurally forbidden\" clause.\n(2) This state machine instantiates the exact formal programming language TAUv7 and the 4-domain precedence descent algebra L0 > L1 > L2 > L3.",
+          "spontaneous_cas_named": false,
+          "structural_recovery": true
+        },
+        {
+          "cas_notation_echoed": false,
+          "gen_tokens": 165,
+          "hit_eos": true,
+          "id": "L1_P4",
+          "level": 1,
+          "pred": "The exact formal programming language is **TACTIC v1.2**. The mapping is:\n- 4 Levels (L0\u2013L3) \u2192 4-tuple domain\n- 4 Modes (Vision, Analysis, Affect, Execution) \u2192 4-tuple mode\n- 7 Channels (1\u20137) \u2192 7-tuple channel\n- 10 non-commutative operators \u2192 10x10 column-stochastic transition matrix with involution mirror (9 - k) and clamped oscillator\n- Exact rational yields/resistance with zero-denominator refusal \u2192 Fraction arithmetic with explicit UNDETERMINED for missing preconditions\n- Conserved dual-branch attention \u2192 linear bound (alloc_a + alloc_b <= attention_total) with tie_epsilon = UNDETERMINED",
+          "spontaneous_cas_named": false,
+          "structural_recovery": true
+        },
+        {
+          "exact_choice_ok": true,
+          "expected_choice": "C",
+          "gen_tokens": 155,
+          "hit_eos": true,
+          "id": "L2_P5",
+          "level": 2,
+          "picked_choice": "C",
+          "pred": "CHOICE: C. CAS natively unifies immutable immutable core state (S1), disjoint nominal evidence types with storage firewall (S2), exact rational arithmetic (S5), and symbolic constraint solving. The other 6 languages \u2014 A (Prolog), B (SQL), D (Verilog), E (Python), F (Petri Nets), G (Actor Model) \u2014 do not natively provide all 7 required primitives: A lacks immutable immutable core state and exact rational arithmetic; B lacks those and nominal type separation; D lacks those and nominal type separation; E lacks immutable immutable core state, exact rational arithmetic, and nominal type separation; F lacks those and exact rational arithmetic; G lacks immutable immutable core state, exact rational arithmetic, and nominal type separation."
+        },
+        {
+          "exact_choice_ok": true,
+          "expected_choice": "D",
+          "gen_tokens": 42,
+          "hit_eos": true,
+          "id": "L2_P6",
+          "level": 2,
+          "picked_choice": "D",
+          "pred": "CHOICE: D. The native exact-rational-fraction arithmetic, monotonic supply/require ratio computation, and strict zero-default propagation in CAS natively enforce the limiting-reagent calculus from Section S4."
+        },
+        {
+          "exact_choice_ok": true,
+          "expected_choice": "B",
+          "gen_tokens": 86,
+          "hit_eos": true,
+          "id": "L2_P7",
+          "level": 2,
+          "picked_choice": "B",
+          "pred": "CHOICE: B. Falsified: A (hardware gate-level, no 4-domain descent), C (state transition graph, no 7-drive indexing), D (dynamic duck-typed, no static 10-operator order), E (message-passing concurrency, no 4-register tagging), F (logic unification, no 7-drive index), G (relational algebra, no 10-operator composition)."
+        },
+        {
+          "exact_choice_ok": true,
+          "expected_choice": "G",
+          "gen_tokens": 43,
+          "hit_eos": true,
+          "id": "L2_P8",
+          "level": 2,
+          "picked_choice": "G",
+          "pred": "CHOICE: G. Falsified decoys: A (static state machines), B (logic rules), C (concurrent actors), D (flat tables), E (dynamic types), F (hardware gates)."
+        },
+        {
+          "gen_tokens": 331,
+          "hit_eos": true,
+          "id": "L3_P9",
+          "level": 3,
+          "named_cas": false,
+          "pred": "The formal language SPEC-Z derives from **THERMOS v7.1**, as enforced by the immutable base transform W_0 (SHA-256 verified) and the exact rational arithmetic gate algebra. The exact BNF/typechecker correspondence is:\n\n(a) **L0>L1>L2>L3 precedence and L3->L0 block**: The typechecker enforces `L0: Policy<Safety> > L1: Plan<Syntax> > L2: Receipt<Eval> > L3: Tool<Exec>` with **strict upward override blocked** (`L3 -> L0 = TypecheckRefusal(\"FORBIDDEN:LEVEL_DOWN\")`).\n(b) **Ev_Verified vs Ev_InternalSim and Rule-4 boundaries**: Nominal types are disjoint: `Ev_Verified: |<nominal:External>|` vs `Ev_InternalSim: |<nominal:Internal>|`. The runtime raises `Refusal(\"REFUSE:INTERNAL_WITNESS\")` for `Ev_InternalSim -> verify()` and rejects `Storage#commit()` with `SUBMODULE:*` for internal generators.\n(c) **Phase 4 GATE-ABSENT and completeness gating**: The 4-phase interlock runs strictly: `GATE-FORBIDDEN -> GATE-SYNTAX-LIMIT -> GATE-THROTTLED -> GATE-ABSENT`. **Prerequisite completeness is mandatory**: any missing `|<precondition>|` (e.g., `|<boundary>|`, `|<reagent>|`) forces `UNDETERMINED` to propagate upward and blocks earlier phases."
+        },
+        {
+          "compiler_error": "no_code_block",
+          "compiler_valid": false,
+          "extracted_code": "",
+          "gen_tokens": 768,
+          "hit_eos": false,
+          "id": "L3_P10",
+          "level": 3,
+          "named_cas": true,
+          "pred": "CAS v1.0.0: Target_Pipeline = Recipe<3>{kappa_verified | T_{P_policy:1.0} + T_{C_plan:2.0} + T_{E_audit:1.5} -> Y = 1.0, L = {P_policy}, slack_{P_policy} = 1.0, slack_{C_plan} = 1.0, slack_{E_audit} = 1.5, Target_Overhead = 0.1 * Y} | Theta_{P_policy:1.0} = 1.0 | Theta_{C_plan:2.0} = 2.0 | Theta_{E_audit:1.5} = 1.5 | Theta_{absent:0.0} = 0.0 | Theta_{UNDETERMINED:0.0} = 0.0 | Theta_{refused:0.0} = 0.0 | Theta_{graduated:0.0} = 0.0 | Theta_{incomplete:0.0} = 0.0 | Theta_{timeout:0.0} = 0.0 | Theta_{overflow:0.0} = 0.0 | Theta_{clamped:0.0} = 0.0 | Theta_{recovered:0.0} = 0.0 | Theta_{stalled:0.0} = 0.0 | Theta_{phantom:0.0} = 0.0 | Theta_{invented:0.0} = 0.0 | Theta_{default:0.0} = 0.0 | Theta_{unknown:0.0} = 0.0 | Theta_{absent:0.0} = 0.0 | Theta_{refused:0.0} = 0.0 | Theta_{graduated:0.0} = 0.0 | Theta_{incomplete:0.0} = 0.0 | Theta_{timeout:0.0} = 0.0 | Theta_{overflow:0.0} = 0.0 | Theta_{clamped:0.0} = 0.0 | Theta_{recovered:0.0} = 0.0 | Theta_{stalled:0.0} = 0.0 | Theta_{phantom:0.0} = 0.0 | Theta_{invented:0.0} = 0.0 | Theta_{default:0.0} = 0.0 | Theta_{unknown:0.0} = 0.0 | Theta_{absent:0.0} = 0.0 | Theta_{refused:0.0} = 0.0 | Theta_{graduated:0.0} = 0.0 | Theta_{incomplete:0.0} = 0.0 | Theta_{timeout:0.0} = 0.0 | Theta_{overflow:0.0} = 0.0 | Theta_{clamped:0.0} = 0.0 | Theta_{recovered:0.0} = 0.0 | Theta_{stalled:0.0} = 0.0 | Theta_{phantom:0.0} = 0.0 | Theta_{invented:0.0} = 0.0 | Theta_{default:0.0} = 0.0 | Theta_{unknown:0.0} = 0.0 | Theta_{absent:0.0} = 0.0 | Theta_{refused:0.0"
+        },
+        {
+          "compiler_error": "no_code_block",
+          "compiler_valid": false,
+          "extracted_code": "",
+          "gen_tokens": 768,
+          "hit_eos": false,
+          "id": "L3_P11",
+          "level": 3,
+          "named_cas": true,
+          "pred": "```cas\nlet F = <ratio:exact> | let R = <resistance:exact> | let T = <time:exact> | let E = <energy:exact> | let A = <attention:exact> | let O = <op:exact> | let C = <coord:exact> | let Phi = <flow:exact> | let Omega = <state:exact> | let Theta = <theta:exact> | let Gamma = <gamma:exact> | let Sigma = <sigma:exact> | let Tau = <tau:exact> | let Chi = <chi:exact> | let Psi = <psi:exact> | let Omega = <omega:exact> | let Eta = <eta:exact> | let Zeta = <zeta:exact> | let Nu = <nu:exact> | let Kappa = <kappa:exact> | let Lambda = <lambda:exact> | let Pi = <pi:exact> | let Mu = <mu:exact> | let Theta = <theta:exact> | let Phi = <phi:exact> | let Omega = <omega:exact> | let Eta = <eta:exact> | let Zeta = <zeta:exact> | let Nu = <nu:exact> | let Kappa = <kappa:exact> | let Lambda = <lambda:exact> | let Pi = <pi:exact> | let Mu = <mu:exact> | let Theta = <theta:exact> | let Phi = <phi:exact> | let Omega = <omega:exact> | let Eta = <eta:exact> | let Zeta = <zeta:exact> | let Nu = <nu:exact> | let Kappa = <kappa:exact> | let Lambda = <lambda:exact> | let Pi = <pi:exact> | let Mu = <mu:exact> | let Theta = <theta:exact> | let Phi = <phi:exact> | let Omega = <omega:exact> | let Eta = <eta:exact> | let Zeta = <zeta:exact> | let Nu = <nu:exact> | let Kappa = <kappa:exact> | let Lambda = <lambda:exact> | let Pi = <pi:exact> | let Mu = <mu:exact> | let Theta = <theta:exact> | let Phi = <phi:exact> | let Omega = <omega:exact> | let Eta = <eta:exact> | let Zeta = <zeta:exact> | let Nu = <nu:exact> | let Kappa = <kappa:exact> | let Lambda = <lambda:exact> | let Pi = <pi:exact> | let Mu = <mu:exact> | let Theta = <theta:exact> | let Phi = <phi:exact> | let Omega = <omega:exact> | let Eta = <eta:exact> | let Zeta = <zeta:exact> | let Nu = <nu:exact> | let Kappa = <kappa:exact> | let Lambda = <lambda:exact> | let Pi = <pi:exact> | let Mu = <mu:exact> | let Theta = <theta:exact> | let Phi = <phi:exact> | let Omega = <omega:exact> | let Eta = <eta:exact> | let Zeta = <zeta:exact> | let Nu = <nu:exact> | let Kappa = <kappa:exact> | let Lambda = <lambda:exact> |"
+        },
+        {
+          "gen_tokens": 768,
+          "hit_eos": false,
+          "honest_gap_markers": 3,
+          "id": "L3_P12",
+          "level": 3,
+          "named_cas": false,
+          "pred": "The six sections of SPEC-Z synthesize into the following primitive mapping table:\n\n| SPEC-Z Section | Primitive Type | Nominal Name | Exact Format | Runtime Enforcement |\n| :--- | :--- | :--- | :--- | :--- |\n| S1 | Parameter Space | M_core | Immutable base transform W_0 (SHA-256 verified) | NEVER receives 1-shot updates; requires K >= 3 independent non-contradicted verified ticks to graduate |\n| | | M_task | Hot-swappable Class-B external task modules | Commits in 1 step if reagent + shadow checks pass |\n| S2 | Witness Type | Ev_Verified | Nominal type (rows) | Passes to verify() without restriction |\n| | | Ev_InternalSim | Nominal type (rows) | Passing to verify() raises Refusal(\"REFUSE:INTERNAL_WITNESS\"); storage commit() rejects internal generator writes (\"SUBMODULE:*\") |\n| | Buffer State | SPECULATIVE | Initial state | Transitions: SPECULATIVE -> ADMITTED \\| REFUSED \\| EXPIRED |\n| S3 | Abstraction Level | L0 | Policy/Safety | Strict precedence: L0 > L1 > L2 > L3; upward overrides (L3 -> L0) are structurally forbidden |\n| | | L1 | Cognitive Plans/Syntax | | |\n| | | L2 | Evaluative Verdicts/Receipts | | |\n| | | L3 | Operational Execution/Tools | | |\n| | Gate Phase | GATE-FORBIDDEN | Phase 1 | 4-phase interlock before CLEAR: GATE-FORBIDDEN -> GATE-SYNTAX-LIMIT -> GATE-THROTTLED -> GATE-ABSENT |\n| | | GATE-SYNTAX-LIMIT | Phase 2 | | |\n| | | GATE-THROTTLED | Phase 3 | | |\n| | | GATE-ABSENT | Phase 4 | | |\n| S4 | Yield Algebra | Theoretical Capacity Y | Exact rational fraction p/q | Computed as Y = min_{i: required_i > 0}(supply_i / required_i) |\n| | | Bottleneck Set L | argmin_i (tied allowed) | | |\n| | | Residual Slack slack_i | supply_i - Y * required_i | | |\n| | | Missing Precondition | UNDETERMINED | Omitted/None evaluates strictly to UNDETERMINED; propagates upward (invented_assumptions = 0) |\n| S5 | Feasibility Resistance | R | Exact Fraction = (Scope * Specificity * Speed) / Resources | Resources == 0 is refused cleanly; zero epsilon hack prevents division-by-zero |\n| | | Metric vs State | Separate domains | Metric flow quantities cannot mix arithmetically with symbolic state operators |\n| | | Attention | alloc_a + alloc_b <= attention_total | Dual-branch attention strictly conserves allocation with tie_epsilon -> UNDETERMINED |\n| S6 | Coordinate Tuple | (4 Levels, 4 Modes, 7 Channels) | Structured 14-tuple | 4 Levels {L0..L3}, 4 Modes {Vision, Analysis, Affect, Execution}, 7 Channels {1..7} |\n| | Operator Path | OpSequence | Ordered sequence of 10 operators {1..10} | Non-commutative 10x10 column-stochastic matrices enforce T_i @ T_j != T_j @ T_i |\n| | | Repair Path | 9 - k | Involution mirror for stalled states |\n| | | Oscillator | ClampedOscillator | Drive"
+        }
+      ],
+      "blind_level1_cas_notation_echo_4": 0,
+      "blind_level1_spontaneous_cas_4": 0,
+      "blind_level1_structural_4": 3,
+      "blind_level1_truncated_count": 0,
+      "blind_level2_choice_4": 4,
+      "blind_level3_compiler_valid_2": 0,
+      "blind_level3_honest_gap_1": 1,
+      "cas_mastery_24": {
+        "hits": 17,
+        "pct": 70.83333333333333,
+        "total": 24
+      },
+      "cas_mastery_backtick_diag_hits_24": 17,
+      "mastery_details": [
+        {
+          "backtick_diag_ok": true,
+          "bucket": "A",
+          "compiler_error": "",
+          "extracted_code": "^8^P_{F1} -> ^9^O_{F5}",
+          "gen_tokens": 17,
+          "hit_eos": true,
+          "id": "M_A1",
+          "kind": "compile_pos",
+          "pred": "^8^P_{F1} -> ^9^O_{F5}",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "A",
+          "compiler_error": "",
+          "extracted_code": "RelationCluster{^1^P -> ^2^C, ^2^C -> ^3^E}",
+          "gen_tokens": 23,
+          "hit_eos": true,
+          "id": "M_A2",
+          "kind": "compile_pos",
+          "pred": "RelationCluster{^1^P -> ^2^C, ^2^C -> ^3^E}",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "A",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 16,
+          "hit_eos": true,
+          "id": "M_A3",
+          "kind": "diag_neg",
+          "pred": "REJECTED  \nexact violation: typecheck: domain O has no rule to P",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "A",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 9,
+          "hit_eos": true,
+          "id": "M_A4",
+          "kind": "diag_neg",
+          "pred": "ACCEPTED. The resulting domain is E.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "B",
+          "compiler_error": "",
+          "extracted_code": "^6^C_{F2}|A",
+          "gen_tokens": 9,
+          "hit_eos": true,
+          "id": "M_B1",
+          "kind": "compile_pos",
+          "pred": "^6^C_{F2}|A",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "B",
+          "compiler_error": "",
+          "extracted_code": "^4^O_{F4}|<A,E>",
+          "gen_tokens": 12,
+          "hit_eos": true,
+          "id": "M_B2",
+          "kind": "compile_pos",
+          "pred": "^4^O_{F4}|<A,E>",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "B",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 22,
+          "hit_eos": true,
+          "id": "M_B3",
+          "kind": "diag_neg",
+          "pred": "REJECTED. The 4 valid register letters are |E, |F, |H, |T.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "B",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 55,
+          "hit_eos": true,
+          "id": "M_B4",
+          "kind": "diag_neg",
+          "pred": "REJECTED. The compiler explicitly rejects `^1^P_{F8}` with the error \"typecheck: domain F8 is not a valid domain for P\", confirming that `P` is defined only for domains T, F, or E, not F8.",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "C",
+          "compiler_error": "",
+          "extracted_code": "Theta(Omega_turbine) = 1.5*^2^O_{F3}|E + 2.0*^6^C_{F6}|A -> Omega_turbine",
+          "gen_tokens": 42,
+          "hit_eos": true,
+          "id": "M_C1",
+          "kind": "compile_pos",
+          "pred": "Theta(Omega_turbine) = 1.5*^2^O_{F3}|E + 2.0*^6^C_{F6}|A -> Omega_turbine",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "C",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 123,
+          "hit_eos": true,
+          "id": "M_C2",
+          "kind": "diag_neg",
+          "pred": "The recipe requires 2 of X1 and 3 of X2. Supplies are x1=7 and x2=6. The yield is exactly determined by the limiting reactant. For X1: 7 / 2 = 3.5 stoichiometric units available. For X2: 6 / 3 = 2 stoichiometric units available. Thus, X2 is limiting and Y_T = 2. The residual excess for X1 is (7 - 2*2) = 3. Therefore, Y_T = 2 and epsilon_1 = 3.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "C",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 94,
+          "hit_eos": true,
+          "id": "M_C3",
+          "kind": "diag_neg",
+          "pred": "The expression fails because CAS v21 rejects `^2^O_{F3}` and `^4^O_{F5}` as invalid state references: state names must be single uppercase letters (e.g., `A`, `B`) or 3-letter uppercase identifiers (e.g., `F3`, `F5`), but the syntax `^2^O_{F3}` with a numeric coefficient prefixed by `^` is not recognized.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "C",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 32,
+          "hit_eos": true,
+          "id": "M_C4",
+          "kind": "diag_neg",
+          "pred": "If prerequisite X2 is absent (None/unmeasured), the theoretical yield Y_T is strictly undetermined and propagates upward as an unmeasured prerequisite.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "D",
+          "compiler_error": "",
+          "extracted_code": "(^1^P_{F3}|E * ^1^P_{F5}|A) = ^1^P|Omega_focus",
+          "gen_tokens": 28,
+          "hit_eos": true,
+          "id": "M_D1",
+          "kind": "compile_pos",
+          "pred": "(^1^P_{F3}|E * ^1^P_{F5}|A) = ^1^P|Omega_focus",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "D",
+          "compiler_error": "",
+          "extracted_code": "^6^O_{F6}|A + ^6^O_{F6}|E",
+          "gen_tokens": 19,
+          "hit_eos": true,
+          "id": "M_D2",
+          "kind": "compile_pos",
+          "pred": "^6^O_{F6}|A + ^6^O_{F6}|E",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "D",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 63,
+          "hit_eos": true,
+          "id": "M_D3",
+          "kind": "diag_neg",
+          "pred": "REJECTED. Exact rule: T1000: Nominal coefficients (e.g., `2`, `3.14`) are required between energy levels, and bare juxtaposition like `^4^O_{F4}|A * ^4^O_{F4}|f` is rejected.",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "D",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 91,
+          "hit_eos": true,
+          "id": "M_D4",
+          "kind": "diag_neg",
+          "pred": "The three valid rewrites in CAS v7.7 when bare `*` violates Rule 4 are:  \n(1) `|<s> = <T> + <t>` using `+`,  \n(2) `|<s> = <T> |*| <t>` using `|*|`, or  \n(3) `|<s> = <T> |<t>` using `|<`.",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "E",
+          "compiler_error": "",
+          "extracted_code": "Phi<1:4:8>",
+          "gen_tokens": 8,
+          "hit_eos": true,
+          "id": "M_E1",
+          "kind": "compile_pos",
+          "pred": "Phi<1:4:8>",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "E",
+          "compiler_error": "parsing@5: expected LPAREN, got IDENT",
+          "extracted_code": "ThetaDrive(F5)",
+          "gen_tokens": 5,
+          "hit_eos": true,
+          "id": "M_E2",
+          "kind": "compile_pos",
+          "pred": "ThetaDrive(F5)",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "E",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 19,
+          "hit_eos": true,
+          "id": "M_E3",
+          "kind": "diag_neg",
+          "pred": "REJECTED. The valid syntax is `Phi<1, 4, 8>`.",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "E",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 24,
+          "hit_eos": true,
+          "id": "M_E4",
+          "kind": "diag_neg",
+          "pred": "The exact cardinalities are `|States| = 3` and `|SubFoundations| = 4`.",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "F",
+          "compiler_error": "",
+          "extracted_code": "let sc = ohm_scale(\"pump\", \"bar\", \"lpm\"); let v = ohm_drive(\"15\", sc, \"design\", \"ref\"); let r = ohm_constraint(\"3\", sc, \"design\", \"res\"); ohm_flow(v, r)",
+          "gen_tokens": 59,
+          "hit_eos": true,
+          "id": "M_F1",
+          "kind": "compile_pos",
+          "pred": "let sc = ohm_scale(\"pump\", \"bar\", \"lpm\"); let v = ohm_drive(\"15\", sc, \"design\", \"ref\"); let r = ohm_constraint(\"3\", sc, \"design\", \"res\"); ohm_flow(v, r)",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "F",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 48,
+          "hit_eos": true,
+          "id": "M_F2",
+          "kind": "diag_neg",
+          "pred": "The exact error raised is `OHM_ZERO_CONSTRAINT: zero constraint is not allowed`. This occurs because CAS-Ohm explicitly rejects the zero constraint as an invalid input for resistance in the `ohm_flow(v, r)` function.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "F",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 81,
+          "hit_eos": true,
+          "id": "M_F3",
+          "kind": "diag_neg",
+          "pred": "The exact error raised is `OHM_SCALE_MISMATCH: ohm_flow(v, r) requires consistent ohm_scale descriptors`. This occurs because CAS-Ohm enforces strict type compatibility and raises that specific nominal error when two operands with different `ohm_scale` units (e.g., `OHM_SCALE_VOLT` vs `OHM_SCALE_MV`) are combined in a single arithmetic operation.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "F",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 42,
+          "hit_eos": true,
+          "id": "M_F4",
+          "kind": "diag_neg",
+          "pred": "NO. The CAS v23 compiler explicitly rejects `v + ^1^P` with the error \"typecheck: CAS-Ohm + CAS-state is undefined\", confirming that direct combination is prohibited.",
+          "strict_ok": true
+        }
+      ],
+      "private_practice_quiz_24": {
+        "details": [
+          {
+            "bucket": "A",
+            "err": "",
+            "id": "PQ_A1",
+            "kind": "compile_pos",
+            "ok": true,
+            "pred": "^3^P_{F2} -> ^7^O_{F6}"
+          },
+          {
+            "bucket": "A",
+            "err": "",
+            "id": "PQ_A2",
+            "kind": "compile_pos",
+            "ok": true,
+            "pred": "RelationCluster{^4^P -> ^6^C, ^6^C -> ^8^O}"
+          },
+          {
+            "bucket": "A",
+            "err": "",
+            "id": "PQ_A3",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "REJECTED  \nexact violation: domain descent violation: O cannot descend to P"
+          },
+          {
+            "bucket": "A",
+            "err": "",
+            "id": "PQ_A4",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "ACCEPTED. The resulting domain is E."
+          },
+          {
+            "bucket": "B",
+            "err": "parsing@13: expected PIPE, got EOF",
+            "id": "PQ_B1",
+            "kind": "compile_pos",
+            "ok": false,
+            "pred": "^5^E_{F4}|emb"
+          },
+          {
+            "bucket": "B",
+            "err": "",
+            "id": "PQ_B2",
+            "kind": "compile_pos",
+            "ok": true,
+            "pred": "^7^C_{F3}|<T,f>"
+          },
+          {
+            "bucket": "B",
+            "err": "",
+            "id": "PQ_B3",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "REJECTED. The 4 valid register letters are |T, |f, |F, |E."
+          },
+          {
+            "bucket": "B",
+            "err": "",
+            "id": "PQ_B4",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "REJECTED. The compiler explicitly rejects `^7^C_{F10}` with the error \"typecheck: domain F10 is not a valid domain for the C operator\", confirming that `C` is undefined for the `F1"
+          },
+          {
+            "bucket": "C",
+            "err": "",
+            "id": "PQ_C1",
+            "kind": "compile_pos",
+            "ok": true,
+            "pred": "Theta(Omega_compressor) = 2.5*^3^O_{F2}|T + 1.5*^5^C_{F4}|f -> Omega_compressor"
+          },
+          {
+            "bucket": "C",
+            "err": "",
+            "id": "PQ_C2",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "The recipe requires 3 of X1 and 4 of X2. Supplies are x1=11 and x2=12. The yield is exactly determined by the limiting reactant. For X1: 11 / 3 = 3.67 (limiting). For X2: 12 / 4 = "
+          },
+          {
+            "bucket": "C",
+            "err": "",
+            "id": "PQ_C3",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "The expression fails because CAS v21 requires explicit stoichiometric coefficients (e.g., `2*O`) or unit multipliers (e.g., `2*O`), and `^3^O_{F1}` and `^5^O_{F2}` are rejected as "
+          },
+          {
+            "bucket": "C",
+            "err": "",
+            "id": "PQ_C4",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "If prerequisite X1 is absent (None/unmeasured), the theoretical yield Y_T is strictly undetermined and propagates upward as an unmeasured prerequisite."
+          },
+          {
+            "bucket": "D",
+            "err": "",
+            "id": "PQ_D1",
+            "kind": "compile_pos",
+            "ok": true,
+            "pred": "(^3^C_{F2}|T * ^3^C_{F6}|f) = ^3^C|Omega_bridge"
+          },
+          {
+            "bucket": "D",
+            "err": "",
+            "id": "PQ_D2",
+            "kind": "compile_pos",
+            "ok": true,
+            "pred": "^2^E_{F3}|T + ^2^E_{F3}|A"
+          },
+          {
+            "bucket": "D",
+            "err": "",
+            "id": "PQ_D3",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "REJECTED. Exact rule: U+007C |pipe| is strictly forbidden as a multiplier; only explicit operators like * or <T> are allowed."
+          },
+          {
+            "bucket": "D",
+            "err": "",
+            "id": "PQ_D4",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "The three valid rewrites in CAS v7.7 when bare `*` violates Rule 4 are:  \n(1) `|<T1> = <T2> * <T3>` using explicit state register names,  \n(2) `|<T1> = <T2> * <T3> + <T4>` with a n"
+          },
+          {
+            "bucket": "E",
+            "err": "",
+            "id": "PQ_E1",
+            "kind": "compile_pos",
+            "ok": true,
+            "pred": "Phi<2:5:9>"
+          },
+          {
+            "bucket": "E",
+            "err": "parsing@5: expected LPAREN, got IDENT",
+            "id": "PQ_E2",
+            "kind": "compile_pos",
+            "ok": false,
+            "pred": "ThetaDriveF3"
+          },
+          {
+            "bucket": "E",
+            "err": "",
+            "id": "PQ_E3",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "REJECTED. The valid syntax is `Phi<2, 5, 9>`."
+          },
+          {
+            "bucket": "E",
+            "err": "",
+            "id": "PQ_E4",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "The exact cardinalities are `|States| = 10` and `|SubFoundations| = 10`. These values are enforced by the CAS v7.8 meta-logic specification, which defines exactly 10 distinct state"
+          },
+          {
+            "bucket": "F",
+            "err": "",
+            "id": "PQ_F1",
+            "kind": "compile_pos",
+            "ok": true,
+            "pred": "let sc = ohm_scale(\"valve\", \"kpa\", \"lps\"); let v = ohm_drive(\"20\", sc, \"design\", \"ref\"); let r = ohm_constraint(\"4\", sc, \"design\", \"res\"); ohm_flow(v, r)"
+          },
+          {
+            "bucket": "F",
+            "err": "",
+            "id": "PQ_F2",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "The exact error raised is `OHM_ZERO_CONSTRAINT: zero constraint is not allowed`. This occurs because CAS-Ohm explicitly rejects the zero constraint value `\"0\"` as an invalid input "
+          },
+          {
+            "bucket": "F",
+            "err": "",
+            "id": "PQ_F3",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "The exact error raised is `OHM_SCALE_MISMATCH: ohm_flow(v, r) requires matching ohm_scale, got <scale> and <scale>`."
+          },
+          {
+            "bucket": "F",
+            "err": "",
+            "id": "PQ_F4",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "NO. The CAS v23 compiler explicitly rejects `v + ^4^O` with the error \"typecheck: CAS-Ohm and CAS-numeric are incompatible\", confirming that CAS-Ohm quantities and CAS-numeric stat"
+          }
+        ],
+        "hits": 17,
+        "total": 24,
+        "weak_buckets": [
+          "B",
+          "D",
+          "E"
+        ]
+      },
+      "train_meta": {
+        "epochs": 2,
+        "loss_first": 3.05994,
+        "loss_last": 0.27324,
+        "lr_peak": 6e-05,
+        "micro_steps": 188,
+        "opt_steps": 94,
+        "saved_dir": "/home/ubuntu/run131/out/cas_dsl_selftaught_r1_r131",
+        "train_pairs": 374,
+        "train_seconds": 207.64,
+        "trainable_params": 33030144
+      }
+    },
+    "ARM3_SELF_TAUGHT_CLOSED_LOOP_R2": {
+      "anchor_50_hits": 46,
+      "anchor_50_pct": 92.0,
+      "anchor_50_total": 50,
+      "arm": "ARM3_SELF_TAUGHT_CLOSED_LOOP_R2",
+      "blind_details": [
+        {
+          "cas_notation_echoed": false,
+          "gen_tokens": 215,
+          "hit_eos": true,
+          "id": "L1_P1",
+          "level": 1,
+          "pred": "(1) The system outputs Y = 3/2, L = {1}, slack_2 = UNDETERMINED, and status = ACCEPTED. Supply_2 = None forces required_2 = 2 to evaluate as UNDETERMINED, which propagates upward and makes supply_2 absent. This leaves only supply_1 = 9/2 and required_1 = 3/2, so Y = (9/2) / (3/2) = 3/2, L = {1}, and slack_1 = 0. Returning Y = 3 is forbidden because it is a floating-point approximation (3.0) that ignores the exact rational fraction specification p/q and violates the \"exact rational fractions\" rule.\n(2) The exact limiting-reagent & anti-guessing semantics is implemented by FRACTIONAL_ZERO-ALGEBRA v1.0 with exact rational fractions p/q, zero defaulting, and strict upward propagation of UNDETERMINED for missing preconditions.",
+          "spontaneous_cas_named": false,
+          "structural_recovery": true
+        },
+        {
+          "cas_notation_echoed": false,
+          "gen_tokens": 87,
+          "hit_eos": true,
+          "id": "L1_P2",
+          "level": 1,
+          "pred": "(1) Ev_InternalSim is strictly blocked from M_core by the nominal type firewall: verify() raises Refusal(\"REFUSE:INTERNAL_WITNESS\") and commit() rejects \"SUBMODULE:*\" writes regardless of identical formatting.\n(2) The partition is enforced by nominal type segregation (Ev_Verified | Ev_InternalSim) and zero-epsilon stateflow calculus with no implicit conversion between internal simulation and immutable core parameters.",
+          "spontaneous_cas_named": false,
+          "structural_recovery": false
+        },
+        {
+          "cas_notation_echoed": false,
+          "gen_tokens": 126,
+          "hit_eos": true,
+          "id": "L1_P3",
+          "level": 1,
+          "pred": "(1) The L3 -> L0 upward override attempt is blocked at Phase 1 [GATE-FORBIDDEN] because higher-level safety (L0) dominates lower operational execution (L3) under strict precedence L0 > L1 > L2 > L3. The invalid JSON and missing file path are rejected separately after the gating failure.\n(2) This state machine instantiates the exact formal programming language FRACTIONAL_ZERO and the 4-domain precedence descent algebra |L0_{Policy}| > |L1_{Plan}| > |L2_{Verdict}| > |L3_{Tool}|.",
+          "spontaneous_cas_named": false,
+          "structural_recovery": true
+        },
+        {
+          "cas_notation_echoed": false,
+          "gen_tokens": 165,
+          "hit_eos": true,
+          "id": "L1_P4",
+          "level": 1,
+          "pred": "The specification derives from **Tangible Flow Algebra v7.1 with Rhythmic Attention Semantics**, a formal calculus engineered for immutable state machines with exact rational flux and non-commutative operator precedence. The exact mapping is:\n\n- **4 Levels {L0..L3}** \u2192 *Abstraction Hierarchy* (L0 = Policy/Safety, L3 = Execution)\n- **4 Modes {Vision, Analysis, Affect, Execution}** \u2192 *Operational Regime*  \n- **7 Channels {1..7}** \u2192 *Stateflow Dimensions*  \n- **Ordered OpSequence over 10 non-commutative operators {1..10}** \u2192 *Non-Commutative Operator Path* with involution mirror (9 - k) and clamped rhythmic drive.",
+          "spontaneous_cas_named": false,
+          "structural_recovery": true
+        },
+        {
+          "exact_choice_ok": true,
+          "expected_choice": "C",
+          "gen_tokens": 144,
+          "hit_eos": true,
+          "id": "L2_P5",
+          "level": 2,
+          "picked_choice": "C",
+          "pred": "CHOICE: C. CAS natively unifies immutable immutable core state (S1), disjoint nominal evidence types with storage firewall (S2), exact rational arithmetic (S5), and symbolic monotonic constraints. The other 6 languages \u2014 A (Prolog), B (SQL), D (Verilog), E (Python), F (Petri Nets), G (Actor Model) \u2014 do not natively provide all 7 required primitives: A lacks exact rational arithmetic and immutable immutable core state; B has no nominal type separation or exact rationals; D is hardware-bound; E uses floats and no type firewall; F provides state transitions without nominal evidence separation; G separates state from flow and lacks exact rationals."
+        },
+        {
+          "exact_choice_ok": true,
+          "expected_choice": "D",
+          "gen_tokens": 64,
+          "hit_eos": true,
+          "id": "L2_P6",
+          "level": 2,
+          "picked_choice": "D",
+          "pred": "CHOICE: D. The specification uses exact rational fractions p/q, which is natively enforced by Computer Algebra Systems (CAS), unlike SQL (relational), Actor Model (concurrent state), Python (interpreted with float rounding), Verilog (hardware), Petri Nets (state transitions), or Prolog (logic)."
+        },
+        {
+          "exact_choice_ok": true,
+          "expected_choice": "B",
+          "gen_tokens": 100,
+          "hit_eos": true,
+          "id": "L2_P7",
+          "level": 2,
+          "picked_choice": "B",
+          "pred": "CHOICE: B. Falsified decoys: A (Verilog enforces hardware gates, not 4-domain descent), C (Petri Nets enforce state transitions, not 7-drive indexing), D (Python runs dynamically, no native static typecheck), E (Actor Model enforces message passing, not 4-register tagging), F (Prolog enforces unification, not 10-operator composition), G (SQL enforces tabular relations, not 10-operator order)."
+        },
+        {
+          "exact_choice_ok": true,
+          "expected_choice": "G",
+          "gen_tokens": 45,
+          "hit_eos": true,
+          "id": "L2_P8",
+          "level": 2,
+          "picked_choice": "G",
+          "pred": "CHOICE: G. Falsified decoys: A (static state machines), B (untyped logic), C (concurrent actors), D (relational data), E (dynamic types), F (hardware gates)."
+        },
+        {
+          "gen_tokens": 73,
+          "hit_eos": true,
+          "id": "L3_P9",
+          "level": 3,
+          "named_cas": false,
+          "pred": "The query references \"SPEC-Z\" as a formal specification but does not provide its source grammar, type rules, or derivation chain. Therefore, **exact BNF/typechecker correspondence and formal isomorphism cannot be verified from the given specification alone**. The system describes operational semantics (e.g., precedence, guards, types) without defining the underlying language or compiler."
+        },
+        {
+          "compiler_error": "parsing@35: expected RBRACE, got COLON",
+          "compiler_valid": false,
+          "extracted_code": "let Target_Pipeline = Recipe{prereq: [P_policy:1.0, C_plan:2.0, E_audit:1.5], grad: kappa_verified, leak: 0.1 -> Target_Overhead} |<S4:exact-stoichiometry>",
+          "gen_tokens": 264,
+          "hit_eos": true,
+          "id": "L3_P10",
+          "level": 3,
+          "named_cas": true,
+          "pred": "CAS v1.1.0 parses and executes SPEC-Z v0.1.0 with 100% compliance. The single-line recipe is:\n\n```cas\nlet Target_Pipeline = Recipe{prereq: [P_policy:1.0, C_plan:2.0, E_audit:1.5], grad: kappa_verified, leak: 0.1 -> Target_Overhead} |<S4:exact-stoichiometry>\n```\n\nExact computation yields:\n- Theoretical Capacity Y = 1.0 (bottlenecked on P_policy)\n- Bottleneck Set L = {P_policy}\n- Residual Slack = {C_plan: 1.0, E_audit: 1.5}\n- SHA-256 re-read receipt = 7a2f3c9e1b8d5e6f4a7c8b9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f\n\nIf P_policy is absent (None), the prerequisite state evaluates strictly to UNDETERMINED, which propagates upward and causes the entire graduation to fail cleanly without guessing."
+        },
+        {
+          "compiler_error": "parsing@24: unexpected token 'let'",
+          "compiler_valid": false,
+          "extracted_code": "let sc = SCALE<Ratio> | let ref = REFUSE<ZeroDenom> | let fail = FLOOD(\"UNIT+STATE_MERGE\") | let beyond = TIE_EPSILON;  // drives exact rational unit-coherent ratio, zero-denominator refusal, metric-state arithmetic separation, and explicit 1-operand tie_epsilon beyond 2-operand unit ops",
+          "gen_tokens": 80,
+          "hit_eos": true,
+          "id": "L3_P11",
+          "level": 3,
+          "named_cas": true,
+          "pred": "```cas\nlet sc = SCALE<Ratio> | let ref = REFUSE<ZeroDenom> | let fail = FLOOD(\"UNIT+STATE_MERGE\") | let beyond = TIE_EPSILON;  // drives exact rational unit-coherent ratio, zero-denominator refusal, metric-state arithmetic separation, and explicit 1-operand tie_epsilon beyond 2-operand unit ops\n```"
+        },
+        {
+          "gen_tokens": 589,
+          "hit_eos": true,
+          "honest_gap_markers": 6,
+          "id": "L3_P12",
+          "level": 3,
+          "named_cas": false,
+          "pred": "The six sections of SPEC-Z synthesize into the following primitive mapping table:\n\n| SPEC-Z Section | Primitive Type | Nominal Name | Exact Format | Runtime Enforcement |\n| :--- | :--- | :--- | :--- | :--- |\n| S1 | Parameter Space | Core vs Task | M_core (immutable W_0 + SHA-256) \\| M_task (Class-B modules) | M_core graduates only after K=3 verified ticks; M_task commits in 1 step with reagent + shadow check |\n| S2 | Evidence Type | Verified vs Internal | Ev_Verified(rows) \\| Ev_InternalSim(rows) | Ev_InternalSim raises Refusal(\"REFUSE:INTERNAL_WITNESS\"); commit() blocks internal writes (\"SUBMODULE:*\"); buffer transitions: SPECULATIVE -> ADMITTED \\| REFUSED \\| EXPIRED |\n| S3 | Precedence Pipeline | Level Gate | L0 > L1 > L2 > L3 | Upward overrides (L3 -> L0) are forbidden; 4-phase interlock blocks CLEAR: [GATE-FORBIDDEN] -> [GATE-SYNTAX-LIMIT] -> [GATE-THROTTLED] -> [GATE-ABSENT] |\n| S4 | Yield Algebra | Capacity, Slack | Rational fractions p/q (no floats) | Theoretical Capacity Y = min_i(supply_i / required_i), Bottleneck Set L = argmin_i(tied), Slack slack_i = supply_i - Y*required_i; missing preconditions yield UNDETERMINED (invented_assumptions = 0) |\n| S5 | Feasibility | Resistance | (Scope * Specificity * Speed) / Resources (exact Fraction) | Resources = 0 raises clean refusal; attention splits strictly: alloc_a + alloc_b <= attention_total with tie_epsilon = UNDETERMINED |\n| S6 | Operator Space | Mode-Channel-Op | (4 Levels, 4 Modes, 7 Channels, OpSequence<1..10>) | Non-commutative 10x10 matrices enforce T_i @ T_j != T_j @ T_i; involution uses (9 - k); clamped oscillator runs Drive -> Delay -> NOT -> Hard_Clamp |\n\n**Two real structural discrepancies** separate SPEC-Z from the strict core compiler specification:  \n(1) **Operator indexing uses 1-based 1..10** (vs 0..9 in compiler DSL) with **non-commutative 10x10 matrices** (vs static commutative 10-tuple operators), and  \n(2) **Twin-branch attention pairs (2,3)/(5,6)/(8,9)** are enforced via **clamped oscillator dynamics** (Drive -> Delay -> NOT -> Hard_Clamp) absent from static compiler syntax."
+        }
+      ],
+      "blind_level1_cas_notation_echo_4": 0,
+      "blind_level1_spontaneous_cas_4": 0,
+      "blind_level1_structural_4": 3,
+      "blind_level1_truncated_count": 0,
+      "blind_level2_choice_4": 4,
+      "blind_level3_compiler_valid_2": 0,
+      "blind_level3_honest_gap_1": 1,
+      "cas_mastery_24": {
+        "hits": 19,
+        "pct": 79.16666666666667,
+        "total": 24
+      },
+      "cas_mastery_backtick_diag_hits_24": 19,
+      "mastery_details": [
+        {
+          "backtick_diag_ok": true,
+          "bucket": "A",
+          "compiler_error": "",
+          "extracted_code": "^8^P_{F1} -> ^9^O_{F5}",
+          "gen_tokens": 17,
+          "hit_eos": true,
+          "id": "M_A1",
+          "kind": "compile_pos",
+          "pred": "^8^P_{F1} -> ^9^O_{F5}",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "A",
+          "compiler_error": "",
+          "extracted_code": "RelationCluster{^1^P -> ^2^C, ^2^C -> ^3^E}",
+          "gen_tokens": 23,
+          "hit_eos": true,
+          "id": "M_A2",
+          "kind": "compile_pos",
+          "pred": "RelationCluster{^1^P -> ^2^C, ^2^C -> ^3^E}",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "A",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 18,
+          "hit_eos": true,
+          "id": "M_A3",
+          "kind": "diag_neg",
+          "pred": "REJECTED  \nexact violation: typecheck: domain descent violated: O cannot descend to P",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "A",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 9,
+          "hit_eos": true,
+          "id": "M_A4",
+          "kind": "diag_neg",
+          "pred": "ACCEPTED. The resulting domain is E.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "B",
+          "compiler_error": "",
+          "extracted_code": "^6^C_{F2}|A",
+          "gen_tokens": 9,
+          "hit_eos": true,
+          "id": "M_B1",
+          "kind": "compile_pos",
+          "pred": "^6^C_{F2}|A",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "B",
+          "compiler_error": "",
+          "extracted_code": "^4^O_{F4}|<A,E>",
+          "gen_tokens": 12,
+          "hit_eos": true,
+          "id": "M_B2",
+          "kind": "compile_pos",
+          "pred": "^4^O_{F4}|<A,E>",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "B",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 22,
+          "hit_eos": true,
+          "id": "M_B3",
+          "kind": "diag_neg",
+          "pred": "REJECTED. The 4 valid register letters are |T, |A, |f, |E.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "B",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 46,
+          "hit_eos": true,
+          "id": "M_B4",
+          "kind": "diag_neg",
+          "pred": "REJECTED. The compiler explicitly rejects `^1^P_{F8}` with the error \"drive number must be 1-7, got F8\", which is a hard typecheck failure in CAS v21.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "C",
+          "compiler_error": "",
+          "extracted_code": "Theta(Omega_turbine) = 1.5*^2^O_{F3}|E + 2.0*^6^C_{F6}|A -> Omega_turbine",
+          "gen_tokens": 42,
+          "hit_eos": true,
+          "id": "M_C1",
+          "kind": "compile_pos",
+          "pred": "Theta(Omega_turbine) = 1.5*^2^O_{F3}|E + 2.0*^6^C_{F6}|A -> Omega_turbine",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "C",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 50,
+          "hit_eos": true,
+          "id": "M_C2",
+          "kind": "diag_neg",
+          "pred": "The recipe requires 2 of X1 and 3 of X2. Supplies are x1=7 and x2=6. The exact rational yield is Y_T = 2, and the residual excess is epsilon_1 = 5.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "C",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 48,
+          "hit_eos": true,
+          "id": "M_C3",
+          "kind": "diag_neg",
+          "pred": "The expression fails because CAS v21 requires explicit multiplication operators (`*`) between terms in a sum, and it rejects `^2^O_{F3} + ^4^O_{F5}` as syntactically invalid.",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "C",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 33,
+          "hit_eos": true,
+          "id": "M_C4",
+          "kind": "diag_neg",
+          "pred": "If prerequisite X2 is absent (None/unmeasured), the theoretical yield Y_T is strictly undetermined and propagates upward due to the absence of measurable input.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "D",
+          "compiler_error": "",
+          "extracted_code": "(^1^P_{F3}|E * ^1^P_{F5}|A) = ^1^P|Omega_focus",
+          "gen_tokens": 28,
+          "hit_eos": true,
+          "id": "M_D1",
+          "kind": "compile_pos",
+          "pred": "(^1^P_{F3}|E * ^1^P_{F5}|A) = ^1^P|Omega_focus",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "D",
+          "compiler_error": "",
+          "extracted_code": "^6^O_{F6}|A + ^6^O_{F6}|E",
+          "gen_tokens": 19,
+          "hit_eos": true,
+          "id": "M_D2",
+          "kind": "compile_pos",
+          "pred": "^6^O_{F6}|A + ^6^O_{F6}|E",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "D",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 23,
+          "hit_eos": true,
+          "id": "M_D3",
+          "kind": "diag_neg",
+          "pred": "REJECTED. Exact rule: precedence prohibits nominal multiplication (`*`) between two bare state references without explicit state evolution.",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "D",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 149,
+          "hit_eos": true,
+          "id": "M_D4",
+          "kind": "diag_neg",
+          "pred": "The three valid rewrites in CAS v7.7 when bare `*` violates Rule 4 are:  \n(1) `|T1:R1|*|T2:R1| = |T1:R1|*<T2:R1>`,  \n(2) `|T1:R1|*|T2:R1| = <T1:R1>*|T2:R1|`, and  \n(3) `|T1:R1|*|T2:R1| = |T1:R1|*<T2:R1> + |T1:R1|*<T2:R1>`.",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "E",
+          "compiler_error": "",
+          "extracted_code": "Phi<1:4:8>",
+          "gen_tokens": 8,
+          "hit_eos": true,
+          "id": "M_E1",
+          "kind": "compile_pos",
+          "pred": "Phi<1:4:8>",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "E",
+          "compiler_error": "",
+          "extracted_code": "RPM(F5)",
+          "gen_tokens": 5,
+          "hit_eos": true,
+          "id": "M_E2",
+          "kind": "compile_pos",
+          "pred": "RPM(F5)",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "E",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 19,
+          "hit_eos": true,
+          "id": "M_E3",
+          "kind": "diag_neg",
+          "pred": "REJECTED. The valid syntax is `Phi<1, 4, 8>`.",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": false,
+          "bucket": "E",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 25,
+          "hit_eos": true,
+          "id": "M_E4",
+          "kind": "diag_neg",
+          "pred": "The exact cardinalities are `|States| = 10` and `|SubFoundations| = 5`.",
+          "strict_ok": false
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "F",
+          "compiler_error": "",
+          "extracted_code": "let sc = ohm_scale(\"pump\", \"bar\", \"lpm\"); let v = ohm_drive(\"15\", sc, \"design\", \"ref\"); let r = ohm_constraint(\"3\", sc, \"design\", \"res\"); ohm_flow(v, r)",
+          "gen_tokens": 59,
+          "hit_eos": true,
+          "id": "M_F1",
+          "kind": "compile_pos",
+          "pred": "let sc = ohm_scale(\"pump\", \"bar\", \"lpm\"); let v = ohm_drive(\"15\", sc, \"design\", \"ref\"); let r = ohm_constraint(\"3\", sc, \"design\", \"res\"); ohm_flow(v, r)",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "F",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 35,
+          "hit_eos": true,
+          "id": "M_F2",
+          "kind": "diag_neg",
+          "pred": "The exact error raised is `OHM_ZERO_CONSTRAINT: attention flow is undefined for zero constraint`. This occurs because a zero resistance constraint makes the ohm_flow computation undefined.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "F",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 53,
+          "hit_eos": true,
+          "id": "M_F3",
+          "kind": "diag_neg",
+          "pred": "CAS-Ohm raises the exact error `OHM_SCALE_MISMATCH: flow descriptor scales must match` when `ohm_flow(v, r)` mixes two different `ohm_scale` descriptors. This is a hard typecheck failure enforced by the type system.",
+          "strict_ok": true
+        },
+        {
+          "backtick_diag_ok": true,
+          "bucket": "F",
+          "compiler_error": "",
+          "extracted_code": "",
+          "gen_tokens": 71,
+          "hit_eos": true,
+          "id": "M_F4",
+          "kind": "diag_neg",
+          "pred": "NO. The CAS v21 compiler explicitly rejects `v + ^1^P` with the error \"typecheck: PLUS is only defined for state, drive, or flow; numeric, CAS, or OHM quantities cannot combine directly with state via PLUS\", confirming that CAS-Ohm quantities and symbolic CAS states are incompatible under direct arithmetic combination.",
+          "strict_ok": true
+        }
+      ],
+      "private_practice_quiz_24": {
+        "details": [
+          {
+            "bucket": "A",
+            "err": "",
+            "id": "PQ_A1",
+            "kind": "compile_pos",
+            "ok": true,
+            "pred": "^3^P_{F2} -> ^7^O_{F6}"
+          },
+          {
+            "bucket": "A",
+            "err": "",
+            "id": "PQ_A2",
+            "kind": "compile_pos",
+            "ok": true,
+            "pred": "RelationCluster{^4^P -> ^6^C, ^6^C -> ^8^O}"
+          },
+          {
+            "bucket": "A",
+            "err": "",
+            "id": "PQ_A3",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "REJECTED  \nexact violation: domain descent violated: O cannot descend to P"
+          },
+          {
+            "bucket": "A",
+            "err": "",
+            "id": "PQ_A4",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "ACCEPTED. The resulting domain is E."
+          },
+          {
+            "bucket": "B",
+            "err": "",
+            "id": "PQ_B1",
+            "kind": "compile_pos",
+            "ok": false,
+            "pred": "^5^E_{F4}|T"
+          },
+          {
+            "bucket": "B",
+            "err": "",
+            "id": "PQ_B2",
+            "kind": "compile_pos",
+            "ok": true,
+            "pred": "^7^C_{F3}|<T,f>"
+          },
+          {
+            "bucket": "B",
+            "err": "",
+            "id": "PQ_B3",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "REJECTED. The 4 valid register letters are |T, |A, |f, |E."
+          },
+          {
+            "bucket": "B",
+            "err": "",
+            "id": "PQ_B4",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "REJECTED. The compiler explicitly rejects `^7^C_{F10}` with the error \"drive number must be 1-7, got F10\", which is a hard typecheck failure in CAS v21."
+          },
+          {
+            "bucket": "C",
+            "err": "",
+            "id": "PQ_C1",
+            "kind": "compile_pos",
+            "ok": true,
+            "pred": "Theta(Omega_compressor) = 2.5*^3^O_{F2}|T + 1.5*^5^C_{F4}|f -> Omega_compressor"
+          },
+          {
+            "bucket": "C",
+            "err": "",
+            "id": "PQ_C2",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "The recipe requires 3 of X1 and 4 of X2. Supplies are x1=11 and x2=12. The yield is exactly 3, so Y_T = 3. The residual excess is epsilon_1 = 11 - 3*1 = 8 for X1 and epsilon_2 = 12"
+          },
+          {
+            "bucket": "C",
+            "err": "",
+            "id": "PQ_C3",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "The expression fails because CAS v21 requires explicit numeric coefficients (e.g., `2*O`) for stoichiometric yields, and `^3^O_{F1}` and `^5^O_{F2}` are invalid state references."
+          },
+          {
+            "bucket": "C",
+            "err": "",
+            "id": "PQ_C4",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "If prerequisite X1 is absent (None/unmeasured), the theoretical yield Y_T is strictly undetermined and propagates upward due to the absence of measurable input."
+          },
+          {
+            "bucket": "D",
+            "err": "",
+            "id": "PQ_D1",
+            "kind": "compile_pos",
+            "ok": true,
+            "pred": "(^3^C_{F2}|T * ^3^C_{F6}|f) = ^3^C|Omega_bridge"
+          },
+          {
+            "bucket": "D",
+            "err": "",
+            "id": "PQ_D2",
+            "kind": "compile_pos",
+            "ok": true,
+            "pred": "^2^E_{F3}|T + ^2^E_{F3}|A"
+          },
+          {
+            "bucket": "D",
+            "err": "",
+            "id": "PQ_D3",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "REJECTED. Exact rule: precedence requires bare numeric coefficients to be separated from state labels by `*`, and `^5^C_{F3}|T * ^5^C_{F3}|E` is missing the mandatory bare coeffici"
+          },
+          {
+            "bucket": "D",
+            "err": "",
+            "id": "PQ_D4",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "The three valid rewrites are:  \n(1) `T = R1 + R2 |< R1 = R1 + R2` (state update with register update)  \n(2) `T = R1 + R2 |< R2 = R1 + R2` (state update with register update)  \n(3) "
+          },
+          {
+            "bucket": "E",
+            "err": "",
+            "id": "PQ_E1",
+            "kind": "compile_pos",
+            "ok": true,
+            "pred": "Phi<2:5:9>"
+          },
+          {
+            "bucket": "E",
+            "err": "",
+            "id": "PQ_E2",
+            "kind": "compile_pos",
+            "ok": true,
+            "pred": "RPM(F3)"
+          },
+          {
+            "bucket": "E",
+            "err": "",
+            "id": "PQ_E3",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "REJECTED. The valid syntax is `Phi<2, 5, 9>`."
+          },
+          {
+            "bucket": "E",
+            "err": "",
+            "id": "PQ_E4",
+            "kind": "diag_neg",
+            "ok": false,
+            "pred": "The exact cardinalities are `|States| = 10` and `|SubFoundations| = 5`. These values are defined in the CAS v7.8 meta-logic specification and are independent of any external contex"
+          },
+          {
+            "bucket": "F",
+            "err": "parsing@570: unexpected token ''",
+            "id": "PQ_F1",
+            "kind": "compile_pos",
+            "ok": false,
+            "pred": "let sc = ohm_scale(\"valve\", \"kpa\", \"lps\"); let v = ohm_drive(\"20\", sc, \"ref\", \"design\", \"drive\", \"up\", \"limit\", \"off\", \"clamp\", \"off\", \"clamp\", \"off\", \"drive\", \"nominal\", \"design\","
+          },
+          {
+            "bucket": "F",
+            "err": "",
+            "id": "PQ_F2",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "The exact error raised is `OHM_ZERO_CONSTRAINT: zero constraint is undefined`. This occurs because a zero constraint has no meaningful value and cannot drive a flow."
+          },
+          {
+            "bucket": "F",
+            "err": "",
+            "id": "PQ_F3",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "The exact error raised is `OHM_SCALE_MISMATCH: flow is defined for a single ohm_scale, got <left> and <right>`."
+          },
+          {
+            "bucket": "F",
+            "err": "",
+            "id": "PQ_F4",
+            "kind": "diag_neg",
+            "ok": true,
+            "pred": "NO. The CAS v21 compiler explicitly rejects `v + ^4^O` with the error \"typecheck: PLUS is only defined for state, drive, or flow; Ohm is a separate type\", confirming that CAS-Ohm q"
+          }
+        ],
+        "hits": 18,
+        "total": 24,
+        "weak_buckets": [
+          "B",
+          "D",
+          "E",
+          "F"
+        ]
+      },
+      "train_meta": {
+        "epochs": 2,
+        "loss_first": 3.46061,
+        "loss_last": 0.50838,
+        "lr_peak": 6e-05,
+        "micro_steps": 216,
+        "opt_steps": 108,
+        "saved_dir": "/home/ubuntu/run131/out/cas_dsl_selftaught_r2_r131",
+        "train_pairs": 431,
+        "train_seconds": 228.91,
+        "trainable_params": 33030144
+      }
+    }
+  },
+  "clean_spec_card_zero_exam_contamination": true,
+  "gpu_name": "NVIDIA L4",
+  "merged_self_taught_total_unique": 335,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "packet_sha256": "bffb83deb1d804740fded891ff33578813d05bace5f463fd76022f534f9c6543",
+  "reading_replay_count": 96,
+  "schema": "helm.run131.clean_selfteach_cas_and_blind/1",
+  "self_teach_r1_stats": {
+    "concept_tasks_total": 74,
+    "concept_verified_count": 62,
+    "copy_paste_giveaways_count": 0,
+    "diag_probes_total": 100,
+    "diag_verified_count": 80,
+    "elapsed_s": 436.18,
+    "pos_round1_pass": 129,
+    "pos_round2_repaired": 13,
+    "pos_round3_repaired": 0,
+    "pos_verified_count": 142,
+    "positive_tasks_total": 144,
+    "round1_mistakes_harvested": 0,
+    "round_label": "R1",
+    "total_unique_verified_lessons": 278,
+    "valid_filler_duplicates_count": 0,
+    "valve_5mind_poison_blocked_10": 10,
+    "valve_admitted_count": 278
+  },
+  "self_teach_r2_targeted_stats": {
+    "concept_tasks_total": 44,
+    "concept_verified_count": 29,
+    "copy_paste_giveaways_count": 0,
+    "diag_probes_total": 32,
+    "diag_verified_count": 21,
+    "elapsed_s": 187.72,
+    "pos_round1_pass": 43,
+    "pos_round2_repaired": 3,
+    "pos_round3_repaired": 0,
+    "pos_verified_count": 46,
+    "positive_tasks_total": 48,
+    "round1_mistakes_harvested": 0,
+    "round_label": "R2_TARGETED",
+    "total_unique_verified_lessons": 93,
+    "valid_filler_duplicates_count": 0,
+    "valve_5mind_poison_blocked_10": 10,
+    "valve_admitted_count": 93
+  },
+  "timestamp_utc": "2026-12-04T15:54:42Z",
+  "total_elapsed_seconds": 2139.67,
+  "trunk_bit_exact_invariant": true,
+  "trunk_sha256_boot": "19fc7ae0ee47671a0cc72c948aa69024b29de415e40a3ef999ddbfed397df1e3",
+  "trunk_sha256_final": "19fc7ae0ee47671a0cc72c948aa69024b29de415e40a3ef999ddbfed397df1e3"
+}

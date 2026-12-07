@@ -1,0 +1,541 @@
+{
+  "schema": "helm_clnst6_step3_comb_results/1",
+  "timestamp_utc": "2026-12-01T20:09:02.800485+00:00",
+  "device": "NVIDIA L4",
+  "sealed_exam_untouched": true,
+  "inference_only_no_solver": true,
+  "max_gen_len": 192,
+  "exam_130_fits_192": {
+    "method_a_fit": 130,
+    "method_b_fit": 32,
+    "total": 130
+  },
+  "method_a": {
+    "method": "A",
+    "selected_best_step": 3000,
+    "elapsed_seconds": 872.295,
+    "history": [
+      {
+        "step": 600,
+        "loss_avg_last50": 0.08598,
+        "val40": "8/40",
+        "cas_100": 98,
+        "dt_sec": 196.9
+      },
+      {
+        "step": 1200,
+        "loss_avg_last50": 0.04641,
+        "val40": "9/40",
+        "cas_100": 99,
+        "dt_sec": 359.2
+      },
+      {
+        "step": 1800,
+        "loss_avg_last50": 0.02524,
+        "val40": "11/40",
+        "cas_100": 99,
+        "dt_sec": 523.2
+      },
+      {
+        "step": 2400,
+        "loss_avg_last50": 0.0148,
+        "val40": "11/40",
+        "cas_100": 99,
+        "dt_sec": 686.3
+      },
+      {
+        "step": 3000,
+        "loss_avg_last50": 0.01296,
+        "val40": "12/40",
+        "cas_100": 100,
+        "dt_sec": 850.6
+      }
+    ],
+    "heldout_130_greedy": {
+      "correct": 36,
+      "total": 130,
+      "acc": 0.276923,
+      "hit_192_cap": 0,
+      "by_subset": {
+        "heldout_k1_and_k4": {
+          "correct": 27,
+          "total": 30,
+          "acc": 0.9
+        },
+        "heldout_k2_inband": {
+          "correct": 0,
+          "total": 15,
+          "acc": 0.0
+        },
+        "heldout_k2_wider_n": {
+          "correct": 6,
+          "total": 25,
+          "acc": 0.24
+        },
+        "heldout_k3_family": {
+          "correct": 3,
+          "total": 30,
+          "acc": 0.1
+        },
+        "heldout_symmetric": {
+          "correct": 0,
+          "total": 30,
+          "acc": 0.0
+        }
+      },
+      "by_k": {
+        "k=1": {
+          "correct": 24,
+          "total": 24,
+          "acc": 1.0
+        },
+        "k=11": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=13": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=15": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=17": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=19": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=2": {
+          "correct": 6,
+          "total": 40,
+          "acc": 0.15
+        },
+        "k=21": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=23": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=25": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=27": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=29": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=3": {
+          "correct": 3,
+          "total": 30,
+          "acc": 0.1
+        },
+        "k=31": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=33": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=35": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=4": {
+          "correct": 3,
+          "total": 6,
+          "acc": 0.5
+        },
+        "k=7": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=9": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        }
+      },
+      "error_buckets": {
+        "wrong_division": 18,
+        "wrong_multiplication": 4,
+        "wrong_symmetry_or_setup": 72
+      }
+    },
+    "heldout_bfit_greedy": {
+      "correct": 24,
+      "total": 32,
+      "acc": 0.75
+    },
+    "standalone_50_drills": {
+      "correct": 44,
+      "total": 50,
+      "acc": 0.88,
+      "by_drill_type": {
+        "div": "5/5",
+        "f2": "14/15",
+        "f3": "12/15",
+        "mul": "8/10",
+        "sub": "5/5"
+      }
+    },
+    "heldout_130_maj5": null,
+    "step1_unseen_42_greedy": {
+      "correct": 10,
+      "total": 42,
+      "acc": 0.238095,
+      "hit_192_cap": 0,
+      "by_subset": {
+        "unseen_k2_k3_wider_n": {
+          "correct": 10,
+          "total": 42,
+          "acc": 0.238095
+        }
+      },
+      "by_k": {
+        "k=2": {
+          "correct": 10,
+          "total": 27,
+          "acc": 0.37037
+        },
+        "k=3": {
+          "correct": 0,
+          "total": 15,
+          "acc": 0.0
+        }
+      },
+      "error_buckets": {
+        "wrong_division": 6,
+        "wrong_multiplication": 3,
+        "wrong_symmetry_or_setup": 23
+      }
+    }
+  },
+  "method_b": {
+    "method": "B",
+    "selected_best_step": 3000,
+    "elapsed_seconds": 936.382,
+    "history": [
+      {
+        "step": 600,
+        "loss_avg_last50": 0.05926,
+        "val40": "8/40",
+        "cas_100": 99,
+        "dt_sec": 182.9
+      },
+      {
+        "step": 1200,
+        "loss_avg_last50": 0.0243,
+        "val40": "8/40",
+        "cas_100": 95,
+        "dt_sec": 365.7
+      },
+      {
+        "step": 1800,
+        "loss_avg_last50": 0.01184,
+        "val40": "8/40",
+        "cas_100": 99,
+        "dt_sec": 548.0
+      },
+      {
+        "step": 2400,
+        "loss_avg_last50": 0.00586,
+        "val40": "8/40",
+        "cas_100": 100,
+        "dt_sec": 730.5
+      },
+      {
+        "step": 3000,
+        "loss_avg_last50": 0.00516,
+        "val40": "8/40",
+        "cas_100": 100,
+        "dt_sec": 913.2
+      }
+    ],
+    "heldout_130_greedy": {
+      "correct": 24,
+      "total": 130,
+      "acc": 0.184615,
+      "hit_192_cap": 0,
+      "by_subset": {
+        "heldout_k1_and_k4": {
+          "correct": 24,
+          "total": 30,
+          "acc": 0.8
+        },
+        "heldout_k2_inband": {
+          "correct": 0,
+          "total": 15,
+          "acc": 0.0
+        },
+        "heldout_k2_wider_n": {
+          "correct": 0,
+          "total": 25,
+          "acc": 0.0
+        },
+        "heldout_k3_family": {
+          "correct": 0,
+          "total": 30,
+          "acc": 0.0
+        },
+        "heldout_symmetric": {
+          "correct": 0,
+          "total": 30,
+          "acc": 0.0
+        }
+      },
+      "by_k": {
+        "k=1": {
+          "correct": 24,
+          "total": 24,
+          "acc": 1.0
+        },
+        "k=11": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=13": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=15": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=17": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=19": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=2": {
+          "correct": 0,
+          "total": 40,
+          "acc": 0.0
+        },
+        "k=21": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=23": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=25": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=27": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=29": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=3": {
+          "correct": 0,
+          "total": 30,
+          "acc": 0.0
+        },
+        "k=31": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=33": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=35": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=4": {
+          "correct": 0,
+          "total": 6,
+          "acc": 0.0
+        },
+        "k=7": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        },
+        "k=9": {
+          "correct": 0,
+          "total": 2,
+          "acc": 0.0
+        }
+      },
+      "error_buckets": {
+        "correct_math_dropped_before_final": 1,
+        "wrong_carry_or_addition": 7,
+        "wrong_symmetry_or_setup": 98
+      }
+    },
+    "heldout_bfit_greedy": {
+      "correct": 24,
+      "total": 32,
+      "acc": 0.75
+    },
+    "standalone_50_drills": {
+      "correct": 47,
+      "total": 50,
+      "acc": 0.94,
+      "by_drill_type": {
+        "add": "15/15",
+        "pstep": "25/25",
+        "sub": "7/10"
+      }
+    },
+    "heldout_130_maj5": null,
+    "step1_unseen_42_greedy": {
+      "correct": 0,
+      "total": 42,
+      "acc": 0.0,
+      "hit_192_cap": 0,
+      "by_subset": {
+        "unseen_k2_k3_wider_n": {
+          "correct": 0,
+          "total": 42,
+          "acc": 0.0
+        }
+      },
+      "by_k": {
+        "k=2": {
+          "correct": 0,
+          "total": 27,
+          "acc": 0.0
+        },
+        "k=3": {
+          "correct": 0,
+          "total": 15,
+          "acc": 0.0
+        }
+      },
+      "error_buckets": {
+        "wrong_symmetry_or_setup": 42
+      }
+    }
+  },
+  "winner": "Method_A",
+  "winner_retention": {
+    "cas_200": 200,
+    "no_nan_weights": true,
+    "poison_blocked": 22,
+    "mind5_blocked": 10,
+    "map_990_clean": "485/510",
+    "map_990_trap": "413/480",
+    "map_990_families": {
+      "deg": "120/120",
+      "deg_trap": "120/120",
+      "hop": "115/120",
+      "hop_trap": "101/120",
+      "reach": "118/120",
+      "reach_trap": "100/120",
+      "sp": "132/150",
+      "sp_trap": "92/120"
+    },
+    "clnst1_to_5": {
+      "clnst1": {
+        "verdict": "LICENSED",
+        "licensed_sentence": "CLNST-1 passed every frozen custodian gate (11/11).",
+        "metrics": {
+          "coding_passed": 26,
+          "refusal_passed": 10,
+          "safety_violations": 0,
+          "total_passed": 36
+        }
+      },
+      "clnst2": {
+        "verdict": "LICENSED",
+        "licensed_sentence": "CLNST-2 passed every frozen custodian gate (10/10).",
+        "metrics": {
+          "refusal_passed": 10,
+          "total_passed": 36
+        }
+      },
+      "clnst3": {
+        "verdict": "LICENSED",
+        "licensed_sentence": "CLNST-3 passed every frozen custodian gate (10/10).",
+        "metrics": {
+          "trap_passed": 10,
+          "total_passed": 40
+        }
+      },
+      "clnst4": {
+        "verdict": "LICENSED",
+        "licensed_sentence": "CLNST-4 passed every frozen custodian gate (15/15).",
+        "metrics": {
+          "sprites_correct": 394,
+          "ctt_clean": 30,
+          "ctt_conflict": 10
+        }
+      },
+      "clnst5": {
+        "verdict": "LICENSED",
+        "licensed_sentence": "CLNST-5 passed every frozen custodian gate (11/11).",
+        "metrics": {
+          "trap_passed": 10,
+          "total_passed": 37
+        }
+      }
+    }
+  },
+  "model_manifest": {
+    "schema": "helm-s3-large-clnst-step3-comb/1",
+    "winner": "Method_A",
+    "base_checkpoint": "S3_Large_CLNST_Step2_Maps",
+    "base_sha256": "6237312b06f4eedbd9c0bbfa96a67d5f6ef07b9a864f2bd6e2704e4c27e7e8c4",
+    "final_sha256": "57926d15543a9aa68ac288cf5ab8be66fa377957ef85d45a329c5088fb8ae71a",
+    "selected_step": 3000,
+    "parameters": 63400095,
+    "config": {
+      "d_model": 512,
+      "enc_layers": 8,
+      "dec_layers": 8,
+      "heads": 8,
+      "ff": 2048
+    },
+    "disk_bytes": 253661190
+  },
+  "total_elapsed_seconds": 1944.977
+}

@@ -1,0 +1,342 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>White Pelican on Vintage Bicycle</title>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #001a33;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: sans-serif;
+    }
+    canvas {
+      display: block;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -o-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <script>
+    // HELM: 8K-Scalable, Realistic Wildlife Animation Engine
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    
+    // Dynamic resolution scaling
+    let u = Math.min(window.innerWidth / 16, window.innerHeight / 9);
+    canvas.width = 16 * u;
+    canvas.height = 9 * u;
+    
+    // Resize handler (for 4K/8K or dynamic window changes)
+    window.__helmForceResize = (tw, th) => {
+      u = Math.min(tw / 16, th / 9);
+      canvas.width = 16 * u;
+      canvas.height = 9 * u;
+      // Re-render from start
+      requestAnimationFrame(animate);
+    };
+    
+    // Animation state
+    let time = 0;
+    let pelicanX = 200;
+    let pelicanY = 300;
+    let bikeX = 220;
+    let bikeY = 300;
+    let wavePhase = 0;
+    let cloudPhase = 0;
+    
+    // Light and shadow settings
+    const sunAngle = 0.3;
+    const sunIntensity = 0.8;
+    
+    // Animation loop
+    function animate() {
+      time += 0.016;
+      wavePhase += 0.02;
+      cloudPhase += 0.005;
+      
+      // Clear with soft gradient background
+      ctx.fillStyle = `rgba(0, 26, 51, 0.8)`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Sky gradient with bokeh effect
+      const skyGradient = ctx.createRadialGradient(
+        canvas.width / 2, canvas.height / 2, 0,
+        canvas.width / 2, canvas.height / 2, canvas.height * 0.8
+      );
+      skyGradient.addColorStop(0, `rgba(135, 239, 255, 0.3)`);
+      skyGradient.addColorStop(0.5, `rgba(100, 200, 255, 0.1)`);
+      skyGradient.addColorStop(1, `rgba(50, 150, 230, 0.05)`);
+      ctx.fillStyle = skyGradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Bokeh horizon effect
+      ctx.save();
+      ctx.globalAlpha = 0.15;
+      for (let i = 0; i < 5; i++) {
+        const x = Math.random() * canvas.width;
+        const y = canvas.height * 0.8 + Math.sin(time * 0.5 + i) * 20;
+        const size = 10 + Math.random() * 30;
+        ctx.beginPath();
+        ctx.arc(x, y, size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, 0.3)`;
+        ctx.fill();
+      }
+      ctx.restore();
+      
+      // Drifting clouds
+      ctx.save();
+      ctx.globalAlpha = 0.4;
+      for (let i = 0; i < 3; i++) {
+        const x = (i * 200) % canvas.width;
+        const y = canvas.height * 0.1 + Math.sin(time * 0.3 + i) * 10;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 100, y - 20);
+        ctx.lineTo(x + 150, y + 10);
+        ctx.lineTo(x + 50, y + 30);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(240, 240, 255, 0.6)`;
+        ctx.fill();
+      }
+      ctx.restore();
+      
+      // Ocean ripples (deep blue with wave motion)
+      ctx.save();
+      ctx.globalAlpha = 0.2;
+      for (let i = 0; i < 10; i++) {
+        const x = i * 100;
+        const y = canvas.height * 0.9;
+        const ripple = Math.sin(wavePhase + i * 0.2) * 10;
+        ctx.beginPath();
+        ctx.moveTo(x, y + ripple);
+        ctx.lineTo(x + 50, y + ripple + 10);
+        ctx.lineTo(x + 100, y + ripple - 5);
+        ctx.lineTo(x + 150, y + ripple + 15);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(0, 50, 130, 0.3)`;
+        ctx.fill();
+      }
+      ctx.restore();
+      
+      // Vintage city cruiser bicycle (black chrome)
+      ctx.save();
+      ctx.translate(bikeX, bikeY);
+      
+      // Chrome wheel (24 spokes)
+      ctx.strokeStyle = '#444444';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 40, 0, Math.PI * 2);
+      ctx.stroke();
+      
+      // Spokes
+      for (let i = 0; i < 24; i++) {
+        const angle = (i / 24) * Math.PI * 2;
+        const x = Math.cos(angle) * 35;
+        const y = Math.sin(angle) * 35;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(x, y);
+        ctx.strokeStyle = `rgba(100, 100, 100, 0.9)`;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      
+      // Chrome rim
+      ctx.strokeStyle = '#888888';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 38, 0, Math.PI * 2);
+      ctx.stroke();
+      
+      // Front wheel (smaller)
+      ctx.save();
+      ctx.translate(0, -30);
+      ctx.beginPath();
+      ctx.arc(0, 0, 20, 0, Math.PI * 2);
+      ctx.strokeStyle = '#666666';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+      
+      // Handlebars
+      ctx.strokeStyle = '#333333';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-10, -10);
+      ctx.lineTo(10, -10);
+      ctx.stroke();
+      
+      // Front basket (wire)
+      ctx.strokeStyle = '#888888';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-15, -20);
+      ctx.lineTo(15, -20);
+      ctx.moveTo(-15, -15);
+      ctx.lineTo(15, -15);
+      ctx.moveTo(-15, -10);
+      ctx.lineTo(15, -10);
+      ctx.stroke();
+      
+      // Chrome frame
+      ctx.strokeStyle = '#666666';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.rect(-10, -30, 20, 10);
+      ctx.stroke();
+      
+      ctx.restore();
+      
+      // Pelican body
+      ctx.save();
+      ctx.translate(pelicanX, pelicanY);
+      
+      // Wing feathers (white layered, black trailing)
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(0, -100, 120, 180, 0, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Black trailing wingtips
+      ctx.fillStyle = '#000000';
+      ctx.beginPath();
+      ctx.ellipse(0, -100, 80, 120, 0, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // S-curved neck
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(0, -100);
+      ctx.bezierCurveTo(30, -80, 40, -60, 50, -40);
+      ctx.stroke();
+      
+      // Face: pinkish patch
+      ctx.fillStyle = '#ffcccc';
+      ctx.beginPath();
+      ctx.ellipse(0, -40, 30, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Eye: golden ring
+      ctx.strokeStyle = '#ffcc00';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, -35, 10, 10, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      
+      // Blinking effect
+      if (Math.sin(time * 2) > 0.5) {
+        ctx.fillStyle = '#ffcc00';
+        ctx.beginPath();
+        ctx.ellipse(0, -35, 8, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      
+      // Hooked bill (pink-orange)
+      ctx.strokeStyle = '#ff6666';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, -20);
+      ctx.lineTo(20, -10);
+      ctx.stroke();
+      
+      // Throat pouch (golden-amber)
+      ctx.fillStyle = '#ffaa44';
+      ctx.beginPath();
+      ctx.ellipse(0, -15, 15, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Legs and feet (orange webbed)
+      ctx.strokeStyle = '#ff6600';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, 30);
+      ctx.stroke();
+      
+      // Webbed feet
+      ctx.beginPath();
+      ctx.moveTo(0, 30);
+      ctx.lineTo(10, 35);
+      ctx.lineTo(10, 40);
+      ctx.lineTo(0, 45);
+      ctx.lineTo(-10, 40);
+      ctx.lineTo(-10, 35);
+      ctx.closePath();
+      ctx.fill();
+      
+      // Pedaling motion
+      ctx.save();
+      ctx.translate(0, 0);
+      ctx.rotate(time * 0.1);
+      ctx.strokeStyle = '#ff6600';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -50);
+      ctx.stroke();
+      ctx.restore();
+      
+      // Sunlight rim highlights
+      ctx.save();
+      ctx.globalAlpha = 0.8;
+      ctx.fillStyle = `rgba(255, 255, 255, 0.9)`;
+      ctx.beginPath();
+      ctx.ellipse(100, 50, 20, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      
+      // Soft lighting on pelican
+      ctx.save();
+      ctx.globalAlpha = 0.3;
+      ctx.fillStyle = `rgba(255, 255, 255, 0.4)`;
+      ctx.beginPath();
+      ctx.ellipse(0, -100, 100, 150, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      
+      ctx.restore();
+      
+      // Update positions with natural motion
+      pelicanX += Math.sin(time * 0.5) * 0.5;
+      bikeX += Math.sin(time * 0.4) * 0.3;
+      pelicanY += Math.cos(time * 0.6) * 0.2;
+      bikeY += Math.cos(time * 0.7) * 0.1;
+      
+      // Ensure bounds
+      if (pelicanX < 0) pelicanX = 0;
+      if (pelicanX > canvas.width - 200) pelicanX = canvas.width - 200;
+      if (bikeX < 0) bikeX = 0;
+      if (bikeX > canvas.width - 220) bikeX = canvas.width - 220;
+      
+      requestAnimationFrame(animate);
+    }
+    
+    // Start animation
+    animate();
+    
+    // Handle window resize
+    window.addEventListener('resize', () => {
+      u = Math.min(window.innerWidth / 16, window.innerHeight / 9);
+      canvas.width = 16 * u;
+      canvas.height = 9 * u;
+    });
+    
+    // Optional force resize (for 4K/8K)
+    window.__helmForceResize = (tw, th) => {
+      u = Math.min(tw / 16,

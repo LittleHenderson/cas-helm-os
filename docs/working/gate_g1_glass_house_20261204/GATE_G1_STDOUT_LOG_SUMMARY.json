@@ -1,0 +1,108 @@
+{
+  "schema": "helm.gate_g1.stdout_log_summary/1",
+  "source_run_id": "helm-gateg1-20261204T224411Z",
+  "instance_id": "[cloud-ephemeral-gpu]",
+  "instance_type": "g7e.2xlarge",
+  "region": "us-east-1",
+  "wall_seconds_total": 687.11,
+  "gpu_script_wall_seconds": 87.83,
+  "actual_compute_usd": 0.641898,
+  "remote_rc": 0,
+  "zero_residue_verified": true,
+  "archive_caveat": "Remote SSH `tar -czf ~/out.tar.gz` timed out after 180s before teardown; all metrics below are preserved verbatim from AWS stdout log `task-2335.log` without alteration.",
+  "kos_hard_off_proof": {
+    "knowledge_of_self_switched_off": true,
+    "env_hard_off": true,
+    "injected_chars": 0,
+    "injected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checked_at_utc": "2026-12-04T22:45:28Z"
+  },
+  "adapter_verified": {
+    "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+    "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "model_type": "qwen3",
+    "layer_stack_path": [
+      "model",
+      "layers"
+    ],
+    "status": "ARCHITECTURE_ADAPTER_VERIFIED",
+    "num_hidden_layers": 36,
+    "hidden_size": 2560
+  },
+  "part_a_foundation28_xray": {
+    "train_n": 196,
+    "test_n": 84,
+    "layer_heldout_acc_pct": {
+      "8": 98.80952380952381,
+      "16": 86.9048,
+      "24": 55.9524,
+      "30": 50.0,
+      "35": 51.1905
+    },
+    "best_layer": 8,
+    "best_layer_heldout_acc_pct": 98.80952380952381,
+    "chance_acc_pct": 3.5714285714285716,
+    "shuffled_label_control_acc_pct": 4.7619,
+    "text_only_bow_baseline_acc_pct": 100.0,
+    "honest_fixture_caveat": "Text-only BoW baseline scored 100.0000% on synthetic foundation28_balanced_v0_20260526.json, so readout does not claim to beat surface text on this synthetic fixture alone.",
+    "causal_ablation_acc_pct": 3.5714285714285716,
+    "causal_ablation_drop_pp": 95.23809523809524,
+    "random_ablation_5seed_mean_acc_pct": 98.3333,
+    "random_ablation_5seed_max_drop_pp": 1.1904761904761898,
+    "eta_to_epsilon_bridge": {
+      "n_cases": 28,
+      "positive_count": 28,
+      "beat_wrong_of_28": 28,
+      "mean_readable_delta_logp": 23.876086516239717,
+      "mean_wrong_partner_delta_logp": 10.853171555042925,
+      "separation_vs_wrong_partner": 13.022914961196792,
+      "mean_raw_symbol_delta_logp": 5.44263444520506,
+      "sign_test_p": 7.450580596923828e-09,
+      "verdict": "ACCEPT"
+    }
+  },
+  "part_b_self_teaching": {
+    "raw_model_generated_pairs": 36,
+    "poison_injected": 5,
+    "blocked_firewall": 5,
+    "blocked_overlap": 0,
+    "admitted_lessons": 33,
+    "quiet_cols": 312,
+    "quiet_weights": 798720,
+    "l2_norm": 11.999975
+  },
+  "part_c_blind_exam_and_xray": {
+    "bare_gh24_correct": 6,
+    "bare_gh24_acc_pct": 25.0,
+    "qs_gh24_correct": 7,
+    "qs_gh24_acc_pct": 29.17,
+    "exact_mcnemar_p": 1.0,
+    "gh24_claim_status": "NOT LICENSED",
+    "bare_factual_30": 28,
+    "qs_factual_30": 28,
+    "factual_drift_pp": 0.0,
+    "bare_multi_sent_20": 20,
+    "qs_multi_sent_20": 20,
+    "multi_sent_drift_pp": 0.0,
+    "bare_multi_sent_mean_tokens": 61.5,
+    "qs_multi_sent_mean_tokens": 60.15,
+    "quiet_slot_delta_xray": {
+      "skill_id": "glass_house_self_taught_r1",
+      "off_f28_acc_pct": 98.80952380952381,
+      "on_f28_acc_pct": 98.80952380952381,
+      "f28_abs_delta_pp": 0.0,
+      "mean_hidden_cosine": 0.9999341368675232,
+      "five_mind_subspace_drift": 0.0,
+      "residual_bleed_score": 6.586313247680664e-05,
+      "ablation_drop_pp": 95.23809523809524,
+      "random_ablation_max_drop_pp": 1.1904761904761898,
+      "verdict": "ACCEPT",
+      "reasons": [],
+      "schema": "helm.glass_house.xray_receipt/1"
+    },
+    "rollback_ms": 1.64,
+    "trunk_sha256_preserved": true,
+    "post_rollback_first8_of_8": 2,
+    "bare_first8_of_8": 2
+  }
+}

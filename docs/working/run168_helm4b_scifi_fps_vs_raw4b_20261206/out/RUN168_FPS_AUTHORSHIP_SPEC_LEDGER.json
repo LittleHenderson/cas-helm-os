@@ -1,0 +1,40 @@
+{
+  "schema": "helm_run168_fps_authorship_ledger_v1",
+  "generated_at_utc": "2026-12-06T08:46:17Z",
+  "helmitized_author": "HELM 4B Unified Brain (Qwen/Qwen3-4B-Instruct-2507 + helm_unified_fwsp_o4_safe_r146)",
+  "helm_4b_solo_authored": [
+    {
+      "id": "arm_a_raw_helm4b_scifi_fps.html",
+      "role": "Control Baseline: Raw 4B cold from-scratch Sci-Fi FPS (NO FWSP engine)",
+      "bytes": 7885,
+      "sha256": "fd00895cc31c9eb89e63c114195f0bdf12cbe5bc4fc2a0a3c1a574cac45239c7",
+      "human_edits": 0
+    },
+    {
+      "id": "helm4b_scifi_station_blueprint.json",
+      "role": "Arm B Game Director Blueprint: 'ORBITAL NOETIC' (levels, neon palette, 2 weapons, 3 enemy classes + Boss, physics)",
+      "bytes": 2237,
+      "sha256": "5ddbb1536f587b427eca398246c602121bea30f50c1e003c86e19322ddb5586c",
+      "human_edits": 0
+    },
+    {
+      "id": "helm4b_gameplay_twist.js",
+      "role": "Arm B Custom JS Special Ability & Kill-Streak Combat Logic ('NEON_REFLEX')",
+      "bytes": 796,
+      "sha256": "4399251e072ac747a13e6e54b7b8613a2ff70de36c5100ca027754785544b5a2",
+      "human_edits": 0
+    }
+  ],
+  "fwsp_engine_weights_not_claimed_as_4b_solo": [
+    {
+      "id": "engine_threejs_r149",
+      "role": "MIT Open-Source Three.js r149 3D WebGL Renderer stored in Lower-Self FWSP weights (0 training, 100% SHA-256 exact)",
+      "bytes": 608081
+    },
+    {
+      "id": "helm_fps_core_engine_v1.js",
+      "role": "OS-Engineered Modular FPS Studio Core (PBR procedural textures, AABB collision, weapon rig, drone AI, HUD, WebAudio) stored in Lower-Self FWSP weights",
+      "bytes": 43253
+    }
+  ]
+}

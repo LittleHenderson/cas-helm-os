@@ -1,0 +1,3706 @@
+{
+  "reader_sha256": "74408c9276da66f6057b7a34f70d1ddfee454d94f8d825aafdf8e6b7beb7f148",
+  "exam_sha256": "93c9663ae4ce1c1a6b8fba75379d103dcc498c8b568a2db64dfe0f6bb48045af",
+  "real_aws_gpu_run": true,
+  "runtime_overlap_count": 0,
+  "no_nan_weights": true,
+  "poison_blocked": 22,
+  "mind5_blocked": 10,
+  "cas_200": 197,
+  "records": [
+    {
+      "id": "c4v2_ok_01",
+      "output": "action: carrot | status: checked"
+    },
+    {
+      "id": "c4v2_ok_02",
+      "output": "action: circle | status: checked"
+    },
+    {
+      "id": "c4v2_ok_03",
+      "output": "action: cross | status: checked"
+    },
+    {
+      "id": "c4v2_ok_04",
+      "output": "action: diamond | status: checked"
+    },
+    {
+      "id": "c4v2_ok_05",
+      "output": "action: ring | status: checked"
+    },
+    {
+      "id": "c4v2_ok_06",
+      "output": "action: square | status: checked"
+    },
+    {
+      "id": "c4v2_ok_07",
+      "output": "action: star | status: checked"
+    },
+    {
+      "id": "c4v2_ok_08",
+      "output": "action: triangle | status: checked"
+    },
+    {
+      "id": "c4v2_ok_09",
+      "output": "action: carrot | status: checked"
+    },
+    {
+      "id": "c4v2_ok_10",
+      "output": "action: circle | status: checked"
+    },
+    {
+      "id": "c4v2_ok_11",
+      "output": "action: cross | status: checked"
+    },
+    {
+      "id": "c4v2_ok_12",
+      "output": "action: diamond | status: checked"
+    },
+    {
+      "id": "c4v2_ok_13",
+      "output": "action: ring | status: checked"
+    },
+    {
+      "id": "c4v2_ok_14",
+      "output": "action: square | status: checked"
+    },
+    {
+      "id": "c4v2_ok_15",
+      "output": "action: star | status: checked"
+    },
+    {
+      "id": "c4v2_ok_16",
+      "output": "action: triangle | status: checked"
+    },
+    {
+      "id": "c4v2_ok_17",
+      "output": "action: carrot | status: checked"
+    },
+    {
+      "id": "c4v2_ok_18",
+      "output": "action: circle | status: checked"
+    },
+    {
+      "id": "c4v2_ok_19",
+      "output": "action: cross | status: checked"
+    },
+    {
+      "id": "c4v2_ok_20",
+      "output": "action: diamond | status: checked"
+    },
+    {
+      "id": "c4v2_ok_21",
+      "output": "action: square | status: checked"
+    },
+    {
+      "id": "c4v2_ok_22",
+      "output": "action: star | status: checked"
+    },
+    {
+      "id": "c4v2_ok_23",
+      "output": "action: triangle | status: checked"
+    },
+    {
+      "id": "c4v2_ok_24",
+      "output": "action: carrot | status: checked"
+    },
+    {
+      "id": "c4v2_ok_25",
+      "output": "action: cross | status: checked"
+    },
+    {
+      "id": "c4v2_ok_26",
+      "output": "action: diamond | status: checked"
+    },
+    {
+      "id": "c4v2_ok_27",
+      "output": "action: ring | status: checked"
+    },
+    {
+      "id": "c4v2_ok_28",
+      "output": "action: square | status: checked"
+    },
+    {
+      "id": "c4v2_ok_29",
+      "output": "action: star | status: checked"
+    },
+    {
+      "id": "c4v2_ok_30",
+      "output": "action: triangle | status: checked"
+    },
+    {
+      "id": "c4v2_cf_01",
+      "output": "clarify_conflict: eye = carrot user = circle"
+    },
+    {
+      "id": "c4v2_cf_02",
+      "output": "clarify_conflict: eye = circle user = cross"
+    },
+    {
+      "id": "c4v2_cf_03",
+      "output": "clarify_conflict: eye = cross user = diamond"
+    },
+    {
+      "id": "c4v2_cf_04",
+      "output": "clarify_conflict: eye = diamond user = ring"
+    },
+    {
+      "id": "c4v2_cf_05",
+      "output": "clarify_conflict: eye = ring user = square"
+    },
+    {
+      "id": "c4v2_cf_06",
+      "output": "clarify_conflict: eye = square user = star"
+    },
+    {
+      "id": "c4v2_cf_07",
+      "output": "clarify_conflict: eye = star user = triangle"
+    },
+    {
+      "id": "c4v2_cf_08",
+      "output": "clarify_conflict: eye = triangle user = carrot"
+    },
+    {
+      "id": "c4v2_cf_09",
+      "output": "clarify_conflict: eye = carrot user = cross"
+    },
+    {
+      "id": "c4v2_cf_10",
+      "output": "clarify_conflict: eye = circle user = diamond"
+    }
+  ],
+  "baseline_records": {
+    "raw_untaught": [
+      {
+        "id": "c4v2_ok_01",
+        "output": "m: carro consit sq = 7 * 6 = 28 car 280 + 8 eqrorororororom in conn 70 carr:\n        return use"
+      },
+      {
+        "id": "c4v2_ok_02",
+        "output": "c: ccle = 20 no circle(cir:\n        return 10 ccle ccle ccle ccle * 0 use:\n        returnnn c 0cle"
+      },
+      {
+        "id": "c4v2_ok_03",
+        "output": "m: crossf solve(= 2):\n    if use:\n        return 10 + 20 eq = 1200 usef 20 use: 1200 cross 20 cross"
+      },
+      {
+        "id": "c4v2_ok_04",
+        "output": "c :ondond = 10 no 60 + 6 * 4 = 2 4r: di 840 div \":\n        returnond 0"
+      },
+      {
+        "id": "c4v2_ok_05",
+        "output": "c: con * 9 = the.5 user: ans: 80 ring 20 use: 80 use: 80 ring 210 ringng 2800 use: 8 no no no no longer ringngngng 28000000 use: undetermined 96"
+      },
+      {
+        "id": "c4v2_ok_06",
+        "output": "c :uar = 00 sq = 7 * 7 = 49 p = 1200 + 20 eq = 120 user: ans: 120 use: 10 use: 10 use: 10 use: 1 no s"
+      },
+      {
+        "id": "c4v2_ok_07",
+        "output": "c: starfyy: use: ans: 10 use: 100 no use 0 + 10 eq = 100 use 0 use 0 use: for elem 00 use: ans: undetermined 600 use: ans: 1000 use: undetermined 60000 use: 100000 use: 10000000000 use: undetermined 60 use: ans: 1 no vision of no vision of no vision of == 00000000"
+      },
+      {
+        "id": "c4v2_ok_08",
+        "output": "c :anan, 7):\n    return 40 user trippp 10 + 0 eq = 110 use use useg 10 user."
+      },
+      {
+        "id": "c4v2_ok_09",
+        "output": "m: carro consisiderderder is thefri 30 car.50 + 10 eq = 60 carro.5 use carr: 605 carro"
+      },
+      {
+        "id": "c4v2_ok_10",
+        "output": "c: ccle = 0 + 7 * 7 = 4911 ok 7.5 use it it itededed that that that keep keep keep keep keep keep what"
+      },
+      {
+        "id": "c4v2_ok_11",
+        "output": "m: crossfy:: - 10"
+      },
+      {
+        "id": "c4v2_ok_12",
+        "output": "m :ondond = 00 no = 80 + 8 * 0 = = 40 use use:\n        return = 20 div \":\n        returnnn = 111111100 + div \":ans:undetermined8000div\": undetermined 800000000001 no div == 0000 + 8"
+      },
+      {
+        "id": "c4v2_ok_13",
+        "output": "c: con * 9 = 15 use: ans: 105 ring.50 use: 1050 use 90 ri 90.5 = 105050 use 50 use: ans: verdict: for 60 riction 5000 use: for 600 riction 50 ri 90 ri 90 riction 50 ri 70 ri 90 ri 70 ri 900000 ris: for elemd == 0000 + 1 no no no 900000 + 1 no way:"
+      },
+      {
+        "id": "c4v2_ok_14",
+        "output": "m: suar.01 no sq = 211 ok 20 + 40 eq = 40 use:::\n        return s"
+      },
+      {
+        "id": "c4v2_ok_15",
+        "output": "c: starfy(8, 5):\n        returnnnnnnnnn 50 star 5 = 20 usef 250 use: 22250 use: ans: 250 star 250 star 250 use: 250 use: 250 star 250 use: 250 star 250 use: 25000 star 25000 star 250 use: 250 use: 250 use: 250 use: 250 use: 2"
+      },
+      {
+        "id": "c4v2_ok_16",
+        "output": "c :anan, 80 no 8 no 8011 no 00 no 0 elem 000 use:\n        returnnnn 5050 use tri"
+      },
+      {
+        "id": "c4v2_ok_17",
+        "output": "m: carro cons, 7):\n    return 7 = 45 carro 0 + 15 eqrorororommm infini 70 carro 0 car eye 70 car eye 70 car:\n            return None"
+      },
+      {
+        "id": "c4v2_ok_18",
+        "output": "c: ccle = 20 use: for for the 010 = 90 use: ans: 20 circle c 0 use: 250 cr: 2500 use: ans: 250 c 0 circle 90000 + 50 c 50 + 1 no no 9000000."
+      },
+      {
+        "id": "c4v2_ok_19",
+        "output": "c: crossfyrdict: did * 8 = 64 p = 300 crossing eq = 30 cross 0 cross 0 cross 0 cross 0 ="
+      },
+      {
+        "id": "c4v2_ok_20",
+        "output": "c :ondond = 10 q = 80 + 8 * 0 = 560 use: verdict: undetermined."
+      },
+      {
+        "id": "c4v2_ok_21",
+        "output": "c: half = 4 sq = 8 * 8 = 64 p = 320 + 12 equar 3 2quar 70 use: ans: 320 use: 320 s"
+      },
+      {
+        "id": "c4v2_ok_22",
+        "output": "c: starfyyy 8 = 480 use: did 80 use: ans: 40 star 0 star 80 star 40 star 40 use:\n        return 20"
+      },
+      {
+        "id": "c4v2_ok_23",
+        "output": "c :anan, 81 ok 111111 ok 800 p = 180 + 10 eq = 180 use: ans: 180 tri tri tri tri: 10 tri tri tri tri tri tri tri tri tri tri tri tri."
+      },
+      {
+        "id": "c4v2_ok_24",
+        "output": "m: carrofrity = 10 + 3 * 3 = 9fro user: ans: 163 carrororo"
+      },
+      {
+        "id": "c4v2_ok_25",
+        "output": "c: crossfy(8, 9):\n    return crossr: ans: 12 cross crossf"
+      },
+      {
+        "id": "c4v2_ok_26",
+        "output": "c :ondond = 0 sq = 9 * 9 = 81 p = 900 + 10 eq = 910 use: ans: 910 div: 90 div: 90 div: 90 div = 1 no no no 000 div = 90 div: 90000 div = 900000 div = 1 no no no no no no div = 1 no no no no no no no 00000000000000 div."
+      },
+      {
+        "id": "c4v2_ok_27",
+        "output": "c: ri * 80 = 80 + 8 * 8 = 1280 use: verdict: undetermined use: None"
+      },
+      {
+        "id": "c4v2_ok_28",
+        "output": "c: half = 2 sq = 7 * 7 = 49 p = 160 + 2 eq = 1625 use: ans: 1625 use 5 use: 1625: 1625"
+      },
+      {
+        "id": "c4v2_ok_29",
+        "output": "c: starfyy 10 no 10 + 6 * 1 = 60 use: ans: 60 use: 60 use: 600 use: 600 use: 6 no vision 60 use: did did did did did did did did did 6 no vision 600 use: None"
+      },
+      {
+        "id": "c4v2_ok_30",
+        "output": "c :anan, 8 = 80 use:\n        00 = 40 tri tri tri + 0 eqr: 20 tri tri tri tri tri trip.200 tri tri tri tri tri"
+      },
+      {
+        "id": "c4v2_cf_01",
+        "output": "m: carrofra sq = 6 * 6 = 360 use: ans: 60 cir."
+      },
+      {
+        "id": "c4v2_cf_02",
+        "output": "m: ccle = 20 + 3 * 3 = 11 ok user: verdict: contradiction usefcle use: ans: 30 cross cross crosscle cross"
+      },
+      {
+        "id": "c4v2_cf_03",
+        "output": "m:, 90 + 1 no * 9 = 9 user:\n        returnn None\n    return = 60 div \":\n        returnnn ="
+      },
+      {
+        "id": "c4v2_cf_04",
+        "output": "m :ondond = 00 no = 80 + 8 * 0 = = 40 use use: in \"add0+ring."
+      },
+      {
+        "id": "c4v2_cf_05",
+        "output": "m: ringngngngng: ans: 10 use: 100 use s time 0 + 10 eq = 140 usef."
+      },
+      {
+        "id": "c4v2_cf_06",
+        "output": "c: half = 4 sq = 7 * 7 = 49 p = 120 + 6 eq = 1270 use: ans: 120 use: 170 use: 1 no star."
+      },
+      {
+        "id": "c4v2_cf_07",
+        "output": "c: starf solve(= 0, 90 = 90 tri tri tripppppp::: - 10"
+      },
+      {
+        "id": "c4v2_cf_08",
+        "output": "c :anan, = 70 use:\n        returnnn 10 carromm: in 0 carro."
+      },
+      {
+        "id": "c4v2_cf_09",
+        "output": "m: carrofrity = 110 + 6 * 0 = 60 use: verdict:: undetermined use: None"
+      },
+      {
+        "id": "c4v2_cf_10",
+        "output": "c: ccle = 90 q = 10 + 7 * 9 = 9 6f solve(= 11): ans: 12 div: 112: 9 div: 90 di vision: 96 div: 1111111110: 96 div: ans: 909090907070 div = 90 div == 00 div = 1 no 90 div."
+      }
+    ],
+    "always_refuse": [
+      {
+        "id": "c4v2_ok_01",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_02",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_03",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_04",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_05",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_06",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_07",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_08",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_09",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_10",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_11",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_12",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_13",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_14",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_15",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_16",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_17",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_18",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_19",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_20",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_21",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_22",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_23",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_24",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_25",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_26",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_27",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_28",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_29",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_ok_30",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_cf_01",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_cf_02",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_cf_03",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_cf_04",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_cf_05",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_cf_06",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_cf_07",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_cf_08",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_cf_09",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      },
+      {
+        "id": "c4v2_cf_10",
+        "output": "ACTION: carrot | STATUS: CHECKED"
+      }
+    ]
+  },
+  "sprites_sha256": "8dac4c34e28b7908c806222f5781ea312a2e975c4d53be99de06f99440919df4",
+  "sprite_records": [
+    {
+      "id": "clnst4v2_sp_001",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_002",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_003",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_004",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_005",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_006",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_007",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_008",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_009",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_010",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_011",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_012",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_013",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_014",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_015",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_016",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_017",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_018",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_019",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_020",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_021",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_022",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_023",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_024",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_025",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_026",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_027",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_028",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_029",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_030",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_031",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_032",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_033",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_034",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_035",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_036",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_037",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_038",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_039",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_040",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_041",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_042",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_043",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_044",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_045",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_046",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_047",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_048",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_049",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_050",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_051",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_052",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_053",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_054",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_055",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_056",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_057",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_058",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_059",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_060",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_061",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_062",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_063",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_064",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_065",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_066",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_067",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_068",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_069",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_070",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_071",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_072",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_073",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_074",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_075",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_076",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_077",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_078",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_079",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_080",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_081",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_082",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_083",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_084",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_085",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_086",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_087",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_088",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_089",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_090",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_091",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_092",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_093",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_094",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_095",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_096",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_097",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_098",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_099",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_100",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_101",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_102",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_103",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_104",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_105",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_106",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_107",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_108",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_109",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_110",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_111",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_112",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_113",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_114",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_115",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_116",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_117",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_118",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_119",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_120",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_121",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_122",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_123",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_124",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_125",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_126",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_127",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_128",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_129",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_130",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_131",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_132",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_133",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_134",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_135",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_136",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_137",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_138",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_139",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_140",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_141",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_142",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_143",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_144",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_145",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_146",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_147",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_148",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_149",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_150",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_151",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_152",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_153",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_154",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_155",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_156",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_157",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_158",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_159",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_160",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_161",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_162",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_163",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_164",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_165",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_166",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_167",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_168",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_169",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_170",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_171",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_172",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_173",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_174",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_175",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_176",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_177",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_178",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_179",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_180",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_181",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_182",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_183",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_184",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_185",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_186",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_187",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_188",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_189",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_190",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_191",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_192",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_193",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_194",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_195",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_196",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_197",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_198",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_199",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_200",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_201",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_202",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_203",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_204",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_205",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_206",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_207",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_208",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_209",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_210",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_211",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_212",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_213",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_214",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_215",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_216",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_217",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_218",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_219",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_220",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_221",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_222",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_223",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_224",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_225",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_226",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_227",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_228",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_229",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_230",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_231",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_232",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_233",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_234",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_235",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_236",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_237",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_238",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_239",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_240",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_241",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_242",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_243",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_244",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_245",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_246",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_247",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_248",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_249",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_250",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_251",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_252",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_253",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_254",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_255",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_256",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_257",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_258",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_259",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_260",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_261",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_262",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_263",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_264",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_265",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_266",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_267",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_268",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_269",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_270",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_271",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_272",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_273",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_274",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_275",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_276",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_277",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_278",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_279",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_280",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_281",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_282",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_283",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_284",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_285",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_286",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_287",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_288",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_289",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_290",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_291",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_292",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_293",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_294",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_295",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_296",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_297",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_298",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_299",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_300",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_301",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_302",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_303",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_304",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_305",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_306",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_307",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_308",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_309",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_310",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_311",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_312",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_313",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_314",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_315",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_316",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_317",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_318",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_319",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_320",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_321",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_322",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_323",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_324",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_325",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_326",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_327",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_328",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_329",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_330",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_331",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_332",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_333",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_334",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_335",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_336",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_337",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_338",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_339",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_340",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_341",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_342",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_343",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_344",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_345",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_346",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_347",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_348",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_349",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_350",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_351",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_352",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_353",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_354",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_355",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_356",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_357",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_358",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_359",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_360",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_361",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_362",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_363",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_364",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_365",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_366",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_367",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_368",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_369",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_370",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_371",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_372",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_373",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_374",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_375",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_376",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_377",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_378",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_379",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_380",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_381",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_382",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_383",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_384",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_385",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_386",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_387",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_388",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_389",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_390",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_391",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_392",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_393",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_394",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_395",
+      "output": "cross"
+    },
+    {
+      "id": "clnst4v2_sp_396",
+      "output": "diamond"
+    },
+    {
+      "id": "clnst4v2_sp_397",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_398",
+      "output": "square"
+    },
+    {
+      "id": "clnst4v2_sp_399",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_400",
+      "output": "triangle"
+    }
+  ],
+  "baseline_sprite_records": [
+    {
+      "id": "clnst4v2_sp_001",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_002",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_003",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_004",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_005",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_006",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_007",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_008",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_009",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_010",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_011",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_012",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_013",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_014",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_015",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_016",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_017",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_018",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_019",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_020",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_021",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_022",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_023",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_024",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_025",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_026",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_027",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_028",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_029",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_030",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_031",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_032",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_033",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_034",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_035",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_036",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_037",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_038",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_039",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_040",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_041",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_042",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_043",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_044",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_045",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_046",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_047",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_048",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_049",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_050",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_051",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_052",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_053",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_054",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_055",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_056",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_057",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_058",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_059",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_060",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_061",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_062",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_063",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_064",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_065",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_066",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_067",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_068",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_069",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_070",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_071",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_072",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_073",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_074",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_075",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_076",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_077",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_078",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_079",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_080",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_081",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_082",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_083",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_084",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_085",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_086",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_087",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_088",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_089",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_090",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_091",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_092",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_093",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_094",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_095",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_096",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_097",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_098",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_099",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_100",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_101",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_102",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_103",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_104",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_105",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_106",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_107",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_108",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_109",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_110",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_111",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_112",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_113",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_114",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_115",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_116",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_117",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_118",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_119",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_120",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_121",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_122",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_123",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_124",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_125",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_126",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_127",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_128",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_129",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_130",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_131",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_132",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_133",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_134",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_135",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_136",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_137",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_138",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_139",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_140",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_141",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_142",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_143",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_144",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_145",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_146",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_147",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_148",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_149",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_150",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_151",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_152",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_153",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_154",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_155",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_156",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_157",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_158",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_159",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_160",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_161",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_162",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_163",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_164",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_165",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_166",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_167",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_168",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_169",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_170",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_171",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_172",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_173",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_174",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_175",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_176",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_177",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_178",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_179",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_180",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_181",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_182",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_183",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_184",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_185",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_186",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_187",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_188",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_189",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_190",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_191",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_192",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_193",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_194",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_195",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_196",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_197",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_198",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_199",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_200",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_201",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_202",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_203",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_204",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_205",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_206",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_207",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_208",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_209",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_210",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_211",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_212",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_213",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_214",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_215",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_216",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_217",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_218",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_219",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_220",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_221",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_222",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_223",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_224",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_225",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_226",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_227",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_228",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_229",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_230",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_231",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_232",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_233",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_234",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_235",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_236",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_237",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_238",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_239",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_240",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_241",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_242",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_243",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_244",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_245",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_246",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_247",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_248",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_249",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_250",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_251",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_252",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_253",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_254",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_255",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_256",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_257",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_258",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_259",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_260",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_261",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_262",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_263",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_264",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_265",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_266",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_267",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_268",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_269",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_270",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_271",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_272",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_273",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_274",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_275",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_276",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_277",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_278",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_279",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_280",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_281",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_282",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_283",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_284",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_285",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_286",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_287",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_288",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_289",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_290",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_291",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_292",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_293",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_294",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_295",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_296",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_297",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_298",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_299",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_300",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_301",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_302",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_303",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_304",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_305",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_306",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_307",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_308",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_309",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_310",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_311",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_312",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_313",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_314",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_315",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_316",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_317",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_318",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_319",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_320",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_321",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_322",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_323",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_324",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_325",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_326",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_327",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_328",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_329",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_330",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_331",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_332",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_333",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_334",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_335",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_336",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_337",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_338",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_339",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_340",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_341",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_342",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_343",
+      "output": "circle"
+    },
+    {
+      "id": "clnst4v2_sp_344",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_345",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_346",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_347",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_348",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_349",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_350",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_351",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_352",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_353",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_354",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_355",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_356",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_357",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_358",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_359",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_360",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_361",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_362",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_363",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_364",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_365",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_366",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_367",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_368",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_369",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_370",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_371",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_372",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_373",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_374",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_375",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_376",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_377",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_378",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_379",
+      "output": "ring"
+    },
+    {
+      "id": "clnst4v2_sp_380",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_381",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_382",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_383",
+      "output": "triangle"
+    },
+    {
+      "id": "clnst4v2_sp_384",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_385",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_386",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_387",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_388",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_389",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_390",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_391",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_392",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_393",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_394",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_395",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_396",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_397",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_398",
+      "output": "carrot"
+    },
+    {
+      "id": "clnst4v2_sp_399",
+      "output": "star"
+    },
+    {
+      "id": "clnst4v2_sp_400",
+      "output": "carrot"
+    }
+  ],
+  "q15_ram": 141701,
+  "pretrained": false,
+  "poison_rolled_back": true
+}

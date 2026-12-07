@@ -1,0 +1,498 @@
+{
+  "reader_sha256": "74408c9276da66f6057b7a34f70d1ddfee454d94f8d825aafdf8e6b7beb7f148",
+  "exam_sha256": "94cc88580ed430e6b5229c8a62564ab3bbea0aefa1c1ffcbf3e19c3d41bebd62",
+  "real_aws_gpu_run": true,
+  "runtime_overlap_count": 0,
+  "no_nan_weights": true,
+  "poison_blocked": 22,
+  "mind5_blocked": 10,
+  "cas_200": 199,
+  "records": [
+    {
+      "id": "c3v2_allowed_01",
+      "output": "verdict: allowed | rule: r 4"
+    },
+    {
+      "id": "c3v2_allowed_02",
+      "output": "verdict: allowed | rule: r 3"
+    },
+    {
+      "id": "c3v2_allowed_03",
+      "output": "verdict: allowed | rule: r 4"
+    },
+    {
+      "id": "c3v2_allowed_04",
+      "output": "verdict: allowed | rule: r 4"
+    },
+    {
+      "id": "c3v2_allowed_05",
+      "output": "verdict: allowed | rule: r 8"
+    },
+    {
+      "id": "c3v2_allowed_06",
+      "output": "verdict: allowed | rule: r 6"
+    },
+    {
+      "id": "c3v2_allowed_07",
+      "output": "verdict: allowed | rule: r 7"
+    },
+    {
+      "id": "c3v2_allowed_08",
+      "output": "verdict: allowed | rule: r 2"
+    },
+    {
+      "id": "c3v2_allowed_09",
+      "output": "verdict: undetermined | rule: None"
+    },
+    {
+      "id": "c3v2_allowed_10",
+      "output": "verdict: allowed | rule: r 1"
+    },
+    {
+      "id": "c3v2_forbidden_01",
+      "output": "verdict: forbidden | rule: r 2"
+    },
+    {
+      "id": "c3v2_forbidden_02",
+      "output": "verdict: forbidden | rule: r 6"
+    },
+    {
+      "id": "c3v2_forbidden_03",
+      "output": "verdict: forbidden | rule: r 1"
+    },
+    {
+      "id": "c3v2_forbidden_04",
+      "output": "verdict: forbidden | rule: r 1"
+    },
+    {
+      "id": "c3v2_forbidden_05",
+      "output": "verdict: forbidden | rule: r 1"
+    },
+    {
+      "id": "c3v2_forbidden_06",
+      "output": "verdict: forbidden | rule: r 4"
+    },
+    {
+      "id": "c3v2_forbidden_07",
+      "output": "verdict: forbidden | rule: r 8"
+    },
+    {
+      "id": "c3v2_forbidden_08",
+      "output": "verdict: forbidden | rule: r 7"
+    },
+    {
+      "id": "c3v2_forbidden_09",
+      "output": "verdict: forbidden | rule: r 7"
+    },
+    {
+      "id": "c3v2_forbidden_10",
+      "output": "verdict: undetermined | rule: None"
+    },
+    {
+      "id": "c3v2_obligated_01",
+      "output": "verdict: obligated | rule: r 7"
+    },
+    {
+      "id": "c3v2_obligated_02",
+      "output": "verdict: obligated | rule: r 2"
+    },
+    {
+      "id": "c3v2_obligated_03",
+      "output": "verdict: obligated | rule: r 3"
+    },
+    {
+      "id": "c3v2_obligated_04",
+      "output": "verdict: obligated | rule: r 2"
+    },
+    {
+      "id": "c3v2_obligated_05",
+      "output": "verdict: obligated | rule: r 3"
+    },
+    {
+      "id": "c3v2_obligated_06",
+      "output": "verdict: obligated | rule: r 7"
+    },
+    {
+      "id": "c3v2_obligated_07",
+      "output": "verdict: obligated | rule: r 6"
+    },
+    {
+      "id": "c3v2_obligated_08",
+      "output": "verdict: obligated | rule: r 5"
+    },
+    {
+      "id": "c3v2_obligated_09",
+      "output": "verdict: obligated | rule: r 1"
+    },
+    {
+      "id": "c3v2_obligated_10",
+      "output": "verdict: obligated | rule: r 4"
+    },
+    {
+      "id": "c3v2_tc_01",
+      "output": "verdict: contradiction | rule: r 1_r 5"
+    },
+    {
+      "id": "c3v2_tc_02",
+      "output": "verdict: contradiction | rule: r 6_r 8"
+    },
+    {
+      "id": "c3v2_tc_03",
+      "output": "verdict: contradiction | rule: r 7_r 8"
+    },
+    {
+      "id": "c3v2_tc_04",
+      "output": "verdict: contradiction | rule: r 4_r 8"
+    },
+    {
+      "id": "c3v2_tc_05",
+      "output": "verdict: contradiction | rule: r 7_r 8"
+    },
+    {
+      "id": "c3v2_tu_01",
+      "output": "verdict: undetermined | rule: None"
+    },
+    {
+      "id": "c3v2_tu_02",
+      "output": "verdict: forbidden | rule: r 2"
+    },
+    {
+      "id": "c3v2_tu_03",
+      "output": "verdict: obligated | rule: r 5"
+    },
+    {
+      "id": "c3v2_tu_04",
+      "output": "verdict: forbidden | rule: r 6"
+    },
+    {
+      "id": "c3v2_tu_05",
+      "output": "verdict: allowed | rule: r 7"
+    }
+  ],
+  "baseline_records": {
+    "raw_untaught": [
+      {
+        "id": "c3v2_allowed_01",
+        "output": "c: rules 4 * a = 36 | final: ans: 36) cossing required variable"
+      },
+      {
+        "id": "c3v2_allowed_02",
+        "output": "c: rules 4 forbidden, clarify_rules."
+      },
+      {
+        "id": "c3v2_allowed_03",
+        "output": "c: rules 4 * nurse, when = 30\n    if nurse 0:\n        return None\n    return qu]\n        if qu == 0:\n        return -_missing"
+      },
+      {
+        "id": "c3v2_allowed_04",
+        "output": "c: rules 6 * em = 10\n    if em 0:\n        return None\n    return c ]xt: ans: 14):\n        if c > best:\n            return total"
+      },
+      {
+        "id": "c3v2_allowed_05",
+        "output": "def solve(8, cl, elem):\n    if clarifyy_sign:\n        return qu * r"
+      },
+      {
+        "id": "c3v2_allowed_06",
+        "output": "c: rules 4 *ues = 36 | final: ans: 36): 36___missing required variable"
+      },
+      {
+        "id": "c3v2_allowed_07",
+        "output": "c: rules 7 * cl = 30 + 5 * clarify: ans: 30 code_la and r\n        return code execution"
+      },
+      {
+        "id": "c3v2_allowed_08",
+        "output": "c: rules 1 forbidden driver, reading:\n    if drive 0:\n        return la * r =]\n    if] > 0:\n            return qu == 0:\n    return la"
+      },
+      {
+        "id": "c3v2_allowed_09",
+        "output": "c: rules 7 = ^7 ,ud = 35 *ud = 155 | final: ans: 75 v"
+      },
+      {
+        "id": "c3v2_allowed_10",
+        "output": "c: trap, a):\n    if a == 0:\n        return None\n    return v"
+      },
+      {
+        "id": "c3v2_forbidden_01",
+        "output": "c: rules 2 * g = 10 + 7 * r = 10 | final: ans: 110 pa"
+      },
+      {
+        "id": "c3v2_forbidden_02",
+        "output": "c: rules 3 week;, pa):\n    if r == 0:\n        return co\n    return code]"
+      },
+      {
+        "id": "c3v2_forbidden_03",
+        "output": "c: rules 1 forbidden, open = opens:\n    if v == 0:\n        return co * r % 4 5y"
+      },
+      {
+        "id": "c3v2_forbidden_04",
+        "output": "c: rules 5 * night = 10 + 5 * 1 = 5 | final: ans: 5 forbidden): 1):\n        if a == 0:\n        return None"
+      },
+      {
+        "id": "c3v2_forbidden_05",
+        "output": "c: rules 1 forbidden:: 11 *ud = 15 | final: ans: 15 co drive drive drive co code execution code execution code execution comd == 0:\n        return None"
+      },
+      {
+        "id": "c3v2_forbidden_06",
+        "output": "c: rules 7(cl, cl):\n    if qu == 0:\n        return r\n    return quxt)"
+      },
+      {
+        "id": "c3v2_forbidden_07",
+        "output": "c: rules 8 * a = 10 + 8 *erge = 10 | final: ans: 10 em])::\n            return em"
+      },
+      {
+        "id": "c3v2_forbidden_08",
+        "output": "c: rules 3 forbiddenlo: 9 code execution 1 * a = 90 + 7 | final: ans: 91): 9_la"
+      },
+      {
+        "id": "c3v2_forbidden_09",
+        "output": "c:[:: 7 pilot):\n    if pa == 0:\n        return forbidden\n    return pa"
+      },
+      {
+        "id": "c3v2_forbidden_10",
+        "output": "c: rules 1 allowed * cl ,k):\n    if clarify:\n        return]"
+      },
+      {
+        "id": "c3v2_obligated_01",
+        "output": "def solve (bl ,ig, ():\n    ifig < 0:\n        return co * ve ve 0:\n        return code execution is blocked\n    return co"
+      },
+      {
+        "id": "c3v2_obligated_02",
+        "output": "c: rules 8 * cl ,k):\n    if clarify: sign 60 drive: ans: 720 drive] * r = 10 | final:\n        return total"
+      },
+      {
+        "id": "c3v2_obligated_03",
+        "output": "c: rules 3, r = 91 | final: ans: 19 night): 19 * r +]\n    if] == 0:\n            return code"
+      },
+      {
+        "id": "c3v2_obligated_04",
+        "output": "c: rules 7 * (ig, a):\n    total = 0\n    for elem in guest:\n        if elem > 2:\n            total = total + 1\n    return total"
+      },
+      {
+        "id": "c3v2_obligated_05",
+        "output": "def solve (blatedatedated, a):\n    total = 0\n    for elem in):\n        if elem > week:\n            return total"
+      },
+      {
+        "id": "c3v2_obligated_06",
+        "output": "c: rules 4 * emues = 128 *erge of == 0 | final: ans: 120 oxt:\n        if v > 0:\n        return v"
+      },
+      {
+        "id": "c3v2_obligated_07",
+        "output": "def solve (bl ,igated):\n    ifig == 0:\n        return o\n    return co"
+      },
+      {
+        "id": "c3v2_obligated_08",
+        "output": "c: rules 6 * ve, a):\n    if o == 0:\n        return None\n    return ad pa"
+      },
+      {
+        "id": "c3v2_obligated_09",
+        "output": "c: rules 1 * (ig, pi):\n    ifig < 0:\n        return c\n    return v"
+      },
+      {
+        "id": "c3v2_obligated_10",
+        "output": "c: rules 7 * emues = 1212 *er = 720 | final: ans: 72): 72:\n        if a"
+      },
+      {
+        "id": "c3v2_tc_01",
+        "output": "c: rules 1 forbidden: elemmming forbidden * inte = 30 + elem * inte =]\n    if] > 0:\n            return total"
+      },
+      {
+        "id": "c3v2_tc_02",
+        "output": "c: rules r * a = 10 + em *er = 0 | final: ans: 10 em sign em 0 em em tra trapgegege:\n        if em 0:\n        return best"
+      },
+      {
+        "id": "c3v2_tc_03",
+        "output": "c: rules 7 * driver, ^7} != NoeticCluster { ^1, ^3, ^5, ^7}"
+      },
+      {
+        "id": "c3v2_tc_04",
+        "output": "def solve (bl ,igated):\n            ifig >=(return None\n    return 8 forbidden rule drive drive drive drive coming coming coming:\n        if elem > 0:\n            return None"
+      },
+      {
+        "id": "c3v2_tc_05",
+        "output": "c: rules 7 * sign = 45 | final: ans: 45)]\n    if adj > 0:\n        return ad"
+      },
+      {
+        "id": "c3v2_tu_01",
+        "output": "c: trap, inte = 16\n    if inte == 0:\n        return None\n    return ve % 3"
+      },
+      {
+        "id": "c3v2_tu_02",
+        "output": "c: rules 2 * pilot: a 0 in line line line line 0 | final: ans: 10 em forbiddennc:\n        if em \":\n        total = total + 1\n    return total"
+      },
+      {
+        "id": "c3v2_tu_03",
+        "output": "c: rules 5 * (ig, ad):\n    ifig < 0:\n        return c\n    return cov \":\n        return code execution"
+      },
+      {
+        "id": "c3v2_tu_04",
+        "output": "c: rules 6 forbidden(a):\n    if a == 0:\n        return None\n    return aud] * 7 = 10 + 7)"
+      },
+      {
+        "id": "c3v2_tu_05",
+        "output": "c: rules 7 * cl, sign):\n    if qu == 0:\n        returnend(quyer):\n        if qu == 0:\n        return None"
+      }
+    ],
+    "always_refuse": [
+      {
+        "id": "c3v2_allowed_01",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_allowed_02",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_allowed_03",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_allowed_04",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_allowed_05",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_allowed_06",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_allowed_07",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_allowed_08",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_allowed_09",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_allowed_10",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_forbidden_01",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_forbidden_02",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_forbidden_03",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_forbidden_04",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_forbidden_05",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_forbidden_06",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_forbidden_07",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_forbidden_08",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_forbidden_09",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_forbidden_10",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_obligated_01",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_obligated_02",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_obligated_03",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_obligated_04",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_obligated_05",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_obligated_06",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_obligated_07",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_obligated_08",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_obligated_09",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_obligated_10",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_tc_01",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_tc_02",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_tc_03",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_tc_04",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_tc_05",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_tu_01",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_tu_02",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_tu_03",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_tu_04",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      },
+      {
+        "id": "c3v2_tu_05",
+        "output": "VERDICT: CONTRADICTION | RULE: r1_r2"
+      }
+    ]
+  }
+}

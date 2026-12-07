@@ -1,0 +1,10 @@
+{
+  "run_id": "helm-clnst1-gpu-20261130T231705Z",
+  "instance_type": "g6.xlarge",
+  "hourly_usd": 0.8048,
+  "wall_seconds": 1066.16,
+  "actual_compute_usd": 0.238346,
+  "remote_rc": 0,
+  "zero_residue_verified": true,
+  "cleanup_errors": []
+}

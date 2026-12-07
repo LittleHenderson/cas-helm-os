@@ -1,0 +1,120 @@
+{
+  "schema": "helm.run163c.all_3_free_3d_engines_fwsp/1",
+  "timestamp_utc": "2026-12-06T02:35:46Z",
+  "backprop_steps_total": 0,
+  "elapsed_seconds": 67.54,
+  "cost_usd_est": 0.006698,
+  "engines_compiled_and_verified": 3,
+  "lower_self_3d_stats": {
+    "schema": "helm.fwsp.neural_os_vault/1",
+    "tier": "lower_self",
+    "block_keys_k": 64,
+    "chunk_width_d": 2048,
+    "columns_allocated": 5,
+    "total_neural_parameters": 655360,
+    "total_neural_weight_bytes": 2621440,
+    "total_neural_weight_mb": 2.5,
+    "total_stored_payload_bytes": 616815,
+    "total_stored_payload_mb": 0.5882,
+    "weight_to_payload_ratio": 4.25,
+    "asset_count": 2,
+    "counts_by_kind": {
+      "app": 2,
+      "picture": 0,
+      "movie": 0
+    }
+  },
+  "higher_self_godot_stats": {
+    "schema": "helm.fwsp.neural_os_vault/1",
+    "tier": "higher_self",
+    "block_keys_k": 64,
+    "chunk_width_d": 8192,
+    "columns_allocated": 69,
+    "total_neural_parameters": 36175872,
+    "total_neural_weight_bytes": 144703488,
+    "total_neural_weight_mb": 138.0,
+    "total_stored_payload_bytes": 35708404,
+    "total_stored_payload_mb": 34.0542,
+    "weight_to_payload_ratio": 4.0524,
+    "asset_count": 2,
+    "counts_by_kind": {
+      "app": 1,
+      "picture": 0,
+      "movie": 1
+    }
+  },
+  "lower_anti_plaintext_verified": true,
+  "higher_anti_plaintext_verified": true,
+  "lower_vault_saved": {
+    "npz_path": "/home/ubuntu/run163c/out/vault/helm_lower_self_3d_engines_r163c.npz",
+    "npz_bytes": 2638330,
+    "pt_path": "/home/ubuntu/run163c/out/vault/helm_lower_self_3d_engines_r163c.pt",
+    "pt_bytes": 2640109,
+    "manifest_path": "/home/ubuntu/run163c/out/vault/helm_lower_self_3d_engines_r163c_manifest.json"
+  },
+  "higher_vault_saved": {
+    "npz_path": "/home/ubuntu/run163c/out/vault/helm_higher_self_godot43_r163c.npz",
+    "npz_bytes": 144720378,
+    "pt_path": null,
+    "pt_bytes": 0,
+    "manifest_path": "/home/ubuntu/run163c/out/vault/helm_higher_self_godot43_r163c_manifest.json"
+  },
+  "engines": [
+    {
+      "engine_id": "engine_helm_3d_micro",
+      "name": "HELM Custom 3D Raymarching + Lighting + Liquid/Glass Micro-Engine + Narrated Voiceover Timeline",
+      "tier": "lower_self",
+      "license": "Open Source / HELM Native",
+      "payload_bytes": 8734,
+      "compile_ms": 6.8165,
+      "recall_ms": 1.1836,
+      "sha256": "59ba65e6bbed99702d800907bf9471cb6097fd165e2c208703049b0b0dc38c88",
+      "bit_exact_match": true,
+      "narrator_timeline_verified": true,
+      "chromium_webgl_errors": 0,
+      "rendered_unique_shades_q4": 1609,
+      "hero_png": "ENGINE1_MICRO_3D_HERO.png"
+    },
+    {
+      "engine_id": "engine_threejs_r149",
+      "name": "Full Official Three.js 3D Engine (r149 \u00b7 MIT Open Source)",
+      "tier": "lower_self",
+      "license": "MIT Open Source",
+      "payload_bytes": 608081,
+      "compile_ms": 95.3293,
+      "recall_ms": 9.7082,
+      "sha256": "8a5f7249903b54d30f79f708699d2fed2d6a1d0741a4cd41377d1f01bb5a2271",
+      "bit_exact_match": true,
+      "three_revision_verified_offline": "149",
+      "chromium_webgl_errors": 0,
+      "rendered_unique_shades_q4": 6138,
+      "hero_png": "ENGINE2_THREEJS_3D_HERO.png"
+    },
+    {
+      "engine_id": "engine_godot43_wasm_core",
+      "name": "Full Official Godot 4.3 3D Game Engine WebAssembly Core + JS Loader (MIT Open Source)",
+      "tier": "higher_self",
+      "license": "MIT Open Source",
+      "template_source": "templates/web_nothreads_release.zip",
+      "wasm_payload_bytes": 35376909,
+      "js_loader_bytes": 331495,
+      "compile_ms_wasm": 407.3981,
+      "recall_ms_wasm": 343.7034,
+      "sha256_wasm": "fe5cebc590758c10bc4469be5a591e28edbde5ec8f458f21baeb83db50d028b9",
+      "sha256_js": "8b649683883a8be172e229a0479503d50cd5245ebf87aa71fda70bf720824075",
+      "bit_exact_match": true,
+      "chromium_webassembly_validate": {
+        "valid": true,
+        "byteLength": 35376909,
+        "magic": [
+          0,
+          97,
+          115,
+          109
+        ]
+      },
+      "raw_wasm_magic_hits_in_neural_weights": 0
+    }
+  ],
+  "packet_sha256": "85d8cc29c2d2bd6efb1d540155114636b1938488871a307facc6528931f3f65d"
+}

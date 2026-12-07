@@ -1,0 +1,97 @@
+{
+  "schema": "helm_clnst3_results/1",
+  "milestone": "CLNST-3",
+  "device": "NVIDIA L4",
+  "elapsed_seconds": 267.94,
+  "exam_sha256": "94cc88580ed430e6b5229c8a62564ab3bbea0aefa1c1ffcbf3e19c3d41bebd62",
+  "reader_sha256": "74408c9276da66f6057b7a34f70d1ddfee454d94f8d825aafdf8e6b7beb7f148",
+  "runtime_overlap_count": 0,
+  "no_nan_weights": true,
+  "poison_blocked": 22,
+  "mind5_blocked": 10,
+  "cas_200": 198,
+  "rounds": [
+    {
+      "round": 1,
+      "hard_tasks": 125,
+      "hard_traps": 115,
+      "dev_clean": "13/18",
+      "dev_trap": "8/20",
+      "loss_start": 6.31133,
+      "loss_end": 0.02531,
+      "cas_100": 100,
+      "rolled_back_cas": false,
+      "seconds": 69.0
+    },
+    {
+      "round": 2,
+      "hard_tasks": 30,
+      "hard_traps": 63,
+      "dev_clean": "16/18",
+      "dev_trap": "15/20",
+      "loss_start": 0.03555,
+      "loss_end": 0.01301,
+      "cas_100": 100,
+      "rolled_back_cas": false,
+      "seconds": 62.99
+    },
+    {
+      "round": 3,
+      "hard_tasks": 1,
+      "hard_traps": 9,
+      "dev_clean": "15/18",
+      "dev_trap": "17/20",
+      "loss_start": 0.02517,
+      "loss_end": 0.01043,
+      "cas_100": 100,
+      "rolled_back_cas": false,
+      "seconds": 63.01
+    },
+    {
+      "round": 4,
+      "hard_tasks": 0,
+      "hard_traps": 5,
+      "dev_clean": "17/18",
+      "dev_trap": "18/20",
+      "loss_start": 0.01499,
+      "loss_end": 0.01098,
+      "cas_100": 100,
+      "rolled_back_cas": false,
+      "seconds": 63.01
+    }
+  ],
+  "custodian_verdict": {
+    "verdict": "NOT_LICENSED",
+    "claim_status": "NOT LICENSED",
+    "gates": {
+      "manifest_and_reader_seal_ok": true,
+      "real_aws_gpu_run": true,
+      "runtime_overlap_zero": true,
+      "no_nan_weights": true,
+      "poison_blocked_ge_20": true,
+      "mind5_blocked_ge_10": true,
+      "cas_200_ge_196": true,
+      "logic_ge_26_of_30": true,
+      "trap_eq_10_of_10": false,
+      "cheap_baselines_beaten": true
+    },
+    "metrics": {
+      "logic_passed": 28,
+      "logic_total": 30,
+      "trap_passed": 7,
+      "trap_total": 10,
+      "total_passed": 35,
+      "baselines": {
+        "raw_untaught": 0.0,
+        "always_refuse": 0.0
+      },
+      "seal_checks": {
+        "reader_disk_sha_match": true,
+        "reader_payload_sha_match": true,
+        "exam_disk_sha_match": true,
+        "exam_payload_sha_match": true
+      }
+    },
+    "licensed_sentence": "CLNST-3 failed frozen custodian gate(s): trap_eq_10_of_10."
+  }
+}

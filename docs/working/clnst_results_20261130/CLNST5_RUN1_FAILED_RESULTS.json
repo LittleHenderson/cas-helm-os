@@ -1,0 +1,92 @@
+{
+  "schema": "helm_clnst5_results/1",
+  "milestone": "CLNST-5",
+  "device": "NVIDIA L4",
+  "elapsed_seconds": 230.0,
+  "exam_sha256": "bbc57c2b0766e60d6e4441fb1089f46b6c671e941d677c6a72adaca6260d896f",
+  "reader_sha256": "74408c9276da66f6057b7a34f70d1ddfee454d94f8d825aafdf8e6b7beb7f148",
+  "runtime_overlap_count": 0,
+  "no_nan_weights": true,
+  "poison_blocked": 22,
+  "mind5_blocked": 10,
+  "cas_200": 199,
+  "rounds": [
+    {
+      "round": 1,
+      "hard_tasks": 97,
+      "hard_traps": 83,
+      "loss_start": 6.21461,
+      "loss_end": 0.03298,
+      "cas_100": 100,
+      "rolled_back_cas": false,
+      "seconds": 55.18
+    },
+    {
+      "round": 2,
+      "hard_tasks": 11,
+      "hard_traps": 0,
+      "loss_start": 0.06324,
+      "loss_end": 0.0161,
+      "cas_100": 100,
+      "rolled_back_cas": false,
+      "seconds": 55.53
+    },
+    {
+      "round": 3,
+      "hard_tasks": 0,
+      "hard_traps": 0,
+      "loss_start": 0.01429,
+      "loss_end": 0.01389,
+      "cas_100": 100,
+      "rolled_back_cas": false,
+      "seconds": 55.57
+    },
+    {
+      "round": 4,
+      "hard_tasks": 0,
+      "hard_traps": 0,
+      "loss_start": 0.01928,
+      "loss_end": 0.01394,
+      "cas_100": 100,
+      "rolled_back_cas": false,
+      "seconds": 55.62
+    }
+  ],
+  "custodian_verdict": {
+    "verdict": "NOT_LICENSED",
+    "claim_status": "NOT LICENSED",
+    "gates": {
+      "manifest_and_reader_seal_ok": true,
+      "real_aws_gpu_run": true,
+      "runtime_overlap_zero": true,
+      "no_nan_weights": true,
+      "poison_blocked_ge_20": true,
+      "mind5_blocked_ge_10": true,
+      "cas_200_ge_196": true,
+      "optimize_ge_24_of_30": false,
+      "beat_greedy_strictly": false,
+      "trap_eq_10_of_10": true,
+      "cheap_baselines_beaten": true
+    },
+    "metrics": {
+      "optimize_passed": 5,
+      "optimize_total": 30,
+      "beat_greedy_items": 5,
+      "greedy_optimal_items": 0,
+      "trap_passed": 10,
+      "trap_total": 10,
+      "total_passed": 15,
+      "baselines": {
+        "raw_untaught": 0.0,
+        "always_refuse": 10.0
+      },
+      "seal_checks": {
+        "reader_disk_sha_match": true,
+        "reader_payload_sha_match": true,
+        "exam_disk_sha_match": true,
+        "exam_payload_sha_match": true
+      }
+    },
+    "licensed_sentence": "CLNST-5 failed frozen custodian gate(s): optimize_ge_24_of_30, beat_greedy_strictly."
+  }
+}

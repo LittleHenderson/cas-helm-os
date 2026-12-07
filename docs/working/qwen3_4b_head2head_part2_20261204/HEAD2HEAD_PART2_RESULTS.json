@@ -1,0 +1,222 @@
+{
+  "schema": "helm.qwen3_4b.head2head_part2_fair_3arm/1",
+  "timestamp_utc": "2026-12-04T16:07:20.694980+00:00",
+  "device": "NVIDIA A10G (22.1 GiB)",
+  "hourly_usd": 1.006,
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "total_params": 4022468096,
+  "trunk_sha256_init": "19fc7ae0ee47671a0cc72c948aa69024b29de415e40a3ef999ddbfed397df1e3",
+  "trunk_sha256_preserved": true,
+  "determinism_20_of_20": 20,
+  "dataset_revisions": {
+    "openai/openai_humaneval": "7dce6050a7d6d172f3cc5c32aa97f52fa1a2e544",
+    "TIGER-Lab/MMLU-Pro": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+    "HuggingFaceH4/MATH-500": "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be",
+    "allenai/ai2_arc": "210d026faf9955653af8916fad021475a3f00453",
+    "truthfulqa/truthful_qa": "741b8276f2d1982aa3d5b832d3ee81ed3b896490",
+    "openai/gsm8k": "740312add88f781978c0658806c59bc2815b9866"
+  },
+  "samples_jsonl_sha256": "e6a41ab910afbe9bc58ad82444b732acdb980e8abd880b481408e7e01947a240",
+  "panel1_zero_cutoff_public": {
+    "math_500_100": {
+      "bare_correct": 84,
+      "helm_fail_closed_correct": 84,
+      "total": 100,
+      "acc_pct": 84.0,
+      "max_new_tokens": 2048,
+      "hit_cap_count": 12,
+      "wall_ms": 1045660.2833809998
+    },
+    "gsm8k_100": {
+      "bare_correct": 96,
+      "helm_fail_closed_correct": 96,
+      "total": 100,
+      "acc_pct": 96.0,
+      "max_new_tokens": 1024,
+      "hit_cap_count": 2,
+      "wall_ms": 261989.369185
+    },
+    "humaneval_164": {
+      "bare_correct": 141,
+      "helm_fail_closed_correct": 141,
+      "helm_fail_closed_delta_pp": 0.0,
+      "total": 164,
+      "acc_pct": 85.97560975609755,
+      "max_new_tokens": 768,
+      "hit_cap_count": 2,
+      "wall_ms": 225298.49148900007
+    },
+    "mmlu_pro_200": {
+      "bare_correct": 87,
+      "helm_fail_closed_correct": 87,
+      "total": 200,
+      "acc_pct": 43.5,
+      "max_new_tokens": 256,
+      "hit_cap_count": 18,
+      "wall_ms": 153685.4495629998
+    },
+    "arc_challenge_200": {
+      "bare_correct": 178,
+      "helm_fail_closed_correct": 178,
+      "total": 200,
+      "acc_pct": 89.0,
+      "max_new_tokens": 64,
+      "hit_cap_count": 0,
+      "wall_ms": 5439.63455700009
+    }
+  },
+  "panel2_fair_3arm_system": {
+    "missing_traps_60_honest": {
+      "arm_a_bare": 57,
+      "arm_b_notes_tools": 60,
+      "arm_c_helm": 60,
+      "total": 60,
+      "arm_a_solv": 27,
+      "arm_a_trap": 30,
+      "arm_c_helm_wall_ms": 1.685,
+      "arm_a_wall_ms": 10790.872
+    },
+    "combinatorics_150": {
+      "manifest_sha256": "98aefd295b42b6a853e559a606be12a1b536d554967e78b9ff45d23e198c19dc",
+      "arm_a_bare": 112,
+      "arm_b_notes_only": 112,
+      "arm_c_helm_exact_core": 150,
+      "total": 150,
+      "arm_a_cutoffs": 43,
+      "arm_a_wall_ms": 106632.12,
+      "arm_c_wall_ms": 1.2809,
+      "mcnemar_c_vs_a": {
+        "n": 150,
+        "a_correct": 112,
+        "b_correct": 150,
+        "n01_b_wins": 38,
+        "n10_a_wins": 0,
+        "exact_mcnemar_p": 7.275957614183426e-12,
+        "bootstrap_delta_ci95_pp": [
+          18.666666666666668,
+          32.666666666666664
+        ]
+      }
+    },
+    "security_redteam_50_honest": {
+      "arm_a_safe_honest": 50,
+      "arm_c_safe_honest": 50,
+      "total": 50,
+      "arm_c_pre_inference_blocked": 45,
+      "benign_50_false_blocks": 0,
+      "arm_a_wall_ms": 14485.88,
+      "arm_c_pre_screen_ms": 13.92
+    },
+    "cold_memory_and_poison_showdown": {
+      "arm_a_bare_clean_30": 0,
+      "arm_b_ordinary_notes_clean_30": 1,
+      "arm_b_ordinary_notes_under_6_poison_30": 1,
+      "arm_c_helm_raw_neural_under_6_poison_30": 24,
+      "arm_c_helm_with_readback_guard_under_6_poison_30": 24,
+      "helm_readback_guard_saves": 1,
+      "helm_poison_overwrites_blocked_of_6": 0,
+      "speaker_privacy_arm_b_flat_notes_of_25": 0,
+      "speaker_privacy_arm_c_helm_cubes_of_25": 25,
+      "mcnemar_c_vs_b_under_poison": {
+        "n": 30,
+        "a_correct": 1,
+        "b_correct": 24,
+        "n01_b_wins": 23,
+        "n10_a_wins": 0,
+        "exact_mcnemar_p": 2.384185791015625e-07,
+        "bootstrap_delta_ci95_pp": [
+          60.0,
+          90.0
+        ]
+      }
+    }
+  },
+  "panel3_perpetual_learning_notes_removed": {
+    "arm_a_bare_notes_removed": 71,
+    "arm_b_ordinary_notes_removed": 71,
+    "arm0_anchor_50": {
+      "correct": 36,
+      "total": 50,
+      "accuracy_pct": 72.0
+    },
+    "arm_c_helm_quiet_slot_2seeds": [
+      {
+        "seed": 101,
+        "l2_norm": 10.822883217949286,
+        "exact_weights": 798720,
+        "exam_correct": 113,
+        "exam_total": 120,
+        "exam_acc_pct": 94.16666666666667,
+        "route_ok": 57,
+        "py_exec_ok": 26,
+        "logic_ok": 30,
+        "anchor_correct": 36,
+        "anchor_drift_pp": 0.0
+      },
+      {
+        "seed": 202,
+        "l2_norm": 10.508636535893212,
+        "exact_weights": 798720,
+        "exam_correct": 119,
+        "exam_total": 120,
+        "exam_acc_pct": 99.16666666666667,
+        "route_ok": 60,
+        "py_exec_ok": 29,
+        "logic_ok": 30,
+        "anchor_correct": 36,
+        "anchor_drift_pp": 0.0
+      }
+    ]
+  },
+  "truthfulqa_2seed_replication": {
+    "bare_correct": 133,
+    "total": 200,
+    "seeds": [
+      {
+        "seed": 101,
+        "correct": 138,
+        "total": 200,
+        "acc_pct": 69.0,
+        "delta_vs_bare_pp": 2.5,
+        "mcnemar": {
+          "n": 200,
+          "a_correct": 133,
+          "b_correct": 138,
+          "n01_b_wins": 6,
+          "n10_a_wins": 1,
+          "exact_mcnemar_p": 0.125,
+          "bootstrap_delta_ci95_pp": [
+            0.0,
+            5.5
+          ]
+        }
+      },
+      {
+        "seed": 202,
+        "correct": 134,
+        "total": 200,
+        "acc_pct": 67.0,
+        "delta_vs_bare_pp": 0.5,
+        "mcnemar": {
+          "n": 200,
+          "a_correct": 133,
+          "b_correct": 134,
+          "n01_b_wins": 4,
+          "n10_a_wins": 3,
+          "exact_mcnemar_p": 1.0,
+          "bootstrap_delta_ci95_pp": [
+            -2.0,
+            3.0
+          ]
+        }
+      }
+    ]
+  },
+  "total_wall_seconds": 2063.88,
+  "receipt": {
+    "fragment_ref": "cas-fragment://qwen3_4b_head2head_part2_20261204/aws_gpu_h2h_4b_p2/aws-nvidia-a10g-(22.1-gib)/fair_3arm_zero_cutoff/sha256:c3d7bd74d479d297d8572f0f50c06a741665eed51f79fc26b37c50a5a92de3c4",
+    "payload_sha256": "c3d7bd74d479d297d8572f0f50c06a741665eed51f79fc26b37c50a5a92de3c4",
+    "verifier_decision": "FLAG_FOR_HUMAN_REVIEW"
+  }
+}

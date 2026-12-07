@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Deep Space Dodge & Collect</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+    canvas {
+      display: block;
+      border: 2px solid #00ff88;
+      box-shadow: 0 0 30px rgba(0, 255, 136, 0.4);
+    }
+    #ui {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 16px;
+      pointer-events: none;
+      text-shadow: 0 0 10px #00ff88;
+    }
+  </style>
+</head>
+<body>
+  <div id="ui">Score: <span id="score">0</span> | Lives: <span id="lives">3</span></div>
+  <canvas id="gameCanvas"></canvas>
+
+  <script>
+    // Game constants
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const u = Math.min(W / 16, H / 9);
+    let canvas = document.getElementById('gameCanvas');
+    let ctx = canvas.getContext('2d');
+    canvas.width = W;
+    canvas.height = H;
+
+    // Game state
+    let score = 0;
+    let lives = 3;
+    let gameRunning = true;
+    let lastTime = 0;
+    let gameTime = 0;
+
+    // Player state
+    let player = {
+      x: W / 2,
+      y: H / 2,
+      radius: 12,
+      speed: 3,
+      rotation: 0,
+      thrust: 0,
+      lastThrust: 0,
+      color: '#00ff88',
+      glow: 1.2,
+      trail: []
+    };
+
+    // Hazards (molten red crystals)
+    let hazards = [];
+    let hazardCount = 0;
+
+    // Pickups (cyan/gold gems)
+    let pickups = [];
+    let pickupCount = 0;
+
+    // Starfield (parallax layers)
+    let stars = [];
+    let starLayers = 5;
+
+    // Mouse tracking
+    let mouseX = 0;
+    let mouseY = 0;
+    let mouseActive = false;
+
+    // Initialize starfield
+    function initStars() {
+      stars = [];
+      for (let i = 0; i < 1000; i++) {
+        stars.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          size: Math.random() * 1.5 + 0.5,
+          layer: Math.floor(Math.random() * starLayers),
+          speed: Math.random() * 0.2 + 0.05
+        });
+      }
+    }
+
+    // Initialize hazards
+    function initHazards() {
+      hazardCount = 0;
+      hazards = [];
+      for (let i = 0; i < 5; i++) {
+        hazards.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          radius: 20 + Math.random() * 30,
+          rotation: Math.random() * Math.PI * 2,
+          rotationSpeed: (Math.random() - 0.5) * 0.02,
+          color: '#ff3333',
+          glow: 1.5,
+          facets: 6 + Math.floor(Math.random() * 6),
+          phase: 0
+        });
+      }
+    }
+
+    // Initialize pickups
+    function initPickups() {
+      pickupCount = 0;
+      pickups = [];
+      for (let i = 0; i < 4; i++) {
+        pickups.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          radius: 8,
+          color: '#00ffff',
+          glow: 1.8,
+          shine: 0.8 + Math.random() * 0.2,
+          collected: false
+        });
+      }
+    }
+
+    // Update player position from input
+    function updatePlayer(dt) {
+      const speed = player.speed;
+      const maxThrust = 0.5;
+
+      // Arrow keys and WASD
+      const keys = {
+        left: false, right: false, up: false, down: false,
+        w: false, a: false, s: false, d: false
+      };
+
+      // Check key states
+      if (keys.left || keys.a) {
+        player.x -= speed * dt * 0.8;
+      }
+      if (keys.right || keys.d) {
+        player.x += speed * dt * 0.8;
+      }
+      if (keys.up || keys.w) {
+        player.y -= speed * dt * 0.8;
+      }
+      if (keys.down || keys.s) {
+        player.y += speed * dt * 0.8;
+      }
+
+      // Mouse input (smoothly follow pointer)
+      if (mouseActive) {
+        const dx = mouseX - player.x;
+        const dy = mouseY - player.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist > 10) {
+          const moveSpeed = 0.5 * (dist / 100);
+          player.x += dx * moveSpeed * dt;
+          player.y += dy * moveSpeed * dt;
+        }
+      }
+
+      // Boundary wrapping
+      player.x = Math.max(player.radius, Math.min(W - player.radius, player.x));
+      player.y = Math.max(player.radius, Math.min(H - player.radius, player.y));
+
+      // Thrust (only when pressing up/w)
+      if (keys.up || keys.w) {
+        player.thrust = maxThrust;
+        player.lastThrust = performance.now();
+      } else {
+        player.thrust = 0;
+      }
+
+      // Update trail
+      player.trail = player.trail.slice(-10);
+      player.trail.push({ x: player.x, y: player.y, t: performance.now() });
+
+      // Update rotation based on movement
+      const dx = mouseX - player.x;
+      const dy = mouseY - player.y;
+      const angle = Math.atan2(dy, dx);
+      player.rotation = angle;
+    }
+
+    // Update hazards
+    function updateHazards(dt) {
+      hazards.forEach(hazard => {
+        hazard.rotation += hazard.rotationSpeed * dt;
+        hazard.phase += 0.01 * dt;
+        hazard.x += Math.cos(hazard.rotation) * 0.5 * dt;
+        hazard.y += Math.sin(hazard.rotation) * 0.5 * dt;
+
+        // Wrap around
+        hazard.x = (hazard.x + W) % W;
+        hazard.y = (hazard.y + H) % H;
+      });
+    }
+
+    // Update pickups
+    function updatePickups(dt) {
+      pickups.forEach(pickup => {
+        if (!pickup.collected) {
+          pickup.x += (Math.sin(pickup.phase) * 0.1) * dt;
+          pickup.y += (Math.cos(pickup.phase) * 0.1) * dt;
+          pickup.phase += 0.01 * dt;
+        }
+      });
+    }
+
+    // Check collisions
+    function checkCollisions() {
+      // Player vs hazards
+      hazards.forEach(hazard => {
+        const dx = player.x - hazard.x;
+        const dy = player.y - hazard.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < player.radius + hazard.radius) {
+          lives--;
+          if (lives <= 0) {
+            gameRunning = false;
+          }
+          // Reset hazard
+          hazard.x = Math.random() * W;
+          hazard.y = Math.random() * H;
+        }
+      });
+
+      // Player vs pickups
+      pickups.forEach((pickup, i) => {
+        if (!pickup.collected) {
+          const dx = player.x - pickup.x;
+          const dy = player.y - pickup.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < player.radius + pickup.radius) {
+            pickup.collected = true;
+            score += 100;
+            document.getElementById('score').textContent = score;
+          }
+        }
+      });
+    }
+
+    // Draw starfield with parallax
+    function drawStarfield() {
+      ctx.save();
+      ctx.globalAlpha = 0.8;
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+      ctx.fillRect(0, 0, W, H);
+
+      stars.forEach(star => {
+        const alpha = 0.8 - (star.layer * 0.1);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
+    // Draw hazard crystals (faceted, molten red)
+    function drawHazards() {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      hazards.forEach(hazard => {
+        ctx.save();
+        ctx.translate(hazard.x, hazard.y);
+        ctx.rotate(hazard.rotation);
+        ctx.globalAlpha = 0.9;
+        ctx.strokeStyle = '#ff3333';
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        // Draw faceted polygon
+        const angleStep = (Math.PI * 2) / hazard.facets;
+        const points = [];
+        for (let i = 0; i < hazard.facets; i++) {
+          const angle = i * angleStep;
+          const x = Math.cos(angle) * hazard.radius;
+          const y = Math.sin(angle) * hazard.radius;
+          points.push({ x, y });
+        }
+
+        // Draw inner glow
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) {
+          ctx.lineTo(points[i].x, points[i].y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = `rgba(255, 50, 50, ${hazard.glow * 0.3})`;
+        ctx.stroke();
+
+        // Outer glow with radial gradient
+        const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, hazard.radius * 1.5);
+        gradient.addColorStop(0, `rgba(255, 100, 100, 0.8)`);
+        gradient.addColorStop(0.5, `rgba(255, 50, 50, 0.3)`);
+        gradient.addColorStop(1, 'rgba(255, 0, 0, 0)');
+        ctx.fillStyle = gradient;
+        ctx.fill();
+
+        // Thrust effect (if player is near)
+        if (player.thrust > 0.3) {
+          const dist = Math.sqrt(
+            Math.pow(player.x - hazard.x, 2) + Math.pow(player.y - hazard.y, 2)
+          );
+          if (dist < 200) {
+            ctx.beginPath();
+            ctx.arc(0, 0, hazard.radius * 0.3, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 0, 0, 0.6)`;
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
+    // Draw pickups (faceted, glowing)
+    function drawPickups() {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      pickups.forEach(pickup => {
+        if (!pickup.collected) {
+          ctx.save();
+          ctx.translate(pickup.x, pickup.y);
+          ctx.globalAlpha = 0.9;
+          ctx.strokeStyle = '#00ffff';
+          ctx.lineWidth = 2;
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+
+          // Faceted polygon
+          const points = [];
+          for (let i = 0; i < 6; i++) {
+            const angle = i * (Math.PI * 2) / 6;
+            const x = Math.cos(angle) * pickup.radius;
+            const y = Math.sin(angle) * pickup.radius;
+            points.push({ x, y });
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(points[0].x, points[0].y);
+          for (let i = 1; i < points.length; i++) {
+            ctx.lineTo(points[i].x, points[i].y);
+          }
+          ctx.closePath();
+          ctx.stroke();
+
+          // Inner glow
+          const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, pickup.radius * 1.2);
+          gradient.addColorStop(0, `rgba(0, 255, 255, 0.8)`);
+          gradient.addColorStop(0.5, `rgba(255, 255, 0, 0.6)`);
+          gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = gradient;
+          ctx.fill();
+
+          // Gold highlight
+          ctx.beginPath();
+          ctx.arc(0, 0, pickup.radius * 0.4, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 215, 0, 0.6)`;
+          ctx.fill();
+
+          ctx.restore();
+        }
+      });
+      ctx.restore();
+    }
+
+    // Draw player craft (emerald with thruster glow)
+    function drawPlayer() {
+      ctx.save();
+      ctx.translate(player.x, player.y);
+      ctx.rotate(player.rotation);
+      ctx.globalCompositeOperation = 'source-over';
+
+      // Player body (emerald with radial glow)
+      const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, player.radius * 1.5);
+      gradient.addColorStop(0, `rgba(0, 255, 136, 1)`);
+      gradient.addColorStop(0.5, `rgba(0, 255, 64, 0.8)`);
+      gradient.addColorStop(1, `rgba(0, 100, 0, 0.2)`);
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Thruster exhaust (particles)
+      if (player.thrust > 0.1) {
+        const exhaustCount = 4;
+        for (let i = 0; i < exhaustCount; i++) {
+          const angle = (i / exhaustCount) * Math.PI * 2;
+          const x = Math.cos(angle) * 15;
+          const y = Math.sin(angle) * 15;
+          ctx.save();
+          ctx.globalAlpha = 0.8;
+          ctx.fillStyle = `rgba(255, 255, 0, 0.8)`;
+          ctx.beginPath();
+          ctx.arc(x, y, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Trail effect
+      ctx.globalAlpha = 0.3;
+      ctx.strokeStyle = `rgba(0, 255, 136, 0.6)`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      player.trail.forEach((point, i) => {
+        const t = (performance.now() - point.t) / 100;
+        const alpha = Math.max(0, 1 - t);
+        if (t < 1) {
+          ctx.globalAlpha = alpha;
+          ctx.lineTo(point.x - player.x, point.y - player.y);
+        }
+      });
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Draw UI
+    function drawUI() {
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      ctx.font = 'bold 18px Arial';
+      ctx.fillStyle = '#00ff88';
+      ctx.textAlign = 'left';
+      ctx.fillText(`Score: ${score}`, 10, 30);
+      ctx.fillText(`Lives: ${lives}`, 10, 60);
+      ctx.restore();
+    }
+
+    // Game loop
+    function gameLoop(timestamp) {
+      const dt = (timestamp - lastTime) / 1000;
+      lastTime = timestamp;
+
+      if (!gameRunning) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#00ff88';
+        ctx.font = 'bold 48px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('GAME OVER', W / 2, H / 2 - 50);
+        ctx.font = '24px Arial';
+        ctx.fillText('Press SPACE to play again', W / 2, H / 2 + 10);
+        return;
+      }
+
+      // Clear canvas
+      ctx.clearRect(0, 0, W, H);
+
+      // Update game state
+      updatePlayer(dt);
+      updateHazards(dt);
+      updatePickups(dt);
+      checkCollisions();
+
+      // Draw background
+      drawStarfield();
+
+      // Draw game elements
+      drawHazards();
+      drawPickups();
+      drawPlayer();
+
+      // Draw UI
+      drawUI();
+
+      // Request next frame
+      requestAnimationFrame(gameLoop);
+    }
+
+    // Event listeners
+    window.addEventListener('keydown', (e) => {
+      const key = e.key.toLowerCase();
+      if (key === 'w' || key === 'a' || key === 's' || key === 'd') {
+        keys[key] = true;
+      }
+      if (key === ' ' && !gameRunning) {
+        resetGame();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const key = e.key.toLowerCase();
+      if (key === 'w' || key === 'a' || key === 's' || key === 'd') {
+        keys[key] = false;
+      }
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      mouseActive = true;
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      mouseActive = false;
+    });
+
+    // Reset game
+    function resetGame() {
+      score = 0;
+      lives = 3;
+      gameRunning = true;
+      player.x = W / 2;
+      player.y = H / 2;
+      player.thrust = 0;
+      player.trail = [];
+      hazards = [];
+      pickups = [];
+      initHazards();
+      initPickups();
+      document.getElementById('score').textContent = score;
+      document.getElementById('lives').textContent = lives;
+    }
+
+    // Resize handler
+    window.__helmForceResize = (tw, th) => {
+      W = tw;
+      H = th;
+      u = Math.min(W / 16, H / 9);
+      canvas.width = W;
+      canvas.height = H;
+      resetGame();
+    };
+
+    window.addEventListener('resize', () => {
+      window.__helmForceResize(window.innerWidth, window.innerHeight);
+    });
+
+    // Initialize
+    initStars();
+    initHazards();
+    initPickups();
+    requestAnimationFrame(gameLoop);
+
+    // Start with a small delay to allow UI to render
+    setTimeout(() => {
+      if (gameRunning) {
+        document.getElementById('score').textContent = score;
+        document.getElementById('lives').textContent = lives;
+      }
+    }, 100);
+  </script>
+</body>
+</html>

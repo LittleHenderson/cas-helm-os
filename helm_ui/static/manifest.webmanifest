@@ -1,0 +1,18 @@
+{
+  "name": "HELM OS — Chain-Linked Cognitive Cockpit",
+  "short_name": "HELM OS",
+  "description": "Lower-Self 4B + Higher-Self 72B/235B Chain-Link Cockpit with Live Science X-Ray & Real-Time Render Studio.",
+  "start_url": "/app",
+  "display": "standalone",
+  "background_color": "#0B0D10",
+  "theme_color": "#0B0D10",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230B0D10'/%3E%3Ccircle cx='64' cy='64' r='40' fill='none' stroke='%23E59A3C' stroke-width='5'/%3E%3Ccircle cx='64' cy='64' r='22' fill='none' stroke='%2334C38F' stroke-width='4'/%3E%3Ccircle cx='64' cy='64' r='7' fill='%23F2F0EA'/%3E%3C/svg%3E",
+      "sizes": "128x128",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

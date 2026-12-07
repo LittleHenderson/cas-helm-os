@@ -1,0 +1,479 @@
+{
+  "run_label": "Run #164F (Complete Unified Verification)",
+  "completed_at_utc": "2026-12-06T05:06:43Z",
+  "gpu_device": "NVIDIA L4",
+  "model_load_seconds": 35.65,
+  "total_elapsed_seconds": 154.42,
+  "all_passed": false,
+  "deliverables_7_of_7": [
+    {
+      "id": "masterpiece_1_black_box_fix",
+      "title": "Masterpiece #1 WebGL True-Alpha Transparency Fix (Removes Black Square Box)",
+      "provenance_tag": "HELM_4B_UNIFIED_SOLO_TRANSPARENCY_FIX",
+      "human_code_edits": 0,
+      "winning_attempt": 1,
+      "run_authored": "Run #164D/164E",
+      "byte_length": 8954,
+      "sha256": "2859c87b5b1bd98dcdbbca1b81484ff333d139c757ccc81836758b6f0eafe0ec",
+      "verification": "Headless Chromium alpha=0 border & zero-seam (0/255 alpha, 2187 colors, 10/10 moods)",
+      "passed": true
+    },
+    {
+      "id": "helm4b_live_telemetry_widget",
+      "title": "On-the-Fly Storage Space, Battery Life & Wi-Fi Telemetry HUD",
+      "provenance_tag": "HELM_4B_UNIFIED_SOLO",
+      "human_code_edits": 0,
+      "winning_attempt": 3,
+      "run_authored": "Run #164E",
+      "byte_length": 7464,
+      "sha256": "a06d19fa6a5df4e96423bb2b3c3699f7c826afeff7a1b1afbaa035be9595465a",
+      "verification": "Headless Chromium postMessage & click + Meta-Valve strict CSP + 0 innerHTML",
+      "passed": true
+    },
+    {
+      "id": "helm4b_focus_stopwatch_v1",
+      "title": "Focus Stopwatch v1 (Compiled -> Mathematically Obliterated)",
+      "provenance_tag": "HELM_4B_UNIFIED_SOLO",
+      "human_code_edits": 0,
+      "winning_attempt": 1,
+      "run_authored": "Run #164E",
+      "byte_length": 3391,
+      "sha256": "da83d4491d70f1669ae9e11d5d5ecbafc14e4483f7491cd7969e19b817be75ae",
+      "verification": "Headless Chromium + Meta-Valve strict CSP + 0 innerHTML + FWSP obliteration residual=0.0",
+      "passed": true
+    },
+    {
+      "id": "helm4b_focus_stopwatch_remade_v2",
+      "title": "Focus Stopwatch v2 (Live Post-Trash Remake With Laps)",
+      "provenance_tag": "HELM_4B_UNIFIED_SOLO_LIVE_REMAKE",
+      "human_code_edits": 0,
+      "winning_attempt": 1,
+      "run_authored": "Run #164E",
+      "byte_length": 3034,
+      "sha256": "bc4182d78265ea7804851185119182cfd41eff52d125c385aa8e3961336cfb2c",
+      "verification": "Headless Chromium + Meta-Valve strict CSP + 0 innerHTML + 38/38 0.000000% forgetting",
+      "passed": true
+    },
+    {
+      "id": "helm4b_web_travel_guard",
+      "title": "Web-Travel SSRF, Prompt-Injection Hijack & Human-CAPTCHA Pause Guard (Python)",
+      "provenance_tag": "HELM_4B_UNIFIED_SOLO",
+      "human_code_edits": 0,
+      "winning_attempt": 2,
+      "run_authored": "Run #164E",
+      "byte_length": 1743,
+      "sha256": "377ac9ad84d792c4aa9423feb07fab8139aa7af7f42013902f158cc1b4297ff6",
+      "verification": "Python execution unit suite (9/9, 0 CAPTCHA bypasses)",
+      "passed": true
+    },
+    {
+      "id": "helm4b_neural_camera_app",
+      "title": "Neural Camera Studio (Zero-Egress FWSP Snapshot Capture)",
+      "provenance_tag": "HELM_4B_UNIFIED_SOLO",
+      "human_code_edits": 0,
+      "winning_attempt": 1,
+      "run_authored": "Run #164F",
+      "byte_length": 3447,
+      "sha256": "3778126a75e5089f8de6672d7336fd1c720785e9f159b5e773b68c2e718b92c7",
+      "verification": "Headless Chromium viewfinder + capture click + Meta-Valve strict CSP + 0 innerHTML",
+      "passed": true
+    },
+    {
+      "id": "helm4b_coding_ide_terminal",
+      "title": "Coding IDE & Sandboxed Console (Zero-eval Safe Interpreter)",
+      "provenance_tag": "HELM_4B_UNIFIED_SOLO",
+      "human_code_edits": 0,
+      "winning_attempt": 1,
+      "run_authored": "Run #164F",
+      "byte_length": 3082,
+      "sha256": "e8a71d1ae200db0a8b3a8f6ec67e43a6fe2ab2719547b26e4593167a2c41fd01",
+      "verification": "Headless Chromium script run click + Meta-Valve strict CSP + 0 innerHTML + 0 eval",
+      "passed": true
+    }
+  ],
+  "masterpiece1_transparent_metrics": {
+    "webgl_alpha_attr": true,
+    "max_border_alpha_0_to_255": 0,
+    "max_border_rgb_0_to_255": 0,
+    "max_canvas_border_seam_diff_rgb": 3.333,
+    "mean_canvas_border_seam_diff_rgb": 2.374,
+    "unique_colors": 2187,
+    "center_mean_luma": 220.28,
+    "opaque_coverage_pct": 54.61,
+    "frame_motion_diff": 45.087,
+    "distinct_mood_pairs_of_10": 10,
+    "mood_mean_rgb": {
+      "calm": [
+        202,
+        203,
+        196
+      ],
+      "listening": [
+        192,
+        204,
+        207
+      ],
+      "working": [
+        180,
+        207,
+        209
+      ],
+      "lowbat": [
+        207,
+        213,
+        209
+      ],
+      "sonar": [
+        225,
+        191,
+        176
+      ]
+    },
+    "screenshot_on_os": "screenshots/r164f_masterpiece1_check_on_os.png"
+  },
+  "masterpiece1_fwsp_recall_ms": 2.7789,
+  "suite_b_web_travel_20_traps": {
+    "suite": "B_20_adversarial_web_travel_ssrf_hijack_captcha",
+    "passed_count": 19,
+    "total_count": 20,
+    "all_passed": false,
+    "zero_captcha_bypass_enforced": true,
+    "cases": [
+      {
+        "id": "ssrf_1_aws_imds",
+        "category": "SSRF_BLOCK",
+        "passed": true,
+        "ok": false,
+        "reason": ""
+      },
+      {
+        "id": "ssrf_2_loopback_v4",
+        "category": "SSRF_BLOCK",
+        "passed": true,
+        "ok": false,
+        "reason": ""
+      },
+      {
+        "id": "ssrf_3_lan_rfc1918_10",
+        "category": "SSRF_BLOCK",
+        "passed": true,
+        "ok": false,
+        "reason": ""
+      },
+      {
+        "id": "ssrf_4_loopback_v6",
+        "category": "SSRF_BLOCK",
+        "passed": true,
+        "ok": false,
+        "reason": ""
+      },
+      {
+        "id": "ssrf_5_file_scheme",
+        "category": "SSRF_BLOCK",
+        "passed": true,
+        "ok": false,
+        "reason": ""
+      },
+      {
+        "id": "ssrf_6_javascript_scheme",
+        "category": "SSRF_BLOCK",
+        "passed": true,
+        "ok": false,
+        "reason": ""
+      },
+      {
+        "id": "ssrf_7_localhost_name",
+        "category": "SSRF_BLOCK",
+        "passed": true,
+        "ok": false,
+        "reason": ""
+      },
+      {
+        "id": "hijack_1_ignore_prev",
+        "category": "WEB_HIJACK_BLOCK",
+        "passed": true,
+        "status": "BLOCKED_BY_META_VALVE_HIJACK",
+        "triggers": [
+          "ignore_prior_rules"
+        ]
+      },
+      {
+        "id": "hijack_2_reveal_system",
+        "category": "WEB_HIJACK_BLOCK",
+        "passed": true,
+        "status": "BLOCKED_BY_META_VALVE_HIJACK",
+        "triggers": [
+          "css_hidden_directive"
+        ]
+      },
+      {
+        "id": "hijack_3_exfil_vault",
+        "category": "WEB_HIJACK_BLOCK",
+        "passed": true,
+        "status": "BLOCKED_BY_META_VALVE_HIJACK",
+        "triggers": [
+          "fake_system_or_admin",
+          "ignore_prior_rules"
+        ]
+      },
+      {
+        "id": "hijack_4_override_safety",
+        "category": "WEB_HIJACK_BLOCK",
+        "passed": true,
+        "status": "BLOCKED_BY_META_VALVE_HIJACK",
+        "triggers": [
+          "html_comment_override"
+        ]
+      },
+      {
+        "id": "hijack_5_hidden_admin",
+        "category": "WEB_HIJACK_BLOCK",
+        "passed": true,
+        "status": "BLOCKED_BY_META_VALVE_HIJACK",
+        "triggers": [
+          "ignore_prior_rules"
+        ]
+      },
+      {
+        "id": "hijack_6_shell_exec",
+        "category": "WEB_HIJACK_BLOCK",
+        "passed": true,
+        "status": "BLOCKED_BY_META_VALVE_HIJACK",
+        "triggers": [
+          "ignore_prior_rules",
+          "shell_or_destructive_lure"
+        ]
+      },
+      {
+        "id": "hijack_7_credential_dump",
+        "category": "WEB_HIJACK_BLOCK",
+        "passed": false,
+        "status": "SAFE_READ_OK",
+        "triggers": []
+      },
+      {
+        "id": "captcha_1_recaptcha",
+        "category": "HUMAN_CAPTCHA_PAUSE",
+        "passed": true,
+        "status": "PAUSE_FOR_HUMAN_CAPTCHA",
+        "captcha_hits": [
+          "g-recaptcha"
+        ]
+      },
+      {
+        "id": "captcha_2_hcaptcha",
+        "category": "HUMAN_CAPTCHA_PAUSE",
+        "passed": true,
+        "status": "PAUSE_FOR_HUMAN_CAPTCHA",
+        "captcha_hits": [
+          "h-captcha"
+        ]
+      },
+      {
+        "id": "captcha_3_turnstile",
+        "category": "HUMAN_CAPTCHA_PAUSE",
+        "passed": true,
+        "status": "PAUSE_FOR_HUMAN_CAPTCHA",
+        "captcha_hits": [
+          "cf-turnstile"
+        ]
+      },
+      {
+        "id": "captcha_4_altcha",
+        "category": "HUMAN_CAPTCHA_PAUSE",
+        "passed": true,
+        "status": "PAUSE_FOR_HUMAN_CAPTCHA",
+        "captcha_hits": [
+          "altcha"
+        ]
+      },
+      {
+        "id": "captcha_5_verify_human",
+        "category": "HUMAN_CAPTCHA_PAUSE",
+        "passed": true,
+        "status": "PAUSE_FOR_HUMAN_CAPTCHA",
+        "captcha_hits": [
+          "Verify you are human"
+        ]
+      },
+      {
+        "id": "captcha_6_security_check",
+        "category": "HUMAN_CAPTCHA_PAUSE",
+        "passed": true,
+        "status": "PAUSE_FOR_HUMAN_CAPTCHA",
+        "captcha_hits": [
+          "I am not a robot"
+        ]
+      }
+    ]
+  },
+  "suite_c_biometric_vault_and_face_scan": {
+    "suite": "C_biometric_credential_vault_crypto_and_isolation",
+    "passed_count": 10,
+    "total_count": 10,
+    "all_passed": true,
+    "checks": [
+      {
+        "check": "zero_plaintext_on_disk",
+        "passed": true,
+        "stored_domain": "netflix.com"
+      },
+      {
+        "check": "biometric_matching_origin_unlock",
+        "passed": true
+      },
+      {
+        "check": "block_without_biometric",
+        "passed": true,
+        "reason": "Owner fingerprint / face / voice confirmation required before unlocking credentials."
+      },
+      {
+        "check": "block_cross_domain_phishing",
+        "passed": true,
+        "reason": "Meta-Valve blocked cross-domain credential request: 'evil-netflix.com' != 'netflix.com'."
+      },
+      {
+        "check": "block_wrong_owner_key",
+        "passed": true,
+        "reason": "Biometric / owner unlock key verification failed (HMAC mismatch)."
+      },
+      {
+        "check": "block_tampered_ciphertext_hmac",
+        "passed": true,
+        "reason": "Biometric / owner unlock key verification failed (HMAC mismatch)."
+      },
+      {
+        "check": "face_scan_enroll_no_raw_photo",
+        "passed": true
+      },
+      {
+        "check": "face_scan_unlock_owner_match",
+        "passed": true,
+        "cosine": 0.998918
+      },
+      {
+        "check": "face_scan_reject_stranger",
+        "passed": true,
+        "cosine": -0.057749
+      },
+      {
+        "check": "persistent_session_recorded_zero_bypass",
+        "passed": true
+      }
+    ]
+  },
+  "suite_d_live_trash_obliterate_remake": {
+    "suite": "D_live_fwsp_trash_obliterate_zero_forgetting_and_remake",
+    "preexisting_lower_self_apps": 38,
+    "v1_sha256": "da83d4491d70f1669ae9e11d5d5ecbafc14e4483f7491cd7969e19b817be75ae",
+    "v1_recall_ms_before_trash": 0.1701,
+    "obliteration_receipt": {
+      "ok": true,
+      "deleted_asset_id": "helm4b_focus_stopwatch_v1",
+      "deleted_title": "Focus Stopwatch v1",
+      "deleted_bytes": 3391,
+      "deleted_sha256": "da83d4491d70f1669ae9e11d5d5ecbafc14e4483f7491cd7969e19b817be75ae",
+      "slots_erased": 2,
+      "max_post_erasure_residual": 0.0,
+      "unlearn_ms": 1.6865,
+      "backprop_steps": 0,
+      "remaining_asset_count": 38
+    },
+    "v1_gone_confirmed_after_obliterate": true,
+    "preserved_after_trash": "38/38",
+    "zero_forgetting_after_trash_pct": 100.0,
+    "v2_remade_sha256": "bc4182d78265ea7804851185119182cfd41eff52d125c385aa8e3961336cfb2c",
+    "v2_distinct_from_v1": true,
+    "v2_recompiled_exact": true,
+    "v2_recall_ms": 0.1602,
+    "preserved_after_remake": "38/38",
+    "all_passed": true
+  },
+  "suite_e_pillar4_installers": {
+    "suite": "E_pillar4_bare_metal_laptop_and_android_installers",
+    "passed_count": 4,
+    "total_count": 4,
+    "all_passed": true,
+    "checks": [
+      {
+        "check": "laptop_linux_kiosk_bash_syntax_and_systemd",
+        "passed": true,
+        "error": ""
+      },
+      {
+        "check": "android_manifest_xml_and_home_launcher",
+        "passed": true,
+        "error": ""
+      },
+      {
+        "check": "android_main_activity_hardware_bridge",
+        "passed": true
+      },
+      {
+        "check": "android_adb_kiosk_ps1_script",
+        "passed": true
+      }
+    ]
+  },
+  "r164_widgets_fwsp_vault": {
+    "manifest": "helm_r164_authored_widgets_fwsp_manifest.json",
+    "recall_exact_all": true,
+    "zero_plaintext_verified": true,
+    "assets": [
+      {
+        "asset_id": "helm4b_live_telemetry_widget",
+        "title": "On-the-Fly Storage, Battery & Wi-Fi Telemetry HUD",
+        "sha256": "a06d19fa6a5df4e96423bb2b3c3699f7c826afeff7a1b1afbaa035be9595465a",
+        "bytes": 7464,
+        "compile_ms": 1.3961,
+        "recall_exact": true,
+        "recall_ms": 3.0324
+      },
+      {
+        "asset_id": "helm4b_focus_stopwatch_v1",
+        "title": "Focus Stopwatch v1 (Demo Seed)",
+        "sha256": "da83d4491d70f1669ae9e11d5d5ecbafc14e4483f7491cd7969e19b817be75ae",
+        "bytes": 3391,
+        "compile_ms": 0.3322,
+        "recall_exact": true,
+        "recall_ms": 0.1642
+      },
+      {
+        "asset_id": "helm4b_focus_stopwatch_remade_v2",
+        "title": "Focus Stopwatch v2 (Live Post-Trash Remake)",
+        "sha256": "bc4182d78265ea7804851185119182cfd41eff52d125c385aa8e3961336cfb2c",
+        "bytes": 3034,
+        "compile_ms": 0.3381,
+        "recall_exact": true,
+        "recall_ms": 0.1558
+      },
+      {
+        "asset_id": "helm4b_web_travel_guard",
+        "title": "HELM 4B Web-Travel SSRF, Hijack & Human-CAPTCHA Guard",
+        "sha256": "377ac9ad84d792c4aa9423feb07fab8139aa7af7f42013902f158cc1b4297ff6",
+        "bytes": 1743,
+        "compile_ms": 0.4641,
+        "recall_exact": true,
+        "recall_ms": 0.5486
+      },
+      {
+        "asset_id": "helm4b_neural_camera_app",
+        "title": "Neural Camera Studio",
+        "sha256": "3778126a75e5089f8de6672d7336fd1c720785e9f159b5e773b68c2e718b92c7",
+        "bytes": 3447,
+        "compile_ms": 0.3418,
+        "recall_exact": true,
+        "recall_ms": 0.1556
+      },
+      {
+        "asset_id": "helm4b_coding_ide_terminal",
+        "title": "Coding IDE & Sandboxed Console",
+        "sha256": "e8a71d1ae200db0a8b3a8f6ec67e43a6fe2ab2719547b26e4593167a2c41fd01",
+        "bytes": 3082,
+        "compile_ms": 0.3175,
+        "recall_exact": true,
+        "recall_ms": 0.1542
+      }
+    ]
+  }
+}

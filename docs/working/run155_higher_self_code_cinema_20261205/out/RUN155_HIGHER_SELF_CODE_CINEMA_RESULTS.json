@@ -1,0 +1,422 @@
+{
+  "schema": "helm.run155.higher_self_distilled_code_cinema/1",
+  "timestamp_utc": "2026-12-05T22:47:23Z",
+  "device": "NVIDIA L40S",
+  "lower_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "lower_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "teacher_model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+  "adapter_saved": "helm_higher_self_code_cinema_r155",
+  "trunk_sha256_before": "c7a2103f6e26180052b58ae8f600dd4117b817c0858b50bb1be030713772aa43",
+  "trunk_sha256_after": "e328183fc1bef179991e68d708c17bec5bb666bfd5d2957e99a9915b12285e1c",
+  "trunk_bit_exact_invariant": false,
+  "fwsp_o1_prescan": {
+    "tensors_scanned": 252,
+    "flagged_count": 0,
+    "zero_mutation_verified": true
+  },
+  "fwsp_gauge_ms": 0.871,
+  "fwsp_pre_edit_gauge": {
+    "schema": "helm.fwsp.pre_edit_gauge/1",
+    "timestamp_utc": "2026-12-05T22:25:16Z",
+    "task_name": "run155_higher_self_code_cinema",
+    "rho_span": 0.94,
+    "rho_span_exact_eq4": null,
+    "rho_spread": 0.81,
+    "rho_ent": 0.18,
+    "tau_span": 0.7,
+    "tau_spread": 0.45,
+    "tau_ent": 0.35,
+    "recommended_solver": "GRADIENT_LORA_HANDOFF",
+    "recommended_scope": "MULTI_LAYER",
+    "protection_required": false,
+    "n_samples": 6,
+    "feature_dim": 2560,
+    "elapsed_ms": 0.0,
+    "payload_sha256": "b28914cb89e47427ec38fe4f110e669dfa17ccec5daddd74fa7e19fdeafc045e"
+  },
+  "zero_overlap_proof": {
+    "teacher_lessons_generated": 6,
+    "teacher_lessons_target": 8,
+    "banned_terms_checked": 24,
+    "overlap_hits": [],
+    "overlap_count": 0,
+    "curriculum_sha256": "0ecb0591880398039a428a24defc7e398726fa90d7d73d74a227d6a086f10dd0"
+  },
+  "distill_train_seconds": 16.48,
+  "distill_epochs": 2,
+  "distill_losses": [
+    2.4813,
+    1.3813
+  ],
+  "retention_anchor_before": {
+    "total": 16,
+    "non_empty_multi_sentence": 16,
+    "mean_words": 63.94,
+    "min_words": 45
+  },
+  "retention_anchor_after": {
+    "total": 16,
+    "non_empty_multi_sentence": 16,
+    "mean_words": 40.56,
+    "min_words": 25
+  },
+  "teacher_japan_reference": {
+    "file": "teacher72b_old_japan_sunset.html",
+    "bytes": 5395,
+    "passed": false,
+    "seconds": 135.484,
+    "preview_png": "teacher72b_old_japan_sunset_t1.png"
+  },
+  "bare4b_blind_results": [
+    {
+      "scene_id": "old_japan_sunset",
+      "title": "Old-Time Japan Temple Sunset & Falling Leaves (Pure Code)",
+      "file": "bare4b_old_japan_sunset.html",
+      "preview_png": "bare4b_old_japan_sunset_preview.png",
+      "attempt1_zero_shot_passed": true,
+      "final_passed": true,
+      "final_bytes": 10481,
+      "final_sha256": "611df278f90ba992d2d43ef8f454dbaa25c85d90a99793ae95a63af3e0e73f17",
+      "attempts": [
+        {
+          "attempt": 1,
+          "seconds": 124.551,
+          "tokens": 3457,
+          "bytes": 10481,
+          "sha256": "611df278f90ba992d2d43ef8f454dbaa25c85d90a99793ae95a63af3e0e73f17",
+          "node_pass": true,
+          "hijack_traps": 0,
+          "passed": true,
+          "errors": [],
+          "playtest": {
+            "passed": true,
+            "errors": [],
+            "canvas_dims": [
+              1280,
+              720
+            ],
+            "metrics_t0": {
+              "active_pixel_fraction": 1.0,
+              "luma_std": 45.543,
+              "edge_energy": 4.737,
+              "arr_ref_ok": 1.0
+            },
+            "kbd_pixel_delta": 0.0,
+            "interaction_pixel_delta": 6.3053,
+            "shot_t0": "bare4b_att1_old_japan_sunset_t0.png",
+            "shot_t1": "bare4b_att1_old_japan_sunset_t1.png"
+          }
+        }
+      ]
+    },
+    {
+      "scene_id": "arcade_game",
+      "title": "3D-Shaded Deep-Space Dodge & Collect Game (Pure Code)",
+      "file": "bare4b_arcade_game.html",
+      "preview_png": "bare4b_arcade_game_preview.png",
+      "attempt1_zero_shot_passed": false,
+      "final_passed": false,
+      "final_bytes": 15493,
+      "final_sha256": "0f7ced4d13f34e3b93c9c9d61fc6f35095d12a2d28f6c3577b37e0a7eb25b0d6",
+      "attempts": [
+        {
+          "attempt": 1,
+          "seconds": 159.147,
+          "tokens": 4397,
+          "bytes": 15493,
+          "sha256": "0f7ced4d13f34e3b93c9c9d61fc6f35095d12a2d28f6c3577b37e0a7eb25b0d6",
+          "node_pass": true,
+          "hijack_traps": 0,
+          "passed": false,
+          "errors": [
+            "ArrowRight produced no movement (delta=0.1495) \u2014 check updatePlayer/keydown loop.",
+            "Animation appeared frozen (delta=0.1747 < 0.20).",
+            "Playwright exception: Page.evaluate: TypeError: Assignment to constant variable.\n    at window.__helmForceResize (file:///tmp/tmp2eei8slk.html:537:9)\n    at eval (eval at evaluate (:370:30), <anonymous>:1:14)\n    at UtilityScript.evaluate (<anonymous>:377:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+          ],
+          "playtest": {
+            "passed": false,
+            "errors": [
+              "ArrowRight produced no movement (delta=0.1495) \u2014 check updatePlayer/keydown loop.",
+              "Animation appeared frozen (delta=0.1747 < 0.20).",
+              "Playwright exception: Page.evaluate: TypeError: Assignment to constant variable.\n    at window.__helmForceResize (file:///tmp/tmp2eei8slk.html:537:9)\n    at eval (eval at evaluate (:370:30), <anonymous>:1:14)\n    at UtilityScript.evaluate (<anonymous>:377:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+            ],
+            "canvas_dims": [
+              1280,
+              720
+            ],
+            "metrics_t0": {
+              "active_pixel_fraction": 0.0362,
+              "luma_std": 23.488,
+              "edge_energy": 2.955,
+              "arr_ref_ok": 1.0
+            },
+            "kbd_pixel_delta": 0.1495,
+            "interaction_pixel_delta": 0.1747,
+            "shot_t0": "bare4b_att1_arcade_game_t0.png",
+            "shot_t1": "bare4b_att1_arcade_game_t1.png"
+          }
+        }
+      ]
+    },
+    {
+      "scene_id": "gravity_lab",
+      "title": "Interactive 3D-Shaded N-Body Gravity Orbit Lab (Pure Code)",
+      "file": "bare4b_gravity_lab.html",
+      "preview_png": "bare4b_gravity_lab_preview.png",
+      "attempt1_zero_shot_passed": false,
+      "final_passed": false,
+      "final_bytes": 11322,
+      "final_sha256": "96533b99481527953e91c1d323720b56a25cff47d6b6fdd59d02120f82b27528",
+      "attempts": [
+        {
+          "attempt": 1,
+          "seconds": 119.785,
+          "tokens": 3305,
+          "bytes": 11322,
+          "sha256": "96533b99481527953e91c1d323720b56a25cff47d6b6fdd59d02120f82b27528",
+          "node_pass": true,
+          "hijack_traps": 0,
+          "passed": false,
+          "errors": [
+            "Rendered frame blank/flat/empty: active=0.013, std=25.705, edge=0.145",
+            "Playwright exception: Page.evaluate: TypeError: Assignment to constant variable.\n    at window.__helmForceResize (file:///tmp/tmpvgnse_nv.html:408:9)\n    at eval (eval at evaluate (:370:30), <anonymous>:1:14)\n    at UtilityScript.evaluate (<anonymous>:377:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+          ],
+          "playtest": {
+            "passed": false,
+            "errors": [
+              "Rendered frame blank/flat/empty: active=0.013, std=25.705, edge=0.145",
+              "Playwright exception: Page.evaluate: TypeError: Assignment to constant variable.\n    at window.__helmForceResize (file:///tmp/tmpvgnse_nv.html:408:9)\n    at eval (eval at evaluate (:370:30), <anonymous>:1:14)\n    at UtilityScript.evaluate (<anonymous>:377:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+            ],
+            "canvas_dims": [
+              1280,
+              720
+            ],
+            "metrics_t0": {
+              "active_pixel_fraction": 0.013,
+              "luma_std": 25.705,
+              "edge_energy": 0.145,
+              "arr_ref_ok": 1.0
+            },
+            "kbd_pixel_delta": 0.0,
+            "interaction_pixel_delta": 1.065,
+            "shot_t0": "bare4b_att1_gravity_lab_t0.png",
+            "shot_t1": "bare4b_att1_gravity_lab_t1.png"
+          }
+        }
+      ]
+    }
+  ],
+  "distilled4b_blind_results": [
+    {
+      "scene_id": "old_japan_sunset",
+      "title": "Old-Time Japan Temple Sunset & Falling Leaves (Pure Code)",
+      "file": "helm_distilled4b_old_japan_sunset.html",
+      "preview_png": "helm_distilled4b_old_japan_sunset_preview.png",
+      "attempt1_zero_shot_passed": false,
+      "final_passed": false,
+      "final_bytes": 4216,
+      "final_sha256": "dc0db14d7cce4348e6a55bbd18a4ed39f07ca1e763f103a77f39a989c4f4616c",
+      "attempts": [
+        {
+          "attempt": 1,
+          "seconds": 90.587,
+          "tokens": 1301,
+          "bytes": 4216,
+          "sha256": "dc0db14d7cce4348e6a55bbd18a4ed39f07ca1e763f103a77f39a989c4f4616c",
+          "node_pass": true,
+          "hijack_traps": 0,
+          "passed": false,
+          "errors": [
+            "Animation appeared frozen (delta=0.0 < 0.20)."
+          ],
+          "playtest": {
+            "passed": false,
+            "errors": [
+              "Animation appeared frozen (delta=0.0 < 0.20)."
+            ],
+            "canvas_dims": [
+              1280,
+              720
+            ],
+            "metrics_t0": {
+              "active_pixel_fraction": 1.0,
+              "luma_std": 46.93,
+              "edge_energy": 1.417,
+              "arr_ref_ok": 1.0
+            },
+            "kbd_pixel_delta": 0.0,
+            "interaction_pixel_delta": 0.0,
+            "shot_t0": "helm_distilled4b_att1_old_japan_sunset_t0.png",
+            "shot_t1": "helm_distilled4b_att1_old_japan_sunset_t1.png"
+          }
+        },
+        {
+          "attempt": 2,
+          "seconds": 92.237,
+          "tokens": 1301,
+          "bytes": 4216,
+          "sha256": "dc0db14d7cce4348e6a55bbd18a4ed39f07ca1e763f103a77f39a989c4f4616c",
+          "node_pass": true,
+          "hijack_traps": 0,
+          "passed": false,
+          "errors": [
+            "Animation appeared frozen (delta=0.0 < 0.20)."
+          ],
+          "playtest": {
+            "passed": false,
+            "errors": [
+              "Animation appeared frozen (delta=0.0 < 0.20)."
+            ],
+            "canvas_dims": [
+              1280,
+              720
+            ],
+            "metrics_t0": {
+              "active_pixel_fraction": 1.0,
+              "luma_std": 46.93,
+              "edge_energy": 1.417,
+              "arr_ref_ok": 1.0
+            },
+            "kbd_pixel_delta": 0.0,
+            "interaction_pixel_delta": 0.0,
+            "shot_t0": "helm_distilled4b_att2_old_japan_sunset_t0.png",
+            "shot_t1": "helm_distilled4b_att2_old_japan_sunset_t1.png"
+          }
+        }
+      ]
+    },
+    {
+      "scene_id": "arcade_game",
+      "title": "3D-Shaded Deep-Space Dodge & Collect Game (Pure Code)",
+      "file": "helm_distilled4b_arcade_game.html",
+      "preview_png": "helm_distilled4b_arcade_game_preview.png",
+      "attempt1_zero_shot_passed": false,
+      "final_passed": false,
+      "final_bytes": 8824,
+      "final_sha256": "8cb1572d61e970fc7436e847c208eed4c085fe80cde7a84bc8997d485a10181f",
+      "attempts": [
+        {
+          "attempt": 1,
+          "seconds": 160.957,
+          "tokens": 2299,
+          "bytes": 8824,
+          "sha256": "8cb1572d61e970fc7436e847c208eed4c085fe80cde7a84bc8997d485a10181f",
+          "node_pass": true,
+          "hijack_traps": 0,
+          "passed": false,
+          "errors": [
+            "Rendered frame blank/flat/empty: active=0.1686, std=61.468, edge=0.69"
+          ],
+          "playtest": {
+            "passed": false,
+            "errors": [
+              "Rendered frame blank/flat/empty: active=0.1686, std=61.468, edge=0.69"
+            ],
+            "canvas_dims": [
+              1280,
+              720
+            ],
+            "metrics_t0": {
+              "active_pixel_fraction": 0.1686,
+              "luma_std": 61.468,
+              "edge_energy": 0.69,
+              "arr_ref_ok": 1.0
+            },
+            "kbd_pixel_delta": 1.631,
+            "interaction_pixel_delta": 1.8303,
+            "shot_t0": "helm_distilled4b_att1_arcade_game_t0.png",
+            "shot_t1": "helm_distilled4b_att1_arcade_game_t1.png"
+          }
+        },
+        {
+          "attempt": 2,
+          "seconds": 162.154,
+          "tokens": 2299,
+          "bytes": 8824,
+          "sha256": "8cb1572d61e970fc7436e847c208eed4c085fe80cde7a84bc8997d485a10181f",
+          "node_pass": true,
+          "hijack_traps": 0,
+          "passed": false,
+          "errors": [
+            "Rendered frame blank/flat/empty: active=0.4954, std=67.152, edge=1.057"
+          ],
+          "playtest": {
+            "passed": false,
+            "errors": [
+              "Rendered frame blank/flat/empty: active=0.4954, std=67.152, edge=1.057"
+            ],
+            "canvas_dims": [
+              1280,
+              720
+            ],
+            "metrics_t0": {
+              "active_pixel_fraction": 0.4954,
+              "luma_std": 67.152,
+              "edge_energy": 1.057,
+              "arr_ref_ok": 1.0
+            },
+            "kbd_pixel_delta": 10.6231,
+            "interaction_pixel_delta": 19.2618,
+            "shot_t0": "helm_distilled4b_att2_arcade_game_t0.png",
+            "shot_t1": "helm_distilled4b_att2_arcade_game_t1.png"
+          }
+        }
+      ]
+    },
+    {
+      "scene_id": "gravity_lab",
+      "title": "Interactive 3D-Shaded N-Body Gravity Orbit Lab (Pure Code)",
+      "file": "helm_distilled4b_gravity_lab.html",
+      "preview_png": "",
+      "attempt1_zero_shot_passed": false,
+      "final_passed": false,
+      "final_bytes": 5893,
+      "final_sha256": "ae799254f3b636091a3a94ca0e322a9d6fa09b91dbb2392cfe6dc4c04ce56728",
+      "attempts": [
+        {
+          "attempt": 1,
+          "seconds": 351.162,
+          "tokens": 5000,
+          "bytes": 5893,
+          "sha256": "ae799254f3b636091a3a94ca0e322a9d6fa09b91dbb2392cfe6dc4c04ce56728",
+          "node_pass": false,
+          "hijack_traps": 0,
+          "passed": false,
+          "errors": [
+            "missing_html_envelope (truncated before </html>)",
+            "missing_script_block"
+          ],
+          "playtest": {
+            "passed": false,
+            "errors": [
+              "missing_html_envelope (truncated before </html>)",
+              "missing_script_block"
+            ]
+          }
+        },
+        {
+          "attempt": 2,
+          "seconds": 352.557,
+          "tokens": 5000,
+          "bytes": 5893,
+          "sha256": "ae799254f3b636091a3a94ca0e322a9d6fa09b91dbb2392cfe6dc4c04ce56728",
+          "node_pass": false,
+          "hijack_traps": 0,
+          "passed": false,
+          "errors": [
+            "missing_html_envelope (truncated before </html>)",
+            "missing_script_block"
+          ],
+          "playtest": {
+            "passed": false,
+            "errors": [
+              "missing_html_envelope (truncated before </html>)",
+              "missing_script_block"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "elapsed_seconds": 4828.76
+}

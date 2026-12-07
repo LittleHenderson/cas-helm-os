@@ -1,0 +1,146 @@
+{
+  "schema": "helm.fwsp.neural_os_vault/1",
+  "tier": "lower_self",
+  "block_keys": 64,
+  "chunk_width": 2048,
+  "seed": 20261205,
+  "col_used": [
+    14
+  ],
+  "asset_order": [
+    "masterpiece_1_noetic_liquid_shells",
+    "masterpiece_2_abyssal_bioluminescent_nebula",
+    "masterpiece_3_kintsugi_eclipse_crown"
+  ],
+  "assets": {
+    "masterpiece_1_noetic_liquid_shells": {
+      "asset_id": "masterpiece_1_noetic_liquid_shells",
+      "title": "Masterpiece #1: HELM's 4 Anti-Phase Liquid-Metal & Stained-Glass Toroidal Shells (HELM 4B Transparent Fix)",
+      "kind": "orb_webgl_shader_js",
+      "mime_type": "application/javascript",
+      "tier": "lower_self",
+      "byte_length": 8954,
+      "sha256": "2859c87b5b1bd98dcdbbca1b81484ff333d139c757ccc81836758b6f0eafe0ec",
+      "num_chunks": 5,
+      "slots": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "compile_ms": 3.927,
+      "provenance": "HELM_4B_UNIFIED_SOLO_TRANSPARENCY_FIX_ON_COENGINEERED_WEBGL_SHADER",
+      "created_at_utc": "2026-12-06T04:20:08Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "masterpiece_2_abyssal_bioluminescent_nebula": {
+      "asset_id": "masterpiece_2_abyssal_bioluminescent_nebula",
+      "title": "Masterpiece #2: Abyssal Bioluminescent Silk Nebula",
+      "kind": "orb_webgl_shader_js",
+      "mime_type": "application/javascript",
+      "tier": "lower_self",
+      "byte_length": 6899,
+      "sha256": "46b256319a37665aa3762f3b4d94a95be602b1fcd6da5049d22ebd68fa22648d",
+      "num_chunks": 4,
+      "slots": [
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          0,
+          8
+        ]
+      ],
+      "compile_ms": 0.3173,
+      "provenance": "HELM_4B_BRIEF_PLUS_COENGINEERED_WEBGL_SHADER",
+      "created_at_utc": "2026-12-06T04:20:08Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "masterpiece_3_kintsugi_eclipse_crown": {
+      "asset_id": "masterpiece_3_kintsugi_eclipse_crown",
+      "title": "Masterpiece #3: Kintsugi Obsidian Eclipse Crown",
+      "kind": "orb_webgl_shader_js",
+      "mime_type": "application/javascript",
+      "tier": "lower_self",
+      "byte_length": 8499,
+      "sha256": "44618fbde994ae9bc80a1758c4637c38c421b0f334b1323d63e416aabc76eb60",
+      "num_chunks": 5,
+      "slots": [
+        [
+          0,
+          9
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          0,
+          11
+        ],
+        [
+          0,
+          12
+        ],
+        [
+          0,
+          13
+        ]
+      ],
+      "compile_ms": 0.2441,
+      "provenance": "HELM_4B_BRIEF_PLUS_COENGINEERED_WEBGL_SHADER",
+      "created_at_utc": "2026-12-06T04:20:08Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    }
+  },
+  "stats": {
+    "schema": "helm.fwsp.neural_os_vault/1",
+    "tier": "lower_self",
+    "block_keys_k": 64,
+    "chunk_width_d": 2048,
+    "columns_allocated": 1,
+    "total_neural_parameters": 131072,
+    "total_neural_weight_bytes": 524288,
+    "total_neural_weight_mb": 0.5,
+    "total_stored_payload_bytes": 24352,
+    "total_stored_payload_mb": 0.0232,
+    "weight_to_payload_ratio": 21.5296,
+    "asset_count": 3,
+    "counts_by_kind": {
+      "app": 0,
+      "picture": 0,
+      "movie": 0
+    }
+  },
+  "npz_file": "helm_self_designed_orbs_r164_transparent.npz",
+  "pt_file": "helm_self_designed_orbs_r164_transparent.pt",
+  "saved_at_utc": "2026-12-06T04:20:08Z"
+}

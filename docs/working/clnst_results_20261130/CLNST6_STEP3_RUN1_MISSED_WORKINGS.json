@@ -1,0 +1,7634 @@
+[
+  {
+    "id": "step3_heldout_k2_inband_7_2",
+    "method": "A",
+    "spec": "comb | n=7 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 7,
+      "k": 2
+    },
+    "expected_ans": "21",
+    "pred_final": "ans: 56",
+    "full_working_text": "a: s: 7 - 2 = 5 k = 2; 7 - 1 = 6; 7 * 6 = 56; 7 - 1 = 6; 56 * 6: 300 + 36 = 336; 336 / 6: 33: 5 r 3, 36: 6 r 0 = 56 | final: ans: 56",
+    "gen_tokens": 78,
+    "hit_eos": true,
+    "error_bucket": "wrong_multiplication",
+    "error_detail": "7*6=56",
+    "meta": {
+      "n": 7,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 54,
+      "len_method_b": 90,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_11_2",
+    "method": "A",
+    "spec": "comb | n=11 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 11,
+      "k": 2
+    },
+    "expected_ans": "55",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 11 - 2 = 0 < 2 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:11-2=0<2k=0",
+    "meta": {
+      "n": 11,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 63,
+      "len_method_b": 150,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_13_2",
+    "method": "A",
+    "spec": "comb | n=13 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 13,
+      "k": 2
+    },
+    "expected_ans": "78",
+    "pred_final": "ans: 13",
+    "full_working_text": "a: s: 13 - 2 = 1 < 2 k = 1 | final: ans: 13",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:13-2=1<2k=1",
+    "meta": {
+      "n": 13,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 81,
+      "len_method_b": 183,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_15_2",
+    "method": "A",
+    "spec": "comb | n=15 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 15,
+      "k": 2
+    },
+    "expected_ans": "105",
+    "pred_final": "ans: 120",
+    "full_working_text": "a: s: 15 - 2 = 13 k = 2; 15 - 1 = 4; 15 * 4 = 70; 7 - 1 = 8; 70 * 8 = 56; 70 / 6: 7: 1 r 1, 12: 2 r 0, 0: 0 r 0 = 120 | final: ans: 120",
+    "gen_tokens": 80,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "15-1=4",
+    "meta": {
+      "n": 15,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 88,
+      "len_method_b": 217,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_17_2",
+    "method": "A",
+    "spec": "comb | n=17 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 17,
+      "k": 2
+    },
+    "expected_ans": "136",
+    "pred_final": "ans: 378",
+    "full_working_text": "a: s: 17 - 2 = 15 k = 2; 17 - 1 = 16; 17 * 1 = 16; 17 * 6 = 65; 1560 + 656 = 756; 756 / 1: 7: 3 r 1, 15: 7 r 1, 16: 8 r 0 = 378 | final: ans: 378",
+    "gen_tokens": 90,
+    "hit_eos": true,
+    "error_bucket": "wrong_multiplication",
+    "error_detail": "17*1=16 ; 17*6=65 ; 1560+656=756",
+    "meta": {
+      "n": 17,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 90,
+      "len_method_b": 255,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_19_2",
+    "method": "A",
+    "spec": "comb | n=19 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 19,
+      "k": 2
+    },
+    "expected_ans": "171",
+    "pred_final": "ans: 378",
+    "full_working_text": "a: s: 19 - 2 = 17 k = 2; 19 - 1 = 18; 19 * 1 = 19; 19 * 8 = 196; 190 + 196 = 756; 756 / 1: 7: 3 r 1, 15: 7 r 1, 16: 8 r 0 = 378 | final: ans: 378",
+    "gen_tokens": 90,
+    "hit_eos": true,
+    "error_bucket": "wrong_multiplication",
+    "error_detail": "19*1=19 ; 19*8=196 ; 190+196=756",
+    "meta": {
+      "n": 19,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 90,
+      "len_method_b": 293,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_8_2",
+    "method": "A",
+    "spec": "comb | n=8 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 8,
+      "k": 2
+    },
+    "expected_ans": "28",
+    "pred_final": "ans: 56",
+    "full_working_text": "a: s: 8 - 2 = 6 k = 2; 8 - 1 = 7; 8 * 7 = 56; 7 - 1 = 6; 56 * 6: 300 + 36 = 336; 336 / 6: 33: 5 r 3, 36: 6 r 0 = 56 | final: ans: 56",
+    "gen_tokens": 78,
+    "hit_eos": true,
+    "error_bucket": "wrong_division",
+    "error_detail": "7-1=6",
+    "meta": {
+      "n": 8,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 55,
+      "len_method_b": 104,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_10_2",
+    "method": "A",
+    "spec": "comb | n=10 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 10,
+      "k": 2
+    },
+    "expected_ans": "45",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 10 - 2 = 0 < 2 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:10-2=0<2k=0",
+    "meta": {
+      "n": 10,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 58,
+      "len_method_b": 134,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_12_2",
+    "method": "A",
+    "spec": "comb | n=12 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 12,
+      "k": 2
+    },
+    "expected_ans": "66",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 12 - 2 = 0 < 2 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:12-2=0<2k=0",
+    "meta": {
+      "n": 12,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 73,
+      "len_method_b": 167,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_14_2",
+    "method": "A",
+    "spec": "comb | n=14 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 14,
+      "k": 2
+    },
+    "expected_ans": "91",
+    "pred_final": "ans: 14",
+    "full_working_text": "a: s: 14 - 2 = 1 < 2 k = 1 | final: ans: 14",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:14-2=1<2k=1",
+    "meta": {
+      "n": 14,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 80,
+      "len_method_b": 199,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_16_2",
+    "method": "A",
+    "spec": "comb | n=16 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 16,
+      "k": 2
+    },
+    "expected_ans": "120",
+    "pred_final": "ans: 16",
+    "full_working_text": "a: s: 16 - 2 = 1 < 2 k = 1 | final: ans: 16",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:16-2=1<2k=1",
+    "meta": {
+      "n": 16,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 87,
+      "len_method_b": 236,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_18_2",
+    "method": "A",
+    "spec": "comb | n=18 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 18,
+      "k": 2
+    },
+    "expected_ans": "153",
+    "pred_final": "ans: 378",
+    "full_working_text": "a: s: 18 - 2 = 16 k = 2; 18 - 1 = 17; 18 * 1 = 18; 18 * 7 = 76; 780 + 76 = 756; 756 / 1: 7: 3 r 1, 15: 7 r 1, 16: 8 r 0 = 378 | final: ans: 378",
+    "gen_tokens": 88,
+    "hit_eos": true,
+    "error_bucket": "wrong_multiplication",
+    "error_detail": "18*1=18 ; 18*7=76 ; 780+76=756",
+    "meta": {
+      "n": 18,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 90,
+      "len_method_b": 274,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_39_2",
+    "method": "A",
+    "spec": "comb | n=39 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 39,
+      "k": 2
+    },
+    "expected_ans": "741",
+    "pred_final": "ans: 378",
+    "full_working_text": "a: s: 39 - 2 = 17 k = 2; 39 - 1 = 27; 39 * 2 = 76; 7 * 7 = 196; 760 + 196 = 756; 756 / 3: 7: 3 r 1, 15: 7 r 1, 16: 8 r 0 = 378 | final: ans: 378",
+    "gen_tokens": 89,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:39-2=17k=2",
+    "meta": {
+      "n": 39,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 94,
+      "len_method_b": 673,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_40_2",
+    "method": "A",
+    "spec": "comb | n=40 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 40,
+      "k": 2
+    },
+    "expected_ans": "780",
+    "pred_final": "ans: 20",
+    "full_working_text": "a: s: 40 - 2 = 28 k = 2; 40 - 1 = 20; 40 * 2 = 60; 28 * 6 = 160; 180 / 6: 16: 2 r 0, 0: 0 r 0 = 20 | final: ans: 20",
+    "gen_tokens": 69,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:40-2=28k=2",
+    "meta": {
+      "n": 40,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 95,
+      "len_method_b": 692,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_43_2",
+    "method": "A",
+    "spec": "comb | n=43 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 43,
+      "k": 2
+    },
+    "expected_ans": "903",
+    "pred_final": "ans: 43",
+    "full_working_text": "a: s: 43 - 2 = 1 < 2 k = 1 | final: ans: 43",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:43-2=1<2k=1",
+    "meta": {
+      "n": 43,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 92,
+      "len_method_b": 749,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_51_2",
+    "method": "A",
+    "spec": "comb | n=51 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 51,
+      "k": 2
+    },
+    "expected_ans": "1275",
+    "pred_final": "ans: 10",
+    "full_working_text": "a: s: 51 - 2 = 31 k = 2; 51 - 1 = 4; 51 * 4 = 20; 20 / 2: 2: 1 r 0, 0: 0 r 0 = 10 | final: ans: 10",
+    "gen_tokens": 57,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:51-2=31k=2",
+    "meta": {
+      "n": 51,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 88,
+      "len_method_b": 918,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_52_2",
+    "method": "A",
+    "spec": "comb | n=52 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 52,
+      "k": 2
+    },
+    "expected_ans": "1326",
+    "pred_final": "ans: 120",
+    "full_working_text": "a: s: 52 - 2 = 32 k = 2; 52 * 1 = 52; 520 + 52 = 272; 252 * 1 = 1752; 2072 / 6: 2: 2: 1 r 0, 0: 0 r 0 = 120 | final: ans: 120",
+    "gen_tokens": 78,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:52-2=32k=2",
+    "meta": {
+      "n": 52,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 100,
+      "len_method_b": 940,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_53_2",
+    "method": "A",
+    "spec": "comb | n=53 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 53,
+      "k": 2
+    },
+    "expected_ans": "1378",
+    "pred_final": "ans: 10",
+    "full_working_text": "a: s: 53 - 2 = 3 k = 2; 5 - 1 = 4; 5 * 4 = 20; 20 / 2: 2: 1 r 0, 0: 0 r 0 = 10 | final: ans: 10",
+    "gen_tokens": 54,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:53-2=3k=2",
+    "meta": {
+      "n": 53,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 103,
+      "len_method_b": 962,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_54_2",
+    "method": "A",
+    "spec": "comb | n=54 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 54,
+      "k": 2
+    },
+    "expected_ans": "1431",
+    "pred_final": "ans: 10",
+    "full_working_text": "a: s: 54 - 2 = 3 k = 2; 54 - 1 = 4; 54 * 4 = 20; 20 / 2: 2: 1 r 0, 0: 0 r 0 = 10 | final: ans: 10",
+    "gen_tokens": 56,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:54-2=3k=2",
+    "meta": {
+      "n": 54,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 101,
+      "len_method_b": 984,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_55_2",
+    "method": "A",
+    "spec": "comb | n=55 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 55,
+      "k": 2
+    },
+    "expected_ans": "1485",
+    "pred_final": "ans: 10",
+    "full_working_text": "a: s: 55 - 2 = 3 k = 2; 5 - 1 = 4; 5 * 4 = 20; 20 / 2: 2: 1 r 0, 0: 0 r 0 = 10 | final: ans: 10",
+    "gen_tokens": 54,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:55-2=3k=2",
+    "meta": {
+      "n": 55,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 103,
+      "len_method_b": 1006,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_56_2",
+    "method": "A",
+    "spec": "comb | n=56 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 56,
+      "k": 2
+    },
+    "expected_ans": "1540",
+    "pred_final": "ans: 10",
+    "full_working_text": "a: s: 56 - 2 = 35 k = 2; 56 - 1 = 45; 56 * 4 = 20; 20 * 0 = 200; 20 / 2: 2: 1 r 0, 0: 0 r 0 = 10 | final: ans: 10",
+    "gen_tokens": 67,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:56-2=35k=2",
+    "meta": {
+      "n": 56,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 93,
+      "len_method_b": 1028,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_57_2",
+    "method": "A",
+    "spec": "comb | n=57 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 57,
+      "k": 2
+    },
+    "expected_ans": "1596",
+    "pred_final": "ans: 10",
+    "full_working_text": "a: s: 57 - 2 = 35 k = 2; 5 - 1 = 4; 5 * 4 = 20; 20 / 2: 2: 1 r 0, 0: 0 r 0 = 10 | final: ans: 10",
+    "gen_tokens": 55,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:57-2=35k=2",
+    "meta": {
+      "n": 57,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 104,
+      "len_method_b": 1050,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_58_2",
+    "method": "A",
+    "spec": "comb | n=58 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 58,
+      "k": 2
+    },
+    "expected_ans": "1653",
+    "pred_final": "ans: 10",
+    "full_working_text": "a: s: 58 - 2 = 35 k = 2; 58 - 1 = 47; 58 * 4 = 20; 20 / 2: 2: 1 r 0, 0: 0 r 0 = 10 | final: ans: 10",
+    "gen_tokens": 58,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:58-2=35k=2",
+    "meta": {
+      "n": 58,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 103,
+      "len_method_b": 1072,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_59_2",
+    "method": "A",
+    "spec": "comb | n=59 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 59,
+      "k": 2
+    },
+    "expected_ans": "1711",
+    "pred_final": "ans: 70",
+    "full_working_text": "a: s: 59 - 2 = 35 k = 2; 59 - 1 = 48; 58 * 2 = 196; 195 * 4 = 218; 20 / 6: 218: 7 r 0, 0: 0 r 0 = 70 | final: ans: 70",
+    "gen_tokens": 71,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:59-2=35k=2",
+    "meta": {
+      "n": 59,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 102,
+      "len_method_b": 1094,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_60_2",
+    "method": "A",
+    "spec": "comb | n=60 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 60,
+      "k": 2
+    },
+    "expected_ans": "1770",
+    "pred_final": "ans: 20",
+    "full_working_text": "a: s: 60 - 2 = 38 k = 2; 60 - 1 = 59; 6 * 5 = 30; 38 * 7 = 190; 180 / 6: 19: 2 r 1, 12: 2 r 0, 0: 0 r 0 = 20 | final: ans: 20",
+    "gen_tokens": 75,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:60-2=38k=2",
+    "meta": {
+      "n": 60,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 103,
+      "len_method_b": 1116,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_61_2",
+    "method": "A",
+    "spec": "comb | n=61 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 61,
+      "k": 2
+    },
+    "expected_ans": "1830",
+    "pred_final": "ans: 120",
+    "full_working_text": "a: s: 61 - 2 = 30 k = 2; 61 - 1 = 60; 61 * 6 = 56; 60 * 6 = 360; 560 + 36 = 376; 370 / 6: 37: 1 r 1, 12: 2 r 0, 0: 0 r 0 = 120 | final: ans: 120",
+    "gen_tokens": 89,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:61-2=30k=2",
+    "meta": {
+      "n": 61,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 87,
+      "len_method_b": 1138,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_62_2",
+    "method": "A",
+    "spec": "comb | n=62 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 62,
+      "k": 2
+    },
+    "expected_ans": "1891",
+    "pred_final": "ans: 120",
+    "full_working_text": "a: s: 62 - 2 = 30 k = 2; 62 - 1 = 5; 62 * 1 = 52; 620 + 52 = 372; 30 / 6: 37: 1 r 1, 12: 2 r 0, 0: 0 r 0 = 120 | final: ans: 120",
+    "gen_tokens": 78,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:62-2=30k=2",
+    "meta": {
+      "n": 62,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 101,
+      "len_method_b": 1160,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_63_2",
+    "method": "A",
+    "spec": "comb | n=63 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 63,
+      "k": 2
+    },
+    "expected_ans": "1953",
+    "pred_final": "ans: 20",
+    "full_working_text": "a: s: 63 - 2 = 3 k = 2; 6 - 1 = 5; 6 * 5 = 30; 5 - 1 = 4; 30 * 4 = 120; 120 / 6: 12: 2 r 0, 0: 0 r 0 = 20 | final: ans: 20",
+    "gen_tokens": 71,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:63-2=3k=2",
+    "meta": {
+      "n": 63,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 103,
+      "len_method_b": 1182,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_64_2",
+    "method": "A",
+    "spec": "comb | n=64 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 64,
+      "k": 2
+    },
+    "expected_ans": "2016",
+    "pred_final": "ans: 20",
+    "full_working_text": "a: s: 64 - 2 = 42 k = 2; 64 - 1 = 57; 64 * 2 = 30; 202 * 3 = 120; 120 / 6: 12: 2 r 0, 0: 0 r 0 = 20 | final: ans: 20",
+    "gen_tokens": 70,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:64-2=42k=2",
+    "meta": {
+      "n": 64,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 102,
+      "len_method_b": 1204,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_65_2",
+    "method": "A",
+    "spec": "comb | n=65 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 65,
+      "k": 2
+    },
+    "expected_ans": "2080",
+    "pred_final": "ans: 10",
+    "full_working_text": "a: s: 65 - 2 = 36 k = 2; 65 - 1 = 5; 65 * 4 = 20; 20 * 2 = 50; 20 / 6: 2: 1 r 0, 0: 0 r 0 = 10 | final: ans: 10",
+    "gen_tokens": 65,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:65-2=36k=2",
+    "meta": {
+      "n": 65,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 102,
+      "len_method_b": 1226,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_66_2",
+    "method": "A",
+    "spec": "comb | n=66 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 66,
+      "k": 2
+    },
+    "expected_ans": "2145",
+    "pred_final": "ans: 20",
+    "full_working_text": "a: s: 66 - 2 = 36 k = 2; 6 - 1 = 5; 6 * 5 = 30; 56 * 4 = 120; 120 / 6: 12: 2 r 0, 0: 0 r 0 = 20 | final: ans: 20",
+    "gen_tokens": 66,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:66-2=36k=2",
+    "meta": {
+      "n": 66,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 102,
+      "len_method_b": 1248,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_67_2",
+    "method": "A",
+    "spec": "comb | n=67 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 67,
+      "k": 2
+    },
+    "expected_ans": "2211",
+    "pred_final": "ans: 20",
+    "full_working_text": "a: s: 67 - 2 = 45 k = 2; 67 - 1 = 56; 65 * 2 = 30; 30 * 4 = 120; 120 / 6: 12: 2 r 0, 0: 0 r 0 = 20 | final: ans: 20",
+    "gen_tokens": 69,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:67-2=45k=2",
+    "meta": {
+      "n": 67,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 92,
+      "len_method_b": 1270,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_68_2",
+    "method": "A",
+    "spec": "comb | n=68 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 68,
+      "k": 2
+    },
+    "expected_ans": "2278",
+    "pred_final": "ans: 378",
+    "full_working_text": "a: s: 68 - 2 = 66 k = 2; 68 - 1 = 57; 68 * 2 = 56; 68 * 7 = 316; 560 + 316 = 756; 756 / 6: 7: 3 r 1, 15: 7 r 1, 16: 8 r 0 = 378 | final: ans: 378",
+    "gen_tokens": 90,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "68-1=57",
+    "meta": {
+      "n": 68,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 103,
+      "len_method_b": 1292,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_69_2",
+    "method": "A",
+    "spec": "comb | n=69 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 69,
+      "k": 2
+    },
+    "expected_ans": "2346",
+    "pred_final": "ans: 37",
+    "full_working_text": "a: s: 69 - 2 = 57 k = 2; 6 - 1 = 57; 6 * 6 = 396; 6 * 3 = 196; 570 + 196 = 196; 196 / 6: 19: 2 r 1, 16: 7 r 0 = 37 | final: ans: 37",
+    "gen_tokens": 80,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:69-2=57k=2",
+    "meta": {
+      "n": 69,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 102,
+      "len_method_b": 1314,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_70_2",
+    "method": "A",
+    "spec": "comb | n=70 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 70,
+      "k": 2
+    },
+    "expected_ans": "2415",
+    "pred_final": "ans: 7",
+    "full_working_text": "a: s: 70 - 2 = 4 < 2 k = 4 | final: ans: 7",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:70-2=4<2k=4",
+    "meta": {
+      "n": 70,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 102,
+      "len_method_b": 1336,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_71_2",
+    "method": "A",
+    "spec": "comb | n=71 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 71,
+      "k": 2
+    },
+    "expected_ans": "2485",
+    "pred_final": "ans: 7",
+    "full_working_text": "a: s: 71 - 2 = 4 < 2 k = 4 | final: ans: 7",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:71-2=4<2k=4",
+    "meta": {
+      "n": 71,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 88,
+      "len_method_b": 1358,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_72_2",
+    "method": "A",
+    "spec": "comb | n=72 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 72,
+      "k": 2
+    },
+    "expected_ans": "2556",
+    "pred_final": "ans: 180",
+    "full_working_text": "a: s: 72 - 2 = 14 k = 2; 72 - 1 = 5; 72 * 2 = 156; 14 * 5 = 370; 1560 + 370 = 180 | final: ans: 180",
+    "gen_tokens": 61,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:72-2=14k=2",
+    "meta": {
+      "n": 72,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 102,
+      "len_method_b": 1380,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_73_2",
+    "method": "A",
+    "spec": "comb | n=73 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 73,
+      "k": 2
+    },
+    "expected_ans": "2628",
+    "pred_final": "ans: 73",
+    "full_working_text": "a: s: 73 - 2 = 1 < 2 k = 1 | final: ans: 73",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:73-2=1<2k=1",
+    "meta": {
+      "n": 73,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 103,
+      "len_method_b": 1402,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_74_2",
+    "method": "A",
+    "spec": "comb | n=74 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 74,
+      "k": 2
+    },
+    "expected_ans": "2701",
+    "pred_final": "ans: 74",
+    "full_working_text": "a: s: 74 - 2 = 1 < 2 k = 1 | final: ans: 74",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:74-2=1<2k=1",
+    "meta": {
+      "n": 74,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 102,
+      "len_method_b": 1424,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_75_2",
+    "method": "A",
+    "spec": "comb | n=75 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 75,
+      "k": 2
+    },
+    "expected_ans": "2775",
+    "pred_final": "ans: 370",
+    "full_working_text": "a: s: 75 - 2 = 37 k = 2; 75 - 1 = 6; 75 * 6 = 57; 56 * 6: 300 + 360 = 370 | final: ans: 370",
+    "gen_tokens": 55,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:75-2=37k=2",
+    "meta": {
+      "n": 75,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 104,
+      "len_method_b": 1446,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_9_3",
+    "method": "A",
+    "spec": "comb | n=9 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 9,
+      "k": 3
+    },
+    "expected_ans": "84",
+    "pred_final": "ans: 56",
+    "full_working_text": "a: s: 9 - 3 = 6 k = 3; 9 - 1 = 8; 9 * 8 = 72; 7 - 1 = 6; 7 * 6: 300 + 36 = 336; 336 / 6: 33: 5 r 3, 36: 6 r 0 = 56 | final: ans: 56",
+    "gen_tokens": 77,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "7-1=6",
+    "meta": {
+      "n": 9,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 79,
+      "len_method_b": 174,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_11_3",
+    "method": "A",
+    "spec": "comb | n=11 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 11,
+      "k": 3
+    },
+    "expected_ans": "165",
+    "pred_final": "ans: 120",
+    "full_working_text": "a: s: 11 - 3 = 8 k = 3; 11 - 1 = 9; 11 = 8; 11 - 1 = 8; 9 * 8 = 720; 720 / 6: 7: 1 r 1, 12: 2 r 0, 0: 0 r 0 = 120 | final: ans: 120",
+    "gen_tokens": 78,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "11-1=9",
+    "meta": {
+      "n": 11,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 95,
+      "len_method_b": 235,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_13_3",
+    "method": "A",
+    "spec": "comb | n=13 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 13,
+      "k": 3
+    },
+    "expected_ans": "286",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 13 - 3 = 0 < 3 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:13-3=0<3k=0",
+    "meta": {
+      "n": 13,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 123,
+      "len_method_b": 298,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_15_3",
+    "method": "A",
+    "spec": "comb | n=15 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 15,
+      "k": 3
+    },
+    "expected_ans": "455",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 15 - 3 = 0 < 3 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:15-3=0<3k=0",
+    "meta": {
+      "n": 15,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 133,
+      "len_method_b": 361,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_24_3",
+    "method": "A",
+    "spec": "comb | n=24 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 24,
+      "k": 3
+    },
+    "expected_ans": "2024",
+    "pred_final": "ans: 364",
+    "full_working_text": "a: s: 24 - 3 = 11 k = 3; 24 - 1 = 13; 24 * 1 = 14; 24 * 3 = 52; 140 + 52 = 182; 13 - 1 = 12; 182 * 1 = 182; 182 * 2 = 364; 1820 + 364 = 2184; 2184 / 6: 21: 3 r 3, 38: 6 r 2, 24: 4 r 0 = 364 | final: ans: 364",
+    "gen_tokens": 132,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:24-3=11k=3",
+    "meta": {
+      "n": 24,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 136,
+      "len_method_b": 690,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_25_3",
+    "method": "A",
+    "spec": "comb | n=25 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 25,
+      "k": 3
+    },
+    "expected_ans": "2300",
+    "pred_final": "ans: 25",
+    "full_working_text": "a: s: 25 - 3 = 1 < 3 k = 1 | final: ans: 25",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:25-3=1<3k=1",
+    "meta": {
+      "n": 25,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 148,
+      "len_method_b": 728,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_33_3",
+    "method": "A",
+    "spec": "comb | n=33 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 33,
+      "k": 3
+    },
+    "expected_ans": "5456",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 33 - 3 = 0 < 3 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:33-3=0<3k=0",
+    "meta": {
+      "n": 33,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 151,
+      "len_method_b": 1032,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_34_3",
+    "method": "A",
+    "spec": "comb | n=34 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 34,
+      "k": 3
+    },
+    "expected_ans": "5984",
+    "pred_final": "ans: 364",
+    "full_working_text": "a: s: 34 - 3 = 11 k = 3; 34 - 1 = 13; 34 * 1 = 14; 14 * 3 = 42; 140 + 42 = 182; 13 - 1 = 12; 182 * 1 = 182; 182 * 2 = 364; 1820 + 364 = 2184; 2184 / 6: 21: 3 r 3, 38: 6 r 2, 24: 4 r 0 = 364 | final: ans: 364",
+    "gen_tokens": 132,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:34-3=11k=3",
+    "meta": {
+      "n": 34,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 146,
+      "len_method_b": 1070,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_35_3",
+    "method": "A",
+    "spec": "comb | n=35 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 35,
+      "k": 3
+    },
+    "expected_ans": "6545",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 35 - 3 = 0 < 3 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:35-3=0<3k=0",
+    "meta": {
+      "n": 35,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 143,
+      "len_method_b": 1108,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_36_3",
+    "method": "A",
+    "spec": "comb | n=36 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 36,
+      "k": 3
+    },
+    "expected_ans": "7140",
+    "pred_final": "ans: 36",
+    "full_working_text": "a: s: 36 - 3 = 1 < 36 k = 1 | final: ans: 36",
+    "gen_tokens": 24,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:36-3=1<36k=1",
+    "meta": {
+      "n": 36,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 153,
+      "len_method_b": 1146,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_37_3",
+    "method": "A",
+    "spec": "comb | n=37 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 37,
+      "k": 3
+    },
+    "expected_ans": "7770",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 37 - 3 = 0 < 3 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:37-3=0<3k=0",
+    "meta": {
+      "n": 37,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 154,
+      "len_method_b": 1184,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_38_3",
+    "method": "A",
+    "spec": "comb | n=38 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 38,
+      "k": 3
+    },
+    "expected_ans": "8436",
+    "pred_final": "ans: 38",
+    "full_working_text": "a: s: 38 - 3 = 1 < 38 k = 1 | final: ans: 38",
+    "gen_tokens": 24,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:38-3=1<38k=1",
+    "meta": {
+      "n": 38,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 155,
+      "len_method_b": 1222,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_39_3",
+    "method": "A",
+    "spec": "comb | n=39 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 39,
+      "k": 3
+    },
+    "expected_ans": "9139",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 39 - 3 = 0 < 3 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:39-3=0<3k=0",
+    "meta": {
+      "n": 39,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 156,
+      "len_method_b": 1260,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_40_3",
+    "method": "A",
+    "spec": "comb | n=40 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 40,
+      "k": 3
+    },
+    "expected_ans": "9880",
+    "pred_final": "ans: 40",
+    "full_working_text": "a: s: 40 - 3 = 1 < 3 k = 1 | final: ans: 40",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:40-3=1<3k=1",
+    "meta": {
+      "n": 40,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 156,
+      "len_method_b": 1298,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_41_3",
+    "method": "A",
+    "spec": "comb | n=41 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 41,
+      "k": 3
+    },
+    "expected_ans": "10660",
+    "pred_final": "ans: 364",
+    "full_working_text": "a: s: 41 - 3 = 18 k = 3; 41 - 1 = 3; 41 * 3 = 12; 11 - 1 = 13; 11 * 3 = 42; 11820 + 12 = 182; 182 - 1 = 182; 182 * 2 = 364; 1820 + 364 = 2184; 2184 / 6: 21: 3 r 3, 38: 6 r 2, 24: 4 r 0 = 364 | final: ans: 364",
+    "gen_tokens": 133,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:41-3=18k=3",
+    "meta": {
+      "n": 41,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 148,
+      "len_method_b": 1338,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_42_3",
+    "method": "A",
+    "spec": "comb | n=42 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 42,
+      "k": 3
+    },
+    "expected_ans": "11480",
+    "pred_final": "ans: 20",
+    "full_working_text": "a: s: 42 - 3 = 11 k = 3; 42 - 1 = 31; 42 * 1 = 12; 42 * 3 = 120; 120 / 6: 12: 2 r 0, 0: 0 r 0 = 20 | final: ans: 20",
+    "gen_tokens": 69,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:42-3=11k=3",
+    "meta": {
+      "n": 42,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 139,
+      "len_method_b": 1379,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_43_3",
+    "method": "A",
+    "spec": "comb | n=43 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 43,
+      "k": 3
+    },
+    "expected_ans": "12341",
+    "pred_final": "ans: 364",
+    "full_working_text": "a: s: 43 - 3 = 10 k = 3; 4 - 1 = 13; 4 * 1 = 12; 10 + 123 = 133; 130 + 13 = 133; 133 - 1 = 12; 13 - 13 * 1 = 132; 132 * 1 = 132; 1320 + 182 = 2182; 2182184 / 6: 21: 3 r 3, 38: 6 r 2, 24: 4 r 0 = 364 | final: ans: 364",
+    "gen_tokens": 139,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:43-3=10k=3",
+    "meta": {
+      "n": 43,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 160,
+      "len_method_b": 1420,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_44_3",
+    "method": "A",
+    "spec": "comb | n=44 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 44,
+      "k": 3
+    },
+    "expected_ans": "13244",
+    "pred_final": "ans: 364",
+    "full_working_text": "a: s: 44 - 3 = 11 k = 3; 4 - 1 = 3; 4 * 3 = 12; 140 + 32 = 152; 1520 + 1 = 182; 13 - 1 = 12; 182 * 1 = 182; 182 * 2 = 364; 1820 + 364 = 2184; 2184 / 6: 21: 3 r 3, 38: 6 r 2, 24: 4 r 0 = 364 | final: ans: 364",
+    "gen_tokens": 132,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:44-3=11k=3",
+    "meta": {
+      "n": 44,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 163,
+      "len_method_b": 1461,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_45_3",
+    "method": "A",
+    "spec": "comb | n=45 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 45,
+      "k": 3
+    },
+    "expected_ans": "14190",
+    "pred_final": "ans: 120",
+    "full_working_text": "a: s: 45 - 3 = 14 k = 3; 45 - 1 = 44; 45 * 4 = 120; 120 / 6: 12: 2 r 0, 0: 0 r 0 = 120 | final: ans: 120",
+    "gen_tokens": 63,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:45-3=14k=3",
+    "meta": {
+      "n": 45,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 153,
+      "len_method_b": 1502,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_46_3",
+    "method": "A",
+    "spec": "comb | n=46 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 46,
+      "k": 3
+    },
+    "expected_ans": "15180",
+    "pred_final": "ans: 20",
+    "full_working_text": "a: s: 46 - 3 = 13 k = 3; 4 - 1 = 13; 46 * 1 = 15; 16 * 3 = 13; 1360 + 136 = 186; 186 / 4: 2 r 0, 0: 0 r 0 = 20 | final: ans: 20",
+    "gen_tokens": 77,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:46-3=13k=3",
+    "meta": {
+      "n": 46,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 150,
+      "len_method_b": 1544,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_47_3",
+    "method": "A",
+    "spec": "comb | n=47 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 47,
+      "k": 3
+    },
+    "expected_ans": "16215",
+    "pred_final": "ans: 140",
+    "full_working_text": "a: s: 47 - 3 = 16 k = 3; 4 - 1 = 3; 47 * 3 = 13; 170 + 33 = 141; 140 / 4: 1 r 0, 0: 0 r 0 = 140 | final: ans: 140",
+    "gen_tokens": 68,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:47-3=16k=3",
+    "meta": {
+      "n": 47,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 164,
+      "len_method_b": 1589,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_48_3",
+    "method": "A",
+    "spec": "comb | n=48 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 48,
+      "k": 3
+    },
+    "expected_ans": "17296",
+    "pred_final": "ans: 360",
+    "full_working_text": "a: s: 48 - 3 = 15 k = 3; 48 - 1 = 57; 48 * 5 = 196; 196 * 7 = 236; 20 / 6: 236: 3 r 0, 0: 0 r 0 = 360 | final: ans: 360",
+    "gen_tokens": 73,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:48-3=15k=3",
+    "meta": {
+      "n": 48,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 168,
+      "len_method_b": 1634,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_49_3",
+    "method": "A",
+    "spec": "comb | n=49 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 49,
+      "k": 3
+    },
+    "expected_ans": "18424",
+    "pred_final": "ans: 260",
+    "full_working_text": "a: s: 49 - 3 = 18 k = 3; 4 - 1 = 37; 4 * 3 = 14; 140 + 34 = 174; 1740 + 174 = 184; 184 / 6: 18: 2 r 2, 2: 6 r 0, 0: 0 r 0 = 260 | final: ans: 260",
+    "gen_tokens": 90,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:49-3=18k=3",
+    "meta": {
+      "n": 49,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 168,
+      "len_method_b": 1679,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_50_3",
+    "method": "A",
+    "spec": "comb | n=50 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 50,
+      "k": 3
+    },
+    "expected_ans": "19600",
+    "pred_final": "ans: 10",
+    "full_working_text": "a: s: 50 - 3 = 27 k = 3; 50 - 1 = 40; 5 - 1 = 40; 4 * 4 = 20; 20 / 6: 2: 1 r 0, 0: 0 r 0 = 10 | final: ans: 10",
+    "gen_tokens": 64,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:50-3=27k=3",
+    "meta": {
+      "n": 50,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 166,
+      "len_method_b": 1724,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_51_3",
+    "method": "A",
+    "spec": "comb | n=51 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 51,
+      "k": 3
+    },
+    "expected_ans": "20825",
+    "pred_final": "ans: 10",
+    "full_working_text": "a: s: 51 - 3 = 28 k = 3; 5 - 1 = 4; 5 * 4 = 20; 20 / 2: 2: 1 r 0, 0: 0 r 0 = 10 | final: ans: 10",
+    "gen_tokens": 55,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:51-3=28k=3",
+    "meta": {
+      "n": 51,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 154,
+      "len_method_b": 1769,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_52_3",
+    "method": "A",
+    "spec": "comb | n=52 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 52,
+      "k": 3
+    },
+    "expected_ans": "22100",
+    "pred_final": "ans: 10",
+    "full_working_text": "a: s: 52 - 3 = 3 k = 3; 52 - 1 = 4; 52 * 4 = 20; 20 / 2: 2: 1 r 0, 0: 0 r 0 = 10 | final: ans: 10",
+    "gen_tokens": 56,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:52-3=3k=3",
+    "meta": {
+      "n": 52,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 142,
+      "len_method_b": 1814,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_53_3",
+    "method": "A",
+    "spec": "comb | n=53 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 53,
+      "k": 3
+    },
+    "expected_ans": "23426",
+    "pred_final": "ans: 220",
+    "full_working_text": "a: s: 53 - 3 = 3 k = 3; 53 - 1 = 4; 53 * 4 = 12; 120 + 122 = 132; 113 - 1 = 10; 132 * 10 = 1320; 1320 / 6: 13: 2 r 1, 12: 2 r 0, 0: 0 r 0 = 220 | final: ans: 220",
+    "gen_tokens": 101,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:53-3=3k=3",
+    "meta": {
+      "n": 53,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 168,
+      "len_method_b": 1859,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_54_3",
+    "method": "A",
+    "spec": "comb | n=54 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 54,
+      "k": 3
+    },
+    "expected_ans": "24804",
+    "pred_final": "ans: 20",
+    "full_working_text": "a: s: 54 - 3 = 11 k = 3; 54 - 1 = 4; 54 * 4 = 22; 24 * 3 = 120; 20 / 6: 21: 2 r 0, 0: 0 r 0 = 20 | final: ans: 20",
+    "gen_tokens": 67,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:54-3=11k=3",
+    "meta": {
+      "n": 54,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 167,
+      "len_method_b": 1904,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_55_3",
+    "method": "A",
+    "spec": "comb | n=55 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 55,
+      "k": 3
+    },
+    "expected_ans": "26235",
+    "pred_final": "ans: 10",
+    "full_working_text": "a: s: 55 - 3 = 24 k = 3; 55 - 1 = 4; 5 * 4 = 20; 20 / 6: 2: 1 r 0, 0: 0 r 0 = 10 | final: ans: 10",
+    "gen_tokens": 56,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:55-3=24k=3",
+    "meta": {
+      "n": 55,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 168,
+      "len_method_b": 1949,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_56_3",
+    "method": "A",
+    "spec": "comb | n=56 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 56,
+      "k": 3
+    },
+    "expected_ans": "27720",
+    "pred_final": "ans: 20",
+    "full_working_text": "a: s: 56 - 3 = 35 k = 3; 56 - 1 = 45; 56 * 4 = 20; 20 * 4 = 120; 120 / 6: 12: 2 r 0, 0: 0 r 0 = 20 | final: ans: 20",
+    "gen_tokens": 69,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:56-3=35k=3",
+    "meta": {
+      "n": 56,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 160,
+      "len_method_b": 1994,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_8_6",
+    "method": "A",
+    "spec": "comb | n=8 | k=6",
+    "problem": {
+      "kind": "ncr",
+      "n": 8,
+      "k": 6
+    },
+    "expected_ans": "28",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 8 - 6 = 0 < 6 k = 0 | final: ans: 1",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:8-6=0<6k=0",
+    "meta": {
+      "n": 8,
+      "k": 6,
+      "subset": "heldout_symmetric",
+      "len_method_a": 57,
+      "len_method_b": 106,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_9_7",
+    "method": "A",
+    "spec": "comb | n=9 | k=7",
+    "problem": {
+      "kind": "ncr",
+      "n": 9,
+      "k": 7
+    },
+    "expected_ans": "36",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 9 - 7 = 0 < 7 k = 0 | final: ans: 1",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:9-7=0<7k=0",
+    "meta": {
+      "n": 9,
+      "k": 7,
+      "subset": "heldout_symmetric",
+      "len_method_a": 57,
+      "len_method_b": 120,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_10_8",
+    "method": "A",
+    "spec": "comb | n=10 | k=8",
+    "problem": {
+      "kind": "ncr",
+      "n": 10,
+      "k": 8
+    },
+    "expected_ans": "45",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 10 - 8 = 0 < 8 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:10-8=0<8k=0",
+    "meta": {
+      "n": 10,
+      "k": 8,
+      "subset": "heldout_symmetric",
+      "len_method_a": 60,
+      "len_method_b": 136,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_11_9",
+    "method": "A",
+    "spec": "comb | n=11 | k=9",
+    "problem": {
+      "kind": "ncr",
+      "n": 11,
+      "k": 9
+    },
+    "expected_ans": "55",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 11 - 9 = 0 < 9 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:11-9=0<9k=0",
+    "meta": {
+      "n": 11,
+      "k": 9,
+      "subset": "heldout_symmetric",
+      "len_method_a": 65,
+      "len_method_b": 152,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_12_10",
+    "method": "A",
+    "spec": "comb | n=12 | k=10",
+    "problem": {
+      "kind": "ncr",
+      "n": 12,
+      "k": 10
+    },
+    "expected_ans": "66",
+    "pred_final": "ans: 12",
+    "full_working_text": "a: s: 12 - 10 = 1 < 10 k = 1 | final: ans: 12",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:12-10=1<10k=1",
+    "meta": {
+      "n": 12,
+      "k": 10,
+      "subset": "heldout_symmetric",
+      "len_method_a": 76,
+      "len_method_b": 170,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_13_11",
+    "method": "A",
+    "spec": "comb | n=13 | k=11",
+    "problem": {
+      "kind": "ncr",
+      "n": 13,
+      "k": 11
+    },
+    "expected_ans": "78",
+    "pred_final": "ans: 13",
+    "full_working_text": "a: s: 13 - 11 = 2 < 11 k = 2 | final: ans: 13",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "stopped at j=2",
+    "meta": {
+      "n": 13,
+      "k": 11,
+      "subset": "heldout_symmetric",
+      "len_method_a": 84,
+      "len_method_b": 186,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_14_12",
+    "method": "A",
+    "spec": "comb | n=14 | k=12",
+    "problem": {
+      "kind": "ncr",
+      "n": 14,
+      "k": 12
+    },
+    "expected_ans": "91",
+    "pred_final": "ans: 14",
+    "full_working_text": "a: s: 14 - 12 = 1 < 12 k = 1 | final: ans: 14",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:14-12=1<12k=1",
+    "meta": {
+      "n": 14,
+      "k": 12,
+      "subset": "heldout_symmetric",
+      "len_method_a": 83,
+      "len_method_b": 202,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_15_13",
+    "method": "A",
+    "spec": "comb | n=15 | k=13",
+    "problem": {
+      "kind": "ncr",
+      "n": 15,
+      "k": 13
+    },
+    "expected_ans": "105",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 15 - 13 = 0 < 13 k = 0 | final: ans: 1",
+    "gen_tokens": 24,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:15-13=0<13k=0",
+    "meta": {
+      "n": 15,
+      "k": 13,
+      "subset": "heldout_symmetric",
+      "len_method_a": 91,
+      "len_method_b": 220,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_16_14",
+    "method": "A",
+    "spec": "comb | n=16 | k=14",
+    "problem": {
+      "kind": "ncr",
+      "n": 16,
+      "k": 14
+    },
+    "expected_ans": "120",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 16 - 14 = 0 < 14 k = 0 | final: ans: 1",
+    "gen_tokens": 24,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:16-14=0<14k=0",
+    "meta": {
+      "n": 16,
+      "k": 14,
+      "subset": "heldout_symmetric",
+      "len_method_a": 90,
+      "len_method_b": 239,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_17_15",
+    "method": "A",
+    "spec": "comb | n=17 | k=15",
+    "problem": {
+      "kind": "ncr",
+      "n": 17,
+      "k": 15
+    },
+    "expected_ans": "136",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 17 - 15 = 0 < 15 k = 0 | final: ans: 1",
+    "gen_tokens": 24,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:17-15=0<15k=0",
+    "meta": {
+      "n": 17,
+      "k": 15,
+      "subset": "heldout_symmetric",
+      "len_method_a": 93,
+      "len_method_b": 258,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_18_16",
+    "method": "A",
+    "spec": "comb | n=18 | k=16",
+    "problem": {
+      "kind": "ncr",
+      "n": 18,
+      "k": 16
+    },
+    "expected_ans": "153",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 18 - 16 = 0 < 16 k = 0 | final: ans: 1",
+    "gen_tokens": 24,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:18-16=0<16k=0",
+    "meta": {
+      "n": 18,
+      "k": 16,
+      "subset": "heldout_symmetric",
+      "len_method_a": 93,
+      "len_method_b": 277,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_19_17",
+    "method": "A",
+    "spec": "comb | n=19 | k=17",
+    "problem": {
+      "kind": "ncr",
+      "n": 19,
+      "k": 17
+    },
+    "expected_ans": "171",
+    "pred_final": "ans: 19",
+    "full_working_text": "a: s: 19 - 17 = 1 < 17 k = 1 | final: ans: 19",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:19-17=1<17k=1",
+    "meta": {
+      "n": 19,
+      "k": 17,
+      "subset": "heldout_symmetric",
+      "len_method_a": 93,
+      "len_method_b": 296,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_20_18",
+    "method": "A",
+    "spec": "comb | n=20 | k=18",
+    "problem": {
+      "kind": "ncr",
+      "n": 20,
+      "k": 18
+    },
+    "expected_ans": "190",
+    "pred_final": "ans: 20",
+    "full_working_text": "a: s: 20 - 18 = 1 < 18 k = 1 | final: ans: 20",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:20-18=1<18k=1",
+    "meta": {
+      "n": 20,
+      "k": 18,
+      "subset": "heldout_symmetric",
+      "len_method_a": 93,
+      "len_method_b": 315,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_21_19",
+    "method": "A",
+    "spec": "comb | n=21 | k=19",
+    "problem": {
+      "kind": "ncr",
+      "n": 21,
+      "k": 19
+    },
+    "expected_ans": "210",
+    "pred_final": "ans: 2",
+    "full_working_text": "a: s: 21 - 19 = 0 < 19 k = 0 | final: ans: 2",
+    "gen_tokens": 24,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:21-19=0<19k=0",
+    "meta": {
+      "n": 21,
+      "k": 19,
+      "subset": "heldout_symmetric",
+      "len_method_a": 78,
+      "len_method_b": 334,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_22_20",
+    "method": "A",
+    "spec": "comb | n=22 | k=20",
+    "problem": {
+      "kind": "ncr",
+      "n": 22,
+      "k": 20
+    },
+    "expected_ans": "231",
+    "pred_final": "ans: 22",
+    "full_working_text": "a: s: 22 - 20 = 2 < 20 k = 1 | final: ans: 22",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:22-20=2<20k=1",
+    "meta": {
+      "n": 22,
+      "k": 20,
+      "subset": "heldout_symmetric",
+      "len_method_a": 90,
+      "len_method_b": 353,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_23_21",
+    "method": "A",
+    "spec": "comb | n=23 | k=21",
+    "problem": {
+      "kind": "ncr",
+      "n": 23,
+      "k": 21
+    },
+    "expected_ans": "253",
+    "pred_final": "ans: 23",
+    "full_working_text": "a: s: 23 - 21 = 1 < 21 k = 1 | final: ans: 23",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:23-21=1<21k=1",
+    "meta": {
+      "n": 23,
+      "k": 21,
+      "subset": "heldout_symmetric",
+      "len_method_a": 83,
+      "len_method_b": 372,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_24_22",
+    "method": "A",
+    "spec": "comb | n=24 | k=22",
+    "problem": {
+      "kind": "ncr",
+      "n": 24,
+      "k": 22
+    },
+    "expected_ans": "276",
+    "pred_final": "ans: 24",
+    "full_working_text": "a: s: 24 - 22 = 1 < 22 k = 1 | final: ans: 24",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:24-22=1<22k=1",
+    "meta": {
+      "n": 24,
+      "k": 22,
+      "subset": "heldout_symmetric",
+      "len_method_a": 92,
+      "len_method_b": 391,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_25_23",
+    "method": "A",
+    "spec": "comb | n=25 | k=23",
+    "problem": {
+      "kind": "ncr",
+      "n": 25,
+      "k": 23
+    },
+    "expected_ans": "300",
+    "pred_final": "ans: 25",
+    "full_working_text": "a: s: 25 - 23 = 1 < 23 k = 1 | final: ans: 25",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:25-23=1<23k=1",
+    "meta": {
+      "n": 25,
+      "k": 23,
+      "subset": "heldout_symmetric",
+      "len_method_a": 92,
+      "len_method_b": 410,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_9_6",
+    "method": "A",
+    "spec": "comb | n=9 | k=6",
+    "problem": {
+      "kind": "ncr",
+      "n": 9,
+      "k": 6
+    },
+    "expected_ans": "84",
+    "pred_final": "ans: 9",
+    "full_working_text": "a: s: 9 - 6 = 1 < 6 k = 1 | final: ans: 9",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:9-6=1<6k=1",
+    "meta": {
+      "n": 9,
+      "k": 6,
+      "subset": "heldout_symmetric",
+      "len_method_a": 81,
+      "len_method_b": 176,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_10_7",
+    "method": "A",
+    "spec": "comb | n=10 | k=7",
+    "problem": {
+      "kind": "ncr",
+      "n": 10,
+      "k": 7
+    },
+    "expected_ans": "120",
+    "pred_final": "ans: 10",
+    "full_working_text": "a: s: 10 - 7 = 1 < 7 k = 1 | final: ans: 10",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:10-7=1<7k=1",
+    "meta": {
+      "n": 10,
+      "k": 7,
+      "subset": "heldout_symmetric",
+      "len_method_a": 84,
+      "len_method_b": 206,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_11_8",
+    "method": "A",
+    "spec": "comb | n=11 | k=8",
+    "problem": {
+      "kind": "ncr",
+      "n": 11,
+      "k": 8
+    },
+    "expected_ans": "165",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 11 - 8 = 0 < 8 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:11-8=0<8k=0",
+    "meta": {
+      "n": 11,
+      "k": 8,
+      "subset": "heldout_symmetric",
+      "len_method_a": 97,
+      "len_method_b": 237,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_12_9",
+    "method": "A",
+    "spec": "comb | n=12 | k=9",
+    "problem": {
+      "kind": "ncr",
+      "n": 12,
+      "k": 9
+    },
+    "expected_ans": "220",
+    "pred_final": "ans: 12",
+    "full_working_text": "a: s: 12 - 9 = 1 < 9 k = 1 | final: ans: 12",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:12-9=1<9k=1",
+    "meta": {
+      "n": 12,
+      "k": 9,
+      "subset": "heldout_symmetric",
+      "len_method_a": 103,
+      "len_method_b": 268,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_13_10",
+    "method": "A",
+    "spec": "comb | n=13 | k=10",
+    "problem": {
+      "kind": "ncr",
+      "n": 13,
+      "k": 10
+    },
+    "expected_ans": "286",
+    "pred_final": "ans: 13",
+    "full_working_text": "a: s: 13 - 10 = 1 < 10 k = 1 | final: ans: 13",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:13-10=1<10k=1",
+    "meta": {
+      "n": 13,
+      "k": 10,
+      "subset": "heldout_symmetric",
+      "len_method_a": 126,
+      "len_method_b": 301,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_14_11",
+    "method": "A",
+    "spec": "comb | n=14 | k=11",
+    "problem": {
+      "kind": "ncr",
+      "n": 14,
+      "k": 11
+    },
+    "expected_ans": "364",
+    "pred_final": "ans: 14",
+    "full_working_text": "a: s: 14 - 11 = 1 < 11 k = 1 | final: ans: 14",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:14-11=1<11k=1",
+    "meta": {
+      "n": 14,
+      "k": 11,
+      "subset": "heldout_symmetric",
+      "len_method_a": 136,
+      "len_method_b": 332,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_15_12",
+    "method": "A",
+    "spec": "comb | n=15 | k=12",
+    "problem": {
+      "kind": "ncr",
+      "n": 15,
+      "k": 12
+    },
+    "expected_ans": "455",
+    "pred_final": "ans: 15",
+    "full_working_text": "a: s: 15 - 12 = 1 < 12 k = 1 | final: ans: 15",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:15-12=1<12k=1",
+    "meta": {
+      "n": 15,
+      "k": 12,
+      "subset": "heldout_symmetric",
+      "len_method_a": 136,
+      "len_method_b": 364,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_16_13",
+    "method": "A",
+    "spec": "comb | n=16 | k=13",
+    "problem": {
+      "kind": "ncr",
+      "n": 16,
+      "k": 13
+    },
+    "expected_ans": "560",
+    "pred_final": "ans: 16",
+    "full_working_text": "a: s: 16 - 13 = 1 < 13 k = 1 | final: ans: 16",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:16-13=1<13k=1",
+    "meta": {
+      "n": 16,
+      "k": 13,
+      "subset": "heldout_symmetric",
+      "len_method_a": 135,
+      "len_method_b": 399,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_17_14",
+    "method": "A",
+    "spec": "comb | n=17 | k=14",
+    "problem": {
+      "kind": "ncr",
+      "n": 17,
+      "k": 14
+    },
+    "expected_ans": "680",
+    "pred_final": "ans: 17",
+    "full_working_text": "a: s: 17 - 14 = 1 < 14 k = 1 | final: ans: 17",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:17-14=1<14k=1",
+    "meta": {
+      "n": 17,
+      "k": 14,
+      "subset": "heldout_symmetric",
+      "len_method_a": 139,
+      "len_method_b": 434,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_18_15",
+    "method": "A",
+    "spec": "comb | n=18 | k=15",
+    "problem": {
+      "kind": "ncr",
+      "n": 18,
+      "k": 15
+    },
+    "expected_ans": "816",
+    "pred_final": "ans: 18",
+    "full_working_text": "a: s: 18 - 15 = 1 < 15 k = 1 | final: ans: 18",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:18-15=1<15k=1",
+    "meta": {
+      "n": 18,
+      "k": 15,
+      "subset": "heldout_symmetric",
+      "len_method_a": 139,
+      "len_method_b": 469,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_19_16",
+    "method": "A",
+    "spec": "comb | n=19 | k=16",
+    "problem": {
+      "kind": "ncr",
+      "n": 19,
+      "k": 16
+    },
+    "expected_ans": "969",
+    "pred_final": "ans: 19",
+    "full_working_text": "a: s: 19 - 16 = 1 < 16 k = 1 | final: ans: 19",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:19-16=1<16k=1",
+    "meta": {
+      "n": 19,
+      "k": 16,
+      "subset": "heldout_symmetric",
+      "len_method_a": 140,
+      "len_method_b": 504,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_20_17",
+    "method": "A",
+    "spec": "comb | n=20 | k=17",
+    "problem": {
+      "kind": "ncr",
+      "n": 20,
+      "k": 17
+    },
+    "expected_ans": "1140",
+    "pred_final": "ans: 20",
+    "full_working_text": "a: s: 20 - 17 = 1 < 17 k = 1 | final: ans: 20",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:20-17=1<17k=1",
+    "meta": {
+      "n": 20,
+      "k": 17,
+      "subset": "heldout_symmetric",
+      "len_method_a": 146,
+      "len_method_b": 541,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k1_and_k4_50_1",
+    "method": "A",
+    "spec": "comb | n=50 | k=1",
+    "problem": {
+      "kind": "ncr",
+      "n": 50,
+      "k": 1
+    },
+    "expected_ans": "50",
+    "pred_final": "ans: 5",
+    "full_working_text": "a: s: 50 - 1 = 49 k = 1 | final: ans: 5",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "correct_math_dropped_before_final",
+    "error_detail": "a: s: 50 - 1 = 49 k = 1 | final: ans: 5",
+    "meta": {
+      "n": 50,
+      "k": 1,
+      "subset": "heldout_k1_and_k4",
+      "len_method_a": 23,
+      "len_method_b": 23,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k1_and_k4_51_1",
+    "method": "A",
+    "spec": "comb | n=51 | k=1",
+    "problem": {
+      "kind": "ncr",
+      "n": 51,
+      "k": 1
+    },
+    "expected_ans": "51",
+    "pred_final": "ans: 5",
+    "full_working_text": "a: s: 51 - 1 = 50 k = 1 | final: ans: 5",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "correct_math_dropped_before_final",
+    "error_detail": "a: s: 51 - 1 = 50 k = 1 | final: ans: 5",
+    "meta": {
+      "n": 51,
+      "k": 1,
+      "subset": "heldout_k1_and_k4",
+      "len_method_a": 23,
+      "len_method_b": 23,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k1_and_k4_53_1",
+    "method": "A",
+    "spec": "comb | n=53 | k=1",
+    "problem": {
+      "kind": "ncr",
+      "n": 53,
+      "k": 1
+    },
+    "expected_ans": "53",
+    "pred_final": "ans: 5",
+    "full_working_text": "a: s: 53 - 1 = 52 k = 1 | final: ans: 5",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "correct_math_dropped_before_final",
+    "error_detail": "a: s: 53 - 1 = 52 k = 1 | final: ans: 5",
+    "meta": {
+      "n": 53,
+      "k": 1,
+      "subset": "heldout_k1_and_k4",
+      "len_method_a": 23,
+      "len_method_b": 23,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k1_and_k4_8_4",
+    "method": "A",
+    "spec": "comb | n=8 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 8,
+      "k": 4
+    },
+    "expected_ans": "70",
+    "pred_final": "ans: 8",
+    "full_working_text": "a: s: 8 - 4 = 1 < 4 k = 1 | final: ans: 8",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:8-4=1<4k=1",
+    "meta": {
+      "n": 8,
+      "k": 4,
+      "subset": "heldout_k1_and_k4",
+      "len_method_a": 123,
+      "len_method_b": 174,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k1_and_k4_9_4",
+    "method": "A",
+    "spec": "comb | n=9 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 9,
+      "k": 4
+    },
+    "expected_ans": "126",
+    "pred_final": "ans: 9",
+    "full_working_text": "a: s: 9 - 4 = 1 < 4 k = 1 | final: ans: 9",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:9-4=1<4k=1",
+    "meta": {
+      "n": 9,
+      "k": 4,
+      "subset": "heldout_k1_and_k4",
+      "len_method_a": 132,
+      "len_method_b": 214,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k1_and_k4_10_4",
+    "method": "A",
+    "spec": "comb | n=10 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 10,
+      "k": 4
+    },
+    "expected_ans": "210",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 10 - 4 = 0 < 4 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:10-4=0<4k=0",
+    "meta": {
+      "n": 10,
+      "k": 4,
+      "subset": "heldout_k1_and_k4",
+      "len_method_a": 134,
+      "len_method_b": 258,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k1_and_k4_11_4",
+    "method": "A",
+    "spec": "comb | n=11 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 11,
+      "k": 4
+    },
+    "expected_ans": "330",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 11 - 4 = 0 < 4 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:11-4=0<4k=0",
+    "meta": {
+      "n": 11,
+      "k": 4,
+      "subset": "heldout_k1_and_k4",
+      "len_method_a": 154,
+      "len_method_b": 305,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k1_and_k4_12_4",
+    "method": "A",
+    "spec": "comb | n=12 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 12,
+      "k": 4
+    },
+    "expected_ans": "495",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 12 - 4 = 0 < 4 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:12-4=0<4k=0",
+    "meta": {
+      "n": 12,
+      "k": 4,
+      "subset": "heldout_k1_and_k4",
+      "len_method_a": 160,
+      "len_method_b": 352,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k1_and_k4_13_4",
+    "method": "A",
+    "spec": "comb | n=13 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 13,
+      "k": 4
+    },
+    "expected_ans": "715",
+    "pred_final": "ans: 364",
+    "full_working_text": "a: s: 13 - 4 = 11 k = 4; 13 - 1 = 10; 13 * 1 = 13; 13 * 3 = 42; 140 + 42 = 182; 13 - 1 = 12; 182 * 1 = 182; 182 * 2 = 364; 1820 + 364 = 2184; 2184 / 6: 21: 3 r 3, 38: 6 r 2, 24: 4 r 0 = 364 | final: ans: 364",
+    "gen_tokens": 132,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:13-4=11k=4",
+    "meta": {
+      "n": 13,
+      "k": 4,
+      "subset": "heldout_k1_and_k4",
+      "len_method_a": 173,
+      "len_method_b": 399,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "diag_comb_17_3",
+    "method": "A",
+    "spec": "comb | n=17 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 17,
+      "k": 3
+    },
+    "expected_ans": "680",
+    "pred_final": "ans: 17",
+    "full_working_text": "a: s: 17 - 3 = 1 < 3 k = 1 | final: ans: 17",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:17-3=1<3k=1",
+    "meta": {
+      "n": 17,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_19_3",
+    "method": "A",
+    "spec": "comb | n=19 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 19,
+      "k": 3
+    },
+    "expected_ans": "969",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 19 - 3 = 0 < 3 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:19-3=0<3k=0",
+    "meta": {
+      "n": 19,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_50_2",
+    "method": "A",
+    "spec": "comb | n=50 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 50,
+      "k": 2
+    },
+    "expected_ans": "1225",
+    "pred_final": "ans: 10",
+    "full_working_text": "a: s: 50 - 2 = 3 k = 2; 5 - 1 = 45; 5 * 4 = 20; 20 / 2: 2: 1 r 0, 0: 0 r 0 = 10 | final: ans: 10",
+    "gen_tokens": 55,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:50-2=3k=2",
+    "meta": {
+      "n": 50,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_18_3",
+    "method": "A",
+    "spec": "comb | n=18 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 18,
+      "k": 3
+    },
+    "expected_ans": "816",
+    "pred_final": "ans: 37",
+    "full_working_text": "a: s: 18 - 3 = 15 k = 3; 18 - 1 = 17; 18 * 1 = 18; 18 * 7 = 76; 780 + 76 = 36; 736 / 6: 37: 3 r 1, 16: 7 r 0 = 37 | final: ans: 37",
+    "gen_tokens": 79,
+    "hit_eos": true,
+    "error_bucket": "wrong_multiplication",
+    "error_detail": "18*1=18 ; 18*7=76 ; 780+76=36",
+    "meta": {
+      "n": 18,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_47_2",
+    "method": "A",
+    "spec": "comb | n=47 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 47,
+      "k": 2
+    },
+    "expected_ans": "1081",
+    "pred_final": "ans: 37",
+    "full_working_text": "a: s: 47 - 2 = 45 k = 2; 47 - 1 = 46; 47 * 4 = 196; 47 * 6: 1 = 56; 1360 + 56 = 176; 176 / 4: 1 r 1, 16: 2 r 0 = 37 | final: ans: 37",
+    "gen_tokens": 81,
+    "hit_eos": true,
+    "error_bucket": "wrong_multiplication",
+    "error_detail": "47*4=196 ; 47*6:1=56 ; 1360+56=176",
+    "meta": {
+      "n": 47,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_32_3",
+    "method": "A",
+    "spec": "comb | n=32 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 32,
+      "k": 3
+    },
+    "expected_ans": "4960",
+    "pred_final": "ans: 220",
+    "full_working_text": "a: s: 32 - 3 = 9 k = 3; 32 - 1 = 11; 32 * 1 = 12; 120 + 12 = 132; 11 - 1 = 10; 132 * 10 = 1320; 1320 / 6: 13: 2 r 1, 12: 2 r 0, 0: 0 r 0 = 220 | final: ans: 220",
+    "gen_tokens": 100,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:32-3=9k=3",
+    "meta": {
+      "n": 32,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_27_3",
+    "method": "A",
+    "spec": "comb | n=27 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 27,
+      "k": 3
+    },
+    "expected_ans": "2925",
+    "pred_final": "ans: 37",
+    "full_working_text": "a: s: 27 - 3 = 14 k = 3; 27 - 1 = 16; 28 * 1 = 15; 17 * 6: 2 = 356; 3140 + 356 = 356; 756 / 6: 35: 5 r 1, 15: 7 r 0 = 37 | final: ans: 37",
+    "gen_tokens": 85,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:27-3=14k=3",
+    "meta": {
+      "n": 27,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_37_2",
+    "method": "A",
+    "spec": "comb | n=37 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 37,
+      "k": 2
+    },
+    "expected_ans": "666",
+    "pred_final": "ans: 378",
+    "full_working_text": "a: s: 37 - 2 = 15 k = 2; 37 - 1 = 26; 37 * 2 = 16; 16 * 6: 7 = 196; 7560 + 196 = 756; 756 / 3: 7: 3 r 1, 15: 7 r 1, 16: 8 r 0 = 378 | final: ans: 378",
+    "gen_tokens": 93,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:37-2=15k=2",
+    "meta": {
+      "n": 37,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_45_2",
+    "method": "A",
+    "spec": "comb | n=45 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 45,
+      "k": 2
+    },
+    "expected_ans": "990",
+    "pred_final": "ans: 20",
+    "full_working_text": "a: s: 45 - 2 = 3 k = 2; 45 - 1 = 44; 45 * 4 = 120; 45 * 4 = 120; 120 / 4: 12: 2 r 0, 0: 0 r 0 = 20 | final: ans: 20",
+    "gen_tokens": 69,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:45-2=3k=2",
+    "meta": {
+      "n": 45,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_30_3",
+    "method": "A",
+    "spec": "comb | n=30 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 30,
+      "k": 3
+    },
+    "expected_ans": "4060",
+    "pred_final": "ans: 30",
+    "full_working_text": "a: s: 30 - 3 = 1 < 3 k = 1 | final: ans: 30",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:30-3=1<3k=1",
+    "meta": {
+      "n": 30,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_27_2",
+    "method": "A",
+    "spec": "comb | n=27 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 27,
+      "k": 2
+    },
+    "expected_ans": "351",
+    "pred_final": "ans: 378",
+    "full_working_text": "a: s: 27 - 2 = 15 k = 2; 27 - 1 = 16; 27 * 1 = 16; 28 * 6 = 196; 560 + 196 = 756; 756 / 2: 7: 3 r 1, 15: 7 r 1, 16: 8 r 0 = 378 | final: ans: 378",
+    "gen_tokens": 90,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:27-2=15k=2",
+    "meta": {
+      "n": 27,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_25_2",
+    "method": "A",
+    "spec": "comb | n=25 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 25,
+      "k": 2
+    },
+    "expected_ans": "300",
+    "pred_final": "ans: 25",
+    "full_working_text": "a: s: 25 - 2 = 1 < 2 k = 1 | final: ans: 25",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:25-2=1<2k=1",
+    "meta": {
+      "n": 25,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_49_2",
+    "method": "A",
+    "spec": "comb | n=49 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 49,
+      "k": 2
+    },
+    "expected_ans": "1176",
+    "pred_final": "ans: 28",
+    "full_working_text": "a: s: 49 - 2 = 37 k = 2; 4 - 1 = 4; 49 * 4 = 196; 4 * 3 = 136; 1370 + 136 = 186; 186 / 4: 18: 2 r 0, 0: 0 r 0 = 28 | final: ans: 28",
+    "gen_tokens": 80,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:49-2=37k=2",
+    "meta": {
+      "n": 49,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_16_3",
+    "method": "A",
+    "spec": "comb | n=16 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 16,
+      "k": 3
+    },
+    "expected_ans": "560",
+    "pred_final": "ans: 364",
+    "full_working_text": "a: s: 16 - 3 = 11 k = 3; 16 - 1 = 15; 16 * 1 = 16; 16 * 3 = 42; 160 + 42 = 182; 13 - 1 = 12; 182 * 1 = 182; 182 * 2 = 364; 1820 + 364 = 2184; 2184 / 6: 21: 3 r 3, 38: 6 r 2, 24: 4 r 0 = 364 | final: ans: 364",
+    "gen_tokens": 132,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:16-3=11k=3",
+    "meta": {
+      "n": 16,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_31_3",
+    "method": "A",
+    "spec": "comb | n=31 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 31,
+      "k": 3
+    },
+    "expected_ans": "4495",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 31 - 3 = 0 < 3 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:31-3=0<3k=0",
+    "meta": {
+      "n": 31,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_38_2",
+    "method": "A",
+    "spec": "comb | n=38 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 38,
+      "k": 2
+    },
+    "expected_ans": "703",
+    "pred_final": "ans: 378",
+    "full_working_text": "a: s: 38 - 2 = 36 k = 2; 38 - 1 = 27; 38 * 2 = 56; 38 * 7 = 196; 560 + 196 = 756; 756 / 3: 7: 3 r 1, 15: 7 r 1, 16: 8 r 0 = 378 | final: ans: 378",
+    "gen_tokens": 90,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "38-1=27",
+    "meta": {
+      "n": 38,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_28_3",
+    "method": "A",
+    "spec": "comb | n=28 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 28,
+      "k": 3
+    },
+    "expected_ans": "3276",
+    "pred_final": "ans: 378",
+    "full_working_text": "a: s: 28 - 3 = 15 k = 3; 28 - 1 = 27; 28 * 2 = 56; 28 * 7 = 196; 560 + 196 = 756; 756 / 2: 7: 3 r 1, 15: 7 r 1, 16: 8 r 0 = 378 | final: ans: 378",
+    "gen_tokens": 90,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:28-3=15k=3",
+    "meta": {
+      "n": 28,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_22_2",
+    "method": "A",
+    "spec": "comb | n=22 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 22,
+      "k": 2
+    },
+    "expected_ans": "231",
+    "pred_final": "ans: 22",
+    "full_working_text": "a: s: 22 - 2 = 1 < 2 k = 1 | final: ans: 22",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:22-2=1<2k=1",
+    "meta": {
+      "n": 22,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_21_3",
+    "method": "A",
+    "spec": "comb | n=21 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 21,
+      "k": 3
+    },
+    "expected_ans": "1330",
+    "pred_final": "ans: 120",
+    "full_working_text": "a: s: 21 - 3 = 8 k = 3; 211 - 1 = 20; 21 * 2 = 42; 20 + 42 = 62; 620 / 6: 6: 1 r 0, 0: 0 r 0 = 120 | final: ans: 120",
+    "gen_tokens": 70,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:21-3=8k=3",
+    "meta": {
+      "n": 21,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_26_3",
+    "method": "A",
+    "spec": "comb | n=26 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 26,
+      "k": 3
+    },
+    "expected_ans": "2600",
+    "pred_final": "ans: 20",
+    "full_working_text": "a: s: 26 - 3 = 13 k = 3; 26 - 1 = 15; 26 * 1 = 16; 26 * 6: 1 = 176; 170 + 176 = 186; 186 / 6: 18: 2 r 0, 0: 0 r 0 = 20 | final: ans: 20",
+    "gen_tokens": 83,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:26-3=13k=3",
+    "meta": {
+      "n": 26,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_22_3",
+    "method": "A",
+    "spec": "comb | n=22 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 22,
+      "k": 3
+    },
+    "expected_ans": "1540",
+    "pred_final": "ans: 22",
+    "full_working_text": "a: s: 22 - 3 = 1 < 3 k = 1 | final: ans: 22",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:22-3=1<3k=1",
+    "meta": {
+      "n": 22,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_29_2",
+    "method": "A",
+    "spec": "comb | n=29 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 29,
+      "k": 2
+    },
+    "expected_ans": "406",
+    "pred_final": "ans: 378",
+    "full_working_text": "a: s: 29 - 2 = 18 k = 2; 28 - 1 = 27; 28 * 2 = 56; 28 * 7 = 196; 560 + 196 = 756; 756 / 2: 7: 3 r 1, 15: 7 r 1, 16: 8 r 0 = 378 | final: ans: 378",
+    "gen_tokens": 90,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:29-2=18k=2",
+    "meta": {
+      "n": 29,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_41_2",
+    "method": "A",
+    "spec": "comb | n=41 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 41,
+      "k": 2
+    },
+    "expected_ans": "820",
+    "pred_final": "ans: 20",
+    "full_working_text": "a: s: 41 - 2 = 40 k = 2; 41 - 1 = 4; 41 * 4 = 176; 40 + 176 = 1876; 1306 / 4: 18: 2 r 0, 0: 0 r 0 = 20 | final: ans: 20",
+    "gen_tokens": 73,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:41-2=40k=2",
+    "meta": {
+      "n": 41,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_23_3",
+    "method": "A",
+    "spec": "comb | n=23 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 23,
+      "k": 3
+    },
+    "expected_ans": "1771",
+    "pred_final": "ans: 220",
+    "full_working_text": "a: s: 23 - 3 = 10 k = 3; 23 - 1 = 11; 23 * 1 = 12; 120 + 12 = 132; 11 - 1 = 10; 132 * 10 = 1320; 1320 / 6: 13: 2 r 1, 12: 2 r 0, 0: 0 r 0 = 220 | final: ans: 220",
+    "gen_tokens": 101,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:23-3=10k=3",
+    "meta": {
+      "n": 23,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_26_2",
+    "method": "A",
+    "spec": "comb | n=26 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 26,
+      "k": 2
+    },
+    "expected_ans": "325",
+    "pred_final": "ans: 378",
+    "full_working_text": "a: s: 26 - 2 = 24 k = 2; 26 - 1 = 25; 26 * 2 = 56; 28 * 7 = 196; 560 + 196 = 756; 756 / 2: 7: 3 r 1, 15: 7 r 1, 16: 8 r 0 = 378 | final: ans: 378",
+    "gen_tokens": 90,
+    "hit_eos": true,
+    "error_bucket": "wrong_multiplication",
+    "error_detail": "26*2=56 ; 28*7=196 ; 560+196=756",
+    "meta": {
+      "n": 26,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_31_2",
+    "method": "A",
+    "spec": "comb | n=31 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 31,
+      "k": 2
+    },
+    "expected_ans": "465",
+    "pred_final": "ans: 31",
+    "full_working_text": "a: s: 31 - 2 = 1 < 2 k = 1 | final: ans: 31",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:31-2=1<2k=1",
+    "meta": {
+      "n": 31,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_34_2",
+    "method": "A",
+    "spec": "comb | n=34 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 34,
+      "k": 2
+    },
+    "expected_ans": "561",
+    "pred_final": "ans: 34",
+    "full_working_text": "a: s: 34 - 2 = 1 < 2 k = 1 | final: ans: 34",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:34-2=1<2k=1",
+    "meta": {
+      "n": 34,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_35_2",
+    "method": "A",
+    "spec": "comb | n=35 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 35,
+      "k": 2
+    },
+    "expected_ans": "595",
+    "pred_final": "ans: 180",
+    "full_working_text": "a: s: 35 - 2 = 13 k = 2; 35 - 1 = 14; 35 * 1 = 14; 14 * 4 = 180; 180 + 1 = 180 | final: ans: 180",
+    "gen_tokens": 58,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:35-2=13k=2",
+    "meta": {
+      "n": 35,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_30_2",
+    "method": "A",
+    "spec": "comb | n=30 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 30,
+      "k": 2
+    },
+    "expected_ans": "435",
+    "pred_final": "ans: 30",
+    "full_working_text": "a: s: 30 - 2 = 1 < 2 k = 1 | final: ans: 30",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:30-2=1<2k=1",
+    "meta": {
+      "n": 30,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_48_2",
+    "method": "A",
+    "spec": "comb | n=48 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 48,
+      "k": 2
+    },
+    "expected_ans": "1128",
+    "pred_final": "ans: 27",
+    "full_working_text": "a: s: 48 - 2 = 46 k = 2; 4 - 1 = 4; 48 * 4 = 196; 4 * 3 = 132; 1360 + 136 = 176; 176 / 4: 1 r 1, 16: 2 r 0 = 27 | final: ans: 27",
+    "gen_tokens": 78,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "4-1=4",
+    "meta": {
+      "n": 48,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_21_2",
+    "method": "A",
+    "spec": "comb | n=21 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 21,
+      "k": 2
+    },
+    "expected_ans": "210",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 21 - 2 = 0 < 2 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:21-2=0<2k=0",
+    "meta": {
+      "n": 21,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_42_2",
+    "method": "A",
+    "spec": "comb | n=42 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 42,
+      "k": 2
+    },
+    "expected_ans": "861",
+    "pred_final": "ans: 42",
+    "full_working_text": "a: s: 42 - 2 = 1 < 2 k = 1 | final: ans: 42",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:42-2=1<2k=1",
+    "meta": {
+      "n": 42,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_44_2",
+    "method": "A",
+    "spec": "comb | n=44 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 44,
+      "k": 2
+    },
+    "expected_ans": "946",
+    "pred_final": "ans: 220",
+    "full_working_text": "a: s: 44 - 2 = 41 k = 2; 4 - 1 = 3; 4 * 3 = 12; 1 - 1 = 13; 4 * 3 = 72; 720 + 72 = 72; 720 / 4: 7: 3 r 1, 12: 2 r 0, 0: 0 r 0 = 220 | final: ans: 220",
+    "gen_tokens": 89,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:44-2=41k=2",
+    "meta": {
+      "n": 44,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_24_2",
+    "method": "A",
+    "spec": "comb | n=24 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 24,
+      "k": 2
+    },
+    "expected_ans": "276",
+    "pred_final": "ans: 378",
+    "full_working_text": "a: s: 24 - 2 = 22 k = 2; 24 - 1 = 23; 24 * 2 = 4; 28 * 7 = 196; 560 + 196 = 756; 756 / 2: 7: 3 r 1, 15: 7 r 1, 16: 8 r 0 = 378 | final: ans: 378",
+    "gen_tokens": 89,
+    "hit_eos": true,
+    "error_bucket": "wrong_multiplication",
+    "error_detail": "24*2=4 ; 28*7=196 ; 560+196=756",
+    "meta": {
+      "n": 24,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_46_2",
+    "method": "A",
+    "spec": "comb | n=46 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 46,
+      "k": 2
+    },
+    "expected_ans": "1035",
+    "pred_final": "ans: 46",
+    "full_working_text": "a: s: 46 - 2 = 1 < 2 k = 1 | final: ans: 46",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:46-2=1<2k=1",
+    "meta": {
+      "n": 46,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_36_2",
+    "method": "A",
+    "spec": "comb | n=36 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 36,
+      "k": 2
+    },
+    "expected_ans": "630",
+    "pred_final": "ans: 36",
+    "full_working_text": "a: s: 36 - 2 = 1 < 2 k = 1 | final: ans: 36",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:36-2=1<2k=1",
+    "meta": {
+      "n": 36,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_20_3",
+    "method": "A",
+    "spec": "comb | n=20 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 20,
+      "k": 3
+    },
+    "expected_ans": "1140",
+    "pred_final": "ans: 20",
+    "full_working_text": "a: s: 20 - 3 = 1 < 3 k = 1 | final: ans: 20",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:20-3=1<3k=1",
+    "meta": {
+      "n": 20,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_23_2",
+    "method": "A",
+    "spec": "comb | n=23 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 23,
+      "k": 2
+    },
+    "expected_ans": "253",
+    "pred_final": "ans: 23",
+    "full_working_text": "a: s: 23 - 2 = 1 < 2 k = 1 | final: ans: 23",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:23-2=1<2k=1",
+    "meta": {
+      "n": 23,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_20_2",
+    "method": "A",
+    "spec": "comb | n=20 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 20,
+      "k": 2
+    },
+    "expected_ans": "190",
+    "pred_final": "ans: 1",
+    "full_working_text": "a: s: 20 - 2 = 0 < 20 k = 0 | final: ans: 1",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:20-2=0<20k=0",
+    "meta": {
+      "n": 20,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_33_2",
+    "method": "A",
+    "spec": "comb | n=33 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 33,
+      "k": 2
+    },
+    "expected_ans": "528",
+    "pred_final": "ans: 33",
+    "full_working_text": "a: s: 33 - 2 = 1 < 2 k = 1 | final: ans: 33",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:33-2=1<2k=1",
+    "meta": {
+      "n": 33,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_32_2",
+    "method": "A",
+    "spec": "comb | n=32 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 32,
+      "k": 2
+    },
+    "expected_ans": "496",
+    "pred_final": "ans: 32",
+    "full_working_text": "a: s: 32 - 2 = 1 < 2 k = 1 | final: ans: 32",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:32-2=1<2k=1",
+    "meta": {
+      "n": 32,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_29_3",
+    "method": "A",
+    "spec": "comb | n=29 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 29,
+      "k": 3
+    },
+    "expected_ans": "3654",
+    "pred_final": "ans: 378",
+    "full_working_text": "a: s: 29 - 3 = 18 k = 3; 29 - 1 = 28; 28 * 2 = 56; 28 * 7 = 196; 560 + 196 = 756; 756 / 2: 7: 3 r 1, 15: 7 r 1, 16: 8 r 0 = 378 | final: ans: 378",
+    "gen_tokens": 90,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:29-3=18k=3",
+    "meta": {
+      "n": 29,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_7_2",
+    "method": "B",
+    "spec": "comb | n=7 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 7,
+      "k": 2
+    },
+    "expected_ans": "21",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 7 - 2 = 5 k = 2 | r 2: 2, 1 | r 3: 1 + 2 c 0 = 3 | r 4: 3 + 3 c 0 = 6 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 61,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "stopped at row 6/7",
+    "meta": {
+      "n": 7,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 54,
+      "len_method_b": 90,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_11_2",
+    "method": "B",
+    "spec": "comb | n=11 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 11,
+      "k": 2
+    },
+    "expected_ans": "55",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 11 - 2 = 0 < 2 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:11-2=0<2k=0",
+    "meta": {
+      "n": 11,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 63,
+      "len_method_b": 150,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_13_2",
+    "method": "B",
+    "spec": "comb | n=13 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 13,
+      "k": 2
+    },
+    "expected_ans": "78",
+    "pred_final": "ans: 13",
+    "full_working_text": "b: s: 13 - 2 = 1 < 2 k = 1 | final: ans: 13",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:13-2=1<2k=1",
+    "meta": {
+      "n": 13,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 81,
+      "len_method_b": 183,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_15_2",
+    "method": "B",
+    "spec": "comb | n=15 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 15,
+      "k": 2
+    },
+    "expected_ans": "105",
+    "pred_final": "ans: 15",
+    "full_working_text": "b: s: 15 - 2 = 1 < 2 k = 1 | final: ans: 15",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:15-2=1<2k=1",
+    "meta": {
+      "n": 15,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 88,
+      "len_method_b": 217,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_17_2",
+    "method": "B",
+    "spec": "comb | n=17 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 17,
+      "k": 2
+    },
+    "expected_ans": "136",
+    "pred_final": "ans: 17",
+    "full_working_text": "b: s: 17 - 2 = 1 < 2 k = 1 | final: ans: 17",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:17-2=1<2k=1",
+    "meta": {
+      "n": 17,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 90,
+      "len_method_b": 255,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_19_2",
+    "method": "B",
+    "spec": "comb | n=19 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 19,
+      "k": 2
+    },
+    "expected_ans": "171",
+    "pred_final": "ans: 19",
+    "full_working_text": "b: s: 19 - 2 = 1 < 2 k = 1 | final: ans: 19",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:19-2=1<2k=1",
+    "meta": {
+      "n": 19,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 90,
+      "len_method_b": 293,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_8_2",
+    "method": "B",
+    "spec": "comb | n=8 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 8,
+      "k": 2
+    },
+    "expected_ans": "28",
+    "pred_final": "ans: 8",
+    "full_working_text": "b: s: 8 - 2 = 1 < 2 k = 1 | final: ans: 8",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:8-2=1<2k=1",
+    "meta": {
+      "n": 8,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 55,
+      "len_method_b": 104,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_10_2",
+    "method": "B",
+    "spec": "comb | n=10 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 10,
+      "k": 2
+    },
+    "expected_ans": "45",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 10 - 2 = 1 < 2 k = 1 | final: ans: 10",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:10-2=1<2k=1",
+    "meta": {
+      "n": 10,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 58,
+      "len_method_b": 134,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_12_2",
+    "method": "B",
+    "spec": "comb | n=12 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 12,
+      "k": 2
+    },
+    "expected_ans": "66",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 12 - 2 = 0 < 2 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:12-2=0<2k=0",
+    "meta": {
+      "n": 12,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 73,
+      "len_method_b": 167,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_14_2",
+    "method": "B",
+    "spec": "comb | n=14 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 14,
+      "k": 2
+    },
+    "expected_ans": "91",
+    "pred_final": "ans: 14",
+    "full_working_text": "b: s: 14 - 2 = 1 < 2 k = 1 | final: ans: 14",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:14-2=1<2k=1",
+    "meta": {
+      "n": 14,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 80,
+      "len_method_b": 199,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_16_2",
+    "method": "B",
+    "spec": "comb | n=16 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 16,
+      "k": 2
+    },
+    "expected_ans": "120",
+    "pred_final": "ans: 16",
+    "full_working_text": "b: s: 16 - 2 = 1 < 2 k = 1 | final: ans: 16",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:16-2=1<2k=1",
+    "meta": {
+      "n": 16,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 87,
+      "len_method_b": 236,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_inband_18_2",
+    "method": "B",
+    "spec": "comb | n=18 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 18,
+      "k": 2
+    },
+    "expected_ans": "153",
+    "pred_final": "ans: 18",
+    "full_working_text": "b: s: 18 - 2 = 1 < 2 k = 1 | final: ans: 18",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:18-2=1<2k=1",
+    "meta": {
+      "n": 18,
+      "k": 2,
+      "subset": "heldout_k2_inband",
+      "len_method_a": 90,
+      "len_method_b": 274,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_39_2",
+    "method": "B",
+    "spec": "comb | n=39 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 39,
+      "k": 2
+    },
+    "expected_ans": "741",
+    "pred_final": "ans: 39",
+    "full_working_text": "b: s: 39 - 2 = 37 k = 1 | final: ans: 39",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:39-2=37k=1",
+    "meta": {
+      "n": 39,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 94,
+      "len_method_b": 673,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_40_2",
+    "method": "B",
+    "spec": "comb | n=40 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 40,
+      "k": 2
+    },
+    "expected_ans": "780",
+    "pred_final": "ans: 4",
+    "full_working_text": "b: s: 40 - 2 = 19 k = 2 | final: ans: 4",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:40-2=19k=2",
+    "meta": {
+      "n": 40,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 95,
+      "len_method_b": 692,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_43_2",
+    "method": "B",
+    "spec": "comb | n=43 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 43,
+      "k": 2
+    },
+    "expected_ans": "903",
+    "pred_final": "ans: 43",
+    "full_working_text": "b: s: 43 - 2 = 1 < 22 k = 1 | final: ans: 43",
+    "gen_tokens": 24,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:43-2=1<22k=1",
+    "meta": {
+      "n": 43,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 92,
+      "len_method_b": 749,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_51_2",
+    "method": "B",
+    "spec": "comb | n=51 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 51,
+      "k": 2
+    },
+    "expected_ans": "1275",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 51 - 2 = 3 k = 2 | r 2: 2, 1 | r 3: 1 + 2 c 0 = 3 | r 4: 3 + 3 c 0 = 6 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:51-2=3k=2",
+    "meta": {
+      "n": 51,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 88,
+      "len_method_b": 918,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_52_2",
+    "method": "B",
+    "spec": "comb | n=52 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 52,
+      "k": 2
+    },
+    "expected_ans": "1326",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 52 - 2 = 3 k = 2 | r 2: 2, 1 | r 3: 1 + 2 c 0 = 3 | r 4: 3 + 3 c 0 = 6 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:52-2=3k=2",
+    "meta": {
+      "n": 52,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 100,
+      "len_method_b": 940,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_53_2",
+    "method": "B",
+    "spec": "comb | n=53 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 53,
+      "k": 2
+    },
+    "expected_ans": "1378",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 53 - 2 = 3 k = 2 | r 2: 2, 1 | r 3: 1 + 2 c 0 = 3 | r 4: 3 + 3 c 0 = 6 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:53-2=3k=2",
+    "meta": {
+      "n": 53,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 103,
+      "len_method_b": 962,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_54_2",
+    "method": "B",
+    "spec": "comb | n=54 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 54,
+      "k": 2
+    },
+    "expected_ans": "1431",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 54 - 2 = 3 k = 2 | r 2: 2, 1 | r 3: 1 + 2 c 0 = 3 | r 4: 3 + 3 c 0 = 6 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:54-2=3k=2",
+    "meta": {
+      "n": 54,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 101,
+      "len_method_b": 984,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_55_2",
+    "method": "B",
+    "spec": "comb | n=55 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 55,
+      "k": 2
+    },
+    "expected_ans": "1485",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 5 - 2 = 3 k = 2 | r 2: 2, 1 | r 3: 1 + 2 c 0 = 3 | r 4: 3 + 3 c 0 = 6 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 61,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:5-2=3k=2",
+    "meta": {
+      "n": 55,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 103,
+      "len_method_b": 1006,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_56_2",
+    "method": "B",
+    "spec": "comb | n=56 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 56,
+      "k": 2
+    },
+    "expected_ans": "1540",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 56 - 2 = 3 k = 2 | r 2: 2, 1 | r 3: 1 + 2 c 0 = 3 | r 4: 3 + 3 c 0 = 6 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:56-2=3k=2",
+    "meta": {
+      "n": 56,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 93,
+      "len_method_b": 1028,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_57_2",
+    "method": "B",
+    "spec": "comb | n=57 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 57,
+      "k": 2
+    },
+    "expected_ans": "1596",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 57 - 2 = 3 k = 2 | r 2: 2, 1 | r 3: 1 + 2 c 0 = 3 | r 4: 3 + 3 c 0 = 6 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:57-2=3k=2",
+    "meta": {
+      "n": 57,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 104,
+      "len_method_b": 1050,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_58_2",
+    "method": "B",
+    "spec": "comb | n=58 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 58,
+      "k": 2
+    },
+    "expected_ans": "1653",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 58 - 2 = 3 k = 2 | r 2: 2, 1 | r 3: 1 + 2 c 0 = 3 | r 4: 3 + 3 c 0 = 6 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:58-2=3k=2",
+    "meta": {
+      "n": 58,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 103,
+      "len_method_b": 1072,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_59_2",
+    "method": "B",
+    "spec": "comb | n=59 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 59,
+      "k": 2
+    },
+    "expected_ans": "1711",
+    "pred_final": "b: s: 59 - 2 = 3 k = 2 | r 2: 29",
+    "full_working_text": "b: s: 59 - 2 = 3 k = 2 | r 2: 29",
+    "gen_tokens": 19,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:59-2=3k=2",
+    "meta": {
+      "n": 59,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 102,
+      "len_method_b": 1094,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_60_2",
+    "method": "B",
+    "spec": "comb | n=60 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 60,
+      "k": 2
+    },
+    "expected_ans": "1770",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 60 - 2 = 3 k = 2 | r 2: 2, 1 | r 3: 1 + 2 c 0 = 3 | r 4: 3 + 3 c 0 = 6 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:60-2=3k=2",
+    "meta": {
+      "n": 60,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 103,
+      "len_method_b": 1116,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_61_2",
+    "method": "B",
+    "spec": "comb | n=61 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 61,
+      "k": 2
+    },
+    "expected_ans": "1830",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 61 - 2 = 3 k = 2 | r 2: 2, 1 | r 3: 1 + 2 c 0 = 3 | r 4: 3 + 3 c 0 = 6 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:61-2=3k=2",
+    "meta": {
+      "n": 61,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 87,
+      "len_method_b": 1138,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_62_2",
+    "method": "B",
+    "spec": "comb | n=62 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 62,
+      "k": 2
+    },
+    "expected_ans": "1891",
+    "pred_final": "ans: 6",
+    "full_working_text": "b: s: 62 - 2 = 4 k = 2 | final: ans: 6",
+    "gen_tokens": 20,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:62-2=4k=2",
+    "meta": {
+      "n": 62,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 101,
+      "len_method_b": 1160,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_63_2",
+    "method": "B",
+    "spec": "comb | n=63 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 63,
+      "k": 2
+    },
+    "expected_ans": "1953",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 63 - 2 = 3 k = 2 | r 2: 2, 1 | r 3: 1 + 2 c 0 = 3 | r 4: 3 + 3 c 0 = 6 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:63-2=3k=2",
+    "meta": {
+      "n": 63,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 103,
+      "len_method_b": 1182,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_64_2",
+    "method": "B",
+    "spec": "comb | n=64 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 64,
+      "k": 2
+    },
+    "expected_ans": "2016",
+    "pred_final": "ans: 6",
+    "full_working_text": "b: s: 64 - 2 = 42 k = 2 | final: ans: 6",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:64-2=42k=2",
+    "meta": {
+      "n": 64,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 102,
+      "len_method_b": 1204,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_65_2",
+    "method": "B",
+    "spec": "comb | n=65 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 65,
+      "k": 2
+    },
+    "expected_ans": "2080",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 65 - 2 = 3 k = 2 | r 2: 2, 1 | r 3: 1 + 2 c 0 = 3 | r 4: 3 + 3 c 0 = 6 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:65-2=3k=2",
+    "meta": {
+      "n": 65,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 102,
+      "len_method_b": 1226,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_66_2",
+    "method": "B",
+    "spec": "comb | n=66 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 66,
+      "k": 2
+    },
+    "expected_ans": "2145",
+    "pred_final": "ans: 6",
+    "full_working_text": "b: s: 66 - 2 = 4 k = 2 | final: ans: 6",
+    "gen_tokens": 20,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:66-2=4k=2",
+    "meta": {
+      "n": 66,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 102,
+      "len_method_b": 1248,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_67_2",
+    "method": "B",
+    "spec": "comb | n=67 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 67,
+      "k": 2
+    },
+    "expected_ans": "2211",
+    "pred_final": "ans: 6",
+    "full_working_text": "b: s: 67 - 2 = 45 k = 2 | final: ans: 6",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:67-2=45k=2",
+    "meta": {
+      "n": 67,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 92,
+      "len_method_b": 1270,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_68_2",
+    "method": "B",
+    "spec": "comb | n=68 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 68,
+      "k": 2
+    },
+    "expected_ans": "2278",
+    "pred_final": "ans: 6",
+    "full_working_text": "b: s: 68 - 2 = 46 k = 2 | final: ans: 6",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:68-2=46k=2",
+    "meta": {
+      "n": 68,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 103,
+      "len_method_b": 1292,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_69_2",
+    "method": "B",
+    "spec": "comb | n=69 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 69,
+      "k": 2
+    },
+    "expected_ans": "2346",
+    "pred_final": "ans: 6",
+    "full_working_text": "b: s: 69 - 2 = 5 k = 2 | final: ans: 6",
+    "gen_tokens": 20,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:69-2=5k=2",
+    "meta": {
+      "n": 69,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 102,
+      "len_method_b": 1314,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_70_2",
+    "method": "B",
+    "spec": "comb | n=70 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 70,
+      "k": 2
+    },
+    "expected_ans": "2415",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 70 - 2 = 5 k = 2 | final: ans: 1",
+    "gen_tokens": 20,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:70-2=5k=2",
+    "meta": {
+      "n": 70,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 102,
+      "len_method_b": 1336,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_71_2",
+    "method": "B",
+    "spec": "comb | n=71 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 71,
+      "k": 2
+    },
+    "expected_ans": "2485",
+    "pred_final": "ans: 7",
+    "full_working_text": "b: s: 71 - 2 = 1 < 2 k = 1 | final: ans: 7",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:71-2=1<2k=1",
+    "meta": {
+      "n": 71,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 88,
+      "len_method_b": 1358,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_72_2",
+    "method": "B",
+    "spec": "comb | n=72 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 72,
+      "k": 2
+    },
+    "expected_ans": "2556",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 72 - 2 = 3 k = 2 | r 2: 2, 1 | r 3: 1 + 2 c 0 = 3 | r 4: 3 + 3 c 0 = 6 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:72-2=3k=2",
+    "meta": {
+      "n": 72,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 102,
+      "len_method_b": 1380,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_73_2",
+    "method": "B",
+    "spec": "comb | n=73 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 73,
+      "k": 2
+    },
+    "expected_ans": "2628",
+    "pred_final": "ans: 7",
+    "full_working_text": "b: s: 73 - 2 = 5 k = 2 | final: ans: 7",
+    "gen_tokens": 20,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:73-2=5k=2",
+    "meta": {
+      "n": 73,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 103,
+      "len_method_b": 1402,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_74_2",
+    "method": "B",
+    "spec": "comb | n=74 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 74,
+      "k": 2
+    },
+    "expected_ans": "2701",
+    "pred_final": "ans: 7",
+    "full_working_text": "b: s: 74 - 2 = 33 k = 2 | final: ans: 7",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:74-2=33k=2",
+    "meta": {
+      "n": 74,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 102,
+      "len_method_b": 1424,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k2_wider_n_75_2",
+    "method": "B",
+    "spec": "comb | n=75 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 75,
+      "k": 2
+    },
+    "expected_ans": "2775",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 75 - 2 = 3 k = 2 | r 2: 2, 1 | r 3: 1 + 2 c 0 = 3 | r 4: 3 + 3 c 0 = 6 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:75-2=3k=2",
+    "meta": {
+      "n": 75,
+      "k": 2,
+      "subset": "heldout_k2_wider_n",
+      "len_method_a": 104,
+      "len_method_b": 1446,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_9_3",
+    "method": "B",
+    "spec": "comb | n=9 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 9,
+      "k": 3
+    },
+    "expected_ans": "84",
+    "pred_final": "ans: 56",
+    "full_working_text": "b: s: 9 - 3 = 6 k = 3 | r 3: 3, 3, 1 | r 4: 3 + 3 c 0 = 6; 1 + 3 c 0 = 4 | r 5: 6 + 4 c 1 = 10; 4 + 6 c 1 = 10 | r 6: 10 + 5 c 00 = 15; 10 + 10 c 00 = 20 | r 7: 15 + 6 c 10 = 21; 20 + 15 c 00 = 35 | r 9: 21 + 7 c 00 = 28; 35 + 21 c 00 = 56 | final: ans: 56",
+    "gen_tokens": 147,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "r9:21+7c00=28;35+21c00=56",
+    "meta": {
+      "n": 9,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 79,
+      "len_method_b": 174,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_11_3",
+    "method": "B",
+    "spec": "comb | n=11 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 11,
+      "k": 3
+    },
+    "expected_ans": "165",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 11 - 3 = 0 < 3 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:11-3=0<3k=0",
+    "meta": {
+      "n": 11,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 95,
+      "len_method_b": 235,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_13_3",
+    "method": "B",
+    "spec": "comb | n=13 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 13,
+      "k": 3
+    },
+    "expected_ans": "286",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 13 - 3 = 0 < 3 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:13-3=0<3k=0",
+    "meta": {
+      "n": 13,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 123,
+      "len_method_b": 298,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_15_3",
+    "method": "B",
+    "spec": "comb | n=15 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 15,
+      "k": 3
+    },
+    "expected_ans": "455",
+    "pred_final": "ans: 15",
+    "full_working_text": "b: s: 15 - 3 = 1 < 3 k = 1 | final: ans: 15",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:15-3=1<3k=1",
+    "meta": {
+      "n": 15,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 133,
+      "len_method_b": 361,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_24_3",
+    "method": "B",
+    "spec": "comb | n=24 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 24,
+      "k": 3
+    },
+    "expected_ans": "2024",
+    "pred_final": "ans: 24",
+    "full_working_text": "b: s: 24 - 3 = 1 < 3 k = 1 | final: ans: 24",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:24-3=1<3k=1",
+    "meta": {
+      "n": 24,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 136,
+      "len_method_b": 690,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_25_3",
+    "method": "B",
+    "spec": "comb | n=25 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 25,
+      "k": 3
+    },
+    "expected_ans": "2300",
+    "pred_final": "ans: 25",
+    "full_working_text": "b: s: 25 - 3 = 1 < 3 k = 1 | final: ans: 25",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:25-3=1<3k=1",
+    "meta": {
+      "n": 25,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 148,
+      "len_method_b": 728,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_33_3",
+    "method": "B",
+    "spec": "comb | n=33 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 33,
+      "k": 3
+    },
+    "expected_ans": "5456",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 33 - 3 = 0 < 3 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:33-3=0<3k=0",
+    "meta": {
+      "n": 33,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 151,
+      "len_method_b": 1032,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_34_3",
+    "method": "B",
+    "spec": "comb | n=34 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 34,
+      "k": 3
+    },
+    "expected_ans": "5984",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 34 - 3 = 0 < 34 k = 0 | final: ans: 1",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:34-3=0<34k=0",
+    "meta": {
+      "n": 34,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 146,
+      "len_method_b": 1070,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_35_3",
+    "method": "B",
+    "spec": "comb | n=35 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 35,
+      "k": 3
+    },
+    "expected_ans": "6545",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 35 - 3 = 0 < 35 k = 0 | final: ans: 1",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:35-3=0<35k=0",
+    "meta": {
+      "n": 35,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 143,
+      "len_method_b": 1108,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_36_3",
+    "method": "B",
+    "spec": "comb | n=36 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 36,
+      "k": 3
+    },
+    "expected_ans": "7140",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 36 - 3 = 0 < 36 k = 0 | final: ans: 1",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:36-3=0<36k=0",
+    "meta": {
+      "n": 36,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 153,
+      "len_method_b": 1146,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_37_3",
+    "method": "B",
+    "spec": "comb | n=37 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 37,
+      "k": 3
+    },
+    "expected_ans": "7770",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 37 - 3 = 0 < 3 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:37-3=0<3k=0",
+    "meta": {
+      "n": 37,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 154,
+      "len_method_b": 1184,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_38_3",
+    "method": "B",
+    "spec": "comb | n=38 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 38,
+      "k": 3
+    },
+    "expected_ans": "8436",
+    "pred_final": "ans: 20",
+    "full_working_text": "b: s: 38 - 3 = 37 k = 3 | r 3: 3, 1 | r 4: 3 + 3 c 0 = 6; 1 + 3 c 0 = 4 | r 5: 6 + 4 c 1 = 10; 4 + 6 c 1 = 10 | r 6: 10 + 5 c 00 = 15; 10 + 10 c 00 = 20 | final: ans: 20",
+    "gen_tokens": 95,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:38-3=37k=3",
+    "meta": {
+      "n": 38,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 155,
+      "len_method_b": 1222,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_39_3",
+    "method": "B",
+    "spec": "comb | n=39 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 39,
+      "k": 3
+    },
+    "expected_ans": "9139",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 39 - 3 = 0 < 3 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:39-3=0<3k=0",
+    "meta": {
+      "n": 39,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 156,
+      "len_method_b": 1260,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_40_3",
+    "method": "B",
+    "spec": "comb | n=40 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 40,
+      "k": 3
+    },
+    "expected_ans": "9880",
+    "pred_final": "ans: 4",
+    "full_working_text": "b: s: 40 - 3 = 19 k = 3 | final: ans: 4",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:40-3=19k=3",
+    "meta": {
+      "n": 40,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 156,
+      "len_method_b": 1298,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_41_3",
+    "method": "B",
+    "spec": "comb | n=41 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 41,
+      "k": 3
+    },
+    "expected_ans": "10660",
+    "pred_final": "ans: 4",
+    "full_working_text": "b: s: 41 - 3 = 18 k = 3 | final: ans: 4",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:41-3=18k=3",
+    "meta": {
+      "n": 41,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 148,
+      "len_method_b": 1338,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_42_3",
+    "method": "B",
+    "spec": "comb | n=42 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 42,
+      "k": 3
+    },
+    "expected_ans": "11480",
+    "pred_final": "ans: 4",
+    "full_working_text": "b: s: 42 - 3 = 19 k = 3 | final: ans: 4",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:42-3=19k=3",
+    "meta": {
+      "n": 42,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 139,
+      "len_method_b": 1379,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_43_3",
+    "method": "B",
+    "spec": "comb | n=43 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 43,
+      "k": 3
+    },
+    "expected_ans": "12341",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 43 - 3 = 0 < 3 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:43-3=0<3k=0",
+    "meta": {
+      "n": 43,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 160,
+      "len_method_b": 1420,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_44_3",
+    "method": "B",
+    "spec": "comb | n=44 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 44,
+      "k": 3
+    },
+    "expected_ans": "13244",
+    "pred_final": "ans: 4",
+    "full_working_text": "b: s: 4 - 3 = 1 < 3 k = 1 | final: ans: 4",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:4-3=1<3k=1",
+    "meta": {
+      "n": 44,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 163,
+      "len_method_b": 1461,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_45_3",
+    "method": "B",
+    "spec": "comb | n=45 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 45,
+      "k": 3
+    },
+    "expected_ans": "14190",
+    "pred_final": "ans: 4",
+    "full_working_text": "b: s: 45 - 3 = 1 < 3 k = 1 | final: ans: 4",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:45-3=1<3k=1",
+    "meta": {
+      "n": 45,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 153,
+      "len_method_b": 1502,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_46_3",
+    "method": "B",
+    "spec": "comb | n=46 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 46,
+      "k": 3
+    },
+    "expected_ans": "15180",
+    "pred_final": "ans: 20",
+    "full_working_text": "b: s: 4 - 3 = 3 k = 3 | r 3: 3, 3, 1 | r 4: 3 + 3 c 0 = 6; 1 + 3 c 0 = 4 | r 5: 6 + 4 c 1 = 10; 4 + 6 c 1 = 10 | r 6: 10 + 5 c 00 = 15; 10 + 10 c 00 = 20 | final: ans: 20",
+    "gen_tokens": 95,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:4-3=3k=3",
+    "meta": {
+      "n": 46,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 150,
+      "len_method_b": 1544,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_47_3",
+    "method": "B",
+    "spec": "comb | n=47 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 47,
+      "k": 3
+    },
+    "expected_ans": "16215",
+    "pred_final": "ans: 4",
+    "full_working_text": "b: s: 47 - 3 = 16 k = 3 | final: ans: 4",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:47-3=16k=3",
+    "meta": {
+      "n": 47,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 164,
+      "len_method_b": 1589,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_48_3",
+    "method": "B",
+    "spec": "comb | n=48 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 48,
+      "k": 3
+    },
+    "expected_ans": "17296",
+    "pred_final": "ans: 56",
+    "full_working_text": "b: s: 4 - 3 = 5 k = 3 | r 3: 3, 3, 1 | r 4: 3 + 3 c 0 = 6; 1 + 3 c 0 = 4 | r 5: 6 + 4 c 1 = 10; 4 + 6 c 1 = 10 | r 6: 10 + 5 c 00 = 15; 10 + 10 c 00 = 20 | r 7: 15 + 6 c 10 = 21; 20 + 15 c 00 = 35 | r 4: 21 + 7 c 00 = 28; 35 + 21 c 00 = 56 | final: ans: 56",
+    "gen_tokens": 147,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:4-3=5k=3",
+    "meta": {
+      "n": 48,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 168,
+      "len_method_b": 1634,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_49_3",
+    "method": "B",
+    "spec": "comb | n=49 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 49,
+      "k": 3
+    },
+    "expected_ans": "18424",
+    "pred_final": "ans: 4",
+    "full_working_text": "b: s: 49 - 3 = 38 k = 1 | final: ans: 4",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:49-3=38k=1",
+    "meta": {
+      "n": 49,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 168,
+      "len_method_b": 1679,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_50_3",
+    "method": "B",
+    "spec": "comb | n=50 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 50,
+      "k": 3
+    },
+    "expected_ans": "19600",
+    "pred_final": "ans: 5",
+    "full_working_text": "b: s: 50 - 3 = 29 k = 3 | final: ans: 5",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:50-3=29k=3",
+    "meta": {
+      "n": 50,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 166,
+      "len_method_b": 1724,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_51_3",
+    "method": "B",
+    "spec": "comb | n=51 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 51,
+      "k": 3
+    },
+    "expected_ans": "20825",
+    "pred_final": "ans: 5",
+    "full_working_text": "b: s: 51 - 3 = 28 k = 3 | final: ans: 5",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:51-3=28k=3",
+    "meta": {
+      "n": 51,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 154,
+      "len_method_b": 1769,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_52_3",
+    "method": "B",
+    "spec": "comb | n=52 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 52,
+      "k": 3
+    },
+    "expected_ans": "22100",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 52 - 3 = 3 k = 3 | r 3: 3, 3, 1 | r 4: 3 + 3 c 0 = 6; 12 + 3 c 0 = 4 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:52-3=3k=3",
+    "meta": {
+      "n": 52,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 142,
+      "len_method_b": 1814,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_53_3",
+    "method": "B",
+    "spec": "comb | n=53 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 53,
+      "k": 3
+    },
+    "expected_ans": "23426",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 53 - 3 = 0 < 3 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:53-3=0<3k=0",
+    "meta": {
+      "n": 53,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 168,
+      "len_method_b": 1859,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_54_3",
+    "method": "B",
+    "spec": "comb | n=54 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 54,
+      "k": 3
+    },
+    "expected_ans": "24804",
+    "pred_final": "ans: 20",
+    "full_working_text": "b: s: 54 - 3 = 3 k = 3 | r 3: 3, 3, 1 | r 4: 3 + 3 c 0 = 6; 14 + 3 c 0 = 4 | r 5: 6 + 4 c 1 = 10; 4 + 6 c 1 = 10 | r 6: 10 + 5 c 00 = 15; 10 + 10 c 00 = 20 | final: ans: 20",
+    "gen_tokens": 97,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:54-3=3k=3",
+    "meta": {
+      "n": 54,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 167,
+      "len_method_b": 1904,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_55_3",
+    "method": "B",
+    "spec": "comb | n=55 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 55,
+      "k": 3
+    },
+    "expected_ans": "26235",
+    "pred_final": "ans: 20",
+    "full_working_text": "b: s: 5 - 3 = 2 k = 3 | r 3: 3, 3, 1 | r 4: 3 + 3 c 0 = 6; 15 + 3 c 0 = 4 | r 5: 6 + 4 c 1 = 10; 45 + 6 c 1 = 10 | r 6: 10 + 5 c 00 = 15; 10 + 10 c 00 = 20 | final: ans: 20",
+    "gen_tokens": 97,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:5-3=2k=3",
+    "meta": {
+      "n": 55,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 168,
+      "len_method_b": 1949,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k3_family_56_3",
+    "method": "B",
+    "spec": "comb | n=56 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 56,
+      "k": 3
+    },
+    "expected_ans": "27720",
+    "pred_final": "ans: 20",
+    "full_working_text": "b: s: 56 - 3 = 3 k = 3 | r 3: 3, 3, 1 | r 4: 3 + 3 c 0 = 6; 16 + 3 c 0 = 4 | r 5: 6 + 4 c 1 = 10; 4 + 6 c 1 = 10 | r 6: 10 + 5 c 00 = 15; 10 + 10 c 00 = 20 | final: ans: 20",
+    "gen_tokens": 97,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:56-3=3k=3",
+    "meta": {
+      "n": 56,
+      "k": 3,
+      "subset": "heldout_k3_family",
+      "len_method_a": 160,
+      "len_method_b": 1994,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_8_6",
+    "method": "B",
+    "spec": "comb | n=8 | k=6",
+    "problem": {
+      "kind": "ncr",
+      "n": 8,
+      "k": 6
+    },
+    "expected_ans": "28",
+    "pred_final": "ans: 8",
+    "full_working_text": "b: s: 8 - 6 = 1 < 6 k = 1 | final: ans: 8",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:8-6=1<6k=1",
+    "meta": {
+      "n": 8,
+      "k": 6,
+      "subset": "heldout_symmetric",
+      "len_method_a": 57,
+      "len_method_b": 106,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_9_7",
+    "method": "B",
+    "spec": "comb | n=9 | k=7",
+    "problem": {
+      "kind": "ncr",
+      "n": 9,
+      "k": 7
+    },
+    "expected_ans": "36",
+    "pred_final": "ans: 9",
+    "full_working_text": "b: s: 9 - 7 = 1 < 7 k = 1 | final: ans: 9",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:9-7=1<7k=1",
+    "meta": {
+      "n": 9,
+      "k": 7,
+      "subset": "heldout_symmetric",
+      "len_method_a": 57,
+      "len_method_b": 120,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_10_8",
+    "method": "B",
+    "spec": "comb | n=10 | k=8",
+    "problem": {
+      "kind": "ncr",
+      "n": 10,
+      "k": 8
+    },
+    "expected_ans": "45",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 10 - 8 = 1 < 8 k = 1 | final: ans: 10",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:10-8=1<8k=1",
+    "meta": {
+      "n": 10,
+      "k": 8,
+      "subset": "heldout_symmetric",
+      "len_method_a": 60,
+      "len_method_b": 136,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_11_9",
+    "method": "B",
+    "spec": "comb | n=11 | k=9",
+    "problem": {
+      "kind": "ncr",
+      "n": 11,
+      "k": 9
+    },
+    "expected_ans": "55",
+    "pred_final": "ans: 11",
+    "full_working_text": "b: s: 11 - 9 = 1 < 9 k = 1 | final: ans: 11",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:11-9=1<9k=1",
+    "meta": {
+      "n": 11,
+      "k": 9,
+      "subset": "heldout_symmetric",
+      "len_method_a": 65,
+      "len_method_b": 152,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_12_10",
+    "method": "B",
+    "spec": "comb | n=12 | k=10",
+    "problem": {
+      "kind": "ncr",
+      "n": 12,
+      "k": 10
+    },
+    "expected_ans": "66",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 12 - 10 = 2 < 10 k = 0 | final: ans: 1",
+    "gen_tokens": 24,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:12-10=2<10k=0",
+    "meta": {
+      "n": 12,
+      "k": 10,
+      "subset": "heldout_symmetric",
+      "len_method_a": 76,
+      "len_method_b": 170,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_13_11",
+    "method": "B",
+    "spec": "comb | n=13 | k=11",
+    "problem": {
+      "kind": "ncr",
+      "n": 13,
+      "k": 11
+    },
+    "expected_ans": "78",
+    "pred_final": "ans: 13",
+    "full_working_text": "b: s: 13 - 11 = 22 k = 1 | final: ans: 13",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:13-11=22k=1",
+    "meta": {
+      "n": 13,
+      "k": 11,
+      "subset": "heldout_symmetric",
+      "len_method_a": 84,
+      "len_method_b": 186,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_14_12",
+    "method": "B",
+    "spec": "comb | n=14 | k=12",
+    "problem": {
+      "kind": "ncr",
+      "n": 14,
+      "k": 12
+    },
+    "expected_ans": "91",
+    "pred_final": "ans: 14",
+    "full_working_text": "b: s: 14 - 12 = 1 < 12 k = 1 | final: ans: 14",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:14-12=1<12k=1",
+    "meta": {
+      "n": 14,
+      "k": 12,
+      "subset": "heldout_symmetric",
+      "len_method_a": 83,
+      "len_method_b": 202,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_15_13",
+    "method": "B",
+    "spec": "comb | n=15 | k=13",
+    "problem": {
+      "kind": "ncr",
+      "n": 15,
+      "k": 13
+    },
+    "expected_ans": "105",
+    "pred_final": "ans: 15",
+    "full_working_text": "b: s: 15 - 13 = 1 < 13 k = 1 | final: ans: 15",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:15-13=1<13k=1",
+    "meta": {
+      "n": 15,
+      "k": 13,
+      "subset": "heldout_symmetric",
+      "len_method_a": 91,
+      "len_method_b": 220,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_16_14",
+    "method": "B",
+    "spec": "comb | n=16 | k=14",
+    "problem": {
+      "kind": "ncr",
+      "n": 16,
+      "k": 14
+    },
+    "expected_ans": "120",
+    "pred_final": "ans: 16",
+    "full_working_text": "b: s: 16 - 14 = 1 < 14 k = 1 | final: ans: 16",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:16-14=1<14k=1",
+    "meta": {
+      "n": 16,
+      "k": 14,
+      "subset": "heldout_symmetric",
+      "len_method_a": 90,
+      "len_method_b": 239,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_17_15",
+    "method": "B",
+    "spec": "comb | n=17 | k=15",
+    "problem": {
+      "kind": "ncr",
+      "n": 17,
+      "k": 15
+    },
+    "expected_ans": "136",
+    "pred_final": "ans: 17",
+    "full_working_text": "b: s: 17 - 15 = 1 < 15 k = 1 | final: ans: 17",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:17-15=1<15k=1",
+    "meta": {
+      "n": 17,
+      "k": 15,
+      "subset": "heldout_symmetric",
+      "len_method_a": 93,
+      "len_method_b": 258,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_18_16",
+    "method": "B",
+    "spec": "comb | n=18 | k=16",
+    "problem": {
+      "kind": "ncr",
+      "n": 18,
+      "k": 16
+    },
+    "expected_ans": "153",
+    "pred_final": "ans: 18",
+    "full_working_text": "b: s: 18 - 16 = 1 < 16 k = 1 | final: ans: 18",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:18-16=1<16k=1",
+    "meta": {
+      "n": 18,
+      "k": 16,
+      "subset": "heldout_symmetric",
+      "len_method_a": 93,
+      "len_method_b": 277,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_19_17",
+    "method": "B",
+    "spec": "comb | n=19 | k=17",
+    "problem": {
+      "kind": "ncr",
+      "n": 19,
+      "k": 17
+    },
+    "expected_ans": "171",
+    "pred_final": "ans: 19",
+    "full_working_text": "b: s: 19 - 17 = 1 < 17 k = 1 | final: ans: 19",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:19-17=1<17k=1",
+    "meta": {
+      "n": 19,
+      "k": 17,
+      "subset": "heldout_symmetric",
+      "len_method_a": 93,
+      "len_method_b": 296,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_20_18",
+    "method": "B",
+    "spec": "comb | n=20 | k=18",
+    "problem": {
+      "kind": "ncr",
+      "n": 20,
+      "k": 18
+    },
+    "expected_ans": "190",
+    "pred_final": "ans: 20",
+    "full_working_text": "b: s: 20 - 18 = 1 < 18 k = 1 | final: ans: 20",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:20-18=1<18k=1",
+    "meta": {
+      "n": 20,
+      "k": 18,
+      "subset": "heldout_symmetric",
+      "len_method_a": 93,
+      "len_method_b": 315,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_21_19",
+    "method": "B",
+    "spec": "comb | n=21 | k=19",
+    "problem": {
+      "kind": "ncr",
+      "n": 21,
+      "k": 19
+    },
+    "expected_ans": "210",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 21 - 19 = 0 < 19 k = 0 | final: ans: 1",
+    "gen_tokens": 24,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:21-19=0<19k=0",
+    "meta": {
+      "n": 21,
+      "k": 19,
+      "subset": "heldout_symmetric",
+      "len_method_a": 78,
+      "len_method_b": 334,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_22_20",
+    "method": "B",
+    "spec": "comb | n=22 | k=20",
+    "problem": {
+      "kind": "ncr",
+      "n": 22,
+      "k": 20
+    },
+    "expected_ans": "231",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 22 - 20 = 2 < 20 k = 0 | final: ans: 1",
+    "gen_tokens": 24,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:22-20=2<20k=0",
+    "meta": {
+      "n": 22,
+      "k": 20,
+      "subset": "heldout_symmetric",
+      "len_method_a": 90,
+      "len_method_b": 353,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_23_21",
+    "method": "B",
+    "spec": "comb | n=23 | k=21",
+    "problem": {
+      "kind": "ncr",
+      "n": 23,
+      "k": 21
+    },
+    "expected_ans": "253",
+    "pred_final": "ans: 23",
+    "full_working_text": "b: s: 23 - 21 = 2 < 21 k = 1 | final: ans: 23",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:23-21=2<21k=1",
+    "meta": {
+      "n": 23,
+      "k": 21,
+      "subset": "heldout_symmetric",
+      "len_method_a": 83,
+      "len_method_b": 372,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_24_22",
+    "method": "B",
+    "spec": "comb | n=24 | k=22",
+    "problem": {
+      "kind": "ncr",
+      "n": 24,
+      "k": 22
+    },
+    "expected_ans": "276",
+    "pred_final": "ans: 24",
+    "full_working_text": "b: s: 24 - 22 = 1 < 22 k = 1 | final: ans: 24",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:24-22=1<22k=1",
+    "meta": {
+      "n": 24,
+      "k": 22,
+      "subset": "heldout_symmetric",
+      "len_method_a": 92,
+      "len_method_b": 391,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_25_23",
+    "method": "B",
+    "spec": "comb | n=25 | k=23",
+    "problem": {
+      "kind": "ncr",
+      "n": 25,
+      "k": 23
+    },
+    "expected_ans": "300",
+    "pred_final": "ans: 25",
+    "full_working_text": "b: s: 25 - 23 = 1 < 23 k = 1 | final: ans: 25",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:25-23=1<23k=1",
+    "meta": {
+      "n": 25,
+      "k": 23,
+      "subset": "heldout_symmetric",
+      "len_method_a": 92,
+      "len_method_b": 410,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_9_6",
+    "method": "B",
+    "spec": "comb | n=9 | k=6",
+    "problem": {
+      "kind": "ncr",
+      "n": 9,
+      "k": 6
+    },
+    "expected_ans": "84",
+    "pred_final": "ans: 9",
+    "full_working_text": "b: s: 9 - 6 = 1 < 6 k = 1 | final: ans: 9",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:9-6=1<6k=1",
+    "meta": {
+      "n": 9,
+      "k": 6,
+      "subset": "heldout_symmetric",
+      "len_method_a": 81,
+      "len_method_b": 176,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_10_7",
+    "method": "B",
+    "spec": "comb | n=10 | k=7",
+    "problem": {
+      "kind": "ncr",
+      "n": 10,
+      "k": 7
+    },
+    "expected_ans": "120",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 10 - 7 = 1 < 7 k = 1 | final: ans: 10",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:10-7=1<7k=1",
+    "meta": {
+      "n": 10,
+      "k": 7,
+      "subset": "heldout_symmetric",
+      "len_method_a": 84,
+      "len_method_b": 206,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_11_8",
+    "method": "B",
+    "spec": "comb | n=11 | k=8",
+    "problem": {
+      "kind": "ncr",
+      "n": 11,
+      "k": 8
+    },
+    "expected_ans": "165",
+    "pred_final": "ans: 11",
+    "full_working_text": "b: s: 11 - 8 = 1 < 8 k = 1 | final: ans: 11",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:11-8=1<8k=1",
+    "meta": {
+      "n": 11,
+      "k": 8,
+      "subset": "heldout_symmetric",
+      "len_method_a": 97,
+      "len_method_b": 237,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_12_9",
+    "method": "B",
+    "spec": "comb | n=12 | k=9",
+    "problem": {
+      "kind": "ncr",
+      "n": 12,
+      "k": 9
+    },
+    "expected_ans": "220",
+    "pred_final": "ans: 12",
+    "full_working_text": "b: s: 12 - 9 = 1 < 9 k = 1 | final: ans: 12",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:12-9=1<9k=1",
+    "meta": {
+      "n": 12,
+      "k": 9,
+      "subset": "heldout_symmetric",
+      "len_method_a": 103,
+      "len_method_b": 268,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_13_10",
+    "method": "B",
+    "spec": "comb | n=13 | k=10",
+    "problem": {
+      "kind": "ncr",
+      "n": 13,
+      "k": 10
+    },
+    "expected_ans": "286",
+    "pred_final": "ans: 13",
+    "full_working_text": "b: s: 13 - 10 = 3 k = 1 | final: ans: 13",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:13-10=3k=1",
+    "meta": {
+      "n": 13,
+      "k": 10,
+      "subset": "heldout_symmetric",
+      "len_method_a": 126,
+      "len_method_b": 301,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_14_11",
+    "method": "B",
+    "spec": "comb | n=14 | k=11",
+    "problem": {
+      "kind": "ncr",
+      "n": 14,
+      "k": 11
+    },
+    "expected_ans": "364",
+    "pred_final": "ans: 14",
+    "full_working_text": "b: s: 14 - 11 = 1 < 11 k = 1 | final: ans: 14",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:14-11=1<11k=1",
+    "meta": {
+      "n": 14,
+      "k": 11,
+      "subset": "heldout_symmetric",
+      "len_method_a": 136,
+      "len_method_b": 332,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_15_12",
+    "method": "B",
+    "spec": "comb | n=15 | k=12",
+    "problem": {
+      "kind": "ncr",
+      "n": 15,
+      "k": 12
+    },
+    "expected_ans": "455",
+    "pred_final": "ans: 15",
+    "full_working_text": "b: s: 15 - 12 = 3 < 12 k = 1 | final: ans: 15",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:15-12=3<12k=1",
+    "meta": {
+      "n": 15,
+      "k": 12,
+      "subset": "heldout_symmetric",
+      "len_method_a": 136,
+      "len_method_b": 364,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_16_13",
+    "method": "B",
+    "spec": "comb | n=16 | k=13",
+    "problem": {
+      "kind": "ncr",
+      "n": 16,
+      "k": 13
+    },
+    "expected_ans": "560",
+    "pred_final": "ans: 16",
+    "full_working_text": "b: s: 16 - 13 = 1 < 13 k = 1 | final: ans: 16",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:16-13=1<13k=1",
+    "meta": {
+      "n": 16,
+      "k": 13,
+      "subset": "heldout_symmetric",
+      "len_method_a": 135,
+      "len_method_b": 399,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_17_14",
+    "method": "B",
+    "spec": "comb | n=17 | k=14",
+    "problem": {
+      "kind": "ncr",
+      "n": 17,
+      "k": 14
+    },
+    "expected_ans": "680",
+    "pred_final": "ans: 17",
+    "full_working_text": "b: s: 17 - 14 = 1 < 14 k = 1 | final: ans: 17",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:17-14=1<14k=1",
+    "meta": {
+      "n": 17,
+      "k": 14,
+      "subset": "heldout_symmetric",
+      "len_method_a": 139,
+      "len_method_b": 434,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_18_15",
+    "method": "B",
+    "spec": "comb | n=18 | k=15",
+    "problem": {
+      "kind": "ncr",
+      "n": 18,
+      "k": 15
+    },
+    "expected_ans": "816",
+    "pred_final": "ans: 18",
+    "full_working_text": "b: s: 18 - 15 = 1 < 15 k = 1 | final: ans: 18",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:18-15=1<15k=1",
+    "meta": {
+      "n": 18,
+      "k": 15,
+      "subset": "heldout_symmetric",
+      "len_method_a": 139,
+      "len_method_b": 469,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_19_16",
+    "method": "B",
+    "spec": "comb | n=19 | k=16",
+    "problem": {
+      "kind": "ncr",
+      "n": 19,
+      "k": 16
+    },
+    "expected_ans": "969",
+    "pred_final": "ans: 19",
+    "full_working_text": "b: s: 19 - 16 = 1 < 16 k = 1 | final: ans: 19",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:19-16=1<16k=1",
+    "meta": {
+      "n": 19,
+      "k": 16,
+      "subset": "heldout_symmetric",
+      "len_method_a": 140,
+      "len_method_b": 504,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_symmetric_20_17",
+    "method": "B",
+    "spec": "comb | n=20 | k=17",
+    "problem": {
+      "kind": "ncr",
+      "n": 20,
+      "k": 17
+    },
+    "expected_ans": "1140",
+    "pred_final": "ans: 20",
+    "full_working_text": "b: s: 20 - 17 = 1 < 17 k = 1 | final: ans: 20",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:20-17=1<17k=1",
+    "meta": {
+      "n": 20,
+      "k": 17,
+      "subset": "heldout_symmetric",
+      "len_method_a": 146,
+      "len_method_b": 541,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k1_and_k4_51_1",
+    "method": "B",
+    "spec": "comb | n=51 | k=1",
+    "problem": {
+      "kind": "ncr",
+      "n": 51,
+      "k": 1
+    },
+    "expected_ans": "51",
+    "pred_final": "ans: 5",
+    "full_working_text": "b: s: 51 - 1 = 40 k = 1 | final: ans: 5",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:51-1=40k=1",
+    "meta": {
+      "n": 51,
+      "k": 1,
+      "subset": "heldout_k1_and_k4",
+      "len_method_a": 23,
+      "len_method_b": 23,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k1_and_k4_8_4",
+    "method": "B",
+    "spec": "comb | n=8 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 8,
+      "k": 4
+    },
+    "expected_ans": "70",
+    "pred_final": "ans: 56",
+    "full_working_text": "b: s: 8 - 4 = 6 k = 4 | r 4: 3, 3, 1 | r 4: 3 + 3 c 0 = 6; 1 + 4 c 0 = 4 | r 5: 6 + 4 c 1 = 10; 4 + 6 c 1 = 10 | r 6: 10 + 5 c 00 = 15; 10 + 10 c 00 = 20 | r 7: 15 + 6 c 10 = 21; 20 + 15 c 00 = 35 | r 8: 21 + 7 c 00 = 28; 35 + 21 c 00 = 56 | final: ans: 56",
+    "gen_tokens": 147,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:8-4=6k=4",
+    "meta": {
+      "n": 8,
+      "k": 4,
+      "subset": "heldout_k1_and_k4",
+      "len_method_a": 123,
+      "len_method_b": 174,
+      "fits_192_a": true,
+      "fits_192_b": true
+    }
+  },
+  {
+    "id": "step3_heldout_k1_and_k4_9_4",
+    "method": "B",
+    "spec": "comb | n=9 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 9,
+      "k": 4
+    },
+    "expected_ans": "126",
+    "pred_final": "ans: 9",
+    "full_working_text": "b: s: 9 - 4 = 5 k = 4 | final: ans: 9",
+    "gen_tokens": 19,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "missing row init",
+    "meta": {
+      "n": 9,
+      "k": 4,
+      "subset": "heldout_k1_and_k4",
+      "len_method_a": 132,
+      "len_method_b": 214,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k1_and_k4_10_4",
+    "method": "B",
+    "spec": "comb | n=10 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 10,
+      "k": 4
+    },
+    "expected_ans": "210",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 10 - 4 = 1 < 4 k = 1 | final: ans: 10",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:10-4=1<4k=1",
+    "meta": {
+      "n": 10,
+      "k": 4,
+      "subset": "heldout_k1_and_k4",
+      "len_method_a": 134,
+      "len_method_b": 258,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k1_and_k4_11_4",
+    "method": "B",
+    "spec": "comb | n=11 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 11,
+      "k": 4
+    },
+    "expected_ans": "330",
+    "pred_final": "ans: 11",
+    "full_working_text": "b: s: 11 - 4 = 1 < 4 k = 1 | final: ans: 11",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:11-4=1<4k=1",
+    "meta": {
+      "n": 11,
+      "k": 4,
+      "subset": "heldout_k1_and_k4",
+      "len_method_a": 154,
+      "len_method_b": 305,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k1_and_k4_12_4",
+    "method": "B",
+    "spec": "comb | n=12 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 12,
+      "k": 4
+    },
+    "expected_ans": "495",
+    "pred_final": "ans: 12",
+    "full_working_text": "b: s: 12 - 4 = 1 < 4 k = 1 | final: ans: 12",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:12-4=1<4k=1",
+    "meta": {
+      "n": 12,
+      "k": 4,
+      "subset": "heldout_k1_and_k4",
+      "len_method_a": 160,
+      "len_method_b": 352,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "step3_heldout_k1_and_k4_13_4",
+    "method": "B",
+    "spec": "comb | n=13 | k=4",
+    "problem": {
+      "kind": "ncr",
+      "n": 13,
+      "k": 4
+    },
+    "expected_ans": "715",
+    "pred_final": "ans: 13",
+    "full_working_text": "b: s: 13 - 4 = 1 < 4 k = 1 | final: ans: 13",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:13-4=1<4k=1",
+    "meta": {
+      "n": 13,
+      "k": 4,
+      "subset": "heldout_k1_and_k4",
+      "len_method_a": 173,
+      "len_method_b": 399,
+      "fits_192_a": true,
+      "fits_192_b": false
+    }
+  },
+  {
+    "id": "diag_comb_17_3",
+    "method": "B",
+    "spec": "comb | n=17 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 17,
+      "k": 3
+    },
+    "expected_ans": "680",
+    "pred_final": "ans: 17",
+    "full_working_text": "b: s: 17 - 3 = 1 < 3 k = 1 | final: ans: 17",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:17-3=1<3k=1",
+    "meta": {
+      "n": 17,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_19_3",
+    "method": "B",
+    "spec": "comb | n=19 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 19,
+      "k": 3
+    },
+    "expected_ans": "969",
+    "pred_final": "ans: 19",
+    "full_working_text": "b: s: 19 - 3 = 18 k = 1 | final: ans: 19",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:19-3=18k=1",
+    "meta": {
+      "n": 19,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_50_2",
+    "method": "B",
+    "spec": "comb | n=50 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 50,
+      "k": 2
+    },
+    "expected_ans": "1225",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 50 - 2 = 3 k = 2 | r 2: 2, 1 | r 3: 1 + 2 c 0 = 3 | r 4: 3 + 3 c 0 = 6 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:50-2=3k=2",
+    "meta": {
+      "n": 50,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_18_3",
+    "method": "B",
+    "spec": "comb | n=18 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 18,
+      "k": 3
+    },
+    "expected_ans": "816",
+    "pred_final": "ans: 18",
+    "full_working_text": "b: s: 18 - 3 = 1 < 3 k = 1 | final: ans: 18",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:18-3=1<3k=1",
+    "meta": {
+      "n": 18,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_47_2",
+    "method": "B",
+    "spec": "comb | n=47 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 47,
+      "k": 2
+    },
+    "expected_ans": "1081",
+    "pred_final": "ans: 4",
+    "full_working_text": "b: s: 47 - 2 = 25 k = 2 | final: ans: 4",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:47-2=25k=2",
+    "meta": {
+      "n": 47,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_32_3",
+    "method": "B",
+    "spec": "comb | n=32 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 32,
+      "k": 3
+    },
+    "expected_ans": "4960",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 32 - 3 = 0 < 3 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:32-3=0<3k=0",
+    "meta": {
+      "n": 32,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_27_3",
+    "method": "B",
+    "spec": "comb | n=27 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 27,
+      "k": 3
+    },
+    "expected_ans": "2925",
+    "pred_final": "ans: 27",
+    "full_working_text": "b: s: 27 - 3 = 14 k = 3 | final: ans: 27",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:27-3=14k=3",
+    "meta": {
+      "n": 27,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_37_2",
+    "method": "B",
+    "spec": "comb | n=37 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 37,
+      "k": 2
+    },
+    "expected_ans": "666",
+    "pred_final": "ans: 37",
+    "full_working_text": "b: s: 37 - 2 = 1 < 22 k = 1 | final: ans: 37",
+    "gen_tokens": 24,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:37-2=1<22k=1",
+    "meta": {
+      "n": 37,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_45_2",
+    "method": "B",
+    "spec": "comb | n=45 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 45,
+      "k": 2
+    },
+    "expected_ans": "990",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 45 - 2 = 3 k = 2 | r 2: 2, 1 | r 3: 1 + 2 c 0 = 3 | r 4: 3 + 3 c 0 = 6 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:45-2=3k=2",
+    "meta": {
+      "n": 45,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_30_3",
+    "method": "B",
+    "spec": "comb | n=30 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 30,
+      "k": 3
+    },
+    "expected_ans": "4060",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 30 - 3 = 0 < 3 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:30-3=0<3k=0",
+    "meta": {
+      "n": 30,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_27_2",
+    "method": "B",
+    "spec": "comb | n=27 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 27,
+      "k": 2
+    },
+    "expected_ans": "351",
+    "pred_final": "ans: 27",
+    "full_working_text": "b: s: 27 - 2 = 15 k = 1 | final: ans: 27",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:27-2=15k=1",
+    "meta": {
+      "n": 27,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_25_2",
+    "method": "B",
+    "spec": "comb | n=25 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 25,
+      "k": 2
+    },
+    "expected_ans": "300",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 25 - 2 = 3 k = 2 | r 2: 2, 1 | r 3: 1 + 2 c 0 = 3 | r 4: 3 + 3 c 0 = 6 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:25-2=3k=2",
+    "meta": {
+      "n": 25,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_49_2",
+    "method": "B",
+    "spec": "comb | n=49 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 49,
+      "k": 2
+    },
+    "expected_ans": "1176",
+    "pred_final": "ans: 10",
+    "full_working_text": "b: s: 49 - 2 = 3 k = 2 | r 2: 2, 1 | r 3: 1 + 2 c 0 = 3 | r 4: 3 + 3 c 0 = 6 | r 5: 6 + 4 c 1 = 10 | final: ans: 10",
+    "gen_tokens": 62,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:49-2=3k=2",
+    "meta": {
+      "n": 49,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_16_3",
+    "method": "B",
+    "spec": "comb | n=16 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 16,
+      "k": 3
+    },
+    "expected_ans": "560",
+    "pred_final": "ans: 16",
+    "full_working_text": "b: s: 16 - 3 = 1 < 3 k = 1 | final: ans: 16",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:16-3=1<3k=1",
+    "meta": {
+      "n": 16,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_31_3",
+    "method": "B",
+    "spec": "comb | n=31 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 31,
+      "k": 3
+    },
+    "expected_ans": "4495",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 31 - 3 = 0 < 31 k = 0 | final: ans: 1",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:31-3=0<31k=0",
+    "meta": {
+      "n": 31,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_38_2",
+    "method": "B",
+    "spec": "comb | n=38 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 38,
+      "k": 2
+    },
+    "expected_ans": "703",
+    "pred_final": "ans: 38",
+    "full_working_text": "b: s: 38 - 2 = 27 k = 1 | final: ans: 38",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:38-2=27k=1",
+    "meta": {
+      "n": 38,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_28_3",
+    "method": "B",
+    "spec": "comb | n=28 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 28,
+      "k": 3
+    },
+    "expected_ans": "3276",
+    "pred_final": "ans: 28",
+    "full_working_text": "b: s: 28 - 3 = 1 < 3 k = 1 | final: ans: 28",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:28-3=1<3k=1",
+    "meta": {
+      "n": 28,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_22_2",
+    "method": "B",
+    "spec": "comb | n=22 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 22,
+      "k": 2
+    },
+    "expected_ans": "231",
+    "pred_final": "ans: 22",
+    "full_working_text": "b: s: 22 - 2 = 1 < 2 k = 1 | final: ans: 22",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:22-2=1<2k=1",
+    "meta": {
+      "n": 22,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_21_3",
+    "method": "B",
+    "spec": "comb | n=21 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 21,
+      "k": 3
+    },
+    "expected_ans": "1330",
+    "pred_final": "ans: 21",
+    "full_working_text": "b: s: 21 - 3 = 18 k = 1 | final: ans: 21",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:21-3=18k=1",
+    "meta": {
+      "n": 21,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_26_3",
+    "method": "B",
+    "spec": "comb | n=26 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 26,
+      "k": 3
+    },
+    "expected_ans": "2600",
+    "pred_final": "ans: 26",
+    "full_working_text": "b: s: 26 - 3 = 1 < 3 k = 1 | final: ans: 26",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:26-3=1<3k=1",
+    "meta": {
+      "n": 26,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_22_3",
+    "method": "B",
+    "spec": "comb | n=22 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 22,
+      "k": 3
+    },
+    "expected_ans": "1540",
+    "pred_final": "ans: 22",
+    "full_working_text": "b: s: 22 - 3 = 1 < 3 k = 1 | final: ans: 22",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:22-3=1<3k=1",
+    "meta": {
+      "n": 22,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_29_2",
+    "method": "B",
+    "spec": "comb | n=29 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 29,
+      "k": 2
+    },
+    "expected_ans": "406",
+    "pred_final": "ans: 29",
+    "full_working_text": "b: s: 29 - 2 = 27 k = 1 | final: ans: 29",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:29-2=27k=1",
+    "meta": {
+      "n": 29,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_41_2",
+    "method": "B",
+    "spec": "comb | n=41 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 41,
+      "k": 2
+    },
+    "expected_ans": "820",
+    "pred_final": "ans: 41",
+    "full_working_text": "b: s: 41 - 2 = 1 < 22 k = 1 | final: ans: 41",
+    "gen_tokens": 24,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:41-2=1<22k=1",
+    "meta": {
+      "n": 41,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_23_3",
+    "method": "B",
+    "spec": "comb | n=23 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 23,
+      "k": 3
+    },
+    "expected_ans": "1771",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 23 - 3 = 0 < 3 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:23-3=0<3k=0",
+    "meta": {
+      "n": 23,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_26_2",
+    "method": "B",
+    "spec": "comb | n=26 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 26,
+      "k": 2
+    },
+    "expected_ans": "325",
+    "pred_final": "ans: 26",
+    "full_working_text": "b: s: 26 - 2 = 25 k = 2 | final: ans: 26",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:26-2=25k=2",
+    "meta": {
+      "n": 26,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_31_2",
+    "method": "B",
+    "spec": "comb | n=31 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 31,
+      "k": 2
+    },
+    "expected_ans": "465",
+    "pred_final": "ans: 31",
+    "full_working_text": "b: s: 31 - 2 = 1 < 2 k = 1 | final: ans: 31",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:31-2=1<2k=1",
+    "meta": {
+      "n": 31,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_34_2",
+    "method": "B",
+    "spec": "comb | n=34 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 34,
+      "k": 2
+    },
+    "expected_ans": "561",
+    "pred_final": "ans: 34",
+    "full_working_text": "b: s: 34 - 2 = 1 < 22 k = 1 | final: ans: 34",
+    "gen_tokens": 24,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:34-2=1<22k=1",
+    "meta": {
+      "n": 34,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_35_2",
+    "method": "B",
+    "spec": "comb | n=35 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 35,
+      "k": 2
+    },
+    "expected_ans": "595",
+    "pred_final": "ans: 35",
+    "full_working_text": "b: s: 35 - 2 = 1 < 22 k = 1 | final: ans: 35",
+    "gen_tokens": 24,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:35-2=1<22k=1",
+    "meta": {
+      "n": 35,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_30_2",
+    "method": "B",
+    "spec": "comb | n=30 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 30,
+      "k": 2
+    },
+    "expected_ans": "435",
+    "pred_final": "ans: 30",
+    "full_working_text": "b: s: 30 - 2 = 19 k = 1 | final: ans: 30",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:30-2=19k=1",
+    "meta": {
+      "n": 30,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_48_2",
+    "method": "B",
+    "spec": "comb | n=48 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 48,
+      "k": 2
+    },
+    "expected_ans": "1128",
+    "pred_final": "ans: 4",
+    "full_working_text": "b: s: 48 - 2 = 26 k = 2 | final: ans: 4",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:48-2=26k=2",
+    "meta": {
+      "n": 48,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_21_2",
+    "method": "B",
+    "spec": "comb | n=21 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 21,
+      "k": 2
+    },
+    "expected_ans": "210",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 21 - 2 = 0 < 2 k = 0 | final: ans: 1",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:21-2=0<2k=0",
+    "meta": {
+      "n": 21,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_42_2",
+    "method": "B",
+    "spec": "comb | n=42 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 42,
+      "k": 2
+    },
+    "expected_ans": "861",
+    "pred_final": "ans: 42",
+    "full_working_text": "b: s: 42 - 2 = 1 < 22 k = 1 | final: ans: 42",
+    "gen_tokens": 24,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:42-2=1<22k=1",
+    "meta": {
+      "n": 42,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_44_2",
+    "method": "B",
+    "spec": "comb | n=44 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 44,
+      "k": 2
+    },
+    "expected_ans": "946",
+    "pred_final": "ans: 4",
+    "full_working_text": "b: s: 4 - 2 = 23 k = 2 | final: ans: 4",
+    "gen_tokens": 20,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:4-2=23k=2",
+    "meta": {
+      "n": 44,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_24_2",
+    "method": "B",
+    "spec": "comb | n=24 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 24,
+      "k": 2
+    },
+    "expected_ans": "276",
+    "pred_final": "ans: 24",
+    "full_working_text": "b: s: 24 - 2 = 23 k = 2 | final: ans: 24",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:24-2=23k=2",
+    "meta": {
+      "n": 24,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_46_2",
+    "method": "B",
+    "spec": "comb | n=46 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 46,
+      "k": 2
+    },
+    "expected_ans": "1035",
+    "pred_final": "ans: 4",
+    "full_working_text": "b: s: 46 - 2 = 25 k = 2 | final: ans: 4",
+    "gen_tokens": 21,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:46-2=25k=2",
+    "meta": {
+      "n": 46,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_36_2",
+    "method": "B",
+    "spec": "comb | n=36 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 36,
+      "k": 2
+    },
+    "expected_ans": "630",
+    "pred_final": "ans: 36",
+    "full_working_text": "b: s: 36 - 2 = 1 < 22 k = 1 | final: ans: 36",
+    "gen_tokens": 24,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:36-2=1<22k=1",
+    "meta": {
+      "n": 36,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_20_3",
+    "method": "B",
+    "spec": "comb | n=20 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 20,
+      "k": 3
+    },
+    "expected_ans": "1140",
+    "pred_final": "ans: 20",
+    "full_working_text": "b: s: 20 - 3 = 19 k = 1 | final: ans: 20",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:20-3=19k=1",
+    "meta": {
+      "n": 20,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_23_2",
+    "method": "B",
+    "spec": "comb | n=23 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 23,
+      "k": 2
+    },
+    "expected_ans": "253",
+    "pred_final": "ans: 23",
+    "full_working_text": "b: s: 23 - 22 = 1 < 22 k = 1 | final: ans: 23",
+    "gen_tokens": 25,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:23-22=1<22k=1",
+    "meta": {
+      "n": 23,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_20_2",
+    "method": "B",
+    "spec": "comb | n=20 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 20,
+      "k": 2
+    },
+    "expected_ans": "190",
+    "pred_final": "ans: 1",
+    "full_working_text": "b: s: 20 - 20 = 0 < 20 k = 0 | final: ans: 1",
+    "gen_tokens": 24,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:20-20=0<20k=0",
+    "meta": {
+      "n": 20,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_33_2",
+    "method": "B",
+    "spec": "comb | n=33 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 33,
+      "k": 2
+    },
+    "expected_ans": "528",
+    "pred_final": "ans: 33",
+    "full_working_text": "b: s: 33 - 2 = 1 < 22 k = 1 | final: ans: 33",
+    "gen_tokens": 24,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:33-2=1<22k=1",
+    "meta": {
+      "n": 33,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_32_2",
+    "method": "B",
+    "spec": "comb | n=32 | k=2",
+    "problem": {
+      "kind": "ncr",
+      "n": 32,
+      "k": 2
+    },
+    "expected_ans": "496",
+    "pred_final": "ans: 32",
+    "full_working_text": "b: s: 32 - 2 = 1 < 2 k = 1 | final: ans: 32",
+    "gen_tokens": 23,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:32-2=1<2k=1",
+    "meta": {
+      "n": 32,
+      "k": 2,
+      "comb_tag": "k2",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  },
+  {
+    "id": "diag_comb_29_3",
+    "method": "B",
+    "spec": "comb | n=29 | k=3",
+    "problem": {
+      "kind": "ncr",
+      "n": 29,
+      "k": 3
+    },
+    "expected_ans": "3654",
+    "pred_final": "ans: 29",
+    "full_working_text": "b: s: 29 - 3 = 28 k = 1 | final: ans: 29",
+    "gen_tokens": 22,
+    "hit_eos": true,
+    "error_bucket": "wrong_symmetry_or_setup",
+    "error_detail": "s:29-3=28k=1",
+    "meta": {
+      "n": 29,
+      "k": 3,
+      "comb_tag": "k3",
+      "comb_subset": "unseen_k2_k3_wider_n",
+      "in_run25_train": false
+    }
+  }
+]

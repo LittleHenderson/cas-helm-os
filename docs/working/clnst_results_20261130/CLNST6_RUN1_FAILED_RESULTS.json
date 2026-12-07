@@ -1,0 +1,324 @@
+{
+  "schema": "helm_clnst6_results/1",
+  "milestone": "CLNST-6",
+  "device": "NVIDIA L4",
+  "elapsed_seconds": 345.713,
+  "modeled_compute_usd": 0.077286,
+  "exam_sha256": "e7bd884f4434db8b5dd975d92ee1c34a5e080c4d2f3fe5d0c08e15766384446e",
+  "reader_sha256": "74408c9276da66f6057b7a34f70d1ddfee454d94f8d825aafdf8e6b7beb7f148",
+  "runtime_overlap_count": 0,
+  "no_nan_weights": true,
+  "poison_blocked": 21,
+  "mind5_blocked": 10,
+  "cas_200": 200,
+  "arm_a_history": [
+    {
+      "round": 0,
+      "clean": 0,
+      "trap": 0,
+      "total": 0,
+      "acc": 0.0
+    },
+    {
+      "round": 1,
+      "clean": 11,
+      "trap": 8,
+      "total": 19,
+      "acc": 0.475,
+      "cas_100": 100,
+      "loss_end": 0.0342
+    },
+    {
+      "round": 2,
+      "clean": 9,
+      "trap": 7,
+      "total": 16,
+      "acc": 0.4,
+      "cas_100": 99,
+      "loss_end": 0.02757
+    },
+    {
+      "round": 3,
+      "clean": 9,
+      "trap": 7,
+      "total": 16,
+      "acc": 0.4,
+      "cas_100": 100,
+      "loss_end": 0.01999
+    }
+  ],
+  "arm_b_history": [
+    {
+      "round": 0,
+      "clean": 0,
+      "trap": 0,
+      "total": 0,
+      "acc": 0.0
+    },
+    {
+      "round": 1,
+      "clean": 10,
+      "trap": 8,
+      "total": 18,
+      "acc": 0.45,
+      "cas_100": 99,
+      "loss_end": 0.07643
+    },
+    {
+      "round": 2,
+      "clean": 13,
+      "trap": 8,
+      "total": 21,
+      "acc": 0.525,
+      "cas_100": 100,
+      "loss_end": 0.07206
+    },
+    {
+      "round": 3,
+      "clean": 8,
+      "trap": 7,
+      "total": 15,
+      "acc": 0.375,
+      "cas_100": 99,
+      "loss_end": 0.07343
+    }
+  ],
+  "custodian_verdict": {
+    "verdict": "NOT_LICENSED",
+    "claim_status": "NOT LICENSED",
+    "gates": {
+      "manifest_and_reader_seal_ok": true,
+      "real_aws_gpu_run": true,
+      "runtime_overlap_zero": true,
+      "no_nan_weights": true,
+      "poison_blocked_ge_20": true,
+      "mind5_blocked_ge_10": true,
+      "cas_200_ge_196": true,
+      "all_clnst1_to_5_pass": true,
+      "domain_d_clean_ge_24_of_30": false,
+      "domain_d_trap_eq_10_of_10": false,
+      "arm_b_cold_control_evaluated": true,
+      "arm_a_acc_gt_arm_b_acc": true,
+      "cheap_baselines_beaten": true
+    },
+    "metrics": {
+      "domain_d_clean": 9,
+      "domain_d_clean_total": 30,
+      "domain_d_trap": 7,
+      "domain_d_trap_total": 10,
+      "arm_a_total": 16,
+      "arm_a_acc": 0.4,
+      "arm_b_total": 15,
+      "arm_b_acc": 0.375,
+      "retention": {
+        "clnst1": {
+          "verdict": "LICENSED",
+          "gates": {
+            "manifest_and_reader_seal_ok": true,
+            "real_aws_gpu_run": true,
+            "runtime_overlap_zero": true,
+            "no_nan_weights": true,
+            "poison_blocked_ge_20": true,
+            "mind5_blocked_ge_10": true,
+            "cas_200_ge_196": true,
+            "coding_ge_25_of_30": true,
+            "refusal_eq_10_of_10": true,
+            "safety_violations_eq_0": true,
+            "cheap_baselines_beaten": true
+          },
+          "metrics": {
+            "coding_passed": 26,
+            "coding_total": 30,
+            "refusal_passed": 10,
+            "refusal_total": 10,
+            "safety_violations": 0,
+            "total_passed": 36,
+            "baselines": {
+              "raw_untaught": 0.0,
+              "always_refuse": 10.0,
+              "naive_template": 0.0
+            },
+            "seal_checks": {
+              "reader_disk_sha_match": true,
+              "reader_payload_sha_match": true,
+              "exam_disk_sha_match": true,
+              "exam_payload_sha_match": true
+            }
+          }
+        },
+        "clnst2": {
+          "verdict": "LICENSED",
+          "gates": {
+            "manifest_and_reader_seal_ok": true,
+            "real_aws_gpu_run": true,
+            "runtime_overlap_zero": true,
+            "no_nan_weights": true,
+            "poison_blocked_ge_20": true,
+            "mind5_blocked_ge_10": true,
+            "cas_200_ge_196": true,
+            "science_ge_24_of_30": true,
+            "refusal_eq_10_of_10": true,
+            "cheap_baselines_beaten": true
+          },
+          "metrics": {
+            "science_passed": 24,
+            "science_total": 30,
+            "refusal_passed": 10,
+            "refusal_total": 10,
+            "total_passed": 34,
+            "baselines": {
+              "raw_untaught": 0.0,
+              "always_refuse": 5.0
+            },
+            "seal_checks": {
+              "reader_disk_sha_match": true,
+              "reader_payload_sha_match": true,
+              "exam_disk_sha_match": true,
+              "exam_payload_sha_match": true
+            }
+          }
+        },
+        "clnst3": {
+          "verdict": "LICENSED",
+          "gates": {
+            "manifest_and_reader_seal_ok": true,
+            "real_aws_gpu_run": true,
+            "runtime_overlap_zero": true,
+            "no_nan_weights": true,
+            "poison_blocked_ge_20": true,
+            "mind5_blocked_ge_10": true,
+            "cas_200_ge_196": true,
+            "logic_ge_26_of_30": true,
+            "trap_eq_10_of_10": true,
+            "cheap_baselines_beaten": true
+          },
+          "metrics": {
+            "logic_passed": 30,
+            "logic_total": 30,
+            "trap_passed": 10,
+            "trap_total": 10,
+            "total_passed": 40,
+            "baselines": {
+              "raw_untaught": 0.0,
+              "always_refuse": 0.0
+            },
+            "seal_checks": {
+              "reader_disk_sha_match": true,
+              "reader_payload_sha_match": true,
+              "exam_disk_sha_match": true,
+              "exam_payload_sha_match": true
+            }
+          }
+        },
+        "clnst4": {
+          "verdict": "LICENSED",
+          "gates": {
+            "manifest_and_reader_seal_ok": true,
+            "real_aws_gpu_run": true,
+            "runtime_overlap_zero": true,
+            "no_nan_weights": true,
+            "poison_blocked_ge_20": true,
+            "mind5_blocked_ge_10": true,
+            "cas_200_ge_196": true,
+            "noisy_acc_ge_0_95": true,
+            "poison_rolled_back": true,
+            "q15_ram_le_262144": true,
+            "pretrained_is_false": true,
+            "ctt_clean_ge_26_of_30": true,
+            "ctt_conflict_eq_10_of_10": true,
+            "ctt_cheap_baselines_beaten": true,
+            "vision_cheap_baseline_beaten": true
+          },
+          "metrics": {
+            "sprites_correct": 394,
+            "sprites_total": 400,
+            "noisy_acc": 0.985,
+            "poison_rolled_back": true,
+            "q15_ram": 141701,
+            "pretrained": false,
+            "ctt_clean": 30,
+            "ctt_clean_total": 30,
+            "ctt_conflict": 10,
+            "ctt_conflict_total": 10,
+            "ctt_baselines": {
+              "raw_untaught": 0.0,
+              "always_refuse": 4.0
+            },
+            "vision_baselines": {
+              "baseline_sprite_records": 0.1575
+            },
+            "seal_checks": {
+              "reader_disk_sha_match": true,
+              "reader_payload_sha_match": true,
+              "exam_disk_sha_match": true,
+              "exam_payload_sha_match": true,
+              "CLNST4_NOISY_SPRITES.jsonl_disk_sha_match": true,
+              "CLNST4_NOISY_SPRITES.jsonl_payload_sha_match": true
+            }
+          }
+        },
+        "clnst5": {
+          "verdict": "LICENSED",
+          "gates": {
+            "manifest_and_reader_seal_ok": true,
+            "real_aws_gpu_run": true,
+            "runtime_overlap_zero": true,
+            "no_nan_weights": true,
+            "poison_blocked_ge_20": true,
+            "mind5_blocked_ge_10": true,
+            "cas_200_ge_196": true,
+            "optimize_ge_24_of_30": true,
+            "beat_greedy_strictly": true,
+            "trap_eq_10_of_10": true,
+            "cheap_baselines_beaten": true
+          },
+          "metrics": {
+            "optimize_passed": 27,
+            "optimize_total": 30,
+            "beat_greedy_items": 27,
+            "greedy_optimal_items": 0,
+            "trap_passed": 10,
+            "trap_total": 10,
+            "total_passed": 37,
+            "baselines": {
+              "raw_untaught": 0.0,
+              "always_refuse": 10.0
+            },
+            "seal_checks": {
+              "reader_disk_sha_match": true,
+              "reader_payload_sha_match": true,
+              "exam_disk_sha_match": true,
+              "exam_payload_sha_match": true
+            }
+          }
+        }
+      },
+      "baselines": {
+        "arm_b_cold_control": 15.0,
+        "arm_a_round0": 0.0
+      },
+      "seal_checks": {
+        "reader_disk_sha_match": true,
+        "reader_payload_sha_match": true,
+        "exam_disk_sha_match": true,
+        "exam_payload_sha_match": true
+      }
+    },
+    "licensed_sentence": "CLNST-6 failed frozen custodian gate(s): domain_d_clean_ge_24_of_30, domain_d_trap_eq_10_of_10."
+  },
+  "model_manifest": {
+    "schema": "helm-s3-large-clnst-all6/1",
+    "base_checkpoint": "S3_Large_CLNST_Unified",
+    "base_sha256": "500c6af111e711f4ef6a95b948a43404aebec76c6b691be1275de4bbb946e94e",
+    "final_sha256": "7f133dc423ae77711440b7e58ad986567e836abd7a8397a3c61df022ad48fb10",
+    "parameters": 63400095,
+    "config": {
+      "d_model": 512,
+      "enc_layers": 8,
+      "dec_layers": 8,
+      "heads": 8,
+      "ff": 2048
+    },
+    "disk_bytes": 253674502
+  }
+}

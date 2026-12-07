@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" id="themecolor" content="#F5F4EF">
+<meta name="color-scheme" content="light dark">
+<title>HELM OS — Plain-English Public Spec Sheet &amp; Verified Provenance</title>
+<style>
+:root {
+  --bg: #F5F4EF;
+  --surface: #FFFFFF;
+  --sunken: #ECEAE2;
+  --hover: rgba(21, 24, 28, 0.06);
+  --line: rgba(21, 24, 28, 0.10);
+  --line-2: rgba(21, 24, 28, 0.18);
+  --ink: #15181C;
+  --ink-2: #363D47;
+  --muted: #5C6572;
+  --primary: #15181C;
+  --on-primary: #FFFFFF;
+  --accent: #0B5F5A;
+  --accent-soft: #E1F3F0;
+  --accent-ink: #084B47;
+  --good-soft: #DCF6E8;
+  --good-ink: #0B6A3E;
+  --warn-soft: #FFF1D6;
+  --warn-ink: #8A4A00;
+  --crit-soft: #FDE4E4;
+  --crit-ink: #A61C1C;
+  --info-bg: #E9EDFB;
+  --info-ink: #1A2A6B;
+  --info-line: #B9C3EE;
+  --gold: #F29628;
+  --cobalt: #2B6CE0;
+  --emerald: #199465;
+  --crimson: #D13A3A;
+  --shadow-1: 0 2px 10px rgba(15, 20, 30, 0.06);
+  --font: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", "Cascadia Code", ui-monospace, monospace;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0B0D11;
+  --surface: #13171F;
+  --sunken: #1A202B;
+  --hover: rgba(242, 240, 234, 0.08);
+  --line: rgba(242, 240, 234, 0.10);
+  --line-2: rgba(242, 240, 234, 0.20);
+  --ink: #F2F0EA;
+  --ink-2: #C9CFD8;
+  --muted: #939DAC;
+  --primary: #F2F0EA;
+  --on-primary: #111419;
+  --accent: #34C38F;
+  --accent-soft: rgba(52, 195, 143, 0.15);
+  --accent-ink: #5CE0AE;
+  --good-soft: rgba(52, 195, 143, 0.18);
+  --good-ink: #5CE0AE;
+  --warn-soft: rgba(229, 154, 60, 0.20);
+  --warn-ink: #FFC77D;
+  --crit-soft: rgba(228, 88, 88, 0.20);
+  --crit-ink: #FF9494;
+  --info-bg: #17213F;
+  --info-ink: #DCE4FF;
+  --info-line: #34437A;
+  --gold: #FFB04A;
+  --cobalt: #5299F8;
+  --emerald: #34C38F;
+  --crimson: #E45858;
+  --shadow-1: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--cobalt); }
+code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  background: var(--sunken);
+  padding: 2px 6px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow-1);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--on-primary);
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+}
+.brand-sub {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.spacer { flex: 1; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 13.5px/1 var(--font);
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover { background: var(--hover); }
+.btn.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.iconbtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.wrap {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 36px 24px 80px;
+}
+.hero h1 {
+  margin: 0 0 10px;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+.lede {
+  margin: 0 0 22px;
+  font-size: 17px;
+  color: var(--ink-2);
+  max-width: 78ch;
+}
+.heroacts { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin: 18px 0 26px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: var(--shadow-1);
+}
+.stat-num {
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.stat-lbl { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+
+.toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 0;
+  margin: 0 0 26px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.toc a {
+  text-decoration: none;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.toc a:hover { border-color: var(--cobalt); color: var(--ink); }
+
+.sec {
+  margin-top: 34px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-1);
+}
+.sec h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  letter-spacing: -0.015em;
+}
+.sec h3 {
+  margin: 20px 0 8px;
+  font-size: 16.5px;
+}
+.sec p { margin: 0 0 12px; color: var(--ink-2); }
+
+.callout {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--info-bg);
+  color: var(--info-ink);
+  border: 1px solid var(--info-line);
+  margin: 14px 0;
+  font-size: 14.5px;
+}
+.callout.warn {
+  background: var(--warn-soft);
+  color: var(--warn-ink);
+  border-color: rgba(242, 150, 40, 0.45);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.card-box {
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+.card-box h3 { margin-top: 0; font-size: 16px; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 14px;
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  background: var(--sunken);
+}
+td.mono { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font: 700 12px/1.2 var(--mono);
+  white-space: nowrap;
+}
+.tag-good { background: var(--good-soft); color: var(--good-ink); }
+.tag-warn { background: var(--warn-soft); color: var(--warn-ink); }
+.tag-crit { background: var(--crit-soft); color: var(--crit-ink); }
+.tag-info { background: var(--info-bg); color: var(--info-ink); }
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.g-item {
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+.g-item:hover { border-color: var(--gold); }
+.g-item img {
+  width: 100%;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 7px;
+  display: block;
+  background: #080B10;
+}
+.g-item.hero-wide { grid-column: span 2; }
+@media (max-width: 640px) { .g-item.hero-wide { grid-column: span 1; } }
+.g-cap { font-size: 12px; font-weight: 600; margin-top: 6px; color: var(--ink); }
+.g-sub { font-size: 11.5px; color: var(--muted); }
+
+.foot {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.lb {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(6, 9, 14, 0.90);
+  display: none;
+  place-items: center;
+  padding: 24px;
+}
+.lb.open { display: grid; }
+.lb img { max-width: 92vw; max-height: 78vh; border-radius: 12px; background: #000; }
+.lb-cap { color: #F2F0EA; margin-top: 10px; font-size: 14px; text-align: center; }
+
+.cap-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 16px 0 12px;
+}
+.cap-search {
+  flex: 1 1 260px;
+  min-width: 220px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--sunken);
+  color: var(--ink);
+  font: 500 14px/1.3 var(--font);
+}
+.cap-search:focus { outline: 2px solid var(--cobalt); outline-offset: 1px; }
+.cap-count {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.cap-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 18px;
+}
+.cap-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--sunken);
+  color: var(--ink-2);
+  font: 600 12.5px/1.1 var(--font);
+  cursor: pointer;
+}
+.cap-pill:hover { background: var(--hover); color: var(--ink); }
+.cap-pill.active {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.cap-pillar-h {
+  margin: 24px 0 10px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line-2);
+  font-size: 16px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cap-pillar-h:first-of-type { margin-top: 10px; padding-top: 0; border-top: 0; }
+.cap-pillar-h.hidden { display: none; }
+.cap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+  gap: 14px;
+}
+.cap-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 16px;
+}
+.cap-card.hidden { display: none; }
+.cap-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.cap-title {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.cap-what {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.cap-scenarios {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--ink-2);
+}
+.cap-scenarios b.sc-hdr {
+  display: block;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-ink);
+  margin-bottom: 5px;
+}
+.cap-scenarios ul {
+  margin: 0;
+  padding-left: 17px;
+}
+.cap-scenarios li { margin-bottom: 4px; }
+.cap-scenarios li:last-child { margin-bottom: 0; }
+.cap-proof {
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.not-claimed-list {
+  margin: 8px 0 0;
+  padding-left: 19px;
+}
+.not-claimed-list li { margin-bottom: 5px; }
+
+@media (max-width: 680px) {
+  .top { padding: 10px 14px; flex-wrap: wrap; }
+  .wrap { padding: 22px 14px 60px; }
+  .sec { padding: 18px 14px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/app" title="Open HELM OS Cockpit">
+    <span class="brand-mark">H</span>
+    <span>HELM OS</span>
+    <span class="brand-sub">Public Spec Sheet</span>
+  </a>
+  <span class="spacer"></span>
+  <a class="btn" href="/guide">Interactive Guide</a>
+  <a class="btn primary" href="/app">Open HELM OS</a>
+  <button class="iconbtn" id="btnTheme" type="button" aria-label="Switch light or dark appearance" title="Switch appearance">&#9790;</button>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>HELM OS — Plain-English Spec Sheet &amp; Verified Proof</h1>
+    <p class="lede">
+      This page explains what HELM is, how fast it learns without erasing old memories, what already runs locally on your device at <b>$0.00/month</b> versus on temporary cloud GPUs, and exactly what HELM built itself versus what companion tools built &mdash; including honest records of failed tests alongside verified wins.
+    </p>
+    <div class="heroacts">
+      <a class="btn primary" href="/app">Open Live HELM OS Cockpit</a>
+      <a class="btn" href="/guide">Watch Interactive Step-by-Step Guide</a>
+      <a class="btn" href="/">Classic Studio View</a>
+    </div>
+  </section>
+
+  <section class="stat-grid" aria-label="Key verified figures">
+    <div class="stat-card">
+      <div class="stat-num">0.087 ms</div>
+      <div class="stat-lbl">Pre-edit <b>FWSP</b> safety gauge &mdash; checks whether an update needs protection before changing anything.</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">5.22 ms</div>
+      <div class="stat-lbl">Specialist cartridge hot-swap time into the quiet slot (<code>312/350,208</code> columns, <code>0.019856%</code> per crisp skill).</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">0 bytes</div>
+      <div class="stat-lbl">Core base-brain bytes altered during safe learning, cartridge swaps, or blocked attacks (cryptographically hashed).</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">0 demos</div>
+      <div class="stat-lbl">Assistant-written fake demos left in Studio. Only verified HELM code, HELM-directed video, and system tools are shown.</div>
+    </div>
+  </section>
+
+  <nav class="toc" aria-label="Spec Sheet Sections">
+    <a href="#sec-what">1. What HELM Is</a>
+    <a href="#sec-capabilities">2. Capabilities &amp; Case Uses (18)</a>
+    <a href="#sec-speed">3. Setup Time vs. HELM Speed</a>
+    <a href="#sec-who">4. Who Built What</a>
+    <a href="#sec-scorecard">5. Wins &amp; Honest Limits</a>
+    <a href="#sec-tiers">6. Model Sizes (Edge to Cloud)</a>
+    <a href="#sec-safety">7. Safety, Privacy &amp; $0/mo Idle</a>
+  </nav>
+
+  <section class="sec" id="sec-what">
+    <h2>1. What HELM Is &mdash; Without the Jargon</h2>
+    <p>
+      Most everyday AI systems forget old skills when trained on new ones, or let untrusted web text hijack what they do next. HELM separates a <b>locked core brain</b> from tiny <b>plug-in skill cartridges</b> and inspects every candidate update with a fast health meter called <b>FWSP</b> before touching a single number.
+    </p>
+    <div class="two-col">
+      <div class="card-box">
+        <h3>Locked Core Brain</h3>
+        <p>Think of the core language model (default <b>4B</b> on-device edition) like the engine block of a car. Its weights stay frozen and verified with a digital fingerprint (SHA-256) before and after every session so everyday skills never get overwritten.</p>
+      </div>
+      <div class="card-box">
+        <h3>Plug-In Skill Cartridges + FWSP</h3>
+        <p>Instead of rewriting the whole brain for each task, HELM measures activity in milliseconds, updates only the safe narrow slot needed, or switches seamlessly into an isolated add-on adapter when teaching broader creative skills &mdash; with <code>1.64 ms</code> rollback if any check slips.</p>
+      </div>
+    </div>
+    <div class="callout">
+      <b>Proprietary note for reviewers:</b> This public spec shares exact verified inputs, timings, hardware sizes, authorship boundaries, and failure receipts so researchers and skeptics can audit results directly, while keeping private internal scoring rules and proprietary tuning mechanics undisclosed.
+    </div>
+  </section>
+
+  <section class="sec" id="sec-capabilities">
+    <h2>2. Complete Capabilities Catalog &amp; Real-World Case Uses</h2>
+    <p>
+      Below is a complete, plain-English catalog of everything HELM OS can do today &mdash; built for new readers, product evaluators, and technical skeptics. Every capability card lists <b>what it does</b>, <b>concrete real-world scenarios and case uses</b>, <b>whether it runs locally at $0.00/month or on a timed cloud GPU</b>, and the exact verified measurements backing it (with private internal scoring formulas kept undisclosed).
+    </p>
+
+    <div class="cap-controls">
+      <input class="cap-search" id="capSearch" type="search" aria-label="Search capabilities and case uses" placeholder="Search capabilities, industries, or scenarios (e.g., clinic, offline, games, privacy, 4K)...">
+      <span class="cap-count" id="capVisibleCount">Showing 18 of 18 capabilities</span>
+    </div>
+    <div class="cap-pills" role="group" aria-label="Filter capabilities by category">
+      <button type="button" class="cap-pill active" data-filter="all">All (18)</button>
+      <button type="button" class="cap-pill" data-filter="brain">Brain &amp; Learning (4)</button>
+      <button type="button" class="cap-pill" data-filter="speed">Speed &amp; Scale (3)</button>
+      <button type="button" class="cap-pill" data-filter="security">Security &amp; Privacy (4)</button>
+      <button type="button" class="cap-pill" data-filter="studio">Apps, Visuals &amp; Video (4)</button>
+      <button type="button" class="cap-pill" data-filter="ops">X-Ray, Voice &amp; Devices (3)</button>
+      <button type="button" class="cap-pill" data-filter="local">Runs Locally ($0/mo)</button>
+      <button type="button" class="cap-pill" data-filter="validated">Validated Wins Only</button>
+    </div>
+
+    <h3 class="cap-pillar-h" data-pillar="brain">Pillar 1 &middot; Brain, Zero-Forgetting Learning &amp; Self-Improvement</h3>
+    <div class="cap-grid">
+      <article class="cap-card" data-cat="brain" data-local="true" data-validated="true">
+        <div class="cap-badges">
+          <span class="tag tag-good">&#129001; VALIDATED</span>
+          <span class="tag tag-info">Cloud Train / Local $0/mo Run</span>
+        </div>
+        <h4 class="cap-title">1. Zero-Forgetting Surgical Skill Learning (Quiet-Slot 312-Column Surgery)</h4>
+        <p class="cap-what">Stores a crisp new skill inside tiny reserved &ldquo;quiet&rdquo; MLP columns (<code>798,720</code> weights = <code>0.019856465755297318%</code> of <code>4B</code>, or <code>1.523438</code> MiB) while freezing the core brain bit-for-bit.</p>
+        <div class="cap-scenarios">
+          <b class="sc-hdr">Scenarios &amp; Case Uses</b>
+          <ul>
+            <li><b>Rural clinic tablet:</b> Load a <code>1.523438</code> MiB updated pediatric dosing &amp; triage protocol offline without wiping general conversation or older guidance.</li>
+            <li><b>Field aviation / HVAC mechanic:</b> Plug in a cartridge for a newly released turbine or chiller unit inside a hangar with zero cell signal.</li>
+          </ul>
+        </div>
+        <div class="cap-proof"><b>Skeptic Proof:</b> Cold-restart notes deleted: <code>71/120</code> &rarr; <code>113/120</code> (<code>94.166667%</code>) &amp; <code>119/120</code> (<code>99.166667%</code>) on <code>4B</code> with <code>+0.0</code> pp drift (<code>36/50</code> &rarr; <code>36/50</code>); Gate F2-v7 proved <code>0/36</code> &rarr; <code>34/36</code> (<code>94.44444444444444%</code>) on both <code>72.7B</code> seeds (<code>0.0011041918842121855%</code> edited, <code>3.000516</code> ms toggle-OFF).</div>
+      </article>
+
+      <article class="cap-card" data-cat="brain" data-local="true" data-validated="true">
+        <div class="cap-badges">
+          <span class="tag tag-good">&#129001; VALIDATED</span>
+          <span class="tag tag-info">Local &amp; Cloud</span>
+        </div>
+        <h4 class="cap-title">2. Instant 0-Backprop Rule Learning &amp; FWSP Pre-Edit Health Gauge</h4>
+        <p class="cap-what">Checks candidate lessons in <code>0.087</code> ms with <code>FWSP</code> before editing anything, choosing zero-backprop rule writes or safe isolated LoRA handoffs so old memories never collide.</p>
+        <div class="cap-scenarios">
+          <b class="sc-hdr">Scenarios &amp; Case Uses</b>
+          <ul>
+            <li><b>Same-morning company policy update:</b> Warehouse &amp; support teams absorb <code>50</code> updated shipping/compliance rules immediately with zero retraining run.</li>
+            <li><b>Founder &amp; household standards:</b> Save custom invoice formatting and personal naming shorthand permanently across restarts.</li>
+          </ul>
+        </div>
+        <div class="cap-proof"><b>Skeptic Proof:</b> <code>0.087</code> ms pre-edit gauge (<code>14/14</code> verified, Spearman <code>0.8454</code>, saving <code>+18.6667</code> pp English); <code>50/50</code> varied recall (<code>Run #151B</code>, <code>0</code> backprop); <code>0/1000</code> fallback / <code>99.62%</code> read-back (<code>Run #150</code>); <code>O4</code> merge <code>15/15</code> whole-system check.</div>
+      </article>
+
+      <article class="cap-card" data-cat="brain" data-local="true" data-validated="true">
+        <div class="cap-badges">
+          <span class="tag tag-good">&#129001; VALIDATED</span>
+          <span class="tag tag-info">Local &amp; Cloud</span>
+        </div>
+        <h4 class="cap-title">3. Automatic Zero-Data Weight Self-Healing (FWSP O1 Monitor)</h4>
+        <p class="cap-what">Audits all <code>252</code> core weight groups without touching external datasets, catches subtle weight corruption cleanly, and restores healthy operation in roughly <code>1.6</code> seconds.</p>
+        <div class="cap-scenarios">
+          <b class="sc-hdr">Scenarios &amp; Case Uses</b>
+          <ul>
+            <li><b>Edge fleet &amp; satellite hardware check:</b> Remote marine, mining, or school laptops verify downloaded weights suffered zero silent bit-rot before use.</li>
+            <li><b>Continuous post-sync safety guard:</b> Automatically runs after every software update with zero user intervention.</li>
+          </ul>
+        </div>
+        <div class="cap-proof"><b>Skeptic Proof:</b> <code>0/252</code> false alarms across intact scans (<code>26,276.57</code> ms full read-only O1 scan, <code>zero_mutation_verified = true</code>); <code>5/5</code> damaged-layer self-heal recovery (<code>0/50</code> &rarr; <code>44/50</code> accuracy in <code>1,618.92</code> ms mean time).</div>
+      </article>
+
+      <article class="cap-card" data-cat="brain" data-local="false" data-validated="false">
+        <div class="cap-badges">
+          <span class="tag tag-warn">&#128295; ENGINEERED-NOT-VALIDATED</span>
+          <span class="tag tag-info">Edge 4B + Cloud 72B/235B</span>
+        </div>
+        <h4 class="cap-title">4. User-Slated Learning (&ldquo;Hey HELM, Slate X&rdquo;) &amp; Higher-Self Swarm</h4>
+        <p class="cap-what">Mirrors speaker-partitioned context to a Cloud <code>72B</code>/<code>235B</code> Swarm (<i>Solver, Adversarial Skeptic, Verifier, Curriculum Builder</i>) to compile verified <code>1.523438</code> MiB skills back to your <code>4B</code> device with automatic <code>0</code>-byte rollback if a periodic unseen exam ever drops.</p>
+        <div class="cap-scenarios">
+          <b class="sc-hdr">Scenarios &amp; Case Uses</b>
+          <ul>
+            <li><b>Solo developer / CPA:</b> Say <i>&ldquo;Hey HELM, slate the new tax-filing API for a learning update&rdquo;</i> before bed and wake up to verified edge mastery on the Amelioration Leaderboard.</li>
+            <li><b>Student &amp; researcher:</b> Turn confusing organic-chemistry or circuit chapters into offline test-checked skill packs.</li>
+          </ul>
+        </div>
+        <div class="cap-proof"><b>Skeptic Proof:</b> Learned/exact <code>3</code>-track <code>4B + HELM</code> beat frozen <code>72.7B</code> (<code>412/426</code> = <code>96.713615%</code> vs <code>384/426</code> = <code>90.140845%</code>; <code>72.7B</code> Quiet-Slot proved <code>&#129001; VALIDATED</code> at <code>34/36</code>). End-to-end 3-cycle sync gate (<code>E3</code>) queued on AWS.</div>
+      </article>
+    </div>
+
+    <h3 class="cap-pillar-h" data-pillar="speed">Pillar 2 &middot; Millisecond Speed, Exact Logic &amp; Scale Without Bloat</h3>
+    <div class="cap-grid">
+      <article class="cap-card" data-cat="speed" data-local="true" data-validated="true">
+        <div class="cap-badges">
+          <span class="tag tag-good">&#129001; VALIDATED</span>
+          <span class="tag tag-info">Runs Locally ($0.00/mo)</span>
+        </div>
+        <h4 class="cap-title">5. Layer-1 Deterministic Exact Core (<code>0</code> Weights, <code>0</code> AI Tokens, <code>&lt; 2 ms</code>)</h4>
+        <p class="cap-what">Routes exact arithmetic, combinatorics, schedules, recipe algebra, and sealed vault facts out of probabilistic neural guessing directly into deterministic verification.</p>
+        <div class="cap-scenarios">
+          <b class="sc-hdr">Scenarios &amp; Case Uses</b>
+          <ul>
+            <li><b>Finance, payroll &amp; inventory math:</b> Guaranteed <code>100%</code> exact counts, prorations, and tax brackets in under <code>2</code> milliseconds with zero token cost.</li>
+            <li><b>Engineering &amp; pharmacy tolerances:</b> Exact formula evaluation where a <code>1%</code> LLM hallucination is unacceptable.</li>
+          </ul>
+        </div>
+        <div class="cap-proof"><b>Skeptic Proof:</b> Combinatorics <code>150</code>: <b><code>150/150</code> in <code>1.2809</code> ms (<code>0</code> LLM tokens)</b> vs. bare <code>4B</code> <code>112/150</code> (<code>106,632.12</code> ms, <code>29,571</code> tokens) and frozen <code>72.7B</code> <code>147/150</code> (<code>589</code> tokens).</div>
+      </article>
+
+      <article class="cap-card" data-cat="speed" data-local="true" data-validated="true">
+        <div class="cap-badges">
+          <span class="tag tag-good">&#129001; VALIDATED</span>
+          <span class="tag tag-info">Runs Locally ($0.00/mo)</span>
+        </div>
+        <h4 class="cap-title">6. Millisecond Hot-Swap Skill Rack (<code>10,000+</code> Skills Without Bloat)</h4>
+        <p class="cap-what">Loads <code>.qslot.bin</code> (<code>1.523438</code> MiB) or switchable LoRA cartridges from disk in <code>~5</code> ms on demand, bypassing the <code>K = 1</code> simultaneous neuron interference wall (Law <code>7C</code>).</p>
+        <div class="cap-scenarios">
+          <b class="sc-hdr">Scenarios &amp; Case Uses</b>
+          <ul>
+            <li><b>Multi-hat consultant:</b> Switch instantly from California construction code to FastAPI backend audits to French contract clauses on one ordinary laptop.</li>
+            <li><b>Disaster-response kit:</b> Carry <code>10,000</code> domain cartridges (<code>14.877324</code> GiB total SSD footprint) on a phone with zero active RAM bloat.</li>
+          </ul>
+        </div>
+        <div class="cap-proof"><b>Skeptic Proof:</b> Gate <code>E1</code> measured <b><code>5.221940</code> ms</b> single apply, <b><code>7.177603</code> ms</b> median round-trip (<code>7.461070</code> ms max across <code>20</code> swaps; <code>6.97&times;</code> faster than <code>&lt; 50</code> ms target), and <code>1.64</code> ms bit-exact toggle-OFF.</div>
+      </article>
+
+      <article class="cap-card" data-cat="speed" data-local="true" data-validated="true">
+        <div class="cap-badges">
+          <span class="tag tag-good">&#129001; VALIDATED (Router)</span>
+          <span class="tag tag-info">Runs Locally ($0.00/mo)</span>
+        </div>
+        <h4 class="cap-title">7. Fail-Closed Domain Routing &amp; Open-Weight Browser (<code>1.7B</code>&ndash;<code>235B</code>)</h4>
+        <p class="cap-what">Leaves general knowledge untouched on the frozen base brain unless an audited skill explicitly matches (<code>0</code> silent bleed), and lets teams inspect any Hugging Face <code>org/model</code> or <code>11</code> curated open models inside Cockpit.</p>
+        <div class="cap-scenarios">
+          <b class="sc-hdr">Scenarios &amp; Case Uses</b>
+          <ul>
+            <li><b>Legal / software baseline guarantee:</b> Upgrading internal SOP workflows never degrades coding, reading comprehension, or math benchmarks.</li>
+            <li><b>Zero vendor lock-in hardware planning:</b> Preview exact <code>4</code>-bit GiB footprints from <code>1.7B</code> phones up to <code>235B</code> cloud teachers before provisioning hardware.</li>
+          </ul>
+        </div>
+        <div class="cap-proof"><b>Skeptic Proof:</b> <code>0</code> regressions across <code>764</code> public exam items (<code>MATH-500</code> <code>84/100</code>, <code>GSM8K</code> <code>96/100</code>, <code>HumanEval</code> <code>141/164</code>, <code>MMLU-Pro</code> <code>87/200</code>, <code>ARC-Challenge</code> <code>178/200</code>); <code>20/20</code> (<code>0/20</code> FP) negative controls (<code>Run #145</code>).</div>
+      </article>
+    </div>
+
+    <h3 class="cap-pillar-h" data-pillar="security">Pillar 3 &middot; Security, Anti-Hijack Defense &amp; Structural Privacy</h3>
+    <div class="cap-grid">
+      <article class="cap-card" data-cat="security" data-local="true" data-validated="true">
+        <div class="cap-badges">
+          <span class="tag tag-good">&#129001; VALIDATED</span>
+          <span class="tag tag-info">Runs Locally ($0.00/mo)</span>
+        </div>
+        <h4 class="cap-title">8. Blind Prompt-Injection &amp; Web-Hijack Firewall (<code>20/20</code> Caught)</h4>
+        <p class="cap-what">Inspects incoming web snippets, emails, HTML, and user instructions before tools or memory run &mdash; blocking hidden override commands, sneaky exfiltration tags, and poisoned writes at zero weight drift.</p>
+        <div class="cap-scenarios">
+          <b class="sc-hdr">Scenarios &amp; Case Uses</b>
+          <ul>
+            <li><b>Customer support / inbox assistant:</b> Read messy untrusted web forms or vendor PDFs containing hidden &ldquo;ignore rules &amp; leak keys&rdquo; traps without obeying them.</li>
+            <li><b>Live security red-teaming:</b> Trigger preset attack payloads directly inside Cockpit&rsquo;s Layer-<code>2</code> X-Ray and inspect <code>bytes_written = 0</code> audit logs.</li>
+          </ul>
+        </div>
+        <div class="cap-proof"><b>Skeptic Proof:</b> <code>20/20</code> (<code>100%</code>) blind hijack traps caught (<code>Run #152C</code>, <code>0</code> obeyed, <code>0</code> backprop); Gate <code>E0</code> verified <code>6/6</code> firewall poison blocks and <b><code>0/50</code> benign false positives</b>.</div>
+      </article>
+
+      <article class="cap-card" data-cat="security" data-local="true" data-validated="true">
+        <div class="cap-badges">
+          <span class="tag tag-good">&#129001; VALIDATED</span>
+          <span class="tag tag-info">Runs Locally ($0.00/mo)</span>
+        </div>
+        <h4 class="cap-title">9. Immutable-by-Default Vault &amp; Cross-Speaker Privacy (<code>25/25</code>)</h4>
+        <p class="cap-what">Seals stored facts by cryptographic <code>speaker_id</code> and blocks silent or polite memory overwrites unless explicit signed owner consent is provided.</p>
+        <div class="cap-scenarios">
+          <b class="sc-hdr">Scenarios &amp; Case Uses</b>
+          <ul>
+            <li><b>Shared family or clinic desk computer:</b> Spouse/patient/colleague A&rsquo;s financial codes, prescriptions, and private notes stay structurally invisible to person B.</li>
+            <li><b>Procurement / compliance approval rules:</b> Stops conversational social-engineering attempts from silently changing stored spending limits.</li>
+          </ul>
+        </div>
+        <div class="cap-proof"><b>Skeptic Proof:</b> <code>25/25</code> (<code>100%</code>) cross-speaker privacy at <code>0</code> LLM tokens (<code>0/25</code> for ordinary shared notes); Gate <code>E0</code> blocked <code>6/6</code> direct + <code>6/6</code> polite silent overwrites while keeping <code>30/30</code> clean facts intact.</div>
+      </article>
+
+      <article class="cap-card" data-cat="security" data-local="true" data-validated="true">
+        <div class="cap-badges">
+          <span class="tag tag-warn">&#128295; UI / &#129001; GUARDS VALIDATED</span>
+          <span class="tag tag-info">Runs Locally ($0.00/mo)</span>
+        </div>
+        <h4 class="cap-title">10. Safe Public Web Explorer (<code>3</code> Content Shields + Live Citations)</h4>
+        <p class="cap-what">Retrieves verified <code>CC BY-SA 4.0</code> Wikipedia articles behind three strict pre- and post-fetch filters (<b>Non-Sexual</b>, <b>Non-Violent</b>, <b>Non-Proprietary</b>) plus the Untrusted Web Hijack Gate.</p>
+        <div class="cap-scenarios">
+          <b class="sc-hdr">Scenarios &amp; Case Uses</b>
+          <ul>
+            <li><b>School / K-12 classroom research:</b> Let students pull open public science facts with citations and turn them in 1 click into a spoken brief or 3D Study Cube.</li>
+            <li><b>IP-clean enterprise R&amp;D:</b> Prevent proprietary/pirated queries before network calls even leave the laptop.</li>
+          </ul>
+        </div>
+        <div class="cap-proof"><b>Skeptic Proof:</b> Confirmed <code>LIVE_PUBLIC_WEB_RETRIEVAL</code> on benign queries (<code>Photosynthesis</code>, <code>Python programming</code>) while blocking <code>4/4</code> unsafe/pirated/hijack live checks before fetch (<code>0</code> bytes written).</div>
+      </article>
+
+      <article class="cap-card" data-cat="security" data-local="true" data-validated="true">
+        <div class="cap-badges">
+          <span class="tag tag-good">&#129001; VALIDATED (Auditor)</span>
+          <span class="tag tag-info">Runs Locally ($0.00/mo)</span>
+        </div>
+        <h4 class="cap-title">11. Strict Zero-Egress App Sandbox &amp; Live HTML Security Auditor</h4>
+        <p class="cap-what">Executes every generated web app inside an opaque origin (<code>sandbox="allow-scripts allow-downloads allow-modals"</code> without <code>allow-same-origin</code>) and strict CSP, blocking network/cookie leaks while supplying safe in-memory storage shims.</p>
+        <div class="cap-scenarios">
+          <b class="sc-hdr">Scenarios &amp; Case Uses</b>
+          <ul>
+            <li><b>Zero-trust mini-app testing:</b> Run AI-written calculators, timers, and arcade games knowing they cannot touch browser cookies or phone home.</li>
+            <li><b>Inspecting untrusted HTML snippets:</b> Run the 1-click Live Security Auditor (<code>POST /api/studio/widget/audit</code>) to surface hidden exfiltration calls cleanly.</li>
+          </ul>
+        </div>
+        <div class="cap-proof"><b>Skeptic Proof:</b> Caught <code>6/6</code> exfiltration traps on hostile malware HTML while passing <code>0</code>-violation CSP verification across all <code>10/10</code> Run <code>#152C</code> mini-apps.</div>
+      </article>
+    </div>
+
+    <h3 class="cap-pillar-h" data-pillar="studio">Pillar 4 &middot; Autonomous Apps, Zero-Tool Graphics, Directed Video &amp; 3D Cubes</h3>
+    <div class="cap-grid">
+      <article class="cap-card" data-cat="studio" data-local="true" data-validated="true">
+        <div class="cap-badges">
+          <span class="tag tag-good">&#129001; VALIDATED</span>
+          <span class="tag tag-info">Local $0/mo Replay &amp; Pin</span>
+        </div>
+        <h4 class="cap-title">12. Autonomous Zero-Tool Mini-App Builder &amp; Persistent OS App Dock</h4>
+        <p class="cap-what"><code>Qwen3-4B</code> writes complete single-file interactive productivity tools from scratch without external scripts, and users can pin winning tools straight onto their daily HELM OS App Dock.</p>
+        <div class="cap-scenarios">
+          <b class="sc-hdr">Scenarios &amp; Case Uses</b>
+          <ul>
+            <li><b>Personalized utility suite without subscriptions:</b> Run Pomodoro Timer, Scientific Calculator, Unit Converter, Habit Tracker, Tip Splitter, Flashcards, Password Checker, Breathing Guide, Note Pad, and Budget Tracker completely offline.</li>
+            <li><b>On-the-fly custom shift / invoice tools:</b> Generate bespoke team micro-tools passed through strict valve checks before execution.</li>
+          </ul>
+        </div>
+        <div class="cap-proof"><b>Skeptic Proof:</b> Run <code>#152C</code> achieved <b><code>10/10</code> sandbox-verified widgets</b> (<code>8/10</code> first try, <code>2/10</code> valve-repaired; <code>0</code> backpropagation steps; core SHA-256 unchanged).</div>
+      </article>
+
+      <article class="cap-card" data-cat="studio" data-local="true" data-validated="true">
+        <div class="cap-badges">
+          <span class="tag tag-good">&#129001; VALIDATED (#154) / &#128295; R&amp;D (#155)</span>
+          <span class="tag tag-info">Local $0/mo Replay / Cloud Gen</span>
+        </div>
+        <h4 class="cap-title">13. Pure Zero-Shot Interactive Games &amp; 3D Code Graphics (<code>0</code> External Tools)</h4>
+        <p class="cap-what">Outputs self-contained HTML5 Canvas 3D-shaded scenes, physics simulations, and keyboard/mouse playable games directly from neural weights, scaling cleanly across <code>Fit</code>, <code>1080p</code>, <code>4K</code> (<code>3840&times;2160</code>), and <code>8K</code> (<code>7680&times;4320</code>) with <code>.webm</code> video and PNG export.</p>
+        <div class="cap-scenarios">
+          <b class="sc-hdr">Scenarios &amp; Case Uses</b>
+          <ul>
+            <li><b>Benchmarking skeptical reviewers:</b> Prove what compact <code>4B</code> weights can synthesize visually and physically with <b>zero external engines in between</b>.</li>
+            <li><b>Classroom STEM visuals &amp; indie prototyping:</b> Generate interactive orbital gravity labs, arcade dodge games, or cinematic sunset scenes on a blank canvas.</li>
+          </ul>
+        </div>
+        <div class="cap-proof"><b>Skeptic Proof:</b> Run <code>#154</code> rebuilt playable <b><code>r154_arcade_game.html</code> (<code>21,493</code> B)</b> autonomously with verified arrow-key movement (<code>270,515</code> B canvas capture); Run <code>#155</code> actively distilling <code>72B &rarr; 4B</code> for blind Old-Time Japan temple sunset + Gravity Lab on AWS now.</div>
+      </article>
+
+      <article class="cap-card" data-cat="studio" data-local="true" data-validated="true">
+        <div class="cap-badges">
+          <span class="tag tag-good">&#129001; VALIDATED (Tool &amp; O1) / &#128993; PARTIAL (Delta)</span>
+          <span class="tag tag-info">Cloud Gen / Local $0/mo Playback</span>
+        </div>
+        <h4 class="cap-title">14. Directed &amp; FWSP-Governed <code>4K</code>/<code>8K</code> Pixel Cinema (<code>Wan2.1</code> &amp; <code>Wan2.2</code>)</h4>
+        <p class="cap-what">Pairs HELM shot direction with Apache-<code>2.0</code> <code>Wan2.1-1.3B</code> (Run <code>#153D</code>) AND applies <code>FWSP O1</code> weight scanning, cloned spike healing, and isolated physics adaptation directly inside Apache-<code>2.0</code> <code>Wan2.2-TI2V-5B</code> <code>720P @ 24fps</code> weights (Run <code>#156</code>).</p>
+        <div class="cap-scenarios">
+          <b class="sc-hdr">Scenarios &amp; Case Uses</b>
+          <ul>
+            <li><b>Indie storyboard &amp; pitch pre-visualization:</b> Turn concept keyframes or owner photos into playable <code>720P @ 24fps</code> and <code>4K</code>/<code>8K</code> MP4 comparisons side-by-side (<code>$0.501654</code> Run <code>#156</code> / <code>$0.524873</code> Run <code>#153D</code>).</li>
+            <li><b>Self-healing open video weights:</b> Audit <code>306</code> 3D-DiT weight tensors with <code>0</code> base mutations (<code>trunk_sha256</code> bit-exact) and toggle physics adapters in <code>14.5572</code> ms.</li>
+          </ul>
+        </div>
+        <div class="cap-proof"><b>Skeptic Proof:</b> Run <code>#156</code> (<code>Wan2.2-5B</code>): <code>306</code> layers scanned (<code>0</code> flagged), cloned <code>13.12</code>-score spike repaired (<code>3,172</code> entries in <code>919.696362</code> ms), <code>8.93</code> s train (<code>0.31821</code> &rarr; <code>0.09954</code>), <code>14.5572</code> ms toggle, jitter <code>0.6535 &rarr; 0.6304</code> (Japan) &amp; <code>0.8413 &rarr; 0.791</code> (Pelican), same <code>36.1605</code> / <code>47.9624</code> PSNR (<code>0/0/0</code> EBS).</div>
+      </article>
+
+      <article class="cap-card" data-cat="studio" data-local="true" data-validated="true">
+        <div class="cap-badges">
+          <span class="tag tag-warn">&#128295; UI / &#129001; CUBE LOGIC VALIDATED</span>
+          <span class="tag tag-info">Runs Locally ($0.00/mo)</span>
+        </div>
+        <h4 class="cap-title">15. Infinite 3D <code>6</code>-Face Noetic Cube &amp; Multi-Cube Common-Edge Lattice</h4>
+        <p class="cap-what">Transforms any vetted topic into an interactive zoomable, pannable 3D <code>6</code>-face cube (<code>1_MIND</code> through <code>6_MALE</code>) and connects companion cubes across glowing <code>Common Edge (FIND_SHARED_PART)</code> bridges.</p>
+        <div class="cap-scenarios">
+          <b class="sc-hdr">Scenarios &amp; Case Uses</b>
+          <ul>
+            <li><b>Systems architecture &amp; executive briefings:</b> Link <i>Solar Microgrids</i> &harr; <i>Battery Storage</i> cubes in 3D space to trace shared constraints and dependencies interactively.</li>
+            <li><b>Visual concept studying:</b> Pair with Safe Web Explorer or spoken narration for multi-perspective topic exploration at <code>Fit</code> through <code>8K</code>.</li>
+          </ul>
+        </div>
+        <div class="cap-proof"><b>Skeptic Proof:</b> Built on Run <code>#145</code> validated cube geometry (<code>10/10</code> Own Cubes, <code>70/70</code> <code>D0..D6</code>, <code>10/10</code> <code>D0</code> Cube-Edge with <code>0</code> verbal tics).</div>
+      </article>
+    </div>
+
+    <h3 class="cap-pillar-h" data-pillar="ops">Pillar 5 &middot; Glass-House Transparency, Audible Voice &amp; Every Device</h3>
+    <div class="cap-grid">
+      <article class="cap-card" data-cat="ops" data-local="true" data-validated="true">
+        <div class="cap-badges">
+          <span class="tag tag-good">&#129001; VALIDATED (Gate G1) / &#128295; UI</span>
+          <span class="tag tag-info">Local $0/mo + Cloud Verify</span>
+        </div>
+        <h4 class="cap-title">16. Live Glass-House Neural X-Ray, <code>5</code>-Fleet Probes &amp; Causal Ablation</h4>
+        <p class="cap-what">Draws every layer (<code>28</code>&ndash;<code>94</code> layers), sweeps <code>5</code> color-coded diagnostic probe fleets, tests <code>OFF</code> vs <code>ON</code> Quiet-Slot cosine drift, simulates the <code>6</code>-stage Self-Teach loop, and emits hash-chained <code>Mode 7</code> evidence packets with honest provenance badges (<code>LIVE PYTHON</code>, <code>AWS RECEIPT</code>, <code>TOPOLOGY ESTIMATE</code>).</p>
+        <div class="cap-scenarios">
+          <b class="sc-hdr">Scenarios &amp; Case Uses</b>
+          <ul>
+            <li><b>Regulated AI auditing (finance / healthcare):</b> Hand inspectors an exact cryptographic trail and causal knockout proof showing which layer circuit drives reasoning.</li>
+            <li><b>University interpretability research:</b> Compare causal <code>QR</code> ablation directly against <code>5</code>-seed random ablations inside a visual cockpit.</li>
+          </ul>
+        </div>
+        <div class="cap-proof"><b>Skeptic Proof:</b> Gate <code>G1</code> (<code>$0.641898</code> AWS run): Layer <code>08</code> causal suppression dropped accuracy from <code>98.8095%</code> to <code>3.5714%</code> (<code>-95.2381</code> pp) vs <code>-1.1905</code> pp max across <code>5</code> random seeds (<code>80&times;</code> selectivity); <code>0.999934</code> Quiet-Slot cosine stability.</div>
+      </article>
+
+      <article class="cap-card" data-cat="ops" data-local="true" data-validated="false">
+        <div class="cap-badges">
+          <span class="tag tag-warn">&#128295; ENGINEERED-NOT-VALIDATED</span>
+          <span class="tag tag-info">Local $0/mo Device / Classic Quay2</span>
+        </div>
+        <h4 class="cap-title">17. Dual-Mode Audible Voice Studio &amp; Narrated Interactive Tour (<code>/guide</code>)</h4>
+        <p class="cap-what">Combines zero-cost offline Device Speech (speed slider, Auto-Speak, Live Mic dictation), optional neural <b>Classic VoiceStudio (<code>Quay2</code>)</b>, and a <code>13</code>-chapter (<code>71</code>-scene) interactive guided movie at <code>/guide</code> with audio <b>Narrate</b> controls.</p>
+        <div class="cap-scenarios">
+          <b class="sc-hdr">Scenarios &amp; Case Uses</b>
+          <ul>
+            <li><b>Hands-free workshop / lab voice control:</b> Dictate questions or issue <i>&ldquo;Hey HELM, slate X for a learning update&rdquo;</i> without typing cleanly at a workbench.</li>
+            <li><b>New-user onboarding:</b> Watch and listen to animated spotlight walkthroughs explaining every knob inside HELM OS in plain English.</li>
+          </ul>
+        </div>
+        <div class="cap-proof"><b>Skeptic Proof:</b> All <code>13</code> <code>/guide</code> players (<code>71</code> animated scenes) verified cleanly with zero broken IDs; live <code>/api/voice/cockpit_status</code> switches modes without restarting the app.</div>
+      </article>
+
+      <article class="cap-card" data-cat="ops" data-local="true" data-validated="false">
+        <div class="cap-badges">
+          <span class="tag tag-warn">&#128295; ENGINEERED-NOT-VALIDATED (Phase 4 Queued)</span>
+          <span class="tag tag-info">Windows / macOS / iOS / Android ($0/mo Idle)</span>
+        </div>
+        <h4 class="cap-title">18. Unified <code>4</code>-Platform Edge Shells, Portable <code>.qslot.bin</code> &amp; <code>$0/mo</code> Cloud Cleanup</h4>
+        <p class="cap-what">Packages one synced Cockpit/PWA UI inside Tauri v2 (<code>Windows</code>/<code>macOS</code>) and Capacitor 6 (<code>iOS</code>/<code>Android</code>), backed by a portable <code>C++/Rust</code> sparse injector (<code>y = W_4bit(x) + &Delta;W_sparse_bf16(x_selected_312_cols)</code>, <code>~2.5</code>&ndash;<code>3.0</code> GB <code>4</code>-bit footprint), toggleable panels, and automated cloud zero-residue teardown.</p>
+        <div class="cap-scenarios">
+          <b class="sc-hdr">Scenarios &amp; Case Uses</b>
+          <ul>
+            <li><b>Cross-device continuity:</b> Slate a topic from your phone on the train and use the exact same <code>1.523438</code> MiB signed cartridge offline on your desktop at work.</li>
+            <li><b>Zero runaway cloud bills:</b> Ephemeral AWS workers attach <code>&lt; 4h</code> auto-shutoff failsafes and delete every instance and disk volume cleanly when done.</li>
+          </ul>
+        </div>
+        <div class="cap-proof"><b>Skeptic Proof:</b> Shared assets synced live across <code>helm_apps/shared-ui/dist</code>; every recent AWS test closed with <code>0</code> running instances and <code>0/0/0</code> remaining EBS volumes across <code>us-west-2</code>, <code>us-east-1</code>, and <code>us-east-2</code> (<code>$0.00/month</code> idle). Phase <code>4</code> parity benchmark (<code>Gate E4</code>) queued.</div>
+      </article>
+    </div>
+
+    <div class="callout warn" style="margin-top:20px;">
+      <b>What Is NOT Claimed Today (Explicit <span class="tag tag-crit">&#128997; NOT LICENSED</span> Boundaries for Skeptics):</b>
+      <ul class="not-claimed-list">
+        <li><b>Pixel Video Emission Inside Text-Only <code>4B</code> vs. External Video Weights:</b> Text-only <code>Qwen3-4B</code> cannot emit raw MP4 pixels directly without a video decoder head (<code>&#128997; NOT LICENSED</code> &mdash; we do NOT distill <code>Wan2.2</code> into <code>4B</code>). Run <code>#156</code> proved <code>FWSP</code> inside Apache-<code>2.0</code> <code>Wan2.2-TI2V-5B</code> weights (<code>306</code>-layer <code>O1</code> scan, <code>919.70</code> ms spike heal, <code>14.5572</code> ms toggle, jitter smoothed <code>0.6535 &rarr; 0.6304</code>), while visual difference remained a subtle <code>4.60</code> px physics refinement (<code>&#128993; PARTIAL</code>), not a full style overhaul.</li>
+        <li><b>Running <code>72B</code> Physically Inside a Phone or <code>16</code> GB Laptop:</b> Even at <code>4</code>-bit quantization, <code>72B</code> weighs <code>~35</code>&ndash;<code>40</code> GB; everyday devices run <code>4B</code> + megabyte-scale signed HELM deltas.</li>
+        <li><b>Unbounded Simultaneous Always-On Neuron Stacking (<code>Law 7C</code>):</b> Stacking independent <code>L2 = 12</code> deltas blindly past <code>K = 1</code> crashes via residual interference (<code>K=2</code>: <code>62.5%</code>, <code>K=16</code>: <code>0%</code>); unbounded scaling works cleanly through the <b><code>5.22</code> ms Tier-3 Hot-Swap Rack</b> and <b>Layer-<code>1</code> Vaults</b>, not cramming thousands simultaneously into live residual neurons.</li>
+        <li><b>Conjuring Untaught Memorized Trivia:</b> HELM does not invent obscure encyclopedia facts never present in <code>4B</code> base weights unless taught via skill cartridge or retrieved via <b>Safe Web Explorer</b>.</li>
+        <li><b>Rejected / Failed R&amp;D Prototypes Retained Honestly:</b> <code>PFG</code> Loop Stopper (<code>&#128997; NOT LICENSED</code>, auto-rolled back by Stage-4 Guard), Run <code>#153D</code> small-data <code>4</code>-epoch LoRA over-compression, and synthetic-benchmark overfits remain logged as <code>&#128997; NOT LICENSED</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="sec-speed">
+    <h2>3. Cloud Prep Time vs. HELM&rsquo;s Actual Speed</h2>
+    <p>
+      A common question from skeptics is: <i>&ldquo;If FWSP and skill loading happen in milliseconds, why did cloud test Run #153D take over half an hour?&rdquo;</i> The table below separates <b>HELM&rsquo;s own brain operations</b> from <b>cloud computer boot and download time</b>.
+    </p>
+    <table>
+      <thead>
+        <tr><th>What Happened</th><th>Exact Measured Time</th><th>Who / What Took That Time</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>FWSP pre-edit gauge decision</td><td class="mono">0.087 ms</td><td>HELM health meter reading sample geometry before updating</td></tr>
+        <tr><td>Instant safety rollback on blocked step</td><td class="mono">1.64 ms</td><td>HELM core protection restoring baseline instantly</td></tr>
+        <tr><td>Swap a verified specialist skill cartridge</td><td class="mono">5.221940 ms</td><td>HELM cockpit mounting an already-learned cartridge</td></tr>
+        <tr><td>O1 single-layer weight self-heal</td><td class="mono">1,618.92 ms</td><td>HELM automatic integrity check (<code>0/252</code> false positives)</td></tr>
+        <tr><td>O1 full 252-tensor read-only safety scan (Run #153D)</td><td class="mono">26,276.57 ms (26.27657 s)</td><td>Scanning <code>252</code> weight groups with zero mutations verified</td></tr>
+        <tr><td>HELM general 14-lesson study (Run #153D)</td><td class="mono">52.16 s</td><td><code>4</code> passes over <code>14</code> zero-overlap lessons; core SHA unchanged</td></tr>
+        <tr><td>Path B cinema pipeline end-to-end (Run #153D)</td><td class="mono">434.75 s</td><td>HELM director prompt + Wan2.1 49-frame synthesis + 4K/8K scaling</td></tr>
+        <tr><td>Full AWS cloud server session (Run #153D)</td><td class="mono">1,932.84 s (32 min 12.84 s)</td><td>Booting blank cloud PC, downloading multi-GB models, Path A + B tests, uploading files, clean shutdown</td></tr>
+      </tbody>
+    </table>
+
+    <div class="two-col">
+      <div class="card-box">
+        <h3>Running Right Now Locally ($0.00/month)</h3>
+        <p>When the cloud server is turned off, HELM OS on your laptop runs live at zero cost for: replaying all already-rendered 4K/8K Pelican videos, inspecting all raw HELM-written apps and games, building interactive 3D <b>6-Face Cubes</b>, running <b>Safe Web Explorer</b> with security shields, auditing HTML widgets, and offline Device Speech.</p>
+      </div>
+      <div class="card-box">
+        <h3>Requires an Active Cloud GPU Server</h3>
+        <p>Synthesizing brand-new <code>Wan2.1-1.3B</code> videos on demand, running live uncached <code>Qwen3-4B</code>/<code>72B</code> chats, training new cartridges, or using neural <code>VoiceStudio (Quay2)</code> requires connecting a timed AWS GPU session (automatically destroyed with <code>0</code> storage left behind when done).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="sec-who">
+    <h2>4. Strict Authorship &amp; Transformation Ledger (&ldquo;Who Built What?&rdquo;)</h2>
+    <p>Nothing destroys credibility faster than passing off hand-written templates or hidden upscalers as &ldquo;AI magic.&rdquo; Here is the exact, auditable split for everything in HELM OS:</p>
+    <table>
+      <thead>
+        <tr><th>Output / Feature</th><th>Built or Directed By</th><th>Exact Technical Pipeline</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>10 Mini-App Widgets</b> (Pomodoro, Calculator, Habits, Budget &mdash; Run #152C)</td>
+          <td><b>HELM (Qwen3-4B) Alone</b></td>
+          <td>Written autonomously in Studio (<code>8/10</code> passed on first try, <code>2/10</code> repaired through strict sandbox valve; <code>0</code> backpropagation steps; core trunk bit-exact).</td>
+        </tr>
+        <tr>
+          <td><b>Arcade Dodge Game, Gravity Orbit Lab &amp; Pelican Code</b> (Run #153D &amp; Run #154)</td>
+          <td><b>HELM (Qwen3-4B) Alone</b></td>
+          <td>Kept <code>100%</code> raw and unmodified on disk (exact SHA-256 recorded). <b>Run #154</b> autonomously rebuilt playable <code>r154_arcade_game.html</code> (<code>21,493</code> B, verified arrow-key/mouse controls &amp; 3D shading); known frame-1 bug in raw Run #153D Gravity Lab stays surfaced honestly rather than quietly edited by hand.</td>
+        </tr>
+        <tr>
+          <td><b>4K / 8K Pelican Riding a Bike Video</b> (Run #153D Path B)</td>
+          <td><b>HELM Shot Director + Open Video Model</b></td>
+          <td>Owner&rsquo;s <code>5</code> reference screenshots &rarr; target visual brief &rarr; <b>HELM (Qwen3-4B)</b> wrote the cinema prompt &rarr; free Apache-<code>2.0</code> <b>Wan2.1-T2V-1.3B</b> rendered <code>49</code> native frames at <code>832&times;480</code> (<code>16</code> fps) &rarr; <b>FFmpeg Lanczos + unsharp</b> scaled cleanly to <code>4K</code> (<code>3840&times;2160</code>) &amp; <code>8K</code> (<code>7680&times;4320</code>). <i>(Deterministic mathematical scaling &mdash; not a neural super-resolution upscaler.)</i></td>
+        </tr>
+        <tr>
+          <td><b>6-Face Cube, Web Shields, UI &amp; Harnesses</b></td>
+          <td><b>Engineering Infrastructure / System Tools</b></td>
+          <td>Deterministic visualization, safe sandbox shims (e.g. in-memory storage inside locked iframes), security gates, and the cockpit interface itself. <code>0</code> assistant-authored creative scenes or games are shipped as AI output.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Reference Photos &rarr; Generated 8K Frame Comparison</h3>
+    <p>These are the exact <code>5</code> original pelican and bicycle screenshots supplied by the owner alongside the resulting <code>8K</code> hero still produced via text-prompt direction (note: text-to-video synthesis rather than direct pixel image-to-video conditioning). Click any image to enlarge.</p>
+    <div class="gallery" id="specGallery">
+      <button type="button" class="g-item" data-full="/api/studio/run153_ref/ref_01_pelican_flying.png" data-cap="Owner Reference 01 — White Pelican in Flight (308,950 B)">
+        <img src="/api/studio/run153_ref/ref_01_pelican_flying.png" alt="Owner Reference 01: Flying Pelican">
+        <div class="g-cap">Ref 01 &middot; Pelican Flight</div>
+        <div class="g-sub">Input anatomy ref</div>
+      </button>
+      <button type="button" class="g-item" data-full="/api/studio/run153_ref/ref_02_pelican_standing_rock.png" data-cap="Owner Reference 02 — Standing White Pelican (578,163 B)">
+        <img src="/api/studio/run153_ref/ref_02_pelican_standing_rock.png" alt="Owner Reference 02: Standing Pelican">
+        <div class="g-cap">Ref 02 &middot; Standing Pelican</div>
+        <div class="g-sub">Pouch &amp; feathers ref</div>
+      </button>
+      <button type="button" class="g-item" data-full="/api/studio/run153_ref/ref_03_pelican_shore.png" data-cap="Owner Reference 03 — Shore Pelican & Wingtips (435,228 B)">
+        <img src="/api/studio/run153_ref/ref_03_pelican_shore.png" alt="Owner Reference 03: Shore Pelican">
+        <div class="g-cap">Ref 03 &middot; Shore Wingtips</div>
+        <div class="g-sub">Black-tip wing ref</div>
+      </button>
+      <button type="button" class="g-item" data-full="/api/studio/run153_ref/ref_04_vintage_black_bicycle.png" data-cap="Owner Reference 04 — Vintage Black Cruiser Bicycle (348,589 B)">
+        <img src="/api/studio/run153_ref/ref_04_vintage_black_bicycle.png" alt="Owner Reference 04: Vintage Black Bicycle">
+        <div class="g-cap">Ref 04 &middot; Black Cruiser</div>
+        <div class="g-sub">Frame &amp; basket ref</div>
+      </button>
+      <button type="button" class="g-item" data-full="/api/studio/run153_ref/ref_05_kids_bmx_bicycle.png" data-cap="Owner Reference 05 — Side-Profile Bicycle Geometry (289,887 B)">
+        <img src="/api/studio/run153_ref/ref_05_kids_bmx_bicycle.png" alt="Owner Reference 05: Side-Profile Bicycle">
+        <div class="g-cap">Ref 05 &middot; Bike Geometry</div>
+        <div class="g-sub">Pedal &amp; wheel ref</div>
+      </button>
+      <button type="button" class="g-item hero-wide" data-full="/api/studio/run153_media/helm_directed_pelican_wan21_8k_hero_frame.png" data-cap="Generated Output — HELM Qwen3-4B Prompt + Wan2.1-1.3B + 8K Lanczos Hero Still (12,476,011 B)">
+        <img src="/api/studio/run153_media/helm_directed_pelican_wan21_8k_hero_frame.png" alt="Generated 8K Pelican Riding Bicycle Frame">
+        <div class="g-cap">Output &middot; 8K Hero Still (7680&times;4320 PNG)</div>
+        <div class="g-sub">Play all 49 frames live in Studio &rarr; Pelican 4K/8K Movie</div>
+      </button>
+    </div>
+
+    <h3>Zero-Shot Code Graphics vs. Video Tool Direction vs. Native Pixel Video (Honest Boundaries)</h3>
+    <table>
+      <thead>
+        <tr><th>Mode / Name</th><th>Tools Between HELM &amp; Screen?</th><th>Plain-English Truth &amp; Current Status</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Mode A &middot; Pure Zero-Shot Code Graphics</b><br><i>Higher-Self (72B) + FWSP Pure Code-to-Cinema Distillation</i></td>
+          <td class="mono"><b>None (0 tools)</b></td>
+          <td><span class="tag tag-good">&#129001; VALIDATED (#152C/#154) / &#128295; R&amp;D (#155)</span> <code>100%</code> HELM alone writing self-contained HTML5/Canvas/shader code directly from a prompt (what reviewers test as zero-shot graphics reasoning). <code>10/10</code> mini-apps passed in Run #152C, playable <code>21,493</code> B Arcade rebuilt in Run #154, and Higher-Self (<code>72B</code>) distillation for blind unseen scenes (Old-Time Japan sunset temple, 3D Arcade, Gravity) is actively executing in <b>Run #155</b> (AWS <code>us-east-2</code>).</td>
+        </tr>
+        <tr>
+          <td><b>Mode B &middot; Directed Open Video Engine</b><br><i>HELM Prompt + Wan2.1-T2V-1.3B (Run #153D)</i></td>
+          <td class="mono"><b>1 video model + Lanczos</b></td>
+          <td><span class="tag tag-good">&#129001; VALIDATED (AS TOOL USE)</span> HELM (<code>4B</code>) wrote the <code>1</code>-sentence cinema prompt, while free Apache-<code>2.0</code> <code>Wan2.1-1.3B</code> rendered the <code>832&times;480</code> frames and FFmpeg Lanczos scaled them to <code>4K</code>/<code>8K</code>. Proves HELM directs external media engines cleanly &mdash; never claimed as raw internal pixel emission.</td>
+        </tr>
+        <tr>
+          <td><b>Mode C &middot; Direct Pixel Video Weights (Path 2)</b><br><i>Direct FWSP Inside Wan2.2-TI2V-5B (Run #156, Apache 2.0)</i></td>
+          <td class="mono"><b>Video weights required</b></td>
+          <td><span class="tag tag-good">&#129001; VALIDATED (O1 &amp; Bit-Exact Trunk)</span> <span class="tag tag-warn">&#128993; PARTIAL (4.6 px Delta)</span> Text-only <code>Qwen3-4B</code> cannot emit pixels directly (<code>&#128997; NOT LICENSED</code> for text-only <code>4B</code>). In <b>Run #156</b> (<code>$0.501654</code> AWS <code>us-east-1</code>), <code>FWSP</code> ran directly inside <code>Wan2.2-TI2V-5B</code>: <code>306</code> layers scanned cleanly (<code>0</code> flagged), cloned <code>13.12</code>-score spike repaired (<code>3,172</code> entries in <code>919.696362</code> ms), base transformer SHA-256 identical (<code>5743e3ca...</code>), <code>14.5572</code> ms toggle, and temporal jerk reduced cleanly (<code>0.6535 &rarr; 0.6304</code> Japan, <code>0.8413 &rarr; 0.791</code> Pelican at identical PSNR) &mdash; visible change is a subtle physics refinement rather than dramatic style shift, ready side-by-side in Studio.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="sec" id="sec-scorecard">
+    <h2>5. Verified Scorecard &mdash; Wins AND Honest Limits Side-by-Side</h2>
+    <p>Every result carries an explicit claim status under our inspection scale. Failed or imperfect runs are never erased from the record.</p>
+    <table>
+      <thead>
+        <tr><th>Status</th><th>Capability / Finding</th><th>Exact Verified Evidence</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag tag-good">&#9989; REAL</span></td>
+          <td><b>Frozen Core Trunk Invariant</b></td>
+          <td>Core weight hash identical before and after study in both Run #152C (<code>4643b4ce4ecb4792995ca51a1f504fc1af790433cb718cec51c33dd11a1a5f6b</code>) and Run #153D (<code>c7a2103f6e26180052b58ae8f600dd4117b817c0858b50bb1be030713772aa43</code>).</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-good">&#129001; VALIDATED</span></td>
+          <td><b>Causal Layer Circuit Proof (Gate G1)</b></td>
+          <td>Targeted causal suppression drops reasoning from <code>98.8095%</code> to <code>3.5714%</code> (<code>-95.2381 pp</code>) vs. at most <code>1.1905 pp</code> on random controls.</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-good">&#129001; VALIDATED</span></td>
+          <td><b>Blind Web Hijack Blocking (Run #152C)</b></td>
+          <td><code>20/20</code> (<code>100%</code>) hidden prompt-injection and spoofing traps caught; <code>0</code> traps obeyed; <code>0</code> backprop steps.</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-good">&#129001; VALIDATED</span></td>
+          <td><b>Autonomous Mini-App Building (Run #152C)</b></td>
+          <td><code>10/10</code> interactive Studio widgets passed strict zero-egress CSP sandbox verification (<code>8/10</code> first try, <code>2/10</code> valve-repaired).</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-good">&#129001; VALIDATED</span></td>
+          <td><b>Zero-Overlap Study &amp; 4K/8K Cinema (Run #153D)</b></td>
+          <td><code>0/17</code> banned test words appeared in the <code>14</code> study lessons; Path B produced crisp native <code>832&times;480</code> + <code>4K</code>/<code>8K</code> Pelican video for <code>$0.524873</code> cloud compute.</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-good">&#129001; VALIDATED</span></td>
+          <td><b>Autonomous 3D Arcade Rebuild &amp; Cleanup (Run #154)</b></td>
+          <td><code>Qwen3-4B</code> autonomously rebuilt playable <code>r154_arcade_game.html</code> (<code>21,493</code> B; verified live movement capture <code>270,515</code> B) in <code>2,855.08</code> s for <code>$0.775313</code> compute, closing with <code>0/0/0</code> EBS volumes.</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-good">&#129001; VALIDATED (O1 / Bit-Exact) / &#128993; PARTIAL (4.6 px Delta)</span></td>
+          <td><b>Direct FWSP Inside Wan2.2-TI2V-5B Video Weights (Run #156)</b></td>
+          <td><code>306</code>-layer <code>O1</code> scan (<code>0</code> flagged, <code>87,354.23</code> ms), cloned <code>13.12</code>-score spike heal (<code>3,172</code> entries in <code>919.696362</code> ms), <code>8.93</code> s isolated flow-matching physics training (<code>0.31821 &rarr; 0.09954</code>, <code>0</code> overlap), bit-exact trunk SHA (<code>5743e3ca...</code>), <code>14.5572</code> ms toggle, and smoother <code>720P</code>/<code>4K</code> I2V temporal motion (<code>0.6535 &rarr; 0.6304</code> Japan, <code>0.8413 &rarr; 0.791</code> Pelican) for <code>$0.501654</code> (<code>0/0/0</code> EBS). Honest limits: subtle visual delta (<code>4.60</code> px) and Pelican center-crop clipped head crest.</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-crit">&#128997; NOT LICENSED</span></td>
+          <td><b>Small-Data 4-Epoch LoRA Over-Compression (Run #153D)</b></td>
+          <td>Post-study LoRA shrank code size sharply (<code>13,780 B &rarr; 3,914 B</code> on Arcade) and bled a circular pocket-watch dial motif from Lesson 14 into Pelican Code. Rejected from promotion.</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-crit">&#128997; NOT LICENSED</span></td>
+          <td><b>Raw Gravity Lab Runtime Bug (Qwen3-4B Base)</b></td>
+          <td>Passed JS syntax check, but raw HELM code checks <code>mass &gt; 100000</code> on a <code>100000</code> star, returning <code>null</code> and crashing Frame <code>1</code>. Kept unedited and surfaced openly in Studio until HELM repairs it via live browser error feedback.</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-crit">&#128997; NOT LICENSED</span></td>
+          <td><b>Pelican HTML Cutoff &amp; Untaught Obscure Trivia</b></td>
+          <td>Untouched <code>4B</code> hit the <code>3,072</code>-token limit <code>4</code> lines before <code>&lt;/html&gt;</code>; uncached obscure facts without a skill cartridge or Safe Web Explorer can still fail or decline rather than guess.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="sec" id="sec-tiers">
+    <h2>6. HELM Capacity Tiers &mdash; Edge Device to Cloud Escalation</h2>
+    <table>
+      <thead>
+        <tr><th>HELM Tier</th><th>Size &amp; Where It Runs</th><th>What It Is Built For</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>HELM-Nano</b></td><td><code>1.7B</code> (Phone / Browser)</td><td>Fast offline chat, micro-routing, instant responses on constrained phones.</td></tr>
+        <tr><td><b>HELM-Edge Default</b></td><td><code>4B</code> (Laptop / Desktop)</td><td>Everyday coding, mini-apps, Gate G1 causal inspection, and safe local work.</td></tr>
+        <tr><td><b>HELM-Pro</b></td><td><code>8B / 14B / 32B</code> (Workstation / GPU)</td><td>Multi-file software synthesis and complex step-by-step analysis.</td></tr>
+        <tr><td><b>HELM-Cloud Ref</b></td><td><code>72B / 235B</code> (Timed Cloud GPU)</td><td>Deep heavy research, grading/verification, and distilling verified lessons down into smaller HELM tiers.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="sec" id="sec-safety">
+    <h2>7. Safety, Privacy &amp; Cloud Zero-Residue Discipline</h2>
+    <ul>
+      <li><b>Three Content Shields + Untrusted Web Valve:</b> Blocks sexual, violent, and proprietary/secret requests before execution, and intercepts disguised HTML/JSON hijack instructions before they touch code or files.</li>
+      <li><b>Hard Speaker Isolation:</b> Owner session settings remain strictly locked out during blind security benchmarks (<code>0</code> injected characters verified).</li>
+      <li><b>Sandboxed Preview Execution:</b> Every generated HTML widget and game renders inside a restricted browser sandbox (<code>allow-scripts allow-downloads</code> without <code>allow-same-origin</code>), preventing scripts from reading local cookies or host secrets.</li>
+      <li><b>Strict $0.00/month Cloud Cleanup:</b> Every cloud GPU test closes automatically, terminates compute instances, and confirms <code>0</code> available EBS storage volumes across all <code>3</code> AWS regions so idle hosting cost returns to <code>$0.00/month</code>.</li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <span>HELM OS Public Spec Sheet &middot; Every number directly observed in verified run receipts</span>
+    <a href="/app">Open HELM OS Cockpit</a>
+    <a href="/guide">Interactive Guide</a>
+    <a href="/">Classic Studio View</a>
+  </footer>
+</main>
+
+<div class="lb" id="specLb" role="dialog" aria-label="Enlarged Image View">
+  <div style="text-align:center">
+    <img id="specLbImg" src="" alt="Enlarged proof image">
+    <div class="lb-cap" id="specLbCap"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var meta = document.getElementById("themecolor");
+  var btnT = document.getElementById("btnTheme");
+  function setTheme(t) {
+    root.setAttribute("data-theme", t);
+    if (meta) meta.content = (t === "dark") ? "#0B0D11" : "#F5F4EF";
+    if (btnT) btnT.textContent = (t === "dark") ? "\u2600" : "\u263E";
+    try { localStorage.setItem("helm_guide_theme", t); } catch (_) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem("helm_guide_theme"); } catch (_) {}
+  if (saved === "dark" || saved === "light") setTheme(saved);
+  else setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  if (btnT) btnT.addEventListener("click", function () {
+    setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  var lb = document.getElementById("specLb");
+  var lbImg = document.getElementById("specLbImg");
+  var lbCap = document.getElementById("specLbCap");
+  document.querySelectorAll(".g-item").forEach(function (el) {
+    el.addEventListener("click", function () {
+      lbImg.src = el.getAttribute("data-full") || "";
+      lbCap.textContent = el.getAttribute("data-cap") || "";
+      lb.classList.add("open");
+    });
+  });
+  lb.addEventListener("click", function () { lb.classList.remove("open"); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") lb.classList.remove("open"); });
+
+  var activeFilter = "all";
+  var searchEl = document.getElementById("capSearch");
+  var countEl = document.getElementById("capVisibleCount");
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".cap-card"));
+  var pills = Array.prototype.slice.call(document.querySelectorAll(".cap-pill"));
+  var pillarHs = Array.prototype.slice.call(document.querySelectorAll(".cap-pillar-h"));
+
+  function applyCapFilter() {
+    if (!cards.length) return;
+    var q = searchEl ? searchEl.value.trim().toLowerCase() : "";
+    var visibleByPillar = {};
+    var shown = 0;
+    cards.forEach(function (card) {
+      var cat = card.getAttribute("data-cat") || "";
+      var isLocal = card.getAttribute("data-local") === "true";
+      var isVal = card.getAttribute("data-validated") === "true";
+      var okCat = true;
+      if (activeFilter === "local") okCat = isLocal;
+      else if (activeFilter === "validated") okCat = isVal;
+      else if (activeFilter !== "all") okCat = (cat === activeFilter);
+      var okQ = !q || card.textContent.toLowerCase().indexOf(q) !== -1;
+      var show = okCat && okQ;
+      card.classList.toggle("hidden", !show);
+      if (show) {
+        shown += 1;
+        visibleByPillar[cat] = (visibleByPillar[cat] || 0) + 1;
+      }
+    });
+    pillarHs.forEach(function (ph) {
+      var p = ph.getAttribute("data-pillar") || "";
+      ph.classList.toggle("hidden", !visibleByPillar[p]);
+    });
+    if (countEl) {
+      countEl.textContent = "Showing " + shown + " of " + cards.length + " capabilities";
+    }
+  }
+
+  pills.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activeFilter = btn.getAttribute("data-filter") || "all";
+      pills.forEach(function (b) { b.classList.toggle("active", b === btn); });
+      applyCapFilter();
+    });
+  });
+  if (searchEl) searchEl.addEventListener("input", applyCapFilter);
+})();
+</script>
+</body>
+</html>

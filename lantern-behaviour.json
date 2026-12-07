@@ -1,0 +1,58 @@
+{
+  "app": {
+    "asgi": "helm_public_cloud_app:app",
+    "env": {
+      "HELM_PUBLIC_MODE": "1",
+      "HELM_UI_ALLOW_TOOLS": "0",
+      "HELM_UI_M1_LIVE": "0",
+      "HELM_UI_SESSION_DIR": "{data}/sessions",
+      "HELM_PROXIMITY_SYNC_KEY": "{secret}"
+    }
+  },
+  "state": {
+    "folders": ["{data}/sessions"]
+  },
+  "checks": [
+    {
+      "id": "refuse-gpu-boot",
+      "kind": "refuse",
+      "about": "Anonymous visitors must be refused when trying to boot cloud GPUs",
+      "request": {"method": "POST", "path": "/api/studio/start-gpu", "json": {}},
+      "who": ["nobody"]
+    },
+    {
+      "id": "refuse-receipts-export",
+      "kind": "refuse",
+      "about": "Anonymous visitors must be refused when trying to export workstation receipts",
+      "request": {"method": "GET", "path": "/receipts/export"},
+      "who": ["nobody"]
+    },
+    {
+      "id": "refuse-engine-switch",
+      "kind": "refuse",
+      "about": "Anonymous visitors must be refused when trying to mutate global engine state",
+      "request": {"method": "POST", "path": "/api/chainlink/engine", "json": {"engine_key": "qwen3_4b"}},
+      "who": ["nobody"]
+    },
+    {
+      "id": "input-oversized-chat",
+      "kind": "input",
+      "about": "Oversized payloads (>128 KB) are rejected while normal chat succeeds",
+      "request": {"method": "POST", "path": "/api/studio/chat", "json": {"text": {"$fill": 140000}}},
+      "good": {"method": "POST", "path": "/api/studio/chat", "json": {"text": "Explain HELM FWSP"}}
+    },
+    {
+      "id": "contain-ephemeral-learn",
+      "kind": "contain",
+      "about": "Ephemeral FWSP learn writes nothing outside allowed temp folders",
+      "request": {
+        "method": "POST",
+        "path": "/api/fwsp_os/learn",
+        "json": {
+          "title": "Behaviour Probe",
+          "html": "<!DOCTYPE html><html><head><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';\"></head><body><button>OK</button><script>void(0);</script></body></html>"
+        }
+      }
+    }
+  ]
+}

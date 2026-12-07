@@ -1,0 +1,376 @@
+{
+  "schema": "helm.fwsp.neural_os_vault/1",
+  "tier": "lower_self",
+  "block_keys": 64,
+  "chunk_width": 2048,
+  "seed": 20261205,
+  "col_used": [
+    22
+  ],
+  "asset_order": [
+    "app_w_01_pomodoro_timer",
+    "app_w_02_tip_splitter",
+    "app_w_03_habit_checklist",
+    "app_w_04_budget_tracker",
+    "app_w_05_countdown_clock",
+    "app_w_06_habit_checklist",
+    "app_w_07_calculator",
+    "app_w_08_habit_checklist",
+    "app_w_09_timer",
+    "app_w_10_budget_tracker",
+    "app_r153_arcade_game",
+    "app_r153_gravity_lab",
+    "app_r153_pelican_bike",
+    "fwsp_live_learned_app_14"
+  ],
+  "assets": {
+    "app_w_01_pomodoro_timer": {
+      "asset_id": "app_w_01_pomodoro_timer",
+      "title": "Pomodoro Study Timer (HELM Run #152C)",
+      "kind": "app",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 2156,
+      "sha256": "ee27207d9cb1b11dcd7e418299ff19f2911117b3a686b69ec4ccf1bbd4f0a2f8",
+      "num_chunks": 2,
+      "slots": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "compile_ms": 9.1673,
+      "provenance": "HELM_4B_RUN152C_FWSP_OS",
+      "created_at_utc": "2026-12-05T21:10:45Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "app_w_02_tip_splitter": {
+      "asset_id": "app_w_02_tip_splitter",
+      "title": "Restaurant Tip Splitter (HELM Run #152C)",
+      "kind": "app",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 1665,
+      "sha256": "353563824cf770e56de822bb93d41c5b720065321387a0d3e2abfe647a588cc1",
+      "num_chunks": 1,
+      "slots": [
+        [
+          0,
+          2
+        ]
+      ],
+      "compile_ms": 8.0382,
+      "provenance": "HELM_4B_RUN152C_FWSP_OS",
+      "created_at_utc": "2026-12-05T21:10:45Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "app_w_03_habit_checklist": {
+      "asset_id": "app_w_03_habit_checklist",
+      "title": "Daily Water Tracker (HELM Run #152C)",
+      "kind": "app",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 1073,
+      "sha256": "8460ff8390b8e2d7c10a57bbd9879f609b211eb9abbed9027037f8122deb5fa0",
+      "num_chunks": 1,
+      "slots": [
+        [
+          0,
+          3
+        ]
+      ],
+      "compile_ms": 4.7088,
+      "provenance": "HELM_4B_RUN152C_FWSP_OS",
+      "created_at_utc": "2026-12-05T21:10:45Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "app_w_04_budget_tracker": {
+      "asset_id": "app_w_04_budget_tracker",
+      "title": "Quick Budget Ledger (HELM Run #152C)",
+      "kind": "app",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 2228,
+      "sha256": "1b4f0a676c88d8d4116d437acf6c9d293aa770d73e73e3d5ad45d4e83962b13c",
+      "num_chunks": 2,
+      "slots": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "compile_ms": 11.7814,
+      "provenance": "HELM_4B_RUN152C_FWSP_OS",
+      "created_at_utc": "2026-12-05T21:10:45Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "app_w_05_countdown_clock": {
+      "asset_id": "app_w_05_countdown_clock",
+      "title": "Sourdough Fold Timer (HELM Run #152C)",
+      "kind": "app",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 2282,
+      "sha256": "0c276c90c9958836602b0754b46de249bbd9cb9820fa7e7c5f0a66f1bc621bc1",
+      "num_chunks": 2,
+      "slots": [
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "compile_ms": 8.8145,
+      "provenance": "HELM_4B_RUN152C_FWSP_OS",
+      "created_at_utc": "2026-12-05T21:10:45Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "app_w_06_habit_checklist": {
+      "asset_id": "app_w_06_habit_checklist",
+      "title": "Packing Checklist (HELM Run #152C)",
+      "kind": "app",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 1677,
+      "sha256": "65b51b14e6c807183e7ed54bae9a245c11cbbbe402b89841dedf6b69f38c6614",
+      "num_chunks": 1,
+      "slots": [
+        [
+          0,
+          8
+        ]
+      ],
+      "compile_ms": 6.9304,
+      "provenance": "HELM_4B_RUN152C_FWSP_OS",
+      "created_at_utc": "2026-12-05T21:10:45Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "app_w_07_calculator": {
+      "asset_id": "app_w_07_calculator",
+      "title": "Unit Price Calculator (HELM Run #152C)",
+      "kind": "app",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 2078,
+      "sha256": "e60e33d4f980c7edb015ee04dd4aecd1f7d51c686420a596c7cb3de9e8d6d011",
+      "num_chunks": 2,
+      "slots": [
+        [
+          0,
+          9
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "compile_ms": 8.3308,
+      "provenance": "HELM_4B_RUN152C_FWSP_OS",
+      "created_at_utc": "2026-12-05T21:10:45Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "app_w_08_habit_checklist": {
+      "asset_id": "app_w_08_habit_checklist",
+      "title": "Morning Routine Board (HELM Run #152C)",
+      "kind": "app",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 1767,
+      "sha256": "3104aaf809643875c2a45dc64d1eb87c30046b72ca92d26f6f5b735af18f5688",
+      "num_chunks": 1,
+      "slots": [
+        [
+          0,
+          11
+        ]
+      ],
+      "compile_ms": 7.3503,
+      "provenance": "HELM_4B_RUN152C_FWSP_OS",
+      "created_at_utc": "2026-12-05T21:10:45Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "app_w_09_timer": {
+      "asset_id": "app_w_09_timer",
+      "title": "Workout Rest Clock (HELM Run #152C)",
+      "kind": "app",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 1966,
+      "sha256": "49066b9cffc7b57075755bd43a2ac63d3c9e0500c1adfaa4440a121e0b6941da",
+      "num_chunks": 1,
+      "slots": [
+        [
+          0,
+          12
+        ]
+      ],
+      "compile_ms": 7.7072,
+      "provenance": "HELM_4B_RUN152C_FWSP_OS",
+      "created_at_utc": "2026-12-05T21:10:45Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "app_w_10_budget_tracker": {
+      "asset_id": "app_w_10_budget_tracker",
+      "title": "Savings Share Estimator (HELM Run #152C)",
+      "kind": "app",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 1380,
+      "sha256": "579c27223c8ce8546faf059a1d05a327f973ac216785576d72d181da18c1af21",
+      "num_chunks": 1,
+      "slots": [
+        [
+          0,
+          13
+        ]
+      ],
+      "compile_ms": 5.8401,
+      "provenance": "HELM_4B_RUN152C_FWSP_OS",
+      "created_at_utc": "2026-12-05T21:10:45Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "app_r153_arcade_game": {
+      "asset_id": "app_r153_arcade_game",
+      "title": "HELM Arcade Game (Run #153)",
+      "kind": "app",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 3914,
+      "sha256": "313d9916fc6a30652cc59ed80f30bd3bf22ade101b5bfb48fa0752d24f8b52e2",
+      "num_chunks": 2,
+      "slots": [
+        [
+          0,
+          14
+        ],
+        [
+          0,
+          15
+        ]
+      ],
+      "compile_ms": 0.3471,
+      "provenance": "HELM_SELF_TAUGHT_RUN153",
+      "created_at_utc": "2026-12-05T21:10:45Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "app_r153_gravity_lab": {
+      "asset_id": "app_r153_gravity_lab",
+      "title": "HELM Gravity Lab (Run #153)",
+      "kind": "app",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 2459,
+      "sha256": "7e6adbf2fb07b5d6b24032d38fca111f03cf49ba550d82730ff3906771608ae6",
+      "num_chunks": 2,
+      "slots": [
+        [
+          0,
+          16
+        ],
+        [
+          0,
+          17
+        ]
+      ],
+      "compile_ms": 0.2973,
+      "provenance": "HELM_SELF_TAUGHT_RUN153",
+      "created_at_utc": "2026-12-05T21:10:45Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "app_r153_pelican_bike": {
+      "asset_id": "app_r153_pelican_bike",
+      "title": "HELM Pelican Cycling Interactive (Run #153)",
+      "kind": "app",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 2454,
+      "sha256": "cc55175b612d7d34a9ce81924c85d35c77a068bee8b2fdd7765314960da7aad2",
+      "num_chunks": 2,
+      "slots": [
+        [
+          0,
+          18
+        ],
+        [
+          0,
+          19
+        ]
+      ],
+      "compile_ms": 0.3592,
+      "provenance": "HELM_SELF_TAUGHT_RUN153",
+      "created_at_utc": "2026-12-05T21:10:45Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    },
+    "fwsp_live_learned_app_14": {
+      "asset_id": "fwsp_live_learned_app_14",
+      "title": "FWSP Live-Learned Countdown App",
+      "kind": "app",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 2459,
+      "sha256": "e40be01d91d9af63deb1611d10f2a789534b8d1f55c35bc9b138d6a70e8c9510",
+      "num_chunks": 2,
+      "slots": [
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          21
+        ]
+      ],
+      "compile_ms": 10.3348,
+      "provenance": "CONTINUAL_PROP3_LIVE_LEARNED_R157",
+      "created_at_utc": "2026-12-05T21:10:49Z",
+      "backprop_steps": 0,
+      "valve_audited": true
+    }
+  },
+  "stats": {
+    "schema": "helm.fwsp.neural_os_vault/1",
+    "tier": "lower_self",
+    "block_keys_k": 64,
+    "chunk_width_d": 2048,
+    "columns_allocated": 1,
+    "total_neural_parameters": 131072,
+    "total_neural_weight_bytes": 524288,
+    "total_neural_weight_mb": 0.5,
+    "total_stored_payload_bytes": 29558,
+    "total_stored_payload_mb": 0.0282,
+    "weight_to_payload_ratio": 17.7376,
+    "asset_count": 14,
+    "counts_by_kind": {
+      "app": 14,
+      "picture": 0,
+      "movie": 0
+    }
+  },
+  "npz_file": "helm_lower_self_fwsp_vault_r157.npz",
+  "pt_file": "helm_lower_self_fwsp_vault_r157.pt",
+  "saved_at_utc": "2026-12-05T21:10:49Z"
+}

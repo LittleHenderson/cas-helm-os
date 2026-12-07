@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+  <title>Savings Share Estimator</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 500px; margin: auto; }
+    .input-group { margin: 10px 0; }
+    .result { margin: 15px 0; padding: 10px; background: #f0f8ff; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Savings Share Estimator</h1>
+  <div class="input-group">
+    <label>Monthly Income: <input type="number" id="income" step="100" value="3000"></label>
+  </div>
+  <div class="input-group">
+    <label>Monthly Savings Goal: <input type="number" id="goal" step="100" value="1000"></label>
+  </div>
+  <div class="result" id="result">Contribution: 0.00%</div>
+  <script>
+    document.getElementById('income').addEventListener('input', updateEstimate);
+    document.getElementById('goal').addEventListener('input', updateEstimate);
+    function updateEstimate() {
+      const income = parseFloat(document.getElementById('income').value) || 0;
+      const goal = parseFloat(document.getElementById('goal').value) || 0;
+      const contribution = income > 0 ? (goal / income) * 100 : 0;
+      document.getElementById('result').textContent = `Contribution: ${contribution.toFixed(2)}%`;
+    }
+  </script>
+</body>
+</html>

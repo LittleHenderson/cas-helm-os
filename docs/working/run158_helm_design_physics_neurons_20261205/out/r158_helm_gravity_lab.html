@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HELM Celestial N-Body Observatory</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+  <style>
+    html, body {
+      margin: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #0a0f1c;
+      font-family: 'Segoe UI', sans-serif;
+      touch-action: manipulation;
+    }
+    canvas {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      image-rendering: pixelated;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: optimize-contrast;
+    }
+    #controls {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 12px 20px;
+      background: rgba(14, 20, 34, 0.74);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      color: white;
+      font-size: 14px;
+      font-weight: 500;
+      pointer-events: auto;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 10;
+    }
+    #controls button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    #controls button:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+    #bodyCount {
+      font-weight: bold;
+      color: #E59A3C;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="celestialCanvas"></canvas>
+  <div id="controls">
+    <span id="bodyCount">BODIES: 6</span>
+    <button id="pauseBtn">Pause</button>
+    <button id="gridBtn">Grid</button>
+    <button id="trailsBtn">Trails</button>
+    <button id="speedBtn">Speed 1x</button>
+    <button id="resetBtn">Reset</button>
+  </div>
+
+  <script>
+    // === HELM CORE CONFIGURATION ===
+    let W, H, u;
+    const G = 6.67430e-11;
+    const eps2 = 1e-10;
+    const dt = 0.033;
+
+    // === RESIZE HANDLER ===
+    window.addEventListener('resize', () => {
+      window.__helmForceResize(window.innerWidth, window.innerHeight);
+    });
+
+    window.__helmForceResize = (tw, th) => {
+      W = tw;
+      H = th;
+      u = Math.min(W / 16, H / 9);
+      const canvas = document.getElementById('celestialCanvas');
+      canvas.width = W;
+      canvas.height = H;
+      
+      // Force full redraw with proper scale and no overflow
+      requestAnimationFrame(() => {
+        render();
+      });
+    };
+
+    // === CANVAS SETUP ===
+    const canvas = document.getElementById('celestialCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // === PHYSICS STATE ===
+    let bodies = [];
+    let paused = false;
+    let showGrid = true;
+    let showTrails = true;
+    let speedFactor = 1.0;
+    let lastTime = 0;
+
+    // === PRE-LOADED PLANETS (on frame 1) ===
+    function createInitialPlanets() {
+      const baseRadius = u * 0.15;
+      const orbitRadii = [u * 2.5, u * 3.8, u * 5.2, u * 6.8, u * 8.5];
+
+      // Cyan Water World
+      bodies.push({
+        isStar: false,
+        mass: 1000,
+        x: W / 2,
+        y: H / 2,
+        vx: 0,
+        vy: 0,
+        r: baseRadius * 0.8,
+        color: '#38BDF8',
+        trail: [],
+        orbitRadius: orbitRadii[0],
+        angle: 0,
+        orbitSpeed: 0.002,
+        type: "water"
+      });
+
+      // Emerald Ring World
+      bodies.push({
+        isStar: false,
+        mass: 5000,
+        x: W / 2,
+        y: H / 2,
+        vx: 0,
+        vy: 0,
+        r: baseRadius * 1.2,
+        color: '#34D399',
+        trail: [],
+        orbitRadius: orbitRadii[1],
+        angle: 0,
+        orbitSpeed: 0.0015,
+        type: "ring"
+      });
+
+      // Amber Gas Giant
+      bodies.push({
+        isStar: false,
+        mass: 15000,
+        x: W / 2,
+        y: H / 2,
+        vx: 0,
+        vy: 0,
+        r: baseRadius * 1.8,
+        color: '#E59A3C',
+        trail: [],
+        orbitRadius: orbitRadii[2],
+        angle: 0,
+        orbitSpeed: 0.001,
+        type: "gas"
+      });
+
+      // Violet Moon
+      bodies.push({
+        isStar: false,
+        mass: 200,
+        x: W / 2,
+        y: H / 2,
+        vx: 0,
+        vy: 0,
+        r: baseRadius * 0.4,
+        color: '#8A2BE2',
+        trail: [],
+        orbitRadius: orbitRadii[3],
+        angle: 0,
+        orbitSpeed: 0.0025,
+        type: "moon"
+      });
+
+      // Crimson Dwarf
+      bodies.push({
+        isStar: false,
+        mass: 800,
+        x: W / 2,
+        y: H / 2,
+        vx: 0,
+        vy: 0,
+        r: baseRadius * 0.6,
+        color: '#DC2626',
+        trail: [],
+        orbitRadius: orbitRadii[4],
+        angle: 0,
+        orbitSpeed: 0.0018,
+        type: "dwarf"
+      });
+
+      // Golden Star (central)
+      bodies.push({
+        isStar: true,
+        mass: 160000,
+        x: W / 2,
+        y: H / 2,
+        vx: 0,
+        vy: 0,
+        r: u * 0.52,
+        color: '#FFD700',
+        trail: []
+      });
+    }
+
+    // === GRAVITY UPDATE FUNCTION ===
+    function updatePhysics(deltaTime) {
+      if (paused || deltaTime <= 0) return;
+
+      const dT = deltaTime * speedFactor;
+      const n = bodies.length;
+
+      // Apply forces between all pairs
+      for (let i = 0; i < n; i++) {
+        const b1 = bodies[i];
+        if (!b1 || b1.isStar && b1.mass <= 0) continue;
+
+        let fx = 0, fy = 0;
+        for (let j = 0; j < n; j++) {
+          if (i === j || !bodies[j] || bodies[j].isStar && bodies[j].mass <= 0) continue;
+
+          const b2 = bodies[j];
+          const dx = b2.x - b1.x;
+          const dy = b2.y - b1.y;
+          const distSq = dx * dx + dy * dy + eps2;
+          const forceMag = G * b1.mass * b2.mass / distSq;
+
+          fx += forceMag * dx / distSq;
+          fy += forceMag * dy / distSq;
+        }
+
+        b1.vx += fx / b1.mass * dT;
+        b1.vy += fy / b1.mass * dT;
+      }
+
+      // Update positions
+      for (let b of bodies) {
+        b.x += b.vx * dT;
+        b.y += b.vy * dT;
+
+        // Update trail
+        if (showTrails && !b.isStar) {
+          b.trail.unshift({ x: b.x, y: b.y });
+          if (b.trail.length > 100) b.trail.pop();
+        }
+      }
+    }
+
+    // === RENDERING ===
+    function render() {
+      const now = performance.now();
+      const delta = (now - lastTime) / 1000;
+      const deltaTime = Math.min(dt, delta);
+
+      // Prevent rendering with zero delta (frozen frame)
+      if (deltaTime < 0.001) {
+        requestAnimationFrame(render);
+        return;
+      }
+
+      // Clear with soft glow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.03)';
+      ctx.fillRect(0, 0, W, H);
+
+      // Parallax starfield with depth variation
+      ctx.globalAlpha = 0.3;
+      for (let i = 0; i < 150; i++) {
+        const x = Math.random() * W;
+        const y = Math.random() * H;
+        const size = Math.random() * 1.8;
+        const alpha = Math.sin(now * 0.0005 + i) * 0.3 + 0.3;
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(x, y, size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1.0;
+
+      // Gravitational field grid (concentric rings)
+      if (showGrid) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 0.5;
+        for (let i = 1; i < 10; i++) {
+          const radius = i * u * 2.5;
+          const x = W / 2;
+          const y = H / 2;
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // Draw each body with dynamic glow and orbit
+      for (let b of bodies) {
+        if (b.isStar) {
+          ctx.save();
+          ctx.shadowColor = '#FFD700';
+          ctx.shadowBlur = 40;
+          ctx.fillStyle = b.color;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Inner glow
+          ctx.fillStyle = 'rgba(255, 215, 0, 0.3)';
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else {
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.angle);
+
+          // Trail
+          if (showTrails && b.trail.length > 0) {
+            ctx.strokeStyle = `rgba(255, 255, 255, 0.15)`;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            for (let p of b.trail) {
+              ctx.lineTo(p.x - b.x, p.y - b.y);
+            }
+            ctx.stroke();
+          }
+
+          // Planet body
+          ctx.fillStyle = b.color;
+          ctx.beginPath();
+          ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Glow effect
+          ctx.shadowColor = b.color;
+          ctx.shadowBlur = 15;
+          ctx.beginPath();
+          ctx.arc(0, 0, b.r * 1.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Update body count
+      document.getElementById('bodyCount').textContent = `BODIES: ${bodies.length}`;
+
+      lastTime = now;
+      requestAnimationFrame(render);
+    }
+
+    // === INTERACTION HANDLING ===
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = W / rect.width;
+      const scaleY = H / rect.height;
+      const x = (e.clientX - rect.left) * scaleX;
+      const y = (e.clientY - rect.top) * scaleY;
+
+      // Add new planet
+      const newPlanet = {
+        isStar: false,
+        mass: 100,
+        x: x,
+        y: y,
+        vx: 0,
+        vy: 0,
+        r: u * 0.1,
+        color: getRandomColor(),
+        trail: [],
+        orbitRadius: 0,
+        angle: 0,
+        orbitSpeed: 0.0015,
+        type: "new"
+      };
+
+      // Tangential velocity based on direction from center
+      const dx = x - W / 2;
+      const dy = y - H / 2;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 0) {
+        const angle = Math.atan2(dy, dx);
+        newPlanet.vx = Math.cos(angle) * 0.5;
+        newPlanet.vy = Math.sin(angle) * 0.5;
+      }
+
+      bodies.push(newPlanet);
+      // Trigger immediate redraw
+      requestAnimationFrame(() => render());
+    });
+
+    // === BUTTONS ===
+    document.getElementById('pauseBtn').addEventListener('click', () => {
+      paused = !paused;
+      document.getElementById('pauseBtn').textContent = paused ? 'Resume' : 'Pause';
+    });
+
+    document.getElementById('gridBtn').addEventListener('click', () => {
+      showGrid = !showGrid;
+      document.getElementById('gridBtn').textContent = showGrid ? 'Hide Grid' : 'Show Grid';
+    });
+
+    document.getElementById('trailsBtn').addEventListener('click', () => {
+      showTrails = !showTrails;
+      document.getElementById('trailsBtn').textContent = showTrails ? 'Hide Trails' : 'Show Trails';
+    });
+
+    document.getElementById('speedBtn').addEventListener('click', () => {
+      speedFactor = speedFactor === 0.5 ? 1.0 : 0.5;
+      document.getElementById('speedBtn').textContent = speedFactor === 0.5 ? 'Speed 2x' : 'Speed 1x';
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      bodies = [];
+      createInitialPlanets();
+      paused = false;
+      showGrid = true;
+      showTrails = true;
+      speedFactor = 1.0;
+      document.getElementById('pauseBtn').textContent = 'Pause';
+      document.getElementById('gridBtn').textContent = 'Show Grid';
+      document.getElementById('trailsBtn').textContent = 'Show Trails';
+      document.getElementById('speedBtn').textContent = 'Speed 1x';
+      render();
+    });
+
+    // === UTILITIES ===
+    function getRandomColor() {
+      const colors = ['#38BDF8', '#34D399', '#E59A3C', '#8A2BE2', '#DC2626'];
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    // === START UP ===
+    // Initialize on load with forced fit
+    window.onload = () => {
+      // Ensure canvas is properly sized and fits viewport exactly
+      window.__helmForceResize(880, 520);
+      createInitialPlanets();
+      render(); // Start animation loop
+    };
+  </script>
+</body>
+</html>

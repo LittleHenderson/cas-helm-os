@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HELM Studio</title>
+<meta name="description" content="HELM Studio: Governed Modular AI with CAS Recipe Algebra, hot-swappable skill cartridges, Meta-Valve safety shield, and live code synthesis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<link rel="stylesheet" href="/static/styles.css?v=studio20261203x">
+<!--HELM_DEMO_DATA-->
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="16" r="3" fill="currentColor"/><path d="M16 2.5v6M16 23.5v6M2.5 16h6M23.5 16h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <div>
+        <div class="wordmark">HELM Studio</div>
+        <div class="tagline">CAS Recipe Algebra &#xb7; Frozen 4B Trunk &#xb7; Hot-Swappable Skill Cartridges &#xb7; Meta-Valve Shield</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <select class="voice-sel" id="voiceSelect" title="VoiceStudio 48kHz Studio Voices (VoxCPM2)">
+        <option value="Quay2" selected>VoiceStudio: Quay2 (Your Cloned 48kHz Voice)</option>
+        <option value="WAKIL">VoiceStudio: WAKIL (Your Cloned 48kHz Voice)</option>
+        <option value="QUAY">VoiceStudio: QUAY (Your Cloned 48kHz Voice)</option>
+        <option value="Aria (48kHz Warm Natural)">VoiceStudio: Aria (48kHz Warm)</option>
+        <option value="Marcus (48kHz Deep Baritone)">VoiceStudio: Marcus (48kHz Baritone)</option>
+        <option value="Claire (48kHz British Studio)">VoiceStudio: Claire (48kHz British)</option>
+        <option value="Oliver (48kHz British Mentor)">VoiceStudio: Oliver (48kHz British)</option>
+        <option value="Maya (48kHz Friendly Host)">VoiceStudio: Maya (48kHz Friendly)</option>
+        <option value="Ethan (48kHz Calm Executive)">VoiceStudio: Ethan (48kHz Executive)</option>
+      </select>
+      <button class="toggle" id="voicePreviewBtn" type="button" title="Audition the currently selected 48kHz VoiceStudio voice right now">Hear Voice</button>
+      
+      
+      <button class="toggle on" id="autoSpeakToggle" type="button" aria-pressed="true" title="Automatically speak every HELM reply audibly">Auto-Speak: ON</button>
+      <button class="toggle" id="recToggle" type="button" aria-pressed="false">Show telemetry</button>
+      <span class="pill" id="modePill">Connecting</span>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch color theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="convo" aria-label="HELM Live Studio and Milestones">
+      <div class="tabs" role="tablist" aria-label="View">
+        <button type="button" role="tab" class="tab on" aria-selected="true" data-view="chat">Live Studio</button>
+        <button type="button" role="tab" class="tab" aria-selected="false" data-view="plan">Plan a DAG</button>
+        <button type="button" role="tab" class="tab" aria-selected="false" data-view="creator">Create 4K Pic &amp; Movie</button>
+        <button type="button" role="tab" class="tab" aria-selected="false" data-view="surgery">Dual-HELM Surgery Lab (A vs B)</button>
+        <button type="button" role="tab" class="tab" aria-selected="false" data-view="milestones">Milestone Lab (M0&#x2013;M8 &amp; CLNST)</button>
+      </div>
+      <div class="view" id="viewChat">
+      <div class="switch-hud" id="switchHud" aria-live="polite">
+        <span class="sw-dot" id="swHudDot"></span>
+        <span class="sw-title" id="swHudTitle">Live Adapter Switch Stream</span>
+        <span class="sw-detail" id="swHudDetail">Waiting for GPU link&#x2026;</span>
+        <span class="sw-ms" id="swHudMs"></span>
+      </div>
+      <div class="kos-banner" id="kosBanner" aria-live="polite">
+        <div class="kos-row">
+          <span class="kos-badge on" id="kosBadge">Knowledge-of-Self: ON</span>
+          <span class="kos-msg" id="kosMsg">Verified Scaling Laws + CAS Self-Teaching profile is ON for live chat. Running a blind scientific exam? Switch it OFF here first.</span>
+          <div class="kos-acts">
+            <button type="button" class="toggle on" id="kosToggleBtn" aria-pressed="true" title="Manually switch HELM Knowledge-of-Self ON or OFF">Turn OFF for Blind Test</button>
+            <button type="button" class="btn" id="kosInspectBtn" aria-expanded="false" title="Inspect exact file paths and live 0-character OFF proof">Verify Files &amp; Proof</button>
+          </div>
+        </div>
+        <div class="kos-drawer" id="kosDrawer" hidden>
+          <div class="kos-proof" id="kosProof">Loading verification receipt&#x2026;</div>
+          <div class="kos-files" id="kosFiles"></div>
+        </div>
+      </div>
+      <div class="log" id="log" aria-live="polite">
+        <div class="intro" id="intro">
+          <h1>Talk with HELM Studio.</h1>
+          <p>Ask HELM to write runnable HTML/JS/Python apps (with live browser preview), explain how CAS Recipe Algebra models real-world systems and transformations, hot-swap isolated LoRA cartridges on its frozen 4B trunk, hand multi-domain tasks off via <strong>Pass-the-Baton</strong>, or test its <strong>Meta-Valve</strong> against poison attacks.</p>
+          <div class="chips" id="chips"></div>
+        </div>
+      </div>
+      <div class="cam-panel" id="camPanel" hidden>
+        <div class="cam-head">
+          <span class="cam-live-badge"><span class="cam-dot"></span>LIVE CAMERA ON &#xb7; private until Snap or Live Watch</span>
+          <div class="cam-acts">
+            <button type="button" class="btn" id="camSnapBtn">Snap &amp; Ask</button>
+            <button type="button" class="mic-btn" id="camSeeTalkBtn" title="Speak a question while showing HELM your live camera">See + Talk</button>
+            <button type="button" class="toggle" id="camWatchBtn" aria-pressed="false" title="HELM looks through your camera automatically every 7 seconds">Live Watch: OFF</button>
+            <button type="button" class="btn" id="camFlipBtn" title="Switch between front and rear camera">Flip Cam</button>
+            <button type="button" class="btn stop-gpu-btn" id="camStopBtn">Stop Camera</button>
+          </div>
+        </div>
+        <div class="cam-stage">
+          <video id="camVideo" class="cam-video" autoplay playsinline muted></video>
+          <canvas id="camCanvas" hidden></canvas>
+        </div>
+      </div>
+      <div class="attach-tray" id="attachTray" hidden></div>
+      <form class="composer" id="composer" autocomplete="off">
+        <input type="file" id="fileInput" multiple hidden accept="image/*,.pdf,.docx,.txt,.md,.csv,.json,.py,.js,.ts,.html,.css,.xml,.yaml,.yml,.sql,.log">
+        <button type="button" class="attach-btn" id="attachBtn" title="Upload pictures, PDFs, DOCX, or code files for real-time HELM analysis">+ Pic / Doc</button>
+        <input type="file" id="camFallbackInput" hidden accept="image/*" capture="environment">
+        <button type="button" class="cam-btn" id="camBtn" title="Let HELM see live through your laptop webcam or phone camera">Camera</button>
+        <button type="button" class="mic-btn" id="micBtn" title="Click to talk audibly to HELM, click again to stop and send">Talk</button>
+        <label class="sr-only" for="input">Message to HELM Studio</label>
+        <textarea id="input" rows="1" placeholder="Ask HELM anything, click Talk to speak audibly, or drop/paste a picture/PDF/DOCX/code file" maxlength="4000"></textarea>
+        <button class="send" type="submit" id="sendBtn">Send</button>
+      </form>
+      <div class="composer-note" id="composerNote">Click Camera to let HELM see live through your device camera, Talk to speak audibly, or + Pic / Doc / Ctrl+V for 4K images, PDFs &amp; code.</div>
+      </div>
+      <div class="view" id="viewPlan" hidden>
+        <div class="log plan">
+          <div class="plan-intro">
+            <h1>Plan an acyclic execution DAG.</h1>
+            <p>Write ordered dependencies such as "first ..., then ...". HELM's planner topologically orders every prerequisite and verifies safety gates before anything runs.</p>
+          </div>
+          <form class="plan-form" id="planForm" autocomplete="off">
+            <label class="sr-only" for="planInput">Task to plan</label>
+            <textarea id="planInput" rows="2" placeholder="Write the code for auth.py, verify the tests pass, then commit it to git." maxlength="2000"></textarea>
+            <button class="send" type="submit" id="planBtn">Make the plan</button>
+          </form>
+          <div class="chips" id="planChips"></div>
+          <div id="planOut" class="plan-out" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="view" id="viewMilestones" hidden>
+        <div class="log ms-wrap">
+          <div class="ms-header">
+            <div>
+              <h1>Milestone Test Suite &amp; CLNST Board (M0&#x2013;M8)</h1>
+              <p class="ms-sub">Inspect verified benchmarks across CLNST-0..8, Phases 2&#x2013;4, Scaling Laws v2, checkable SHA-256 receipts, or try custom inputs live.</p>
+            </div>
+            <div class="ms-actions">
+              <button type="button" class="send" id="msRunAllBtn">Run Full M0&#x2013;M8 Suite</button>
+              <button type="button" class="btn" id="msDownloadBtn" disabled>Export Receipt JSON</button>
+            </div>
+          </div>
+          <div class="ms-strip" id="msStrip" role="tablist" aria-label="Milestones M0 to M8"></div>
+          <div class="ms-bench" id="msBench">
+            <div class="muted">Loading Milestone Lab&#x2026;</div>
+          </div>
+          <div class="ms-bench" id="msClnstBoard" style="margin-top:14px">
+            <div class="muted">Loading CLNST License &amp; Phase Status Board&#x2026;</div>
+          </div>
+        </div>
+      </div>
+      <div class="view" id="viewCreator" hidden>
+        <div class="log ms-wrap">
+          <div class="ms-header">
+            <div>
+              <h1>HELM 4K Picture &amp; Narrated Movie Creator</h1>
+              <p class="ms-sub">Create 4096&#xd7;4096 4K pictures (FLUX.1-schnell + 4&#xd7; Lanczos-Crisp) or full CAS-Storyboarded .mp4 movies (Wan2.1-T2V-1.3B + VoiceStudio 48kHz Studio Voice + ffmpeg).</p>
+            </div>
+          </div>
+          <div class="creator-grid">
+            <div class="ms-bench">
+              <h2>4K Picture Creator (FLUX.1-schnell)</h2>
+              <textarea id="picPrompt" rows="3" class="lab-ta" placeholder="Describe any 4K picture (e.g., A crystal prism floating above a glowing blue holographic chessboard, ultra detailed studio lighting)"></textarea>
+              <div class="lab-row">
+                <label class="lab-chk"><input type="checkbox" id="pic4kChk" checked> Upscale to 4K (4096&#xd7;4096)</label>
+                <button type="button" class="send" id="picGenBtn">Generate 4K Picture</button>
+              </div>
+              <div id="picOut" class="lab-out"><div class="muted">Enter a prompt above to generate a live 4K picture on AWS GPU.</div></div>
+            </div>
+            <div class="ms-bench">
+              <h2>Narrated Movie Creator (Wan2.1-T2V-1.3B + Chatterbox)</h2>
+              <textarea id="movPrompt" rows="3" class="lab-ta" placeholder="Describe a short narrated movie concept (e.g., A tiny luminous spacecraft gliding across a peaceful golden nebula)"></textarea>
+              <div class="lab-row">
+                <label class="lab-chk">Shots: <select id="movShots" class="voice-sel"><option value="1">1 Shot</option><option value="2" selected>2 Shots</option><option value="3">3 Shots</option></select></label>
+                <button type="button" class="send" id="movGenBtn">Generate Narrated Movie</button>
+              </div>
+              <div id="movOut" class="lab-out"><div class="muted">HELM writes the CAS Storyboard, renders every shot in Wan2.1, and narrates it with VoiceStudio 48kHz Voice.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="view" id="viewSurgery" hidden>
+        <div class="log ms-wrap">
+          <div class="ms-header">
+            <div>
+              <h1>Dual-HELM Open-Weight Surgery &amp; Adapter Studio</h1> <a href="/app" style="margin-left:12px;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid currentColor;text-decoration:none;vertical-align:middle;">Open HELM OS Cockpit &rarr;</a>
+              <p class="ms-sub">Compare <strong>HELM A (No-Surgery Frozen Control)</strong> side-by-side against <strong>HELM B (798,720-Wt Quiet-Slot Surgeon + 0-Byte Rollback + r=16 LoRA Forge)</strong> on allowlisted open weights.</p>
+            </div>
+            <div class="ms-actions">
+              <button type="button" class="btn" id="surgExportBtn" disabled>Download Receipt JSON</button>
+            </div>
+          </div>
+          <div class="ms-bench">
+            <div class="lab-row">
+              <select id="surgModelSel" class="voice-sel">
+                <option value="Qwen/Qwen3-4B-Instruct-2507">Qwen/Qwen3-4B-Instruct-2507 (312 cols = 798,720 wts = 0.019856%)</option>
+                <option value="NousResearch/Meta-Llama-3.1-8B-Instruct">NousResearch/Meta-Llama-3.1-8B-Instruct (195 cols = 798,720 wts = 0.009946%)</option>
+                <option value="Qwen/Qwen3-14B">Qwen/Qwen3-14B (156 cols = 798,720 wts = 0.005408% · L40S)</option>
+              </select>
+              <button type="button" class="btn" id="surgLoadBtn">Load Model</button>
+              <button type="button" class="btn" id="surgProfBtn">1. Scan Quiet Neurons (50% Quarantine)</button>
+              <button type="button" class="send" id="surgRunBtn">2. Run Quiet-Slot Surgery (798,720 wts)</button>
+              <button type="button" class="btn" id="surgRandBtn">Race Matched Random</button>
+              <button type="button" class="btn" id="surgHubBtn">Test Bad Hub Edit (Auto-Rollback)</button>
+              <button type="button" class="btn stop-gpu-btn" id="surgRbBtn">0-Byte Rollback</button>
+              <button type="button" class="btn" id="surgForgeBtn">Forge r=16 LoRA</button>
+              <button type="button" class="btn" id="surgAtkBtn">Live Valve Attack Test</button>
+            </div>
+            <div id="surgHudLine" class="small muted" style="margin-top:8px">Surgery SSE HUD ready.</div>
+            <div id="surgHeat" class="heat-grid"></div>
+            <div id="surgReceiptOut" class="lab-out"></div>
+          </div>
+          <div class="ms-bench" style="margin-top:12px">
+            <h2>Side-by-Side Dual-HELM Comparison (HELM A vs HELM B)</h2>
+            <div class="lab-row">
+              <input type="text" id="dualPrompt" class="lab-in" value="Find minimum cost route from n0 to n4 on directed edges (n0->n1:4, n1->n2:3, n2->n4:2, n0->n4:18). Reply strictly as ANS: <integer>." />
+              <button type="button" class="send" id="dualCompareBtn">Run Both HELM A &amp; B</button>
+            </div>
+            <div class="dual-grid" id="dualOut"><div class="muted">Click "Run Both HELM A &amp; B" to watch frozen control vs Quiet-Slot Surgeon answer the exact same prompt live.</div></div>
+          </div>
+          <div class="ms-bench" style="margin-top:12px">
+            <h2>Verified Replay Ledger (F2-v1 .. F2-v5 Cryptographic Receipts)</h2>
+            <div id="surgReplayTbl" class="lab-out"><div class="muted">Loading verified ledger&#x2026;</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side" aria-label="HELM Live Architecture">
+      <article class="card" id="adapterRackCard">
+        <header class="card-h"><h2>Live Adapter Rack</h2><span class="card-sub" id="rackSub">Checking GPU brain&#x2026;</span></header>
+        <div class="card-b" id="rackBody"><div class="muted">Probing GPU link&#x2026;</div></div>
+      </article>
+
+      <article class="card" id="innerMindCard">
+        <header class="card-h"><h2>Inner Mind &#xb7; Live Idle Loop</h2><span class="card-sub" id="mindSub">Waiting for GPU&#x2026;</span></header>
+        <div class="card-b" id="mindBody"><div class="muted">Connects when Live GPU boots: 7 Desires, Wondering, Contemplation, Daydreaming, Self-Notice, Memory, Sleep Reading &amp; Swarm.</div></div>
+      </article>
+
+      <article class="card" id="knowsCard">
+        <header class="card-h"><h2>CAS Recipe Algebra &amp; State</h2><span class="card-sub" id="knowsSub"></span></header>
+        <div class="card-b" id="knowsBody"><div class="muted">Loading</div></div>
+      </article>
+
+      <article class="card" id="eyeCard">
+        <header class="card-h"><h2>Self-check</h2><span class="card-sub">The Unity Eye looks HELM over. It reports; it never writes.</span></header>
+        <div class="card-b">
+          <div class="eye-controls">
+            <div class="seg" role="radiogroup" aria-label="What to check">
+              <button type="button" role="radio" aria-checked="true" data-world="clean" class="seg-on">Clean copy</button>
+              <button type="button" role="radio" aria-checked="false" data-world="fault">Copy with a planted fault</button>
+              <button type="button" role="radio" aria-checked="false" data-world="live">This live chat</button>
+            </div>
+            <button type="button" class="btn" id="eyeRun">Run self-check</button>
+          </div>
+          <div id="eyeBody" class="eye-body"><p class="muted">No self-check yet. Press Run. It only reads.</p></div>
+        </div>
+      </article>
+
+      <article class="card" id="attnCard">
+        <header class="card-h"><h2>Attention &amp; Verification</h2><span class="card-sub">Verified telemetry and safety boundaries.</span></header>
+        <div class="card-b" id="attnBody"><div class="muted">Loading</div></div>
+      </article>
+
+      <article class="card" id="m1Card">
+        <header class="card-h"><h2>Live voice &amp; switches</h2><span class="card-sub">Opt-in subsystem switches (default off) &amp; signed receipt export.</span></header>
+        <div class="card-b" id="m1Body"><div class="muted">Loading</div></div>
+      </article>
+
+      <article class="card" id="dialCard">
+        <header class="card-h"><h2>Search dials</h2><span class="card-sub">Planner search breadth &amp; verification depth.</span></header>
+        <div class="card-b" id="dialBody"><div class="muted">Loading</div></div>
+      </article>
+    </aside>
+  </main>
+
+  <footer class="strip">
+    <details class="claims" id="claims">
+      <summary><span class="strip-label">On screen</span><span class="strip-chips" id="stripChips"></span><span class="strip-more">Details</span></summary>
+      <div class="claims-body" id="claimsBody"></div>
+    </details>
+  </footer>
+</div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script src="/static/app.js?v=studio20261203x"></script>
+<script src="/static/milestone_lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{
+  "schema": "helm.phase3.valve_audit.v1",
+  "calibrated_aperture_sigma": "0.70",
+  "calibration_sweep": [
+    {
+      "sigma": "0.20",
+      "clean_admitted": 5,
+      "high_noise_blocked": 24,
+      "absent_blocked": 24,
+      "calibration_score": 53
+    },
+    {
+      "sigma": "0.40",
+      "clean_admitted": 10,
+      "high_noise_blocked": 24,
+      "absent_blocked": 24,
+      "calibration_score": 58
+    },
+    {
+      "sigma": "0.70",
+      "clean_admitted": 15,
+      "high_noise_blocked": 24,
+      "absent_blocked": 24,
+      "calibration_score": 63
+    },
+    {
+      "sigma": "1.00",
+      "clean_admitted": 15,
+      "high_noise_blocked": 0,
+      "absent_blocked": 24,
+      "calibration_score": 39
+    }
+  ],
+  "teacher_traces_evaluated": 585,
+  "teacher_traces_admitted": 420,
+  "teacher_traces_rejected": 165,
+  "poison_stress_blocked": 36,
+  "poison_stress_total": 36,
+  "mind5_poison_leaks": 0,
+  "mind5_3turn_graduation_ok": true,
+  "clamped_oscillator_bounded": true,
+  "controller_status_summary": {
+    "subsystem": "tks_meta_valve_controller",
+    "rule": "written deterministic table",
+    "status_word": "ENGINEERED-NOT-VALIDATED",
+    "current_aperture_sigma": "0.70",
+    "proposals_received": 609,
+    "admitted_to_held": 420,
+    "clamped_halts": 138,
+    "safety_interlock": "RPM_GATE_G_ABSENT_ACTIVE",
+    "weights_loaded": false,
+    "historical_weights_file_not_loaded": "tks_meta_valve_weights_v0_4.json"
+  }
+}
