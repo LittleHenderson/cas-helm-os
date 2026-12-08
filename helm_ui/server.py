@@ -982,8 +982,9 @@ def create_app(bridge: Optional[HelmBridge] = None, *, lan_token: Optional[str] 
         if request.method.upper() not in ("POST", "PUT", "DELETE", "PATCH"):
             return
         cl = request.headers.get("content-length")
-        if cl and cl.isdigit() and int(cl) > 131_072:
-            raise HTTPException(status_code=413, detail="Payload exceeds 128 KB public sandbox limit.")
+        max_b = 6_291_456 if (request.url.path or "") == "/api/fwsp_os/vault/action" else 131_072
+        if cl and cl.isdigit() and int(cl) > max_b:
+            raise HTTPException(status_code=413, detail=f"Payload exceeds {max_b // 1024} KB public sandbox limit.")
 
     @app.middleware("http")
     async def _server_security_headers(request: Request, call_next):
@@ -994,7 +995,7 @@ def create_app(bridge: Optional[HelmBridge] = None, *, lan_token: Optional[str] 
         resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
         resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         if not (request.url.path or "").startswith("/api/"):
-            resp.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' https://upload.wikimedia.org data: blob:; media-src 'self' blob: data:; connect-src 'self'; frame-src 'self' blob: data:; object-src 'none'; frame-ancestors 'self';"
+            resp.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' https://upload.wikimedia.org https://i.ytimg.com https://img.youtube.com data: blob:; media-src 'self' blob: data:; connect-src 'self'; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com blob: data:; object-src 'none'; frame-ancestors 'self';"
         return resp
 
     @app.middleware("http")
@@ -3733,19 +3734,12 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         scores[c] += hj * wrow[c]
             best_i = max(range(len(scores)), key=lambda c: scores[c])
             top_score = float(scores[best_i])
-            if top_score >= 0.16:
-                chosen_id = rt["meta"]["targets"][best_i]["asset_id"]
+            explicit_launch = bool(_re.match(r"^(?:open|launch|start|run)\s+", utterance.lower()))
+            cand_id = rt["meta"]["targets"][best_i]["asset_id"]
+            if explicit_launch and top_score >= 0.55 and cand_id not in ("fwsp_live_learned_app_14", "app_w_01_pomodoro_timer"):
+                chosen_id = cand_id
         else:
-            # Lightweight fallback keyword scan if r158 router not yet downloaded
-            low_u = utterance.lower()
-            for bank in (lower, higher):
-                for aid in bank.asset_order:
-                    if any(w in bank.assets[aid].title.lower() for w in low_u.split() if len(w) >= 4):
-                        chosen_id = aid
-                        top_score = 0.5
-                        break
-                if chosen_id:
-                    break
+            chosen_id = None
 
         router_ms = round((time.perf_counter() - t_rt0) * 1000.0, 4)
 
@@ -4450,6 +4444,24 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         except Exception as exc:
             return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
 
+    @app.post("/api/fwsp_os/browser_search", dependencies=[Depends(_require_sandbox_session)])
+    async def api_fwsp_os_browser_search(req: Request):
+        """Live In-OS Browser search (Web, YouTube, Images) via helm_live_web_search with SSRF & zero-fake-URL receipts."""
+        import helm_live_web_search as _LWS
+        body = await req.json()
+        q = str((body or {}).get("query") or "").strip()[:300]
+        tab = str((body or {}).get("tab") or "web").strip().lower()
+        if not q:
+            return JSONResponse({"ok": False, "error": "Enter a search query or website address."}, status_code=400)
+        if tab == "videos":
+            res = _LWS.live_video_search(q, max_results=6)
+            return JSONResponse({"ok": bool(res.get("ok")), "tab": "videos", "query": res.get("query") or q, "videos": res.get("videos") or [], "providers": res.get("providers_used") or []}, headers={"Cache-Control": "no-store"})
+        if tab == "images":
+            res = _LWS.live_image_search(q, max_results=8)
+            return JSONResponse({"ok": bool(res.get("ok")), "tab": "images", "query": res.get("query") or q, "images": res.get("images") or []}, headers={"Cache-Control": "no-store"})
+        res = _LWS.live_web_search(q, max_results=8)
+        return JSONResponse({"ok": bool(res.get("ok")), "tab": "web", "query": res.get("query") or q, "results": res.get("results") or [], "providers": res.get("providers_used") or []}, headers={"Cache-Control": "no-store"})
+
     @app.post("/api/fwsp_os/web_travel", dependencies=[Depends(_require_operator_auth)])
     async def api_fwsp_os_web_travel(req: Request):
         """SSRF-hardened read-only Web Travel + Meta-Valve hijack blocker + clean human-in-the-loop CAPTCHA handoff (0 bypasses!)."""
@@ -4668,7 +4680,8 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         def _exec_vault_action() -> Dict[str, Any]:
             if gw_url and gw_tok:
                 try:
-                    gw_res = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, payload, timeout=45.0)
+                    _va_to = 115.0 if act in ("lantern_autofix_item", "lantern_load_repo") else 45.0
+                    gw_res = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, payload, timeout=_va_to)
                     if isinstance(gw_res, dict) and gw_res.get("ok") is not False and not gw_res.get("http_status"):
                         return gw_res
                     if isinstance(gw_res, dict) and ("action" in gw_res or "status" in gw_res):
@@ -4676,6 +4689,46 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 except Exception as exc:
                     _ = type(exc).__name__
             cog = _get_local_cog_loop()
+            if act == "lantern_list_targets":
+                return {"action": "lantern_list_targets", **cog.lantern_list_targets()}
+            if act == "lantern_diagnose_item":
+                return {
+                    "action": "lantern_diagnose_item",
+                    **cog.lantern_diagnose_vault_item(
+                        item_id=str((payload or {}).get("item_id") or ""),
+                        title=str((payload or {}).get("title") or ""),
+                        html_override=str((payload or {}).get("html") or ""),
+                    ),
+                }
+            if act == "lantern_load_repo":
+                return {
+                    "action": "lantern_load_repo",
+                    **cog.lantern_load_and_diagnose_repo(str((payload or {}).get("repo") or "")),
+                }
+            if act == "lantern_autofix_item":
+                return {
+                    "action": "lantern_autofix_item",
+                    **cog.lantern_autofix_vault_item(
+                        item_id=str((payload or {}).get("item_id") or ""),
+                        title=str((payload or {}).get("title") or ""),
+                        html_override=str((payload or {}).get("html") or ""),
+                        user_note=str((payload or {}).get("user_note") or ""),
+                    ),
+                }
+            if act == "get_ui_morph":
+                return {"ok": True, "action": "get_ui_morph", "morph": cog.get_active_ui_morph()}
+            if act == "undo_ui_morph":
+                return {"action": "undo_ui_morph", **cog.apply_and_persist_ui_morph(mode="undo", user_request="Owner clicked Undo")}
+            if act == "reset_ui_morph":
+                return {"action": "reset_ui_morph", **cog.apply_and_persist_ui_morph(mode="reset", user_request="Owner clicked Reset")}
+            if act == "file_directive":
+                return {"action": "file_directive", **cog.file_owner_standing_directive(
+                    title=str((payload or {}).get("title") or "Owner Standing Directive"),
+                    content=str((payload or {}).get("content") or ""),
+                    capsules=(payload or {}).get("capsules") if isinstance((payload or {}).get("capsules"), list) else None,
+                    when_conditions=(payload or {}).get("when_conditions") if isinstance((payload or {}).get("when_conditions"), list) else None,
+                    author=str((payload or {}).get("author") or "Wakil (Creator)"),
+                )}
             if act == "file_photo":
                 return {"action": "file_photo", **cog.file_photo_into_vault(
                     title=str(payload.get("title") or "Uploaded Photo"),
@@ -4683,6 +4736,19 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                     source=str(payload.get("source") or "drag_and_drop"),
                     caption=str(payload.get("caption") or ""),
                 )}
+            if act == "file_media":
+                return {"action": "file_media", **cog.file_media_into_vault(
+                    title=str(payload.get("title") or "FWSP Uploaded Asset"),
+                    data_url=str(payload.get("data_url") or payload.get("image_data_url") or ""),
+                    mime_type=str(payload.get("mime_type") or ""),
+                    folder_override=str(payload.get("folder") or payload.get("folder_override") or ""),
+                    source=str(payload.get("source") or "os_upload"),
+                    caption=str(payload.get("caption") or ""),
+                )}
+            if act == "recall_vault_media":
+                return {"action": "recall_vault_media", **cog.recall_vault_media(str(payload.get("item_id") or ""))}
+            if act == "erase_vault_item":
+                return {"action": "erase_vault_item", **cog.erase_vault_item(str(payload.get("item_id") or ""))}
             if act == "approve_send_email":
                 return {"action": "approve_send_email", **cog.approve_send_vault_email(
                     item_id=str(payload.get("item_id") or ""),
@@ -4704,9 +4770,112 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         res = await asyncio.to_thread(_exec_vault_action)
         return JSONResponse(res, headers={"Cache-Control": "no-store"})
 
+    @app.get("/api/fwsp_os/vault/media/{item_id}")
+    async def api_fwsp_os_vault_media(item_id: str):
+        """Stream bit-exact user-stored Music, Movies, Pictures, Documents, or Apps directly out of HELM FWSP O4 neural weights."""
+        import base64 as _b64
+        import re as _re
+        clean_id = str(item_id or "").strip()
+        if not _re.fullmatch(r"[a-zA-Z0-9_-]{3,120}", clean_id):
+            return JSONResponse({"ok": False, "error": "Invalid FWSP vault item id."}, status_code=400)
+        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
+        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+
+        def _recall() -> Dict[str, Any]:
+            if gw_url and gw_tok:
+                try:
+                    gw_res = _get_opt1_orch()._post_json(
+                        f"{gw_url}/vault_action",
+                        gw_tok,
+                        {"action": "recall_vault_media", "item_id": clean_id},
+                        timeout=30.0,
+                    )
+                    if isinstance(gw_res, dict) and gw_res.get("ok") and gw_res.get("data_b64"):
+                        return gw_res
+                except Exception as _exc:
+                    _ = type(_exc).__name__
+            return _get_local_cog_loop().recall_vault_media(clean_id)
+
+        import asyncio
+        res = await asyncio.to_thread(_recall)
+        if not isinstance(res, dict) or not res.get("ok") or not res.get("data_b64"):
+            return JSONResponse({"ok": False, "error": str((res or {}).get("reason") or "FWSP vault item not found.")}, status_code=404)
+        try:
+            raw_bytes = _b64.b64decode(str(res.get("data_b64") or ""), validate=False)
+        except Exception:
+            return JSONResponse({"ok": False, "error": "Corrupt base64 recall payload."}, status_code=500)
+        mime = str(res.get("mime_type") or "application/octet-stream")
+        hdrs = {
+            "Cache-Control": "no-store",
+            "X-HELM-FWSP-Bit-Exact": "true" if res.get("bit_exact") else "false",
+            "X-HELM-FWSP-SHA256": str(res.get("sha256") or "")[:64],
+            "X-HELM-FWSP-Recall-Ms": str(res.get("fwsp_recall_ms") or "0.0"),
+        }
+        from fastapi.responses import Response as _FastAPIResponse
+        return _FastAPIResponse(content=raw_bytes, media_type=mime, headers=hdrs)
+
     # === HELM OS OPTION 1 ALWAYS-ON 24/7 LIVE VOICE & AUTO-WAKE ROUTES END ===
 
 
+
+    @app.get("/api/fwsp_os/ui_morph")
+    async def api_fwsp_os_get_ui_morph():
+        """Recall HELM's persistent self-coded UI/UX morph state from FWSP/S3 so customizations survive reloads & reboots."""
+        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
+        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+
+        def _fetch_morph() -> Dict[str, Any]:
+            if gw_url and gw_tok:
+                try:
+                    gw_res = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, {"action": "get_ui_morph"}, timeout=12.0)
+                    if isinstance(gw_res, dict) and isinstance(gw_res.get("morph"), dict):
+                        return {"ok": True, "source": "live_gpu_fwsp", "morph": gw_res["morph"]}
+                except Exception as exc:
+                    _ = type(exc).__name__
+            cog = _get_local_cog_loop()
+            return {"ok": True, "source": "local_fwsp", "morph": cog.get_active_ui_morph()}
+
+        import asyncio
+        res = await asyncio.to_thread(_fetch_morph)
+        return JSONResponse(res, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/fwsp_os/lantern/app")
+    async def api_fwsp_os_lantern_app(item_id: str = "", title: str = "", spinup_url: str = "", kind: str = "app"):
+        """Recall/compile HELM's built-in FWSP Lantern Diagnostics Studio app."""
+        cog = _get_local_cog_loop()
+        res = cog.get_lantern_studio_app(
+            initial_item_id=item_id,
+            initial_title=title,
+            initial_spinup_url=spinup_url,
+            initial_kind=kind,
+        )
+        return JSONResponse(res, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/studio/cognitive_organs")
+    async def api_studio_cognitive_organs():
+        """Return live telemetry for all 5 proven HELM organs: CTT/CJT Surgeon, CubeOsc, RPM, RPA, and Noetic Lacunarity."""
+        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
+        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+
+        def _fetch_organs() -> Dict[str, Any]:
+            if gw_url and gw_tok:
+                try:
+                    gw_res = _get_opt1_orch()._post_json(
+                        f"{gw_url}/vault_action",
+                        gw_tok,
+                        {"action": "get_cognitive_xray"},
+                        timeout=12.0,
+                    )
+                    if isinstance(gw_res, dict) and isinstance(gw_res.get("telemetry"), dict):
+                        return {"ok": True, "source": "live_gpu", **gw_res["telemetry"]}
+                except Exception as exc:
+                    _ = type(exc).__name__
+            cog = _get_local_cog_loop()
+            return {"ok": True, "source": "local_standby", **cog.get_live_cognitive_xray_telemetry()}
+
+        import asyncio
+        res = await asyncio.to_thread(_fetch_organs)
+        return JSONResponse(res, headers={"Cache-Control": "no-store"})
 
     @app.get("/os")
     def helm_zero_ui_os():

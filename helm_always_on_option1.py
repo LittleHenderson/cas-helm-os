@@ -192,6 +192,68 @@ def _is_fwsp_question(utterance: str) -> bool:
     )
 
 
+
+def _is_higher_self_request(utterance: str) -> bool:
+    low = str(utterance or "").strip().lower()
+    if re.search(
+        r"\b(?:go\s+to|talk\s+to|speak\s+(?:to|with)|ask|consult|escalate\s+to|connect\s+(?:me\s+)?to|switch\s+to|bring\s+(?:up|out)|pull\s+up|wake(?:\s+up)?|summon|invoke|call)\s+"
+        r"(?:your\s+|my\s+|the\s+|helm'?s?\s+)?higher\s*[- ]?self\b"
+        r"|\bhigher\s*[- ]?self\s*[:,-]"
+        r"|^higher\s*[- ]?self\b",
+        low,
+    ):
+        return True
+    return False
+
+
+def _is_self_ui_morph_request(utterance: str, history: Optional[List[Dict[str, str]]] = None) -> bool:
+    low = str(utterance or "").strip().lower()
+    if re.match(r"^(?:do\s+you\s+know|tell\s+me\s+about|what\s+can\s+you|explain\s+how|how\s+do\s+you|what\s+are\s+your)\b", low):
+        return False
+    if re.search(
+        r"\b(change|redesign|customize|update|modify|make|set|switch|turn|style|restyle|theme|adjust|tweak|shrink|enlarge|widen|hide|show|blur|fade|glass|remove|clear|delete|erase|eliminate|drop|kill|reset|restore|revert|undo)\s+"
+        r"(?:your\s+|the\s+|this\s+|these\s+|those\s+|my\s+|that\s+|all\s+|every\s+)?(?:own\s+)?(?:bottom\s+|top\s+|chat\s+|command\s+|prompt\s+|search\s+|input\s+|outer\s+|thin\s+|cyan\s+|blue\s+)?"
+        r"(?:ui|ux|ui/ux|interface|theme|background|color\s+scheme|colors|palette|appearance|look|layout|font|fonts|font\s+size|text\s+color|text\s+size|"
+        r"text\s*box|input\s*box|input\s*bar|chat\s*box|command\s*box|command\s*bar|command\s*drawer|prompt\s*box|search\s*bar|message\s*box|typing\s*box|input|dock|drawer|box|bar|"
+        r"button|buttons|go\s+button|pill|pills|border|borders|boarder|boarders|outline|outlines|line|lines|edge|edges|frame|framing|shadow|shadows|card|cards|transcript|header|orb\s+(?:color|glow|aura|size|theme)|screen\s+theme|ticker)\b",
+        low,
+    ):
+        return True
+    if re.search(
+        r"\b(?:text\s*box|input\s*box|input\s*bar|chat\s*box|command\s*bar|command\s*drawer|dock|drawer|box\s+i\s+write|where\s+i\s+type|background|interface|ui|ux|theme|buttons?|pills?|borders?|boarders?|outlines?|lines?|edges?|frames?|shadows?|cards?)\b"
+        r"[\s\S]{0,65}\b(?:transparent|transparency|translucent|see-?through|clear|invisible|non-?apparent|gone|disappear|blend|opaque|opacity|glass|glassmorphism|frosted|blur|glow|neon|dark|light|minimal|bigger|smaller|wider|rounder|rounded|color|colour|gradient|borderless|frameless|none|removed?)\b",
+        low,
+    ):
+        return True
+    if re.search(
+        r"\b(?:no\s+(?:line|lines|border|borders|boarder|boarders|outline|edge|edges|frame|box|shadow)\s*(?:at\s+all)?|"
+        r"(?:borderless|frameless|invisible)\s+(?:text\s*box|input|box|bar|drawer|dock))\b",
+        low,
+    ):
+        return True
+    if re.search(
+        r"\b(add|put|place|dock|pin|mount|remove|hide|delete)\s+(?:a\s+|an\s+|the\s+)?[a-z0-9 _-]{0,35}\bwidget\b"
+        r"|\b(change|update|modify|code|redesign)\s+(?:your\s+)?own\s+(?:ui|ux|interface|screen|page)\b"
+        r"|\b(reset|restore|revert)\s+(?:your\s+|the\s+)?(?:ui|ux|interface|theme|screen|text\s*box|input\s*bar)\s+(?:back\s+)?to\s+default\b"
+        r"|\bundo\s+(?:that\s+|the\s+|last\s+)?(?:ui|ux|theme|interface|text\s*box|style)\s*(?:change|morph|update)?\b",
+        low,
+    ):
+        return True
+    # Conversational follow-up during an active UI morph session (e.g. "no line at all", "still not done why did you lie", "make it completely invisible")
+    if history:
+        recent_ui = " ".join(str(m.get("content") or "") for m in history[-6:]).lower()
+        had_ui_ctx = bool(re.search(
+            r"\b(transparent|border|boarder|outline|frame|edge|shadow|text\s*box|input\s*(?:box|bar|field)|command\s*drawer|ui/ux|interface|theme|crystal\s+clear|custom\s+ui|fwsp\s+neural\s+weights|widget)\b",
+            recent_ui,
+        ))
+        if had_ui_ctx and re.search(
+            r"\b(no\s+line|no\s+border|no\s+boarder|still\s+not\s+done|still\s+there|didn'?t\s+(?:work|change|happen|do\s+it)|why\s+did\s+you\s+lie|you\s+didn'?t\s+do|not\s+(?:done|transparent|clear|gone)|make\s+(?:it|those|them)\s+(?:clear|transparent|invisible|darker|lighter|bigger|smaller|gone|disappear)|remove\s+(?:it|them|that|those)|try\s+again|actually\s+do\s+it)\b",
+            low,
+        ):
+            return True
+    return False
+
+
 def _is_live_app_build_or_show_request(utterance: str, history: Optional[List[Dict[str, str]]] = None) -> bool:
     low = str(utterance or "").strip().lower()
     if re.search(
@@ -200,12 +262,20 @@ def _is_live_app_build_or_show_request(utterance: str, history: Optional[List[Di
         r"render\s+(?:it|that|this|the\s+code|a\s+)|"
         r"visualize\s+(?:it|that|this|a\s+)|"
         r"show\s+(?:it|me\s+it)\s+(?:working|running|live|visually)|"
-        r"(?:build|create|make|code|generate|design|write)\s+(?:me\s+)?(?:a|an|the)?\s*[a-z0-9 _-]{0,40}\b(?:physics\s+engine|simulation|visualizer|game|app|calculator|clock|piano|synth|drawing|canvas|3d|animation|dashboard|particle|solar\s+system|pendulum|gravity|snake|pong|tetris|breakout|widget|demo))\b",
+        r"(?:build|create|make|code|generate|design|write|rebuild|remake)\s+(?:me\s+)?(?:a|an|the)?\s*[a-z0-9 _-]{0,60}\b(?:physics\s+engine|simulation|visualizer|game|app|application|exercise|workout|fitness|trainer|calculator|clock|timer|pomodoro|countdown|stopwatch|tracker|planner|studio|editor|piano|synth|synthesizer|sequencer|daw|beat\s*maker|drum\s*machine|composer|music|audio|drawing|canvas|3d|animation|dashboard|chart|graph|particle|solar\s+system|pendulum|gravity|snake|pong|tetris|breakout|widget|tool|demo|player))\b",
         low,
     ):
         return True
-    if history and re.search(r"\b(show\s+(?:me\s+)?(?:what\s+it|the\s+output|it\s+live|it\s+working)|demonstrate\s+it|visually\s+show)\b", low):
-        return True
+    if history:
+        recent_ctx = " ".join(str(m.get("content") or "") for m in history[-6:]).lower()
+        had_app_ctx = bool(re.search(r"\b(app|workout|exercise|fitness|music|composer|synth|daw|studio|game|timer|build|rebuild|click\s+to\s+open)\b", recent_ctx))
+        if had_app_ctx and re.search(
+            r"\b(build\s+(?:it|me\s+one|something|a\s+better|a\s+new)|rebuild\s+(?:it|that|this)|remake\s+(?:it|that|this)|"
+            r"now\s+build\s+it|make\s+(?:it|something)\s+(?:better|spectacular|amazing|modern|working)|"
+            r"show\s+(?:me\s+)?(?:what\s+it|the\s+output|it\s+live|it\s+working)|demonstrate\s+it|visually\s+show)\b",
+            low,
+        ):
+            return True
     return False
 
 
@@ -335,7 +405,7 @@ class PublicVisitorGuard:
 
     def __init__(self, *, max_per_hour: Optional[int] = None, max_chars: Optional[int] = None) -> None:
         self.max_per_hour = int(max_per_hour or os.environ.get("HELM_OPT1_MAX_TURNS_PER_IP_HOUR", "48"))
-        self.max_chars = int(max_chars or os.environ.get("HELM_OPT1_MAX_CHARS", "500"))
+        self.max_chars = int(max_chars or os.environ.get("HELM_OPT1_MAX_CHARS", "60000"))
         self._lock = threading.Lock()
         self._buckets: Dict[str, Deque[float]] = {}
 
@@ -667,9 +737,23 @@ class Option1AlwaysOnOrchestrator:
         audio_mime = "audio/wav"
         voice_backend = "none"
 
+        # 1a-0. LIVE YOUTUBE VIDEO SEARCH IF REQUESTED (verified public YouTube videos + embedded player!)
+        video_res: Optional[Dict[str, Any]] = None
+        video_ctx = ""
+        if LWS is not None and hasattr(LWS, "is_video_search_request") and LWS.is_video_search_request(clean_u):
+            video_res = LWS.live_video_search(clean_u, max_results=4)
+            if video_res.get("ok") and video_res.get("videos"):
+                video_ctx = LWS.format_video_context_for_llm(video_res)
+                os_action = {
+                    "type": "show_videos",
+                    "query": video_res.get("query") or clean_u,
+                    "providers": video_res.get("providers_used", []),
+                    "videos": video_res["videos"],
+                }
+
         # 1a. LIVE ON-SCREEN IMAGE DISPLAY IF REQUESTED (works 24/7 immediately + grounds HELM 4B!)
         image_res: Optional[Dict[str, Any]] = None
-        if LWS is not None and LWS.is_image_search_request(clean_u):
+        if video_res is None and LWS is not None and LWS.is_image_search_request(clean_u):
             image_res = LWS.live_image_search(clean_u, max_results=4)
             if image_res.get("ok") and image_res.get("images"):
                 os_action = {
@@ -681,7 +765,7 @@ class Option1AlwaysOnOrchestrator:
         # 1b. PRE-FETCH LIVE INTERNET SEARCH IF EXPLICITLY REQUESTED (works 24/7 + grounds HELM 4B!)
         search_res: Optional[Dict[str, Any]] = None
         search_ctx = ""
-        if image_res is None and LWS is not None and LWS.is_web_search_request(clean_u):
+        if video_res is None and image_res is None and LWS is not None and LWS.is_web_search_request(clean_u):
             search_res = LWS.live_web_search(clean_u, max_results=5)
             if search_res.get("ok"):
                 search_ctx = LWS.format_search_context_for_llm(search_res)
@@ -693,10 +777,20 @@ class Option1AlwaysOnOrchestrator:
                 }
 
         # 1c. SEARCH / IMAGE FOLLOW-UP & CONTINUATION ('I was referring to the Masonic order', 'ok continue the search')
-        if image_res is None and search_res is None and LWS is not None and hasattr(LWS, "detect_search_followup"):
+        if video_res is None and image_res is None and search_res is None and LWS is not None and hasattr(LWS, "detect_search_followup"):
             fu = LWS.detect_search_followup(clean_u, history)
             if fu and fu.get("query"):
-                if fu.get("mode") == "image":
+                if fu.get("mode") == "video" and hasattr(LWS, "live_video_search"):
+                    video_res = LWS.live_video_search(fu["query"], max_results=4)
+                    if video_res.get("ok") and video_res.get("videos"):
+                        video_ctx = LWS.format_video_context_for_llm(video_res)
+                        os_action = {
+                            "type": "show_videos",
+                            "query": video_res.get("query") or fu["query"],
+                            "providers": video_res.get("providers_used", []),
+                            "videos": video_res["videos"],
+                        }
+                elif fu.get("mode") == "image":
                     image_res = LWS.live_image_search(fu["query"], max_results=4)
                     if image_res.get("ok") and image_res.get("images"):
                         os_action = {
@@ -716,8 +810,10 @@ class Option1AlwaysOnOrchestrator:
                         }
 
                 # 2. LIVE INTERACTIVE VISUAL APP / CODE-OUTPUT MODE
-        wants_live_app = (image_res is None) and _is_live_app_build_or_show_request(clean_u, history)
-        req_mode = "build_live_app" if wants_live_app else "chat"
+        wants_higher_self = (video_res is None) and (image_res is None) and _is_higher_self_request(clean_u)
+        wants_ui_morph = (not wants_higher_self) and (video_res is None) and (image_res is None) and _is_self_ui_morph_request(clean_u, history)
+        wants_live_app = (not wants_higher_self) and (not wants_ui_morph) and (video_res is None) and (image_res is None) and _is_live_app_build_or_show_request(clean_u, history)
+        req_mode = "higher_self" if wants_higher_self else ("modify_own_ui" if wants_ui_morph else ("build_live_app" if wants_live_app else "chat"))
 
         # 3. NEURAL-FIRST ROUTING: SEND FULL 16-MESSAGE HISTORY STRAIGHT TO HELM 4B + FWSP WEIGHTS!
         mode, gw_url, gw_tok = self._gateway_config()
@@ -732,16 +828,23 @@ class Option1AlwaysOnOrchestrator:
                     "history": (history or [])[-16:],
                     "skip_tts": bool(defer_tts),
                 }
-                if image_res and image_res.get("ok"):
+                if video_ctx:
+                    gw_payload["web_context"] = (
+                        video_ctx
+                        + "\nPlayable video cards are already attached right below your reply. "
+                        + "Verified playable YouTube video cards are attached right below your reply. "
+                        + "NEVER invent any other video IDs or URLs."
+                    )
+                elif image_res and image_res.get("ok"):
                     img_titles = ", ".join(str(x.get("title") or "") for x in (image_res.get("images") or [])[:3])
-                    gw_payload["web_context"] = f"ON-SCREEN IMAGES ALREADY DISPLAYED FOR '{image_res.get('query', clean_u)}': {img_titles}. Confirm warmly in 1-2 short spoken sentences that you pulled the images up on screen."
+                    gw_payload["web_context"] = f"Verified on-screen images are already displayed for '{image_res.get('query', clean_u)}': {img_titles}."
                 if search_ctx:
                     gw_payload["web_context"] = search_ctx
                 gw_res = self._post_json(
                     f"{gw_url}/talk",
                     gw_tok,
                     gw_payload,
-                    timeout=85.0 if wants_live_app else 65.0,
+                    timeout=240.0 if wants_live_app else 115.0,
                 )
                 if gw_res.get("ok") and (gw_res.get("reply_text") or gw_res.get("rendered_html")):
                     reply_text = str(gw_res.get("reply_text") or "").strip()
@@ -751,20 +854,24 @@ class Option1AlwaysOnOrchestrator:
                         fwsp_inv_rcpt = gw_res["fwsp_inventory_receipt"]
                     gpu_state = "awake"
                     if gw_res.get("rendered_html"):
+                        _gw_act = gw_res.get("os_action") if isinstance(gw_res.get("os_action"), dict) else {}
                         os_action = {
                             "type": "render_live_app",
-                            "title": str(gw_res.get("app_title") or "HELM 4B Live Visual App"),
+                            "title": str(gw_res.get("app_title") or _gw_act.get("title") or "HELM 4B Live Visual App"),
                             "html": str(gw_res["rendered_html"]),
-                            "source": "helm_4b_r146_live_gpu",
+                            "source": str(_gw_act.get("source") or "higher_self:qwen3-235b-a22b"),
+                            "helm_self_authored_prompt": str(gw_res.get("helm_self_authored_prompt") or _gw_act.get("helm_self_authored_prompt") or ""),
+                            "vault_item_id": str(gw_res.get("vault_item_id") or _gw_act.get("vault_item_id") or ""),
+                            "lantern_report": gw_res.get("lantern_report") or _gw_act.get("lantern_report") or None,
                         }
                         if not reply_text:
-                            reply_text = f"I built and launched {os_action['title']} live right on your screen! Tap Back to Calm whenever you are done."
+                            reply_text = f"I built {os_action['title']} for you. Click 'Click to Open {os_action['title']}' below to launch it whenever you are ready — and ask me anytime if you want me to explain how it works or upgrade anything inside it."
                     elif isinstance(gw_res.get("os_action"), dict):
                         gw_act = gw_res["os_action"]
                         if gw_act.get("type") == "show_images":
                             if gw_act.get("images"):
                                 os_action = gw_act
-                            elif not (os_action and os_action.get("type") == "show_images" and os_action.get("images")):
+                            elif not (os_action and os_action.get("type") in ("show_images", "show_videos")):
                                 if LWS is not None:
                                     _ir2 = LWS.live_image_search(str(gw_act.get("query") or clean_u), max_results=4)
                                     if _ir2.get("ok") and _ir2.get("images"):
@@ -801,6 +908,9 @@ class Option1AlwaysOnOrchestrator:
                             active_voice = v_act["kokoro_voice"]
                             reply_text = f"Done! I recalled {v_act['label']} from my FWSP neural voice weights while my HELM 4B GPU finishes waking up. How does this voice sound?"
                             brain_backend = "fwsp_voice_switch_while_gpu_waking"
+                    elif video_res and video_res.get("ok") and video_res.get("videos") and LWS is not None:
+                        reply_text = LWS.summarize_videos_for_speech(video_res)
+                        brain_backend = "live_youtube_video_search_while_gpu_waking"
                     elif image_res and image_res.get("ok") and image_res.get("images"):
                         cnt_i = len(image_res["images"])
                         iq = image_res.get("query") or clean_u
@@ -826,11 +936,7 @@ class Option1AlwaysOnOrchestrator:
                         reply_text = "I launched a live interactive physics engine right on your screen while my HELM 4B GPU finishes waking up! Tap anywhere to drop new spheres or slide gravity."
                         brain_backend = "helm_instant_stage_while_gpu_waking"
                     else:
-                        reply_text = (
-                            "I hear you loud and clear! I am waking my live HELM 4B GPU brain right now — "
-                            "while it wakes, I can still switch voices from my FWSP neural voice weights, search the live internet, "
-                            "explain Fast Weight Superposition, or launch Orbital Noetic."
-                        )
+                        reply_text = "My GPU brain is finishing a quick wake cycle right now — give me a few seconds and send that again."
                         brain_backend = "autowake_warming_gpu"
 
         # 4. GROUNDED 24/7 CPU FALLBACKS (recalled from FWSP Self-Inventory Cartridge when GPU is offline/asleep!)
@@ -851,6 +957,9 @@ class Option1AlwaysOnOrchestrator:
                     active_voice = v_act["kokoro_voice"]
                     reply_text = f"Done! I recalled {v_act['label']} directly from my FWSP neural voice weights. How does this sound?"
                     brain_backend = "fwsp_voice_switch_cpu"
+            elif video_res and video_res.get("ok") and video_res.get("videos") and LWS is not None:
+                reply_text = LWS.summarize_videos_for_speech(video_res)
+                brain_backend = "live_youtube_video_search_24x7"
             elif image_res and image_res.get("ok") and image_res.get("images"):
                 cnt_i = len(image_res["images"])
                 iq = image_res.get("query") or clean_u
@@ -886,22 +995,11 @@ class Option1AlwaysOnOrchestrator:
                 )
                 brain_backend = "cpu_24x7_spend_cap_guard"
             elif low in ("hi", "hello", "hey", "yo", "sup", "test", "testing") or any(w in low for w in ("hear me", "hello", "hey helm", "hi helm", "are you there", "are you listening", "talk to me", "mic check")):
-                reply_text = (
-                    "Yes, I hear you loud and clear! I am HELM, running live twenty four seven. "
-                    "Ask me to change my voice, search the internet, build a live interactive simulation, "
-                    "explain Fast Weight Superposition, or play Orbital Noetic."
-                )
-            elif any(w in low for w in ("who are you", "what are you", "what can you do", "help")):
-                reply_text = (
-                    "I am HELM, Wakil's zero-icon AI Operating System powered by Fast Weight Superposition. "
-                    "I know every voice, three-D engine, and app stored in my FWSP neural weights — ask me to switch voices, "
-                    "search the live internet, build and run interactive visual apps right on screen, or play Orbital Noetic."
-                )
+                reply_text = "I'm here. My GPU brain is syncing up — what's on your mind?"
+            elif any(w in low for w in ("who are you", "what are you")):
+                reply_text = "I'm HELM — Wakil's AI Operating System built on CAS and Fast Weight Superposition."
             else:
-                reply_text = (
-                    f"I heard you say: {clean_u[:120]}. Ask me to search the internet for that, "
-                    "build a live interactive visual app, switch my voice, or play Orbital Noetic."
-                )
+                reply_text = "My GPU brain is finishing a momentary restart right now — give me a few seconds and send that again."
 
         # Bulletproof rescue: strip ANY raw <HELM_ACTION...> tag AND auto-execute unfulfilled search/image promises!
         if reply_text and "<HELM_ACTION" in reply_text.upper():

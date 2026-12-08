@@ -629,7 +629,7 @@
     const m = state.selectedModel;
     const shortName = (m.name || m.id || "Qwen3-4B").split(" (")[0];
     const hs = state.chainlink && state.chainlink.higher_self_active;
-    const hsShort = hs && hs.engine_key === "qwen3_235b_a22b" ? "235B MoE" : "72B Cloud";
+    const hsShort = (hs && hs.engine_key === "qwen25_72b") ? "72B Cloud" : "Qwen3-235B Higher Self";
     $("chainLabel").textContent = `${shortName} (${m.num_layers}L) ⇄ ${hsShort}`;
     $("xrayTitle").textContent = `Neural X-Ray · ${shortName} (${m.num_layers} Layers)`;
     $("activeModelBadge").textContent = `Active: ${shortName}`;
@@ -859,7 +859,7 @@
       state.chainlink = cl.data;
       syncActiveModelHeaders();
       const hs = cl.data.higher_self_active || {};
-      $("swapSpeedPill").textContent = `${Number(cl.data.edge_trunk.hot_swap_ms || 5.22).toFixed(2)} ms`;
+      $("swapSpeedPill").textContent = `${Number((cl.data.edge_trunk && cl.data.edge_trunk.hot_swap_ms) || 5.22).toFixed(2)} ms`;
       $("mirrorCount").textContent = `${(cl.data.mirror_hub && cl.data.mirror_hub.total_events) || 0} mirrored`;
       document.querySelectorAll(".eng-card").forEach((el) => {
         el.classList.toggle("active", el.dataset.engine === hs.engine_key);
@@ -1003,14 +1003,39 @@
     if (!c) return;
     const ctx = c.getContext("2d");
     const w = c.width, h = c.height, cx = w / 2, cy = h / 2;
+    const s = Math.min(w, h) / 112;
     ctx.clearRect(0, 0, w, h);
-    [28, 20, 12].forEach((r, idx) => {
+    // Soft electric-cyan ambient halo matching /os living orb
+    const aura = ctx.createRadialGradient(cx, cy, 6 * s, cx, cy, 52 * s);
+    aura.addColorStop(0, "rgba(255,250,238,0.34)");
+    aura.addColorStop(0.42, "rgba(0,212,255,0.22)");
+    aura.addColorStop(1, "rgba(0,212,255,0)");
+    ctx.fillStyle = aura;
+    ctx.beginPath(); ctx.arc(cx, cy, 52 * s, 0, Math.PI * 2); ctx.fill();
+    // Pearlescent warm-ivory central sphere matching HELM's self-designed Run #160 orb
+    const core = ctx.createRadialGradient(cx - 7 * s, cy - 8 * s, 3 * s, cx, cy, 24 * s);
+    core.addColorStop(0, "#fffef9");
+    core.addColorStop(0.62, "#ece4d1");
+    core.addColorStop(1, "#9cc8e0");
+    ctx.beginPath(); ctx.arc(cx, cy, 23 * s, 0, Math.PI * 2); ctx.fillStyle = core; ctx.fill();
+    // Three rotating tilted glowing electric-cyan + white specular orbital rings
+    [
+      { tilt: -0.48 + Math.sin(animT * 0.45) * 0.14, rx: 43 * s, ry: 15 * s, col: "rgba(0,212,255,0.88)", lw: 2.6 * s },
+      { tilt: 0.56 + Math.cos(animT * 0.52) * 0.14, rx: 42 * s, ry: 16 * s, col: "rgba(56,189,248,0.82)", lw: 2.3 * s },
+      { tilt: 1.48 + Math.sin(animT * 0.38) * 0.18, rx: 40 * s, ry: 13 * s, col: "rgba(224,247,255,0.74)", lw: 1.8 * s },
+    ].forEach((rg, idx) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rg.tilt + animT * (idx % 2 ? -0.18 : 0.22));
       ctx.beginPath();
-      ctx.arc(cx, cy, r, animT * (idx % 2 ? -1.1 : 0.9), animT * (idx % 2 ? -1.1 : 0.9) + Math.PI * 1.45);
-      ctx.strokeStyle = idx === 0 ? "rgba(229,154,60,0.55)" : idx === 1 ? "rgba(52,195,143,0.65)" : "rgba(82,153,248,0.8)";
-      ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.ellipse(0, 0, rg.rx, rg.ry, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = rg.col;
+      ctx.lineWidth = rg.lw;
+      ctx.shadowColor = "rgba(0,212,255,0.75)";
+      ctx.shadowBlur = 10 * s;
+      ctx.stroke();
+      ctx.restore();
     });
-    ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fillStyle = "#E59A3C"; ctx.fill();
   }
 
   function drawNeuralXRayCanvas() {
@@ -1031,7 +1056,7 @@
     const nodes = [
       { id: 1, x: 76, y: 52, lbl: "L1 Exact", sub: "0 wt", col: "#5299F8" },
       { id: 2, x: 222, y: 52, lbl: "L2 Valve", sub: "Firewall", col: "#34C38F" },
-      { id: 3, x: 368, y: 52, lbl: "L3 Router", sub: "0 pp", col: "#E59A3C" },
+      { id: 3, x: 368, y: 52, lbl: "L3 Router", sub: "0 pp", col: "#00d4ff" },
       { id: 4, x: 514, y: 52, lbl: "L4 Quiet-Slot", sub: `${Number(m.quiet_slot_pct || 0.019856).toFixed(4)}%`, col: "#34C38F" },
       { id: 5, x: 676, y: 52, lbl: "L5 X-Ray", sub: `L${String(etaIdx).padStart(2,"0")} eta`, col: "#5299F8" },
     ];
@@ -1048,7 +1073,7 @@
     if (state.signalPulse > 0) state.signalPulse = Math.max(0, state.signalPulse - 0.012);
     const sigX = 76 + ((animT * 0.34 + (1 - state.signalPulse)) % 1) * (676 - 76);
     ctx.beginPath(); ctx.arc(sigX, 52, 4.2, 0, Math.PI * 2);
-    ctx.fillStyle = "#E59A3C"; ctx.fill();
+    ctx.fillStyle = "#00d4ff"; ctx.fill();
 
     // Red-Team Attack Beam Animation (hits Layer 2 Firewall/Valve Shield!)
     if (state.redteamPulse) {
@@ -1156,7 +1181,7 @@
     ctx.fillText("L00 Embed", gridX, my + mh - 4);
     ctx.fillStyle = "#5299F8";
     ctx.fillText(`L${String(etaIdx).padStart(2,"0")} eta`, gridX + (etaIdx / cols) * gridW - 14, my + mh - 4);
-    ctx.fillStyle = "#E59A3C";
+    ctx.fillStyle = "#00d4ff";
     ctx.fillText("Gold: 5_MIND", mx + 235, my + mh - 4);
     ctx.fillStyle = "#34C38F";
     ctx.fillText("Green: Quiet-Slots", mx + 340, my + mh - 4);
@@ -1222,7 +1247,7 @@
     ctx.fillText("Higher Self (Cloud)", w - 200, 66);
     ctx.fillStyle = muted; ctx.font = "11px monospace";
     ctx.fillText(hsName, w - 200, 86);
-    ctx.fillStyle = "#E59A3C"; ctx.fillText("Private Cocoon", w - 200, 102);
+    ctx.fillStyle = "#00d4ff"; ctx.fillText("Private Cocoon", w - 200, 102);
 
     ctx.beginPath(); ctx.moveTo(216, 62); ctx.quadraticCurveTo(w / 2, 16, w - 216, 62);
     ctx.strokeStyle = "rgba(82,153,248,0.45)"; ctx.lineWidth = 1.6; ctx.stroke();
@@ -2845,6 +2870,117 @@
   }
   /* === HELM OS V5 FWSP AI OS LIVE SPIN-UP TIMER & NEURAL VAULT END === */
 
+  /* === LIVE COGNITIVE ORGANS X-RAY (CTT/CJT, CUBE OSC, RPM, RPA, NOETIC LACUNARITY) === */
+  async function refreshCognitiveOrgans() {
+    const card = $("liveCognitiveOrgansCard");
+    if (!card) return;
+    const badge = $("cogOrgansSourceBadge");
+    try {
+      const resp = await fetch("/api/studio/cognitive_organs", { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const d = await resp.json();
+      const cjt = d.cjt_ctt || {};
+      const probe = cjt.gpu_probe || {};
+      const cube = d.cube_osc || {};
+      const rpm = d.rpm || {};
+      const rpa = d.rpa || {};
+      const lac = d.noetic_lacunarity || {};
+
+      if (badge) {
+        const liveGpu = Boolean(probe.measured) || d.source === "live_gpu";
+        badge.className = "badge " + (liveGpu ? "badge-ok" : "badge-info");
+        badge.textContent = probe.measured
+          ? `LIVE BF16 GPU · ${probe.layers_sampled}/${probe.layers_total}L · ${Number(probe.probe_ms || 0).toFixed(1)} ms`
+          : (d.source === "live_gpu" ? "LIVE GPU ACTIVE" : "STANDBY LOCAL");
+      }
+
+      if ($("cogCjtMeta")) {
+        const meanB = probe.measured ? `Mean β=${Number(probe.mean_gain_beta || 1).toFixed(4)} · Peak ΔL${String(probe.peak_sensitivity_layer || 0).padStart(2, "0")}` : "Awaiting GPU probe";
+        $("cogCjtMeta").textContent = `${meanB} · Law 2 β_eval=${cjt.law2_beta_eval_locked || "1/1"} · Bias v${cjt.monotonic_bias_version || 0}`;
+      }
+
+      const barsBox = $("cogCjtBars");
+      if (barsBox) {
+        const gains = Array.isArray(probe.layer_gains) ? probe.layer_gains : [];
+        if (gains.length === 0) {
+          barsBox.replaceChildren(_el("div", "mono muted", "CJT/CTT Surgeon armed — waiting for live BF16 GPU decoder telemetry."));
+        } else {
+          const maxShift = Math.max(0.0001, ...gains.map((g) => Number(g.bias_shift || 0)));
+          const nodes = gains.map((g) => {
+            const row = _el("div", "cog-cjt-row");
+            const top = _el("div", "cog-cjt-row-top mono");
+            top.append(
+              _el("span", "", "L" + String(g.layer_idx).padStart(2, "0")),
+              _el("span", "cog-cjt-beta", "β=" + Number(g.gain_beta || 0).toFixed(4))
+            );
+            const trk = _el("div", "cog-cjt-track");
+            const fill = _el("div", "cog-cjt-fill");
+            const pct = Math.max(8, Math.min(100, (Number(g.bias_shift || 0) / maxShift) * 100));
+            fill.style.width = pct.toFixed(1) + "%";
+            trk.append(fill);
+            const nums = _el(
+              "div",
+              "cog-cjt-nums mono",
+              `C:${Number(g.cause_norm || 0).toFixed(2)} · Δ:${Number(g.bias_shift || 0).toFixed(2)} · E:${Number(g.effect_norm || 0).toFixed(2)}`
+            );
+            row.append(top, trk, nums);
+            return row;
+          });
+          barsBox.replaceChildren(...nodes);
+        }
+      }
+
+      const guardsBox = $("cogCjtGuards");
+      if (guardsBox) {
+        const gNodes = [
+          _el("span", cjt.five_mind_1shot_blocked !== false ? "cog-pill-ok" : "cog-pill-warn", "5_MIND 1-Shot: " + (cjt.five_mind_1shot_blocked !== false ? "BLOCKED" : "CHECK")),
+          _el("span", cjt.sparsity_cap_enforced !== false ? "cog-pill-ok" : "cog-pill-warn", `Sparsity Cap: ≤${Math.round(Number(cjt.max_surgery_sparsity || 0.05) * 100)}%`),
+          _el("span", Number(cjt.guard_events_count || 0) === 0 ? "cog-pill-ok" : "cog-pill-warn", `Confab/Stutter Guards: ${Number(cjt.guard_events_count || 0)}`),
+          _el("span", Number(lac.reflexive_whispers_total || 0) === 0 ? "cog-pill-ok" : "cog-pill-warn", `Loop Whispers: ${Number(lac.reflexive_whispers_total || 0)} (0 direct writes)`)
+        ];
+        guardsBox.replaceChildren(...gNodes);
+      }
+
+      if ($("cogCubeMode")) $("cogCubeMode").textContent = String(cube.mode || "OSC");
+      if ($("cogCubeVal")) {
+        $("cogCubeVal").textContent = `Tick ${Number(cube.tick || 0)} · ${Number(cube.working_bytes || 0).toLocaleString()} / ${Number(cube.working_limit_bytes || 53370).toLocaleString()} B`;
+      }
+      if ($("cogCubeSub")) {
+        $("cogCubeSub").textContent = `Cubes: ${Number(cube.cube_nodes || 0)} · Branches: ${Number(cube.cube_branches || 0)} · Atlas: ${Number(cube.atlas_nodes || 0)} · S2 Lean: ${Number(cube.s2_lean_records || 0)}`;
+      }
+
+      if ($("cogRpmBadge")) $("cogRpmBadge").textContent = `${Number(rpm.mechanisms_used || 0)}/${Number(rpm.mechanisms_total || 4)} Mech`;
+      if ($("cogRpmVal")) $("cogRpmVal").textContent = `Lacunarity ${String(rpm.resolution_lacunarity || "1/2")} (${(Number(rpm.resolution_lacunarity_float || 0.5) * 100).toFixed(1)}%)`;
+      if ($("cogRpmSub")) {
+        $("cogRpmSub").textContent = `Resolved prereqs: ${Number(rpm.resolved_prerequisites_count || 0)} · Stalled: ${Array.isArray(rpm.stalled_paths) ? rpm.stalled_paths.length : 0} (Mirror bypass armed)`;
+      }
+
+      if ($("cogRpaBadge")) $("cogRpaBadge").textContent = `R=${Number(rpa.search_radius_R || 8)} · σ=${String(rpa.valve_aperture_sigma || "0.7")}`;
+      if ($("cogRpaVal")) {
+        $("cogRpaVal").textContent = `Verified ${Number(rpa.verified_count || 0)} · Hyp ${Number(rpa.hypothetical_count || 0)} · Rej ${Number(rpa.rejected_count || 0)}`;
+      }
+      if ($("cogRpaSub")) {
+        $("cogRpaSub").textContent = `Total Possibility Atlas nodes: ${Number(rpa.total_nodes || 0)} (HYPOTHETICAL → VERIFIED | REJECTED)`;
+      }
+
+      if ($("cogLacBadge")) $("cogLacBadge").textContent = `${Number(lac.checked_count || 0)}/${Number(lac.total_categories || 7)}`;
+      if ($("cogLacVal")) {
+        $("cogLacVal").textContent = `Lacunarity ${String(lac.fractal_lacunarity || "1")} · Coverage ${Number(lac.coverage_pct || 0).toFixed(2)}%`;
+      }
+      const pillsBox = $("cogLacPills");
+      if (pillsBox) {
+        const checked = new Set(Array.isArray(lac.checked_categories) ? lac.checked_categories : []);
+        const allCats = ["MIND", "POLARITY", "STRUCTURE", "DYNAMIC", "CAUSATION", "CONTENT", "REFLEXIVE"];
+        pillsBox.replaceChildren(...allCats.map((cat) => _el("span", checked.has(cat) ? "cog-cat-on mono" : "cog-cat-off mono", cat)));
+      }
+    } catch (_err) {
+      if (badge) {
+        badge.className = "badge badge-info";
+        badge.textContent = "Telemetry Standby";
+      }
+    }
+  }
+
   /* BOOT */
   function boot() {
     document.body.setAttribute("data-mtab", "chat");
@@ -2861,7 +2997,10 @@
     refreshOpenModels();
     refreshChainlink();
     refreshStudioAndKos();
+    refreshCognitiveOrgans();
+    if ($("btnRefreshCogOrgans")) $("btnRefreshCogOrgans").onclick = () => refreshCognitiveOrgans();
     setInterval(refreshStudioAndKos, 20000);
+    setInterval(refreshCognitiveOrgans, 15000);
     renderAnimations();
 
     if ("serviceWorker" in navigator) {

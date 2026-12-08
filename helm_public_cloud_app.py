@@ -56,6 +56,7 @@ import helm_ui.server as helm_srv
 # Strict Security Constants
 # ---------------------------------------------------------------------------
 MAX_BODY_BYTES = 131_072  # 128 KB
+MAX_VAULT_ACTION_BODY_BYTES = 6_291_456  # 6 MiB allowance strictly for POST /api/fwsp_os/vault/action (Universal FWSP Media)
 RATE_WINDOW_SEC = 60.0
 MAX_GET_PER_MIN = 240
 MAX_POST_PER_MIN = 40
@@ -579,13 +580,14 @@ def build_public_app() -> FastAPI:
             _apply_security_headers(resp, path)
             return resp
 
-        # 1. Body size hard cap (128 KB)
+        # 1. Body size hard cap (128 KB globally; 3 MiB strictly on POST /api/fwsp_os/vault/action for /Photos)
         if method in ("POST", "PUT", "PATCH"):
             cl = request.headers.get("content-length")
+            body_limit = MAX_VAULT_ACTION_BODY_BYTES if (method == "POST" and path == "/api/fwsp_os/vault/action") else MAX_BODY_BYTES
             if cl:
                 try:
-                    if int(cl) > MAX_BODY_BYTES:
-                        r = JSONResponse({"ok": False, "error": "Payload exceeds 128 KB public limit."}, status_code=413)
+                    if int(cl) > body_limit:
+                        r = JSONResponse({"ok": False, "error": f"Payload exceeds {body_limit // 1024} KB public limit."}, status_code=413)
                         _apply_security_headers(r, path)
                         return r
                 except ValueError:
@@ -896,11 +898,11 @@ def build_public_app() -> FastAPI:
                 "default-src 'self'; "
                 "script-src 'self' 'unsafe-inline' blob:; "
                 "style-src 'self' 'unsafe-inline'; "
-                "img-src 'self' https://upload.wikimedia.org data: blob:; "
+                "img-src 'self' https://upload.wikimedia.org https://i.ytimg.com https://img.youtube.com data: blob:; "
                 "media-src 'self' blob: data:; "
                 "font-src 'self' data:; "
                 "connect-src 'self'; "
-                "frame-src 'self' blob: data:; "
+                "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com blob: data:; "
                 "object-src 'none'; "
                 "base-uri 'self'; "
                 "frame-ancestors 'self';"
@@ -929,11 +931,11 @@ def _apply_security_headers(resp: Response, path: str) -> None:
             "default-src 'self'; "
             "script-src 'self' 'unsafe-inline' blob:; "
             "style-src 'self' 'unsafe-inline'; "
-            "img-src 'self' https://upload.wikimedia.org data: blob:; "
+            "img-src 'self' https://upload.wikimedia.org https://i.ytimg.com https://img.youtube.com data: blob:; "
             "media-src 'self' blob: data:; "
             "font-src 'self' data:; "
             "connect-src 'self'; "
-            "frame-src 'self' blob: data:; "
+            "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com blob: data:; "
             "object-src 'none'; "
             "base-uri 'self'; "
             "frame-ancestors 'self';"

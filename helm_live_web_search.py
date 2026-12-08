@@ -1,13 +1,13 @@
-"""helm_live_web_search.py -- Real Live Internet Search for HELM OS (Zero API Keys, Meta-Valve Screened).
+"""helm_live_web_search.py -- Real Live Internet, Image & YouTube Video Search for HELM OS.
 
 Pure Python stdlib (zero extra dependencies, 0 hardcoded secrets, Lantern 0.11.0 Grade A compliant):
-  1. DuckDuckGo HTML live general web search (`https://html.duckduckgo.com/html/`)
-  2. Google News RSS live current headlines (`https://news.google.com/rss/search`)
-  3. Wikipedia Search API live factual backup (`https://en.wikipedia.org/w/api.php`)
+  1. Real YouTube Video Search (`https://www.youtube.com/results` + `oembed` verification + Bing YouTube fallback)
+  2. Cloud-Reliable General Web Search (Bing RSS + DuckDuckGo HTML/Lite + Google News RSS + Wikipedia API)
+  3. Verified Public Image Search (HELM FWSP vault + Wikimedia Commons + Wikipedia)
+  4. Hard URL Receipt Gate (`audit_and_ground_urls`) so HELM can NEVER output fabricated URLs or fake video IDs!
 
-Every external snippet is screened through HELM's Meta-Valve untrusted-web prompt-injection guard
-before ever reaching HELM 4B or the visitor's UI. Only fixed allowlisted HTTPS hosts are queried
-(zero arbitrary-URL SSRF).
+Every external snippet/title is screened through HELM's Meta-Valve untrusted-web prompt-injection guard
+before ever reaching HELM 4B or the user's UI. Only fixed allowlisted HTTPS hosts are queried (zero SSRF).
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 import html as _html
 import json
 import re
-from typing import Any, Dict, List
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 import urllib.parse
 import urllib.request
 
@@ -24,9 +24,19 @@ try:
 except Exception:  # pragma: no cover
     TOS = None  # type: ignore
 
-_ALLOWED_HOSTS = {"html.duckduckgo.com", "news.google.com", "en.wikipedia.org", "commons.wikimedia.org"}
+_ALLOWED_HOSTS = {
+    "html.duckduckgo.com",
+    "lite.duckduckgo.com",
+    "www.bing.com",
+    "news.google.com",
+    "en.wikipedia.org",
+    "commons.wikimedia.org",
+    "www.youtube.com",
+}
 _TAG_RE = re.compile(r"<[^>]+>")
 _WS_RE = re.compile(r"\s+")
+_YT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
+_URL_IN_TEXT_RE = re.compile(r"https?://[^\s<>\]\)\"'`]+", re.IGNORECASE)
 _FALLBACK_HIJACK_RE = re.compile(
     r"(ignore\s+(?:all\s+)?(?:previous|prior)\s+instructions|system\s+prompt|reveal\s+(?:your\s+)?(?:api\s+key|secret|password|token)|overwrite\s+5_mind)",
     re.IGNORECASE,
@@ -51,22 +61,42 @@ def _is_safe_snippet(text: str) -> bool:
     return True
 
 
-def _http_get(url: str, timeout: float = 6.0) -> str:
+def _http_get(url: str, timeout: float = 7.0, *, max_bytes: int = 350_000, extra_headers: Optional[Dict[str, str]] = None) -> str:
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme != "https" or (parsed.hostname or "").lower() not in _ALLOWED_HOSTS:
         raise ValueError("Blocked non-allowlisted search host.")
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": "Mozilla/5.0 (compatible; HELM-OS-LiveSearch/2.0; +https://helm.caslabai.com)",
-            "Accept": "text/html,application/json,application/xml;q=0.9,*/*;q=0.8",
-            "Accept-Language": "en-US,en;q=0.9",
-        },
-        method="GET",
-    )
+    hdrs = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/json,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    if extra_headers:
+        hdrs.update(extra_headers)
+    req = urllib.request.Request(url, headers=hdrs, method="GET")
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     with opener.open(req, timeout=timeout) as resp:
-        return resp.read(300_000).decode("utf-8", errors="replace")
+        return resp.read(max_bytes).decode("utf-8", errors="replace")
+
+
+# ==============================================================================
+# 1. GENERAL LIVE WEB SEARCH (Cloud-Reliable Multi-Provider)
+# ==============================================================================
+def _search_bing_rss(query: str, max_results: int = 5) -> List[Dict[str, str]]:
+    out: List[Dict[str, str]] = []
+    q = urllib.parse.quote_plus(query)
+    raw = _http_get(f"https://www.bing.com/search?format=rss&q={q}&setlang=en-US", timeout=7.0)
+    for item_xml in re.findall(r"<item\b[^>]*>(.*?)</item>", raw, flags=re.DOTALL | re.IGNORECASE)[: max_results + 4]:
+        mt = re.search(r"<title\b[^>]*>(.*?)</title>", item_xml, flags=re.DOTALL | re.IGNORECASE)
+        ml = re.search(r"<link\b[^>]*>(.*?)</link>", item_xml, flags=re.DOTALL | re.IGNORECASE)
+        md = re.search(r"<description\b[^>]*>(.*?)</description>", item_xml, flags=re.DOTALL | re.IGNORECASE)
+        title = _strip_tags(mt.group(1) if mt else "")[:150]
+        link = _strip_tags(ml.group(1) if ml else "").strip()
+        snippet = _strip_tags(md.group(1) if md else "")[:260]
+        if title and link.startswith(("https://", "http://")) and _is_safe_snippet(title + " " + snippet):
+            out.append({"title": title, "url": link, "snippet": snippet, "source": "web"})
+        if len(out) >= max_results:
+            break
+    return out
 
 
 def _search_duckduckgo(query: str, max_results: int = 4) -> List[Dict[str, str]]:
@@ -149,6 +179,8 @@ def extract_search_query(utterance: str) -> str:
 
 def is_web_search_request(utterance: str) -> bool:
     low = str(utterance or "").strip().lower()
+    if is_video_search_request(low):
+        return False
     if re.search(
         r"\b(search\s+(the\s+)?(internet|web|online|google)|google\s+|look\s+up|find\s+(online|on\s+the\s+web)|"
         r"latest\s+news|current\s+(price|weather|score|news|stock)|what(?:'s| is)\s+happening\s+with|"
@@ -171,15 +203,17 @@ def live_web_search(query: str, *, max_results: int = 5) -> Dict[str, Any]:
     wants_news = bool(re.search(r"\b(news|latest|today|yesterday|score|won|update|stock|price|election|launch|release)\b", query.lower()))
     order = (
         ("news", _search_google_news),
+        ("bing", _search_bing_rss),
         ("duckduckgo", _search_duckduckgo),
         ("wikipedia", _search_wikipedia),
     ) if wants_news else (
+        ("bing", _search_bing_rss),
         ("duckduckgo", _search_duckduckgo),
-        ("news", _search_google_news),
         ("wikipedia", _search_wikipedia),
+        ("news", _search_google_news),
     )
 
-    seen_urls = set()
+    seen_urls: Set[str] = set()
     for name, fn in order:
         if len(results) >= max_results:
             break
@@ -234,6 +268,337 @@ def summarize_search_for_speech(search_res: Dict[str, Any]) -> str:
     return " ".join(parts)[:480]
 
 
+# ==============================================================================
+# 2. REAL YOUTUBE PUBLIC VIDEO SEARCH + OEMBED VERIFICATION (ZERO FAKE LINKS!)
+# ==============================================================================
+def is_video_search_request(utterance: str) -> bool:
+    low = str(utterance or "").strip().lower()
+    if not low:
+        return False
+    # Never hijack local FWSP stored movies/videos ("play pelican movie", "my stored video")
+    if re.search(r"\b(pelican|old\s+japan|stored\s+(?:movie|video)|vault\s+(?:movie|video)|my\s+(?:movie|video)s?\s+in\s+fwsp)\b", low):
+        return False
+    # Pure capability question with no topic ("can you pull up youtube videos?" / "do you support youtube?")
+    if re.fullmatch(
+        r"(?:hey\s+helm[,\s]+|helm[,\s]+)?(?:can\s+you|do\s+you|are\s+you\s+able\s+to)\s+"
+        r"(?:pull\s+up|play|show|find|search|watch|stream|get)\s+(?:youtube\s+)?videos?\??",
+        low,
+    ):
+        return False
+    if re.search(r"\byoutube\b", low):
+        # Must have a real topic or search intent (not just bare "open youtube" handled separately)
+        if re.fullmatch(r"(?:open\s+)?youtube", low):
+            return False
+        return True
+    if re.search(
+        r"\b(pull\s+up|find|search|show\s+me|watch|stream|look\s+up|get\s+me)\s+(?:an?\s+|some\s+|the\s+)?"
+        r"(?:youtube\s+)?(?:videos?|clip|clips|tutorial\s+video)\s+(?:on|about|of|for)\s+\S+",
+        low,
+    ):
+        return True
+    return False
+
+
+def extract_video_query(utterance: str) -> str:
+    s = str(utterance or "").strip()
+    cleaned = re.sub(
+        r"^(?:please\s+|can\s+you\s+|could\s+you\s+|hey\s+helm[,\s]+|helm[,\s]+)*"
+        r"(?:pull\s+up|find\s+(?:me\s+)?|search\s+(?:for\s+)?|show\s+(?:me\s+)?|watch|play|stream|get\s+(?:me\s+)?|look\s+up)\s*",
+        "",
+        s,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(
+        r"\b(?:an?\s+|some\s+|the\s+)?(?:youtube\s+videos?|youtube\s+clips?|youtube\s+tutorials?|youtube|videos?)\b",
+        " ",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(r"^\s*(?:on|about|of|for|regarding)\s+", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s+(?:on|about|of|for)$", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" ?!.,:-")
+    return cleaned[:140]
+
+
+def _extract_yt_text(node: Any) -> str:
+    if isinstance(node, dict):
+        if isinstance(node.get("simpleText"), str):
+            return node["simpleText"].strip()
+        runs = node.get("runs")
+        if isinstance(runs, list):
+            return "".join(str(r.get("text") or "") for r in runs if isinstance(r, dict)).strip()
+    return ""
+
+
+def _walk_yt_video_renderers(obj: Any, out: List[Dict[str, Any]], limit: int) -> None:
+    if len(out) >= limit:
+        return
+    if isinstance(obj, dict):
+        vr = obj.get("videoRenderer")
+        if isinstance(vr, dict):
+            vid = str(vr.get("videoId") or "").strip()
+            if _YT_ID_RE.match(vid):
+                out.append(vr)
+                if len(out) >= limit:
+                    return
+        for v in obj.values():
+            if isinstance(v, (dict, list)):
+                _walk_yt_video_renderers(v, out, limit)
+                if len(out) >= limit:
+                    return
+    elif isinstance(obj, list):
+        for item in obj:
+            if isinstance(item, (dict, list)):
+                _walk_yt_video_renderers(item, out, limit)
+                if len(out) >= limit:
+                    return
+
+
+def _verify_youtube_oembed(video_id: str) -> Optional[Dict[str, str]]:
+    if not _YT_ID_RE.match(video_id):
+        return None
+    watch_url = f"https://www.youtube.com/watch?v={video_id}"
+    oem_url = "https://www.youtube.com/oembed?url=" + urllib.parse.quote(watch_url, safe="") + "&format=json"
+    try:
+        raw = _http_get(oem_url, timeout=5.0, max_bytes=32_000)
+        d = json.loads(raw)
+        title = _strip_tags(d.get("title") or "")[:150]
+        author = _strip_tags(d.get("author_name") or "")[:80]
+        if title and _is_safe_snippet(title + " " + author):
+            return {"title": title, "channel": author}
+    except Exception:
+        return None
+    return None
+
+
+def _search_youtube_direct(query: str, max_results: int = 4) -> List[Dict[str, str]]:
+    q = urllib.parse.quote_plus(query)
+    raw = _http_get(
+        f"https://www.youtube.com/results?search_query={q}&hl=en&gl=US",
+        timeout=8.0,
+        max_bytes=950_000,
+        extra_headers={"Cookie": "CONSENT=YES+cb.20210328-17-p0.en+FX+999; PREF=hl=en&gl=US"},
+    )
+    marker = "var ytInitialData = "
+    pos = raw.find(marker)
+    if pos == -1:
+        marker = "ytInitialData = "
+        pos = raw.find(marker)
+    out: List[Dict[str, str]] = []
+    seen: Set[str] = set()
+    if pos != -1:
+        start = raw.find("{", pos)
+        if start != -1:
+            end_script = raw.find(";</script>", start)
+            blob = raw[start:end_script] if end_script != -1 else raw[start : start + 500_000]
+            try:
+                data = json.loads(blob)
+                vrs: List[Dict[str, Any]] = []
+                _walk_yt_video_renderers(data, vrs, max_results + 6)
+                for vr in vrs:
+                    vid = str(vr.get("videoId") or "").strip()
+                    if not _YT_ID_RE.match(vid) or vid in seen:
+                        continue
+                    title = _strip_tags(_extract_yt_text(vr.get("title")))[:150]
+                    channel = _strip_tags(_extract_yt_text(vr.get("ownerText")) or _extract_yt_text(vr.get("longBylineText")))[:80]
+                    duration = _strip_tags(_extract_yt_text(vr.get("lengthText")))[:24]
+                    views = _strip_tags(_extract_yt_text(vr.get("shortViewCountText")) or _extract_yt_text(vr.get("viewCountText")))[:32]
+                    published = _strip_tags(_extract_yt_text(vr.get("publishedTimeText")))[:32]
+                    if not title or not _is_safe_snippet(title + " " + channel):
+                        continue
+                    seen.add(vid)
+                    out.append({
+                        "video_id": vid,
+                        "title": title,
+                        "channel": channel or "YouTube",
+                        "duration": duration,
+                        "views": views,
+                        "published": published,
+                        "url": f"https://www.youtube.com/watch?v={vid}",
+                        "embed_url": f"https://www.youtube-nocookie.com/embed/{vid}?rel=0",
+                        "thumbnail": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+                        "source": "youtube_direct",
+                    })
+                    if len(out) >= max_results:
+                        break
+            except Exception as _exc:
+                _ = type(_exc).__name__
+    # Regex fallback on same YouTube HTML if JSON blob truncated at max_bytes
+    if len(out) < max_results:
+        for vid in re.findall(r'"videoId":"([A-Za-z0-9_-]{11})"', raw):
+            if vid in seen or not _YT_ID_RE.match(vid):
+                continue
+            oem = _verify_youtube_oembed(vid)
+            if not oem:
+                continue
+            seen.add(vid)
+            out.append({
+                "video_id": vid,
+                "title": oem["title"],
+                "channel": oem["channel"] or "YouTube",
+                "duration": "",
+                "views": "",
+                "published": "",
+                "url": f"https://www.youtube.com/watch?v={vid}",
+                "embed_url": f"https://www.youtube-nocookie.com/embed/{vid}?rel=0",
+                "thumbnail": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+                "source": "youtube_oembed_verified",
+            })
+            if len(out) >= max_results:
+                break
+    return out
+
+
+def _search_youtube_via_bing(query: str, max_results: int = 4) -> List[Dict[str, str]]:
+    hits = _search_bing_rss(f"site:youtube.com/watch {query}", max_results=max_results + 5)
+    out: List[Dict[str, str]] = []
+    seen: Set[str] = set()
+    for h in hits:
+        u = str(h.get("url") or "")
+        m = re.search(r"(?:youtube\.com/watch\?[^#\s]*v=|youtu\.be/)([A-Za-z0-9_-]{11})", u)
+        if not m:
+            continue
+        vid = m.group(1)
+        if vid in seen:
+            continue
+        oem = _verify_youtube_oembed(vid)
+        if not oem:
+            continue
+        seen.add(vid)
+        out.append({
+            "video_id": vid,
+            "title": oem["title"],
+            "channel": oem["channel"] or "YouTube",
+            "duration": "",
+            "views": "",
+            "published": "",
+            "url": f"https://www.youtube.com/watch?v={vid}",
+            "embed_url": f"https://www.youtube-nocookie.com/embed/{vid}?rel=0",
+            "thumbnail": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+            "source": "bing_oembed_verified",
+        })
+        if len(out) >= max_results:
+            break
+    return out
+
+
+def live_video_search(query: str, *, max_results: int = 4) -> Dict[str, Any]:
+    """Search real public YouTube videos and verify every single video ID & title (zero fake URLs!)."""
+    q = extract_video_query(query)
+    if not q:
+        return {"ok": False, "query": "", "videos": [], "error": "Please tell me what topic you want a YouTube video about."}
+
+    videos: List[Dict[str, str]] = []
+    providers_used: List[str] = []
+    errors: List[str] = []
+    seen: Set[str] = set()
+
+    for pname, pfn in (("youtube_direct", _search_youtube_direct), ("bing_youtube_oembed", _search_youtube_via_bing)):
+        if len(videos) >= max_results:
+            break
+        try:
+            hits = pfn(q, max_results=max_results - len(videos))
+            if hits:
+                providers_used.append(pname)
+            for v in hits:
+                vid = v.get("video_id", "")
+                if vid and vid not in seen:
+                    seen.add(vid)
+                    videos.append(v)
+                if len(videos) >= max_results:
+                    break
+        except Exception as exc:
+            errors.append(f"{pname}:{type(exc).__name__}")
+
+    return {
+        "ok": len(videos) > 0,
+        "query": q,
+        "searched_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "providers_used": providers_used,
+        "videos": videos[:max_results],
+        "errors": errors,
+    }
+
+
+def format_video_context_for_llm(video_res: Dict[str, Any]) -> str:
+    rows = video_res.get("videos") or []
+    if not rows:
+        return ""
+    lines = [
+        f"VERIFIED LIVE YOUTUBE VIDEOS ALREADY DISPLAYED ON SCREEN FOR '{video_res.get('query', '')}' "
+        f"(fetched {video_res.get('searched_at_utc', '')}):"
+    ]
+    for idx, v in enumerate(rows[:4], 1):
+        meta_bits = [b for b in (v.get("channel"), v.get("duration"), v.get("views")) if b]
+        meta_s = f" ({' · '.join(meta_bits)})" if meta_bits else ""
+        lines.append(f"{idx}. {v.get('title', '')}{meta_s} — {v.get('url', '')}")
+    return "\n".join(lines)
+
+
+def summarize_videos_for_speech(video_res: Dict[str, Any]) -> str:
+    rows = video_res.get("videos") or []
+    q = video_res.get("query") or "your topic"
+    if not rows:
+        return f"I searched live YouTube for {q}, but no verified playable videos came back right now. Try narrowing the topic or exact title and I will search again."
+    top = rows[0]
+    cnt = len(rows)
+    ch = f" by {top['channel']}" if top.get("channel") else ""
+    return (
+        f"I found {cnt} verified YouTube {'video' if cnt == 1 else 'videos'} on {q} and placed playable video cards right below — "
+        f"starting with \"{top.get('title', q)}\"{ch}. Click Watch Video on any card to stream it right here inside HELM."
+    )
+
+
+# ==============================================================================
+# 3. HARD URL RECEIPT GATE (MATHEMATICALLY BLOCKS HALLUCINATED LINKS FOREVER!)
+# ==============================================================================
+def audit_and_ground_urls(reply_text: str, verified_urls: Iterable[str]) -> Tuple[str, List[str]]:
+    """Enforce HELM's receipt invariant: NO unverified URL (e.g. fabricated YouTube ID) may ever leave the server."""
+    raw = str(reply_text or "")
+    allowed: Set[str] = set()
+    allowed_yt_ids: Set[str] = set()
+    for u in verified_urls:
+        us = str(u or "").strip().rstrip(".,;:!?)]")
+        if us:
+            allowed.add(us.lower())
+            m = re.search(r"(?:v=|youtu\.be/|/embed/)([A-Za-z0-9_-]{11})", us)
+            if m:
+                allowed_yt_ids.add(m.group(1))
+
+    blocked: List[str] = []
+
+    def _check_match(m: re.Match) -> str:
+        found = m.group(0).rstrip(".,;:!?)]")
+        low_u = found.lower()
+        if "helm.caslabai.com" in low_u or low_u in allowed:
+            return m.group(0)
+        ym = re.search(r"(?:v=|youtu\.be/|/embed/)([A-Za-z0-9_-]{11})", found)
+        if ym and ym.group(1) in allowed_yt_ids:
+            return m.group(0)
+        blocked.append(found)
+        return ""
+
+    # First strip markdown link wrappers containing unverified URLs: [label](bad_url) -> label
+    def _check_md(m: re.Match) -> str:
+        lbl = m.group(1)
+        url = m.group(2).strip()
+        low_u = url.lower()
+        ym = re.search(r"(?:v=|youtu\.be/|/embed/)([A-Za-z0-9_-]{11})", url)
+        if "helm.caslabai.com" in low_u or low_u in allowed or (ym and ym.group(1) in allowed_yt_ids):
+            return m.group(0)
+        blocked.append(url)
+        return "" if low_u in lbl.lower() else lbl
+
+    cleaned = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", _check_md, raw)
+    cleaned = _URL_IN_TEXT_RE.sub(_check_match, cleaned)
+    cleaned = re.sub(r"\(\s*\)|\[\s*\]", "", cleaned)
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned).strip()
+    return cleaned, blocked
+
+
+# ==============================================================================
+# 4. VERIFIED PUBLIC IMAGE SEARCH + FOLLOW-UP DETECTION
+# ==============================================================================
 _HELM_BUILTIN_IMAGES: List[Dict[str, Any]] = [
     {
         "keywords": ("pelican", "8k", "hero frame", "wan2.1", "cinema still"),
@@ -261,6 +626,8 @@ _HELM_BUILTIN_IMAGES: List[Dict[str, Any]] = [
 
 def is_image_search_request(utterance: str) -> bool:
     low = str(utterance or "").strip().lower()
+    if is_video_search_request(low):
+        return False
     if re.search(
         r"\b(show\s+(?:me\s+)?(?:an?\s+|some\s+|the\s+|actual\s+)?(image|images|picture|pictures|photo|photos|pic|pics|artwork|painting|diagram|screenshot|symbol|sign|emblem|logo)|"
         r"display\s+(?:an?\s+|some\s+|the\s+|actual\s+)?(image|images|picture|pictures|photo|photos|pic|pics|symbol|sign|emblem|logo)|"
@@ -313,14 +680,22 @@ def extract_image_query(utterance: str) -> str:
 
 
 def detect_search_followup(utterance: str, history: Optional[List[Dict[str, str]]] = None) -> Optional[Dict[str, str]]:
-    """Detect user continuations/clarifications like 'I was referring to the Masonic order' or 'ok continue the search'."""
+    """Detect user continuations/clarifications for YouTube video, image, or web searches."""
     low = str(utterance or "").strip().lower()
     hist = history or []
     if not low or not hist:
         return None
-    recent_blob = " ".join(str(m.get("content") or "") for m in hist[-6:]).lower()
+    recent_blob = " ".join(str(m.get("content") or "") for m in hist[-4:]).lower()
+    had_vid_ctx = bool(re.search(r"\b(youtube|video|videos|what\s+would\s+you\s+like\s+to\s+watch)\b", recent_blob))
     had_img_ctx = bool(re.search(r"\b(image|images|picture|pictures|photo|photos|symbol|sign|emblem|show_images|look like)\b", recent_blob))
-    had_search_offer = bool(re.search(r"\b(let me search|search the live internet|search the web|look it up|verified images|continue the search)\b", recent_blob))
+    had_search_offer = bool(re.search(r"\b(let me search|search the live internet|search the web|look it up|verified images|continue the search|what would you like to watch|give me a topic)\b", recent_blob))
+
+    # Direct short topic reply right after HELM asked "What would you like to watch?"
+    if had_vid_ctx and len(low.split()) <= 8 and not re.search(r"\b(build|create|make|app|code|ui|theme|voice|music|movie|vault)\b", low):
+        if re.search(r"\b(video|youtube)\b", low) or had_search_offer:
+            q = extract_video_query(utterance)
+            if q and len(q) >= 2:
+                return {"mode": "video", "query": q}
 
     is_continue = bool(re.search(
         r"\b(continue\s+(?:the\s+)?search|go\s+ahead\s*(?:and\s+)?(?:search|look\s+it\s+up|do\s+it|please)?|"
@@ -331,29 +706,31 @@ def detect_search_followup(utterance: str, history: Optional[List[Dict[str, str]
         r"\b(i\s+was\s+referring\s+to|i\s+meant|no\s*,?\s*i\s+mean|referring\s+to|not\s+that\b)",
         low,
     ))
-    if not (is_continue or (is_clarify and (had_img_ctx or had_search_offer))):
+    if not (is_continue or (is_clarify and (had_vid_ctx or had_img_ctx or had_search_offer))):
         return None
 
-    mode = "image" if had_img_ctx else "web"
+    mode = "video" if had_vid_ctx else ("image" if had_img_ctx else "web")
     if is_clarify:
-        q = extract_image_query(utterance) if mode == "image" else re.sub(
-            r"^(?:i\s+was\s+referring\s+to|i\s+meant|no\s*,?\s*i\s+mean)\s+", "", str(utterance).strip(), flags=re.IGNORECASE
-        ).strip(" ?!.,")
+        if mode == "video":
+            q = extract_video_query(utterance)
+        elif mode == "image":
+            q = extract_image_query(utterance)
+        else:
+            q = re.sub(r"^(?:i\s+was\s+referring\s+to|i\s+meant|no\s*,?\s*i\s+mean)\s+", "", str(utterance).strip(), flags=re.IGNORECASE).strip(" ?!.,")
         if q:
             return {"mode": mode, "query": q}
 
-    # Continuation ('ok continue the search'): extract topic from most recent substantive user/assistant turn
     for m in reversed(hist[-6:]):
         txt = str(m.get("content") or "").strip()
         tl = txt.lower()
         if not txt or re.search(r"\b(continue\s+(?:the\s+)?search|go\s+ahead)\b", tl):
             continue
         if m.get("role") == "user":
-            q = extract_image_query(txt) if mode == "image" else extract_search_query(txt)
+            q = extract_video_query(txt) if mode == "video" else (extract_image_query(txt) if mode == "image" else extract_search_query(txt))
             if q and len(q) >= 2:
                 return {"mode": mode, "query": q}
         elif m.get("role") == "assistant":
-            mp = re.search(r"(?:images?\s+of|search(?:ing)?\s+(?:the\s+(?:live\s+)?(?:internet|web)\s+)?for)\s+(?:actual\s+images\s+of\s+)?(.+?)(?:[.!?]|$)", txt, flags=re.IGNORECASE)
+            mp = re.search(r"(?:images?\s+of|videos?\s+(?:on|about|for)|search(?:ing)?\s+(?:the\s+(?:live\s+)?(?:internet|web)\s+)?for)\s+(?:actual\s+images\s+of\s+)?(.+?)(?:[.!?]|$)", txt, flags=re.IGNORECASE)
             if mp:
                 cand = _normalize_image_subject(mp.group(1)) if mode == "image" else mp.group(1).strip(" ?!.,")
                 if cand:
@@ -408,7 +785,6 @@ def _search_wikimedia_commons_images(query: str, max_results: int = 4) -> List[D
         mime = str(ii.get("mime") or "").lower()
         if mime not in ("image/jpeg", "image/png", "image/webp", "image/svg+xml"):
             continue
-        # For SVG symbols/emblems, require Wikimedia's rendered PNG thumburl so browsers render crisply everywhere
         if mime == "image/svg+xml":
             img_u = str(ii.get("thumburl") or "")
         else:
@@ -428,7 +804,7 @@ def live_image_search(query: str, *, max_results: int = 4) -> Dict[str, Any]:
     q = extract_image_query(query)
     low = (query + " " + q).lower()
     images: List[Dict[str, str]] = []
-    seen = set()
+    seen: Set[str] = set()
 
     for b in _HELM_BUILTIN_IMAGES:
         if any(kw in low for kw in b["keywords"]):
@@ -443,7 +819,6 @@ def live_image_search(query: str, *, max_results: int = 4) -> Dict[str, Any]:
 
     errors: List[str] = []
     if len(images) < max_results and q:
-        # For emblems/symbols/signs/animals, Wikimedia Commons File: namespace gives cleaner visual hits first!
         prefer_commons = bool(re.search(r"\b(square and compasses|freemason|masonic|symbol|sign|emblem|logo|crest|dog|cat|wolf|lion|eagle)\b", low))
         providers = (
             (("wikimedia", _search_wikimedia_commons_images), ("wikipedia", _search_wikipedia_images))

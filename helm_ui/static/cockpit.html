@@ -3,26 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0B0D10">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000000'/%3E%3Cdefs%3E%3CradialGradient id='g' cx='42%25' cy='38%25' r='58%25'%3E%3Cstop offset='0%25' stop-color='%23fffdf7'/%3E%3Cstop offset='65%25' stop-color='%23eae2cf'/%3E%3Cstop offset='100%25' stop-color='%239dc8df'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='32' cy='32' rx='24' ry='9.5' fill='none' stroke='%2300d4ff' stroke-width='2.4' transform='rotate(-28 32 32)' opacity='.9'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='9.5' fill='none' stroke='%2338bdf8' stroke-width='2.1' transform='rotate(32 32 32)' opacity='.85'/%3E%3Ccircle cx='32' cy='32' r='13.5' fill='url(%23g)'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='7.5' fill='none' stroke='%23e0f7ff' stroke-width='1.5' transform='rotate(84 32 32)' opacity='.75'/%3E%3C/svg%3E">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>HELM OS — Live Neural X-Ray, Open Models &amp; 4K/8K Studio</title>
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/static/cockpit.css">
+  <link rel="stylesheet" href="/static/cockpit.css?v=20261208d">
 </head>
 <body>
   <div class="shell" id="shellRoot">
     <!-- TOP INSTRUMENT RAIL -->
     <header class="topbar">
       <div class="brand">
-        <span class="helm-pulse" id="helmPulse" title="HELM Core Heartbeat"><i></i></span>
+        <span class="helm-brand-orb" id="helmPulse" title="HELM Living Core"><svg class="helm-logo-svg" width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true"><defs><radialGradient id="helmOrbGrad" cx="42%" cy="38%" r="58%"><stop offset="0%" stop-color="#fffdf7"/><stop offset="65%" stop-color="#ebe3d0"/><stop offset="100%" stop-color="#9dc8df"/></radialGradient></defs><ellipse cx="32" cy="32" rx="25" ry="9.5" stroke="#00d4ff" stroke-width="2.5" transform="rotate(-28 32 32)" opacity="0.92"/><ellipse cx="32" cy="32" rx="25" ry="9.5" stroke="#38bdf8" stroke-width="2.2" transform="rotate(32 32 32)" opacity="0.86"/><circle cx="32" cy="32" r="13.5" fill="url(#helmOrbGrad)"/><ellipse cx="32" cy="32" rx="23" ry="7.5" stroke="#e0f7ff" stroke-width="1.6" transform="rotate(84 32 32)" opacity="0.78"/></svg></span>
         <span class="brand-name">HELM</span>
         <span class="brand-tag" id="platformBadge">Windows</span>
       </div>
 
       <button class="chain-pill" id="chainQuickBtn" type="button" title="Active Open Model &amp; Chain-Link Bridge">
         <span class="dot dot-ok"></span>
-        <span class="mono" id="chainLabel">Qwen3-4B (36L) &#x21C4; 72B Cloud</span>
+        <span class="mono" id="chainLabel">Qwen3-4B (36L) &#x21C4; Qwen3-235B Higher Self</span>
         <span class="sep">&middot;</span>
         <span class="mono muted" id="swapSpeedPill">5.22 ms</span>
       </button>
@@ -46,6 +47,12 @@
         <button class="pill-btn" id="btnToggleChain" type="button" data-mod="chainlink" title="Chain-Link &amp; Growth Leaderboard">
           <span class="ico">&#x21C6;</span><span class="lbl">Chain</span>
         </button>
+        <a class="pill-btn pill-os" href="/os" style="text-decoration:none;" title="Switch to HELM Living Orb OS Surface">
+          <span class="ico">&#x25C8;</span><span class="lbl">HELM OS</span>
+        </a>
+        <a class="pill-btn" href="https://www.caslabai.com" target="_blank" rel="noopener noreferrer" style="text-decoration:none;" title="Visit CAS Lab">
+          <span class="lbl">CAS Lab &#x2197;</span>
+        </a>
         <a class="pill-btn" href="/guide" style="text-decoration:none;" title="Interactive Movie Guide — Learn Every HELM Feature">
           <span class="ico">?</span><span class="lbl">Guide</span>
         </a>
@@ -92,9 +99,7 @@
         </div>
       </div>
       <div class="pop-foot">
-        <a href="/os" class="hdr-link" title="Open HELM OS Living WebGL Presence & Wakil/Quay2 Neural Voices">HELM OS</a>
-      <a href="https://www.caslabai.com" target="_blank" rel="noopener noreferrer" class="hdr-link" title="Visit CAS Lab">CAS Lab &#8599;</a>
-      <a href="/spec" class="subtle-link">Spec Sheet</a> &middot; <a href="/guide" class="subtle-link">Interactive Guide</a> &middot; <a href="/" class="subtle-link">Classic Studio</a>
+        <a href="/spec" class="subtle-link">Spec Sheet</a> &middot; <a href="/guide" class="subtle-link">Interactive Guide</a> &middot; <a href="/" class="subtle-link">Classic Studio</a>
         <span class="mono muted" id="kosMiniBadge">KOS: --</span>
       </div>
     </aside>
@@ -149,7 +154,7 @@
         <div class="chat-stream" id="chatStream">
           <div class="welcome-minimal" id="welcomeBlock">
             <div class="welcome-mark">
-              <canvas id="miniCoreCanvas" width="76" height="76"></canvas>
+              <canvas id="miniCoreCanvas" width="112" height="112"></canvas>
             </div>
             <h1>HELM OS</h1>
             <p class="welcome-sub">Open-weight neural X-ray, live self-teaching, glass-house safety, and 4K/8K code cinema.</p>
@@ -307,6 +312,47 @@
                 <button type="submit" class="primary-sm" id="btnRunSelfTeach">&#x25B6; Teach Itself</button>
               </form>
               <div class="teach-steps" id="selfTeachSteps"></div>
+            </div>
+          </div>
+
+          <!-- LIVE COGNITIVE ORGANS: CTT/CJT SURGEON, CUBE OSC, RPM, RPA & NOETIC LACUNARITY -->
+          <div class="viz-card" id="liveCognitiveOrgansCard">
+            <div class="viz-head">
+              <span class="viz-title">Live Cognitive Organs &middot; CTT/CJT &middot; CubeOsc &middot; RPM &middot; RPA &middot; Lacunarity</span>
+              <div class="viz-ctrl">
+                <span class="badge badge-ok" id="cogOrgansSourceBadge">Syncing GPU&hellip;</span>
+                <button type="button" class="mini-btn" id="btnRefreshCogOrgans" title="Refresh live cognitive organ telemetry">&#x21BB;</button>
+              </div>
+            </div>
+            <div class="cog-cjt-box" id="cogCjtPanel">
+              <div class="cog-cjt-head">
+                <span class="cog-label">CJT / CTT Live Decoder Gains (Cause &rarr; Bias &rarr; Effect &middot; &beta;)</span>
+                <span class="mono muted" id="cogCjtMeta">Law 2 &beta;_eval=1/1 &middot; 5_MIND 1-Shot Blocked &middot; &le;5% Cap</span>
+              </div>
+              <div class="cog-cjt-bars" id="cogCjtBars"></div>
+              <div class="cog-cjt-guards mono" id="cogCjtGuards"></div>
+            </div>
+            <div class="cog-organs-grid" id="cogOrgansGrid">
+              <div class="cog-organ-tile" id="cogTileCubeOsc">
+                <div class="cog-tile-top"><span>CTT Cube Oscillator</span><span class="badge badge-info" id="cogCubeMode">OSC</span></div>
+                <div class="cog-tile-val mono" id="cogCubeVal">&mdash;</div>
+                <div class="cog-tile-sub" id="cogCubeSub">6-face geometric memory &amp; 53,370 B fade ladder</div>
+              </div>
+              <div class="cog-organ-tile" id="cogTileRpm">
+                <div class="cog-tile-top"><span>RPM Prerequisite Gate</span><span class="badge badge-info" id="cogRpmBadge">Lacunarity</span></div>
+                <div class="cog-tile-val mono" id="cogRpmVal">&mdash;</div>
+                <div class="cog-tile-sub" id="cogRpmSub">Purpose &rarr; Wisdom &rarr; Power completeness</div>
+              </div>
+              <div class="cog-organ-tile" id="cogTileRpa">
+                <div class="cog-tile-top"><span>RPA Possibility Atlas</span><span class="badge badge-info" id="cogRpaBadge">R=8</span></div>
+                <div class="cog-tile-val mono" id="cogRpaVal">&mdash;</div>
+                <div class="cog-tile-sub" id="cogRpaSub">HYPOTHETICAL &rarr; VERIFIED | REJECTED</div>
+              </div>
+              <div class="cog-organ-tile" id="cogTileLac">
+                <div class="cog-tile-top"><span>Noetic Lacunarity</span><span class="badge badge-info" id="cogLacBadge">0/7</span></div>
+                <div class="cog-tile-val mono" id="cogLacVal">&mdash;</div>
+                <div class="cog-lac-pills" id="cogLacPills"></div>
+              </div>
             </div>
           </div>
 
@@ -579,6 +625,6 @@
     </nav>
   </div>
 
-  <script src="/static/cockpit.js"></script>
+  <script src="/static/cockpit.js?v=20261208d"></script>
 </body>
 </html>

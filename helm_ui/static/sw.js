@@ -1,8 +1,8 @@
-/* CAS-HELM OS Service Worker (Static Assets Only — Never Caches Pages or API Responses) */
-const CACHE = "cas-helm-static-v3";
+/* CAS-HELM OS Service Worker v4 (Network-First Static Assets — Instant Fresh Deploys) */
+const CACHE = "cas-helm-static-v4";
 const STATIC_ASSETS = [
-  "/static/cockpit.css",
-  "/static/cockpit.js",
+  "/static/cockpit.css?v=20261208d",
+  "/static/cockpit.js?v=20261208d",
   "/manifest.webmanifest"
 ];
 
@@ -26,6 +26,14 @@ self.addEventListener("fetch", (ev) => {
     return;
   }
   ev.respondWith(
-    caches.match(ev.request).then((hit) => hit || fetch(ev.request))
+    fetch(ev.request)
+      .then((resp) => {
+        if (resp && resp.ok) {
+          const copy = resp.clone();
+          caches.open(CACHE).then((c) => c.put(ev.request, copy)).catch(() => {});
+        }
+        return resp;
+      })
+      .catch(() => caches.match(ev.request))
   );
 });

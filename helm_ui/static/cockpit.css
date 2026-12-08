@@ -1,17 +1,18 @@
 /* HELM OS Cockpit — Bespoke Precision Instrument UI (Windows / macOS / iOS / Android) */
 :root {
-  --bg: #0B0D10;
-  --surf: #12151A;
-  --surf-2: #181C23;
-  --surf-3: #202630;
-  --line: rgba(242, 240, 234, 0.085);
-  --line-hi: rgba(242, 240, 234, 0.17);
-  --ink: #F2F0EA;
-  --muted: #8E96A3;
-  --amber: #E59A3C;
-  --emerald: #34C38F;
-  --cobalt: #5299F8;
-  --crimson: #E45858;
+  --bg: #000000;
+  --surf: #060a12;
+  --surf-2: #0c1322;
+  --surf-3: #121d33;
+  --line: rgba(56, 189, 248, 0.18);
+  --line-hi: rgba(0, 212, 255, 0.44);
+  --ink: #ffffff;
+  --muted: #94a3b8;
+  --amber: #00d4ff;
+  --gold: #fbbf24;
+  --emerald: #10b981;
+  --cobalt: #38bdf8;
+  --crimson: #ef4444;
   --radius: 12px;
   --sans: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", "SF Mono", "Cascadia Code", ui-monospace, monospace;
@@ -1243,3 +1244,160 @@ body.hide-cartridges #cartridgeStrip { display: none !important; }
   color: var(--amber);
 }
 /* HELM FWSP AI OS SPIN-UP TIMER & NEURAL VAULT END */
+
+
+/* UNIFIED HELM BRAND SYSTEM (100% MATCHED WITH /os) */
+.helm-brand-orb { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; filter: drop-shadow(0 0 8px rgba(0, 212, 255, 0.45)); }
+.brand-name { letter-spacing: 0.16em; font-weight: 700; color: #ffffff; text-shadow: 0 0 12px rgba(0, 212, 255, 0.25); }
+.topbar { background: rgba(6, 10, 18, 0.94); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(56, 189, 248, 0.22); }
+.pill-btn { border-radius: 999px; border-color: rgba(56, 189, 248, 0.20); background: rgba(12, 19, 34, 0.72); color: #cbd5e1; }
+.pill-btn:hover { border-color: rgba(0, 212, 255, 0.55); background: rgba(18, 29, 51, 0.92); color: #ffffff; box-shadow: 0 0 14px rgba(0, 212, 255, 0.18); }
+.pill-btn.active { border-color: #00d4ff; color: #ffffff; background: rgba(0, 212, 255, 0.14); box-shadow: 0 0 16px rgba(0, 212, 255, 0.22); }
+.pill-btn.pill-os { border-color: rgba(0, 212, 255, 0.52); color: #7dd3fc; background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(0, 212, 255, 0.10)); font-weight: 650; }
+.pill-btn.pill-os:hover { border-color: #00d4ff; color: #ffffff; background: linear-gradient(135deg, rgba(14, 165, 233, 0.34), rgba(0, 212, 255, 0.22)); }
+.chain-pill { background: rgba(12, 19, 34, 0.85); border-color: rgba(56, 189, 248, 0.24); }
+.welcome-mark { width: 112px; height: 112px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 0 24px rgba(0, 212, 255, 0.30)); }
+.starter { background: rgba(12, 19, 34, 0.78); border-color: rgba(56, 189, 248, 0.22); }
+.starter:hover { border-color: rgba(0, 212, 255, 0.55); box-shadow: 0 0 18px rgba(0, 212, 255, 0.15); }
+.btn-send, .pri-btn { background: linear-gradient(135deg, #0ea5e9, #00d4ff) !important; color: #020617 !important; font-weight: 750; border: none !important; box-shadow: 0 0 18px rgba(0, 212, 255, 0.28); }
+
+
+/* === LIVE COGNITIVE ORGANS X-RAY (CTT/CJT, CUBE OSC, RPM, RPA, NOETIC LACUNARITY) === */
+.cog-cjt-box {
+  background: rgba(0, 212, 255, 0.04);
+  border: 1px solid rgba(0, 212, 255, 0.18);
+  border-radius: 10px;
+  padding: 10px 11px;
+  margin-bottom: 10px;
+}
+.cog-cjt-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.cog-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #e6f7ff;
+  letter-spacing: 0.01em;
+}
+.cog-cjt-bars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 6px;
+}
+.cog-cjt-row {
+  background: rgba(6, 10, 18, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+.cog-cjt-row-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: #a8c7dc;
+  margin-bottom: 4px;
+}
+.cog-cjt-beta {
+  color: #00d4ff;
+  font-weight: 600;
+}
+.cog-cjt-track {
+  height: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+.cog-cjt-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00d4ff, #10b981);
+  border-radius: 99px;
+}
+.cog-cjt-nums {
+  font-size: 9.5px;
+  color: var(--muted);
+}
+.cog-cjt-guards {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 10.5px;
+}
+.cog-pill-ok {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.42);
+  color: #6ee7b7;
+}
+.cog-pill-warn {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fcd34d;
+}
+.cog-organs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.cog-organ-tile {
+  background: rgba(6, 10, 18, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  padding: 9px 10px;
+}
+.cog-tile-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #dbeafe;
+  margin-bottom: 5px;
+}
+.cog-tile-val {
+  font-size: 12px;
+  color: #00d4ff;
+  margin-bottom: 4px;
+  word-break: break-word;
+}
+.cog-tile-sub {
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.cog-lac-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+.cog-cat-on {
+  font-size: 9.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0, 212, 255, 0.18);
+  border: 1px solid rgba(0, 212, 255, 0.45);
+  color: #7dd3fc;
+}
+.cog-cat-off {
+  font-size: 9.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--muted);
+}

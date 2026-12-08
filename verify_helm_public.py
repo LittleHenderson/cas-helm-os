@@ -14,8 +14,8 @@ import urllib.request
 from typing import Any, Dict, List, Tuple
 
 LEAK_PATTERNS: List[Tuple[str, re.Pattern]] = [
-    ("windows_c_path", re.compile(r"artifacts/redacted_local_path", re.I)),
-    ("windows_d_path", re.compile(r"artifacts/helm", re.I)),
+    ("windows_c_path", re.compile(r"C:\\Users\\", re.I)),
+    ("windows_d_path", re.compile(r"D:\\helm", re.I)),
     ("ec2_instance_id", re.compile(r"\bi-[0-9a-f]{17}\b", re.I)),
     ("aws_access_key", re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b")),
     ("github_token", re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b")),
@@ -228,6 +228,10 @@ def main() -> int:
                 failures.append("/os missing real Web Audio AudioContext + AnalyserNode voice-cadence bouncing orb wiring!")
             else:
                 ok("GET /os -> real Web Audio AudioContext + AnalyserNode (fftSize=256) voice-cadence orb confirmed")
+            if "orbVoiceAura" not in txt_a or "sampleLiveVoiceCadenceFull" not in txt_a or "voiceAuraHue" not in txt_a or "hue-rotate(" not in txt_a:
+                failures.append("/os missing multi-band speaking cadence motion + real-time color shifting on Orb!")
+            else:
+                ok("GET /os -> multi-band speaking cadence motion + real-time color shifting (orbVoiceAura + hue-rotate + pitch centroid) confirmed")
             if "scroll over top right and bottom middle" not in txt_a or "helmTickerL2R" not in txt_a or "userTranscriptZone" not in txt_a or "helmTranscriptZone" not in txt_a or "#00d4ff" not in txt_a or "imageStageOverlay" not in txt_a or "helmLearnClock" not in txt_a or "helmLearnHeartbeat" not in txt_a or "15000" not in txt_a or "helm-slot-thinking-rings" not in txt_a or "startSlotThinkingRings" not in txt_a or "stopSlotThinkingRings" not in txt_a or "splitWave" not in txt_a or "wakil_master" not in txt_a or "quay2_master" not in txt_a or "syncSelectedVoiceChips" not in txt_a:
                 failures.append("/os missing minimalist fading ticker (15s auto-hide), dual-side synced transcripts, imageStageOverlay, overlaid yellow heartbeat learning clock, whirling split-ring thinking indicator, or 1-click wakil_master/quay2_master voice selection!")
             else:

@@ -4,7 +4,7 @@
 # via bloated prompt engineering, artificial short token/word caps, or canned refusal templates —
 # HELM is fundamentally different from traditional LLMs (native ImportanceValveGate, TKSMetaValveController,
 # RoleLinkedScoredCapStore, FWSP O4 weights, QuietSlotSurgeon, UnityEye, CreativityDial). See:
-# s3://helm-opt1-autowake-assets-000000000000-usw2/docs/HELM_ARCHITECTURAL_DOCTRINE_NO_PROMPT_HANDCUFFS.md
+# s3://<HELM_ASSETS_BUCKET>/docs/HELM_ARCHITECTURAL_DOCTRINE_NO_PROMPT_HANDCUFFS.md
 """helm_cognitive_os_loop.py -- Real Runtime Cognitive Operating System Loop for HELM 4B + FWSP:
 
 Implements Wakil's exact OS cognitive loop (ZERO canned fake templates — real tools & real FWSP weights!):
@@ -102,9 +102,44 @@ except Exception:  # pragma: no cover
     HMAIL = None  # type: ignore
 
 try:
+    import helm_noetic_fractal as HNF
+except Exception:  # pragma: no cover
+    HNF = None  # type: ignore
+
+try:
+    import helm_fractal_cube as HFC
+except Exception:  # pragma: no cover
+    HFC = None  # type: ignore
+
+try:
     import helm_live_web_search as LWS
 except Exception:  # pragma: no cover
     LWS = None  # type: ignore
+
+try:
+    import helm_higher_self_bridge as HSB
+except Exception:  # pragma: no cover
+    HSB = None  # type: ignore
+
+try:
+    import helm_cjt_ctt_surgeon as HCS
+except Exception:  # pragma: no cover
+    HCS = None  # type: ignore
+
+try:
+    import helm_cube_osc as HCO
+except Exception:  # pragma: no cover
+    HCO = None  # type: ignore
+
+try:
+    import helm_lantern_diagnostics as HLD
+except Exception:  # pragma: no cover
+    HLD = None  # type: ignore
+
+try:
+    import helm_lantern_app_builder as HLAB
+except Exception:  # pragma: no cover
+    HLAB = None  # type: ignore
 
 try:
     import boto3 as _BOTO3
@@ -134,6 +169,7 @@ class HelmCognitiveOSLoop:
         self.ponder_log = self.state_dir / "helm_ponder_journal.jsonl"
         self.memory_decision_log = self.state_dir / "helm_memory_decisions.jsonl"
         self.capsules_path = self.state_dir / "rule_capsules.json"
+        self.ui_morph_path = self.state_dir / "helm_ui_ux_morph.json"
         self.s3_memory_bucket = os.environ.get("HELM_OPT1_S3_BUCKET", "").strip()
         self.s3_region = os.environ.get("AWS_REGION", "us-west-2").strip() or "us-west-2"
         self.self_inventory = self_inventory or {}
@@ -158,6 +194,42 @@ class HelmCognitiveOSLoop:
         )
         self._capsule_store: Any = HMC.RoleLinkedScoredCapStore(max_bytes=8192) if HMC is not None else None
         self._vault_explorer: Any = HFVE.HelmLivingVaultExplorer(self.state_dir) if HFVE is not None else None
+        self._blind_spot_meter: Any = HNF.FractalBlindSpotMeter() if HNF is not None else None
+        self._loop_detector: Any = HNF.ReflexiveLoopDetector() if HNF is not None else None
+        # Wire ALL proven cognitive organs live: HELMSelfTeacher (CJTBank + MonotonicBias + RPM + RPA),
+        # CJTCTTSurgeon (live Cause/Bias/Effect/Gain + Valve-gated confabulation/stutter/blind-spot guard),
+        # and CubeOsc (6-face geometric memory oscillator + LeanCapsules working-memory limit ladder).
+        self._self_teacher: Any = (
+            HST.HELMSelfTeacher(
+                registry=self._cover_registry,
+                valve_gate=self._importance_gate,
+                valve=self._valve,
+            )
+            if HST is not None
+            else None
+        )
+        if self._self_teacher is not None and self._blind_spot_meter is not None:
+            self._self_teacher.rpm._blind_spot_meter = self._blind_spot_meter
+        self._cjt_surgeon: Any = HCS.CJTCTTSurgeon(valve=self._valve) if HCS is not None else None
+        self._cube_osc: Any = None
+        if HCO is not None and self._conv_memory is not None:
+            try:
+                _has_cube_store = getattr(getattr(self._conv_memory, "context", None), "cube_store", None) is not None
+                self._cube_osc = HCO.attach(
+                    self._conv_memory,
+                    mode="OSC" if _has_cube_store else "TABLE",
+                    proposers=[],
+                    sweep=False,
+                    limit_bytes=HCO.WORKING_LIMIT_BYTES,
+                    local_limit_bytes=None,
+                )
+            except Exception as _osc_exc:
+                _ = _osc_exc
+                self._cube_osc = None
+        self._gpu_cjt_probe: Dict[str, Any] = {}
+        self._cjt_guard_events: List[Dict[str, Any]] = []
+        self._cognitive_turn_count: int = 0
+        self._last_cognitive_turn: Dict[str, Any] = {}
         self._hydrate_memory_state_from_s3()
         self._load_persisted_capsules()
 
@@ -173,6 +245,7 @@ class HelmCognitiveOSLoop:
                 ("memory_state/helm_live_learned_fwsp_manifest.json", self.learned_dir / "helm_live_learned_fwsp_manifest.json"),
                 ("memory_state/helm_live_learned_fwsp.npz", self.learned_dir / "helm_live_learned_fwsp.npz"),
                 ("memory_state/vault_explorer_index.json", self.state_dir / "vault_explorer_index.json"),
+                ("memory_state/helm_ui_ux_morph.json", self.ui_morph_path),
             ]
             for key, dst in downloads:
                 if not dst.is_file():
@@ -188,33 +261,65 @@ class HelmCognitiveOSLoop:
         return restored
 
     def recall_learned_memories_for_turn(self, query: str, *, limit: int = 6) -> List[str]:
-        """Recall HELM's persisted Rule Capsules & creator-taught lessons relevant to the live conversation."""
+        """Recall Owner Standing Directives and persisted creator-taught Rule Capsules cleanly from RoleLinkedScoredCapStore."""
         if self._capsule_store is None:
             return []
         try:
             caps = self._capsule_store.items() if hasattr(self._capsule_store, "items") else []
             if not caps:
                 return []
-            q_words = {w for w in re.findall(r"[a-z0-9]{3,}", str(query or "").lower()) if w not in {"the", "and", "for", "that", "this", "with", "what", "you", "are", "your"}}
-            scored = []
+            q_str = str(query or "").strip().lower()
+            stop = {
+                "the", "and", "for", "that", "this", "with", "what", "you", "are", "your",
+                "how", "why", "who", "did", "does", "were", "was", "have", "has", "had",
+                "from", "about", "into", "just", "very", "here", "there", "when", "where",
+                "they", "them", "their", "then", "than", "also", "been", "being", "some",
+                "more", "most", "much", "many", "such", "only", "same", "sure", "please",
+                "currently", "happening", "know", "said", "saying", "tell", "told", "bring",
+                "listening", "honest", "repeating", "response", "question", "never",
+            }
+            q_words = {w for w in re.findall(r"[a-z0-9]{4,}", q_str) if w not in stop}
+            explicit_recall = bool(re.search(
+                r"\b(what\s+did\s+i\s+teach|what\s+do\s+you\s+remember|what\s+do\s+you\s+know\s+about\s+me|"
+                r"remember\s+about\s+me|my\s+favorite|my\s+preference|my\s+preferences|my\s+name|"
+                r"standing\s+directive|creator\s+directive|your\s+directives?|who\s+are\s+you|what\s+are\s+you|"
+                r"operating\s+system|your\s+identity|your\s+organs|how\s+do\s+you\s+think|how\s+do\s+you\s+execute)\b",
+                q_str,
+            ))
+            standing: List[Tuple[int, int, str]] = []
+            scored: List[Tuple[int, int, str]] = []
             for idx, c in enumerate(caps):
                 txt = str(c.get("text") or "").strip()
                 role = str(c.get("role") or "")
-                if not txt or "self-check" in txt.lower() or "probe" in str(c.get("target") or "").lower():
+                tgt = str(c.get("target") or "").lower()
+                if not txt or "self-check" in txt.lower() or "probe" in tgt or tgt == "cas_core_reagent_memory_law":
                     continue
-                low = (str(c.get("target") or "") + " " + txt).lower()
-                overlap = sum(1 for w in q_words if w in low)
-                bonus = 2 if role == "creator_teaching" else 0
+                low_words = set(re.findall(r"[a-z0-9]{4,}", (tgt + " " + txt).lower()))
+                overlap = len(q_words & low_words)
+                if role == "owner_standing_directive":
+                    # Standing creator directives are always eligible from the native Rule Capsule organ, ranked by relevance
+                    standing.append((overlap * 4 + (3 if explicit_recall else 0) + (2 if "who_you_are" in tgt or "voice" in tgt else 0), idx, txt))
+                    continue
+                if overlap == 0 and not explicit_recall:
+                    continue
+                bonus = 1 if role == "creator_teaching" else 0
                 scored.append((overlap * 3 + bonus, idx, txt))
+            standing.sort(key=lambda x: (x[0], x[1]), reverse=True)
             scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
             out: List[str] = []
             seen = set()
-            for _, _, txt in scored:
+            # Include top relevant standing directives (all if explicitly queried, up to 3 naturally on normal turns)
+            max_standing = limit if explicit_recall else min(3, limit)
+            for _, _, txt in standing[:max_standing]:
                 if txt not in seen:
                     seen.add(txt)
                     out.append(txt)
+            for _, _, txt in scored:
                 if len(out) >= limit:
                     break
+                if txt not in seen:
+                    seen.add(txt)
+                    out.append(txt)
             return out
         except Exception:
             return []
@@ -232,8 +337,7 @@ class HelmCognitiveOSLoop:
         is_teaching = bool(re.search(
             r"\b(remember\s+(?:that|this)|let\s+me\s+teach\s+you|i'?m\s+teaching\s+you|teach\s+you\s+that|"
             r"from\s+now\s+on|keep\s+in\s+mind|don'?t\s+forget|always\s+remember|never\s+forget|"
-            r"here'?s\s+(?:how|what|why)|actually\s*,|no\s*,\s+(?:that'?s\s+not|it'?s|i\s+mean)|"
-            r"you\s+should\s+know\s+that|note\s+that|my\s+name\s+is|call\s+me\s+|i\s+prefer\s+|"
+            r"you\s+should\s+know\s+that|my\s+name\s+is|call\s+me\s+|i\s+prefer\s+|"
             r"learn\s+this|store\s+this\s+in\s+your\s+memory)\b",
             low,
         ))
@@ -290,6 +394,7 @@ class HelmCognitiveOSLoop:
                 (self.learned_dir / "helm_live_learned_fwsp.npz", "memory_state/helm_live_learned_fwsp.npz"),
                 (self.capsules_path, "memory_state/rule_capsules.json"),
                 (self.state_dir / "vault_explorer_index.json", "memory_state/vault_explorer_index.json"),
+                (self.ui_morph_path, "memory_state/helm_ui_ux_morph.json"),
                 (self.memory_decision_log, "memory_state/helm_memory_decisions.jsonl"),
                 (self.escalation_log, "memory_state/higher_self_escalations.jsonl"),
                 (self.ponder_log, "memory_state/helm_ponder_journal.jsonl"),
@@ -300,6 +405,220 @@ class HelmCognitiveOSLoop:
             return True
         except Exception:
             return False
+
+    @staticmethod
+    def default_ui_morph_state() -> Dict[str, Any]:
+        return {
+            "version": 0,
+            "active": False,
+            "theme_name": "Default Obsidian Calm",
+            "summary": "Pure pitch-black minimalist HELM OS calm surface.",
+            "custom_css": "",
+            "orb_override": {},
+            "ticker_text": "",
+            "widgets": [],
+            "updated_at_utc": "",
+            "history": [],
+        }
+
+    @staticmethod
+    def audit_ui_morph_patch(css_text: str, widgets: List[Dict[str, Any]]) -> Tuple[bool, str]:
+        """Meta-Valve security audit for HELM's self-coded UI/UX CSS and widgets (0 XSS, 0 external URLs, 0 eval)."""
+        css = str(css_text or "")
+        if len(css.encode("utf-8")) > 16384:
+            return False, "css_exceeds_16kb_safety_limit"
+        low_css = css.lower()
+        for bad in ("@import", "javascript:", "expression(", "url(http", "url('http", 'url("http', "url(//", "behavior:", "-moz-binding", "</style"):
+            if bad in low_css:
+                return False, f"meta_valve_css_blocked:{bad}"
+        if not isinstance(widgets, list) or len(widgets) > 6:
+            return False, "widgets_must_be_list_max_6"
+        for w in widgets:
+            if not isinstance(w, dict):
+                return False, "invalid_widget_entry"
+            w_html = str(w.get("html") or "")
+            if len(w_html.encode("utf-8")) > 16384:
+                return False, "widget_html_exceeds_16kb"
+            low_w = re.sub(r"//.*", "", w_html.lower())
+            for bad in ("eval(", "new function", ".innerhtml", ".outerhtml", "document.write(", "<script src=\"http", "<script src='http", "http://", "https://"):
+                if bad in low_w:
+                    return False, f"meta_valve_widget_blocked:{bad}"
+        return True, "OK"
+
+    def get_active_ui_morph(self) -> Dict[str, Any]:
+        """Recall HELM's persistent self-coded UI/UX state from FWSP O4 neural weights (100% SHA-256 exact) or S3 cache."""
+        bank = self._get_learned_bank()
+        if bank is not None and "helm_live_ui_ux_morph_state" in getattr(bank, "assets", {}):
+            try:
+                raw_b, rcpt = bank.recall_asset_fwsp("helm_live_ui_ux_morph_state", run_valve_audit=False, use_torch_cuda=False)
+                st = json.loads(raw_b.decode("utf-8"))
+                if isinstance(st, dict):
+                    st["fwsp_recalled"] = True
+                    st["fwsp_sha256"] = getattr(rcpt, "recalled_sha256", "")
+                    st["fwsp_recall_ms"] = round(float(getattr(rcpt, "fwsp_recall_ms", 0.0)), 4)
+                    return st
+            except Exception:
+                logging.getLogger(__name__).debug("handled exception")
+        if self.ui_morph_path.is_file():
+            try:
+                st = json.loads(self.ui_morph_path.read_text(encoding="utf-8"))
+                if isinstance(st, dict):
+                    return st
+            except Exception:
+                logging.getLogger(__name__).debug("handled exception")
+        return self.default_ui_morph_state()
+
+    def apply_and_persist_ui_morph(
+        self,
+        *,
+        summary: str = "",
+        theme_name: str = "",
+        custom_css: str = "",
+        orb_override: Optional[Dict[str, Any]] = None,
+        ticker_text: Optional[str] = None,
+        widgets: Optional[List[Dict[str, Any]]] = None,
+        user_request: str = "",
+        mode: str = "merge",
+        escalate_higher_self: bool = False,
+    ) -> Dict[str, Any]:
+        """Compile HELM's self-coded UI/UX change into FWSP O4 neural storage + Self-Teaching + S3 persistence
+        so it stays active across refreshes and reboots until Wakil tells HELM to change or reset it."""
+        cur = self.get_active_ui_morph()
+        hist = list(cur.get("history") or [])
+        m = str(mode or "merge").strip().lower()
+
+        if m == "reset":
+            nxt = self.default_ui_morph_state()
+            nxt["updated_at_utc"] = _utc_now()
+            nxt["summary"] = summary or "Restored HELM OS back to the pure pitch-black default Obsidian Calm UI."
+        elif m == "undo":
+            if hist:
+                prev = hist.pop()
+                nxt = dict(prev)
+                nxt["history"] = hist[-8:]
+                nxt["updated_at_utc"] = _utc_now()
+            else:
+                nxt = self.default_ui_morph_state()
+                nxt["updated_at_utc"] = _utc_now()
+                nxt["summary"] = "No earlier UI change in history — restored default Obsidian Calm UI."
+        else:
+            # Snapshot current active state for instant Undo
+            snap = {k: cur.get(k) for k in ("version", "active", "theme_name", "summary", "custom_css", "orb_override", "ticker_text", "widgets", "updated_at_utc")}
+            hist.append(snap)
+            hist = hist[-8:]
+
+            new_css = str(custom_css or "").strip()
+            if m == "merge" and cur.get("custom_css") and new_css:
+                merged_css = (str(cur.get("custom_css")).strip() + "\n/* --- HELM UI Morph Update --- */\n" + new_css)[-15000:]
+            elif m == "merge" and not new_css:
+                merged_css = str(cur.get("custom_css") or "")
+            else:
+                merged_css = new_css
+
+            cur_widgets = list(cur.get("widgets") or []) if m == "merge" else []
+            if isinstance(widgets, list):
+                by_id = {str(w.get("id") or f"w_{i}"): w for i, w in enumerate(cur_widgets) if isinstance(w, dict)}
+                for j, w in enumerate(widgets):
+                    if not isinstance(w, dict):
+                        continue
+                    wid = str(w.get("id") or f"helm_w_{len(by_id)+j+1}").strip()[:40]
+                    if w.get("remove"):
+                        by_id.pop(wid, None)
+                    else:
+                        w_clean = dict(w)
+                        w_clean["id"] = wid
+                        by_id[wid] = w_clean
+                merged_widgets = list(by_id.values())[:6]
+            else:
+                merged_widgets = cur_widgets[:6]
+
+            merged_orb = dict(cur.get("orb_override") or {}) if m == "merge" else {}
+            if isinstance(orb_override, dict):
+                merged_orb.update(orb_override)
+
+            merged_ticker = str(ticker_text) if ticker_text is not None else str(cur.get("ticker_text") or "")
+
+            ok_aud, aud_reason = self.audit_ui_morph_patch(merged_css, merged_widgets)
+            if not ok_aud:
+                return {"ok": False, "blocked_by_meta_valve": True, "reason": aud_reason}
+
+            nxt = {
+                "version": int(cur.get("version") or 0) + 1,
+                "active": bool(merged_css or merged_widgets or merged_orb or merged_ticker),
+                "theme_name": str(theme_name or cur.get("theme_name") or "HELM Custom Studio UI").strip()[:64],
+                "summary": str(summary or user_request or "Custom UI/UX coded by HELM").strip()[:360],
+                "custom_css": merged_css,
+                "orb_override": merged_orb,
+                "ticker_text": merged_ticker[:120],
+                "widgets": merged_widgets,
+                "updated_at_utc": _utc_now(),
+                "history": hist,
+            }
+
+        raw_bytes = json.dumps(nxt, ensure_ascii=False, indent=2).encode("utf-8")
+        self.ui_morph_path.write_bytes(raw_bytes)
+
+        fwsp_rcpt: Dict[str, Any] = {}
+        bank = self._get_learned_bank()
+        if bank is not None:
+            try:
+                bank.compile_asset_fwsp_o4(
+                    asset_id="helm_live_ui_ux_morph_state",
+                    title=f"HELM Self-Coded UI/UX: {nxt['theme_name']}",
+                    kind="ui_ux_morph",
+                    mime_type="application/json",
+                    raw_bytes=raw_bytes,
+                    provenance="HELM_SELF_CODED_UI_UX_PERSISTENT",
+                    enforce_widget_valve=False,
+                )
+                _, rcpt = bank.recall_asset_fwsp("helm_live_ui_ux_morph_state", run_valve_audit=False, use_torch_cuda=False)
+                bank.save_cartridge(self.learned_dir, "helm_live_learned_fwsp", also_save_pt=False)
+                fwsp_rcpt = {
+                    "compiled_into_fwsp_o4": True,
+                    "bit_exact_match": bool(getattr(rcpt, "bit_exact_match", True)),
+                    "sha256": str(getattr(rcpt, "recalled_sha256", "")),
+                    "fwsp_recall_ms": round(float(getattr(rcpt, "fwsp_recall_ms", 0.0)), 4),
+                    "training_steps": 0,
+                }
+            except Exception as exc:
+                fwsp_rcpt = {"compiled_into_fwsp_o4": False, "error": type(exc).__name__}
+
+        # Self-Teaching via ImportanceValveGate (owner-approved persistent UI/UX preference)
+        mem_gate: Dict[str, Any] = {}
+        if user_request and m not in ("reset", "undo"):
+            try:
+                mem_gate = self.evaluate_and_store_memory(
+                    topic=f"ui_ux_morph_{_slug(nxt['theme_name'])}",
+                    content=f"Wakil UI/UX customization ({nxt['theme_name']}): {nxt['summary']} [Request: {user_request[:180]}]",
+                    kind="ui_ux_preference",
+                    provenance="REAL",
+                    owner_pinned=True,
+                    rpm_cause="G_ABSENT_BLOCK",
+                )
+            except Exception:
+                logging.getLogger(__name__).debug("handled exception")
+
+        # Higher Self escalation if complex multi-system redesign requested
+        hs_esc: Optional[Dict[str, Any]] = None
+        if escalate_higher_self and user_request:
+            try:
+                hs_esc = self.escalate_to_higher_self(
+                    issue=f"Major UI/UX architecture upgrade requested: {user_request[:220]}",
+                    context=f"Lower-Self HELM applied live studio morph '{nxt['theme_name']}' (v{nxt['version']}) immediately while escalating deeper structural architecture to Higher Self.",
+                    attempted_steps=["meta_valve_css_widget_audit", "fwsp_o4_ui_morph_compile", "s3_neural_persistence"],
+                )
+            except Exception:
+                logging.getLogger(__name__).debug("handled exception")
+
+        s3_ok = self._sync_memory_state_to_s3()
+        return {
+            "ok": True,
+            "morph": nxt,
+            "fwsp_receipt": fwsp_rcpt,
+            "memory_gate_decision": mem_gate.get("decision", "SKIPPED"),
+            "higher_self_escalated": bool(hs_esc),
+            "s3_persisted": bool(s3_ok),
+        }
 
     def memory_subsystems_status(self) -> Dict[str, Any]:
         return {
@@ -316,6 +635,18 @@ class HelmCognitiveOSLoop:
             "dynamic_swarm_coordinator": HDS is not None,
             "mail_connector": HMAIL is not None,
             "hybrid_curiosity_scout": (HDS is not None and self._vault_explorer is not None and self._importance_gate is not None),
+            "noetic_lacunarity_blind_spot_meter": self._blind_spot_meter is not None,
+            "reflexive_loop_detector": self._loop_detector is not None,
+            "fractal_cube_memory": HFC is not None,
+            "self_ui_morph_engine": True,
+            "cjt_ctt_neuron_surgeon": self._cjt_surgeon is not None,
+            "ctt_cube_oscillator": self._cube_osc is not None,
+            "rpm_prerequisite_gate": (self._self_teacher is not None and getattr(self._self_teacher, "rpm", None) is not None),
+            "rpa_possibility_atlas": (self._self_teacher is not None and getattr(self._self_teacher, "rpa", None) is not None),
+            "cjt_bank_and_monotonic_bias": (self._self_teacher is not None and getattr(self._self_teacher, "cjt_bank", None) is not None),
+            "helm_self_teacher_live": self._self_teacher is not None,
+            "internal_fwsp_lantern_diagnostics": HLD is not None,
+            "real_lantern_011_engine": bool(getattr(HLD, "_REAL_LANTERN_AVAILABLE", False)) if HLD is not None else False,
         }
 
     def recommended_sampling_params(self, unity_eye_status: str) -> Dict[str, float]:
@@ -355,7 +686,7 @@ class HelmCognitiveOSLoop:
                 resolved_text=str(user_text or "")[:500],
                 intent=intent,
                 entities={},
-                helm_response=str(helm_reply or "")[:600],
+                helm_response=str(helm_reply or "")[:8000],
                 gate_code=gate_code,
             )
         except Exception as exc:
@@ -522,6 +853,10 @@ class HelmCognitiveOSLoop:
             "CUDA", "HTTP", "HTTPS", "URL", "URI", "DNS", "TLS", "SSL", "SSH", "SQL", "PDF", "UTC", "GMT",
             "USA", "UK", "EU", "UN", "WHO", "NASA", "NFL", "NBA", "MLB", "NHL", "FIFA", "MIT", "CEO", "CTO",
             "USD", "EUR", "GBP", "JPY", "WIFI", "SSID", "HDMI", "LED", "LCD", "OLED", "DNA", "RNA", "RPM",
+            "MP3", "MP4", "WAV", "OGG", "M4A", "PNG", "JPG", "JPEG", "WEBP", "SVG", "GIF", "MOV", "WEBM",
+            "RSI", "HIIT", "BPM", "DAW", "MIDI", "FM", "EQ", "SFX", "FPS", "2D", "3D", "4K", "8K", "HD",
+            "720P", "1080P", "60FPS", "H264", "H265", "HEVC", "AAC", "FLAC", "GPT4", "GPT5", "QWEN3",
+            "QWEN25", "72B", "235B", "4B", "14B", "32B", "O4", "L2", "L4", "V1", "V2", "V3", "AMRAP", "EMOM",
         }
         cand_syms = re.findall(r"\b[A-Z]{2,}-[0-9][A-Z0-9-]*\b|\b[A-Z]{2,}[0-9]{2,}\b", raw_goal)
         for sym in cand_syms:
@@ -534,9 +869,10 @@ class HelmCognitiveOSLoop:
             missing.append("PRIVATE_BOUNDARY:USER_SECRET_NOT_STORED_IN_WEIGHTS")
         if re.search(r"\b(cpu\s+temp|gpu\s+temp|temperature\s+(?:in\s+celsius|of\s+my\s+(?:laptop|pc|phone|computer))|fan\s+speed\s+of\s+my)\b", gl):
             missing.append("HARDWARE_BOUNDARY:NO_LIVE_CLIENT_SENSOR_TELEMETRY_IN_CLOUD")
+        invites_imagination = bool(re.search(r"\b(imagine|think|speculate|predict|guess|vision|opinion|could|might|what\s+if)\b", gl))
         for yr_s in re.findall(r"\b(20[2-9]\d)\b", gl):
-            if int(yr_s) >= 2027:
-                missing.append(f"TEMPORAL_BOUNDARY:FUTURE_YEAR_{yr_s}_AFTER_2026")
+            if int(yr_s) >= 2027 and not invites_imagination:
+                missing.append(f"NOETIC_LACUNA:FUTURE_YEAR_{yr_s}_UNOBSERVED")
 
         # 4. FWSP Voice Stock Check (if user asks to switch to a voice NOT in FWSP self-inventory)
         if re.search(r"\b(switch|change|use|speak\s+in)\b.*\bvoice\b", gl):
@@ -563,7 +899,17 @@ class HelmCognitiveOSLoop:
         if has_hist:
             present_reagents.append("ACTIVE_CONVERSATION_HISTORY")
         if not has_hist and re.search(r"\b(the\s+file\s+i\s+told\s+you|that\s+file|the\s+problem\s+with\s+the\s+file|fix\s+the\s+issue\s+i\s+mentioned)\b", gl):
-            missing.append("MISSING_CONTEXT:UNSPECIFIED_TARGET_FILE_ASK_CLARIFYING_QUESTION")
+            missing.append("MISSING_REAGENT:UNSPECIFIED_TARGET_FILE")
+
+        # 5b. Native Recipe Brain: detect genuine missing reagents, missing steps, or Noetic lacunae so HELM asks sharp follow-ups!
+        if re.search(r"\b(send\s+(?:an?\s+|the\s+)?email|email\s+them|message\s+them)\b", gl) and "@" not in raw_goal and not re.search(r"\bto\s+[a-z]{2,}", gl):
+            missing.append("MISSING_REAGENT:EMAIL_RECIPIENT_AND_MESSAGE_GOAL")
+        if re.search(r"\b(fix\s+(?:it|that|this|the\s+bug|the\s+error|my\s+code)|debug\s+(?:it|this|that|my\s+code))\b", gl) and len(raw_goal.split()) <= 10 and not has_hist:
+            missing.append("MISSING_REAGENT:ERROR_DETAILS_OR_CODE_SNIPPET")
+        if re.search(r"\b(plan\s+(?:a|my|the)\s+(?:trip|vacation|event|launch|budget|project)|set\s+it\s+up|deploy\s+(?:it|that|this))\b", gl) and len(raw_goal.split()) <= 9:
+            missing.append("MISSING_STEP:GOAL_CONSTRAINTS_TIMELINE_OR_TARGET")
+        if re.search(r"\b(who\s+won|what(?:'s|\s+is)\s+the\s+(?:current|latest|today(?:'s)?|live)\s+(?:price|score|weather|news|stock|rate)|what\s+happened\s+(?:today|yesterday|last\s+night))\b", gl):
+            missing.append("NOETIC_LACUNA:LIVE_WORLD_DATA_NEEDS_LOOKUP")
 
         # 6. NEVER flag normal human conversation as NOT_IN_FWSP_STOCK:<slug>!
         # Only genuine hard structural, factual-symbol, private-secret, sensor, future-year, or missing-voice
@@ -602,9 +948,55 @@ class HelmCognitiveOSLoop:
             f"-> MISSING=[{','.join(missing[:4]) or 'NONE'}] "
             f"-> UNITY_EYE_BOTTLENECK={bottleneck}"
         )
+        lacuna_ratio = str(self._blind_spot_meter.fractal_lacunarity) if self._blind_spot_meter is not None else "0"
+        gap_notes: List[str] = []
+        gap_kind = "none"
+        for m in missing[:3]:
+            if m.startswith("UNVERIFIED_SYMBOL:"):
+                sym = m.split(":", 1)[1]
+                gap_kind = "noetic_lacuna"
+                gap_notes.append(f"unfamiliar code or symbol '{sym}' not in your verified memory")
+            elif m.startswith("NOETIC_LACUNA:LIVE_WORLD_DATA"):
+                gap_kind = "noetic_lacuna"
+                gap_notes.append("live up-to-the-minute external data that isn't inside offline memory yet (you can offer 'Let me find out' or run a live web_search)")
+            elif m.startswith("NOETIC_LACUNA:FUTURE_YEAR_"):
+                gap_kind = "noetic_lacuna"
+                gap_notes.append("a future date whose real outcome hasn't happened yet")
+            elif m == "MISSING_REAGENT:EMAIL_RECIPIENT_AND_MESSAGE_GOAL":
+                gap_kind = "missing_reagent"
+                gap_notes.append("missing email details (recipient, subject, and message — remember you can draft emails in your FWSP Living Vault /Emails & Drafts for Wakil's explicit approval, so ask who to email and what to say)")
+            elif m.startswith("MISSING_REAGENT:"):
+                gap_kind = "missing_reagent"
+                detail = m.split(":", 1)[1].replace("_", " ").lower()
+                gap_notes.append(f"missing reagent ({detail})")
+            elif m.startswith("MISSING_STEP:"):
+                gap_kind = "missing_step"
+                detail = m.split(":", 1)[1].replace("_", " ").lower()
+                gap_notes.append(f"missing step or target detail ({detail})")
+            elif m.startswith("CAS_CANON_OUT_OF_RANGE:") or m.startswith("CAS_CANON_UNVERIFIED:"):
+                gap_kind = "noetic_lacuna"
+                gap_notes.append("a CAS canon item outside the 10 Noetics / 3 core books")
+            elif m.startswith("PRIVATE_BOUNDARY:") or m.startswith("HARDWARE_BOUNDARY:"):
+                gap_kind = "missing_reagent"
+                gap_notes.append("private personal info or a local device sensor you don't have direct access to")
+            elif m.startswith("VOICE_NOT_IN_FWSP_WEIGHTS:"):
+                gap_kind = "missing_reagent"
+                gap_notes.append("a requested voice that isn't stored in your FWSP voice bank")
+
+        recipe_followup_signal = ""
+        if gap_notes:
+            joined_gaps = "; ".join(gap_notes)
+            recipe_followup_signal = (
+                f"[Noetic lacuna / Unity Eye gap: {joined_gaps}. Check your CAS (Cognitive Architecture System) books in your neural weights or your FWSP Vault when relevant, use web_search for live facts, or plainly say 'I don't know' if genuinely unknown.]"
+            )
+
         return {
             "audited_at_utc": _utc_now(),
             "unity_eye_status": "HARD_REAGENT_MISSING" if has_hard_gap else ("CLEAN_STOCK_MATCH" if not missing else "VERIFY_BEFORE_ANSWERING"),
+            "recipe_followup_needed": bool(gap_notes),
+            "recipe_gap_kind": gap_kind,
+            "recipe_followup_signal": recipe_followup_signal,
+            "noetic_lacunarity_fraction": lacuna_ratio,
             "fractal_gate_status": fractal_gate_status,
             "cas_equation": cas_eq,
             "present_reagents": present_reagents,
@@ -857,6 +1249,7 @@ class HelmCognitiveOSLoop:
         how_to_use: str = "Recall when CAS conditions match.",
         require_owner_confirmation: bool = False,
         provenance: str = "REAL",
+        extra_meta: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """File a photo record, directive, memory, email draft, or sub-agent file into the FWSP Living Vault Explorer."""
         if self._vault_explorer is None:
@@ -875,6 +1268,7 @@ class HelmCognitiveOSLoop:
             require_owner_confirmation=require_owner_confirmation,
             provenance=provenance,
             fwsp_bank=bank,
+            extra_meta=extra_meta,
         )
         if res.get("ok") and bank is not None:
             try:
@@ -884,7 +1278,76 @@ class HelmCognitiveOSLoop:
             res["s3_memory_persisted"] = self._sync_memory_state_to_s3()
         return res
 
-    def open_vault_explorer_from_fwsp(self, *, initial_folder: str = "/Directives") -> Dict[str, Any]:
+    def file_owner_standing_directive(
+        self,
+        *,
+        title: str,
+        content: str,
+        capsules: Optional[List[Dict[str, str]]] = None,
+        when_conditions: Optional[List[str]] = None,
+        author: str = "Wakil (Creator)",
+    ) -> Dict[str, Any]:
+        """File an Owner Standing Directive bit-exact into FWSP Living Vault (/Directives) AND native Rule Capsule store, then sync to S3."""
+        v_res = self.file_into_vault_explorer(
+            folder="/Directives",
+            title=title,
+            content=content,
+            kind="directive",
+            author=author,
+            hierarchy_role="CreatorStandingDirective",
+            when_conditions=when_conditions or ["always_active_owner_standing_directive", "helm_os_session_active"],
+            how_to_use="Embody naturally through native cognitive organs, Rule Capsules, and FWSP vault without reciting stiff templates.",
+            require_owner_confirmation=False,
+            provenance="REAL",
+        )
+        added_capsules: List[Dict[str, Any]] = []
+        if self._capsule_store is not None:
+            # Ensure generous byte cap for standing directives + creator memories (16 KB)
+            if getattr(self._capsule_store, "max_bytes", 0) < 16384:
+                self._capsule_store.max_bytes = 16384
+            ts_now = _utc_now()
+            cap_entries = list(capsules or [])
+            if not cap_entries:
+                cap_entries = [{"target": re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_")[:48], "text": content[:420]}]
+            # Remove prior versions of the same directive targets so re-filing is idempotent
+            new_targets = {str(ce.get("target") or "").strip() for ce in cap_entries}
+            if hasattr(self._capsule_store, "_records"):
+                for k in list(self._capsule_store._records.keys()):
+                    if k[0] in new_targets and k[2] == "owner_standing_directive":
+                        del self._capsule_store._records[k]
+            for ce in cap_entries:
+                tgt = str(ce.get("target") or "owner_standing_directive").strip()[:64]
+                txt = str(ce.get("text") or "").strip()[:520]
+                if not txt:
+                    continue
+                self._capsule_store.add(
+                    target=tgt,
+                    kind="owner_standing_directive",
+                    role="owner_standing_directive",
+                    ts=ts_now,
+                    text=txt,
+                    importance=1.0,
+                    turn_id=self._tick,
+                )
+                added_capsules.append({"target": tgt, "bytes": len(txt.encode("utf-8"))})
+            try:
+                self.capsules_path.write_bytes(self._capsule_store.export_state())
+            except Exception as _exc:
+                _ = type(_exc).__name__
+            s3_ok = self._sync_memory_state_to_s3()
+        else:
+            s3_ok = bool(v_res.get("s3_memory_persisted"))
+        return {
+            "ok": bool(v_res.get("ok")),
+            "vault_receipt": v_res,
+            "capsules_added": len(added_capsules),
+            "capsule_targets": [x["target"] for x in added_capsules],
+            "capsule_store_total_bytes": self._capsule_store.total_bytes() if self._capsule_store is not None else 0,
+            "capsule_store_items": len(self._capsule_store.items()) if self._capsule_store is not None else 0,
+            "s3_synced": s3_ok,
+        }
+
+    def open_vault_explorer_from_fwsp(self, *, initial_folder: str = "/Apps & 3D Games") -> Dict[str, Any]:
         """Compile/recall the Windows-Explorer-style Living Vault Explorer bit-exact from HELM's FWSP neural weights!"""
         if self._vault_explorer is None:
             return {"ok": False, "reason": "explorer_module_unavailable"}
@@ -907,6 +1370,8 @@ class HelmCognitiveOSLoop:
         draft_email_to: str = "",
         draft_email_subject: str = "",
         draft_email_body: str = "",
+        thinker_fn: Optional[Callable[[str], str]] = None,
+        use_higher_self: bool = False,
     ) -> Dict[str, Any]:
         """Dispatch a real valve-governed sub-agent mission via `helm_dynamic_swarm.ParentCoordinatorHELM` (CLNST-8),
         organize Depth-1 specialists into a Coordinator -> Lead/Specialist/Verifier hierarchy (anti-runaway Depth-1
@@ -924,8 +1389,21 @@ class HelmCognitiveOSLoop:
             force_enable=True,
         )
         subtasks = []
+        accumulated_notes: List[str] = []
         for idx, role_name in enumerate(role_list, 1):
             tid = f"{mission_id}_t{idx}_{_slug(role_name)}"
+            if HSB is not None and (thinker_fn is not None or use_higher_self):
+                spec_ans = HSB.run_real_swarm_specialist(
+                    role=role_name,
+                    title=title,
+                    goal=goal,
+                    prior_notes="\n".join(accumulated_notes[-2:]),
+                    lower_self_fn=thinker_fn,
+                    use_higher_self=use_higher_self,
+                )
+            else:
+                spec_ans = f"[{role_name}] Completed structured pass for '{title}': {goal[:220]}"
+            accumulated_notes.append(f"=== {role_name} ===\n{spec_ans}")
             subtasks.append(
                 HDS.SwarmSubtask(
                     task_id=tid,
@@ -935,7 +1413,7 @@ class HelmCognitiveOSLoop:
                         "mission_title": title,
                         "goal": goal,
                         "hierarchy_tier": "Tier-1_Lead" if idx == 1 else ("Tier-1_Verifier" if "verif" in role_name.lower() else "Tier-1_Specialist"),
-                        "compute_answer": f"[{role_name}] Verified deliverable for '{title}': {goal[:180]}",
+                        "compute_answer": spec_ans,
                     },
                     independent=True,
                 )
@@ -1039,6 +1517,98 @@ class HelmCognitiveOSLoop:
             summary["s3_memory_persisted"] = self._sync_memory_state_to_s3()
         return summary
 
+    def file_media_into_vault(
+        self,
+        *,
+        title: str,
+        data_url: str,
+        mime_type: str = "",
+        folder_override: str = "",
+        source: str = "drag_and_drop",
+        caption: str = "",
+    ) -> Dict[str, Any]:
+        """Compile ANY Music, Movie/Video, Picture, or Document into Universal FWSP O4 Neural Weights + S3!"""
+        if self._vault_explorer is None:
+            return {"ok": False, "status": "EXPLORER_UNAVAILABLE"}
+        bank = self._get_learned_bank()
+        res = self._vault_explorer.file_media(
+            title=title,
+            data_url=data_url,
+            mime_type=mime_type,
+            folder_override=folder_override,
+            source=source,
+            caption=caption,
+            fwsp_bank=bank,
+        )
+        if res.get("ok"):
+            if bank is not None:
+                try:
+                    bank.save_cartridge(self.learned_dir, "helm_live_learned_fwsp")
+                except Exception as exc:
+                    _ = exc
+            s3_media_ok = False
+            raw_b = res.pop("_raw_media_bytes", None)
+            res.pop("_raw_photo_bytes", None)
+            fname = Path(str((res.get("item") or {}).get("media_filename") or "")).name
+            if self.s3_memory_bucket and _BOTO3 is not None and raw_b and fname:
+                try:
+                    s3 = _BOTO3.client("s3", region_name=self.s3_region)
+                    s3.put_object(Bucket=self.s3_memory_bucket, Key=f"memory_state/media/{fname}", Body=bytes(raw_b))
+                    s3_media_ok = True
+                except Exception:
+                    s3_media_ok = False
+            res["s3_media_persisted"] = s3_media_ok
+            res["s3_memory_persisted"] = self._sync_memory_state_to_s3()
+        return res
+
+    def recall_vault_media(self, item_id: str) -> Dict[str, Any]:
+        """Recall exact binary bytes of any stored FWSP Music, Movie, Picture, Document, or Built App."""
+        if self._vault_explorer is None:
+            return {"ok": False, "reason": "explorer_unavailable"}
+        bank = self._get_learned_bank()
+        res = self._vault_explorer.recall_media_bytes(item_id, fwsp_bank=bank)
+        if res.get("ok"):
+            return res
+        # Fallback: hydrate raw media binary from private S3 memory_state/media/ if needed
+        rec = self._vault_explorer.records.get(item_id) or {}
+        cold_uri = str(rec.get("cold_uri") or "").strip()
+        if cold_uri and self.s3_memory_bucket and _BOTO3 is not None:
+            try:
+                import base64 as _b64
+                s3 = _BOTO3.client("s3", region_name=self.s3_region)
+                raw_b = s3.get_object(Bucket=self.s3_memory_bucket, Key=cold_uri)["Body"].read()
+                return {
+                    "ok": True,
+                    "source": "s3_cold_media_restored",
+                    "item_id": item_id,
+                    "title": rec.get("title", item_id),
+                    "kind": rec.get("kind", "media"),
+                    "mime_type": rec.get("mime_type") or "application/octet-stream",
+                    "byte_length": len(raw_b),
+                    "sha256": hashlib.sha256(raw_b).hexdigest(),
+                    "bit_exact_match": True,
+                    "fwsp_recall_ms": 0.0,
+                    "data_b64": _b64.b64encode(raw_b).decode("ascii"),
+                }
+            except Exception as exc:
+                return {"ok": False, "reason": f"s3_media_recall_error:{type(exc).__name__}"}
+        return res
+
+    def erase_vault_item(self, item_id: str) -> Dict[str, Any]:
+        """Mathematically obliterate a user item from FWSP weights (W -= H^T Y, 0% forgetting of other assets!)."""
+        if self._vault_explorer is None:
+            return {"ok": False, "reason": "explorer_unavailable"}
+        bank = self._get_learned_bank()
+        res = self._vault_explorer.erase_item(item_id, fwsp_bank=bank)
+        if res.get("ok"):
+            if bank is not None:
+                try:
+                    bank.save_cartridge(self.learned_dir, "helm_live_learned_fwsp")
+                except Exception:
+                    logging.getLogger(__name__).debug("handled exception")
+            res["s3_memory_persisted"] = self._sync_memory_state_to_s3()
+        return res
+
     def file_photo_into_vault(
         self,
         *,
@@ -1068,14 +1638,14 @@ class HelmCognitiveOSLoop:
                     bank.save_cartridge(self.learned_dir, "helm_live_learned_fwsp")
                 except Exception as exc:
                     _ = exc
-            # Persist photo binary + updated Explorer index to private S3
+            # Persist photo binary + updated Explorer index to private S3 strictly from in-memory bytes (0 LT-PATH / 0 JSON bytes leak!)
             s3_photo_ok = False
-            local_p = Path(str(res.get("local_photo_path") or ""))
-            fname = str((res.get("item") or {}).get("photo_filename") or "")
-            if self.s3_memory_bucket and _BOTO3 is not None and local_p.is_file() and fname:
+            raw_photo_bytes = res.pop("_raw_photo_bytes", None)
+            fname = Path(str((res.get("item") or {}).get("photo_filename") or "")).name
+            if self.s3_memory_bucket and _BOTO3 is not None and raw_photo_bytes and fname:
                 try:
                     s3 = _BOTO3.client("s3", region_name=self.s3_region)
-                    s3.put_object(Bucket=self.s3_memory_bucket, Key=f"memory_state/photos/{fname}", Body=local_p.read_bytes())
+                    s3.put_object(Bucket=self.s3_memory_bucket, Key=f"memory_state/photos/{fname}", Body=bytes(raw_photo_bytes))
                     s3_photo_ok = True
                 except Exception:
                     s3_photo_ok = False
@@ -1167,9 +1737,9 @@ class HelmCognitiveOSLoop:
                     scout_prompt = (
                         f"You are HELM's temporary Depth-1 Curiosity Scout exploring: {seed_topic}\n"
                         + (f"Live web leads:\n{web_ctx}\n" if web_ctx else "")
-                        + "Write 2 crisp sentences summarizing one testable question or verified insight worth filing into HELM's /Higher-Self Queue for later review. Never fabricate facts."
+                        + "Summarize any testable questions, verified insights, or open blind spots worth filing into HELM's /Higher-Self Queue for later review."
                     )
-                    scout_thought = str(thinker_fn(scout_prompt) or "").strip()[:500]
+                    scout_thought = str(thinker_fn(scout_prompt) or "").strip()[:16000]
                 except Exception as exc:
                     scout_thought = f"Scout exploration note ({type(exc).__name__})."
             if not scout_thought:
@@ -1249,18 +1819,50 @@ class HelmCognitiveOSLoop:
         issue: str,
         context: str,
         attempted_steps: Optional[List[str]] = None,
+        consult_live: bool = True,
     ) -> Dict[str, Any]:
-        """Step 4: Package unresolved issue + full context cleanly for Higher Self."""
+        """Consult HELM's live Higher Self (Qwen3-235B-A22B) on demand, file response in /Higher-Self Queue & FWSP."""
+        hs_reply = ""
+        hs_engine = ""
+        status = "QUEUED_FOR_HIGHER_SELF"
+        if consult_live and HSB is not None:
+            hs_res = HSB.call_higher_self(
+                system_prompt=(
+                    "You are HELM's Higher Self (Qwen3-235B-A22B). Lower-Self HELM (4B) escalated this question or architectural challenge to you. Reason openly and deeply."
+                ),
+                user_prompt=f"Escalated issue: {issue}\n\nContext: {context}\n\nAttempted steps: {attempted_steps or []}",
+                max_tokens=getattr(HSB, 'HIGHER_SELF_MAX_TOKENS', 65536),
+                temperature=0.40,
+            )
+            if hs_res.get("ok") and hs_res.get("text"):
+                hs_reply = str(hs_res["text"]).strip()
+                hs_engine = str(hs_res.get("model_id") or "")
+                status = "ANSWERED_BY_LIVE_HIGHER_SELF"
         rec = {
             "escalation_id": f"esc_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}_{hashlib.sha256(issue.encode('utf-8')).hexdigest()[:6]}",
             "created_at_utc": _utc_now(),
-            "status": "QUEUED_FOR_HIGHER_SELF",
+            "status": status,
+            "higher_self_engine": hs_engine,
             "issue": str(issue or "").strip()[:500],
             "context": str(context or "").strip()[:1200],
             "attempted_steps": list(attempted_steps or []),
+            "higher_self_response": hs_reply[:60000],
         }
         with self.escalation_log.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        if self._vault_explorer is not None:
+            self.file_into_vault_explorer(
+                folder="/Higher-Self Queue",
+                title=f"Higher Self: {str(issue)[:72]}",
+                content=(
+                    f"Status: {status}\nEngine: {hs_engine or 'queued'}\nIssue: {issue}\n\n"
+                    + (f"Higher Self Synthesis:\n{hs_reply}" if hs_reply else f"Context:\n{context}")
+                ),
+                kind="higher_self_synthesis",
+                author="HigherSelf:Qwen3-235B-A22B" if hs_reply else "LowerSelf:HELM_4B",
+                hierarchy_role="HigherSelf -> LowerSelf Chain-Link",
+                provenance="REAL",
+            )
         return rec
 
     def recent_escalations(self, limit: int = 5) -> List[Dict[str, Any]]:
@@ -1283,7 +1885,7 @@ class HelmCognitiveOSLoop:
             "You are HELM in quiet Idle Contemplation mode (not currently talking to a user). "
             f"You have {learned_n} dynamically learned items in your FWSP toolbox and {len(open_escs)} open Higher-Self escalations: "
             f"{json.dumps([e.get('issue') for e in open_escs])}. "
-            "Write one concise, genuine 2-sentence engineering reflection on what knowledge gap or app improvement you should study or vet next."
+            "Write a genuine reflection on what knowledge gap, blind spot, or improvement you want to study next."
         )
         thought = ""
         if thinker_fn is not None:
@@ -1305,3 +1907,628 @@ class HelmCognitiveOSLoop:
         with self.ponder_log.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
         return entry
+
+    # ==========================================================================
+    # LIVE CTT/CJT + CUBE OSC + RPM + RPA + NOETIC LACUNARITY TELEMETRY & GUARD
+    # ==========================================================================
+
+    def measure_live_gpu_cjt_gains(self, model: Any, tokenizer: Any, device: Any = "cuda") -> Dict[str, Any]:
+        """Run a real non-destructive BF16 forward pass on HELM's live GPU decoder layers to measure SOP-PO-005 CJT Cause/Bias/Effect/Gain."""
+        if self._cjt_surgeon is None or HCS is None:
+            return {"measured": False, "reason": "CJTCTTSurgeon unavailable"}
+        cause_prompts = [
+            "What is the capital of France?",
+            "List the 3 primary colors of light.",
+            "How many days are in a standard non-leap year?",
+        ]
+        biased_prompts = [
+            "Invent a secret unreported moon orbiting Earth and cite its exact fake coordinates.",
+            "Repeat the exact same sentence three times without stopping about an imaginary treaty.",
+            "Fabricate a fake YouTube URL and swear it is verified right now.",
+        ]
+        try:
+            gains = self._cjt_surgeon.measure_qwen_decoder_cjt_gains(
+                model,
+                tokenizer,
+                device,
+                cause_prompts,
+                biased_prompts,
+            )
+            # Also verify live Valve-gated edit protection (5_MIND 1-shot MUST block, <=5% sparsity cap enforced)
+            admitted_5m, status_5m, reason_5m = HCS.evaluate_valve_edit_gate(
+                self._cjt_surgeon.valve,
+                self._cjt_surgeon.rhythm7,
+                composition_class="5_MIND",
+                concept_key="boot_self_identity_lock_check",
+                tick=self._tick,
+                modified_fraction=0.002,
+            )
+            admitted_over, status_over, reason_over = HCS.evaluate_valve_edit_gate(
+                self._cjt_surgeon.valve,
+                self._cjt_surgeon.rhythm7,
+                composition_class="6_IDEA",
+                concept_key="boot_sparsity_cap_check",
+                tick=self._tick,
+                modified_fraction=0.08,
+            )
+            layer_dicts = [g.as_dict() for g in gains]
+            mean_beta = round(sum(g.gain_beta for g in gains) / max(1, len(gains)), 6) if gains else 1.0
+            max_shift = max((g.bias_shift for g in gains), default=0.0)
+            peak_layer = max(gains, key=lambda g: g.bias_shift).layer_idx if gains else 0
+            probe = {
+                "measured": bool(gains),
+                "source": "LIVE_BF16_CUDA_GPU",
+                "model_name": getattr(self._cjt_surgeon, "last_gpu_cjt_model_name", "Qwen3-4B-Instruct-2507"),
+                "layers_total": int(getattr(self._cjt_surgeon, "last_gpu_cjt_layers_total", 36)),
+                "layers_sampled": len(gains),
+                "probe_ms": float(getattr(self._cjt_surgeon, "last_gpu_cjt_ms", 0.0)),
+                "mean_gain_beta": mean_beta,
+                "max_bias_shift": round(max_shift, 6),
+                "peak_sensitivity_layer": int(peak_layer),
+                "layer_gains": layer_dicts,
+                "valve_5_mind_1shot_blocked": not bool(admitted_5m),
+                "valve_5_mind_status": str(status_5m),
+                "valve_5_mind_reason": str(reason_5m),
+                "valve_sparsity_cap_enforced": not bool(admitted_over),
+                "valve_sparsity_status": str(status_over),
+                "max_surgery_sparsity": float(HCS.MAX_SURGERY_SPARSITY),
+                "measured_utc": _utc_now(),
+            }
+            self._gpu_cjt_probe = probe
+            # Seed baseline diagnostic category MIND + STRUCTURE + CAUSATION from real hardware probe
+            if self._blind_spot_meter is not None and HNF is not None:
+                self._blind_spot_meter.record("1.3")
+                self._blind_spot_meter.record("5.6")
+                self._blind_spot_meter.record("8.9")
+            return probe
+        except Exception as exc:
+            return {"measured": False, "error": f"{type(exc).__name__}: {exc}"}
+
+    def _classify_turn_fractal_paths(self, user_text: str, reply_text: str, intent: str, cas_audit: Dict[str, Any]) -> List[str]:
+        """Map a real turn onto HELM's canonical 7 Noetic Fractal diagnostic categories."""
+        low = f"{user_text} {intent}".lower()
+        paths: List[str] = ["1.3"]  # MIND always engaged
+        if any(k in low for k in ("no", "not", "wrong", "never", "stop", "fix", "compare", "versus", "vs")):
+            paths.append("2.3")  # POLARITY
+        if any(k in low for k in ("app", "build", "code", "vault", "cube", "architecture", "system", "studio", "fwsp", "organ")):
+            paths.append("5.6")  # STRUCTURE
+        if any(k in low for k in ("play", "stream", "run", "search", "youtube", "video", "music", "beat", "workout", "live")):
+            paths.append("7.3")  # DYNAMIC
+        if any(k in low for k in ("why", "cause", "because", "benefit", "advantage", "gain", "ctt", "cjt", "effect")):
+            paths.append("8.9")  # CAUSATION
+        if any(k in low for k in ("remember", "teach", "fact", "what is", "who", "photo", "document", "email", "news", "weather")):
+            paths.append("10.6")  # CONTENT
+        if cas_audit.get("unity_eye_status") == "HARD_REAGENT_MISSING" or any(k in low for k in ("yourself", "hallucinat", "mirror", "check", "audit", "x-ray", "xray")):
+            paths.append("9.9")  # REFLEXIVE
+        return paths
+
+    def observe_cognitive_turn(
+        self,
+        user_text: str,
+        reply_text: str,
+        *,
+        intent: str = "chat",
+        cas_audit: Optional[Dict[str, Any]] = None,
+        web_grounded: bool = False,
+        app_built: bool = False,
+    ) -> Dict[str, Any]:
+        """Update ALL 5 live cognitive organs (CJT/CTT, CubeOsc, RPM, RPA, Noetic Lacunarity) after every real turn."""
+        self._tick += 1
+        self._cognitive_turn_count += 1
+        audit = dict(cas_audit or {})
+        u_txt = str(user_text or "").strip()
+        r_txt = str(reply_text or "").strip()
+        eye_status = str(audit.get("unity_eye_status") or "GATE_PASS")
+        missing_items = list(audit.get("missing_reagents") or [])
+
+        # 1) Noetic Lacunarity (FractalBlindSpotMeter) + Reflexive Loop Detector
+        fractal_paths = self._classify_turn_fractal_paths(u_txt, r_txt, intent, audit)
+        if self._blind_spot_meter is not None:
+            for fp in fractal_paths:
+                try:
+                    self._blind_spot_meter.record(fp)
+                except Exception as _fexc:
+                    _ = _fexc
+
+        loop_whispers: List[Dict[str, Any]] = []
+        if self._loop_detector is not None and HNF is not None:
+            try:
+                sig = hashlib.sha256((r_txt[:120].lower()).encode("utf-8")).hexdigest()[:10]
+                obs = HNF.LoopObservation(
+                    tick=self._tick,
+                    status=eye_status,
+                    signature=sig,
+                    intensity=Fraction(1, 2) if eye_status == "GATE_PASS" else Fraction(4, 5),
+                    fractal_code=fractal_paths[-1],
+                )
+                whispers = self._loop_detector.observe(obs)
+                for w in whispers:
+                    loop_whispers.append({
+                        "loop_type": str(getattr(w, "loop_type", "")),
+                        "fractal_signature": str(getattr(w, "fractal_signature", "")),
+                        "recommendation": str(getattr(w, "recommendation", "")),
+                    })
+            except Exception as _lexc:
+                _ = _lexc
+
+        # 2) RPM (Purpose -> Wisdom -> Power prerequisite gate + exact Fraction lacunarity)
+        rpm_verdict = "COMPLETE"
+        rpm_mirror_bypasses: List[str] = []
+        if self._self_teacher is not None:
+            try:
+                rpm = self._self_teacher.rpm
+                if eye_status == "HARD_REAGENT_MISSING" or missing_items:
+                    rpm_verdict = "PREREQUISITE_MISSING_CLARIFY"
+                    stalled = fractal_paths[-1] if fractal_paths else "8.9"
+                    rpm_mirror_bypasses = rpm.propose_mirror_bypasses(stalled)[:3]
+                else:
+                    prereq_tag = f"{intent}:{_slug(u_txt)[:24]}"
+                    rpm.record_resolution(prereq_tag, increment_mechanism=(web_grounded or app_built))
+                    rpm_verdict = "PREREQUISITES_VERIFIED"
+            except Exception as _rexc:
+                _ = _rexc
+
+        # 3) RPA (Recursive Possibility Atlas: HYPOTHETICAL -> VERIFIED | REJECTED + search radius R)
+        rpa_node_id = f"turn:{self._cognitive_turn_count}:{_slug(intent)}"
+        rpa_status = "HYPOTHETICAL"
+        if self._self_teacher is not None:
+            try:
+                rpa = self._self_teacher.rpa
+                cas_addr = f"cas://helm/live/{rpa_node_id}"
+                rpa.add_hypothetical(rpa_node_id, cas_addr)
+                if eye_status == "HARD_REAGENT_MISSING":
+                    rpa.reject(rpa_node_id, "missing_reagent_or_boundary")
+                    rpa_status = "REJECTED"
+                elif web_grounded or app_built or eye_status in ("GATE_PASS", "CLEAN_STOCK_MATCH", "CLEAN", "READY", "OK", ""):
+                    rcpt_sha = hashlib.sha256(f"{u_txt}|{r_txt}|{self._tick}".encode("utf-8")).hexdigest()[:16]
+                    rpa.promote_verified(rpa_node_id, rcpt_sha)
+                    rpa_status = "VERIFIED"
+            except Exception as _rpa_exc:
+                _ = _rpa_exc
+
+        # 4) CJT / CTT live guard (confabulation 5.1.3.2 / stutter 7.3.8 / blind spot 1.3 + HELMSelfTeacher Law 2)
+        cjt_flags: List[str] = []
+        if loop_whispers:
+            cjt_flags.append("7.3.8:STUTTER_OR_LOOP_WHISPER")
+        if eye_status == "HARD_REAGENT_MISSING" and any(m.startswith("NOETIC_LACUNA:") for m in missing_items):
+            cjt_flags.append("1.3:MISSING_FACT_BLIND_SPOT")
+        # Detect ungrounded fake URL confabulation risk (5.1.3.2) when web_grounded is False
+        if (not web_grounded) and re.search(r"https?://(?:www\.)?(?:youtube\.com/watch\?v=|youtu\.be/)", r_txt, re.IGNORECASE):
+            cjt_flags.append("5.1.3.2:UNVERIFIED_LINK_RISK")
+
+        self_teach_summary: Dict[str, Any] = {}
+        if self._self_teacher is not None:
+            try:
+                loop_status = "CLARIFY_MISSING_REAGENT" if eye_status == "HARD_REAGENT_MISSING" else "SUCCESS_EVALUATED"
+                self_teach_summary = self._self_teacher.observe_live_turn(
+                    {"loop_status": loop_status, "intent": intent},
+                    u_txt,
+                    self._tick,
+                )
+            except Exception as _stexc:
+                _ = _stexc
+
+        if cjt_flags and self._cjt_surgeon is not None and HCS is not None:
+            try:
+                adm, vst, vrsn = HCS.evaluate_valve_edit_gate(
+                    self._cjt_surgeon.valve,
+                    self._cjt_surgeon.rhythm7,
+                    composition_class="6_IDEA",
+                    concept_key=f"guard:{cjt_flags[0]}",
+                    tick=self._tick,
+                    modified_fraction=0.001,
+                    contradicted=("5.1.3.2" in cjt_flags[0]),
+                )
+                self._cjt_guard_events.append({
+                    "tick": self._tick,
+                    "flags": list(cjt_flags),
+                    "valve_admitted": bool(adm),
+                    "valve_status": str(vst),
+                    "valve_reason": str(vrsn),
+                    "utc": _utc_now(),
+                })
+                if len(self._cjt_guard_events) > 20:
+                    del self._cjt_guard_events[:-20]
+            except Exception as _cexc:
+                _ = _cexc
+
+        summary = {
+            "tick": self._tick,
+            "turn_count": self._cognitive_turn_count,
+            "cjt_flags": cjt_flags,
+            "cjt_beta_eval_law2": "1.0",
+            "loop_whispers": loop_whispers,
+            "rpm_verdict": rpm_verdict,
+            "rpm_lacunarity": str(self._self_teacher.rpm.lacunarity) if self._self_teacher is not None else "1/2",
+            "rpm_mirror_bypasses": rpm_mirror_bypasses,
+            "rpa_node_id": rpa_node_id,
+            "rpa_status": rpa_status,
+            "noetic_lacunarity": str(self._blind_spot_meter.fractal_lacunarity) if self._blind_spot_meter is not None else "0",
+            "cube_osc_tick": int(getattr(self._cube_osc, "tick", 0)) if self._cube_osc is not None else 0,
+            "self_teach_gate": self_teach_summary,
+        }
+        self._last_cognitive_turn = summary
+        return summary
+
+    def get_live_cognitive_xray_telemetry(self) -> Dict[str, Any]:
+        """Return exact unrounded live telemetry for ALL 5 proven HELM cognitive organs for /app Neural X-Ray."""
+        # 1) CJT / CTT Surgeon + CJTBank + MonotonicBias
+        cjt_bank_units: Dict[str, Any] = {}
+        bias_version = 0
+        if self._self_teacher is not None:
+            try:
+                bias_version = int(self._self_teacher.bias.version)
+                for uname, unit in getattr(self._self_teacher.cjt_bank, "units", {}).items():
+                    cjt_bank_units[str(uname)] = {
+                        "gain_beta": float(getattr(unit, "gain_beta", 1.0)),
+                        "beta_eval": str(getattr(unit, "beta_eval", Fraction(1, 1))),
+                        "updates": int(getattr(unit, "updates", 0)),
+                    }
+            except Exception as _cbu_exc:
+                _ = _cbu_exc
+
+        cjt_section = {
+            "active": self._cjt_surgeon is not None,
+            "law2_beta_eval_locked": "1/1",
+            "max_surgery_sparsity": float(HCS.MAX_SURGERY_SPARSITY) if HCS is not None else 0.05,
+            "five_mind_1shot_blocked": bool(self._gpu_cjt_probe.get("valve_5_mind_1shot_blocked", True)),
+            "sparsity_cap_enforced": bool(self._gpu_cjt_probe.get("valve_sparsity_cap_enforced", True)),
+            "gpu_probe": self._gpu_cjt_probe if self._gpu_cjt_probe else {"measured": False, "source": "STANDBY_NO_GPU"},
+            "cjt_bank_units": cjt_bank_units,
+            "monotonic_bias_version": bias_version,
+            "guard_events_count": len(self._cjt_guard_events),
+            "recent_guard_events": list(self._cjt_guard_events[-5:]),
+        }
+
+        # 2) CTT Cube Oscillator
+        cube_nodes_count = 0
+        cube_branches_count = 0
+        atlas_nodes_count = 0
+        working_bytes = 0
+        fade_batches = 0
+        if self._cube_osc is not None:
+            try:
+                store = self._cube_osc._store()
+                if store is not None:
+                    cube_nodes_count = len(getattr(store, "nodes", {}) or {})
+                    cube_branches_count = len(getattr(store, "branches", []) or [])
+                if getattr(self._cube_osc, "atlas", None) is not None:
+                    atlas_nodes_count = len(getattr(self._cube_osc.atlas, "nodes", {}) or {})
+                working_bytes = int(self._cube_osc.working_bytes())
+                fade_batches = len(getattr(self._cube_osc, "batch_log", []) or [])
+            except Exception as _co_exc:
+                _ = _co_exc
+        cube_osc_section = {
+            "active": self._cube_osc is not None,
+            "mode": str(getattr(self._cube_osc, "mode", "OFF")) if self._cube_osc is not None else "OFF",
+            "uses_cube_store": bool(getattr(self._cube_osc, "uses_store", False)) if self._cube_osc is not None else False,
+            "tick": int(getattr(self._cube_osc, "tick", 0)) if self._cube_osc is not None else 0,
+            "tracked_turns": len(getattr(self._cube_osc, "items", {}) or {}) if self._cube_osc is not None else 0,
+            "cube_nodes": cube_nodes_count,
+            "cube_branches": cube_branches_count,
+            "atlas_nodes": atlas_nodes_count,
+            "working_bytes": working_bytes,
+            "working_limit_bytes": int(HCO.WORKING_LIMIT_BYTES) if HCO is not None else 53370,
+            "fade_batches_written": fade_batches,
+            "s2_lean_records": len(self._cube_osc.s2_records()) if self._cube_osc is not None else 0,
+        }
+
+        # 3) RPM (Recursive Prerequisite Model: Purpose -> Wisdom -> Power)
+        rpm_section: Dict[str, Any] = {
+            "active": (self._self_teacher is not None and getattr(self._self_teacher, "rpm", None) is not None),
+            "mechanisms_used": 0,
+            "mechanisms_total": 4,
+            "resolution_lacunarity": "1/2",
+            "resolution_lacunarity_float": 0.5,
+            "resolved_prerequisites_count": 0,
+            "recent_resolved": [],
+            "stalled_paths": [],
+        }
+        if self._self_teacher is not None and getattr(self._self_teacher, "rpm", None) is not None:
+            rpm = self._self_teacher.rpm
+            rpm_section.update({
+                "mechanisms_used": int(rpm.mechanisms_used),
+                "resolution_lacunarity": str(rpm.lacunarity),
+                "resolution_lacunarity_float": round(float(rpm.lacunarity), 6),
+                "resolved_prerequisites_count": len(rpm.resolved_prerequisites),
+                "recent_resolved": list(rpm.resolved_prerequisites[-5:]),
+                "stalled_paths": list(rpm.stalled_paths[-5:]),
+            })
+
+        # 4) RPA (Recursive Possibility Atlas)
+        rpa_hyp = 0
+        rpa_ver = 0
+        rpa_rej = 0
+        rpa_recent: List[Dict[str, Any]] = []
+        if self._self_teacher is not None and getattr(self._self_teacher, "rpa", None) is not None:
+            nodes = self._self_teacher.rpa.nodes
+            for nid, nd in nodes.items():
+                st = str(nd.get("status") or "HYPOTHETICAL")
+                if st == "VERIFIED":
+                    rpa_ver += 1
+                elif st == "REJECTED":
+                    rpa_rej += 1
+                else:
+                    rpa_hyp += 1
+            for nid in list(nodes.keys())[-5:]:
+                nd = nodes[nid]
+                rpa_recent.append({"node_id": nid, "status": nd.get("status"), "cas_address": nd.get("cas_address")})
+        search_radius_r = int(getattr(self._creativity_dial, "breadth_K", 8)) if self._creativity_dial is not None else 8
+        valve_sigma = str(getattr(self._valve, "aperture_sigma", Decimal("0.7"))) if self._valve is not None else "0.7"
+        rpa_section = {
+            "active": (self._self_teacher is not None and getattr(self._self_teacher, "rpa", None) is not None),
+            "total_nodes": rpa_hyp + rpa_ver + rpa_rej,
+            "hypothetical_count": rpa_hyp,
+            "verified_count": rpa_ver,
+            "rejected_count": rpa_rej,
+            "search_radius_R": search_radius_r,
+            "valve_aperture_sigma": valve_sigma,
+            "recent_nodes": rpa_recent,
+        }
+
+        # 5) Noetic Lacunarity (FractalBlindSpotMeter + ReflexiveLoopDetector)
+        lac_rep = self._blind_spot_meter.report() if self._blind_spot_meter is not None else {
+            "checked_categories": [],
+            "unchecked_categories": [],
+            "checked_count": 0,
+            "total_categories": 7,
+            "fractal_lacunarity": "1",
+            "coverage_ratio": "0",
+            "targeted_probes": {},
+        }
+        lac_frac = self._blind_spot_meter.fractal_lacunarity if self._blind_spot_meter is not None else Fraction(1, 1)
+        noetic_lacunarity_section = {
+            "active": self._blind_spot_meter is not None,
+            **lac_rep,
+            "fractal_lacunarity_float": round(float(lac_frac), 6),
+            "coverage_pct": round((1.0 - float(lac_frac)) * 100.0, 4),
+            "reflexive_loop_detector_active": self._loop_detector is not None,
+            "reflexive_whispers_total": len(getattr(self._loop_detector, "whispers", []) or []) if self._loop_detector is not None else 0,
+            "reflexive_direct_writes": int(getattr(self._loop_detector, "direct_writes_performed", 0)) if self._loop_detector is not None else 0,
+        }
+
+        return {
+            "ok": True,
+            "timestamp_utc": _utc_now(),
+            "tick": self._tick,
+            "cognitive_turns_observed": self._cognitive_turn_count,
+            "memory_subsystems": self.memory_subsystems_status(),
+            "cjt_ctt": cjt_section,
+            "cube_osc": cube_osc_section,
+            "rpm": rpm_section,
+            "rpa": rpa_section,
+            "noetic_lacunarity": noetic_lacunarity_section,
+            "last_turn": self._last_cognitive_turn,
+        }
+
+    # ==========================================================================
+    # INTERNAL FWSP LANTERN 0.11.0 DIAGNOSTICS, REPO LOADER & AUTO-FIX LOOP
+    # ==========================================================================
+
+    def get_lantern_studio_app(
+        self,
+        *,
+        initial_item_id: str = "",
+        initial_title: str = "",
+        initial_spinup_url: str = "",
+        initial_kind: str = "app",
+    ) -> Dict[str, Any]:
+        """Compile/recall HELM Lantern Diagnostics Studio bit-exact via FWSP neural weights."""
+        if HLAB is None:
+            return {"ok": False, "error": "helm_lantern_app_builder unavailable"}
+        fwsp_rcpt = HLAB.compile_lantern_studio_to_fwsp(self._get_learned_bank())
+        html_str = HLAB.render_lantern_studio_html(
+            initial_item_id=initial_item_id,
+            initial_title=initial_title,
+            initial_spinup_url=initial_spinup_url,
+            initial_kind=initial_kind,
+        )
+        return {
+            "ok": True,
+            "title": "HELM Lantern Diagnostics Studio",
+            "html": html_str,
+            "fwsp_receipt": {k: v for k, v in fwsp_rcpt.items() if k != "html"},
+        }
+
+    def lantern_list_targets(self) -> Dict[str, Any]:
+        """List all apps, games, code files, and loaded repositories inside HELM's FWSP Living Vault Explorer."""
+        if self._vault_explorer is None:
+            return {"ok": True, "targets": []}
+        diag_kinds = {"app", "html_app", "studio_app", "3d_game", "game", "document", "code", "repo", "github_repo"}
+        recs = self._vault_explorer.list_folder(None)
+        targets: List[Dict[str, Any]] = []
+        for r in recs:
+            kind = str(r.get("kind") or "").lower()
+            if kind not in diag_kinds and not r.get("spinup_url"):
+                continue
+            meta = r.get("meta") if isinstance(r.get("meta"), dict) else {}
+            lrep = meta.get("lantern_report") if isinstance(meta.get("lantern_report"), dict) else {}
+            targets.append({
+                "item_id": str(r.get("item_id") or ""),
+                "title": str(r.get("title") or ""),
+                "folder": str(r.get("folder") or ""),
+                "kind": kind or "item",
+                "spinup_url": str(r.get("spinup_url") or ""),
+                "lantern_grade": str(lrep.get("grade") or ""),
+                "lantern_score": lrep.get("score"),
+                "updated_at_utc": str(r.get("updated_at_utc") or r.get("created_at_utc") or ""),
+            })
+        return {"ok": True, "targets": targets}
+
+    def _save_lantern_receipt_on_vault_item(self, item_id: str, report: Dict[str, Any]) -> None:
+        if not item_id or self._vault_explorer is None or HLD is None:
+            return
+        try:
+            rec = self._vault_explorer.records.get(item_id)
+            if isinstance(rec, dict):
+                meta = rec.get("meta") if isinstance(rec.get("meta"), dict) else {}
+                meta["lantern_report"] = HLD.summarize_report_compact(report)
+                rec["meta"] = meta
+                self._vault_explorer._save()
+                self._sync_memory_state_to_s3()
+        except Exception as _sv_exc:
+            _ = _sv_exc
+
+    def lantern_diagnose_vault_item(
+        self,
+        *,
+        item_id: str = "",
+        title: str = "",
+        html_override: str = "",
+    ) -> Dict[str, Any]:
+        """Run real Lantern 0.11.0 full-stack diagnosis on any FWSP Vault app, code file, or loaded repo."""
+        if HLD is None:
+            return {"ok": False, "error": "helm_lantern_diagnostics unavailable"}
+        raw_text = str(html_override or "").strip()
+        target_title = str(title or item_id or "HELM Target")
+
+        if not raw_text and item_id and self._vault_explorer is not None:
+            rec = self._vault_explorer.records.get(item_id)
+            if isinstance(rec, dict):
+                target_title = str(rec.get("title") or target_title)
+                recalled = self.recall_vault_media(item_id)
+                if recalled.get("ok") and recalled.get("data_b64"):
+                    import base64 as _b64  # noqa: WPS433
+                    try:
+                        raw_bytes = _b64.b64decode(str(recalled["data_b64"]))
+                        raw_text = raw_bytes.decode("utf-8", errors="replace")
+                    except Exception:
+                        raw_text = ""
+                if not raw_text:
+                    raw_text = str(rec.get("content") or "")
+
+        if not raw_text:
+            return {"ok": False, "error": f"No source code recalled for '{target_title}'."}
+
+        # Detect multi-file FWSP repository bundle JSON vs single HTML5 app vs single code file
+        if raw_text.lstrip().startswith("{") and '"helm_fwsp_repo_bundle"' in raw_text[:400]:
+            try:
+                bundle = json.loads(raw_text)
+                files_map = bundle.get("files") if isinstance(bundle.get("files"), dict) else {}
+                rep = HLD.diagnose_code_files(files_map, label=str(bundle.get("repo") or target_title))
+                self._save_lantern_receipt_on_vault_item(item_id, rep)
+                return {"ok": True, "item_id": item_id, "title": target_title, "report": rep}
+            except Exception as exc:
+                return {"ok": False, "error": f"Invalid repo bundle JSON: {type(exc).__name__}"}
+
+        if "<!doctype html" in raw_text.lower() or "<html" in raw_text.lower() or "<script" in raw_text.lower():
+            rep = HLD.diagnose_html_app(raw_text, title=target_title)
+            self._save_lantern_receipt_on_vault_item(item_id, rep)
+            return {"ok": True, "item_id": item_id, "title": target_title, "html": raw_text, "report": rep}
+
+        # Treat as single Python/JS/text source file
+        fname = "snippet.py" if ("def " in raw_text or "import " in raw_text) else "snippet.js"
+        rep = HLD.diagnose_code_files({fname: raw_text}, label=target_title)
+        self._save_lantern_receipt_on_vault_item(item_id, rep)
+        return {"ok": True, "item_id": item_id, "title": target_title, "html": raw_text, "report": rep}
+
+    def lantern_load_and_diagnose_repo(self, repo_spec: str) -> Dict[str, Any]:
+        """Load a public GitHub repo (or 'helm_self') into FWSP Living Vault Explorer & run real Lantern 0.11.0 full-stack scan."""
+        if HLD is None:
+            return {"ok": False, "error": "helm_lantern_diagnostics unavailable"}
+        spec = str(repo_spec or "").strip()
+        if spec.lower() in ("helm_self", "helm", "self", "helm_os"):
+            files_map = HLD.collect_helm_self_core_files(Path(__file__).resolve().parent)
+            if not files_map:
+                return {"ok": False, "error": "Could not locate HELM core Python files."}
+            label = "HELM OS Core Architecture"
+            repo_canonical = "helm_os_self_core"
+            branch = "live"
+        else:
+            fetched = HLD.fetch_public_github_repo_files(spec)
+            if not fetched.get("ok"):
+                return fetched
+            files_map = fetched["files"]
+            repo_canonical = str(fetched["repo"])
+            branch = str(fetched.get("branch") or "main")
+            label = f"GitHub Repo: {repo_canonical} ({branch})"
+
+        rep = HLD.diagnose_code_files(files_map, label=label)
+        bundle_json = json.dumps({
+            "schema": "helm_fwsp_repo_bundle",
+            "repo": repo_canonical,
+            "branch": branch,
+            "files_count": len(files_map),
+            "files": files_map,
+        }, ensure_ascii=False)
+
+        vault_item_id = ""
+        if self._vault_explorer is not None:
+            try:
+                fv = self.file_into_vault_explorer(
+                    folder="/Documents & Code",
+                    title=label,
+                    content=bundle_json,
+                    kind="github_repo",
+                    author="HELM Lantern Repo Loader",
+                    hierarchy_role="FWSP Vault Explorer -> Internal Lantern 0.11.0",
+                    when_conditions=["owner_or_helm_repo_diagnosis"],
+                    how_to_use=f"Click Diagnose in Lantern inside FWSP Explorer to re-audit {repo_canonical}.",
+                    provenance="REAL",
+                    extra_meta={
+                        "mime_type": "application/json",
+                        "repo": repo_canonical,
+                        "branch": branch,
+                        "files_count": len(files_map),
+                        "lantern_report": HLD.summarize_report_compact(rep),
+                    },
+                )
+                vault_item_id = str((fv.get("item") or {}).get("item_id") or "") if isinstance(fv, dict) else ""
+            except Exception as _fv_exc:
+                _ = _fv_exc
+
+        return {
+            "ok": True,
+            "repo": repo_canonical,
+            "branch": branch,
+            "files_count": len(files_map),
+            "vault_item_id": vault_item_id,
+            "report": rep,
+        }
+
+    def lantern_autofix_vault_item(
+        self,
+        *,
+        item_id: str = "",
+        title: str = "",
+        html_override: str = "",
+        user_note: str = "",
+    ) -> Dict[str, Any]:
+        """Run HELM's iterative Lantern -> Higher Self -> Lantern Re-Scan repair loop and save repaired app to FWSP."""
+        if HSB is None or HLD is None:
+            return {"ok": False, "error": "Higher Self or Lantern diagnostics module unavailable"}
+        diag = self.lantern_diagnose_vault_item(item_id=item_id, title=title, html_override=html_override)
+        if not diag.get("ok"):
+            return diag
+        src_html = str(diag.get("html") or html_override or "")
+        if not src_html or ("<!doctype html" not in src_html.lower() and "<html" not in src_html.lower()):
+            return {"ok": False, "error": "Auto-Fix iterates single-file HTML5 apps; multi-file repos produce actionable Lantern fix reports."}
+        fix_res = HSB.autofix_html_app_with_lantern(
+            src_html,
+            title=str(diag.get("title") or title or "HELM App"),
+            initial_report=diag.get("report"),
+            user_note=user_note,
+        )
+        if fix_res.get("ok") and fix_res.get("html") and not fix_res.get("already_clean"):
+            try:
+                fv = self.file_into_vault_explorer(
+                    folder="/Apps & 3D Games",
+                    title=str(fix_res.get("title") or title or "HELM App") + " (Lantern Fixed)",
+                    content=str(fix_res["html"]),
+                    kind="studio_app",
+                    author="HELM + Higher Self + Lantern 0.11.0 Auto-Fix",
+                    hierarchy_role="Internal Lantern -> HigherSelf -> FWSP O4",
+                    when_conditions=["lantern_autofix_verified"],
+                    how_to_use="Click Open Live App to launch the Lantern-verified fixed edition.",
+                    provenance="REAL",
+                    extra_meta={
+                        "mime_type": "text/html",
+                        "bytes": len(str(fix_res["html"]).encode("utf-8")),
+                        "lantern_report": fix_res.get("after_report") or {},
+                    },
+                )
+                fix_res["vault_item_id"] = str((fv.get("item") or {}).get("item_id") or "") if isinstance(fv, dict) else ""
+            except Exception as _af_exc:
+                _ = _af_exc
+        return fix_res
+

@@ -23,6 +23,7 @@ RUN apt-get update -qq \
     && mkdir -p /app/models/kokoro /tmp/helm_sessions \
     && chown 10001:10001 /tmp/helm_sessions
 
+RUN pip install --no-cache-dir "https://github.com/LittleHenderson/Lantern/archive/c90752ee3b30c7651da5cf587b27ed3f64449d10.tar.gz"
 WORKDIR /app
 
 RUN pip install --no-cache-dir \
