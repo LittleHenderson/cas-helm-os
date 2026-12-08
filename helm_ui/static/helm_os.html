@@ -215,6 +215,170 @@
     .helm-cw-btn:hover{background:rgba(56,189,248,.32);color:#ffffff}
     .helm-cw-frame{width:100%;height:175px;border:none;border-radius:10px;background:#020617}
   @media(max-width:768px){#txUnifiedGrid{grid-template-columns:1fr!important;gap:8px!important;}.tx-turn-row{grid-template-columns:1fr!important;gap:6px!important;}.tx-turn-row .user-turn,.tx-turn-row .helm-turn{max-width:100%!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;}.helm-vid-card,.helm-launch-card{width:100%!important;max-width:100%!important;box-sizing:border-box!important;}#bottomMidZone{left:8px!important;right:8px!important;width:auto!important;max-width:calc(100vw - 16px)!important;transform:none!important;}#bottomMidZone form,#cmdDock{width:100%!important;max-width:100%!important;box-sizing:border-box!important;gap:6px!important;padding:6px 8px!important;}#cmdInput{min-width:0!important;flex:1 1 auto!important;}}
+
+    /* === PHASE 1: NEURAL SCROLL SHELF + 7-SECOND FLOATING HELM BUBBLE + 6 ORGANS === */
+    #neuralShelfDrawer{
+      position:fixed;left:16px;right:16px;bottom:84px;z-index:44;
+      max-width:1180px;margin:0 auto;
+      background:rgba(7,12,24,0.92);
+      border:1px solid rgba(56,189,248,0.34);
+      border-radius:20px;padding:12px 14px 14px;
+      backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+      box-shadow:0 20px 60px rgba(0,0,0,0.72),0 0 28px rgba(0,212,255,0.12);
+      display:none;flex-direction:column;gap:10px;
+      color:#e2e8f0;
+    }
+    #neuralShelfDrawer.open{display:flex;}
+    .shelf-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+    .shelf-title-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .shelf-title{font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#7dd3fc;}
+    .shelf-hint{font-size:11px;color:#94a3b8;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.22);border-radius:999px;padding:3px 9px;}
+    .shelf-controls{display:flex;align-items:center;gap:6px;}
+    .shelf-nav-btn{
+      background:rgba(15,23,42,0.9);color:#e2e8f0;border:1px solid rgba(148,163,184,0.32);
+      border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;
+    }
+    .shelf-nav-btn:hover{border-color:#38bdf8;color:#7dd3fc;}
+    .shelf-cats{
+      display:flex;align-items:center;gap:6px;overflow-x:auto;padding-bottom:2px;
+      scrollbar-width:thin;scrollbar-color:rgba(56,189,248,0.4) transparent;
+    }
+    .shelf-cat-btn{
+      flex:0 0 auto;background:rgba(15,23,42,0.78);color:#cbd5e1;
+      border:1px solid rgba(148,163,184,0.24);border-radius:999px;
+      padding:5px 12px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+      transition:all 0.16s ease;
+    }
+    .shelf-cat-btn:hover{border-color:rgba(56,189,248,0.6);color:#f8fafc;}
+    .shelf-cat-btn.active{
+      background:linear-gradient(135deg,rgba(14,165,233,0.28),rgba(139,92,246,0.28));
+      border-color:#38bdf8;color:#ffffff;box-shadow:0 0 14px rgba(56,189,248,0.25);
+    }
+    .shelf-rail{
+      display:flex;gap:10px;overflow-x:auto;padding:4px 2px 6px;
+      scroll-snap-type:x proximity;scroll-behavior:smooth;
+      scrollbar-width:thin;scrollbar-color:rgba(56,189,248,0.45) rgba(15,23,42,0.4);
+    }
+    .shelf-card{
+      flex:0 0 228px;min-width:228px;scroll-snap-align:start;
+      background:linear-gradient(160deg,rgba(15,23,42,0.92),rgba(9,14,28,0.95));
+      border:1px solid rgba(148,163,184,0.22);border-radius:14px;
+      padding:11px 12px;display:flex;flex-direction:column;gap:6px;
+      cursor:pointer;user-select:none;-webkit-user-select:none;
+      transition:transform 0.16s ease,border-color 0.16s ease,box-shadow 0.16s ease;
+    }
+    .shelf-card:hover{transform:translateY(-2px);border-color:rgba(56,189,248,0.65);box-shadow:0 8px 24px rgba(0,212,255,0.16);}
+    .shelf-card.selected{border-color:#38bdf8;box-shadow:0 0 0 1px rgba(56,189,248,0.5),0 10px 26px rgba(14,165,233,0.22);}
+    .shelf-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+    .shelf-card-cat{font-size:10px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#94a3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .shelf-card-badge{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(14,165,233,0.18);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);white-space:nowrap;}
+    .shelf-card-badge.purple{background:rgba(139,92,246,0.22);color:#ddd6fe;border-color:rgba(167,139,250,0.45);}
+    .shelf-card-badge.green{background:rgba(16,185,129,0.2);color:#6ee7b7;border-color:rgba(52,211,153,0.45);}
+    .shelf-card-badge.amber{background:rgba(245,158,11,0.18);color:#fcd34d;border-color:rgba(251,191,36,0.4);}
+    .shelf-card-title{font-size:13px;font-weight:700;color:#f8fafc;line-height:1.25;}
+    .shelf-card-sub{font-size:11px;color:#94a3b8;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+    .shelf-card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:4px;font-size:10.5px;color:#38bdf8;font-weight:600;}
+    .shelf-meta-bar{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      padding-top:4px;border-top:1px solid rgba(148,163,184,0.14);font-size:11.5px;color:#cbd5e1;
+    }
+
+    /* === FLOATING HELM OS BUBBLE (ALWAYS OVER APPS/MOVIES/CONTENT, 7s EDGE RETRACT + FADE) === */
+    #helmFloatBubbleWrap{
+      position:fixed;right:18px;bottom:96px;z-index:25000;
+      display:flex;flex-direction:column;align-items:flex-end;gap:10px;
+      pointer-events:none;
+      transition:left 0.36s cubic-bezier(.22,.8,.26,1),right 0.36s cubic-bezier(.22,.8,.26,1),top 0.36s cubic-bezier(.22,.8,.26,1),bottom 0.36s cubic-bezier(.22,.8,.26,1),opacity 0.45s ease,transform 0.36s ease;
+    }
+    #helmFloatBubbleWrap.retracted{opacity:0.25;}
+    #helmFloatBubbleWrap.retracted.edge-right{transform:translateX(26px);}
+    #helmFloatBubbleWrap.retracted.edge-left{transform:translateX(-26px);}
+    #helmFloatBubbleWrap.retracted:hover{opacity:0.95;transform:translateX(0);}
+    #helmFloatBubbleBtn{
+      pointer-events:auto;position:relative;
+      width:58px;height:58px;border-radius:999px;padding:0;
+      background:radial-gradient(circle at 38% 34%,rgba(255,253,247,0.96) 0%,rgba(195,226,245,0.9) 34%,rgba(14,32,58,0.92) 72%,rgba(4,9,20,0.96) 100%);
+      border:2px solid rgba(56,189,248,0.82);
+      box-shadow:0 8px 30px rgba(0,0,0,0.62),0 0 22px rgba(0,212,255,0.42),inset 0 0 12px rgba(255,255,255,0.38);
+      cursor:grab;display:flex;align-items:center;justify-content:center;
+      touch-action:none;user-select:none;-webkit-user-select:none;
+      transition:box-shadow 0.22s ease,border-color 0.22s ease,transform 0.18s ease;
+    }
+    #helmFloatBubbleBtn:active{cursor:grabbing;transform:scale(0.96);}
+    #helmFloatBubbleBtn.listening{
+      border-color:#34d399;
+      box-shadow:0 8px 30px rgba(0,0,0,0.62),0 0 26px rgba(52,211,153,0.65),0 0 0 4px rgba(52,211,153,0.18);
+    }
+    #helmFloatBubbleBtn.mic-hard-off{
+      border-color:rgba(148,163,184,0.65);
+      box-shadow:0 8px 26px rgba(0,0,0,0.6),0 0 14px rgba(148,163,184,0.22);
+    }
+    #helmBubbleMicDot{
+      position:absolute;top:-2px;left:-2px;width:15px;height:15px;border-radius:999px;
+      border:2px solid #040814;background:#64748b;
+    }
+    #helmFloatBubbleBtn.listening #helmBubbleMicDot{background:#10b981;box-shadow:0 0 10px #34d399;}
+    #helmFloatBubbleBtn.mic-hard-off #helmBubbleMicDot{background:#ef4444;}
+    #helmBubbleCountBadge{
+      position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;
+      border-radius:999px;background:#0ea5e9;color:#020617;
+      font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;
+      border:2px solid #040814;box-shadow:0 2px 8px rgba(0,0,0,0.45);
+    }
+    #helmBubbleCountBadge.has-open{display:flex;}
+    #helmBubblePanel{
+      pointer-events:auto;display:none;flex-direction:column;gap:10px;
+      width:336px;max-width:calc(100vw - 24px);max-height:70vh;overflow-y:auto;
+      background:rgba(6,11,22,0.95);
+      border:1px solid rgba(56,189,248,0.42);border-radius:18px;padding:13px;
+      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+      box-shadow:0 22px 64px rgba(0,0,0,0.8),0 0 32px rgba(0,212,255,0.18);
+      color:#f1f5f9;
+    }
+    #helmBubblePanel.open{display:flex;}
+    .hb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+    .hb-brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:#f8fafc;}
+    .hb-mic-bar{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+      padding:8px 10px;border-radius:12px;
+      background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.22);
+    }
+    .hb-mic-status{font-size:11.5px;font-weight:600;color:#6ee7b7;}
+    .hb-mic-status.off{color:#fca5a5;}
+    .hb-btn{
+      background:rgba(15,23,42,0.92);color:#e2e8f0;border:1px solid rgba(148,163,184,0.32);
+      border-radius:9px;padding:5px 10px;font-size:11.5px;font-weight:600;cursor:pointer;
+    }
+    .hb-btn:hover{border-color:#38bdf8;color:#7dd3fc;}
+    .hb-btn.primary{background:#0ea5e9;color:#020617;border-color:#38bdf8;}
+    .hb-btn.danger{background:rgba(239,68,68,0.18);color:#fca5a5;border-color:rgba(248,113,113,0.45);}
+    .hb-btn.ok{background:rgba(16,185,129,0.2);color:#6ee7b7;border-color:rgba(52,211,153,0.45);}
+    .hb-sec-head{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#94a3b8;}
+    .hb-open-list{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;}
+    .hb-open-row{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;
+      padding:7px 9px;border-radius:10px;
+      background:rgba(15,23,42,0.78);border:1px solid rgba(148,163,184,0.2);
+    }
+    .hb-open-row.active{border-color:rgba(52,211,153,0.55);background:rgba(6,78,59,0.22);}
+    .hb-open-meta{min-width:0;flex:1 1 auto;}
+    .hb-open-title{font-size:12px;font-weight:700;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .hb-open-cat{font-size:10.5px;color:#94a3b8;}
+    .hb-open-acts{display:flex;gap:5px;flex:0 0 auto;}
+    .hb-quick-row{display:flex;gap:6px;flex-wrap:wrap;}
+    .hb-cmd-form{display:flex;gap:6px;}
+    .hb-cmd-input{
+      flex:1 1 auto;min-width:0;background:#040814;color:#f8fafc;
+      border:1px solid rgba(148,163,184,0.3);border-radius:9px;padding:7px 10px;font-size:12px;outline:none;
+    }
+    .hb-cmd-input:focus{border-color:#38bdf8;}
+    @media (max-width:640px){
+      #neuralShelfDrawer{left:8px;right:8px;bottom:76px;padding:10px;}
+      .shelf-card{flex:0 0 205px;min-width:205px;}
+      #helmFloatBubbleWrap{right:10px;bottom:84px;}
+      #helmBubblePanel{width:calc(100vw - 20px);}
+    }
+
 </style>
   <style id="helmSelfUiMorphStyle"></style>
 </head>
@@ -240,6 +404,7 @@
       <span>HELM</span><span class="brand-sub">OS</span>
     </a>
     <button type="button" class="os-top-pill" id="osOrgansPill" title="Inspect HELM's Live 6 Cognitive Organs (CTT/CJT, Valve, CubeOsc, RPM, RPA, Noetic Lacunarity)"><span class="dot-live"></span><span>Organs</span></button>
+    <button type="button" class="os-top-pill" id="osShelfPill" title="Open HELM Categorized Neural Scroll Shelf (Double-Tap to Launch)"><span>Shelf</span></button>
     <button type="button" class="os-top-pill" id="osVaultPill" title="Open HELM FWSP Living Vault Explorer"><span>Vault</span></button>
     <button type="button" class="os-top-pill" id="osLanternPill" title="Open HELM Internal FWSP Lantern 0.11.0 Diagnostics Studio"><span>Lantern</span></button>
       <button type="button" class="os-top-pill" id="osBrowserPill" title="Open HELM Live In-OS Web Browser"><span>Browser</span></button>
@@ -248,7 +413,7 @@
   <!-- LIVE 6-ORGAN COGNITIVE X-RAY DRAWER RIGHT INSIDE /os -->
   <div id="osOrgansDrawer" role="region" aria-label="HELM Live 6 Cognitive Organs">
     <div class="org-head">
-      <span class="org-title">Live Cognitive Organs &middot; CTT/CJT &middot; CubeOsc &middot; RPM &middot; RPA &middot; Lacunarity</span>
+      <span class="org-title">All 6 Live Cognitive Organs &middot; CJT/CTT &middot; Valve &middot; CubeOsc &middot; RPM &middot; RPA &middot; Lacunarity</span>
       <span class="org-badge" id="osOrgSource">Syncing GPU&hellip;</span>
     </div>
     <div class="org-tile-s" id="osOrgCjtMeta">Law 2 &beta;_eval=1/1 &middot; Live BF16 GPU Decoder Gains</div>
@@ -274,6 +439,11 @@
         <div class="org-tile-h"><span>Noetic Lacunarity</span><span id="osOrgLacCnt" style="color:#7dd3fc">0/7</span></div>
         <div class="org-tile-v" id="osOrgLacVal">&mdash;</div>
         <div class="org-cats" id="osOrgLacCats"></div>
+      </div>
+      <div class="org-tile" id="osOrgValveTile">
+        <div class="org-tile-h"><span>Valve &amp; Guards (tks_meta_valve)</span><span id="osOrgValveLock" style="color:#6ee7b7">5_MIND LOCKED</span></div>
+        <div class="org-tile-v" id="osOrgValveVal">4/4 Gates &middot; &le;5% Cap</div>
+        <div class="org-tile-s" id="osOrgValveSub">Hard Receipt Gates #1&ndash;#4 &middot; Rule Capsules synced</div>
       </div>
     </div>
   </div>
@@ -436,6 +606,72 @@
     <iframe id="ytFrame" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="HELM Verified YouTube Video Stage"></iframe>
     <div id="mediaStage" aria-label="HELM FWSP Neural Media Player"></div>
   </section>
+
+  <!-- PHASE 1: CATEGORIZED NEURAL SCROLL SHELF (DOUBLE-TAP TO LAUNCH) -->
+  <section id="neuralShelfDrawer" role="region" aria-label="HELM Categorized Neural Scroll Shelf">
+    <div class="shelf-top">
+      <div class="shelf-title-wrap">
+        <span class="shelf-title">Neural Scroll Shelf</span>
+        <span class="shelf-hint" id="shelfStatusHint">Double-tap any item to launch &middot; Full-Precision BF16 Only</span>
+      </div>
+      <div class="shelf-controls">
+        <button type="button" class="shelf-nav-btn" id="shelfPrevBtn" title="Scroll shelf left">&larr;</button>
+        <button type="button" class="shelf-nav-btn" id="shelfNextBtn" title="Scroll shelf right">&rarr;</button>
+        <button type="button" class="shelf-nav-btn" id="shelfRefreshBtn" title="Refresh live cloud shelf">&#x21BB;</button>
+        <button type="button" class="shelf-nav-btn" id="shelfCloseBtn" title="Close Neural Scroll Shelf">&times;</button>
+      </div>
+    </div>
+    <div class="shelf-cats" id="shelfCatTabs" role="tablist" aria-label="Neural Shelf Categories"></div>
+    <div class="shelf-rail" id="shelfCardRail" aria-label="Scrollable Neural Items"></div>
+    <div class="shelf-meta-bar">
+      <span id="shelfMetaText">Select any card to inspect &middot; Double-tap to open immediately</span>
+      <button type="button" class="hb-btn primary" id="shelfLaunchSelBtn" style="display:none">Open Selected</button>
+    </div>
+  </section>
+
+  <!-- PHASE 1: 7-SECOND FLOATING HELM OS BUBBLE (ALWAYS LIVE OVER APPS, MOVIES & CONTENT) -->
+  <div id="helmFloatBubbleWrap" data-retracted="false" data-edge="right" data-mic="ready" aria-label="Floating HELM OS Bubble">
+    <div id="helmBubblePanel" role="dialog" aria-label="HELM Floating OS Switcher and Voice Control">
+      <div class="hb-head">
+        <div class="hb-brand">
+          <svg width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true"><ellipse cx="32" cy="32" rx="25" ry="9.5" stroke="#00d4ff" stroke-width="2.5" transform="rotate(-28 32 32)"/><ellipse cx="32" cy="32" rx="25" ry="9.5" stroke="#38bdf8" stroke-width="2.2" transform="rotate(32 32 32)"/><circle cx="32" cy="32" r="13" fill="#f8f2e2"/></svg>
+          <span>HELM Floating OS</span>
+        </div>
+        <button type="button" class="hb-btn" id="hbCollapseBtn" title="Collapse Floating Bubble">&times;</button>
+      </div>
+      <div class="hb-mic-bar">
+        <span class="hb-mic-status" id="hbMicStatusText">Ready &middot; Tap Wake Mic (say &ldquo;Stop listening&rdquo; for hard off)</span>
+        <button type="button" class="hb-btn ok" id="hbMicToggleBtn">Wake Mic</button>
+      </div>
+      <div class="hb-sec-head">
+        <span id="hbOpenCountLabel">Open Apps &amp; Content (0)</span>
+        <button type="button" class="hb-btn danger" id="hbCloseAllBtn" style="display:none">Close All</button>
+      </div>
+      <div class="hb-open-list" id="hbOpenAppsList"></div>
+      <div class="hb-quick-row">
+        <button type="button" class="hb-btn" id="hbJumpShelf">Neural Shelf</button>
+        <button type="button" class="hb-btn" id="hbJumpOrgans">6 Organs</button>
+        <button type="button" class="hb-btn" id="hbJumpBrowser">Browser</button>
+        <button type="button" class="hb-btn" id="hbJumpHigher">Higher Self</button>
+      </div>
+      <form class="hb-cmd-form" id="hbCmdForm">
+        <input type="text" class="hb-cmd-input" id="hbCmdInput" placeholder="Speak or type to HELM (or 'Stop listening')...">
+        <button type="submit" class="hb-btn primary">Go</button>
+      </form>
+    </div>
+    <button type="button" id="helmFloatBubbleBtn" title="HELM Floating Bubble — Tap for Open Apps & Voice, Drag to move (retracts after 7s idle)">
+      <span id="helmBubbleMicDot" aria-hidden="true"></span>
+      <span id="helmBubbleCountBadge" aria-label="Open items count">0</span>
+      <svg width="36" height="36" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <defs><radialGradient id="hbOrbG" cx="42%" cy="38%" r="58%"><stop offset="0%" stop-color="#fffdf7"/><stop offset="65%" stop-color="#ebe3d0"/><stop offset="100%" stop-color="#9dc8df"/></radialGradient></defs>
+        <ellipse cx="32" cy="32" rx="25" ry="9.5" stroke="#00d4ff" stroke-width="2.6" transform="rotate(-28 32 32)" opacity="0.95"/>
+        <ellipse cx="32" cy="32" rx="25" ry="9.5" stroke="#38bdf8" stroke-width="2.2" transform="rotate(32 32 32)" opacity="0.9"/>
+        <circle cx="32" cy="32" r="13.5" fill="url(#hbOrbG)"/>
+        <ellipse cx="32" cy="32" rx="23" ry="7.5" stroke="#e0f7ff" stroke-width="1.6" transform="rotate(84 32 32)" opacity="0.82"/>
+      </svg>
+    </button>
+  </div>
+
 
   <script>
   (() => {
@@ -3749,6 +3985,27 @@
       toggleDrawer(false);
 
       if (/^(calm|close|done|exit|sleep|home)$/.test(low)) { dissolveToCalm(); return; }
+      if (/\bstop\s+listening\b/i.test(low)) {
+        if (window.__helmBubble && typeof window.__helmBubble.stopListeningHard === "function") {
+          window.__helmBubble.stopListeningHard("voice_command");
+        }
+        if (whisper) whisper.textContent = "Hard mic off — HELM stopped listening until you wake the bubble mic.";
+        return;
+      }
+      if (/\b(open|show|pull\s+up)\s+(?:my\s+|the\s+)?(?:neural\s+)?(?:scroll\s+)?shelf\b/i.test(low)) {
+        if (window.__helmShelf && typeof window.__helmShelf.open === "function") window.__helmShelf.open();
+        return;
+      }
+      if (/\b(open|show)\s+(?:all\s+)?(?:6\s+|six\s+)?(?:live\s+)?(?:cognitive\s+)?organs\b/i.test(low)) {
+        const od = document.getElementById("osOrgansDrawer");
+        const op = document.getElementById("osOrgansPill");
+        if (od) { od.classList.add("open"); if (op) op.classList.add("active"); refreshOsCognitiveOrgans(); }
+        return;
+      }
+      if (/\b(open|show|expand)\s+(?:the\s+)?(?:floating\s+)?(?:helm\s+)?(?:bubble|open\s+apps)\b/i.test(low)) {
+        if (window.__helmBubble && typeof window.__helmBubble.expand === "function") window.__helmBubble.expand();
+        return;
+      }
       // DIRECT CONVERSATIONAL VOICE CHECK & GREETING (Option 1 Always-On 24/7 Live Talk!)
       if (/(can\s+you\s+hear\s+me|do\s+you\s+hear\s+me|hear\s+me|are\s+you\s+there|are\s+you\s+listening|mic\s+check|talk\s+to\s+me|say\s+something|speak\s+to\s+me|^(hello|hi|hey|yo|sup|testing|test|how\s+are\s+you|who\s+are\s+you|what\s+can\s+you\s+do|help)(\s+helm)?[?!.]*$)/.test(low)) {
         await runOption1LiveTalk(q);
@@ -4154,6 +4411,23 @@
           const allC = ["MIND", "POLARITY", "STRUCTURE", "DYNAMIC", "CAUSATION", "CONTENT", "REFLEXIVE"];
           lCats.replaceChildren(...allC.map((cat) => _mkOsEl("span", chk.has(cat) ? "org-cat-on" : "org-cat-off", cat)));
         }
+        const vg = d.valve_guards || {};
+        const vLock = document.getElementById("osOrgValveLock");
+        const vVal = document.getElementById("osOrgValveVal");
+        const vSub = document.getElementById("osOrgValveSub");
+        if (vLock) {
+          const locked = vg.five_mind_locked !== false && cjt.five_mind_1shot_blocked !== false;
+          vLock.textContent = locked ? "5_MIND LOCKED" : "CHECK VALVE";
+          vLock.style.color = locked ? "#6ee7b7" : "#fca5a5";
+        }
+        if (vVal) {
+          const gCount = Number(vg.receipt_gates_active || 4);
+          const capPct = Number(vg.sparsity_cap_pct || Math.round(Number(cjt.max_surgery_sparsity || 0.05) * 100));
+          vVal.textContent = gCount + "/4 Gates · ≤" + capPct + "% Cap · σ=" + String(vg.aperture_sigma || rpa.valve_aperture_sigma || "0.7");
+        }
+        if (vSub) {
+          vSub.textContent = "tks_meta_valve_controller · " + String(vg.rule_capsules_count || 0) + " Rule Capsules · " + String(vg.guard_events_count || cjt.guard_events_count || 0) + " blocks";
+        }
       } catch (_) {}
     }
 
@@ -4179,6 +4453,851 @@
     setInterval(() => {
       if (_osOrgDrawer && _osOrgDrawer.classList.contains("open")) refreshOsCognitiveOrgans();
     }, 15000);
+
+    // =========================================================================
+    // PHASE 1: OPEN APPS MANAGER + 7-SECOND FLOATING HELM OS BUBBLE + NEURAL SCROLL SHELF
+    // Strict DOM-node creation only, 7,000 ms Edge Retract & Translucent Fade, Continuous Mic until "Stop listening"
+    // =========================================================================
+    const BUBBLE_IDLE_RETRACT_MS = 7000;
+    const _openApps = [];
+    let _activeAppId = null;
+
+    const _bubbleWrap = document.getElementById("helmFloatBubbleWrap");
+    const _bubbleBtn = document.getElementById("helmFloatBubbleBtn");
+    const _bubblePanel = document.getElementById("helmBubblePanel");
+    const _bubbleCountBadge = document.getElementById("helmBubbleCountBadge");
+    const _hbOpenList = document.getElementById("hbOpenAppsList");
+    const _hbOpenCountLabel = document.getElementById("hbOpenCountLabel");
+    const _hbCloseAllBtn = document.getElementById("hbCloseAllBtn");
+    const _hbMicStatusText = document.getElementById("hbMicStatusText");
+    const _hbMicToggleBtn = document.getElementById("hbMicToggleBtn");
+    const _hbCollapseBtn = document.getElementById("hbCollapseBtn");
+    const _hbCmdForm = document.getElementById("hbCmdForm");
+    const _hbCmdInput = document.getElementById("hbCmdInput");
+
+    let _bubbleExpanded = false;
+    let _bubbleIdleTimer = null;
+    let _bubbleListening = false;
+    let _bubbleHardMicOff = false;
+    let _bubbleRec = null;
+
+    function _computeNearestBubbleEdge() {
+      if (!_bubbleWrap) return "right";
+      const r = _bubbleWrap.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      return cx < (window.innerWidth / 2) ? "left" : "right";
+    }
+
+    function _snapBubbleToNearestEdge(retractNow) {
+      if (!_bubbleWrap) return;
+      const edge = _computeNearestBubbleEdge();
+      _bubbleWrap.dataset.edge = edge;
+      _bubbleWrap.classList.remove("edge-left", "edge-right");
+      _bubbleWrap.classList.add(edge === "left" ? "edge-left" : "edge-right");
+      if (edge === "left") {
+        _bubbleWrap.style.left = "10px";
+        _bubbleWrap.style.right = "auto";
+        _bubbleWrap.style.alignItems = "flex-start";
+      } else {
+        _bubbleWrap.style.right = "10px";
+        _bubbleWrap.style.left = "auto";
+        _bubbleWrap.style.alignItems = "flex-end";
+      }
+      if (retractNow && !_bubbleExpanded) {
+        _bubbleWrap.classList.add("retracted");
+        _bubbleWrap.dataset.retracted = "true";
+      }
+    }
+
+    function _resetBubbleIdleTimer() {
+      if (!_bubbleWrap) return;
+      _bubbleWrap.classList.remove("retracted");
+      _bubbleWrap.dataset.retracted = "false";
+      if (_bubbleIdleTimer) clearTimeout(_bubbleIdleTimer);
+      if (_bubbleExpanded) return;
+      _bubbleIdleTimer = setTimeout(() => {
+        if (!_bubbleExpanded) {
+          _snapBubbleToNearestEdge(true);
+        }
+      }, BUBBLE_IDLE_RETRACT_MS);
+    }
+
+    function _renderBubbleMicUI(noteText) {
+      if (!_bubbleBtn || !_bubbleWrap) return;
+      _bubbleBtn.classList.remove("listening", "mic-hard-off");
+      if (_bubbleHardMicOff) {
+        _bubbleBtn.classList.add("mic-hard-off");
+        _bubbleWrap.dataset.mic = "hard-off";
+        if (_hbMicStatusText) {
+          _hbMicStatusText.className = "hb-mic-status off";
+          _hbMicStatusText.textContent = noteText || "MIC OFF (Hard Muted) · Tap Wake Mic to resume";
+        }
+        if (_hbMicToggleBtn) {
+          _hbMicToggleBtn.className = "hb-btn ok";
+          _hbMicToggleBtn.textContent = "Wake Mic";
+        }
+      } else if (_bubbleListening) {
+        _bubbleBtn.classList.add("listening");
+        _bubbleWrap.dataset.mic = "listening";
+        if (_hbMicStatusText) {
+          _hbMicStatusText.className = "hb-mic-status";
+          _hbMicStatusText.textContent = noteText || 'Listening continuously · Say "Stop listening" for hard off';
+        }
+        if (_hbMicToggleBtn) {
+          _hbMicToggleBtn.className = "hb-btn danger";
+          _hbMicToggleBtn.textContent = "Stop Listening";
+        }
+      } else {
+        _bubbleWrap.dataset.mic = "ready";
+        if (_hbMicStatusText) {
+          _hbMicStatusText.className = "hb-mic-status";
+          _hbMicStatusText.textContent = noteText || 'Standby · Tap Wake Mic (say "Stop listening" for hard off)';
+        }
+        if (_hbMicToggleBtn) {
+          _hbMicToggleBtn.className = "hb-btn ok";
+          _hbMicToggleBtn.textContent = "Wake Mic";
+        }
+      }
+    }
+
+    function stopBubbleListeningHard(reason) {
+      _bubbleHardMicOff = true;
+      _bubbleListening = false;
+      try {
+        if (_bubbleRec) {
+          _bubbleRec.onend = null;
+          _bubbleRec.onresult = null;
+          _bubbleRec.onerror = null;
+          _bubbleRec.abort();
+        }
+      } catch (_) {}
+      _bubbleRec = null;
+      if (orb) orb.classList.remove("listening");
+      _renderBubbleMicUI(
+        reason === "voice_command"
+          ? 'Hard Mic Off via "Stop listening" · Tap Wake Mic to resume'
+          : "Hard Mic Off · Tap Wake Mic to resume"
+      );
+      _resetBubbleIdleTimer();
+    }
+
+    function _handleBubbleVoiceUtterance(rawText) {
+      const txt = String(rawText || "").trim();
+      if (!txt) return;
+      const low = txt.toLowerCase();
+      _resetBubbleIdleTimer();
+      if (/\bstop\s+listening\b/i.test(low)) {
+        stopBubbleListeningHard("voice_command");
+        return;
+      }
+      if (/\b(open|show|expand)\s+(?:the\s+)?(?:floating\s+)?(?:bubble|open\s+apps)\b/i.test(low)) {
+        setBubbleExpanded(true);
+        return;
+      }
+      if (/\b(collapse|hide)\s+(?:the\s+)?(?:floating\s+)?bubble\b/i.test(low)) {
+        setBubbleExpanded(false);
+        return;
+      }
+      if (/\bclose\s+all\b/i.test(low)) {
+        closeAllOpenApps();
+        return;
+      }
+      const mSwitch = low.match(/\b(?:switch\s+to|focus)\s+(.+)$/i);
+      if (mSwitch && mSwitch[1]) {
+        const needle = mSwitch[1].trim();
+        const hit = _openApps.find((a) => a.title.toLowerCase().includes(needle));
+        if (hit) { switchToOpenApp(hit.id); return; }
+      }
+      const mClose = low.match(/\bclose\s+(.+)$/i);
+      if (mClose && mClose[1]) {
+        const needle = mClose[1].trim();
+        const hit = _openApps.find((a) => a.title.toLowerCase().includes(needle));
+        if (hit) { closeOpenApp(hit.id); return; }
+      }
+      if (/\b(open|show)\s+(?:the\s+|my\s+)?(?:neural\s+)?shelf\b/i.test(low)) {
+        openNeuralShelf();
+        return;
+      }
+      handleIntent(txt);
+    }
+
+    function startBubbleListening() {
+      _bubbleHardMicOff = false;
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        _bubbleListening = true;
+        _renderBubbleMicUI('Continuous voice armed (use text box or supported mic · "Stop listening" mutes)');
+        _resetBubbleIdleTimer();
+        return;
+      }
+      _bubbleListening = true;
+      _renderBubbleMicUI();
+      try {
+        if (_bubbleRec) {
+          try { _bubbleRec.onend = null; _bubbleRec.abort(); } catch (_) {}
+        }
+        const rec = new SR();
+        rec.lang = "en-US";
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+        rec.onresult = (ev) => {
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            const res = ev.results[i];
+            const transcript = String((res[0] && res[0].transcript) || "").trim();
+            if (!transcript) continue;
+            if (/\bstop\s+listening\b/i.test(transcript)) {
+              stopBubbleListeningHard("voice_command");
+              return;
+            }
+            if (res.isFinal) {
+              _handleBubbleVoiceUtterance(transcript);
+            }
+          }
+        };
+        rec.onerror = (ev) => {
+          const code = String((ev && ev.error) || "");
+          if (code === "not-allowed" || code === "service-not-allowed") {
+            _bubbleListening = false;
+            _renderBubbleMicUI("Mic permission blocked by browser · Allow mic or use command bar");
+          }
+        };
+        rec.onend = () => {
+          if (_bubbleListening && !_bubbleHardMicOff) {
+            setTimeout(() => {
+              if (_bubbleListening && !_bubbleHardMicOff) {
+                try { rec.start(); } catch (_) {}
+              }
+            }, 350);
+          }
+        };
+        _bubbleRec = rec;
+        rec.start();
+      } catch (_) {
+        _renderBubbleMicUI('Listening active · Say "Stop listening" for hard off');
+      }
+      _resetBubbleIdleTimer();
+    }
+
+    function setBubbleExpanded(expand) {
+      _bubbleExpanded = Boolean(expand);
+      if (_bubblePanel) _bubblePanel.classList.toggle("open", _bubbleExpanded);
+      if (_bubbleExpanded) {
+        if (_bubbleIdleTimer) clearTimeout(_bubbleIdleTimer);
+        if (_bubbleWrap) {
+          _bubbleWrap.classList.remove("retracted");
+          _bubbleWrap.dataset.retracted = "false";
+        }
+        renderOpenAppsList();
+      } else {
+        _resetBubbleIdleTimer();
+      }
+    }
+
+    function renderOpenAppsList() {
+      const n = _openApps.length;
+      if (_bubbleCountBadge) {
+        _bubbleCountBadge.textContent = String(n);
+        _bubbleCountBadge.classList.toggle("has-open", n > 0);
+      }
+      if (_hbOpenCountLabel) _hbOpenCountLabel.textContent = "Open Apps & Content (" + String(n) + ")";
+      if (_hbCloseAllBtn) _hbCloseAllBtn.style.display = n > 0 ? "inline-block" : "none";
+      if (!_hbOpenList) return;
+      _hbOpenList.replaceChildren();
+      if (n === 0) {
+        const empty = _mkOsEl("div", "hb-open-cat", "No active apps or media yet — double-tap any item on the Neural Scroll Shelf.");
+        empty.style.padding = "6px 2px";
+        _hbOpenList.appendChild(empty);
+        return;
+      }
+      _openApps.forEach((app) => {
+        const row = document.createElement("div");
+        row.className = "hb-open-row" + (app.id === _activeAppId ? " active" : "");
+        row.dataset.appId = app.id;
+        const meta = document.createElement("div");
+        meta.className = "hb-open-meta";
+        const ttl = _mkOsEl("div", "hb-open-title", (app.id === _activeAppId ? "● " : "") + app.title);
+        const cat = _mkOsEl("div", "hb-open-cat", app.category + (app.id === _activeAppId ? " · Active" : " · Background"));
+        meta.append(ttl, cat);
+
+        const acts = document.createElement("div");
+        acts.className = "hb-open-acts";
+        const swBtn = _mkOsEl("button", "hb-btn primary", "Switch");
+        swBtn.type = "button";
+        swBtn.addEventListener("click", () => {
+          switchToOpenApp(app.id);
+          setBubbleExpanded(false);
+        });
+        const clBtn = _mkOsEl("button", "hb-btn danger", "Close");
+        clBtn.type = "button";
+        clBtn.addEventListener("click", () => closeOpenApp(app.id));
+        acts.append(swBtn, clBtn);
+
+        row.append(meta, acts);
+        _hbOpenList.appendChild(row);
+      });
+    }
+
+    function registerOpenApp(cfg) {
+      if (!cfg || !cfg.id) return;
+      const idx = _openApps.findIndex((a) => a.id === cfg.id);
+      const entry = {
+        id: String(cfg.id),
+        title: String(cfg.title || "HELM App"),
+        category: String(cfg.category || "HELM OS"),
+        restore: typeof cfg.restore === "function" ? cfg.restore : null,
+        close: typeof cfg.close === "function" ? cfg.close : null,
+        openedAt: Date.now(),
+      };
+      if (idx >= 0) {
+        _openApps[idx] = entry;
+      } else {
+        _openApps.unshift(entry);
+      }
+      _activeAppId = entry.id;
+      renderOpenAppsList();
+      _resetBubbleIdleTimer();
+    }
+
+    function switchToOpenApp(appId) {
+      const hit = _openApps.find((a) => a.id === appId);
+      if (!hit) return;
+      _activeAppId = hit.id;
+      if (typeof hit.restore === "function") {
+        try { hit.restore(); } catch (_) {}
+      }
+      renderOpenAppsList();
+      _resetBubbleIdleTimer();
+    }
+
+    function closeOpenApp(appId) {
+      const idx = _openApps.findIndex((a) => a.id === appId);
+      if (idx < 0) return;
+      const [removed] = _openApps.splice(idx, 1);
+      const wasActive = (_activeAppId === appId);
+      if (removed && typeof removed.close === "function") {
+        try { removed.close(); } catch (_) {}
+      }
+      if (wasActive) {
+        if (_openApps.length > 0) {
+          switchToOpenApp(_openApps[0].id);
+        } else {
+          _activeAppId = null;
+          dissolveToCalm();
+          closeV5eModal();
+        }
+      }
+      renderOpenAppsList();
+      _resetBubbleIdleTimer();
+    }
+
+    function closeAllOpenApps() {
+      const copy = _openApps.splice(0, _openApps.length);
+      _activeAppId = null;
+      copy.forEach((app) => {
+        if (typeof app.close === "function") {
+          try { app.close(); } catch (_) {}
+        }
+      });
+      dissolveToCalm();
+      closeV5eModal();
+      renderOpenAppsList();
+      _resetBubbleIdleTimer();
+    }
+
+    const _origOpenLiveGenerated = openLiveGeneratedAppOnStage;
+    openLiveGeneratedAppOnStage = function(title, htmlStr) {
+      const t = String(title || "HELM 4B Live Visual App");
+      const h = String(htmlStr || "");
+      _origOpenLiveGenerated(t, h);
+      registerOpenApp({
+        id: "stage_app:" + t.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 40),
+        title: t,
+        category: "Apps & 3D Games",
+        restore: () => { closeV5eModal(); _origOpenLiveGenerated(t, h); },
+        close: () => { dissolveToCalm(); },
+      });
+    };
+
+    const _origOpenYouTube = openYouTubeVideoStage;
+    openYouTubeVideoStage = function(videoObj) {
+      _origOpenYouTube(videoObj);
+      if (videoObj && videoObj.video_id) {
+        const snap = Object.assign({}, videoObj);
+        registerOpenApp({
+          id: "yt:" + String(snap.video_id),
+          title: String(snap.title || "YouTube Stream"),
+          category: "Movies & Music/Voices",
+          restore: () => { closeV5eModal(); _origOpenYouTube(snap); },
+          close: () => { dissolveToCalm(); },
+        });
+      }
+    };
+
+    const _origOpenMedia = openMediaStreamStage;
+    openMediaStreamStage = function(title, kind, streamUrl, subtitle) {
+      _origOpenMedia(title, kind, streamUrl, subtitle);
+      registerOpenApp({
+        id: "media:" + String(streamUrl || title).slice(-32),
+        title: String(title || "FWSP Media"),
+        category: "Movies & Music/Voices",
+        restore: () => { closeV5eModal(); _origOpenMedia(title, kind, streamUrl, subtitle); },
+        close: () => { dissolveToCalm(); },
+      });
+    };
+
+    const _origOpenBrowser = openHelmLiveBrowser;
+    openHelmLiveBrowser = function(initialInput, initialTab) {
+      _origOpenBrowser(initialInput, initialTab);
+      registerOpenApp({
+        id: "vm:helm_live_browser",
+        title: "HELM Live In-OS Web Browser",
+        category: "Cloud VMs & Browser",
+        restore: () => { _origOpenBrowser(initialInput, initialTab); },
+        close: () => { closeV5eModal(); },
+      });
+    };
+
+    const _origLaunchFps = launchRun168OrbitalNoeticFPS;
+    launchRun168OrbitalNoeticFPS = async function() {
+      await _origLaunchFps();
+      registerOpenApp({
+        id: "game:orbital_noetic_fps",
+        title: "Orbital Noetic 3D FPS",
+        category: "Apps & 3D Games",
+        restore: () => { closeV5eModal(); _origLaunchFps(); },
+        close: () => { dissolveToCalm(); },
+      });
+    };
+
+    if (_bubbleBtn && _bubbleWrap) {
+      let dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+      _bubbleBtn.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        moved = false;
+        const r = _bubbleWrap.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = r.left;
+        origTop = r.top;
+        _resetBubbleIdleTimer();
+        try { _bubbleBtn.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      _bubbleBtn.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.hypot(dx, dy) > 7) moved = true;
+        if (!moved) return;
+        const nx = Math.max(8, Math.min(window.innerWidth - 68, origLeft + dx));
+        const ny = Math.max(56, Math.min(window.innerHeight - 72, origTop + dy));
+        _bubbleWrap.style.left = nx + "px";
+        _bubbleWrap.style.top = ny + "px";
+        _bubbleWrap.style.right = "auto";
+        _bubbleWrap.style.bottom = "auto";
+      });
+      _bubbleBtn.addEventListener("pointerup", () => {
+        if (!dragging) return;
+        dragging = false;
+        if (moved) {
+          _snapBubbleToNearestEdge(false);
+          _resetBubbleIdleTimer();
+        } else {
+          setBubbleExpanded(!_bubbleExpanded);
+        }
+      });
+      _bubbleWrap.addEventListener("pointerenter", () => _resetBubbleIdleTimer());
+    }
+
+    if (_hbCollapseBtn) _hbCollapseBtn.addEventListener("click", () => setBubbleExpanded(false));
+    if (_hbCloseAllBtn) _hbCloseAllBtn.addEventListener("click", () => closeAllOpenApps());
+    if (_hbMicToggleBtn) {
+      _hbMicToggleBtn.addEventListener("click", () => {
+        if (_bubbleListening && !_bubbleHardMicOff) {
+          stopBubbleListeningHard("button");
+        } else {
+          startBubbleListening();
+        }
+      });
+    }
+    if (_hbCmdForm && _hbCmdInput) {
+      _hbCmdForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const v = String(_hbCmdInput.value || "").trim();
+        if (!v) return;
+        _hbCmdInput.value = "";
+        _handleBubbleVoiceUtterance(v);
+      });
+    }
+    const _hbJumpShelf = document.getElementById("hbJumpShelf");
+    const _hbJumpOrgans = document.getElementById("hbJumpOrgans");
+    const _hbJumpBrowser = document.getElementById("hbJumpBrowser");
+    const _hbJumpHigher = document.getElementById("hbJumpHigher");
+    if (_hbJumpShelf) _hbJumpShelf.addEventListener("click", () => { setBubbleExpanded(false); openNeuralShelf(); });
+    if (_hbJumpOrgans) _hbJumpOrgans.addEventListener("click", () => {
+      setBubbleExpanded(false);
+      if (_osOrgDrawer) { _osOrgDrawer.classList.add("open"); if (_osOrgPill) _osOrgPill.classList.add("active"); refreshOsCognitiveOrgans(); }
+    });
+    if (_hbJumpBrowser) _hbJumpBrowser.addEventListener("click", () => { setBubbleExpanded(false); openHelmLiveBrowser("", "web"); });
+    if (_hbJumpHigher) _hbJumpHigher.addEventListener("click", () => {
+      setBubbleExpanded(false);
+      registerOpenApp({
+        id: "hs:qwen3_235b",
+        title: "Qwen3-235B-A22B Higher Self",
+        category: "HELMitized Higher Selves",
+        restore: () => { dissolveToCalm(); closeV5eModal(); runOption1LiveTalk("go to your higher self"); },
+        close: () => { dissolveToCalm(); },
+      });
+      runOption1LiveTalk("go to your higher self");
+    });
+
+    _renderBubbleMicUI();
+    renderOpenAppsList();
+    _resetBubbleIdleTimer();
+
+    // =========================================================================
+    // NEURAL SCROLL SHELF (6 CATEGORIES + DOUBLE-TAP IMMEDIATE LAUNCH)
+    // =========================================================================
+    const _osShelfPill = document.getElementById("osShelfPill");
+    const _shelfDrawer = document.getElementById("neuralShelfDrawer");
+    const _shelfCatTabs = document.getElementById("shelfCatTabs");
+    const _shelfCardRail = document.getElementById("shelfCardRail");
+    const _shelfMetaText = document.getElementById("shelfMetaText");
+    const _shelfLaunchSelBtn = document.getElementById("shelfLaunchSelBtn");
+    const _shelfStatusHint = document.getElementById("shelfStatusHint");
+    const _shelfPrevBtn = document.getElementById("shelfPrevBtn");
+    const _shelfNextBtn = document.getElementById("shelfNextBtn");
+    const _shelfRefreshBtn = document.getElementById("shelfRefreshBtn");
+    const _shelfCloseBtn = document.getElementById("shelfCloseBtn");
+
+    let _shelfData = null;
+    let _shelfActiveCat = "all";
+    let _shelfSelectedItem = null;
+    let _lastCardTapId = "";
+    let _lastCardTapTs = 0;
+    let _lastLaunchGuardTs = 0;
+
+    function closeNeuralShelf() {
+      if (_shelfDrawer) _shelfDrawer.classList.remove("open");
+      if (_osShelfPill) _osShelfPill.classList.remove("active");
+    }
+
+    async function loadNeuralShelf(forceReload) {
+      if (_shelfData && !forceReload) {
+        renderNeuralShelf();
+        return;
+      }
+      if (_shelfStatusHint) _shelfStatusHint.textContent = "Syncing live cloud FWSP Neural Shelf...";
+      try {
+        const r = await fetch(api("/api/fwsp_os/neural_shelf"), { cache: "no-store" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        _shelfData = await r.json();
+        if (_shelfStatusHint) {
+          _shelfStatusHint.textContent =
+            String(_shelfData.total_items || 0) + " items across " + String(_shelfData.category_count || 6) + " categories · Double-tap any item to launch · Full-Precision BF16";
+        }
+        renderNeuralShelf();
+      } catch (err) {
+        if (_shelfStatusHint) _shelfStatusHint.textContent = "Could not sync Neural Shelf: " + String(err);
+      }
+    }
+
+    function openNeuralShelf(catId) {
+      if (catId) _shelfActiveCat = String(catId);
+      if (_shelfDrawer) _shelfDrawer.classList.add("open");
+      if (_osShelfPill) _osShelfPill.classList.add("active");
+      loadNeuralShelf(false);
+    }
+
+    async function launchShelfItem(item, catLabel) {
+      if (!item) return;
+      const now = Date.now();
+      if (now - _lastLaunchGuardTs < 240) return;
+      _lastLaunchGuardTs = now;
+      closeNeuralShelf();
+      const lt = String(item.launch_type || "");
+      const title = String(item.title || "HELM Item");
+      const cat = String(catLabel || "HELM OS");
+
+      if (lt === "r168_fps") {
+        await launchRun168OrbitalNoeticFPS();
+        return;
+      }
+      if (lt === "lantern_studio") {
+        await openLanternStudioOnStage({});
+        return;
+      }
+      if (lt === "live_browser") {
+        openHelmLiveBrowser("", "web");
+        return;
+      }
+      if (lt === "orb_gallery") {
+        openHelmOrbGallery();
+        registerOpenApp({
+          id: "cart:helm_self_orbs",
+          title: title,
+          category: cat,
+          restore: () => openHelmOrbGallery(),
+          close: () => { const g = document.getElementById("galOverlay"); if (g) g.style.display = "none"; },
+        });
+        return;
+      }
+      if (lt === "vault_explorer") {
+        registerOpenApp({
+          id: "cart:living_vault_explorer",
+          title: title,
+          category: cat,
+          restore: () => handleIntent("open my fwsp vault"),
+          close: () => dissolveToCalm(),
+        });
+        await handleIntent("open my fwsp vault");
+        return;
+      }
+      if (lt === "fwsp_media" || lt === "vault_media") {
+        if (item.stream_url) {
+          openMediaStreamStage(title, item.kind || "video", item.stream_url, item.subtitle || "");
+          return;
+        }
+      }
+      if (lt === "fwsp_asset" && item.asset_id) {
+        try {
+          const resp = await fetch(api("/api/fwsp_os/spinup/" + encodeURIComponent(item.asset_id)), { cache: "no-store" });
+          const d = await resp.json();
+          if (d && d.ok && d.html) {
+            openLiveGeneratedAppOnStage(title, String(d.html));
+            return;
+          }
+          if (d && d.ok && d.stream_url) {
+            openMediaStreamStage(title, item.kind || "video", String(d.stream_url), item.subtitle || "");
+            return;
+          }
+        } catch (_) {}
+      }
+      if (lt === "neural_voice" || lt === "voice_switch") {
+        if (item.voice_key) applyNeuralVoiceSwitch(item.voice_key, title);
+        if (item.stream_url) {
+          playUnlockedVoiceSrc(api(item.stream_url));
+        }
+        registerOpenApp({
+          id: item.id,
+          title: title,
+          category: cat,
+          restore: () => { if (item.voice_key) applyNeuralVoiceSwitch(item.voice_key, title); },
+          close: () => stopOsAudio(),
+        });
+        if (whisper) whisper.textContent = "Active neural voice switched to " + title + " (BF16).";
+        return;
+      }
+      if (lt === "higher_self_live") {
+        dissolveToCalm();
+        closeV5eModal();
+        registerOpenApp({
+          id: item.id,
+          title: title,
+          category: cat,
+          restore: () => { dissolveToCalm(); closeV5eModal(); runOption1LiveTalk(item.prompt || "go to your higher self"); },
+          close: () => dissolveToCalm(),
+        });
+        await runOption1LiveTalk(item.prompt || "go to your higher self");
+        return;
+      }
+      if (lt === "lower_self_focus") {
+        dissolveToCalm();
+        closeV5eModal();
+        if (_osOrgDrawer) { _osOrgDrawer.classList.add("open"); if (_osOrgPill) _osOrgPill.classList.add("active"); refreshOsCognitiveOrgans(); }
+        registerOpenApp({
+          id: item.id,
+          title: title,
+          category: cat,
+          restore: () => { if (_osOrgDrawer) { _osOrgDrawer.classList.add("open"); refreshOsCognitiveOrgans(); } },
+          close: () => { if (_osOrgDrawer) _osOrgDrawer.classList.remove("open"); },
+        });
+        if (whisper) whisper.textContent = "HELM 4B Lower Self (BF16 L4 GPU · 65,536 tokens · 6 live organs) active.";
+        return;
+      }
+      if (lt === "intent_prompt" && item.prompt) {
+        registerOpenApp({
+          id: item.id,
+          title: title,
+          category: cat,
+          restore: () => runOption1LiveTalk(item.prompt),
+          close: () => dissolveToCalm(),
+        });
+        await runOption1LiveTalk(item.prompt);
+        return;
+      }
+      if (lt === "vault_item" && item.item_id) {
+        await openLanternStudioOnStage({ item_id: item.item_id, title: title });
+        return;
+      }
+      const showDetailCard = () => {
+        openV5eCard(title, cat + " · " + String(item.badge || item.status || "VERIFIED"));
+        const p1 = mkEl("p", String(item.subtitle || ""), "margin:0 0 10px;color:#7dd3fc;font-size:13px;font-weight:600");
+        const p2 = mkEl("p", String(item.details || "Verified item inside HELM's native full-precision BF16 architecture."), "margin:0 0 14px;color:#cbd5e1;font-size:13px;line-height:1.55");
+        v5eBody.append(p1, p2);
+        const row = mkEl("div", "", "display:flex;gap:8px;flex-wrap:wrap");
+        if (lt === "capsule_inspector") {
+          const bOrg = mkEl("button", "Inspect Live 6 Organs & Valve", "background:#0ea5e9;color:#020617;border:none;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer");
+          bOrg.addEventListener("click", () => {
+            closeV5eModal();
+            if (_osOrgDrawer) { _osOrgDrawer.classList.add("open"); if (_osOrgPill) _osOrgPill.classList.add("active"); refreshOsCognitiveOrgans(); }
+          });
+          row.appendChild(bOrg);
+        }
+        if (lt === "vm_blueprint") {
+          const bRebuild = mkEl("button", "Ask Higher Self for Native FWSP Rebuild Now", "background:#8b5cf6;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer");
+          bRebuild.addEventListener("click", () => {
+            closeV5eModal();
+            runOption1LiveTalk("go to your higher self and explain how we can build a native FWSP web app for " + title);
+          });
+          row.appendChild(bRebuild);
+        }
+        const bClose = mkEl("button", "Close", "background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer");
+        bClose.addEventListener("click", () => closeOpenApp(item.id));
+        row.appendChild(bClose);
+        v5eBody.appendChild(row);
+      };
+      showDetailCard();
+      registerOpenApp({
+        id: item.id,
+        title: title,
+        category: cat,
+        restore: showDetailCard,
+        close: () => closeV5eModal(),
+      });
+    }
+
+    function renderNeuralShelf() {
+      if (!_shelfData || !_shelfCatTabs || !_shelfCardRail) return;
+      const cats = Array.isArray(_shelfData.categories) ? _shelfData.categories : [];
+
+      _shelfCatTabs.replaceChildren();
+      const totalAll = cats.reduce((acc, c) => acc + (Array.isArray(c.items) ? c.items.length : 0), 0);
+      const tabDefs = [{ id: "all", label: "All (" + String(totalAll) + ")" }].concat(
+        cats.map((c) => ({ id: c.id, label: c.label + " (" + String((c.items || []).length) + ")" }))
+      );
+      tabDefs.forEach((td) => {
+        const b = _mkOsEl("button", "shelf-cat-btn" + (_shelfActiveCat === td.id ? " active" : ""), td.label);
+        b.type = "button";
+        b.dataset.catId = td.id;
+        b.addEventListener("click", () => {
+          _shelfActiveCat = td.id;
+          renderNeuralShelf();
+        });
+        _shelfCatTabs.appendChild(b);
+      });
+
+      const visible = [];
+      cats.forEach((c) => {
+        if (_shelfActiveCat === "all" || _shelfActiveCat === c.id) {
+          (c.items || []).forEach((it) => visible.push({ item: it, catLabel: c.label, catId: c.id }));
+        }
+      });
+
+      _shelfCardRail.replaceChildren();
+      visible.forEach(({ item, catLabel, catId }) => {
+        const card = document.createElement("div");
+        card.className = "shelf-card" + (_shelfSelectedItem && _shelfSelectedItem.item.id === item.id ? " selected" : "");
+        card.dataset.itemId = String(item.id || "");
+        card.dataset.catId = String(catId || "");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("role", "button");
+
+        const top = _mkOsEl("div", "shelf-card-top");
+        const cEl = _mkOsEl("span", "shelf-card-cat", catLabel);
+        const badgeCls =
+          catId === "higher_selves" ? "shelf-card-badge purple"
+          : (catId === "quiet_slot_capsules" ? "shelf-card-badge green"
+          : (String(item.status || "").includes("PHASE") ? "shelf-card-badge amber" : "shelf-card-badge"));
+        const bEl = _mkOsEl("span", badgeCls, String(item.badge || item.status || "LIVE"));
+        top.append(cEl, bEl);
+
+        const titleEl = _mkOsEl("div", "shelf-card-title", String(item.title || "Item"));
+        const subEl = _mkOsEl("div", "shelf-card-sub", String(item.subtitle || ""));
+        const foot = _mkOsEl("div", "shelf-card-foot");
+        foot.append(
+          _mkOsEl("span", "", "Double-tap to launch"),
+          _mkOsEl("span", "", "▶")
+        );
+
+        card.append(top, titleEl, subEl, foot);
+
+        card.addEventListener("click", () => {
+          const now = Date.now();
+          if (_lastCardTapId === item.id && (now - _lastCardTapTs) < 380) {
+            _lastCardTapId = "";
+            _lastCardTapTs = 0;
+            launchShelfItem(item, catLabel);
+            return;
+          }
+          _lastCardTapId = item.id;
+          _lastCardTapTs = now;
+          _shelfSelectedItem = { item, catLabel };
+          if (_shelfMetaText) _shelfMetaText.textContent = "[" + catLabel + "] " + item.title + " — " + (item.subtitle || "");
+          if (_shelfLaunchSelBtn) {
+            _shelfLaunchSelBtn.style.display = "inline-block";
+            _shelfLaunchSelBtn.onclick = () => launchShelfItem(item, catLabel);
+          }
+          _shelfCardRail.querySelectorAll(".shelf-card.selected").forEach((el) => el.classList.remove("selected"));
+          card.classList.add("selected");
+        });
+        card.addEventListener("dblclick", (ev) => {
+          ev.preventDefault();
+          launchShelfItem(item, catLabel);
+        });
+        card.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            launchShelfItem(item, catLabel);
+          }
+        });
+        _shelfCardRail.appendChild(card);
+      });
+    }
+
+    if (_osShelfPill) {
+      _osShelfPill.addEventListener("click", () => {
+        if (_shelfDrawer && _shelfDrawer.classList.contains("open")) {
+          closeNeuralShelf();
+        } else {
+          openNeuralShelf();
+        }
+      });
+    }
+    if (_shelfCloseBtn) _shelfCloseBtn.addEventListener("click", closeNeuralShelf);
+    if (_shelfRefreshBtn) _shelfRefreshBtn.addEventListener("click", () => loadNeuralShelf(true));
+    if (_shelfPrevBtn && _shelfCardRail) _shelfPrevBtn.addEventListener("click", () => _shelfCardRail.scrollBy({ left: -480, behavior: "smooth" }));
+    if (_shelfNextBtn && _shelfCardRail) _shelfNextBtn.addEventListener("click", () => _shelfCardRail.scrollBy({ left: 480, behavior: "smooth" }));
+    if (_shelfCardRail) {
+      _shelfCardRail.addEventListener("wheel", (ev) => {
+        if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) {
+          ev.preventDefault();
+          _shelfCardRail.scrollLeft += ev.deltaY;
+        }
+      }, { passive: false });
+    }
+
+    window.__helmShelf = { open: openNeuralShelf, close: closeNeuralShelf, reload: () => loadNeuralShelf(true) };
+    window.__helmBubble = {
+      expand: () => setBubbleExpanded(true),
+      collapse: () => setBubbleExpanded(false),
+      startListening: startBubbleListening,
+      stopListeningHard: stopBubbleListeningHard,
+      getOpenApps: () => _openApps.map((a) => ({ id: a.id, title: a.title, category: a.category, active: a.id === _activeAppId })),
+      switchTo: switchToOpenApp,
+      closeApp: closeOpenApp,
+      closeAll: closeAllOpenApps,
+      getState: () => ({
+        expanded: _bubbleExpanded,
+        retracted: _bubbleWrap ? _bubbleWrap.dataset.retracted === "true" : false,
+        edge: _bubbleWrap ? _bubbleWrap.dataset.edge : "right",
+        mic: _bubbleWrap ? _bubbleWrap.dataset.mic : "ready",
+        listening: _bubbleListening,
+        hardMicOff: _bubbleHardMicOff,
+        idleMs: BUBBLE_IDLE_RETRACT_MS,
+        openCount: _openApps.length,
+      }),
+    };
 
   })();
   </script>

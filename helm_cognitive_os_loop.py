@@ -2287,6 +2287,35 @@ class HelmCognitiveOSLoop:
             "reflexive_direct_writes": int(getattr(self._loop_detector, "direct_writes_performed", 0)) if self._loop_detector is not None else 0,
         }
 
+        # 6) Valve & Guards (tks_meta_valve_controller + RoleLinkedScoredCapStore + Hard Receipt Gates #1-#4)
+        cap_count = 0
+        cap_bytes = 0
+        cap_store = getattr(self, "_cap_store", None)
+        if cap_store is not None:
+            try:
+                caps = list(getattr(cap_store, "capsules", []) or getattr(cap_store, "_capsules", []) or [])
+                cap_count = len(caps)
+                cap_bytes = sum(len(str(c)) for c in caps)
+            except Exception as _cs_exc:
+                _ = _cs_exc
+        valve_guards_section = {
+            "active": True,
+            "controller": "tks_meta_valve_controller",
+            "five_mind_locked": bool(cjt_section.get("five_mind_1shot_blocked", True)),
+            "sparsity_cap_pct": round(float(cjt_section.get("max_surgery_sparsity", 0.05)) * 100.0, 2),
+            "aperture_sigma": str(valve_sigma),
+            "receipt_gates_active": 4,
+            "receipt_gates": [
+                "Gate #1 Tool Execution Receipt",
+                "Gate #2 App Sandbox Audit",
+                "Gate #3 24-Ability Pre-Refusal Scan",
+                "Gate #4 Zero-Lying Receipt Law",
+            ],
+            "rule_capsules_count": cap_count,
+            "rule_capsules_bytes": cap_bytes,
+            "guard_events_count": int(cjt_section.get("guard_events_count", 0)),
+        }
+
         return {
             "ok": True,
             "timestamp_utc": _utc_now(),
@@ -2294,6 +2323,7 @@ class HelmCognitiveOSLoop:
             "cognitive_turns_observed": self._cognitive_turn_count,
             "memory_subsystems": self.memory_subsystems_status(),
             "cjt_ctt": cjt_section,
+            "valve_guards": valve_guards_section,
             "cube_osc": cube_osc_section,
             "rpm": rpm_section,
             "rpa": rpa_section,

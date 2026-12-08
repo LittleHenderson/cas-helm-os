@@ -891,7 +891,7 @@ def build_public_app() -> FastAPI:
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["X-Frame-Options"] = "SAMEORIGIN"
         resp.headers["Referrer-Policy"] = "no-referrer"
-        resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        resp.headers["Permissions-Policy"] = "camera=(), microphone=(self), geolocation=(), payment=(), usb=()"
         resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         if not path.startswith("/api/"):
             resp.headers["Content-Security-Policy"] = (
@@ -924,7 +924,7 @@ def _apply_security_headers(resp: Response, path: str) -> None:
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["X-Frame-Options"] = "SAMEORIGIN"
     resp.headers["Referrer-Policy"] = "no-referrer"
-    resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    resp.headers["Permissions-Policy"] = "camera=(), microphone=(self), geolocation=(), payment=(), usb=()"
     resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     if not path.startswith("/api/"):
         resp.headers["Content-Security-Policy"] = (

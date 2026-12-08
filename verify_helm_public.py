@@ -131,6 +131,7 @@ def main() -> int:
         "/api/studio/helm_authored",
         "/api/voice/cockpit_status",
         "/api/fwsp_os/catalog",
+        "/api/fwsp_os/neural_shelf",
         "/api/fwsp_os/helm_orbs",
         "/api/fwsp_os/neural_voices",
         "/api/fwsp_os/cinema_voice",
@@ -232,6 +233,10 @@ def main() -> int:
                 failures.append("/os missing multi-band speaking cadence motion + real-time color shifting on Orb!")
             else:
                 ok("GET /os -> multi-band speaking cadence motion + real-time color shifting (orbVoiceAura + hue-rotate + pitch centroid) confirmed")
+            if "neuralShelfDrawer" not in txt_a or "helmFloatBubbleWrap" not in txt_a or "BUBBLE_IDLE_RETRACT_MS = 7000" not in txt_a or "stopBubbleListeningHard" not in txt_a or "osOrgValveTile" not in txt_a:
+                failures.append("/os missing Phase 1 Neural Scroll Shelf, 7-second Floating Bubble, Stop Listening hard mic off, or 6th Valve organ!")
+            else:
+                ok("GET /os -> Phase 1 Neural Scroll Shelf + 7s Floating Bubble + Stop Listening hard mic off + 6 Live Organs confirmed")
             if "scroll over top right and bottom middle" not in txt_a or "helmTickerL2R" not in txt_a or "userTranscriptZone" not in txt_a or "helmTranscriptZone" not in txt_a or "#00d4ff" not in txt_a or "imageStageOverlay" not in txt_a or "helmLearnClock" not in txt_a or "helmLearnHeartbeat" not in txt_a or "15000" not in txt_a or "helm-slot-thinking-rings" not in txt_a or "startSlotThinkingRings" not in txt_a or "stopSlotThinkingRings" not in txt_a or "splitWave" not in txt_a or "wakil_master" not in txt_a or "quay2_master" not in txt_a or "syncSelectedVoiceChips" not in txt_a:
                 failures.append("/os missing minimalist fading ticker (15s auto-hide), dual-side synced transcripts, imageStageOverlay, overlaid yellow heartbeat learning clock, whirling split-ring thinking indicator, or 1-click wakil_master/quay2_master voice selection!")
             else:

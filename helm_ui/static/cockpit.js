@@ -2973,6 +2973,21 @@
         const allCats = ["MIND", "POLARITY", "STRUCTURE", "DYNAMIC", "CAUSATION", "CONTENT", "REFLEXIVE"];
         pillsBox.replaceChildren(...allCats.map((cat) => _el("span", checked.has(cat) ? "cog-cat-on mono" : "cog-cat-off mono", cat)));
       }
+      const vg = d.valve_guards || {};
+      if ($("cogValveBadge")) {
+        const locked = vg.five_mind_locked !== false && cjt.five_mind_1shot_blocked !== false;
+        $("cogValveBadge").className = "badge " + (locked ? "badge-ok" : "badge-warn");
+        $("cogValveBadge").textContent = locked ? "5_MIND LOCKED" : "CHECK VALVE";
+      }
+      if ($("cogValveVal")) {
+        const gates = Number(vg.receipt_gates_active || 4);
+        const caps = Number(vg.rule_capsules_count || 0);
+        const capPct = Number(vg.sparsity_cap_pct || 5);
+        $("cogValveVal").textContent = `${gates}/4 Gates · ≤${capPct}% Cap · σ=${String(vg.aperture_sigma || rpa.valve_aperture_sigma || "0.7")}`;
+        if ($("cogValveSub")) {
+          $("cogValveSub").textContent = `tks_meta_valve_controller · ${caps} Rule Capsules · ${Number(vg.guard_events_count || cjt.guard_events_count || 0)} guard blocks`;
+        }
+      }
     } catch (_err) {
       if (badge) {
         badge.className = "badge badge-info";
