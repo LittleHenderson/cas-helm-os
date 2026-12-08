@@ -3359,9 +3359,22 @@
 
       const active = !!morph.active;
       document.body.classList.toggle("helm-ui-morphed", active);
+      let matchedDomCount = 0;
       if (helmMorphStyleEl) {
         helmMorphStyleEl.textContent = active ? String(morph.custom_css || "") : "";
+        if (active && helmMorphStyleEl.sheet) {
+          try {
+            const seen = new Set();
+            for (const rule of Array.from(helmMorphStyleEl.sheet.cssRules || [])) {
+              if (rule.selectorText) {
+                document.querySelectorAll(rule.selectorText).forEach((el) => seen.add(el));
+              }
+            }
+            matchedDomCount = seen.size;
+          } catch (_) {}
+        }
       }
+      window.__helmLastUiMorphMatchedCount = matchedDomCount;
 
       const ov = (morph.orb_override && typeof morph.orb_override === "object") ? morph.orb_override : {};
       const orbBtnEl = document.getElementById("orbBtn");
@@ -3870,6 +3883,12 @@
         if (_osOrgDrawer && _osOrgDrawer.classList.contains('open')) refreshOsCognitiveOrgans();
         whisper.textContent = shownTxt;
 
+        if (turnHandle && turnHandle.hEl && String((data && data.brain_backend) || "").startsWith("senior_council:")) {
+          const scB = document.createElement("div");
+          scB.style.cssText = "display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border-radius:999px;background:rgba(168,85,247,.16);border:1px solid rgba(192,132,252,.45);color:#e9d5ff;font-size:11px;font-weight:700;letter-spacing:.04em";
+          scB.textContent = "SENIOR COUNCIL DEFAULT · Qwen3-235B-A22B (Apprentice: 4B BF16 · 100% Parity)";
+          turnHandle.hEl.appendChild(scB);
+        }
         if (act && act.type === "apply_ui_morph" && act.morph) {
           applyHelmSelfUiMorph(act.morph);
           attachUiMorphCardToTurn(turnHandle, act.morph, act.fwsp_receipt);
@@ -4778,6 +4797,11 @@
       if (removed && typeof removed.close === "function") {
         try { removed.close(); } catch (_) {}
       }
+      fetch(api("/api/fwsp_os/cache/release"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ item_id: appId }),
+      }).catch(() => {});
       if (wasActive) {
         if (_openApps.length > 0) {
           switchToOpenApp(_openApps[0].id);
@@ -4799,6 +4823,11 @@
           try { app.close(); } catch (_) {}
         }
       });
+      fetch(api("/api/fwsp_os/cache/release"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ all: true }),
+      }).catch(() => {});
       dissolveToCalm();
       closeV5eModal();
       renderOpenAppsList();
@@ -5030,6 +5059,20 @@
       if (lt === "live_browser") {
         openHelmLiveBrowser("", "web");
         return;
+      }
+      if (lt === "github_explorer" || lt === "github_repo_open") {
+        openGitHubLanternModal(lt === "github_repo_open" ? String(item.repo || "") : "LittleHenderson/cas-helm-os");
+        return;
+      }
+      if (lt === "cloud_vm_stage") {
+        try {
+          const r = await fetch(api("/api/fwsp_os/cloud_vms/stage?vm_id=" + encodeURIComponent(String(item.vm_id || ""))), { cache: "no-store" });
+          const d = await r.json();
+          if (d && d.ok && d.html) {
+            openLiveGeneratedAppOnStage(String(d.title || title), String(d.html));
+            return;
+          }
+        } catch (_) {}
       }
       if (lt === "orb_gallery") {
         openHelmOrbGallery();
@@ -5276,6 +5319,67 @@
         }
       }, { passive: false });
     }
+
+
+    // =========================================================================
+    // PHASE 4: GITHUB EXPLORER -> INTERNAL FWSP LANTERN -> FWSP O4 CARTRIDGE
+    // =========================================================================
+    function openGitHubLanternModal(defaultRepo) {
+      openV5eCard("GITHUB -> LANTERN -> FWSP O4 CARTRIDGE", "Fetch any public GitHub repo, audit with internal FWSP Lantern 0.11.0, compile bit-exact FWSP O4 Cartridge, and run live.");
+      const bar = mkEl("div", "", "display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px");
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.id = "ghRepoInput";
+      inp.value = String(defaultRepo || "LittleHenderson/cas-helm-os");
+      inp.placeholder = "owner/repo or https://github.com/owner/repo";
+      inp.style.cssText = "flex:1 1 240px;min-width:180px;background:#060a12;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:9px 12px;font-size:13px;outline:none";
+      const runBtn = mkEl("button", "Audit & Compile FWSP Cartridge", "background:#0ea5e9;color:#020617;border:none;border-radius:10px;padding:9px 15px;font-weight:700;font-size:13px;cursor:pointer");
+      runBtn.type = "button";
+      runBtn.id = "ghCompileBtn";
+      const out = mkEl("div", "Enter any public GitHub repository (e.g. LittleHenderson/cas-helm-os or LittleHenderson/Lantern) and click Audit & Compile.", "font-size:12.5px;color:#cbd5e1;line-height:1.5;margin-top:8px");
+      out.id = "ghCompileStatus";
+
+      async function doCompile() {
+        const repoVal = String(inp.value || "").trim();
+        if (!repoVal) return;
+        out.textContent = "Fetching " + repoVal + " -> running internal FWSP Lantern 0.11.0 -> compiling 100% bit-exact FWSP O4 Cartridge...";
+        runBtn.disabled = true;
+        try {
+          const r = await fetch(api("/api/fwsp_os/github/explore"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ repo: repoVal }),
+          });
+          const d = await r.json();
+          if (!d || !d.ok) {
+            out.textContent = "GitHub compile error: " + String((d && d.error) || ("HTTP " + r.status));
+            return;
+          }
+          const s = d.summary || {};
+          out.textContent = "Compiled " + String(s.repo) + " | Lantern Grade " + String(s.lantern_grade) + " (" + String(s.lantern_score) + "/100) | O4 " + String(s.o4_engine) + " (" + String(s.o4_recall_ms) + " ms, SHA-256 " + String(s.sha256 || "").slice(0, 14) + ")!";
+          closeV5eModal();
+          openLiveGeneratedAppOnStage(String(d.title || ("GitHub · " + s.repo)), String(d.html || ""));
+          if (window.__helmShelf) window.__helmShelf.reload();
+        } catch (err) {
+          out.textContent = "GitHub compile failed: " + String(err);
+        } finally {
+          runBtn.disabled = false;
+        }
+      }
+
+      runBtn.addEventListener("click", doCompile);
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doCompile(); } });
+      bar.append(inp, runBtn);
+      v5eBody.append(bar, out);
+      registerOpenApp({
+        id: "cart:github_lantern_explorer",
+        title: "GitHub -> Lantern -> FWSP Cartridge",
+        category: "FWSP Cartridges",
+        restore: () => openGitHubLanternModal(inp.value),
+        close: () => closeV5eModal(),
+      });
+    }
+    window.__helmGitHub = { open: openGitHubLanternModal };
 
     window.__helmShelf = { open: openNeuralShelf, close: closeNeuralShelf, reload: () => loadNeuralShelf(true) };
     window.__helmBubble = {

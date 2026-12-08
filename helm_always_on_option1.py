@@ -212,15 +212,15 @@ def _is_self_ui_morph_request(utterance: str, history: Optional[List[Dict[str, s
         return False
     if re.search(
         r"\b(change|redesign|customize|update|modify|make|set|switch|turn|style|restyle|theme|adjust|tweak|shrink|enlarge|widen|hide|show|blur|fade|glass|remove|clear|delete|erase|eliminate|drop|kill|reset|restore|revert|undo)\s+"
-        r"(?:your\s+|the\s+|this\s+|these\s+|those\s+|my\s+|that\s+|all\s+|every\s+)?(?:own\s+)?(?:bottom\s+|top\s+|chat\s+|command\s+|prompt\s+|search\s+|input\s+|outer\s+|thin\s+|cyan\s+|blue\s+)?"
+        r"(?:your\s+|the\s+|this\s+|these\s+|those\s+|my\s+|that\s+|all\s+|every\s+)?(?:own\s+)?(?:bottom\s+|top\s+|chat\s+|command\s+|prompt\s+|search\s+|input\s+|outer\s+|thin\s+|cyan\s+|blue\s+|label\s+|pill\s+|pills\s+|shelf\s+|bubble\s+|organ\s+|nav\s+|navigation\s+|header\s+)?"
         r"(?:ui|ux|ui/ux|interface|theme|background|color\s+scheme|colors|palette|appearance|look|layout|font|fonts|font\s+size|text\s+color|text\s+size|"
         r"text\s*box|input\s*box|input\s*bar|chat\s*box|command\s*box|command\s*bar|command\s*drawer|prompt\s*box|search\s*bar|message\s*box|typing\s*box|input|dock|drawer|box|bar|"
-        r"button|buttons|go\s+button|pill|pills|border|borders|boarder|boarders|outline|outlines|line|lines|edge|edges|frame|framing|shadow|shadows|card|cards|transcript|header|orb\s+(?:color|glow|aura|size|theme)|screen\s+theme|ticker)\b",
+        r"button|buttons|go\s+button|label|labels|pill|pills|pill\s+borders?|pill\s+boarders?|label\s+pill\s+borders?|label\s+pill\s+boarders?|chip|chips|badge|badges|tag|tags|shelf|bubble|border|borders|boarder|boarders|outline|outlines|line|lines|edge|edges|frame|framing|shadow|shadows|card|cards|transcript|header|orb\s+(?:color|glow|aura|size|theme)|screen\s+theme|ticker)\b",
         low,
     ):
         return True
     if re.search(
-        r"\b(?:text\s*box|input\s*box|input\s*bar|chat\s*box|command\s*bar|command\s*drawer|dock|drawer|box\s+i\s+write|where\s+i\s+type|background|interface|ui|ux|theme|buttons?|pills?|borders?|boarders?|outlines?|lines?|edges?|frames?|shadows?|cards?)\b"
+        r"\b(?:text\s*box|input\s*box|input\s*bar|chat\s*box|command\s*bar|command\s*drawer|dock|drawer|box\s+i\s+write|where\s+i\s+type|background|interface|ui|ux|theme|buttons?|labels?|pills?|chips?|badges?|shelf|bubble|borders?|boarders?|outlines?|lines?|edges?|frames?|shadows?|cards?)\b"
         r"[\s\S]{0,65}\b(?:transparent|transparency|translucent|see-?through|clear|invisible|non-?apparent|gone|disappear|blend|opaque|opacity|glass|glassmorphism|frosted|blur|glow|neon|dark|light|minimal|bigger|smaller|wider|rounder|rounded|color|colour|gradient|borderless|frameless|none|removed?)\b",
         low,
     ):
@@ -810,10 +810,26 @@ class Option1AlwaysOnOrchestrator:
                         }
 
                 # 2. LIVE INTERACTIVE VISUAL APP / CODE-OUTPUT MODE
-        wants_higher_self = (video_res is None) and (image_res is None) and _is_higher_self_request(clean_u)
-        wants_ui_morph = (not wants_higher_self) and (video_res is None) and (image_res is None) and _is_self_ui_morph_request(clean_u, history)
-        wants_live_app = (not wants_higher_self) and (not wants_ui_morph) and (video_res is None) and (image_res is None) and _is_live_app_build_or_show_request(clean_u, history)
-        req_mode = "higher_self" if wants_higher_self else ("modify_own_ui" if wants_ui_morph else ("build_live_app" if wants_live_app else "chat"))
+        wants_ui_morph = (video_res is None) and (image_res is None) and _is_self_ui_morph_request(clean_u, history)
+        wants_live_app = (not wants_ui_morph) and (video_res is None) and (image_res is None) and _is_live_app_build_or_show_request(clean_u, history)
+        wants_lower_self_direct = bool(re.search(
+            r"\b(?:talk\s+to|ask|switch\s+to|use|test|solo)\s+(?:your\s+|my\s+|the\s+)?(?:lower\s*[- ]?self|apprentice|qwen\s*4b|4b\s+brain)\b",
+            clean_u, re.I
+        ))
+        wants_kimi_k3 = bool(re.search(r"\bkimi\s*[- ]?k?3\b", clean_u, re.I))
+        wants_higher_self = (not wants_ui_morph) and (not wants_live_app) and (video_res is None) and (image_res is None) and _is_higher_self_request(clean_u)
+        if wants_ui_morph:
+            req_mode = "modify_own_ui"
+        elif wants_live_app:
+            req_mode = "build_live_app"
+        elif wants_lower_self_direct:
+            req_mode = "lower_self_direct"
+        elif wants_kimi_k3:
+            req_mode = "kimi_k3"
+        elif wants_higher_self:
+            req_mode = "higher_self"
+        else:
+            req_mode = "senior_council_default"
 
         # 3. NEURAL-FIRST ROUTING: SEND FULL 16-MESSAGE HISTORY STRAIGHT TO HELM 4B + FWSP WEIGHTS!
         mode, gw_url, gw_tok = self._gateway_config()

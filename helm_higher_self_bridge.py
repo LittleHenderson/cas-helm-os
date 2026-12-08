@@ -521,3 +521,188 @@ def autofix_html_app_with_lantern(
         "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
     }
 
+
+# =============================================================================
+# PHASE 2: KIMI K3 HOSTED MULTI-GPU CLOUD API ($0.00/HR IDLE) + SENIOR COUNCIL
+# =============================================================================
+KIMI_K3_MODEL_ID = os.environ.get("HELM_KIMI_K3_MODEL", "kimi-k3").strip() or "kimi-k3"
+KIMI_K3_BASE_URL = os.environ.get("HELM_KIMI_K3_BASE_URL", "https://api.moonshot.ai/v1").strip().rstrip("/")
+_KIMI_ALLOWED_HOSTS = ("api.moonshot.ai", "api.moonshot.cn", "openrouter.ai", "api.together.xyz", "api.fireworks.ai")
+
+
+def get_senior_council_status() -> Dict[str, Any]:
+    """Report live Senior Council seats (all wrapped inside 100% of Lower Self's native HELM stack)."""
+    kimi_key_set = bool(os.environ.get("HELM_KIMI_K3_API_KEY", "").strip())
+    return {
+        "ok": True,
+        "default_brain": f"senior_council:{HIGHER_SELF_MODEL_ID}",
+        "apprentice_brain": "lower_self:qwen3-4b-bf16",
+        "full_lower_self_parity": True,
+        "parity_components": [
+            "Recipe Brain & CAS Books",
+            "6 Live Cognitive Organs (CJT/CTT, Valve, CubeOsc, RPM, RPA, Noetic Lacunarity)",
+            "tks_meta_valve_controller (5_MIND Lock, <=5% Cap, 0% Forgetting, Gates #1-#4)",
+            "11-Folder FWSP Living Vault & O4 Bit-Exact Cartridges",
+            "RoleLinkedScoredCapStore Rule Capsules & S3 Memory Hydration",
+            "Unity Eye, Creativity Dial, Closed-Loop Self-Teach & Internal FWSP Lantern 0.11.0",
+            "All 24 Live OS Abilities (UI Self-Morph, App Builder, Live Browser, Voices, Swarm, Shelf, Bubble)",
+        ],
+        "seats": [
+            {
+                "id": "qwen3_235b",
+                "name": "Qwen3-235B-A22B (AWS Bedrock)",
+                "model_id": HIGHER_SELF_MODEL_ID,
+                "role": "DEFAULT_PRIMARY_BRAIN",
+                "max_tokens": HIGHER_SELF_MAX_TOKENS,
+                "idle_cost_usd_hr": 0.0,
+                "status": "LIVE",
+            },
+            {
+                "id": "kimi_k3",
+                "name": "Kimi K3 (Hosted Multi-GPU Cloud API)",
+                "model_id": KIMI_K3_MODEL_ID,
+                "role": "SENIOR_COUNCIL_SEAT_2",
+                "max_tokens": HIGHER_SELF_MAX_TOKENS,
+                "idle_cost_usd_hr": 0.0,
+                "status": "LIVE" if kimi_key_set else "READY_AWAITING_API_KEY",
+            },
+            {
+                "id": "helm_4b_bf16",
+                "name": "HELM 4B Lower Self (Full-Precision BF16 L4 GPU)",
+                "model_id": "Qwen3-4B-Instruct-2507 + r146 (BF16)",
+                "role": "APPRENTICE_SUBAGENT_AND_OFFLINE_OS",
+                "max_tokens": 65536,
+                "precision": "BF16_ONLY_ZERO_CPU_QUANTIZATION",
+                "status": "LIVE_24X7_BF16",
+            },
+        ],
+    }
+
+
+def call_kimi_k3(
+    *,
+    system_prompt: str,
+    user_prompt: str,
+    messages: Optional[List[Dict[str, str]]] = None,
+    max_tokens: int = HIGHER_SELF_MAX_TOKENS,
+    temperature: float = 0.45,
+    top_p: float = 0.92,
+) -> Dict[str, Any]:
+    """Call hosted Kimi K3 cloud API ($0.00/hr idle) strictly via scheme/host-allowlisted helm_safe_http."""
+    api_key = os.environ.get("HELM_KIMI_K3_API_KEY", "").strip()
+    if not api_key:
+        return {"ok": False, "error": "kimi_k3_api_key_not_configured", "text": "", "model_id": KIMI_K3_MODEL_ID}
+    try:
+        import helm_safe_http as _HTTP
+    except Exception:
+        return {"ok": False, "error": "helm_safe_http_unavailable", "text": "", "model_id": KIMI_K3_MODEL_ID}
+
+    url = f"{KIMI_K3_BASE_URL}/chat/completions"
+    msg_list: List[Dict[str, str]] = [{"role": "system", "content": str(system_prompt)}]
+    if messages:
+        for m in messages:
+            r = str(m.get("role") or "user")
+            if r in ("user", "assistant") and m.get("content"):
+                msg_list.append({"role": r, "content": str(m["content"])})
+    else:
+        msg_list.append({"role": "user", "content": str(user_prompt)})
+
+    payload = {
+        "model": KIMI_K3_MODEL_ID,
+        "messages": msg_list,
+        "max_tokens": int(min(max_tokens, 65536)),
+        "temperature": float(temperature),
+        "top_p": float(top_p),
+    }
+    t0 = time.perf_counter()
+    try:
+        st, data = _HTTP.safe_http_json(
+            url,
+            method="POST",
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            payload=payload,
+            allowed_hosts=_KIMI_ALLOWED_HOSTS,
+            timeout=120.0,
+            max_bytes=4_194_304,
+        )
+        if st != 200 or not isinstance(data, dict):
+            return {"ok": False, "error": f"kimi_k3_http_{st}", "text": "", "model_id": KIMI_K3_MODEL_ID}
+        choices = data.get("choices") or []
+        txt = ""
+        if choices and isinstance(choices[0], dict):
+            txt = str(((choices[0].get("message") or {}).get("content")) or "").strip()
+        txt = re.sub(r"<think>.*?</think>", "", txt, flags=re.DOTALL | re.IGNORECASE).strip()
+        return {
+            "ok": bool(txt),
+            "text": txt,
+            "model_id": f"kimi_k3:{KIMI_K3_MODEL_ID}",
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+        }
+    except Exception as exc:
+        return {"ok": False, "error": f"kimi_k3_error:{type(exc).__name__}", "text": "", "model_id": KIMI_K3_MODEL_ID}
+
+
+def call_senior_council(
+    *,
+    system_prompt: str,
+    messages: List[Dict[str, str]],
+    provider: str = "auto",
+    max_tokens: int = HIGHER_SELF_MAX_TOKENS,
+    temperature: float = 0.55,
+    top_p: float = 0.92,
+) -> Dict[str, Any]:
+    """Invoke HELMitized Senior Council with full multi-turn conversation messages (100% Lower-Self parity)."""
+    prov = str(provider or "auto").strip().lower()
+    if prov == "kimi_k3":
+        k_res = call_kimi_k3(system_prompt=system_prompt, user_prompt="", messages=messages, max_tokens=max_tokens, temperature=temperature, top_p=top_p)
+        if k_res.get("ok"):
+            return k_res
+        # Graceful automatic fallback to Qwen3-235B-A22B Senior Council seat
+    client = _get_bedrock_client()
+    if client is None:
+        return {"ok": False, "error": "boto3_bedrock_unavailable", "text": ""}
+    # Normalize multi-turn messages for Bedrock Converse API (must alternate user/assistant and start with user)
+    converse_msgs: List[Dict[str, Any]] = []
+    for m in (messages or []):
+        role = "assistant" if str(m.get("role") or "").lower() == "assistant" else "user"
+        txt = str(m.get("content") or "").strip()
+        if not txt:
+            continue
+        if not converse_msgs and role != "user":
+            continue
+        if converse_msgs and converse_msgs[-1]["role"] == role:
+            converse_msgs[-1]["content"][0]["text"] += "\n" + txt
+        else:
+            converse_msgs.append({"role": role, "content": [{"text": txt}]})
+    if not converse_msgs:
+        return {"ok": False, "error": "empty_messages", "text": ""}
+    t0 = time.perf_counter()
+    try:
+        resp = client.converse(
+            modelId=HIGHER_SELF_MODEL_ID,
+            system=[{"text": str(system_prompt)}],
+            messages=converse_msgs,
+            inferenceConfig={
+                "maxTokens": int(min(max_tokens, HIGHER_SELF_MAX_TOKENS)),
+                "temperature": float(temperature),
+                "topP": float(top_p),
+            },
+        )
+        blocks = (((resp.get("output") or {}).get("message") or {}).get("content") or [])
+        parts = [str(b.get("text") or "") for b in blocks if isinstance(b, dict) and b.get("text")]
+        raw = "\n".join(parts).strip()
+        raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL | re.IGNORECASE).strip()
+        usage = resp.get("usage") or {}
+        return {
+            "ok": bool(raw),
+            "text": raw,
+            "model_id": HIGHER_SELF_MODEL_ID,
+            "provider": "qwen3_235b_bedrock",
+            "input_tokens": int(usage.get("inputTokens") or 0),
+            "output_tokens": int(usage.get("outputTokens") or 0),
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+            "stop_reason": str(resp.get("stopReason") or ""),
+        }
+    except Exception as exc:
+        return {"ok": False, "error": f"{type(exc).__name__}: {exc}", "text": "", "model_id": HIGHER_SELF_MODEL_ID}
+

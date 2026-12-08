@@ -156,6 +156,33 @@ def _slug(text: str) -> str:
     return (s or "item")[:48]
 
 
+
+def _repair_and_expand_os_ui_css(raw_css: str, user_request: str = "") -> str:
+    """Fix stale #osTopBar selector mistakes and ensure all 6 top-left pills (#osBrandPill, .os-top-pill,
+    #osOrgansPill, #osShelfPill, #osVaultPill, #osLanternPill, #osBrowserPill) stay 100% consistent."""
+    css = str(raw_css or "").strip()
+    if not css:
+        return ""
+    all_pills = "#osBrandPill, .os-top-pill, #osOrgansPill, #osShelfPill, #osVaultPill, #osLanternPill, #osBrowserPill"
+    # Replace nonexistent #osTopBar with the real complete top-left pill selector set
+    css = re.sub(r"#osTopBar\b", all_pills, css)
+    # If CSS targets the legacy 3 pills without #osBrandPill / #osShelfPill / #osBrowserPill / .os-top-pill, expand cleanly
+    if any(tok in css for tok in ("#osOrgansPill", "#osVaultPill", "#osLanternPill")) and ".os-top-pill" not in css:
+        css = css.replace("#osOrgansPill", f"{all_pills}")
+    # Also ensure #osBrandPill & .os-top-pill hover/active follow when user explicitly requested opaque/solid pill borders
+    low = str(user_request or "").lower()
+    if re.search(r"\b(pill|pills|label|labels|top\s+button|top\s+bar)\b", low) and re.search(r"\b(opaque|solid|100%|full\s+opacity)\b", low):
+        if "rgba(56, 189, 248, 1)" not in css and "opacity: 1" not in css and "solid #" not in css:
+            css += (
+                "\n/* HELM Verified Opaque Pill Border Rule */\n"
+                "#osBrandPill, .os-top-pill, #osOrgansPill, #osShelfPill, #osVaultPill, #osLanternPill, #osBrowserPill, "
+                ".shelf-cat-btn, .shelf-card-badge, .org-badge, .pill { "
+                "border: 1.5px solid #38bdf8 !important; border-color: rgba(56, 189, 248, 1) !important; "
+                "opacity: 1 !important; pointer-events: auto !important; transform: translateY(0) !important; }\n"
+            )
+    return css.strip()
+
+
 class HelmCognitiveOSLoop:
     """Real FWSP-Toolbox-First + Research/Vet/Compile + Higher-Self Escalation + Idle Ponder Runtime."""
 
@@ -507,13 +534,17 @@ class HelmCognitiveOSLoop:
             hist.append(snap)
             hist = hist[-8:]
 
-            new_css = str(custom_css or "").strip()
+            new_css = _repair_and_expand_os_ui_css(str(custom_css or "").strip(), user_request=user_request)
             if m == "merge" and cur.get("custom_css") and new_css:
-                merged_css = (str(cur.get("custom_css")).strip() + "\n/* --- HELM UI Morph Update --- */\n" + new_css)[-15000:]
+                prev_css = _repair_and_expand_os_ui_css(str(cur.get("custom_css")).strip())
+                # Keep only the most recent 2 prior blocks + new block so stale CSS never piles up or fights new overrides
+                blocks = [b.strip() for b in prev_css.split("/* --- HELM UI Morph Update --- */") if b.strip()][-2:]
+                blocks.append(new_css)
+                merged_css = "\n/* --- HELM UI Morph Update --- */\n".join(blocks)[-12000:]
             elif m == "merge" and not new_css:
-                merged_css = str(cur.get("custom_css") or "")
+                merged_css = _repair_and_expand_os_ui_css(str(cur.get("custom_css") or ""))
             else:
-                merged_css = new_css
+                merged_css = new_css[-12000:]
 
             cur_widgets = list(cur.get("widgets") or []) if m == "merge" else []
             if isinstance(widgets, list):

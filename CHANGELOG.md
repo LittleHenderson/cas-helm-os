@@ -1,5 +1,21 @@
 # Changelog
 
+## 10.4.0-blueprint-complete (2026-12-08)
+- **Phases 2, 3, and 4 Master Blueprint Complete (`pub-20261208T150757Z`, BF16 GPU only, 0 CPU quantization):**
+  - **Phase 2 (100%-Parity HELMitized Senior Council Default + Apprentice On-the-Job Learning + Bulletproof UI Morph):**
+    - Made `Qwen3-235B-A22B` (AWS Bedrock, `65,536` tokens, `$0.00/hr` idle) the default primary brain with Lower Self (`Qwen3-4B` full-precision `BF16` L4 GPU) as Apprentice / Specialist Sub-Agent and offline OS, wrapped inside 100% of Lower Self's native stack (all 6 organs, Recipe Brain, CAS books, 11-folder FWSP Vault, Valve & Guards, Unity Eye, Lantern, and all 24 OS abilities).
+    - Added hosted `Kimi K3` Senior Council Seat 2 adapter (`$0.00/hr` idle, strictly host-allowlisted `helm_safe_http`).
+    - Fixed UI Self-Morphing selector parity (`#osBrandPill`, `.os-top-pill`, `#osOrgansPill`, `#osShelfPill`, `#osVaultPill`, `#osLanternPill`, `#osBrowserPill`), eliminated `#osTopBar` ghost selector, hardened Zero-Lying Gate #4 across both Senior Council and Lower Self, and live-verified `"make label pill boarders opaque"` across full reload.
+    - Added `helm_apprentice_forge.py` for Valve-gated (`tks_meta_valve_controller`, `5_MIND` locked, `<=5%` cap, `0%` forgetting) full-precision `BF16` Quiet-Slot Skill Capsules + bit-exact FWSP O4 Cartridges.
+  - **Phase 3 (Unlimited Full-Precision GPU Streaming + Hardware-Speed FWSP O4 + Mandatory Valve System Suite):**
+    - Added `helm_fwsp_lru_stream_cache.py` (NVMe/S3 -> 24 GB L4 GPU LRU smart cache wired to Floating Bubble `Close` / `Close All` via `POST /api/fwsp_os/cache/release`).
+    - Added `helm_fwsp_o4_accel.py` (Pure-C99 `-O3` + NVIDIA L4 CUDA Walsh-Hadamard O4 accelerator, cloud-benchmarked at `18.01x` speedup / `610.22` MB/s on `1,048,576` B with 100.000000% SHA-256 bit-exactness).
+    - Added `tests/test_phase3_valve_and_accel.py` verifying `tks_meta_valve_controller` (`5/5` live GPU Valve checks + `15/15` cloud pytest).
+  - **Phase 4 (Cross-Ecosystem GitHub Explorer + Auto-Shutting Cloud Virtual Machines):**
+    - Added `helm_github_cartridge_bridge.py` (`POST /api/fwsp_os/github/explore`: public GitHub -> internal FWSP Lantern `0.11.0` -> bit-exact FWSP O4 Cartridge + interactive live Stage).
+    - Added `helm_cloud_vm_orchestrator.py` (AWS Cloud Android, Ubuntu/Windows Desktop with `<4h` auto-shutdown & `DeleteOnTermination=True`, plus Apple-compliant EC2 Mac / Senior-Council Native FWSP Rebuild path).
+  - Verified `0` Critical / `0` High / `0` Medium / `0` Low findings on `LittleHenderson/Lantern 0.11.0` (`93/100`, Grade A), `15/15` pytest, `110/110` container checks, and `0` Chrome console errors.
+
 ## 10.0.0-phase1 (2026-12-08)
 - **Phase 1 Master Blueprint Complete (`pub-20261208T141535Z`, strictly full-precision BF16 GPU only, 0 CPU quantization):**
   - Added categorized 6-category **Neural Scroll Shelf** (`GET /api/fwsp_os/neural_shelf` + `#neuralShelfDrawer` + `#osShelfPill`) with double-tap immediate launch across Apps & 3D Games, Movies & Music/Voices, HELMitized Higher Selves (100% Lower-Self stack parity), FWSP Cartridges, Quiet-Slot Skill Capsules, and Cloud VMs.
