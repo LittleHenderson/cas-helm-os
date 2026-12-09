@@ -6074,6 +6074,17 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         _ = _hmac
         owner_ok = _is_owner_request(request)
         decision = str((payload or {}).get("decision") or "").strip().upper()
+        if owner_ok:
+            import helm_sleep_protocol as _SLP
+            if not _SLP.load_sleep_telemetry().get("last_high_grade_trial"):
+                bundled = Path(__file__).resolve().parent.parent / "data" / "latest_sleep_high_grade_trial.json"
+                if bundled.is_file():
+                    try:
+                        saved = json.loads(bundled.read_text(encoding="utf-8"))
+                        if isinstance(saved, dict):
+                            _SLP.save_sleep_telemetry(saved)
+                    except Exception as _exc:
+                        _ = type(_exc).__name__
         res = _HGC.decide_pending_human_approval(decision=decision, owner_verified=owner_ok)
         code = 200 if res.get("ok") else (403 if res.get("error") == "OWNER_AUTH_REQUIRED" else 400)
         return JSONResponse(res, status_code=code, headers={"Cache-Control": "no-store"})

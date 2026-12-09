@@ -587,16 +587,44 @@ def sha256_non_target_params(model, selected_cols: Dict[int, List[int]]) -> str:
     return h.hexdigest()
 
 
-def _format_chat(tokenizer, user_prompt: str) -> str:
-    msgs = [{"role": "user", "content": user_prompt}]
-    try:
-        return tokenizer.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
-    except Exception:
-        return f"User: {user_prompt}\nAssistant:"
+def _format_chat(
+    tokenizer,
+    user_prompt: str,
+    *,
+    system_prompt: Optional[str] = None,
+    enable_thinking: Optional[bool] = None,
+) -> str:
+    msgs = []
+    if system_prompt:
+        msgs.append({"role": "system", "content": str(system_prompt)})
+    msgs.append({"role": "user", "content": user_prompt})
+    if hasattr(tokenizer, "apply_chat_template"):
+        if enable_thinking is not None:
+            try:
+                return tokenizer.apply_chat_template(
+                    msgs, tokenize=False, add_generation_prompt=True, enable_thinking=bool(enable_thinking)
+                )
+            except (TypeError, ValueError, AttributeError, RuntimeError) as _exc:
+                logging.getLogger(__name__).debug("chat_template enable_thinking fallback: %s", type(_exc).__name__)
+        try:
+            return tokenizer.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+        except (TypeError, ValueError, AttributeError, RuntimeError) as _exc:
+            logging.getLogger(__name__).debug("chat_template fallback: %s", type(_exc).__name__)
+    if system_prompt:
+        return f"System: {system_prompt}\nUser: {user_prompt}\nAssistant:"
+    return f"User: {user_prompt}\nAssistant:"
 
 
-def _encode_pair(tokenizer, user_prompt: str, target_text: str, max_len: int = 224) -> Tuple[List[int], List[int]]:
-    p_str = _format_chat(tokenizer, user_prompt)
+def _encode_pair(
+    tokenizer,
+    user_prompt: str,
+    target_text: str,
+    max_len: int = 224,
+    *,
+    system_prompt: Optional[str] = None,
+    enable_thinking: Optional[bool] = None,
+) -> Tuple[List[int], List[int]]:
+    p_str = _format_chat(tokenizer, user_prompt, system_prompt=system_prompt, enable_thinking=enable_thinking)
     p_ids = tokenizer.encode(p_str, add_special_tokens=False)
     t_ids = tokenizer.encode(target_text + (tokenizer.eos_token or ""), add_special_tokens=False)
     ids = (p_ids + t_ids)[:max_len]
@@ -646,6 +674,9 @@ def measure_quiet_slot_profiles_streaming(
     eng_calib_pairs: Sequence[Tuple[str, str]],
     *,
     use_grad_ckpt: bool = True,
+    system_prompt: Optional[str] = None,
+    enable_thinking: Optional[bool] = None,
+    micro_batch: Optional[int] = None,
 ) -> Tuple[List[Any], List[Any]]:
     import torch
     base = unwrap_base_transformer(model)
@@ -692,10 +723,10 @@ def measure_quiet_slot_profiles_streaming(
 
         grad_hooks.append(wp.register_post_accumulate_grad_hook(_mk_gh(li)))
 
-    mb = 2 if use_grad_ckpt else 4
+    mb = max(1, int(micro_batch)) if micro_batch is not None else (2 if use_grad_ckpt else 4)
     try:
         mode_ref[0] = "task"
-        enc_task = [_encode_pair(tokenizer, u, t, max_len=224) for u, t in diag_pairs]
+        enc_task = [_encode_pair(tokenizer, u, t, max_len=224, system_prompt=system_prompt, enable_thinking=enable_thinking) for u, t in diag_pairs]
         for i in range(0, len(enc_task), mb):
             batch = enc_task[i : i + mb]
             ml = max(len(x[0]) for x in batch)
@@ -718,7 +749,7 @@ def measure_quiet_slot_profiles_streaming(
                 return _pre
             fwd_hooks.append(dp.register_forward_pre_hook(_mk_fh(li)))
 
-        enc_eng = [_encode_pair(tokenizer, u, t, max_len=140) for u, t in eng_calib_pairs]
+        enc_eng = [_encode_pair(tokenizer, u, t, max_len=140, system_prompt=system_prompt, enable_thinking=enable_thinking) for u, t in eng_calib_pairs]
         try:
             for i in range(0, len(enc_eng), mb):
                 batch = enc_eng[i : i + mb]
@@ -818,6 +849,9 @@ def compute_calib_ortho_grads_streaming(
     selected_cols: Dict[int, List[int]],
     *,
     use_grad_ckpt: bool = True,
+    system_prompt: Optional[str] = None,
+    enable_thinking: Optional[bool] = None,
+    micro_batch: Optional[int] = None,
 ) -> Dict[int, Any]:
     import torch
     base = unwrap_base_transformer(model)
@@ -851,9 +885,9 @@ def compute_calib_ortho_grads_streaming(
 
         ghs.append(wp.register_post_accumulate_grad_hook(_mk(li)))
 
-    enc = [_encode_pair(tokenizer, u, t, max_len=140) for u, t in eng_calib_pairs]
+    enc = [_encode_pair(tokenizer, u, t, max_len=140, system_prompt=system_prompt, enable_thinking=enable_thinking) for u, t in eng_calib_pairs]
     pad_id = tokenizer.pad_token_id
-    mb = 2 if use_grad_ckpt else 5
+    mb = max(1, int(micro_batch)) if micro_batch is not None else (2 if use_grad_ckpt else 5)
     try:
         for i in range(0, len(enc), mb):
             batch = enc[i : i + mb]
@@ -902,6 +936,9 @@ def shadow_optimize_sparse_neurons(
     ortho_grads: Optional[Dict[int, Any]] = None,
     max_global_l2: Optional[float] = 28.0,
     use_grad_ckpt: bool = True,
+    system_prompt: Optional[str] = None,
+    enable_thinking: Optional[bool] = None,
+    micro_batch: Optional[int] = None,
 ) -> Tuple[Dict[int, Any], float, int]:
     import torch
     base = unwrap_base_transformer(model)
@@ -945,13 +982,13 @@ def shadow_optimize_sparse_neurons(
         except Exception:
             use_grad_ckpt = False
 
-    encoded = [_encode_pair(tokenizer, u, t) for u, t in train_pairs]
+    encoded = [_encode_pair(tokenizer, u, t, max_len=288, system_prompt=system_prompt, enable_thinking=enable_thinking) for u, t in train_pairs]
     pad_id = tokenizer.pad_token_id
     opt = torch.optim.AdamW(list(deltas.values()), lr=lr, weight_decay=0.0)
     ortho_dev = {li: g.to(dev) for li, g in ortho_grads.items()} if ortho_grads else None
     base.eval()
-    mb = 2 if use_grad_ckpt else 4
-    accum = 2 if use_grad_ckpt else 1
+    mb = max(1, int(micro_batch)) if micro_batch is not None else (2 if use_grad_ckpt else 4)
+    accum = max(1, 4 // mb) if use_grad_ckpt else 1
     try:
         for step in range(shadow_steps):
             if step % max(1, len(encoded) // 4) == 0:
