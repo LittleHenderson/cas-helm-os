@@ -1249,7 +1249,9 @@ def build_public_app() -> FastAPI:
         resp.headers["Referrer-Policy"] = "no-referrer"
         resp.headers["Permissions-Policy"] = "camera=(), microphone=(self), geolocation=(), payment=(), usb=()"
         resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
-        if not path.startswith("/api/"):
+        if path == "/sandbox/stage":
+            resp.headers["Content-Security-Policy"] = "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'self';"
+        elif not path.startswith("/api/"):
             resp.headers["Content-Security-Policy"] = (
                 "default-src 'self'; "
                 "script-src 'self' blob:; "
@@ -1287,6 +1289,8 @@ def _apply_security_headers(resp: Response, path: str) -> None:
     if path.startswith("/api/"):
         if "content-security-policy" not in {k.lower() for k in resp.headers.keys()}:
             resp.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; sandbox"
+    elif path == "/sandbox/stage":
+        resp.headers["Content-Security-Policy"] = "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'self';"
     else:
         resp.headers["Content-Security-Policy"] = (
             "default-src 'self'; "

@@ -1144,6 +1144,8 @@ def create_app(
         if pth.startswith("/api/"):
             if "content-security-policy" not in {k.lower() for k in resp.headers.keys()}:
                 resp.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; sandbox"
+        elif pth == "/sandbox/stage":
+            resp.headers["Content-Security-Policy"] = "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'self';"
         else:
             resp.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' https://upload.wikimedia.org https://i.ytimg.com https://img.youtube.com data: blob:; media-src 'self' blob: data:; connect-src 'self'; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com blob: data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self';"
         return resp
@@ -6116,6 +6118,38 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         import asyncio
         res = await asyncio.to_thread(_fetch_organs)
         return JSONResponse(res, headers={"Cache-Control": "no-store"})
+
+    _SANDBOX_STAGE_HTML = (
+        '<!doctype html><html><head><meta charset="utf-8"><title>HELM Isolated Stage</title>'
+        '<style>html,body{margin:0;height:100%;background:#05080f}</style></head><body>'
+        '<script>(function(){'
+        'var b=new URLSearchParams(window.location.search).get("b")||"";'
+        'if(!b||!window.parent||window.parent===window)return;'
+        'var done=false;'
+        'window.addEventListener("message",function(ev){'
+        'if(done||ev.source!==window.parent||!ev.data||ev.data.type!=="helm-sandbox-load"||ev.data.b!==b)return;'
+        'done=true;'
+        'var html=String(ev.data.html||"");'
+        'var u=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));'
+        'window.location.replace(u);'
+        '});'
+        'window.parent.postMessage({type:"helm-sandbox-ready",b:b},"*");'
+        '})();</script></body></html>'
+    )
+
+    @app.get("/sandbox/stage")
+    def helm_isolated_sandbox_stage():
+        """Dedicated HTTP opaque-origin sandbox host (CSP sandbox allow-scripts) for isolated generated apps."""
+        from fastapi.responses import HTMLResponse
+        return HTMLResponse(
+            content=_SANDBOX_STAGE_HTML,
+            headers={
+                "Cache-Control": "no-store",
+                "Content-Security-Policy": "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'self';",
+                "X-Content-Type-Options": "nosniff",
+                "Referrer-Policy": "no-referrer",
+            },
+        )
 
     @app.get("/os")
     def helm_zero_ui_os():

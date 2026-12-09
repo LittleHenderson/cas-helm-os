@@ -298,39 +298,39 @@
         out = out + bridgeBound;
       }
     }
-    return _externalizeStudioSrcdoc(out);
+    return _hardenStudioHtml(out);
   }
 
-  let _studioStageScriptBlobs = [];
-  function _externalizeStudioSrcdoc(rawHtml) {
-    while (_studioStageScriptBlobs.length > 0) {
-      const u = _studioStageScriptBlobs.pop();
-      try { URL.revokeObjectURL(u); } catch (_) {}
-    }
+  const _pendingStudioSandbox = new Map();
+  window.addEventListener("message", (ev) => {
+    const d = ev && ev.data;
+    if (!d || d.type !== "helm-sandbox-ready" || typeof d.b !== "string") return;
+    const entry = _pendingStudioSandbox.get(d.b);
+    if (!entry || !entry.frame || ev.source !== entry.frame.contentWindow) return;
+    _pendingStudioSandbox.delete(d.b);
+    try {
+      entry.frame.contentWindow.postMessage({ type: "helm-sandbox-load", b: d.b, html: entry.html }, "*");
+    } catch (_) {}
+  });
+  function _hardenStudioHtml(rawHtml) {
     let s = String(rawHtml || "");
-    s = s.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (full, attrs, body) => {
-      const a = String(attrs || "");
-      if (/\bsrc\s*=/i.test(a)) return full;
-      const typeM = /\btype\s*=\s*["']([^"']+)["']/i.exec(a);
-      const typ = typeM ? typeM[1].trim().toLowerCase() : "";
-      if (typ && typ !== "text/javascript" && typ !== "application/javascript" && typ !== "module") return full;
-      const jsText = String(body || "");
-      if (!jsText.trim()) return "";
-      const bUrl = URL.createObjectURL(new Blob([jsText], { type: "text/javascript" }));
-      _studioStageScriptBlobs.push(bUrl);
-      return (typ === "module")
-        ? ('<script type="module" src="' + bUrl + '"></scr' + 'ipt>')
-        : ('<script src="' + bUrl + '"></scr' + 'ipt>');
-    });
-    const meta = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src blob:; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\';">';
+    const meta = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' blob:; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\';">';
     if (/<meta[^>]+http-equiv\s*=\s*["']?content-security-policy/i.test(s)) {
-      s = s.replace(/<meta[^>]+http-equiv\s*=\s*["']?content-security-policy[^>]*>/i, meta);
-    } else if (/<head\b[^>]*>/i.test(s)) {
-      s = s.replace(/(<head\b[^>]*>)/i, "$1" + meta);
-    } else {
-      s = "<!doctype html><html><head>" + meta + "</head><body>" + s + "</body></html>";
+      return s.replace(/<meta[^>]+http-equiv\s*=\s*["']?content-security-policy[^>]*>/i, meta);
     }
-    return s;
+    if (/<head\b[^>]*>/i.test(s)) return s.replace(/(<head\b[^>]*>)/i, "$1" + meta);
+    return "<!doctype html><html><head>" + meta + "</head><body>" + s + "</body></html>";
+  }
+  function _loadStudioSandboxFrame(fr, htmlDoc) {
+    if (!fr) return;
+    const b = generateFrameNonce();
+    if (_pendingStudioSandbox.size > 16) {
+      const k = _pendingStudioSandbox.keys().next().value;
+      if (k) _pendingStudioSandbox.delete(k);
+    }
+    _pendingStudioSandbox.set(b, { frame: fr, html: _hardenStudioHtml(htmlDoc) });
+    fr.removeAttribute("srcdoc");
+    fr.src = "/sandbox/stage?b=" + encodeURIComponent(b);
   }
 
   /* ZERO AGENT-WRITTEN SCENES OR GAMES: Every creative scene/game/widget in Studio MUST come from
@@ -1366,7 +1366,7 @@
     const fr = $("renderFrame");
     if (shouldClose) {
       state.stageClosed = true;
-      if (fr) fr.srcdoc = _externalizeStudioSrcdoc(closedStagePlaceholderHtml(state.lastStageLabel || "Studio Stage"));
+      if (fr) _loadStudioSandboxFrame(fr, closedStagePlaceholderHtml(state.lastStageLabel || "Studio Stage"));
       $("studioResBadge").textContent = "Stage Closed & Unloaded (0 video CPU/RAM)";
     } else if (state.lastStageHtml) {
       state.stageClosed = false;
@@ -1386,7 +1386,7 @@
       const spec = RES_TARGETS[state.currentRes] || RES_TARGETS.fit;
       if (spec.w > 0) postToRenderFrame({ type: "helm-studio-res", w: spec.w, h: spec.h });
     };
-    fr.srcdoc = injectStudioBridge(code);
+    _loadStudioSandboxFrame(fr, injectStudioBridge(code));
     if (label) $("studioResBadge").textContent = `${label} · ${(RES_TARGETS[state.currentRes] || RES_TARGETS.fit).label}`;
   }
 
@@ -2899,7 +2899,7 @@
         const spec = RES_TARGETS[state.currentRes] || RES_TARGETS.fit;
         if (spec.w > 0) postToRenderFrame({ type: "helm-studio-res", w: spec.w, h: spec.h });
       };
-      fr.srcdoc = injectStudioBridge(htmlCode);
+      _loadStudioSandboxFrame(fr, injectStudioBridge(htmlCode));
     } else {
       finalize();
     }

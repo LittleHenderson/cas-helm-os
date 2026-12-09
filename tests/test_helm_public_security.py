@@ -671,6 +671,15 @@ def test_audit4_f1_studio_media_opaque_urls_and_no_unsafe_inline_script_csp():
         assert script_part, f"Missing script-src on {page}: {csp}"
         assert "'unsafe-inline'" not in script_part[0], f"unsafe-inline still in script-src on {page}: {csp}"
 
+    # Dedicated /sandbox/stage enforces opaque origin via HTTP CSP sandbox allow-scripts + form-action none + connect-src none
+    r_sb = client.get("/sandbox/stage", headers={"X-Forwarded-For": "198.51.100.219"})
+    assert r_sb.status_code == 200
+    sb_csp = r_sb.headers.get("content-security-policy", "")
+    assert "sandbox allow-scripts" in sb_csp
+    assert "form-action 'none'" in sb_csp
+    assert "connect-src 'none'" in sb_csp
+    assert "frame-ancestors 'self'" in sb_csp
+
     static_dir = ROOT_DIR / "helm_ui" / "static"
     for html_f in sorted(static_dir.glob("*.html")):
         txt = html_f.read_text(encoding="utf-8")

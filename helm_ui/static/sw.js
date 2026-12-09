@@ -1,8 +1,8 @@
 /* CAS-HELM OS Service Worker v4 (Network-First Static Assets — Instant Fresh Deploys) */
-const CACHE = "cas-helm-static-v8";
+const CACHE = "cas-helm-static-v9";
 const STATIC_ASSETS = [
   "/static/cockpit.css?v=20261208f",
-  "/static/cockpit.js?v=20261209b",
+  "/static/cockpit.js?v=20261209c",
   "/manifest.webmanifest"
 ];
 

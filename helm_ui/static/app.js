@@ -261,7 +261,7 @@ function _setMutedMsg(el, txt) {
           var fr = document.createElement("iframe");
           fr.className = "preview-frame";
           fr.setAttribute("sandbox", "allow-scripts");
-          fr.srcdoc = hardenPreviewSrcdoc(code);
+          loadPreviewInSandbox(fr, code);
           frameWrap.appendChild(fr);
           wrap.appendChild(frameWrap);
           prevBtn.textContent = "Hide Preview";
@@ -2598,19 +2598,30 @@ function _setMutedMsg(el, txt) {
     var s = String(raw || "").trim();
     return /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$/.test(s) && s.indexOf("..") === -1 ? s : fallback;
   }
-  function hardenPreviewSrcdoc(code) {
-    var meta = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src blob:; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\';">';
-    var s = String(code || "").replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, function (full, attrs, body) {
-      if (/\bsrc\s*=/i.test(String(attrs || ""))) return full;
-      if (!String(body || "").trim()) return "";
-      var bUrl = URL.createObjectURL(new Blob([String(body)], { type: "text/javascript" }));
-      return '<script src="' + bUrl + '"></scr' + 'ipt>';
-    });
+  var _pendingAppSandbox = {};
+  window.addEventListener("message", function (ev) {
+    var d = ev && ev.data;
+    if (!d || d.type !== "helm-sandbox-ready" || typeof d.b !== "string") return;
+    var entry = _pendingAppSandbox[d.b];
+    if (!entry || !entry.frame || ev.source !== entry.frame.contentWindow) return;
+    delete _pendingAppSandbox[d.b];
+    try { entry.frame.contentWindow.postMessage({ type: "helm-sandbox-load", b: d.b, html: entry.html }, "*"); } catch (_) {}
+  });
+  function loadPreviewInSandbox(fr, code) {
+    var meta = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' blob:; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\';">';
+    var s = String(code || "");
     if (/<meta[^>]+http-equiv\s*=\s*["']?content-security-policy/i.test(s)) {
-      return s.replace(/<meta[^>]+http-equiv\s*=\s*["']?content-security-policy[^>]*>/i, meta);
+      s = s.replace(/<meta[^>]+http-equiv\s*=\s*["']?content-security-policy[^>]*>/i, meta);
+    } else if (/<head\b[^>]*>/i.test(s)) {
+      s = s.replace(/(<head\b[^>]*>)/i, "$1" + meta);
+    } else {
+      s = "<!doctype html><html><head>" + meta + "</head><body>" + s + "</body></html>";
     }
-    if (/<head\b[^>]*>/i.test(s)) return s.replace(/(<head\b[^>]*>)/i, "$1" + meta);
-    return "<!doctype html><html><head>" + meta + "</head><body>" + s + "</body></html>";
+    var arr = new Uint8Array(16);
+    if (window.crypto && typeof window.crypto.getRandomValues === "function") window.crypto.getRandomValues(arr);
+    var b = Array.from(arr, function (x) { return x.toString(16).padStart(2, "0"); }).join("");
+    _pendingAppSandbox[b] = { frame: fr, html: s };
+    fr.src = "/sandbox/stage?b=" + encodeURIComponent(b);
   }
 
   function wireCreatorAndSurgeryTabs() {

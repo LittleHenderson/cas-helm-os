@@ -1,77 +1,29 @@
   (() => {
     // Never append credentials to URLs; LAN sessions use HttpOnly SameSite=Strict cookies.
     const api = (p) => p;
-    const _STRICT_SRCDOC_CSP = "default-src 'none'; script-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none';";
-    let _activeStageScriptBlobs = [];
-    function _revokeStageScriptBlobs() {
-      while (_activeStageScriptBlobs.length > 0) {
-        const u = _activeStageScriptBlobs.pop();
-        try { URL.revokeObjectURL(u); } catch (_) {}
+    const _STRICT_SRCDOC_CSP = "default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none';";
+    const _pendingSandboxLoads = new Map();
+    window.addEventListener("message", (ev) => {
+      const d = ev && ev.data;
+      if (!d || d.type !== "helm-sandbox-ready" || typeof d.b !== "string") return;
+      const entry = _pendingSandboxLoads.get(d.b);
+      if (!entry || !entry.frame || ev.source !== entry.frame.contentWindow) return;
+      _pendingSandboxLoads.delete(d.b);
+      try {
+        entry.frame.contentWindow.postMessage({ type: "helm-sandbox-load", b: d.b, html: entry.html }, "*");
+      } catch (_) {}
+    });
+    function _newSandboxBootToken() {
+      const arr = new Uint8Array(16);
+      if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+        window.crypto.getRandomValues(arr);
+      } else {
+        for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
       }
+      return Array.from(arr, (x) => x.toString(16).padStart(2, "0")).join("");
     }
-    function _hardenSrcdocHtml(rawHtml, keepPreviousBlobs) {
-      if (!keepPreviousBlobs) _revokeStageScriptBlobs();
+    function _hardenSrcdocHtml(rawHtml) {
       let s = String(rawHtml || "");
-      const blobUrls = [];
-      // 1. Externalize every inline <script>...</script> to a strict blob: JS URL (zero 'unsafe-inline' needed!)
-      s = s.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (full, attrs, body) => {
-        const a = String(attrs || "");
-        if (/\bsrc\s*=/i.test(a)) return full;
-        const typeM = /\btype\s*=\s*["']([^"']+)["']/i.exec(a);
-        const typ = typeM ? typeM[1].trim().toLowerCase() : "";
-        if (typ && typ !== "text/javascript" && typ !== "application/javascript" && typ !== "module") {
-          return full;
-        }
-        const jsText = String(body || "");
-        if (!jsText.trim()) return "";
-        const bUrl = URL.createObjectURL(new Blob([jsText], { type: "text/javascript" }));
-        blobUrls.push(bUrl);
-        return (typ === "module")
-          ? ('<script type="module" src="' + bUrl + '"></scr' + 'ipt>')
-          : ('<script src="' + bUrl + '"></scr' + 'ipt>');
-      });
-
-      // 2. Lift any legacy inline HTML event handler attributes (e.g. onclick="fn()") into a blob: addEventListener script
-      const liftedLines = [];
-      let evSeq = 0;
-      const _decodeHtmlAttr = (v) => String(v || "")
-        .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
-        .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-      s = s.replace(/<([a-z][a-z0-9-]*)\b([^>]*)>/gi, (tagFull, tagName, rawAttrs) => {
-        if (!/\bon(?:click|change|input|keydown|keyup|mousedown|mouseup|mouseover|mouseout|focus|blur)\s*=/i.test(rawAttrs)) {
-          return tagFull;
-        }
-        let attrsOut = rawAttrs;
-        let evId = "";
-        attrsOut = attrsOut.replace(/\s+on(click|change|input|keydown|keyup|mousedown|mouseup|mouseover|mouseout|focus|blur)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi, (_m, evName, dq, sq) => {
-          const code = _decodeHtmlAttr(dq !== undefined ? dq : sq).trim();
-          if (!code) return "";
-          if (!evId) evId = "hev_" + (evSeq++);
-          liftedLines.push(
-            '(function(){var _el=document.querySelector(\'[data-helm-ev="' + evId + '"]\');'
-            + 'if(_el){_el.addEventListener("' + evName.toLowerCase() + '",function(event){' + code + '});}})();'
-          );
-          return "";
-        });
-        if (evId) {
-          attrsOut = attrsOut + ' data-helm-ev="' + evId + '"';
-        }
-        return "<" + tagName + attrsOut + ">";
-      });
-      if (liftedLines.length > 0) {
-        const liftJs = 'window.addEventListener("DOMContentLoaded",function(){\n' + liftedLines.join("\n") + '\n});';
-        const liftUrl = URL.createObjectURL(new Blob([liftJs], { type: "text/javascript" }));
-        blobUrls.push(liftUrl);
-        const liftTag = '<script src="' + liftUrl + '"></scr' + 'ipt>';
-        if (/<\/body>/i.test(s)) {
-          s = s.replace(/<\/body>/i, liftTag + "</body>");
-        } else {
-          s = s + liftTag;
-        }
-      }
-      _activeStageScriptBlobs.push(...blobUrls);
-
-      // 3. Enforce strict meta CSP (script-src blob:, form-action 'none', connect-src 'none')
       const meta = '<meta http-equiv="Content-Security-Policy" content="' + _STRICT_SRCDOC_CSP + '">';
       if (/<meta[^>]+http-equiv\s*=\s*["']?content-security-policy/i.test(s)) {
         return s.replace(/<meta[^>]+http-equiv\s*=\s*["']?content-security-policy[^>]*>/i, meta);
@@ -83,6 +35,17 @@
         return s.replace(/(<html\b[^>]*>)/i, "$1<head>" + meta + "</head>");
       }
       return "<!doctype html><html><head>" + meta + "</head><body>" + s + "</body></html>";
+    }
+    function _loadIntoIsolatedSandbox(targetFrame, rawHtml) {
+      if (!targetFrame) return;
+      const b = _newSandboxBootToken();
+      if (_pendingSandboxLoads.size > 16) {
+        const firstKey = _pendingSandboxLoads.keys().next().value;
+        if (firstKey) _pendingSandboxLoads.delete(firstKey);
+      }
+      _pendingSandboxLoads.set(b, { frame: targetFrame, html: _hardenSrcdocHtml(rawHtml) });
+      targetFrame.removeAttribute("srcdoc");
+      targetFrame.src = "/sandbox/stage?b=" + encodeURIComponent(b);
     }
 
     const calm = document.getElementById("calmCanvas");
@@ -1262,7 +1225,7 @@
       syncCard.classList.remove("open");
       calm.classList.remove("hidden");
       _rotateStageCapability("untrusted_generated");
-      frame.srcdoc = "<!doctype html><html><body style='background:#05080f'></body></html>";
+      frame.removeAttribute("srcdoc"); frame.src = "about:blank";
       whisper.textContent = "";
       etaLine.textContent = "";
       const wrb = document.getElementById("webResultsBox");
@@ -1414,7 +1377,7 @@
         calm.classList.add("hidden");
         stage.classList.add("open");
       _rotateStageCapability("untrusted_generated");
-        frame.srcdoc = _hardenSrcdocHtml(data.html || "");
+        _loadIntoIsolatedSandbox(frame, data.html || "");
         return true;
       } catch (err) {
         orb.classList.remove("working");
@@ -1510,7 +1473,7 @@
         calm.classList.add("hidden");
         stage.classList.add("open");
       _rotateStageCapability("untrusted_generated");
-        frame.srcdoc = _hardenSrcdocHtml(d.html || "");
+        _loadIntoIsolatedSandbox(frame, d.html || "");
         whisper.textContent = "Remade " + (d.title || target) + " live into HELM FWSP weights!";
       } catch (err) {
         orb.classList.remove("working");
@@ -1892,7 +1855,7 @@
         calm.classList.add("hidden");
         stage.classList.add("open");
       _rotateStageCapability("untrusted_generated");
-        frame.srcdoc = _hardenSrcdocHtml(data.html || "");
+        _loadIntoIsolatedSandbox(frame, data.html || "");
       } catch (err) {
         orb.classList.remove("working");
         stopClock();
@@ -2084,7 +2047,7 @@
       const _stageDoc = (activeStageRole === "trusted_lantern_studio" && cap)
         ? lastLiveGeneratedHtml.split("__HELM_LANTERN_CAP__").join(cap)
         : lastLiveGeneratedHtml;
-      frame.srcdoc = _hardenSrcdocHtml(_stageDoc);
+      _loadIntoIsolatedSandbox(frame, _stageDoc);
     }
 
     function applyNeuralVoiceSwitch(action) {
@@ -2867,7 +2830,7 @@
             const ifr = document.createElement("iframe");
             ifr.className = "helm-cw-frame";
             ifr.setAttribute("sandbox", "allow-scripts");
-            ifr.srcdoc = _hardenSrcdocHtml(String(w.html), true);
+            _loadIntoIsolatedSandbox(ifr, String(w.html));
             box.appendChild(ifr);
           } else {
             if (w.text) {
