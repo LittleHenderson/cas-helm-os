@@ -2599,8 +2599,16 @@ function _setMutedMsg(el, txt) {
     return /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$/.test(s) && s.indexOf("..") === -1 ? s : fallback;
   }
   function hardenPreviewSrcdoc(code) {
-    var meta = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\';">';
-    var s = String(code || "");
+    var meta = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src blob:; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\';">';
+    var s = String(code || "").replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, function (full, attrs, body) {
+      if (/\bsrc\s*=/i.test(String(attrs || ""))) return full;
+      if (!String(body || "").trim()) return "";
+      var bUrl = URL.createObjectURL(new Blob([String(body)], { type: "text/javascript" }));
+      return '<script src="' + bUrl + '"></scr' + 'ipt>';
+    });
+    if (/<meta[^>]+http-equiv\s*=\s*["']?content-security-policy/i.test(s)) {
+      return s.replace(/<meta[^>]+http-equiv\s*=\s*["']?content-security-policy[^>]*>/i, meta);
+    }
     if (/<head\b[^>]*>/i.test(s)) return s.replace(/(<head\b[^>]*>)/i, "$1" + meta);
     return "<!doctype html><html><head>" + meta + "</head><body>" + s + "</body></html>";
   }

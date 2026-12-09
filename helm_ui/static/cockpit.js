@@ -298,7 +298,39 @@
         out = out + bridgeBound;
       }
     }
-    return out;
+    return _externalizeStudioSrcdoc(out);
+  }
+
+  let _studioStageScriptBlobs = [];
+  function _externalizeStudioSrcdoc(rawHtml) {
+    while (_studioStageScriptBlobs.length > 0) {
+      const u = _studioStageScriptBlobs.pop();
+      try { URL.revokeObjectURL(u); } catch (_) {}
+    }
+    let s = String(rawHtml || "");
+    s = s.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (full, attrs, body) => {
+      const a = String(attrs || "");
+      if (/\bsrc\s*=/i.test(a)) return full;
+      const typeM = /\btype\s*=\s*["']([^"']+)["']/i.exec(a);
+      const typ = typeM ? typeM[1].trim().toLowerCase() : "";
+      if (typ && typ !== "text/javascript" && typ !== "application/javascript" && typ !== "module") return full;
+      const jsText = String(body || "");
+      if (!jsText.trim()) return "";
+      const bUrl = URL.createObjectURL(new Blob([jsText], { type: "text/javascript" }));
+      _studioStageScriptBlobs.push(bUrl);
+      return (typ === "module")
+        ? ('<script type="module" src="' + bUrl + '"></scr' + 'ipt>')
+        : ('<script src="' + bUrl + '"></scr' + 'ipt>');
+    });
+    const meta = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src blob:; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\';">';
+    if (/<meta[^>]+http-equiv\s*=\s*["']?content-security-policy/i.test(s)) {
+      s = s.replace(/<meta[^>]+http-equiv\s*=\s*["']?content-security-policy[^>]*>/i, meta);
+    } else if (/<head\b[^>]*>/i.test(s)) {
+      s = s.replace(/(<head\b[^>]*>)/i, "$1" + meta);
+    } else {
+      s = "<!doctype html><html><head>" + meta + "</head><body>" + s + "</body></html>";
+    }
+    return s;
   }
 
   /* ZERO AGENT-WRITTEN SCENES OR GAMES: Every creative scene/game/widget in Studio MUST come from
@@ -1319,7 +1351,8 @@
       + "</style></head><body><div class=\"card\"><div class=\"pill\">STAGE CLOSED &amp; UNLOADED (0 VIDEO CPU/RAM)</div>"
       + "<h3>" + escapeHtml(label || "Studio Stage Closed") + "</h3>"
       + "<p>Heavy video or canvas rendering is completely unloaded so HELM OS runs smoothly.</p>"
-      + "<button type=\"button\" onclick=\"parent.postMessage({nonce:'" + (state.frameNonce = generateFrameNonce()) + "',type:'helm-studio-reopen'},'*')\">&#x21BA; Reopen Stage</button></div></body></html>";
+      + "<button type=\"button\" id=\"reopenStageBtn\">&#x21BA; Reopen Stage</button></div>"
+      + "<script>document.getElementById('reopenStageBtn').addEventListener('click',function(){parent.postMessage({nonce:'" + (state.frameNonce = generateFrameNonce()) + "',type:'helm-studio-reopen'},'*');});</scr" + "ipt></body></html>";
   }
 
   function updateCloseStageBtn() {
@@ -1333,7 +1366,7 @@
     const fr = $("renderFrame");
     if (shouldClose) {
       state.stageClosed = true;
-      if (fr) fr.srcdoc = closedStagePlaceholderHtml(state.lastStageLabel || "Studio Stage");
+      if (fr) fr.srcdoc = _externalizeStudioSrcdoc(closedStagePlaceholderHtml(state.lastStageLabel || "Studio Stage"));
       $("studioResBadge").textContent = "Stage Closed & Unloaded (0 video CPU/RAM)";
     } else if (state.lastStageHtml) {
       state.stageClosed = false;
