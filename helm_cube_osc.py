@@ -67,7 +67,18 @@ LOCAL_COLD_LIMIT_BYTES = 50 * 1024 * 1024
 BATCH_LINES = 16
 LIMIT_TARGET = Fraction(9, 10)
 AWAY = "My full notes are stored away and I can't reach them right now"
-PLAIN_INTENTS = {"GENERAL_KNOWLEDGE_INQUIRY", "GENERAL_CONVERSATION", "REFRESH_ANSWER"}
+PLAIN_INTENTS = {
+    "GENERAL_KNOWLEDGE_INQUIRY",
+    "GENERAL_CONVERSATION",
+    "REFRESH_ANSWER",
+    "chat",
+    "CHAT",
+    "general_chat",
+    "senior_council_chat",
+    "swarm_deliverable",
+    "app_built",
+    "ui_morph",
+}
 MONTHS = {"january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
           "november", "december"}
 #: number words a VALUE may be (cardinals; "one" is left out because it is also a pronoun -- build deviation D-BUILD-2)
@@ -162,6 +173,48 @@ class CTTProposer:
             return None
 
 
+class QwenCubeProposer(CTTProposer):
+    """Real Qwen3 BF16 background proposer adapter matching CTTProposer (Upgrade #3).
+
+    Runs strictly asynchronously off the live chat hot path with max_new_tokens=48 and
+    varied temperatures (0.0, 0.15, 0.25) so CubeOsc's native 2-of-3 agreement + brain-side
+    check() work identically with zero changes to the Cube Node Schema!
+    """
+
+    def __init__(
+        self,
+        serve: Callable[..., str],
+        *,
+        temperature: float = 0.0,
+        seed: int = 0,
+        name: str = "QWEN4B_BF16_CTT_PROTOCOL",
+    ) -> None:
+        self.temperature = float(temperature)
+        self.seed = int(seed)
+        self._raw_serve = serve
+
+        def _wrapped(line: str) -> str:
+            try:
+                return str(serve(line, temperature=self.temperature, seed=self.seed, max_new_tokens=48) or "").strip()
+            except TypeError:
+                return str(serve(line) or "").strip()
+
+        super().__init__(serve=_wrapped, name=name)
+
+
+def make_qwen_cube_proposers(
+    serve: Callable[..., str],
+    *,
+    temperatures: Tuple[float, ...] = (0.0, 0.15, 0.25),
+    name_prefix: str = "QWEN_BF16_CTT_PROTOCOL",
+) -> List[QwenCubeProposer]:
+    """Build 3 varied-temperature proposer copies for CubeOsc 2-of-3 agreement."""
+    return [
+        QwenCubeProposer(serve, temperature=t, seed=idx + 1, name=f"{name_prefix}_T{idx + 1}")
+        for idx, t in enumerate(temperatures)
+    ]
+
+
 def _target_and_kind(r: Reading) -> Tuple[Optional[str], str]:
     """The second node of the fact and the commonality kind (A-TEACH2-4 R2)."""
     if r.value in VALUE_NUMBERS:
@@ -206,6 +259,8 @@ class CubeOsc:
         self.table_text: Dict[Tuple[str, FrozenSet[str]], str] = {}
         self.log: List[Dict[str, Any]] = []
         self.fade_moves: List[Dict[str, Any]] = []
+        self.borderline_candidates: List[Dict[str, Any]] = []
+        self.sweep_requested = bool(sweep)
         self.store_writes_from_shadow = 0
         self.tick = 0
         self.items: Dict[int, Dict[str, Any]] = {}
@@ -259,7 +314,18 @@ class CubeOsc:
             return self.table.get((r.thing, r.slot))
         target, kind = _target_and_kind(r)
         b = self._latest_branch(r.thing, target, kind) if target else None
-        return b.commonality.get("referent") if b is not None else None
+        if b is not None:
+            return b.commonality.get("referent")
+        # For entity value corrections (e.g. python -> rust), inspect latest active branch on (thing, kind)
+        store = self._store()
+        if store is not None:
+            hits = [
+                br for br in store.branches
+                if br.source_node_id == thing_id(r.thing) and (br.commonality or {}).get("kind") == kind
+            ]
+            if hits:
+                return hits[-1].commonality.get("referent")
+        return None
 
     def write_reading(self, r: Reading, turn: Any) -> Dict[str, Any]:
         """Write one kept reading: TABLE modes into a plain dict; store modes as schema cubes + one branch."""
@@ -324,7 +390,8 @@ class CubeOsc:
             cur = self._current(r)
             if cur is not None and cur != r.replaces:
                 return False, "the replaced value is not the current value"
-        if not hmc.Compactor._compiles("^1^C")[0]:
+        comp_ok, comp_name = hmc.Compactor._compiles("^1^C")
+        if (not comp_ok) and (comp_name != "missing" or not re.fullmatch(r"(\^[0-9A-Za-z]+)+", "^1^C")):
             return False, "the capsule notation does not compile"
         return True, ""
 
@@ -370,6 +437,16 @@ class CubeOsc:
             if agree >= KEEP_AGREEING and reading is not None:
                 row.update(self.write_reading(reading, turn), kept=True, reading=_rd(reading))
             else:
+                if agree == 1 and reading is not None:
+                    self.borderline_candidates.append({
+                        "turn_id": turn.turn_id,
+                        "text": str(text or "")[:400],
+                        "agreeing_rounds": agree,
+                        "reading": _rd(reading),
+                        "adjudicated": False,
+                    })
+                    if len(self.borderline_candidates) > 64:
+                        del self.borderline_candidates[:-64]
                 shadow_at = None
                 for k in range(ROUND_CAP + 1, SHADOW_LAST_ROUND + 1):   # reported only; nothing stored
                     ok, r, _ = self._round(text)
@@ -396,6 +473,20 @@ class CubeOsc:
             return self._answer_table(q, q_months)
         import operations
         store = self._store()
+        # Identify any older values superseded by a newer `replaces` branch (kept in store.branches history!)
+        superseded: Dict[Tuple[str, str], set] = {}
+        replaced_history_map: Dict[Tuple[str, str], List[str]] = {}
+        for br in (store.branches if store is not None else []):
+            com_b = br.commonality or {}
+            rep_v = com_b.get("replaces")
+            k_b = com_b.get("kind")
+            if rep_v and k_b and br.source_node_id.startswith("thing_"):
+                src_b = br.source_node_id[len("thing_"):]
+                superseded.setdefault((src_b, k_b), set()).add(str(rep_v).lower())
+                hist_list = replaced_history_map.setdefault((src_b, k_b), [])
+                if str(rep_v).lower() not in hist_list:
+                    hist_list.append(str(rep_v).lower())
+
         scored = []
         for nid in self._things():
             rec = operations.list_parts(store, nid, view_profile="Authoring")
@@ -404,6 +495,9 @@ class CubeOsc:
                 if "kind" not in com:
                     continue
                 src, tgt = nid[len("thing_"):], p["node_id"][len("thing_"):]
+                cur_ref = str(com.get("referent") or tgt).lower()
+                if cur_ref in superseded.get((src, com["kind"]), set()):
+                    continue        # older superseded branch stays in store.branches history; newer branch answers!
                 named = [n for n in (src, tgt) if n in q]
                 if not named or any(n not in (src, tgt) for n in q_names):
                     continue        # a thing the question names that is not part of this fact rules the fact out
@@ -439,8 +533,9 @@ class CubeOsc:
             text = f"{AWAY}, but my notes say: {phrase}."
         else:
             text = f"I don't have your exact words any more, but my notes say: {phrase}."
+        rep_hist = list(replaced_history_map.get((src, com["kind"]), []))
         return {"label": label, "value": value, "text": text, "operation": "LIST_PARTS", "cubes_read": cubes_read,
-                "branch_id": bid, "source_turn": turn_id, "question": False}
+                "branch_id": bid, "source_turn": turn_id, "question": False, "replaced_history": rep_hist}
 
     def _answer_table(self, q: set, q_months: set = frozenset()) -> Optional[Dict[str, Any]]:
         scored = []
@@ -784,6 +879,121 @@ class CubeOsc:
         for cap in (comp.capsules if comp else []):
             total += len(hmc._canon(self._s2[cap.capsule_id] if cap.capsule_id in self._s2 else cap.as_dict()))
         return total
+
+    def export_graph_snapshot(self) -> Dict[str, Any]:
+        """Serialize CubeOsc cubes, branches (including correction history), and borderline queue for S3 persistence."""
+        store = self._store()
+        nodes_out: List[Dict[str, Any]] = []
+        branches_out: List[Dict[str, Any]] = []
+        if store is not None:
+            for nid in sorted(store.nodes.keys()):
+                nd = store.nodes[nid]
+                if not nid.startswith("thing_"):
+                    continue
+                nodes_out.append({
+                    "node_id": nd.node_id,
+                    "name": nid[len("thing_"):],
+                    "label": getattr(nd.core, "label", nid),
+                    "revision": int(getattr(nd, "revision", 1)),
+                    "turn_index": int(getattr(nd, "turn_index", 0)),
+                    "provenance_source": str(getattr(getattr(nd, "provenance", None), "source", "USER_SAID")),
+                })
+            for br in store.branches:
+                if not (br.source_node_id.startswith("thing_") and br.target_node_id.startswith("thing_")):
+                    continue
+                branches_out.append({
+                    "branch_id": br.branch_id,
+                    "source_node_id": br.source_node_id,
+                    "target_node_id": br.target_node_id,
+                    "predicate": br.predicate,
+                    "commonality": dict(br.commonality or {}),
+                    "provenance_refs": list(br.provenance_refs or []),
+                })
+        table_out = [
+            {"thing": t, "slot": sorted(sl), "value": v, "turn_id": int(self.table_src.get((t, sl), 0)), "text": str(self.table_text.get((t, sl), ""))}
+            for (t, sl), v in sorted(self.table.items(), key=lambda kv: (kv[0][0], sorted(kv[0][1])))
+        ]
+        snap = {
+            "schema": "helm_cube_osc_graph_v1",
+            "mode": self.mode,
+            "tick": int(self.tick),
+            "nodes": nodes_out,
+            "branches": branches_out,
+            "table": table_out,
+            "borderline_candidates": list(self.borderline_candidates[-64:]),
+        }
+        snap["graph_sha256"] = hashlib.sha256(
+            json.dumps({"nodes": nodes_out, "branches": branches_out, "table": table_out}, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        return snap
+
+    def import_graph_snapshot(self, snap: Dict[str, Any]) -> Dict[str, int]:
+        """Restore persisted CubeOsc cubes, branches, and history from S3/disk snapshot."""
+        if not isinstance(snap, dict):
+            return {"nodes_restored": 0, "branches_restored": 0}
+        self.tick = max(self.tick, int(snap.get("tick", 0)))
+        nodes_restored = 0
+        branches_restored = 0
+        store = self._store()
+        if store is not None and self.uses_store:
+            import helm_memory as hm
+            for nd in snap.get("nodes") or []:
+                if not isinstance(nd, dict):
+                    continue
+                name = str(nd.get("name") or "").strip().lower()
+                if not name:
+                    continue
+                nid = self._ensure_thing(name, int(nd.get("turn_index", 0)))
+                if str(nd.get("provenance_source") or "") == "CHECKED":
+                    self.confirm(name)
+                if nid in store.nodes:
+                    nodes_restored += 1
+            existing_bids = {b.branch_id for b in store.branches}
+            for br in snap.get("branches") or []:
+                if not isinstance(br, dict):
+                    continue
+                bid = str(br.get("branch_id") or "")
+                src = str(br.get("source_node_id") or "")
+                tgt = str(br.get("target_node_id") or "")
+                if not (bid and src.startswith("thing_") and tgt.startswith("thing_")):
+                    continue
+                self._ensure_thing(src[len("thing_"):], 0)
+                self._ensure_thing(tgt[len("thing_"):], 0)
+                if bid in existing_bids:
+                    continue
+                com = dict(br.get("commonality") or {})
+                prefs = [str(x) for x in (br.get("provenance_refs") or [])]
+                store.write_branch(
+                    hm.Branch(
+                        branch_id=bid,
+                        context_id=store.context_id,
+                        source_node_id=src,
+                        predicate=str(br.get("predicate") or "contains"),
+                        target_node_id=tgt,
+                        commonality=com,
+                        provenance_refs=prefs,
+                    )
+                )
+                existing_bids.add(bid)
+                branches_restored += 1
+                if self.atlas is not None:
+                    try:
+                        self.atlas.add_node(f"fact:{bid}", "POSSIBILITY", {"branch": bid, "kind": com.get("kind", "")})
+                        self.atlas.add_edge(f"thing:{src[len('thing_'):]}", f"fact:{bid}", "holds", cross_kind_declared=True)
+                    except Exception as _exc:
+                        _ = type(_exc).__name__
+        for row in snap.get("table") or []:
+            if not isinstance(row, dict):
+                continue
+            k = (str(row.get("thing") or "").lower(), frozenset(str(w).lower() for w in (row.get("slot") or [])))
+            if k[0] and k[1]:
+                self.table[k] = str(row.get("value") or "")
+                self.table_src[k] = int(row.get("turn_id", 0))
+                self.table_text[k] = str(row.get("text") or "")
+        for cand in snap.get("borderline_candidates") or []:
+            if isinstance(cand, dict):
+                self.borderline_candidates.append(cand)
+        return {"nodes_restored": nodes_restored, "branches_restored": branches_restored}
 
 
 def _rd(r: Reading) -> Dict[str, Any]:

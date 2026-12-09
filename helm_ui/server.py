@@ -6108,7 +6108,19 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
     async def api_studio_cognitive_organs(request: Request):
         """Return fixed local telemetry DTO in public mode (zero gateway calls); live GPU gateway X-Ray requires owner auth."""
         owner_ok = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
-        _ORGAN_KEYS = ("cjt_ctt", "cube_osc", "rpm", "rpa", "noetic_lacunarity", "meta_valve")
+        _ORGAN_KEYS = (
+            "cjt_ctt",
+            "valve_guards",
+            "cube_osc",
+            "rpm",
+            "rpa",
+            "noetic_lacunarity",
+            "meta_valve",
+            "unity_eye_receipt_gate",
+            "wide_recipe_coprocessor",
+            "hierarchy_tier_breakdown",
+            "cognitive_turns_observed",
+        )
 
         def _pick_organs(src: Dict[str, Any]) -> Dict[str, Any]:
             return {k: src[k] for k in _ORGAN_KEYS if k in src}

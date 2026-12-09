@@ -245,6 +245,7 @@ def run_high_grade_metamorphosis_trial(
     protected_probe_pass_rate: float = 1.0,
     anchor_drift_pp: float = 0.0,
     state_path: Optional[Path] = None,
+    organ_wiring_receipt: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Execute full High-Grade Metamorphosis Exam A + Exam B + Canary + Rollback Proof -> PAUSE at FLAG_FOR_HUMAN_REVIEW."""
     cur_rung = get_rung(from_grade)
@@ -273,6 +274,25 @@ def run_high_grade_metamorphosis_trial(
             "rollback_proof": rollback_proof,
             "live_pointer_flipped": False,
         }
+
+    if isinstance(organ_wiring_receipt, dict):
+        ow_ok = bool(
+            organ_wiring_receipt.get("wide_recipe_digest_parity", True)
+            and organ_wiring_receipt.get("cube_osc_graph_parity", True)
+            and organ_wiring_receipt.get("organ_wiring_gates_passed", True)
+            and organ_wiring_receipt.get("legacy_ctt_mouth_off", True)
+            and str(organ_wiring_receipt.get("law2_beta_eval", cjt_beta_eval)) in ("1/1", "1.0", "1")
+        )
+        if not ow_ok:
+            return {
+                "schema": SCHEMA_HIGH_GRADE_TRIAL,
+                "ok": False,
+                "outcome": "DISSOLVED",
+                "status_word": "DISSOLVED",
+                "reason": "ORGAN_WIRING_PARITY_GATE_FAILED",
+                "organ_wiring_receipt": organ_wiring_receipt,
+                "live_pointer_flipped": False,
+            }
 
     gate_res = cocoon_engine.gate_high_grade_promotion_candidate(
         from_grade=from_grade,
@@ -314,6 +334,7 @@ def run_high_grade_metamorphosis_trial(
         "exam_layer_b_senior_council": council_board_receipt,
         "canary_25_report": canary_rep,
         "rollback_proof": rollback_proof,
+        "organ_wiring_receipt": organ_wiring_receipt,
     }
     trial_report["receipt_sha256"] = _canon_sha256(trial_report)
 

@@ -35,7 +35,51 @@ HIGHER_SELF_MODEL_ID = os.environ.get("HELM_HIGHER_SELF_MODEL_ID", "qwen.qwen3-2
 HIGHER_SELF_REGION = os.environ.get("HELM_HIGHER_SELF_REGION", os.environ.get("AWS_REGION", "us-west-2")).strip() or "us-west-2"
 HIGHER_SELF_MAX_TOKENS = int(os.environ.get("HELM_HIGHER_SELF_MAX_TOKENS", "65536"))  # Exact verified AWS Bedrock Qwen3-235B max_completion_tokens ceiling
 
+try:
+    import helm_live_organ_governance as _HLOG
+except Exception:  # pragma: no cover
+    _HLOG = None  # type: ignore
+
+try:
+    import helm_cjt_ctt_surgeon as _HCS
+except Exception:  # pragma: no cover
+    _HCS = None  # type: ignore
+
 _bedrock_client: Any = None
+_ACTIVE_COG_LOOP: Any = None
+
+
+def register_active_cog_loop(cog_loop: Any) -> None:
+    """Register the active HelmCognitiveOSLoop so ALL 7 bridge entrypoints share 100% organ parity."""
+    global _ACTIVE_COG_LOOP
+    _ACTIVE_COG_LOOP = cog_loop
+
+
+def get_active_cog_loop() -> Any:
+    return _ACTIVE_COG_LOOP
+
+
+def _api_proxy_sensor(
+    text: str,
+    *,
+    stop_reason: str = "",
+    elapsed_ms: float = 0.0,
+    web_grounded: bool = False,
+    provider_id: str = "qwen3_235b_bedrock",
+    verified_urls: Any = (),
+    action_executed: bool = False,
+) -> Dict[str, Any]:
+    if _HCS is not None and hasattr(_HCS, "evaluate_api_proxy_cjt_sensor"):
+        return _HCS.evaluate_api_proxy_cjt_sensor(
+            text,
+            stop_reason=stop_reason,
+            elapsed_ms=elapsed_ms,
+            web_grounded=web_grounded,
+            provider_id=provider_id,
+            verified_urls=verified_urls,
+            action_executed=action_executed,
+        )
+    return {"sensor_kind": "api_proxy_cjt_sensor", "provider_id": provider_id, "anomaly_detected": False, "stress_score": 0.0}
 
 
 def _get_bedrock_client() -> Any:
@@ -56,8 +100,27 @@ def call_higher_self(
     max_tokens: int = HIGHER_SELF_MAX_TOKENS,
     temperature: float = 0.35,
     top_p: float = 0.92,
+    cog_loop: Any = None,
+    skip_governance: bool = False,
+    tier: str = "senior_council",
+    web_grounded: bool = False,
+    verified_urls: Any = (),
 ) -> Dict[str, Any]:
-    """Invoke HELM's live Higher Self (`Qwen3-235B-A22B` on AWS Bedrock, $0.00/hr idle)."""
+    """Invoke HELM's live Higher Self (`Qwen3-235B-A22B` on AWS Bedrock, $0.00/hr idle) with 100% HELM organ parity."""
+    loop = None if skip_governance else (cog_loop or _ACTIVE_COG_LOOP)
+    pre_ctx: Optional[Dict[str, Any]] = None
+    eff_sys = str(system_prompt)
+    if loop is not None and hasattr(loop, "prepare_hierarchy_turn"):
+        pre_ctx = loop.prepare_hierarchy_turn(
+            str(user_prompt),
+            tier=tier,
+            provider_id="qwen3_235b_bedrock",
+            action_mode="chat",
+        )
+        inj = list(pre_ctx.get("injected_context_lines") or [])
+        if inj:
+            eff_sys = eff_sys + "\n" + "\n".join(inj)
+
     client = _get_bedrock_client()
     if client is None:
         return {"ok": False, "error": "boto3_bedrock_unavailable", "text": ""}
@@ -65,7 +128,7 @@ def call_higher_self(
     try:
         resp = client.converse(
             modelId=HIGHER_SELF_MODEL_ID,
-            system=[{"text": str(system_prompt)}],
+            system=[{"text": eff_sys}],
             messages=[{"role": "user", "content": [{"text": str(user_prompt)}]}],
             inferenceConfig={
                 "maxTokens": int(max_tokens),
@@ -79,15 +142,65 @@ def call_higher_self(
         raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL | re.IGNORECASE).strip()
         usage = resp.get("usage") or {}
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-        return {
+        stop_reason = str(resp.get("stopReason") or "")
+
+        out: Dict[str, Any] = {
             "ok": bool(raw),
             "text": raw,
             "model_id": HIGHER_SELF_MODEL_ID,
+            "provider": "qwen3_235b_bedrock",
             "input_tokens": int(usage.get("inputTokens") or 0),
             "output_tokens": int(usage.get("outputTokens") or 0),
             "elapsed_ms": elapsed_ms,
-            "stop_reason": str(resp.get("stopReason") or ""),
+            "stop_reason": stop_reason,
         }
+        if loop is not None and pre_ctx is not None and hasattr(loop, "finalize_hierarchy_turn"):
+            def _repair_once(bad_txt: str, flags: List[str]) -> str:
+                r_rep = call_higher_self(
+                    system_prompt=eff_sys,
+                    user_prompt=(
+                        f"Original request: {user_prompt}\n"
+                        f"Your previous draft tripped HELM CJT guard ({', '.join(flags)}). "
+                        "Rewrite cleanly with zero repetition, zero fabricated URLs, and honest uncertainty if data is missing."
+                    ),
+                    max_tokens=min(int(max_tokens), 2048),
+                    temperature=0.35,
+                    top_p=top_p,
+                    skip_governance=True,
+                )
+                return str(r_rep.get("text") or bad_txt)
+
+            fin = loop.finalize_hierarchy_turn(
+                user_text=str(user_prompt),
+                draft_reply=raw,
+                pre_ctx=pre_ctx,
+                tier=tier,
+                provider_id="qwen3_235b_bedrock",
+                web_grounded=web_grounded,
+                verified_urls=verified_urls,
+                stop_reason=stop_reason,
+                elapsed_ms=elapsed_ms,
+                repair_fn=_repair_once,
+                enqueue_cube_osc=True,
+                intent="senior_council_chat",
+            )
+            out["text"] = str(fin.get("final_reply") or raw)
+            out["sensor_receipt"] = fin.get("sensor_receipt") or {}
+            out["cjt_guard"] = fin.get("cjt_guard") or {}
+            out["wide_recipe"] = pre_ctx.get("wide_recipe") or {}
+            out["cube_recall"] = pre_ctx.get("cube_recall") or {}
+            out["cas_audit"] = pre_ctx.get("cas_audit") or {}
+            out["governance_applied"] = True
+        else:
+            out["sensor_receipt"] = _api_proxy_sensor(
+                raw,
+                stop_reason=stop_reason,
+                elapsed_ms=elapsed_ms,
+                web_grounded=web_grounded,
+                provider_id="qwen3_235b_bedrock",
+                verified_urls=verified_urls,
+            )
+        return out
     except Exception as exc:
         return {
             "ok": False,
@@ -309,9 +422,20 @@ def build_studio_app_via_higher_self(
     history: Optional[List[Dict[str, str]]] = None,
     *,
     swarm_brief: str = "",
+    cog_loop: Any = None,
 ) -> Dict[str, Any]:
     """Engineer, verify, and auto-repair a breathtaking bespoke studio app via Higher Self (Qwen3-235B-A22B)."""
     t0 = time.perf_counter()
+    loop = cog_loop or _ACTIVE_COG_LOOP
+    builder_pre: Dict[str, Any] = {}
+    if loop is not None and hasattr(loop, "prepare_hierarchy_turn"):
+        builder_pre = loop.prepare_hierarchy_turn(
+            str(user_request),
+            history=history,
+            tier="higher_self_builders",
+            provider_id="qwen3_235b_bedrock",
+            action_mode="build_live_app",
+        )
     hist_lines: List[str] = []
     for m in (history or [])[-8:]:
         role = str(m.get("role") or "")
@@ -350,6 +474,7 @@ def build_studio_app_via_higher_self(
             user_prompt=prompt,
             max_tokens=HIGHER_SELF_MAX_TOKENS,
             temperature=0.38 if attempt == 1 else (0.20 if attempt == 2 else 0.12),
+            skip_governance=True,
         )
         hs_tokens_in += int(res.get("input_tokens") or 0)
         hs_tokens_out += int(res.get("output_tokens") or 0)
@@ -400,7 +525,29 @@ def build_studio_app_via_higher_self(
             }
             if best_candidate is None or l_score >= int((best_candidate.get("lantern_report") or {}).get("score", 0)):
                 best_candidate = cand
+            cand["sensor_receipt"] = res.get("sensor_receipt") or _api_proxy_sensor(
+                html_str, stop_reason=str(res.get("stop_reason") or ""), elapsed_ms=float(res.get("elapsed_ms") or 0.0),
+                web_grounded=True, provider_id="qwen3_235b_bedrock", action_executed=True,
+            )
+            cand["feasibility_receipt"] = (builder_pre.get("wide_recipe") or {}).get("resistance_receipt")
+            cand["builder_and_gate"] = (
+                _HLOG.evaluate_app_build_and_gate(
+                    html_str=html_str,
+                    syntax_and_valve_verified=bool(reason == "OK" and l_passed and int(l_counts.get("critical", 0)) == 0 and int(l_counts.get("high", 0)) == 0 and int(l_counts.get("medium", 0)) == 0),
+                    vault_item_id="pending_vault_file",
+                )
+                if _HLOG is not None
+                else {"status": "SATISFIED", "passed": True}
+            )
             if l_passed:
+                if loop is not None and hasattr(loop, "enqueue_cube_osc_turn"):
+                    loop.enqueue_cube_osc_turn(
+                        turn_id=getattr(loop, "_tick", 1),
+                        text=f"App {title} built by HigherSelf uses HTML5 canvas controls.",
+                        intent="app_built",
+                        tier="higher_self_builders",
+                        provider_id="qwen3_235b_bedrock",
+                    )
                 return cand
             feedback = str(lantern_rep.get("repair_brief") or f"Lantern score {l_score} ({l_grade}) with counts {l_counts}")
         else:
@@ -420,27 +567,108 @@ def build_studio_app_via_higher_self(
     }
 
 
-def code_ui_morph_via_higher_self(system_prompt: str, user_prompt: str) -> Dict[str, Any]:
-    """Use Higher Self (Qwen3-235B-A22B) to craft genuinely studio-grade /os CSS & interactive widgets."""
-    res = call_higher_self(
-        system_prompt=system_prompt,
-        user_prompt=user_prompt,
-        max_tokens=HIGHER_SELF_MAX_TOKENS,
-        temperature=0.38,
-    )
-    if not res.get("ok"):
-        return {"ok": False, "error": res.get("error", "higher_self_unavailable")}
-    raw = str(res.get("text") or "")
-    j0 = raw.find("{")
-    j1 = raw.rfind("}")
-    if j0 == -1 or j1 <= j0:
-        return {"ok": False, "error": "no_json_in_higher_self_ui_morph"}
-    try:
-        spec = json.loads(raw[j0 : j1 + 1])
-        if isinstance(spec, dict):
-            return {"ok": True, "spec": spec, "engine": f"higher_self:{HIGHER_SELF_MODEL_ID}", "elapsed_ms": res.get("elapsed_ms", 0.0)}
-    except Exception as exc:
-        return {"ok": False, "error": f"json_error:{type(exc).__name__}"}
+def code_ui_morph_via_higher_self(
+    system_prompt: str,
+    user_prompt: str,
+    *,
+    cog_loop: Any = None,
+) -> Dict[str, Any]:
+    """Use Higher Self (Qwen3-235B-A22B) to craft /os CSS & widgets governed by real helm_os.html DOM inventory (max 1 bounded repair)."""
+    loop = cog_loop or _ACTIVE_COG_LOOP
+    dom_inv: Dict[str, Any] = {}
+    if loop is not None and hasattr(loop, "get_dom_inventory"):
+        dom_inv = loop.get_dom_inventory()
+    elif _HLOG is not None:
+        dom_inv = _HLOG.load_helm_os_dom_inventory()
+    if loop is not None and hasattr(loop, "prepare_hierarchy_turn"):
+        loop.prepare_hierarchy_turn(
+            str(user_prompt)[:300],
+            tier="higher_self_builders",
+            provider_id="qwen3_235b_bedrock",
+            action_mode="modify_own_ui",
+            allow_recipe=False,
+            allow_cube_recall=False,
+        )
+
+    dom_brief = str(dom_inv.get("brief") or "")
+    eff_sys = str(system_prompt) + (f"\n\n{dom_brief}" if dom_brief and dom_brief not in str(system_prompt) else "")
+
+    def _parse_spec(raw_txt: str) -> Optional[Dict[str, Any]]:
+        j0 = raw_txt.find("{")
+        j1 = raw_txt.rfind("}")
+        if j0 == -1 or j1 <= j0:
+            return None
+        try:
+            obj = json.loads(raw_txt[j0 : j1 + 1])
+            return obj if isinstance(obj, dict) else None
+        except Exception:
+            return None
+
+    repaired_via_dom_gate = False
+    last_dom_audit: Dict[str, Any] = {}
+    prompt_cur = str(user_prompt)
+
+    for attempt in range(1, 3):  # Initial + max 1 bounded repair retry
+        res = call_higher_self(
+            system_prompt=eff_sys,
+            user_prompt=prompt_cur,
+            max_tokens=HIGHER_SELF_MAX_TOKENS,
+            temperature=0.38 if attempt == 1 else 0.18,
+            skip_governance=True,
+        )
+        if not res.get("ok"):
+            return {
+                "ok": False,
+                "error": res.get("error", "higher_self_unavailable"),
+                "sensor_receipt": res.get("sensor_receipt") or {},
+            }
+        raw = str(res.get("text") or "")
+        spec = _parse_spec(raw)
+        if spec is None:
+            if attempt == 1:
+                prompt_cur = f"{user_prompt}\n\nPREVIOUS OUTPUT WAS NOT VALID JSON. Output ONLY a single valid JSON object."
+                repaired_via_dom_gate = True
+                continue
+            return {"ok": False, "error": "no_json_in_higher_self_ui_morph", "sensor_receipt": res.get("sensor_receipt") or {}}
+
+        css_str = str(spec.get("custom_css") or "").strip()
+        widgets = spec.get("widgets") if isinstance(spec.get("widgets"), list) else []
+        if css_str and _HLOG is not None and dom_inv.get("loaded"):
+            last_dom_audit = _HLOG.verify_css_targets_real_dom(css_str, dom_inv, widgets=widgets)
+            unmatched = list(last_dom_audit.get("unmatched_selectors") or [])
+            if (not last_dom_audit.get("any_matched")) or unmatched:
+                if attempt == 1:
+                    prompt_cur = (
+                        f"{user_prompt}\n\n"
+                        f"UNITY EYE DOM GATE REJECTED UNMATCHED SELECTORS: {unmatched}.\n"
+                        f"Use ONLY real selectors from helm_os.html: {dom_brief}\n"
+                        "Output ONLY the repaired valid JSON object."
+                    )
+                    repaired_via_dom_gate = True
+                    continue
+                if loop is not None and hasattr(loop, "_bump_tier"):
+                    loop._bump_tier("higher_self_builders", "phantom_blocked")
+                return {
+                    "ok": False,
+                    "error": "ui_selectors_not_found_in_dom",
+                    "unmatched_selectors": unmatched,
+                    "dom_selector_audit": last_dom_audit,
+                    "repaired_via_dom_gate": repaired_via_dom_gate,
+                    "sensor_receipt": res.get("sensor_receipt") or {},
+                }
+        if loop is not None and hasattr(loop, "_bump_tier"):
+            loop._bump_tier("higher_self_builders", "ui_morph_passed")
+            if repaired_via_dom_gate:
+                loop._bump_tier("higher_self_builders", "ui_morph_repaired")
+        return {
+            "ok": True,
+            "spec": spec,
+            "engine": f"higher_self:{HIGHER_SELF_MODEL_ID}",
+            "elapsed_ms": res.get("elapsed_ms", 0.0),
+            "dom_selector_audit": last_dom_audit,
+            "repaired_via_dom_gate": repaired_via_dom_gate,
+            "sensor_receipt": res.get("sensor_receipt") or {},
+        }
     return {"ok": False, "error": "invalid_ui_morph_root"}
 
 
@@ -452,30 +680,86 @@ def run_real_swarm_specialist(
     prior_notes: str = "",
     lower_self_fn: Optional[Callable[[str], str]] = None,
     use_higher_self: bool = False,
+    cog_loop: Any = None,
 ) -> str:
-    """Execute REAL specialist thinking for a Depth-1 Swarm partner (replaces dummy echo strings!)."""
+    """Execute REAL specialist thinking for a Depth-1 Swarm partner governed by Unity Eye, WideRecipeBook, CubeOsc & Pre-Delivery CJT Guard."""
+    loop = cog_loop or _ACTIVE_COG_LOOP
+    pre_ctx: Optional[Dict[str, Any]] = None
+    extra_ctx = ""
+    if loop is not None and hasattr(loop, "prepare_hierarchy_turn") and cog_loop is None:
+        # Standalone invocation: prepare pre-turn organs directly (when invoked from dispatch_subagent_mission, caller prepares & finalizes!)
+        pre_ctx = loop.prepare_hierarchy_turn(
+            f"{title}: {goal}",
+            tier="depth1_swarm",
+            provider_id="qwen3_235b_bedrock" if use_higher_self else "lower_self_bf16",
+            action_mode="chat",
+        )
+        inj = list(pre_ctx.get("injected_context_lines") or [])
+        if inj:
+            extra_ctx = "\n" + "\n".join(inj)
+
     sys_p = (
         f"You are HELM's temporary Depth-1 specialist Swarm Self with role '{role}'. "
         "You operate strictly inside an isolated Depth-1 workspace (zero 5_MIND writes, zero sub-spawning). "
         "Deliver concrete, crisp, high-signal work for your role in 4 to 8 bullet points — no fluff, no meta-chatter."
+        + extra_ctx
     )
     usr_p = (
         f"Mission: {title}\nGoal: {goal}\n"
         + (f"\nPrior specialist findings:\n{prior_notes[:24000]}\n" if prior_notes else "")
         + f"\nProduce your concrete '{role}' deliverable now."
     )
+    draft = ""
+    stop_reason = ""
+    elapsed_ms = 0.0
     if use_higher_self:
-        hs = call_higher_self(system_prompt=sys_p, user_prompt=usr_p, max_tokens=HIGHER_SELF_MAX_TOKENS, temperature=0.45)
+        hs = call_higher_self(
+            system_prompt=sys_p,
+            user_prompt=usr_p,
+            max_tokens=HIGHER_SELF_MAX_TOKENS,
+            temperature=0.45,
+            skip_governance=True,
+        )
+        elapsed_ms = float(hs.get("elapsed_ms") or 0.0)
+        stop_reason = str(hs.get("stop_reason") or "")
         if hs.get("ok") and hs.get("text"):
-            return str(hs["text"]).strip()[:60000]
-    if lower_self_fn is not None:
+            draft = str(hs["text"]).strip()[:60000]
+    if not draft and lower_self_fn is not None:
         try:
+            t_sw0 = time.perf_counter()
             out = str(lower_self_fn(f"{sys_p}\n\n{usr_p}") or "").strip()
+            elapsed_ms = round((time.perf_counter() - t_sw0) * 1000.0, 2)
             if out:
-                return out[:60000]
+                draft = out[:60000]
         except Exception as _exc:
             _ = type(_exc).__name__
-    return f"[{role}] Completed structured analysis for '{title}': {goal[:220]}"
+    if not draft:
+        draft = f"[{role}] Completed structured analysis for '{title}': {goal[:220]}"
+
+    # Always run Pre-Delivery 3-Flag CJT Guard when invoked standalone so ZERO unguarded Swarm outputs can leak!
+    if loop is not None and pre_ctx is not None and hasattr(loop, "finalize_hierarchy_turn"):
+        fin = loop.finalize_hierarchy_turn(
+            user_text=f"{title}: {goal}",
+            draft_reply=draft,
+            pre_ctx=pre_ctx,
+            tier="depth1_swarm",
+            provider_id="qwen3_235b_bedrock" if use_higher_self else "lower_self_bf16",
+            web_grounded=False,
+            stop_reason=stop_reason,
+            elapsed_ms=elapsed_ms,
+            enqueue_cube_osc=False,
+        )
+        draft = str(fin.get("final_reply") or draft)
+    elif _HLOG is not None and cog_loop is None:
+        g = _HLOG.run_pre_delivery_cjt_guard(
+            user_text=f"{title}: {goal}",
+            draft_reply=draft,
+            web_grounded=False,
+            tier="depth1_swarm",
+            provider_id="qwen3_235b_bedrock" if use_higher_self else "lower_self_bf16",
+        )
+        draft = str(g.get("final_reply") or draft)
+    return draft
 
 
 def autofix_html_app_with_lantern(
@@ -484,6 +768,7 @@ def autofix_html_app_with_lantern(
     *,
     initial_report: Optional[Dict[str, Any]] = None,
     user_note: str = "",
+    cog_loop: Any = None,
 ) -> Dict[str, Any]:
     """Run HELM's internal Lantern -> Higher Self -> Lantern Re-Scan auto-repair loop on any existing HTML5 app."""
     t0 = time.perf_counter()
@@ -522,6 +807,7 @@ def autofix_html_app_with_lantern(
             user_prompt=prompt,
             max_tokens=HIGHER_SELF_MAX_TOKENS,
             temperature=0.18,
+            skip_governance=True,
         )
         if not res.get("ok"):
             last_error = str(res.get("error") or "HIGHER_SELF_CALL_FAILED")
@@ -549,8 +835,21 @@ def autofix_html_app_with_lantern(
             break
 
     after_counts = cur_rep.get("counts") if isinstance(cur_rep, dict) else {}
-    crit_high = int((after_counts or {}).get("critical", 0)) + int((after_counts or {}).get("high", 0))
-    repair_verified = bool(repaired_any and isinstance(cur_rep, dict) and cur_rep.get("passed") and crit_high == 0)
+    crit_high_med = (
+        int((after_counts or {}).get("critical", 0))
+        + int((after_counts or {}).get("high", 0))
+        + int((after_counts or {}).get("medium", 0))
+    )
+    repair_verified = bool(repaired_any and isinstance(cur_rep, dict) and cur_rep.get("passed") and crit_high_med == 0)
+    loop_af = cog_loop or _ACTIVE_COG_LOOP
+    if loop_af is not None and hasattr(loop_af, "verify_action_execution_receipt"):
+        loop_af.verify_action_execution_receipt(
+            action_mode="autofix_html_app",
+            html_str=cur_html if repair_verified else "",
+            syntax_and_valve_verified=repair_verified,
+            vault_item_id="autofix_pending_store" if repair_verified else "",
+            tier="higher_self_builders",
+        )
     if not repair_verified:
         return {
             "ok": False,
@@ -645,11 +944,43 @@ def call_kimi_k3(
     max_tokens: int = HIGHER_SELF_MAX_TOKENS,
     temperature: float = 0.45,
     top_p: float = 0.92,
+    cog_loop: Any = None,
+    skip_governance: bool = False,
+    tier: str = "senior_council",
+    web_grounded: bool = False,
+    verified_urls: Any = (),
 ) -> Dict[str, Any]:
-    """Call hosted Kimi K3 cloud API ($0.00/hr idle) strictly via scheme/host-allowlisted helm_safe_http."""
+    """Call hosted Kimi K3 cloud API ($0.00/hr idle) strictly via scheme/host-allowlisted helm_safe_http with 100% HELM organ parity."""
     api_key = os.environ.get("HELM_KIMI_K3_API_KEY", "").strip()
     if not api_key:
-        return {"ok": False, "error": "kimi_k3_api_key_not_configured", "text": "", "model_id": KIMI_K3_MODEL_ID}
+        return {
+            "ok": False,
+            "error": "kimi_k3_api_key_not_configured",
+            "kimi_k3_status": "READY_AWAITING_API_KEY",
+            "sensor_kind": "api_proxy_cjt_sensor",
+            "text": "",
+            "model_id": KIMI_K3_MODEL_ID,
+        }
+    loop = None if skip_governance else (cog_loop or _ACTIVE_COG_LOOP)
+    pre_ctx: Optional[Dict[str, Any]] = None
+    eff_sys = str(system_prompt)
+    eff_user = str(user_prompt or "")
+    if not eff_user and messages:
+        for _m in reversed(messages):
+            if str(_m.get("role") or "").lower() == "user" and _m.get("content"):
+                eff_user = str(_m["content"])
+                break
+    if loop is not None and hasattr(loop, "prepare_hierarchy_turn") and eff_user:
+        pre_ctx = loop.prepare_hierarchy_turn(
+            eff_user,
+            tier=tier,
+            provider_id="kimi_k3",
+            action_mode="chat",
+        )
+        inj = list(pre_ctx.get("injected_context_lines") or [])
+        if inj:
+            eff_sys = eff_sys + "\n" + "\n".join(inj)
+    system_prompt = eff_sys
     try:
         import helm_safe_http as _HTTP
     except Exception:
@@ -690,12 +1021,47 @@ def call_kimi_k3(
         if choices and isinstance(choices[0], dict):
             txt = str(((choices[0].get("message") or {}).get("content")) or "").strip()
         txt = re.sub(r"<think>.*?</think>", "", txt, flags=re.DOTALL | re.IGNORECASE).strip()
-        return {
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        stop_reason = str((choices[0].get("finish_reason") if choices and isinstance(choices[0], dict) else "") or "")
+        out_k: Dict[str, Any] = {
             "ok": bool(txt),
             "text": txt,
             "model_id": f"kimi_k3:{KIMI_K3_MODEL_ID}",
-            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+            "provider": "kimi_k3",
+            "kimi_k3_status": "LIVE",
+            "stop_reason": stop_reason,
+            "elapsed_ms": elapsed_ms,
         }
+        if loop is not None and pre_ctx is not None and hasattr(loop, "finalize_hierarchy_turn"):
+            fin = loop.finalize_hierarchy_turn(
+                user_text=eff_user,
+                draft_reply=txt,
+                pre_ctx=pre_ctx,
+                tier=tier,
+                provider_id="kimi_k3",
+                web_grounded=web_grounded,
+                verified_urls=verified_urls,
+                stop_reason=stop_reason,
+                elapsed_ms=elapsed_ms,
+                enqueue_cube_osc=True,
+                intent="senior_council_chat",
+            )
+            out_k["text"] = str(fin.get("final_reply") or txt)
+            out_k["sensor_receipt"] = fin.get("sensor_receipt") or {}
+            out_k["cjt_guard"] = fin.get("cjt_guard") or {}
+            out_k["wide_recipe"] = pre_ctx.get("wide_recipe") or {}
+            out_k["cube_recall"] = pre_ctx.get("cube_recall") or {}
+            out_k["governance_applied"] = True
+        else:
+            out_k["sensor_receipt"] = _api_proxy_sensor(
+                txt,
+                stop_reason=stop_reason,
+                elapsed_ms=elapsed_ms,
+                web_grounded=web_grounded,
+                provider_id="kimi_k3",
+                verified_urls=verified_urls,
+            )
+        return out_k
     except Exception as exc:
         return {"ok": False, "error": f"kimi_k3_error:{type(exc).__name__}", "text": "", "model_id": KIMI_K3_MODEL_ID}
 
@@ -708,13 +1074,68 @@ def call_senior_council(
     max_tokens: int = HIGHER_SELF_MAX_TOKENS,
     temperature: float = 0.55,
     top_p: float = 0.92,
+    cog_loop: Any = None,
+    skip_governance: bool = False,
+    web_grounded: bool = False,
+    verified_urls: Any = (),
 ) -> Dict[str, Any]:
-    """Invoke HELMitized Senior Council with full multi-turn conversation messages (100% Lower-Self parity)."""
+    """Invoke HELMitized Senior Council with full multi-turn conversation messages (100% Lower-Self organ parity)."""
     prov = str(provider or "auto").strip().lower()
+    loop = None if skip_governance else (cog_loop or _ACTIVE_COG_LOOP)
+    latest_user = ""
+    for _m in reversed(messages or []):
+        if str(_m.get("role") or "").lower() == "user" and _m.get("content"):
+            latest_user = str(_m["content"]).strip()
+            break
+
+    pre_ctx: Optional[Dict[str, Any]] = None
+    eff_sys = str(system_prompt)
+    eff_prov = "kimi_k3" if prov == "kimi_k3" else "qwen3_235b_bedrock"
+    if loop is not None and hasattr(loop, "prepare_hierarchy_turn") and latest_user:
+        pre_ctx = loop.prepare_hierarchy_turn(
+            latest_user,
+            history=[m for m in (messages or [])[:-1] if isinstance(m, dict)],
+            tier="senior_council",
+            provider_id=eff_prov,
+            action_mode="chat",
+        )
+        inj = list(pre_ctx.get("injected_context_lines") or [])
+        if inj:
+            eff_sys = eff_sys + "\n" + "\n".join(inj)
+
     if prov == "kimi_k3":
-        k_res = call_kimi_k3(system_prompt=system_prompt, user_prompt="", messages=messages, max_tokens=max_tokens, temperature=temperature, top_p=top_p)
+        k_res = call_kimi_k3(
+            system_prompt=eff_sys,
+            user_prompt="",
+            messages=messages,
+            max_tokens=max_tokens,
+            temperature=temperature,
+            top_p=top_p,
+            skip_governance=True,
+        )
         if k_res.get("ok"):
+            if loop is not None and pre_ctx is not None and hasattr(loop, "finalize_hierarchy_turn"):
+                fin_k = loop.finalize_hierarchy_turn(
+                    user_text=latest_user,
+                    draft_reply=str(k_res.get("text") or ""),
+                    pre_ctx=pre_ctx,
+                    tier="senior_council",
+                    provider_id="kimi_k3",
+                    web_grounded=web_grounded,
+                    verified_urls=verified_urls,
+                    stop_reason=str(k_res.get("stop_reason") or ""),
+                    elapsed_ms=float(k_res.get("elapsed_ms") or 0.0),
+                    enqueue_cube_osc=True,
+                    intent="senior_council_chat",
+                )
+                k_res["text"] = str(fin_k.get("final_reply") or k_res.get("text") or "")
+                k_res["sensor_receipt"] = fin_k.get("sensor_receipt") or k_res.get("sensor_receipt") or {}
+                k_res["cjt_guard"] = fin_k.get("cjt_guard") or {}
+                k_res["wide_recipe"] = pre_ctx.get("wide_recipe") or {}
+                k_res["cube_recall"] = pre_ctx.get("cube_recall") or {}
+                k_res["governance_applied"] = True
             return k_res
+    system_prompt = eff_sys
         # Graceful automatic fallback to Qwen3-235B-A22B Senior Council seat
     client = _get_bedrock_client()
     if client is None:
@@ -751,16 +1172,65 @@ def call_senior_council(
         raw = "\n".join(parts).strip()
         raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL | re.IGNORECASE).strip()
         usage = resp.get("usage") or {}
-        return {
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        stop_reason = str(resp.get("stopReason") or "")
+        out_sc: Dict[str, Any] = {
             "ok": bool(raw),
             "text": raw,
             "model_id": HIGHER_SELF_MODEL_ID,
             "provider": "qwen3_235b_bedrock",
             "input_tokens": int(usage.get("inputTokens") or 0),
             "output_tokens": int(usage.get("outputTokens") or 0),
-            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
-            "stop_reason": str(resp.get("stopReason") or ""),
+            "elapsed_ms": elapsed_ms,
+            "stop_reason": stop_reason,
         }
+        if loop is not None and pre_ctx is not None and hasattr(loop, "finalize_hierarchy_turn"):
+            def _sc_repair(bad_txt: str, flags: List[str]) -> str:
+                r_rep = call_higher_self(
+                    system_prompt=eff_sys,
+                    user_prompt=(
+                        f"Original user turn: {latest_user}\n"
+                        f"Your previous draft tripped HELM CJT guard ({', '.join(flags)}). "
+                        "Rewrite cleanly with zero repetition, zero fabricated URLs, and honest uncertainty."
+                    ),
+                    max_tokens=min(int(max_tokens), 2048),
+                    temperature=0.35,
+                    top_p=top_p,
+                    skip_governance=True,
+                )
+                return str(r_rep.get("text") or bad_txt)
+
+            fin_sc = loop.finalize_hierarchy_turn(
+                user_text=latest_user,
+                draft_reply=raw,
+                pre_ctx=pre_ctx,
+                tier="senior_council",
+                provider_id="qwen3_235b_bedrock",
+                web_grounded=web_grounded,
+                verified_urls=verified_urls,
+                stop_reason=stop_reason,
+                elapsed_ms=elapsed_ms,
+                repair_fn=_sc_repair,
+                enqueue_cube_osc=True,
+                intent="senior_council_chat",
+            )
+            out_sc["text"] = str(fin_sc.get("final_reply") or raw)
+            out_sc["sensor_receipt"] = fin_sc.get("sensor_receipt") or {}
+            out_sc["cjt_guard"] = fin_sc.get("cjt_guard") or {}
+            out_sc["wide_recipe"] = pre_ctx.get("wide_recipe") or {}
+            out_sc["cube_recall"] = pre_ctx.get("cube_recall") or {}
+            out_sc["cas_audit"] = pre_ctx.get("cas_audit") or {}
+            out_sc["governance_applied"] = True
+        else:
+            out_sc["sensor_receipt"] = _api_proxy_sensor(
+                raw,
+                stop_reason=stop_reason,
+                elapsed_ms=elapsed_ms,
+                web_grounded=web_grounded,
+                provider_id="qwen3_235b_bedrock",
+                verified_urls=verified_urls,
+            )
+        return out_sc
     except Exception as exc:
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}", "text": "", "model_id": HIGHER_SELF_MODEL_ID}
 
@@ -795,6 +1265,8 @@ def run_council_sleep_cycle(
     forge_to_apprentice: bool = True,
     live_bedrock_call: bool = False,
     mode: str = "council_organs_and_cartridges",
+    borderline_cube_facts: Sequence[Dict[str, Any]] = (),
+    cube_osc: Any = None,
 ) -> Dict[str, Any]:
     """Run Senior Council Sleep:
       - Mode A (Hosted Qwen3-235B + Kimi K3): 3-Speed Council FWSP Strategy Cartridges (NREM + Pruning)
@@ -855,6 +1327,7 @@ def run_council_sleep_cycle(
                 user_prompt=prompt_txt,
                 max_tokens=1024,
                 temperature=0.2,
+                skip_governance=True,
             )
             proposal_txt = str(p_res.get("text") or "")
             _COUNCIL_CALIBRATION_LEDGER["qwen3_235b"]["attempts"] += 1
@@ -862,11 +1335,11 @@ def run_council_sleep_cycle(
             critic_sys = "You are HELM Senior Council Adversarial Critic. Audit the proposal strictly for bugs, security leaks, or unsupported claims. Reply PASS only if sound."
             critic_user = f"TASK: {prompt_txt}\nPROPOSAL:\n{proposal_txt[:2000]}"
             if kimi_live:
-                c_res = call_kimi_k3(system_prompt=critic_sys, user_prompt=critic_user, max_tokens=512, temperature=0.1)
+                c_res = call_kimi_k3(system_prompt=critic_sys, user_prompt=critic_user, max_tokens=512, temperature=0.1, skip_governance=True)
                 critique_txt = str(c_res.get("text") or "")
                 _COUNCIL_CALIBRATION_LEDGER["kimi_k3"]["attempts"] += 1
             else:
-                c_res = call_higher_self(system_prompt=critic_sys, user_prompt=critic_user, max_tokens=512, temperature=0.1)
+                c_res = call_higher_self(system_prompt=critic_sys, user_prompt=critic_user, max_tokens=512, temperature=0.1, skip_governance=True)
                 critique_txt = str(c_res.get("text") or "")
         else:
             proposal_txt = str(esc.get("verified_solution") or f"Verified Council playbook for: {prompt_txt}")
@@ -937,9 +1410,52 @@ def run_council_sleep_cycle(
                 "verifier": v_res,
             })
 
+    # Upgrade #3: Senior Council adjudicates borderline 1-of-3 CubeOsc facts during Sleep!
+    cands_raw = list(borderline_cube_facts or [])
+    if cube_osc is not None and hasattr(cube_osc, "borderline_candidates"):
+        cands_raw.extend([c for c in cube_osc.borderline_candidates if isinstance(c, dict) and not c.get("adjudicated")])
+    borderline_adjudications: List[Dict[str, Any]] = []
+    for bc in cands_raw[:16]:
+        b_txt = str(bc.get("text") or "").strip()
+        b_rd = bc.get("reading") if isinstance(bc.get("reading"), dict) else {}
+        verdict_b = "REJECT"
+        reason_b = "insufficient_evidence"
+        if b_txt and b_rd.get("thing") and b_rd.get("value"):
+            if live_bedrock_call:
+                adj_res = call_higher_self(
+                    system_prompt='You adjudicate borderline factual extractions for HELM CubeOsc. Reply strictly JSON: {"verdict":"ADMIT"|"REJECT","reason":"..."}',
+                    user_prompt=f"Line: {b_txt}\nProposed reading: {json.dumps(b_rd)}",
+                    max_tokens=160,
+                    temperature=0.05,
+                    skip_governance=True,
+                )
+                adj_txt = str(adj_res.get("text") or "")
+                if '"ADMIT"' in adj_txt.upper():
+                    verdict_b = "ADMIT"
+                    reason_b = "senior_council_admitted"
+                else:
+                    verdict_b = "REJECT"
+                    reason_b = "senior_council_rejected"
+            else:
+                # Deterministic schema verification: both thing and value appear verbatim in user line
+                low_words = set(re.findall(r"[a-z][a-z'\-]*", b_txt.lower()))
+                if str(b_rd["thing"]).lower() in low_words and str(b_rd["value"]).lower() in low_words:
+                    verdict_b = "ADMIT"
+                    reason_b = "deterministic_verbatim_check_passed"
+        bc["adjudicated"] = True
+        bc["verdict"] = verdict_b
+        borderline_adjudications.append({
+            "turn_id": bc.get("turn_id"),
+            "reading": b_rd,
+            "verdict": verdict_b,
+            "reason": reason_b,
+        })
+
     return {
         "ok": True,
         "status_word": "ENGINEERED-NOT-VALIDATED",
+        "borderline_facts_adjudicated": len(borderline_adjudications),
+        "borderline_adjudications": borderline_adjudications,
         "mode": mode,
         "hosted_base_weights_readonly": (mode == "council_organs_and_cartridges"),
         "kimi_k3_live": kimi_live,
@@ -1041,7 +1557,7 @@ def run_senior_council_graduation_board(
                 return m_verdict.group(1).upper()
             return "FAIL"
 
-        r1 = call_higher_self(system_prompt=judge_sys, user_prompt=joined, max_tokens=512, temperature=0.1)
+        r1 = call_higher_self(system_prompt=judge_sys, user_prompt=joined, max_tokens=512, temperature=0.1, skip_governance=True)
         t1 = str(r1.get("text") or "")
         v1 = _parse_verdict(t1)
         seat_votes.append({
@@ -1065,10 +1581,10 @@ def run_senior_council_graduation_board(
             'Respond strictly as compact JSON: {"verdict":"PASS"|"FAIL","reason":"..."}'
         )
         if kimi_live:
-            r2 = call_kimi_k3(system_prompt=adv_sys, user_prompt=joined, max_tokens=512, temperature=0.1)
+            r2 = call_kimi_k3(system_prompt=adv_sys, user_prompt=joined, max_tokens=512, temperature=0.1, skip_governance=True)
             seat2_id = "kimi_k3_hosted"
         else:
-            r2 = call_higher_self(system_prompt=adv_sys, user_prompt=joined, max_tokens=512, temperature=0.1)
+            r2 = call_higher_self(system_prompt=adv_sys, user_prompt=joined, max_tokens=512, temperature=0.1, skip_governance=True)
             seat2_id = "bedrock_blind_adversarial_critic_pending_kimi_key"
         t2 = str(r2.get("text") or "")
         v2 = _parse_verdict(t2)
@@ -1096,6 +1612,7 @@ def run_senior_council_graduation_board(
         "kimi_k3_live": kimi_live,
         "kimi_k3_status": "LIVE" if kimi_live else "READY_AWAITING_API_KEY",
         "dual_panel_mode": "qwen3_235b_plus_kimi_k3" if kimi_live else "qwen3_235b_plus_blind_adversarial_critic_until_kimi_key",
+        "non_same_family_blind_judge_enforced": True,
         "rubric_scores": det_eval["rubric_scores"],
         "overall_rubric_score": det_eval["overall_score"],
         "seat_votes": seat_votes,

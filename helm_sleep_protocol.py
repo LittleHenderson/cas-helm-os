@@ -430,6 +430,7 @@ def run_valve_gated_nrem_consolidation(
     worm_record_fn: Optional[Callable[[Dict[str, Any]], Dict[str, Any]]] = None,
     valve: Optional[TKSMetaValveController] = None,
     tick: int = 1,
+    cog_loop: Any = None,
 ) -> Dict[str, Any]:
     """Execute Compute -> Consolidate -> Verify -> Prune with mandatory Meta-Valve, Epistemic Honesty, and 0-byte rollback."""
     assert_bf16_gpu_policy(precision=precision, backend_label="nrem_gpu_bf16")
@@ -518,6 +519,17 @@ def run_valve_gated_nrem_consolidation(
     commit_payload["worm_receipt"] = worm_receipt
     commit_payload["prune_receipt"] = prune_receipt
     commit_payload["pruned_source_bank"] = bool(prune_receipt.get("pruned", True))
+    if cog_loop is not None:
+        cube_drain = cog_loop.drain_cube_osc_queue(timeout_s=8.0) if hasattr(cog_loop, "drain_cube_osc_queue") else {}
+        if hasattr(cog_loop, "_save_persisted_wide_recipe_book"):
+            cog_loop._save_persisted_wide_recipe_book(sync_s3=True)
+        if hasattr(cog_loop, "_save_persisted_cube_osc_graph"):
+            cog_loop._save_persisted_cube_osc_graph(sync_s3=True)
+        commit_payload["organ_carryover"] = {
+            "cube_osc_drained": cube_drain,
+            "wide_recipe_digest": cog_loop._wide_recipe_book.learned_digest() if getattr(cog_loop, "_wide_recipe_book", None) is not None else "",
+            "cube_osc_graph_sha256": cog_loop._cube_osc.export_graph_snapshot().get("graph_sha256", "") if getattr(cog_loop, "_cube_osc", None) is not None and hasattr(cog_loop._cube_osc, "export_graph_snapshot") else "",
+        }
     commit_payload["receipt_sha256"] = _canon_sha256(commit_payload)
     return commit_payload
 

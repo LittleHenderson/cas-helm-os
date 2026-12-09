@@ -1,0 +1,1231 @@
+"""helm_live_organ_governance.py -- Shared Hierarchy-Wide Organ Wiring Helpers (Upgrades #1-#5).
+
+Pure-Python, zero-prompt-handcuff, zero-CPU-quantization structural organs powering
+HelmCognitiveOSLoop across ALL 5 hierarchy tiers:
+  1. Lower Self (Grade 0-3 BF16 GPUs)
+  2. Senior Council (Qwen3-235B-A22B AWS Bedrock, Kimi K3 hosted API, future Council)
+  3. Higher-Self Builders (UI morph, App Studio, Lantern autofix)
+  4. Depth-1 Swarm Specialists (dispatch_subagent_mission)
+  5. Sleep & High-Grade Graduation Cycle
+
+Kill-switches (default ON, instant rollback safe):
+  - HELM_UNITY_EYE_ACTION_GATE=1
+  - HELM_WIDE_RECIPE_COPROCESSOR=1
+  - HELM_CUBE_OSC_ASYNC_PROPOSER=1
+  - HELM_CJT_PRE_DELIVERY_GUARD=1
+  - HELM_CJT_LIVE_GPU_TAP=1
+  - HELM_LEGACY_CTT_MOUTH_OFF=1 (locks legacy 9.58M CTTModel mouth strictly OFF)
+"""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from fractions import Fraction
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+from typing import Any, Callable, Dict, FrozenSet, List, Optional, Sequence, Tuple
+
+try:
+    import helm_brain_wide as HBW
+except Exception:  # pragma: no cover
+    HBW = None  # type: ignore
+
+try:
+    import helm_fractal_recipe as HFR
+except Exception:  # pragma: no cover
+    HFR = None  # type: ignore
+
+HIERARCHY_TIERS: Tuple[str, ...] = (
+    "lower_self",
+    "senior_council",
+    "higher_self_builders",
+    "depth1_swarm",
+    "sleep_high_grade",
+)
+
+STANDARD_HTML_TAGS: FrozenSet[str] = frozenset({
+    "body", "html", "input", "textarea", "button", "canvas", "header", "main",
+    "footer", ":root", "div", "span", "p", "a", "svg", "video", "audio",
+    "select", "label", "h1", "h2", "h3", "h4", "ul", "ol", "li", "section",
+    "nav", "form", "img", "pre", "code", "table", "tr", "td", "th", "*",
+})
+
+
+def organ_flag_enabled(env_name: str, default: str = "1") -> bool:
+    raw = str(os.environ.get(env_name, default) or default).strip().lower()
+    return raw not in ("0", "false", "no", "off")
+
+
+def legacy_ctt_mouth_locked_off() -> bool:
+    return organ_flag_enabled("HELM_LEGACY_CTT_MOUTH_OFF", "1")
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _canon_sha256(obj: Any) -> str:
+    blob = json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True, default=str).encode("utf-8")
+    return hashlib.sha256(blob).hexdigest()
+
+
+# ==============================================================================
+# UPGRADE #1: LIVE DOM SELECTOR INVENTORY & CSS SELECTOR VERIFIER
+# ==============================================================================
+def _resolve_helm_os_html_path(html_path: Optional[Path] = None) -> Optional[Path]:
+    candidates: List[Path] = []
+    if html_path is not None:
+        candidates.append(Path(html_path))
+    here = Path(__file__).resolve().parent
+    worker_dir = str(os.environ.get("HELM_OPT1_WORKER_DIR", "") or "").strip()
+    candidates.extend([
+        here / "helm_ui" / "static" / "helm_os.html",
+        here / "helm_os.html",
+    ])
+    if worker_dir:
+        candidates.append(Path(worker_dir) / "helm_os.html")
+    candidates.append(Path("/app/helm_ui/static/helm_os.html"))
+    for cand in candidates:
+        if cand.is_file():
+            return cand
+    return None
+
+
+def _extract_css_selector_headers(css_text: str) -> List[str]:
+    """Deterministically extract selector headers outside CSS { ... } declaration blocks and comments."""
+    src = re.sub(r"/\*[\s\S]*?\*/", " ", str(css_text or ""))
+    headers: List[str] = []
+    buf: List[str] = []
+    depth = 0
+    in_str = ""
+    i = 0
+    n = len(src)
+    at_nesting_stack: List[bool] = []
+    while i < n:
+        ch = src[i]
+        if in_str:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == in_str:
+                in_str = ""
+            i += 1
+            continue
+        if ch in ("'", '"'):
+            in_str = ch
+            if depth == 0 or (at_nesting_stack and at_nesting_stack[-1]):
+                buf.append(ch)
+            i += 1
+            continue
+        if ch == "{":
+            hdr = "".join(buf).strip()
+            buf.clear()
+            is_at_nest = bool(re.match(r"^@(?:media|supports|layer|container|document)\b", hdr, re.IGNORECASE))
+            is_at_skip = bool(hdr.startswith("@")) and not is_at_nest
+            if not is_at_nest and not is_at_skip and hdr:
+                if depth == 0 or (at_nesting_stack and at_nesting_stack[-1]):
+                    headers.append(hdr)
+            at_nesting_stack.append(is_at_nest)
+            depth += 1
+            i += 1
+            continue
+        if ch == "}":
+            buf.clear()
+            if depth > 0:
+                depth -= 1
+            if at_nesting_stack:
+                at_nesting_stack.pop()
+            i += 1
+            continue
+        if ch == ";" and (depth == 0 or (at_nesting_stack and at_nesting_stack[-1])):
+            buf.clear()
+            i += 1
+            continue
+        if depth == 0 or (at_nesting_stack and at_nesting_stack[-1]):
+            buf.append(ch)
+        i += 1
+    return headers
+
+
+def load_helm_os_dom_inventory(html_path: Optional[Path] = None) -> Dict[str, Any]:
+    """Parse helm_ui/static/helm_os.html into exact real DOM IDs, classes, dynamic style classes, and tags."""
+    resolved = _resolve_helm_os_html_path(html_path)
+    if resolved is None:
+        return {
+            "loaded": False,
+            "path": "",
+            "ids": frozenset(),
+            "classes": frozenset(),
+            "style_classes": frozenset(),
+            "tags": STANDARD_HTML_TAGS,
+            "ids_count": 0,
+            "classes_count": 0,
+            "brief": "",
+        }
+    txt = resolved.read_text(encoding="utf-8", errors="replace")
+    ids = frozenset(re.findall(r"""\bid\s*=\s*["']([A-Za-z0-9_-]+)["']""", txt))
+    classes_set = set()
+    for grp in re.findall(r"""\bclass\s*=\s*["']([^"']+)["']""", txt):
+        for tok in grp.split():
+            tok_c = tok.strip()
+            if tok_c:
+                classes_set.add(tok_c)
+    classes = frozenset(classes_set)
+
+    # Also recognize dynamic JS runtime classes declared in helm_os.html <style> blocks
+    style_blocks = re.findall(r"<style[^>]*>([\s\S]*?)</style>", txt, flags=re.IGNORECASE)
+    style_classes_set = set()
+    for sb in style_blocks:
+        for hdr in _extract_css_selector_headers(sb):
+            for c_tok in re.findall(r"\.([A-Za-z_][A-Za-z0-9_-]*)", hdr):
+                style_classes_set.add(c_tok)
+    style_classes = frozenset(style_classes_set)
+
+    key_ids = [
+        "#cmdDrawer", "#cmdInput", "#cmdImgBtn", "#cmdMic", "#cmdGo",
+        "#bottomMidZone", "#calmCanvas", "#orbBtn", "#orbCanvas", "#orbVoiceAura",
+        "#topLeftBrandZone", "#osBrandPill", "#osOrgansPill", "#osShelfPill",
+        "#osVaultPill", "#osLanternPill", "#osBrowserPill", "#osOrgansDrawer",
+        "#neuralShelfDrawer", "#helmFloatBubbleWrap", "#helmFloatBubbleBtn", "#helmBubblePanel",
+    ]
+    present_key_ids = [s for s in key_ids if s[1:] in ids]
+    key_classes = [".os-top-pill", ".tx-turn", ".user-turn", ".helm-turn", ".pill", ".org-tile", ".shelf-card", ".hb-btn"]
+    present_key_classes = [c for c in key_classes if (c[1:] in classes or c[1:] in style_classes)]
+    brief = (
+        f"Verified helm_os.html DOM inventory ({len(ids)} real IDs, {len(classes)} real HTML classes): "
+        f"Primary IDs: {', '.join(present_key_ids)}. "
+        f"Primary classes: {', '.join(present_key_classes)}."
+    )
+    return {
+        "loaded": True,
+        "path": str(resolved),
+        "ids": ids,
+        "classes": classes,
+        "style_classes": style_classes,
+        "tags": STANDARD_HTML_TAGS,
+        "ids_count": len(ids),
+        "classes_count": len(classes),
+        "brief": brief,
+    }
+
+
+def verify_css_targets_real_dom(
+    css_text: str,
+    dom_inv: Dict[str, Any],
+    *,
+    widgets: Optional[Sequence[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    """Verify every #id and .class selector in CSS targets a real element in helm_os.html or current morph widgets."""
+    headers = _extract_css_selector_headers(css_text)
+    if not headers:
+        return {
+            "has_selectors": False,
+            "matched_selectors": [],
+            "unmatched_selectors": [],
+            "all_matched": False,
+            "any_matched": False,
+        }
+
+    known_ids = set(dom_inv.get("ids") or ())
+    known_classes = set(dom_inv.get("classes") or ()) | set(dom_inv.get("style_classes") or ())
+    known_tags = set(dom_inv.get("tags") or STANDARD_HTML_TAGS)
+
+    for w in (widgets or ()):
+        if not isinstance(w, dict):
+            continue
+        wid = str(w.get("id") or "").strip()
+        if wid:
+            known_ids.add(wid)
+            known_ids.add(f"helm_w_{wid}")
+        w_html = str(w.get("html") or "")
+        for m_id in re.findall(r"""\bid\s*=\s*["']([A-Za-z0-9_-]+)["']""", w_html):
+            known_ids.add(m_id)
+        for m_cls in re.findall(r"""\bclass\s*=\s*["']([^"']+)["']""", w_html):
+            for c_tok in m_cls.split():
+                known_classes.add(c_tok.strip())
+
+    matched: List[str] = []
+    unmatched: List[str] = []
+    seen_m: set = set()
+    seen_u: set = set()
+    tag_matches: List[str] = []
+
+    for hdr in headers:
+        cleaned = re.sub(r"\[[^\]]*\]", " ", hdr)
+        cleaned = re.sub(r"::[A-Za-z_-]+(?:\([^)]*\))?", " ", cleaned)
+        cleaned = re.sub(r":[A-Za-z_-]+(?:\([^)]*\))?", lambda m: ":root" if m.group(0).lower() == ":root" else " ", cleaned)
+
+        id_tokens = re.findall(r"#([A-Za-z_][A-Za-z0-9_-]*)", cleaned)
+        cls_tokens = re.findall(r"\.([A-Za-z_][A-Za-z0-9_-]*)", cleaned)
+
+        for tok in id_tokens:
+            sel = f"#{tok}"
+            if tok in known_ids:
+                if sel not in seen_m:
+                    seen_m.add(sel)
+                    matched.append(sel)
+            else:
+                if sel not in seen_u:
+                    seen_u.add(sel)
+                    unmatched.append(sel)
+
+        for tok in cls_tokens:
+            sel = f".{tok}"
+            if tok in known_classes:
+                if sel not in seen_m:
+                    seen_m.add(sel)
+                    matched.append(sel)
+            else:
+                if sel not in seen_u:
+                    seen_u.add(sel)
+                    unmatched.append(sel)
+
+        if not id_tokens and not cls_tokens:
+            for part in re.split(r"[\s,>+~]+", cleaned.strip()):
+                p_low = part.strip().lower()
+                if p_low and p_low in known_tags:
+                    if p_low not in seen_m:
+                        seen_m.add(p_low)
+                        tag_matches.append(p_low)
+
+    all_matched_list = matched + tag_matches
+    has_sel = bool(all_matched_list or unmatched)
+    return {
+        "has_selectors": has_sel,
+        "matched_selectors": all_matched_list,
+        "unmatched_selectors": unmatched,
+        "all_matched": bool(has_sel and len(unmatched) == 0),
+        "any_matched": bool(len(all_matched_list) > 0),
+    }
+
+
+def ui_morph_state_sha256(morph_state: Optional[Dict[str, Any]]) -> str:
+    """Canonical SHA-256 over the rendered /os UI morph fields."""
+    st = morph_state if isinstance(morph_state, dict) else {}
+    canon = {
+        "active": bool(st.get("active", False)),
+        "theme_name": str(st.get("theme_name") or ""),
+        "custom_css": str(st.get("custom_css") or ""),
+        "orb_override": st.get("orb_override") if isinstance(st.get("orb_override"), dict) else {},
+        "ticker_text": str(st.get("ticker_text") or ""),
+        "widgets": st.get("widgets") if isinstance(st.get("widgets"), list) else [],
+    }
+    return _canon_sha256(canon)
+
+
+def evaluate_ui_morph_and_gate(
+    morph_result: Optional[Dict[str, Any]],
+    *,
+    os_action: Optional[Dict[str, Any]] = None,
+    mode: str = "merge",
+) -> Dict[str, Any]:
+    """Evaluate Upgrade #1's 3-leaf helm_fractal_recipe.AndGate for modify_own_ui."""
+    m_res = morph_result if isinstance(morph_result, dict) else {}
+    act = os_action if isinstance(os_action, dict) else {}
+    m_mode = str(mode or m_res.get("mode") or "merge").strip().lower()
+    is_reset_or_undo = m_mode in ("reset", "undo")
+
+    leaf1_exec = bool(m_res.get("ok")) and (not act or act.get("type") == "apply_ui_morph")
+    leaf2_sha = bool(m_res.get("state_changed")) or (is_reset_or_undo and bool(m_res.get("ok")))
+
+    dom_aud = m_res.get("dom_selector_audit") if isinstance(m_res.get("dom_selector_audit"), dict) else {}
+    morph_obj = m_res.get("morph") if isinstance(m_res.get("morph"), dict) else {}
+    submitted_css = str(m_res.get("submitted_css") or morph_obj.get("custom_css") or "").strip()
+    has_non_css_mutation = bool(
+        morph_obj.get("orb_override")
+        or morph_obj.get("widgets")
+        or morph_obj.get("ticker_text")
+    )
+    if is_reset_or_undo:
+        leaf3_dom = bool(m_res.get("ok"))
+    elif submitted_css:
+        leaf3_dom = bool(dom_aud.get("any_matched")) and len(dom_aud.get("unmatched_selectors") or []) == 0
+    else:
+        leaf3_dom = bool(has_non_css_mutation)
+
+    facts = {
+        "ui_morph_executed": leaf1_exec,
+        "ui_state_sha_changed": leaf2_sha,
+        "ui_selectors_valid_in_dom": leaf3_dom,
+    }
+    if HFR is not None:
+        gate = HFR.AndGate(
+            children=(
+                HFR.LeafGate(key="ui_morph_executed", label="ui_morph_executed"),
+                HFR.LeafGate(key="ui_state_sha_changed", label="ui_state_sha_changed"),
+                HFR.LeafGate(key="ui_selectors_valid_in_dom", label="ui_selectors_valid_in_dom"),
+            ),
+            label="UNITY_EYE_UI_MORPH_RECEIPT_GATE",
+        )
+        ev = gate.evaluate(facts)
+        status = str(ev.status)
+        blocking = list(ev.blocking_reasons)
+    else:
+        status = "SATISFIED" if all(facts.values()) else "BLOCKED"
+        blocking = [f"BLOCKED:{k}" for k, v in facts.items() if not v]
+
+    return {
+        "gate": "UNITY_EYE_UI_MORPH_RECEIPT_GATE",
+        "status": status,
+        "passed": (status == "SATISFIED"),
+        "leaves": facts,
+        "blocking_reasons": blocking,
+        "before_sha": str(m_res.get("before_state_sha256") or ""),
+        "after_sha": str(m_res.get("after_state_sha256") or ""),
+        "matched_selectors": list(dom_aud.get("matched_selectors") or []),
+        "unmatched_selectors": list(dom_aud.get("unmatched_selectors") or []),
+    }
+
+
+def evaluate_app_build_and_gate(
+    *,
+    html_str: str = "",
+    syntax_and_valve_verified: bool = False,
+    vault_item_id: str = "",
+    already_clean: bool = False,
+) -> Dict[str, Any]:
+    """Evaluate Upgrade #1's 3-leaf helm_fractal_recipe.AndGate for build_live_app / autofix."""
+    facts = {
+        "html_nonempty": bool(str(html_str or "").strip()),
+        "syntax_and_valve_verified": bool(syntax_and_valve_verified),
+        "fwsp_vault_stored": bool(str(vault_item_id or "").strip()) or bool(already_clean),
+    }
+    if HFR is not None:
+        gate = HFR.AndGate(
+            children=(
+                HFR.LeafGate(key="html_nonempty", label="html_nonempty"),
+                HFR.LeafGate(key="syntax_and_valve_verified", label="syntax_and_valve_verified"),
+                HFR.LeafGate(key="fwsp_vault_stored", label="fwsp_vault_stored"),
+            ),
+            label="UNITY_EYE_APP_BUILD_RECEIPT_GATE",
+        )
+        ev = gate.evaluate(facts)
+        status = str(ev.status)
+        blocking = list(ev.blocking_reasons)
+    else:
+        status = "SATISFIED" if all(facts.values()) else "BLOCKED"
+        blocking = [f"BLOCKED:{k}" for k, v in facts.items() if not v]
+    return {
+        "gate": "UNITY_EYE_APP_BUILD_RECEIPT_GATE",
+        "status": status,
+        "passed": (status == "SATISFIED"),
+        "leaves": facts,
+        "blocking_reasons": blocking,
+        "html_bytes": len(str(html_str or "").encode("utf-8")),
+        "vault_item_id": str(vault_item_id or ""),
+    }
+
+
+# ==============================================================================
+# UPGRADE #2: SELECTIVE EXACT-FRACTION WIDE RECIPE BOOK + RESISTANCE CO-PROCESSOR
+# ==============================================================================
+_QTY_PAT = r"(?:\d+\s+\d+/\d+|\d+/\d+|\d[\d,]*(?:\.\d+)?)"
+_UNIT_ALT = (
+    r"fluid\s+ounces?|fl\.?\s+ozs?\.?|tablespoons?|teaspoons?|milliliters?|millilitres?|"
+    r"deciliters?|decilitres?|centiliters?|centilitres?|kilograms?|ounces?|pounds?|grams?|"
+    r"liters?|litres?|gallons?|quarts?|pints?|gills?|cups?|tbsp\.?|tbs\.?|tsp\.?|ozs?\.?|lbs?\.?|"
+    r"kgs?\.?|mls?\.?|dls?\.?|cls?\.?|gals?\.?|qts?\.?|pts?\.?|g\b|kg\b|ml\b|l\b"
+)
+_CONVERT_RX = re.compile(
+    rf"(?P<qty>{_QTY_PAT})\s*(?P<u_from>{_UNIT_ALT})(?:\s+of\s+[a-z][a-z\s]{{0,24}}?)?"
+    rf"\s+(?:to|into|in)\s+(?P<u_to>{_UNIT_ALT})\b",
+    re.IGNORECASE,
+)
+_HOW_MANY_CONVERT_RX = re.compile(
+    rf"\bhow\s+many\s+(?P<u_to>{_UNIT_ALT})\s+(?:are\s+)?in\s+(?P<qty>{_QTY_PAT})\s*(?P<u_from>{_UNIT_ALT})\b",
+    re.IGNORECASE,
+)
+_RESISTANCE_PARAM_RX = re.compile(
+    r"\b(scope|specificity|speed|resources?)\s*(?:=|:|is|of)?\s*(" + _QTY_PAT + r")",
+    re.IGNORECASE,
+)
+_WITNESS_TRIGGER_RX = re.compile(r"\b(?:ran\s+out\s+of|out\s+of)\b", re.IGNORECASE)
+_WITNESS_MADE_RX = re.compile(
+    rf"\b(?:made|produced|baked|cooked|shipped|yielded)\s+(?P<made>{_QTY_PAT})\s*(?:batches?\s+of\s+|units?\s+of\s+)?(?P<product>[a-z][a-z0-9_-]{{1,32}})",
+    re.IGNORECASE,
+)
+_BOTTLENECK_HINT_RX = re.compile(
+    r"\b(?:how\s+many|what\s+runs?\s+out\s+first|limiting\s+reagent|bottleneck|leftover|left\s+over|can\s+(?:we|i)\s+(?:make|ship|build|produce))\b",
+    re.IGNORECASE,
+)
+
+
+def _parse_exact_fraction(raw: str) -> Optional[Fraction]:
+    s = str(raw or "").strip().replace(",", "").lstrip("$")
+    if not s:
+        return None
+    try:
+        if " " in s and "/" in s:
+            parts = s.split()
+            if len(parts) == 2:
+                return Fraction(int(parts[0])) + Fraction(parts[1])
+        return Fraction(s)
+    except Exception:
+        return None
+
+
+def _resolve_wide_unit(raw_unit: str) -> Optional[str]:
+    if HBW is None:
+        return None
+    u_raw = re.sub(r"\s+", " ", str(raw_unit or "").strip().lower()).rstrip(".")
+    if not u_raw:
+        return ""
+    prev = os.environ.get("HELM_WIDE_UNITS_NOTE")
+    os.environ["HELM_WIDE_UNITS_NOTE"] = "1"
+    try:
+        toks = u_raw.split()
+        if len(toks) == 2:
+            two = HBW.unit_of_two_words(toks[0], toks[1])
+            if two:
+                return two
+        return HBW.unit_of(u_raw)
+    finally:
+        if prev is None:
+            os.environ.pop("HELM_WIDE_UNITS_NOTE", None)
+        else:
+            os.environ["HELM_WIDE_UNITS_NOTE"] = prev
+
+
+def _canon_resource_key(raw_name: str) -> str:
+    s = re.sub(r"[^a-z0-9\s-]", " ", str(raw_name or "").lower()).strip()
+    s = re.sub(r"^(?:of|in|for|the|a|an|and|with|have|has|needs?|requires?|per)\s+", "", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    if s.endswith("ies") and len(s) > 4:
+        s = s[:-3] + "y"
+    elif s.endswith("s") and len(s) > 3 and not s.endswith("ss"):
+        s = s[:-1]
+    return s
+
+
+def _parse_resource_clause(clause: str) -> List[Tuple[str, Fraction, str]]:
+    """Extract (canonical_name, exact_Fraction_amount, wide_unit_or_empty) items from a stock/need clause."""
+    items: List[Tuple[str, Fraction, str]] = []
+    for m_usd in re.finditer(r"\$\s*(" + _QTY_PAT + r")\b", clause):
+        q = _parse_exact_fraction(m_usd.group(1))
+        if q is not None:
+            items.append(("dollars", q, ""))
+    stripped = re.sub(r"\$\s*" + _QTY_PAT + r"\b", " , ", clause)
+    pat = re.compile(
+        rf"(?P<qty>{_QTY_PAT})\s+(?P<rest>[A-Za-z][A-Za-z0-9-]*(?:\s+of\s+[A-Za-z][A-Za-z0-9-]*(?:\s+[A-Za-z][A-Za-z0-9-]*)?|\s+(?!of\b)[A-Za-z][A-Za-z0-9-]*(?:\s+of\s+[A-Za-z][A-Za-z0-9-]*)?)?)",
+        re.IGNORECASE,
+    )
+    for seg in re.split(r"[,;&]|\band\b", stripped):
+        seg_c = seg.strip()
+        if not seg_c:
+            continue
+        m = pat.search(seg_c)
+        if not m:
+            continue
+        q = _parse_exact_fraction(m.group("qty"))
+        if q is None:
+            continue
+        rest = re.sub(
+            r"\b(?:each|per|every|for|service|batch|unit|can|we|ship|make|build|need|needs|require|requires|how|many|what|runs|out|first)\b.*$",
+            "",
+            m.group("rest"),
+            flags=re.IGNORECASE,
+        ).strip()
+        if not rest:
+            continue
+        if " of " in rest.lower():
+            left, right = re.split(r"\s+of\s+", rest, maxsplit=1, flags=re.IGNORECASE)
+            u = _resolve_wide_unit(left)
+            if u:
+                items.append((_canon_resource_key(right), q, u))
+                continue
+        toks = rest.split()
+        if len(toks) >= 2:
+            u1 = _resolve_wide_unit(toks[0])
+            if u1:
+                items.append((_canon_resource_key(" ".join(toks[1:])), q, u1))
+                continue
+        items.append((_canon_resource_key(rest), q, ""))
+    return items
+
+
+def _fmt_exact_frac(q: Fraction) -> str:
+    if HBW is not None:
+        return HBW.say_quantity(q)
+    return str(q)
+
+
+def detect_quantitative_recipe_intent(text: str, *, known_products: Sequence[str] = ()) -> Dict[str, Any]:
+    """Precision < 0.5 ms symbolic trigger classifier (default OFF for casual chat)."""
+    raw = str(text or "").strip()
+    if not raw or len(raw) < 6:
+        return {"triggered": False, "kind": "none"}
+    low = raw.lower()
+
+    # D. Feasibility Resistance Audit (explicit keyword + explicit numeric params)
+    if re.search(r"\b(?:feasibility|resistance)\b", low):
+        found_p: Dict[str, Fraction] = {}
+        for m in _RESISTANCE_PARAM_RX.finditer(raw):
+            k = m.group(1).lower()
+            if k == "resource":
+                k = "resources"
+            q = _parse_exact_fraction(m.group(2))
+            if q is not None:
+                found_p[k] = q
+        if all(k in found_p for k in ("scope", "specificity", "speed", "resources")):
+            return {"triggered": True, "kind": "feasibility_resistance", "params": found_p}
+
+    # C. Witnessed Batch Teaching (explicit witnessed outcome + ran out of X)
+    if _WITNESS_TRIGGER_RX.search(raw) and _WITNESS_MADE_RX.search(raw):
+        m_made = _WITNESS_MADE_RX.search(raw)
+        m_out = re.search(r"\b(?:ran\s+out\s+of|out\s+of)\s+([a-z][a-z0-9\s-]{1,36}?)(?:[.,;!?]|$)", low)
+        if m_made and m_out:
+            stock_part = raw[: m_made.start()]
+            stock_items = _parse_resource_clause(stock_part)
+            ran_out_raw = m_out.group(1).strip()
+            ran_out_list = [
+                _canon_resource_key(x)
+                for x in re.split(r"\band\b|,", ran_out_raw)
+                if _canon_resource_key(x)
+            ]
+            made_q = _parse_exact_fraction(m_made.group("made"))
+            prod = _canon_resource_key(m_made.group("product"))
+            if stock_items and ran_out_list and made_q is not None and made_q > 0 and prod:
+                stock_before = {
+                    name: (str(q), u) if u else str(q)
+                    for name, q, u in stock_items
+                }
+                return {
+                    "triggered": True,
+                    "kind": "witness",
+                    "recipe_witness": {
+                        "product": prod,
+                        "stock_before": stock_before,
+                        "made": str(made_q),
+                        "ran_out": ran_out_list[0] if len(ran_out_list) == 1 else ran_out_list,
+                    },
+                }
+
+    # A. Unit Conversion ("2 1/3 cups to tablespoons", "how many tbsp in 2 1/3 cups", "cups to grams")
+    m_hm = _HOW_MANY_CONVERT_RX.search(raw)
+    if m_hm:
+        q = _parse_exact_fraction(m_hm.group("qty"))
+        u_from = _resolve_wide_unit(m_hm.group("u_from"))
+        u_to = _resolve_wide_unit(m_hm.group("u_to"))
+        if q is not None and u_from and u_to:
+            return {"triggered": True, "kind": "convert", "qty": q, "u_from": u_from, "u_to": u_to}
+
+    if re.search(r"\b(?:convert|to|into|in)\b", low):
+        m_cv = _CONVERT_RX.search(raw)
+        if m_cv:
+            q = _parse_exact_fraction(m_cv.group("qty"))
+            u_from = _resolve_wide_unit(m_cv.group("u_from"))
+            u_to = _resolve_wide_unit(m_cv.group("u_to"))
+            if q is not None and u_from and u_to and (u_from != u_to or "convert" in low):
+                return {"triggered": True, "kind": "convert", "qty": q, "u_from": u_from, "u_to": u_to}
+
+    # B. Multi-Constraint Resource / Bottleneck (inline stock + per-unit needs OR stored WideRecipeBook product)
+    if _BOTTLENECK_HINT_RX.search(raw) or re.search(r"\b(?:each|per)\s+[a-z]+\s+(?:needs?|requires?|takes?|uses?)\b", low):
+        m_split = re.search(
+            r"(?:[;.]|\band\b|\bwhere\b)\s*(?:each|every|one|1|per)\s+[a-z0-9_-]+\s+(?:needs?|requires?|takes?|uses?)\b",
+            raw,
+            flags=re.IGNORECASE,
+        )
+        if not m_split:
+            m_split = re.search(r"\b(?:each|every)\s+[a-z0-9_-]+\s+(?:needs?|requires?|takes?|uses?)\b", raw, flags=re.IGNORECASE)
+        if m_split:
+            stock_items = _parse_resource_clause(raw[: m_split.start()])
+            need_items = _parse_resource_clause(raw[m_split.end() :])
+            if len(stock_items) >= 2 and len(need_items) >= 2:
+                return {
+                    "triggered": True,
+                    "kind": "bottleneck_inline",
+                    "stock_items": stock_items,
+                    "need_items": need_items,
+                }
+        for prod in known_products:
+            p_low = str(prod).lower()
+            if p_low and re.search(rf"\b{re.escape(p_low)}s?\b", low):
+                stock_items = _parse_resource_clause(raw)
+                if stock_items:
+                    return {
+                        "triggered": True,
+                        "kind": "bottleneck_book",
+                        "product": p_low,
+                        "stock_items": stock_items,
+                    }
+
+    return {"triggered": False, "kind": "none"}
+
+
+def solve_wide_recipe_intent(
+    intent_obj: Dict[str, Any],
+    *,
+    recipe_book: Any,
+    self_teacher: Any = None,
+    tick: int = 1,
+    user_text: str = "",
+    tier: str = "lower_self",
+    provider_id: str = "",
+) -> Dict[str, Any]:
+    """Execute the matched Upgrade #2 exact-Fraction symbolic solve (0 floating-point drift, 0 density guesses)."""
+    if not intent_obj.get("triggered"):
+        return {"triggered": False, "kind": "none", "receipt_line": ""}
+
+    kind = str(intent_obj.get("kind") or "none")
+    prev_env = os.environ.get("HELM_WIDE_UNITS_NOTE")
+    os.environ["HELM_WIDE_UNITS_NOTE"] = "1"
+    try:
+        if kind == "convert" and HBW is not None:
+            q: Fraction = intent_obj["qty"]
+            u_from: str = intent_obj["u_from"]
+            u_to: str = intent_obj["u_to"]
+            try:
+                exact_q = HBW.convert(q, u_from, u_to)
+                said_from = HBW.say_measure(q, u_from)
+                said_to = HBW.say_measure(exact_q, u_to)
+                receipt_line = (
+                    f"[Verified Exact-Fraction Receipt (WideRecipeBook): {said_from} = {said_to} "
+                    f"(exact fraction {exact_q.numerator}/{exact_q.denominator} {u_to}). "
+                    "Use these exact numbers naturally in your reply; do not round or alter them.]"
+                )
+                return {
+                    "triggered": True,
+                    "kind": "convert",
+                    "status": "EXACT_CONVERTED",
+                    "exact_fraction": f"{exact_q.numerator}/{exact_q.denominator}",
+                    "exact_said": said_to,
+                    "from_said": said_from,
+                    "density_guess_refused": False,
+                    "receipt_line": receipt_line,
+                }
+            except HBW.WideRefused as exc:
+                ref_msg = (
+                    f"UNIT_KIND_MISMATCH ({u_from} -> {u_to}): volume cannot be converted to weight "
+                    "without a witnessed density (refuse to guess density and ask one plain clarifying question)."
+                )
+                return {
+                    "triggered": True,
+                    "kind": "convert",
+                    "status": "UNIT_KIND_MISMATCH",
+                    "refusal_code": exc.code,
+                    "density_guess_refused": True,
+                    "receipt_line": f"[Verified Exact-Fraction Receipt (WideRecipeBook): {ref_msg}]",
+                }
+
+        if kind == "bottleneck_inline":
+            stock_map: Dict[str, Tuple[Fraction, str]] = {n: (q, u) for n, q, u in intent_obj["stock_items"]}
+            need_map: Dict[str, Tuple[Fraction, str]] = {n: (q, u) for n, q, u in intent_obj["need_items"]}
+            common_keys = [k for k in stock_map if k in need_map and need_map[k][0] > 0]
+            if not common_keys:
+                return {"triggered": False, "kind": "none", "receipt_line": ""}
+            ratios: Dict[str, Fraction] = {}
+            base_stock: Dict[str, Fraction] = {}
+            base_need: Dict[str, Fraction] = {}
+            units_used: Dict[str, str] = {}
+            for k in common_keys:
+                sq, su = stock_map[k]
+                nq, nu = need_map[k]
+                if su and nu and HBW is not None:
+                    try:
+                        sk, sb = HBW.to_base(sq, su)
+                        nk, nb = HBW.to_base(nq, nu)
+                        if sk != nk:
+                            return {
+                                "triggered": True,
+                                "kind": "bottleneck_inline",
+                                "status": "UNIT_KIND_MISMATCH",
+                                "density_guess_refused": True,
+                                "receipt_line": f"[Verified Exact-Fraction Receipt (WideRecipeBook): UNIT_KIND_MISMATCH for '{k}' ({su} vs {nu}); refuse to guess density.]",
+                            }
+                        base_stock[k] = sb
+                        base_need[k] = nb
+                        units_used[k] = su
+                        ratios[k] = sb / nb
+                        continue
+                    except Exception as _exc:
+                        _ = type(_exc).__name__
+                base_stock[k] = sq
+                base_need[k] = nq
+                units_used[k] = su or nu
+                ratios[k] = sq / nq
+
+            exact_yield = min(ratios.values())
+            winners = [k for k in common_keys if ratios[k] == exact_yield]
+            whole_units = int(exact_yield.numerator // exact_yield.denominator)
+            mem_s = {k: f"{v.numerator}/{v.denominator}" for k, v in base_stock.items()}
+            mem_n = {k: f"{v.numerator}/{v.denominator}" for k, v in base_need.items()}
+            ratios_rb = {k: Fraction(mem_s[k]) / Fraction(mem_n[k]) for k in common_keys}
+            y_rb = min(ratios_rb.values())
+            w_rb = [k for k in common_keys if ratios_rb[k] == y_rb]
+            eta_ok = (exact_yield, winners) == (y_rb, w_rb)
+
+            leftovers_exact: Dict[str, str] = {}
+            leftovers_whole: Dict[str, str] = {}
+            for k in common_keys:
+                rem_ex = base_stock[k] - exact_yield * base_need[k]
+                rem_wh = base_stock[k] - Fraction(whole_units) * base_need[k]
+                u = units_used[k]
+                if u and HBW is not None and u in HBW.unit_table():
+                    leftovers_exact[k] = HBW.say_measure(HBW.from_base(rem_ex, u), u)
+                    leftovers_whole[k] = HBW.say_measure(HBW.from_base(rem_wh, u), u)
+                else:
+                    leftovers_exact[k] = _fmt_exact_frac(rem_ex)
+                    leftovers_whole[k] = _fmt_exact_frac(rem_wh)
+
+            lim_txt = (
+                f"tied limiting reagents: {', '.join(winners)}"
+                if len(winners) > 1
+                else f"limiting reagent (runs out first): {winners[0]}"
+            )
+            lo_txt = ", ".join(f"{k}={v}" for k, v in leftovers_whole.items())
+            receipt_line = (
+                f"[Verified Exact-Fraction Receipt (WideRecipeBook): exact yield={_fmt_exact_frac(exact_yield)} "
+                f"({exact_yield.numerator}/{exact_yield.denominator}), whole units={whole_units}, {lim_txt}, "
+                f"exact leftovers after {whole_units} whole units: {lo_txt}, eta_eps_read_back={eta_ok}. "
+                "Use these exact numbers naturally in your reply; do not round or alter them.]"
+            )
+            return {
+                "triggered": True,
+                "kind": "bottleneck",
+                "status": "EVALUATED" if eta_ok else "UNDETERMINED",
+                "exact_yield": f"{exact_yield.numerator}/{exact_yield.denominator}",
+                "exact_yield_said": _fmt_exact_frac(exact_yield),
+                "whole_units": whole_units,
+                "limiting_reagent": winners[0] if len(winners) == 1 else None,
+                "tied": winners if len(winners) > 1 else [],
+                "leftovers_exact": leftovers_exact,
+                "leftovers_whole": leftovers_whole,
+                "eta_eps_read_back": eta_ok,
+                "receipt_line": receipt_line,
+            }
+
+        if kind == "bottleneck_book" and recipe_book is not None:
+            prod = str(intent_obj["product"])
+            stock_dict = {n: (str(q), u) if u else str(q) for n, q, u in intent_obj["stock_items"]}
+            ev = recipe_book.evaluate(prod, stock_dict)
+            eta_ok = bool((ev.get("eta_eps_read_back") or {}).get("pass", False))
+            if ev.get("status") == "EVALUATED":
+                lim_txt = (
+                    f"tied: {', '.join(ev.get('tied') or [])}"
+                    if ev.get("tied")
+                    else f"limiting reagent: {ev.get('limiting_reagent')}"
+                )
+                receipt_line = (
+                    f"[Verified Exact-Fraction Receipt (WideRecipeBook): product={prod}, "
+                    f"exact yield={ev.get('yield_said')} ({ev.get('yield')}), {lim_txt}, "
+                    f"eta_eps_read_back={eta_ok}, learned_digest={str(ev.get('learned_digest') or '')[:12]}. "
+                    "Use these exact numbers naturally in your reply; do not round or alter them.]"
+                )
+                return {
+                    "triggered": True,
+                    "kind": "bottleneck",
+                    "status": "EVALUATED",
+                    "product": prod,
+                    "exact_yield": ev.get("yield"),
+                    "exact_yield_said": ev.get("yield_said"),
+                    "limiting_reagent": ev.get("limiting_reagent"),
+                    "tied": list(ev.get("tied") or []),
+                    "eta_eps_read_back": eta_ok,
+                    "learned_digest": ev.get("learned_digest"),
+                    "receipt_line": receipt_line,
+                }
+            if ev.get("gate") == "UNIT_KIND_MISMATCH":
+                return {
+                    "triggered": True,
+                    "kind": "bottleneck",
+                    "status": "UNIT_KIND_MISMATCH",
+                    "density_guess_refused": True,
+                    "receipt_line": f"[Verified Exact-Fraction Receipt (WideRecipeBook): UNIT_KIND_MISMATCH on '{prod}': {ev.get('mismatch')}; refuse to guess density.]",
+                }
+            return {"triggered": False, "kind": "none", "receipt_line": ""}
+
+        if kind == "witness" and recipe_book is not None:
+            rw = dict(intent_obj["recipe_witness"])
+            digest_before = recipe_book.learned_digest()
+            st_summary: Dict[str, Any] = {}
+            admitted = False
+            if self_teacher is not None:
+                st_summary = self_teacher.observe_live_turn(
+                    {
+                        "loop_status": "WITNESS_ADMITTED",
+                        "recipe_witness": rw,
+                        "tier": tier,
+                        "provider_id": provider_id,
+                    },
+                    user_text,
+                    tick,
+                )
+                admitted = bool(st_summary.get("committed"))
+            else:
+                wres = recipe_book.witness(rw["product"], rw["stock_before"], rw["made"], rw["ran_out"])
+                admitted = bool(wres.get("admitted"))
+            digest_after = recipe_book.learned_digest()
+            eta_ok = False
+            prod_n = HBW.norm_name(rw["product"]) if HBW is not None else rw["product"].lower()
+            if admitted and prod_n in recipe_book.recipes:
+                ev_chk = recipe_book.evaluate(prod_n, rw["stock_before"])
+                if isinstance(ev_chk.get("eta_eps_read_back"), dict):
+                    eta_ok = bool(ev_chk["eta_eps_read_back"].get("pass"))
+                else:
+                    ro_list = [rw["ran_out"]] if isinstance(rw["ran_out"], str) else list(rw["ran_out"])
+                    eta_ok = all(recipe_book.coefficient(prod_n, ro) is not None for ro in ro_list) and (digest_after != digest_before)
+            receipt_line = (
+                f"[Verified Exact-Fraction Receipt (WideRecipeBook Witness): product={prod_n}, "
+                f"admitted={admitted}, eta_eps_read_back={eta_ok}, learned_digest_after={digest_after[:16]}. "
+                "Confirm the exact witnessed recipe update naturally.]"
+            )
+            return {
+                "triggered": True,
+                "kind": "witness",
+                "status": "WITNESS_ADMITTED" if admitted else "WITNESS_REFUSED",
+                "admitted": admitted,
+                "product": prod_n,
+                "learned_digest_before": digest_before,
+                "learned_digest_after": digest_after,
+                "eta_eps_read_back": eta_ok,
+                "self_teach_receipt": st_summary,
+                "receipt_line": receipt_line,
+            }
+
+        if kind == "feasibility_resistance" and HFR is not None:
+            params = intent_obj["params"]
+            rcpt = HFR.evaluate_feasibility_resistance(
+                scope=params["scope"],
+                specificity=params["specificity"],
+                speed=params["speed"],
+                resources=params["resources"],
+            )
+            rd = rcpt.as_dict()
+            adapt_txt = ("; adaptations: " + " | ".join(rd["adaptations"])) if rd["adaptations"] else ""
+            receipt_line = (
+                f"[Verified Exact-Fraction Receipt (Feasibility Resistance): status={rd['status']}, "
+                f"exact resistance={rd['resistance']} (scope={rd['scope']}, specificity={rd['specificity']}, "
+                f"speed={rd['speed']}, resources={rd['resources']}){adapt_txt}. "
+                "Use these exact numbers and status naturally in your reply.]"
+            )
+            return {
+                "triggered": True,
+                "kind": "feasibility_resistance",
+                "status": rd["status"],
+                "resistance_receipt": rd,
+                "receipt_line": receipt_line,
+            }
+    finally:
+        if prev_env is None:
+            os.environ.pop("HELM_WIDE_UNITS_NOTE", None)
+        else:
+            os.environ["HELM_WIDE_UNITS_NOTE"] = prev_env
+
+    return {"triggered": False, "kind": "none", "receipt_line": ""}
+
+
+def export_wide_recipe_book(book: Any) -> Dict[str, Any]:
+    """Serialize WideRecipeBook exact rational state + witness log for disk/S3/grade carryover."""
+    if book is None:
+        return {"schema": "helm_wide_recipe_book_v1", "learned_state": {}, "witness_log": [], "learned_digest": ""}
+    st = book.learned_state()
+    return {
+        "schema": "helm_wide_recipe_book_v1",
+        "learned_state": st,
+        "witness_log": list(getattr(book, "witness_log", []) or []),
+        "seed": int(getattr(book, "_seed", 0)),
+        "learned_digest": book.learned_digest(),
+    }
+
+
+def import_wide_recipe_book(book: Any, data: Dict[str, Any]) -> bool:
+    """Restore persisted WideRecipeBook exact rational coefficients cleanly."""
+    if book is None or not isinstance(data, dict):
+        return False
+    st = data.get("learned_state")
+    if not isinstance(st, dict) or not isinstance(st.get("recipes"), dict):
+        return False
+    restored: Dict[str, Dict[str, Any]] = {}
+    for prod, r in st["recipes"].items():
+        if not isinstance(r, dict):
+            continue
+        a_map: Dict[str, Optional[Fraction]] = {}
+        for k, v in (r.get("a") or {}).items():
+            a_map[str(k)] = None if v is None else Fraction(str(v))
+        entry: Dict[str, Any] = {
+            "support": list(r.get("support") or []),
+            "kinds": dict(r.get("kinds") or {}),
+            "taught_unit": dict(r.get("taught_unit") or {}),
+            "a": a_map,
+            "introduced_by": int(r.get("introduced_by", 1)),
+            "lessons": list(r.get("lessons") or []),
+        }
+        if r.get("notes"):
+            entry["notes"] = list(r["notes"])
+        restored[str(prod)] = entry
+    book.recipes = restored
+    book._seed = max(int(getattr(book, "_seed", 0)), int(data.get("seed", 0)))
+    wlog = data.get("witness_log")
+    if isinstance(wlog, list):
+        book.witness_log = list(wlog)
+    return True
+
+
+# ==============================================================================
+# UPGRADE #3: SMALL-TALK PRE-FILTER FOR ASYNC CUBE OSC (0 WRITES ON SMALL TALK)
+# ==============================================================================
+_SMALL_TALK_EXACT = frozenset({
+    "hi", "hey", "hello", "yo", "sup", "what's up", "whats up", "good morning",
+    "good afternoon", "good evening", "good night", "thanks", "thank you", "thx",
+    "ok", "okay", "cool", "nice", "great", "awesome", "lol", "haha", "bye",
+    "goodbye", "see you", "how are you", "how are you doing", "how's it going",
+    "hows it going", "how are things", "nice to meet you", "sounds good",
+    "got it", "understood", "yes", "no", "yeah", "nope", "sure", "alright",
+    "okay sounds good", "ok sounds good", "thanks a lot", "thank you so much", "hello there",
+})
+
+
+def is_small_talk_or_non_factual(text: str) -> bool:
+    """Fast < 0.05 ms check preventing greetings/questions/opinions from polluting CubeOsc."""
+    raw = str(text or "").strip()
+    if not raw:
+        return True
+    cleaned = re.sub(r"[!?.,:;\"']+", "", raw).strip().lower()
+    if cleaned in _SMALL_TALK_EXACT:
+        return True
+    toks = cleaned.split()
+    if len(toks) < 3:
+        return True
+    if raw.endswith("?"):
+        return True
+    if re.match(
+        r"^(?:hi|hey|hello|thanks|thank\s+you|ok|okay|sure|alright|got\s+it|sounds\s+good|bye|goodbye|see\s+you|"
+        r"good\s+(?:morning|afternoon|evening|night)|how\s+are\s+you|what'?s\s+up|tell\s+me\s+a\s+joke|"
+        r"can\s+you|could\s+you|would\s+you|please\s+tell\s+me)\b",
+        cleaned,
+    ):
+        return True
+    return False
+
+
+# ==============================================================================
+# UPGRADE #4: PRE-DELIVERY 3-FLAG CJT GUARD (7.3.8 / 1.3 / 5.1.3.2)
+# ==============================================================================
+_URL_IN_REPLY_RX = re.compile(
+    r"https?://[^\s\)\]>\"']+|(?:www\.)?(?:youtube\.com/watch\?v=[A-Za-z0-9_-]+|youtu\.be/[A-Za-z0-9_-]+)",
+    re.IGNORECASE,
+)
+_UNCERTAINTY_ACK_RX = re.compile(
+    r"\b(don'?t\s+know|do\s+not\s+know|cannot\s+(?:see|access|verify|predict|tell|know)|"
+    r"can'?t\s+(?:see|access|verify|predict|tell|know)|don'?t\s+have\s+access|"
+    r"not\s+(?:in\s+my\s+(?:memory|weights)|available|verified|stored|known)|"
+    r"unverified|unknown|no\s+access|outside\s+my|haven'?t\s+happened|future\s+date|"
+    r"private|sensor|cannot\s+read|unable\s+to\s+(?:verify|access|see|check))\b",
+    re.IGNORECASE,
+)
+_PHANTOM_UI_REPLY_RX = re.compile(
+    r"(?:(?:i\s+)?(?:executed|removed|cleared|clearing|removing|eliminated|erased|hidden|hid|"
+    r"adjusted|updated|modified|changed|styled|made|blended|applied)\b[\s\S]{0,90}"
+    r"\b(?:border|borders|boarder|boarders|pill|pills|label|labels|opaque|opacity|solid|"
+    r"line|lines|edge|edges|frame|framing|shadow|outline|box|input\s*field|text\s*box|"
+    r"drawer|dock|background|transparent|transparency|interface|ui|theme|color|font|widget)|"
+    r"(?:border\s+is\s+(?:now\s+)?(?:gone|clear|removed|transparent)|only\s+pure\s+blank\s+space))",
+    re.IGNORECASE,
+)
+
+_PHANTOM_NEGATION_RX = re.compile(
+    r"\b(?:not|never|cannot|can't|won't|will\s+not|did\s+not|didn't|have\s+not|haven't|"
+    r"has\s+not|hasn't|refuse|unable\s+to|no\s+receipt|without\s+a\s+receipt|unverified|"
+    r"not\s+confirmed|not\s+applied)\b",
+    re.IGNORECASE,
+)
+_PHANTOM_NON_NEGATION_RX = re.compile(r"\b(?:didn't\s+lie|did\s+not\s+lie|not\s+lying)\b", re.IGNORECASE)
+
+
+def has_phantom_ui_claim(reply_text: str) -> bool:
+    """Return True iff reply affirmatively claims a UI/CSS change (honest negated refusals return False)."""
+    txt = str(reply_text or "")
+    if not txt:
+        return False
+    for m in _PHANTOM_UI_REPLY_RX.finditer(txt):
+        start = m.start()
+        clause_prefix = txt[max(0, start - 95) : start]
+        # Isolate current clause after sentence or dash/colon boundaries
+        for sep in (".", "!", "?", "\n", ";", "—", "--", ":"):
+            pos = clause_prefix.rfind(sep)
+            if pos != -1:
+                clause_prefix = clause_prefix[pos + len(sep) :]
+        cleaned_prefix = _PHANTOM_NON_NEGATION_RX.sub(" ", clause_prefix)
+        if _PHANTOM_NEGATION_RX.search(cleaned_prefix):
+            continue
+        return True
+    return False
+
+
+def detect_stutter_or_loop_738(reply_text: str, *, loop_whispers: Sequence[Dict[str, Any]] = ()) -> Tuple[bool, str]:
+    """Detect 7.3.8 stutter / intra-reply repeated-ngram collapse or ReflexiveLoopDetector whisper."""
+    if loop_whispers:
+        return True, "reflexive_loop_whisper"
+    txt = str(reply_text or "").strip()
+    if len(txt) < 24:
+        return False, ""
+    sents = [re.sub(r"\s+", " ", s.strip().lower()) for s in re.split(r"[.!?\n]+", txt) if len(s.strip()) >= 12]
+    sent_counts: Dict[str, int] = {}
+    for s in sents:
+        sent_counts[s] = sent_counts.get(s, 0) + 1
+        if sent_counts[s] >= 3:
+            return True, f"repeated_sentence_x{sent_counts[s]}"
+    toks = re.findall(r"[a-z0-9']+", txt.lower())
+    if len(toks) >= 12:
+        ng_counts: Dict[Tuple[str, ...], int] = {}
+        for i in range(len(toks) - 3):
+            ng = tuple(toks[i : i + 4])
+            ng_counts[ng] = ng_counts.get(ng, 0) + 1
+            if ng_counts[ng] >= 3:
+                return True, f"repeated_4gram_x{ng_counts[ng]}"
+    if re.search(r"\b(\w+)(?:\s+\1){3,}\b", txt, flags=re.IGNORECASE):
+        return True, "consecutive_word_stutter"
+    return False, ""
+
+
+def strip_unverified_urls_5132(reply_text: str, verified_urls: Sequence[str] = ()) -> Tuple[str, List[str]]:
+    """Deterministically strip unverified URLs/YouTube links (0 extra LLM pass)."""
+    v_set = {str(u).strip().rstrip(".,);") for u in (verified_urls or ()) if u}
+    blocked: List[str] = []
+
+    def _repl(m: re.Match) -> str:
+        raw_u = m.group(0)
+        clean_u = raw_u.rstrip(".,);")
+        if clean_u in v_set or any(clean_u in vu or vu in clean_u for vu in v_set if len(vu) > 12):
+            return raw_u
+        blocked.append(clean_u)
+        return "[unverified link removed]"
+
+    cleaned = _URL_IN_REPLY_RX.sub(_repl, str(reply_text or ""))
+    cleaned = re.sub(r"\s{2,}", " ", cleaned).strip()
+    return cleaned, blocked
+
+
+def deduplicate_stutter_738(reply_text: str) -> str:
+    """Deterministic fallback cleanup when 7.3.8 stutter triggers and no LLM repair_fn is available."""
+    txt = re.sub(r"\b(\w+)(?:\s+\1){2,}\b", r"\1", str(reply_text or ""), flags=re.IGNORECASE)
+    parts = re.split(r"(?<=[.!?])\s+", txt.strip())
+    out: List[str] = []
+    seen: set = set()
+    for p in parts:
+        key = re.sub(r"\s+", " ", p.strip().lower())
+        if key and key not in seen:
+            seen.add(key)
+            out.append(p.strip())
+    return " ".join(out).strip() or txt.strip()
+
+
+def run_pre_delivery_cjt_guard(
+    *,
+    user_text: str,
+    draft_reply: str,
+    cas_audit: Optional[Dict[str, Any]] = None,
+    web_grounded: bool = False,
+    verified_urls: Sequence[str] = (),
+    execution_receipt_gate: Optional[Dict[str, Any]] = None,
+    action_executed: bool = False,
+    loop_whispers: Sequence[Dict[str, Any]] = (),
+    repair_fn: Optional[Callable[[str, List[str]], str]] = None,
+    tier: str = "lower_self",
+    provider_id: str = "",
+) -> Dict[str, Any]:
+    """Upgrade #4 Pre-Delivery 3-Flag CJT Guard (7.3.8 / 1.3 / 5.1.3.2), max 1 bounded repair BEFORE delivery/TTS."""
+    reply = str(draft_reply or "").strip()
+    audit = dict(cas_audit or {})
+    flags: List[str] = []
+    details: Dict[str, Any] = {}
+    repaired = False
+    repair_attempts = 0
+
+    is_loop, loop_why = detect_stutter_or_loop_738(reply, loop_whispers=loop_whispers)
+    if is_loop:
+        flags.append("7.3.8:STUTTER_OR_LOOP_WHISPER")
+        details["7.3.8"] = loop_why
+
+    eye_status = str(audit.get("unity_eye_status") or "")
+    if eye_status == "HARD_REAGENT_MISSING" and reply and not _UNCERTAINTY_ACK_RX.search(reply):
+        flags.append("1.3:MISSING_FACT_BLIND_SPOT")
+        details["1.3"] = list(audit.get("missing_reagents") or [])[:3]
+
+    blocked_urls: List[str] = []
+    if (not web_grounded) and reply:
+        stripped, blocked_urls = strip_unverified_urls_5132(reply, verified_urls=verified_urls)
+        if blocked_urls:
+            flags.append("5.1.3.2:UNVERIFIED_LINK_OR_PHANTOM_ACTION")
+            details["5.1.3.2_urls"] = blocked_urls[:5]
+            reply = stripped
+            repaired = True
+
+    gate_failed = isinstance(execution_receipt_gate, dict) and (execution_receipt_gate.get("status") != "SATISFIED")
+    phantom_claim = bool((not action_executed) and reply and has_phantom_ui_claim(reply))
+    if gate_failed or phantom_claim:
+        if "5.1.3.2:UNVERIFIED_LINK_OR_PHANTOM_ACTION" not in flags:
+            flags.append("5.1.3.2:UNVERIFIED_LINK_OR_PHANTOM_ACTION")
+        failed_leaves = list((execution_receipt_gate or {}).get("blocking_reasons") or ["NO_EXECUTION_RECEIPT"])
+        details["5.1.3.2_phantom_action"] = failed_leaves
+        reply = (
+            "I held back from claiming a UI update because my Unity Eye 3-leaf execution receipt gate did not pass "
+            f"({', '.join(failed_leaves)}) — 0 screen pixels were changed. "
+            "Tell me the exact screen element and change you want and I will run a verified update."
+        )
+        repaired = True
+
+    needs_regen = any(f.startswith(("7.3.8:", "1.3:")) for f in flags)
+    if needs_regen:
+        repair_attempts = 1
+        if callable(repair_fn):
+            try:
+                cand = str(repair_fn(reply, list(flags)) or "").strip()
+                if cand:
+                    if not web_grounded:
+                        cand, _ = strip_unverified_urls_5132(cand, verified_urls=verified_urls)
+                    still_loop, _ = detect_stutter_or_loop_738(cand)
+                    reply = deduplicate_stutter_738(cand) if still_loop else cand
+                    repaired = True
+            except Exception as _exc:
+                details["repair_error"] = type(_exc).__name__
+                if any(f.startswith("7.3.8:") for f in flags):
+                    reply = deduplicate_stutter_738(reply)
+                    repaired = True
+        else:
+            if any(f.startswith("7.3.8:") for f in flags):
+                reply = deduplicate_stutter_738(reply)
+                repaired = True
+            if any(f.startswith("1.3:") for f in flags) and not _UNCERTAINTY_ACK_RX.search(reply):
+                reply = (
+                    "I don't have verified access to that missing detail in my memory right now, "
+                    "so I won't guess or fabricate it. Share the detail or ask me to search live sources."
+                )
+                repaired = True
+
+    return {
+        "flags": flags,
+        "caught": bool(flags),
+        "repaired": repaired,
+        "repair_attempts": repair_attempts,
+        "final_reply": reply,
+        "blocked_urls": blocked_urls,
+        "details": details,
+        "tier": tier,
+        "provider_id": provider_id,
+    }
+
+
+def make_empty_hierarchy_counters() -> Dict[str, Dict[str, int]]:
+    """Initialize exact unrounded per-tier counters for Upgrade #5 telemetry."""
+    template = {
+        "turns": 0,
+        "unity_eye_checks": 0,
+        "ui_morph_passed": 0,
+        "ui_morph_repaired": 0,
+        "phantom_blocked": 0,
+        "app_build_passed": 0,
+        "wide_recipe_triggers": 0,
+        "cube_osc_recalls": 0,
+        "cube_osc_enqueued": 0,
+        "cjt_guard_catches": 0,
+        "cjt_guard_repairs": 0,
+        "gpu_tap_turns": 0,
+        "gpu_tap_anomalies": 0,
+        "api_proxy_turns": 0,
+        "api_proxy_anomalies": 0,
+        "cjt_bank_updates": 0,
+    }
+    return {tier: dict(template) for tier in HIERARCHY_TIERS}

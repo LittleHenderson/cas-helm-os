@@ -573,3 +573,323 @@ class CJTCTTSurgeon:
         )
         self.receipts.append(rec)
         return rec
+
+    def attach_live_cjt_tap(
+        self,
+        model: Any,
+        *,
+        boot_probe: Optional[Dict[str, Any]] = None,
+        sentinel_layers: Optional[Sequence[int]] = None,
+        high_band: float = 2.2,
+        low_band: float = 0.35,
+    ) -> "LiveCJTTap":
+        """Attach a zero-extra-pass (< 1 ms) BF16 forward hook on sentinel layers [n//2, 3*n//4, n-1]."""
+        return LiveCJTTap(
+            model,
+            boot_probe=boot_probe,
+            sentinel_layers=sentinel_layers,
+            high_band=high_band,
+            low_band=low_band,
+        )
+
+    def evaluate_api_proxy_sensor(
+        self,
+        reply_text: str,
+        *,
+        stop_reason: str = "",
+        elapsed_ms: float = 0.0,
+        web_grounded: bool = False,
+        provider_id: str = "senior_council_api",
+        verified_urls: Optional[Sequence[str]] = None,
+        action_executed: bool = False,
+    ) -> Dict[str, Any]:
+        """Run honest API-Native CJT Proxy Sensor on remote HTTP API responses (never fakes PyTorch hooks)."""
+        return evaluate_api_proxy_cjt_sensor(
+            reply_text,
+            stop_reason=stop_reason,
+            elapsed_ms=elapsed_ms,
+            web_grounded=web_grounded,
+            provider_id=provider_id,
+            verified_urls=verified_urls,
+            action_executed=action_executed,
+        )
+
+
+
+# ==============================================================================
+# UPGRADE #4: ZERO-EXTRA-PASS LIVE BF16 GPU CJT TAP + HONEST API PROXY SENSOR
+# ==============================================================================
+import re as _cjt_re
+import time as _cjt_time
+
+_API_LATENCY_HISTORY: Dict[str, List[float]] = {}
+_URL_RX = _cjt_re.compile(r"https?://[^\s\)\]>\"']+", _cjt_re.IGNORECASE)
+_PHANTOM_CLAIM_RX = _cjt_re.compile(
+    r"(?:(?:i\s+)?(?:updated|modified|changed|removed|cleared|applied|deployed|built)\b[\s\S]{0,70}"
+    r"\b(?:your\s+(?:ui|interface|screen|border|text\s*box)|click\s+to\s+open))",
+    _cjt_re.IGNORECASE,
+)
+
+
+def _unwrap_decoder_layers(model: Any) -> List[Any]:
+    inner = model
+    for attr in ("base_model", "model", "model"):
+        if hasattr(inner, "layers"):
+            break
+        nxt = getattr(inner, attr, None)
+        if nxt is not None:
+            inner = nxt
+    return list(getattr(inner, "layers", []) or [])
+
+
+class LiveCJTTap:
+    """Zero-extra-pass (< 1 ms) PyTorch forward hook on sentinel layers [n//2, 3*n//4, n-1].
+
+    Captures exact hidden-state L2 norms on the existing BF16 GPU forward pass with ZERO
+    extra forward passes and ZERO per-token CUDA stream syncs (single deferred readback on exit).
+    """
+
+    def __init__(
+        self,
+        model: Any,
+        *,
+        boot_probe: Optional[Dict[str, Any]] = None,
+        sentinel_layers: Optional[Sequence[int]] = None,
+        high_band: float = 2.2,
+        low_band: float = 0.35,
+    ) -> None:
+        self.model = model
+        self.boot_probe = dict(boot_probe or {})
+        self.high_band = float(high_band)
+        self.low_band = float(low_band)
+        self._layers = _unwrap_decoder_layers(model) if model is not None else []
+        n_layers = len(self._layers)
+        if sentinel_layers is not None and n_layers > 0:
+            self.sentinel_layers = sorted({max(0, min(n_layers - 1, int(i))) for i in sentinel_layers})
+        elif n_layers > 0:
+            self.sentinel_layers = sorted({
+                max(0, min(n_layers - 1, n_layers // 2)),
+                max(0, min(n_layers - 1, (3 * n_layers) // 4)),
+                max(0, n_layers - 1),
+            })
+        else:
+            self.sentinel_layers = []
+        self._hooks: List[Any] = []
+        self._prefill_tensors: Dict[int, Any] = {}
+        self._last_tensors: Dict[int, Any] = {}
+        self._hook_overhead_ns: int = 0
+        self._hook_calls: int = 0
+        self.result: Dict[str, Any] = {}
+
+    def _baseline_for_layer(self, idx: int) -> float:
+        gains = self.boot_probe.get("layer_gains")
+        if isinstance(gains, list) and gains:
+            exact = [float(g.get("cause_norm", 0.0)) for g in gains if isinstance(g, dict) and int(g.get("layer_idx", -1)) == idx and float(g.get("cause_norm", 0.0)) > 0.0]
+            if exact:
+                return exact[0]
+            # Nearest calibrated layer if custom sentinel_layers requested
+            valid = [(abs(int(g.get("layer_idx", 0)) - idx), float(g.get("cause_norm", 0.0))) for g in gains if isinstance(g, dict) and float(g.get("cause_norm", 0.0)) > 0.0]
+            if valid:
+                valid.sort(key=lambda pair: pair[0])
+                return valid[0][1]
+        return 0.0
+
+    def __enter__(self) -> "LiveCJTTap":
+        t0 = _cjt_time.perf_counter_ns()
+        if not self._layers or not self.sentinel_layers:
+            self._hook_overhead_ns += (_cjt_time.perf_counter_ns() - t0)
+            return self
+        for idx in self.sentinel_layers:
+            def _mk(layer_i: int):
+                def _hook(_mod: Any, _inp: Any, out: Any) -> None:
+                    if layer_i in self._prefill_tensors:
+                        return
+                    ht0 = _cjt_time.perf_counter_ns()
+                    self._hook_calls += 1
+                    h = out[0] if isinstance(out, (tuple, list)) else out
+                    if hasattr(h, "detach"):
+                        # Single-shot prefill capture on GPU (zero decode-token overhead, zero .item() sync!)
+                        self._prefill_tensors[layer_i] = h.detach()[:, -1, :].float().norm(dim=-1).mean()
+                    self._hook_overhead_ns += (_cjt_time.perf_counter_ns() - ht0)
+                return _hook
+            self._hooks.append(self._layers[idx].register_forward_hook(_mk(idx)))
+        self._hook_overhead_ns += (_cjt_time.perf_counter_ns() - t0)
+        return self
+
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> bool:
+        t0 = _cjt_time.perf_counter_ns()
+        for hk in self._hooks:
+            try:
+                hk.remove()
+            except Exception as _exc:
+                _ = type(_exc).__name__
+        self._hooks.clear()
+
+        layer_norms: Dict[str, float] = {}
+        layer_ratios: Dict[str, float] = {}
+        ratios_valid: List[float] = []
+        captured_pairs = [
+            (idx, self._prefill_tensors.get(idx))
+            for idx in self.sentinel_layers
+            if self._prefill_tensors.get(idx) is not None
+        ]
+        vals_map: Dict[int, float] = {}
+        if captured_pairs:
+            batched_ok = False
+            try:
+                import torch as _cjt_torch
+                if all(hasattr(t, "detach") and hasattr(t, "device") for _, t in captured_pairs):
+                    stacked = _cjt_torch.stack([t.reshape(()) for _, t in captured_pairs]).tolist()
+                    for (idx, _), raw_v in zip(captured_pairs, stacked):
+                        vals_map[idx] = float(raw_v)
+                    batched_ok = True
+            except (ImportError, RuntimeError, TypeError, ValueError) as _exc:
+                _ = type(_exc).__name__
+            if not batched_ok:
+                for idx, ten in captured_pairs:
+                    val: Optional[float] = None
+                    try:
+                        val = float(ten.item())
+                    except (RuntimeError, TypeError, ValueError) as _exc:
+                        _ = type(_exc).__name__
+                    if val is not None:
+                        vals_map[idx] = val
+        for idx in self.sentinel_layers:
+            if idx not in vals_map:
+                continue
+            val = vals_map[idx]
+            layer_norms[str(idx)] = round(val, 6)
+            base = self._baseline_for_layer(idx)
+            if base > 1e-6:
+                ratio = val / base
+                layer_ratios[str(idx)] = round(ratio, 6)
+                ratios_valid.append(ratio)
+
+        self._prefill_tensors.clear()
+        self._last_tensors.clear()
+        self._hook_overhead_ns += (_cjt_time.perf_counter_ns() - t0)
+        overhead_ms = round(self._hook_overhead_ns / 1_000_000.0, 4)
+
+        live_gain_ratio = round(sum(ratios_valid) / float(len(ratios_valid)), 6) if ratios_valid else 1.0
+        anomaly_score = round(max((abs(r - 1.0) for r in ratios_valid), default=0.0), 6)
+        anomaly_detected = bool(ratios_valid and any((r > self.high_band or r < self.low_band) for r in ratios_valid))
+
+        self.result = {
+            "sensor_kind": "gpu_bf16_forward_hook",
+            "measured": bool(layer_norms),
+            "extra_forward_passes": 0,
+            "sentinel_layers": list(self.sentinel_layers),
+            "layers_total": len(self._layers),
+            "layer_norms": layer_norms,
+            "layer_ratios": layer_ratios,
+            "live_gain_ratio": live_gain_ratio,
+            "anomaly_score": anomaly_score,
+            "anomaly_detected": anomaly_detected,
+            "stress_band": [self.low_band, self.high_band],
+            "overhead_ms": overhead_ms,
+            "hook_calls": self._hook_calls,
+        }
+        return False
+
+
+def _ngram_repetition_score(text: str, n: int = 4) -> float:
+    toks = _cjt_re.findall(r"[a-z0-9']+", str(text or "").lower())
+    if len(toks) < n * 2:
+        return 0.0
+    ngrams = [tuple(toks[i : i + n]) for i in range(len(toks) - n + 1)]
+    if not ngrams:
+        return 0.0
+    unique_count = len(set(ngrams))
+    dup_ratio = 1.0 - (unique_count / float(len(ngrams)))
+    # Also detect consecutive repeated blocks
+    max_streak = 1
+    streak = 1
+    for i in range(1, len(toks)):
+        if toks[i] == toks[i - 1]:
+            streak += 1
+            if streak > max_streak:
+                max_streak = streak
+        else:
+            streak = 1
+    if max_streak >= 5:
+        dup_ratio = max(dup_ratio, 0.85)
+    return round(max(0.0, min(1.0, dup_ratio)), 6)
+
+
+def evaluate_api_proxy_cjt_sensor(
+    reply_text: str,
+    *,
+    stop_reason: str = "",
+    elapsed_ms: float = 0.0,
+    web_grounded: bool = False,
+    provider_id: str = "senior_council_api",
+    verified_urls: Optional[Sequence[str]] = None,
+    action_executed: bool = False,
+) -> Dict[str, Any]:
+    """Honest API-Native CJT Proxy Sensor for hosted remote HTTP models (Bedrock Qwen3-235B, Kimi K3, Depth-1 Swarm).
+
+    NEVER fakes PyTorch hidden-state hooks on remote HTTP APIs. Measures 4 genuine remote signals:
+      1. repetition_ngram_collapse
+      2. premature_truncation (stop_reason / cut-off tail)
+      3. latency_shock (spike against rolling provider baseline)
+      4. claim_link_integrity (unverified URLs when web_grounded=False or phantom UI/app claims)
+    """
+    txt = str(reply_text or "").strip()
+    prov = str(provider_id or "senior_council_api").strip()
+
+    rep_score = _ngram_repetition_score(txt, n=4)
+    rep_collapse = bool(rep_score >= 0.38)
+
+    sr_low = str(stop_reason or "").strip().lower()
+    premature_trunc = bool(sr_low in ("max_tokens", "length", "max_token", "truncated"))
+
+    hist = _API_LATENCY_HISTORY.setdefault(prov, [])
+    lat_val = max(0.0, float(elapsed_ms or 0.0))
+    baseline_ms = 0.0
+    latency_shock = False
+    if len(hist) >= 3:
+        s_hist = sorted(hist)
+        baseline_ms = s_hist[len(s_hist) // 2]
+        if baseline_ms > 0.0 and lat_val > max(25000.0, baseline_ms * 4.0):
+            latency_shock = True
+    if lat_val > 0.0:
+        hist.append(lat_val)
+        if len(hist) > 40:
+            del hist[:-40]
+
+    v_set = {str(u).strip().rstrip(".,);") for u in (verified_urls or []) if u}
+    found_urls = [u.rstrip(".,);") for u in _URL_RX.findall(txt)]
+    unverified_urls = [] if web_grounded else [u for u in found_urls if u not in v_set]
+    phantom_claim = bool((not action_executed) and _PHANTOM_CLAIM_RX.search(txt))
+    claim_link_issue = bool(unverified_urls or phantom_claim)
+
+    stress_score = round(
+        min(
+            1.0,
+            rep_score
+            + (0.35 if premature_trunc else 0.0)
+            + (0.25 if latency_shock else 0.0)
+            + (0.40 if claim_link_issue else 0.0),
+        ),
+        6,
+    )
+    anomaly_detected = bool(rep_collapse or premature_trunc or latency_shock or claim_link_issue)
+    return {
+        "sensor_kind": "api_proxy_cjt_sensor",
+        "provider_id": prov,
+        "extra_forward_passes": 0,
+        "stress_score": stress_score,
+        "anomaly_detected": anomaly_detected,
+        "signals": {
+            "repetition_ngram_score": rep_score,
+            "repetition_ngram_collapse": rep_collapse,
+            "premature_truncation": premature_trunc,
+            "stop_reason": str(stop_reason or ""),
+            "elapsed_ms": round(lat_val, 2),
+            "baseline_latency_ms": round(baseline_ms, 2),
+            "latency_shock": latency_shock,
+            "unverified_urls_count": len(unverified_urls),
+            "phantom_action_claim": phantom_claim,
+            "claim_link_integrity_ok": not claim_link_issue,
+        },
+    }

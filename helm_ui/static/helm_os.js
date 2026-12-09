@@ -3282,7 +3282,9 @@
         if (turnHandle && turnHandle.hEl && String((data && data.brain_backend) || "").startsWith("senior_council:")) {
           const scB = document.createElement("div");
           scB.style.cssText = "display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border-radius:999px;background:rgba(168,85,247,.16);border:1px solid rgba(192,132,252,.45);color:#e9d5ff;font-size:11px;font-weight:700;letter-spacing:.04em";
-          scB.textContent = "SENIOR COUNCIL DEFAULT · Qwen3-235B-A22B (Apprentice: 4B BF16 · 100% Parity)";
+          const _ag = Number((data && data.active_grade) || 0);
+          const _apprLbl = _ag >= 1 ? ("8B BF16 · Grade " + String(_ag)) : "4B BF16";
+          scB.textContent = "SENIOR COUNCIL DEFAULT · Qwen3-235B-A22B (Apprentice: " + _apprLbl + " · 100% Parity)";
           turnHandle.hEl.appendChild(scB);
         }
         if (act && act.type === "apply_ui_morph" && act.morph) {
@@ -3768,6 +3770,136 @@
         }
         if (vSub) {
           vSub.textContent = "tks_meta_valve_controller · " + String(vg.rule_capsules_count || 0) + " Rule Capsules · " + String(vg.guard_events_count || cjt.guard_events_count || 0) + " blocks";
+        }
+
+        // Upgrade #5: Live Hierarchy-Wide 5-Organ Wiring Breakdown (strictly createElement/textContent, ZERO innerHTML!)
+        const drawerEl = document.getElementById("osOrgansDrawer");
+        if (drawerEl) {
+          let hCard = document.getElementById("osHierarchyWiringCard");
+          if (!hCard) {
+            hCard = document.createElement("div");
+            hCard.id = "osHierarchyWiringCard";
+            hCard.style.marginTop = "10px";
+            hCard.style.padding = "10px 12px";
+            hCard.style.borderRadius = "10px";
+            hCard.style.border = "1px solid rgba(52,211,153,0.38)";
+            hCard.style.background = "rgba(6,18,28,0.88)";
+            const sleepCard = document.getElementById("osSleepHighGradeCard");
+            if (sleepCard && sleepCard.parentNode === drawerEl) {
+              drawerEl.insertBefore(hCard, sleepCard);
+            } else {
+              drawerEl.appendChild(hCard);
+            }
+          }
+          while (hCard.firstChild) hCard.removeChild(hCard.firstChild);
+
+          const ue = d.unity_eye_receipt_gate || {};
+          const wr = d.wide_recipe_coprocessor || {};
+          const ht = d.hierarchy_tier_breakdown || {};
+          const domSel = ue.dom_selectors_loaded || {};
+
+          const hHdr = document.createElement("div");
+          hHdr.style.display = "flex";
+          hHdr.style.justifyContent = "space-between";
+          hHdr.style.alignItems = "center";
+          hHdr.style.marginBottom = "6px";
+          const hTitle = document.createElement("span");
+          hTitle.textContent = "5-Organ Hierarchy Wiring · 100% Parity";
+          hTitle.style.fontWeight = "700";
+          hTitle.style.fontSize = "12px";
+          hTitle.style.color = "#6ee7b7";
+          const hPill = document.createElement("span");
+          hPill.textContent = (ht.legacy_ctt_mouth_off !== false ? "Legacy 9.58M Mouth OFF" : "CHECK MOUTH") + " · Law 2=" + String(cjt.law2_beta_eval_locked || "1/1");
+          hPill.style.fontSize = "10px";
+          hPill.style.padding = "2px 7px";
+          hPill.style.borderRadius = "999px";
+          hPill.style.background = "rgba(6,78,59,0.55)";
+          hPill.style.border = "1px solid rgba(52,211,153,0.45)";
+          hPill.style.color = "#d1fae5";
+          hHdr.appendChild(hTitle);
+          hHdr.appendChild(hPill);
+          hCard.appendChild(hHdr);
+
+          const mkLine = (txt, color) => {
+            const el = document.createElement("div");
+            el.style.fontSize = "11px";
+            el.style.lineHeight = "1.45";
+            el.style.color = color || "#cbd5e1";
+            el.style.marginTop = "2px";
+            el.textContent = txt;
+            return el;
+          };
+
+          hCard.appendChild(mkLine(
+            "1. Unity Eye 3-Leaf AndGate: DOM " + String(domSel.ids || 0) + " IDs / " + String(domSel.classes || 0) + " classes · UI pass "
+            + String(ue.ui_morph_passed || 0) + "/" + String(ue.ui_morph_checked || 0)
+            + " (repaired " + String(ue.ui_morph_repaired || 0) + ", phantoms blocked " + String(ue.phantom_ui_blocked || 0) + ")",
+            "#bae6fd"
+          ));
+          hCard.appendChild(mkLine(
+            "2. WideRecipeBook (Exact Fraction): triggers " + String(wr.triggered_turns || 0)
+            + " · conv " + String(wr.unit_conversions || 0)
+            + " · bottlenecks " + String(wr.bottleneck_solves || 0)
+            + " · witnesses " + String(wr.witnesses_admitted || 0)
+            + " · density refusals " + String(wr.density_guesses_refused || 0),
+            "#fde68a"
+          ));
+          hCard.appendChild(mkLine(
+            "3. Async CTT 3-Round CubeOsc: " + (cube.proposer_active ? "PROPOSER ACTIVE" : "STANDBY")
+            + " · cubes " + String(cube.cubes_count || cube.cube_nodes || 0)
+            + " · branches " + String(cube.branches_count || cube.cube_branches || 0)
+            + " · recall hits " + String(cube.recall_hits || 0)
+            + " · small-talk ignored " + String(cube.small_talk_ignored || 0)
+            + " · q=" + String(cube.async_queue_depth || 0),
+            "#c4b5fd"
+          ));
+          hCard.appendChild(mkLine(
+            "4. Pre-Delivery CJT Guard & Tap: GPU taps " + String(cjt.live_tap_turns || 0)
+            + " (anomalies " + String(cjt.live_tap_anomalies || 0) + ")"
+            + " · API proxy " + String(cjt.api_proxy_turns || 0)
+            + " · catches " + String(cjt.pre_delivery_catches || 0)
+            + " · repairs " + String(cjt.pre_delivery_repairs || 0)
+            + " · CJTBank updates " + String(cjt.cjt_bank_updates || 0),
+            "#fca5a5"
+          ));
+
+          const tierGrid = document.createElement("div");
+          tierGrid.style.display = "grid";
+          tierGrid.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
+          tierGrid.style.gap = "6px";
+          tierGrid.style.marginTop = "7px";
+          const tiersMeta = [
+            ["lower_self", "Lower Self (BF16 GPU)"],
+            ["senior_council", "Senior Council (235B/Kimi)"],
+            ["higher_self_builders", "Higher-Self Builders"],
+            ["depth1_swarm", "Depth-1 Swarm"],
+          ];
+          tiersMeta.forEach(([tk, tLabel]) => {
+            const tb = ht[tk] || {};
+            const box = document.createElement("div");
+            box.style.padding = "6px 8px";
+            box.style.borderRadius = "8px";
+            box.style.background = "rgba(15,23,42,0.75)";
+            box.style.border = "1px solid rgba(148,163,184,0.22)";
+            const t1 = document.createElement("div");
+            t1.style.fontSize = "10.5px";
+            t1.style.fontWeight = "700";
+            t1.style.color = "#e2e8f0";
+            t1.textContent = tLabel;
+            const t2 = document.createElement("div");
+            t2.style.fontSize = "10px";
+            t2.style.color = "#94a3b8";
+            t2.style.marginTop = "2px";
+            t2.textContent = "turns=" + String(tb.turns || 0)
+              + " · UE=" + String(tb.unity_eye_checks || 0)
+              + " · WR=" + String(tb.wide_recipe_triggers || 0)
+              + " · CO=" + String(tb.cube_osc_recalls || 0)
+              + " · CJT=" + String(tb.cjt_guard_catches || 0);
+            box.appendChild(t1);
+            box.appendChild(t2);
+            tierGrid.appendChild(box);
+          });
+          hCard.appendChild(tierGrid);
         }
       } catch (_) {}
     }

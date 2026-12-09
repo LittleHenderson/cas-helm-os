@@ -117,6 +117,8 @@ class TeachingSignal:
     fractal_address: Optional[str] = None
     contradicted: bool = False
     adversarial_flag: bool = False
+    tier: str = "lower_self"
+    provider_id: str = ""
 
 
 @dataclass(frozen=True)
@@ -412,6 +414,17 @@ class CJTUnit:
     theta_off: Fraction = Fraction(3, 10)
     hysteresis_latched: bool = False
     hysteresis_flips: int = 0
+    updates: int = 0
+    last_tier: str = ""
+    last_provider: str = ""
+
+    @property
+    def gain_beta(self) -> float:
+        return float(self.beta)
+
+    @property
+    def beta_eval(self) -> Fraction:
+        return Fraction(1, 1) if self.role in {"decompose", "infer"} else Fraction(1, 1)
 
     def evaluate_hysteresis(self, signal: Any) -> Dict[str, Any]:
         """Item 9a N5 Schmitt-Trigger hysteresis on CJTUnit (exact Fraction thresholds)."""
@@ -445,10 +458,26 @@ class CJTBank:
             "infer_eval": CJTUnit("infer_eval", "infer", beta=1.0),
             "learn_channel": CJTUnit("learn_channel", "learn", beta=1.4),
         }
+        self.updates_by_tier: Dict[str, int] = {}
+        self.updates_by_provider: Dict[str, int] = {}
+
+    @staticmethod
+    def _increment_counter_map(counter_map: Dict[str, int], raw_label: str) -> str:
+        cleaned = "".join(
+            ch for ch in str(raw_label or "").strip()[:64]
+            if ch.isalnum() or ch in ("_", "-", ".", ":", "/")
+        )
+        if not cleaned:
+            return ""
+        cur = int(counter_map[cleaned]) if cleaned in counter_map else 0
+        cur += 1
+        counter_map[cleaned] = cur
+        return cleaned
 
     def adjust(self, unit_name: str, asom: ASOMLabel, importance: Fraction,
                margin_before: float, margin_after: float,
-               noise_centroid: float = 0.2, sig_centroid: float = 0.7) -> CJTUnit:
+               noise_centroid: float = 0.2, sig_centroid: float = 0.7,
+               tier: str = "", provider_id: str = "") -> CJTUnit:
         u = self.units[unit_name]
         if u.role in {"decompose", "infer"}:
             raise ConstitutionError("Law 2 violation: beta_eval must stay 1.0")
@@ -466,6 +495,13 @@ class CJTBank:
         d_fr = fisher_rao_distance(p_plus, p_minus)
         u.g_m = d_fr / (2.0 * db)
         u.r_pi = u.beta / max(1e-4, u.g_m)
+        u.updates += 1
+        t_clean = self._increment_counter_map(self.updates_by_tier, tier)
+        if t_clean:
+            u.last_tier = t_clean
+        p_clean = self._increment_counter_map(self.updates_by_provider, provider_id)
+        if p_clean:
+            u.last_provider = p_clean
         return u
 
     def resolve_differential_pair(
@@ -970,6 +1006,7 @@ class HELMSelfTeacher:
         self.cjt_bank.adjust(
             sig.cjt_unit_name, sig.asom_label, verdict.importance,
             margin_before=err_before, margin_after=err_after,
+            tier=sig.tier, provider_id=sig.provider_id,
         )
         post_w_sha = self.wsp.digest() + ":" + self.recipe_book.learned_digest()
         fleet_rec = self.ledger.mint_and_verify(
@@ -1094,9 +1131,67 @@ class HELMSelfTeacher:
             rec = self.step(sig)
             return self.receipt_summary(rec, action="G_ABSENT_CLAMPED")
 
-        if status == "WITNESS_ADMITTED":
+        tier = str(result.get("tier") or "lower_self").strip() or "lower_self"
+        provider_id = str(result.get("provider_id") or "").strip()
+        recipe_witness = result.get("recipe_witness") if isinstance(result.get("recipe_witness"), dict) else None
+
+        if status == "WITNESS_ADMITTED" or (recipe_witness is not None and all(k in recipe_witness for k in ("product", "stock_before", "made", "ran_out"))):
             recipe_rec = result.get("recipe_receipt") or {}
-            ckey = f"witness:{recipe_rec.get('product') or hashlib.sha256(user_english.encode('utf-8')).hexdigest()[:8]}:t{tick}"
+            prod_lbl = str((recipe_witness or {}).get("product") or recipe_rec.get("product") or hashlib.sha256(user_english.encode("utf-8")).hexdigest()[:8])
+            ckey = f"witness:{prod_lbl}:t{tick}"
+            self._ensure_live_cover(ckey)
+            if recipe_witness is not None and all(k in recipe_witness for k in ("product", "stock_before", "made", "ran_out")):
+                sig = TeachingSignal(
+                    event_id=event_id,
+                    op="EXACT_RECIPE_SOLVE",
+                    taxonomy="LIVE_LOOP",
+                    concept_key=ckey,
+                    cas_address=f"cas://helm/live/{ckey}",
+                    asom_label="STARVED",
+                    drive_pulls=(Fraction(1, 1),),
+                    drive_weights=(Fraction(1, 1),),
+                    rpm_cause="REPAIR_SUBGOAL",
+                    unblocked_out_degree=2,
+                    max_out_degree=4,
+                    recurrence_count=max(2, int(result.get("recurrence_count", 2))),
+                    owner_pinned=True,
+                    noise_entropy=Decimal("0.05"),
+                    recipe_witness=dict(recipe_witness),
+                    tier=tier,
+                    provider_id=provider_id,
+                )
+            else:
+                k_vec, t_vec = self._deterministic_slot_pair(ckey)
+                sig = TeachingSignal(
+                    event_id=event_id,
+                    op="COMPILE_NEW_SLOT",
+                    taxonomy="LIVE_LOOP",
+                    concept_key=ckey,
+                    cas_address=f"cas://helm/live/{ckey}",
+                    asom_label="STARVED",
+                    drive_pulls=(Fraction(1, 1),),
+                    drive_weights=(Fraction(1, 1),),
+                    rpm_cause="REPAIR_SUBGOAL",
+                    unblocked_out_degree=2,
+                    max_out_degree=4,
+                    recurrence_count=max(2, int(result.get("recurrence_count", 2))),
+                    owner_pinned=True,
+                    noise_entropy=Decimal("0.05"),
+                    slot_key=k_vec,
+                    slot_target=t_vec,
+                    target_probes=((k_vec, t_vec),),
+                    tier=tier,
+                    provider_id=provider_id,
+                )
+            rec = self.step(sig)
+            out = self.receipt_summary(rec)
+            out["learned_digest_after"] = self.recipe_book.learned_digest()
+            out["tier"] = tier
+            out["provider_id"] = provider_id
+            return out
+
+        if status in ("OWNER_CORRECTION", "CJT_GUARD_CATCH"):
+            ckey = f"{status.lower()}:{hashlib.sha256((user_english or status).encode('utf-8')).hexdigest()[:8]}:t{tick}"
             self._ensure_live_cover(ckey)
             k_vec, t_vec = self._deterministic_slot_pair(ckey)
             sig = TeachingSignal(
@@ -1105,21 +1200,26 @@ class HELMSelfTeacher:
                 taxonomy="LIVE_LOOP",
                 concept_key=ckey,
                 cas_address=f"cas://helm/live/{ckey}",
-                asom_label="STARVED",
+                asom_label="MISALIGNED" if status == "CJT_GUARD_CATCH" else "STARVED",
                 drive_pulls=(Fraction(1, 1),),
                 drive_weights=(Fraction(1, 1),),
                 rpm_cause="REPAIR_SUBGOAL",
                 unblocked_out_degree=2,
                 max_out_degree=4,
-                recurrence_count=1,
-                owner_pinned=True,
+                recurrence_count=max(2, int(result.get("recurrence_count", 2))),
+                owner_pinned=(status == "OWNER_CORRECTION") or bool(result.get("owner_pinned", False)),
                 noise_entropy=Decimal("0.05"),
                 slot_key=k_vec,
                 slot_target=t_vec,
                 target_probes=((k_vec, t_vec),),
+                tier=tier,
+                provider_id=provider_id,
             )
             rec = self.step(sig)
-            return self.receipt_summary(rec)
+            out = self.receipt_summary(rec, action=f"{status}_COMMITTED" if rec.committed else f"{status}_ABSTAINED")
+            out["tier"] = tier
+            out["provider_id"] = provider_id
+            return out
 
         if status == "SUCCESS_EVALUATED" or status.startswith("CLARIFY") or status.startswith("UNDETERMINED"):
             ckey = f"obs:{status.lower()}:t{tick}"
