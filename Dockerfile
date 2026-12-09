@@ -49,4 +49,4 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD python3 -c "import http.client; c=http.client.HTTPConnection('127.0.0.1', 8080, timeout=4); c.request('GET', '/health'); r=c.getresponse(); raise SystemExit(0 if r.status==200 else 1)"
 
-CMD ["uvicorn", "helm_public_cloud_app:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "1", "--proxy-headers", "--forwarded-allow-ips=*", "--no-server-header"]
+CMD ["uvicorn", "helm_public_cloud_app:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "1", "--proxy-headers", "--forwarded-allow-ips=127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16", "--no-server-header"]

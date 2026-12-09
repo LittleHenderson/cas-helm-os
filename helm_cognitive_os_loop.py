@@ -2570,12 +2570,31 @@ class HelmCognitiveOSLoop:
             initial_report=diag.get("report"),
             user_note=user_note,
         )
-        if fix_res.get("ok") and fix_res.get("html") and not fix_res.get("already_clean"):
+        after_rep = fix_res.get("after_report") if isinstance(fix_res.get("after_report"), dict) else {}
+        after_counts = after_rep.get("counts") if isinstance(after_rep.get("counts"), dict) else {}
+        after_crit_high = int(after_counts.get("critical", 0)) + int(after_counts.get("high", 0))
+        repaired_html = str(fix_res.get("html") or "")
+        widget_ok = False
+        if repaired_html:
+            try:
+                import helm_tool_os_stage1 as _TOS_CHECK
+                widget_ok = bool(_TOS_CHECK.audit_widget_sandbox(repaired_html).passed)
+            except Exception as _wc_exc:
+                _ = type(_wc_exc).__name__
+                widget_ok = False
+        if (
+            fix_res.get("ok") is True
+            and fix_res.get("repaired") is True
+            and not fix_res.get("already_clean")
+            and bool(after_rep.get("passed"))
+            and after_crit_high == 0
+            and widget_ok
+        ):
             try:
                 fv = self.file_into_vault_explorer(
                     folder="/Apps & 3D Games",
                     title=str(fix_res.get("title") or title or "HELM App") + " (Lantern Fixed)",
-                    content=str(fix_res["html"]),
+                    content=repaired_html,
                     kind="studio_app",
                     author="HELM + Higher Self + Lantern 0.11.0 Auto-Fix",
                     hierarchy_role="Internal Lantern -> HigherSelf -> FWSP O4",
@@ -2584,13 +2603,17 @@ class HelmCognitiveOSLoop:
                     provenance="REAL",
                     extra_meta={
                         "mime_type": "text/html",
-                        "bytes": len(str(fix_res["html"]).encode("utf-8")),
-                        "lantern_report": fix_res.get("after_report") or {},
+                        "bytes": len(repaired_html.encode("utf-8")),
+                        "lantern_report": after_rep,
                     },
                 )
-                fix_res["vault_item_id"] = str((fv.get("item") or {}).get("item_id") or "") if isinstance(fv, dict) else ""
+                fix_res["persisted"] = bool(isinstance(fv, dict) and fv.get("ok"))
+                fix_res["vault_item_id"] = str((fv.get("item") or {}).get("item_id") or "") if isinstance(fv, dict) and fv.get("ok") else ""
             except Exception as _af_exc:
-                _ = _af_exc
+                _ = type(_af_exc).__name__
+                fix_res["persisted"] = False
+        else:
+            fix_res["persisted"] = False
         return fix_res
 
 

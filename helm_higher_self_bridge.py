@@ -469,6 +469,8 @@ def autofix_html_app_with_lantern(
     cur_html = str(html_str or "")
     cur_rep = before_rep
     history_log: List[Dict[str, Any]] = []
+    repaired_any = False
+    last_error = ""
 
     for it in range(1, 3):
         repair_brief = str(cur_rep.get("repair_brief") or "")
@@ -488,13 +490,16 @@ def autofix_html_app_with_lantern(
             temperature=0.18,
         )
         if not res.get("ok"):
-            history_log.append({"pass": it, "status": "call_failed", "error": res.get("error")})
+            last_error = str(res.get("error") or "HIGHER_SELF_CALL_FAILED")
+            history_log.append({"pass": it, "status": "call_failed", "error": last_error})
             break
         reason, new_title, new_html, _meta = audit_studio_html_app(str(res.get("text") or ""))
         if not new_html:
+            last_error = f"AUDIT_FAILED:{reason}"
             history_log.append({"pass": it, "status": "audit_failed", "reason": reason})
             continue
         cur_html = new_html
+        repaired_any = True
         if new_title:
             title = new_title
         cur_rep = _HLD.diagnose_html_app(cur_html, title=title) if _HLD is not None else {"ok": True, "passed": reason == "OK", "score": 100 if reason == "OK" else 50, "grade": "A" if reason == "OK" else "F", "counts": {"critical": 0, "high": 0, "medium": 0, "low": 0}}
@@ -509,8 +514,27 @@ def autofix_html_app_with_lantern(
         if cur_rep.get("passed"):
             break
 
+    after_counts = cur_rep.get("counts") if isinstance(cur_rep, dict) else {}
+    crit_high = int((after_counts or {}).get("critical", 0)) + int((after_counts or {}).get("high", 0))
+    repair_verified = bool(repaired_any and isinstance(cur_rep, dict) and cur_rep.get("passed") and crit_high == 0)
+    if not repair_verified:
+        return {
+            "ok": False,
+            "repaired": False,
+            "already_clean": False,
+            "title": title,
+            "html": "",
+            "error": last_error or "LANTERN_AUTOFIX_FAILED_CLOSED",
+            "before_report": _HLD.summarize_report_compact(before_rep) if _HLD is not None else before_rep,
+            "after_report": _HLD.summarize_report_compact({**cur_rep, "iterations_run": len(history_log), "iteration_history": history_log}) if _HLD is not None else cur_rep,
+            "iterations_run": len(history_log),
+            "iteration_history": history_log,
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+        }
+
     return {
         "ok": True,
+        "repaired": True,
         "already_clean": False,
         "title": title,
         "html": cur_html,

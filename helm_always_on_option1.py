@@ -405,9 +405,12 @@ class PublicVisitorGuard:
 
     def __init__(self, *, max_per_hour: Optional[int] = None, max_chars: Optional[int] = None) -> None:
         self.max_per_hour = int(max_per_hour or os.environ.get("HELM_OPT1_MAX_TURNS_PER_IP_HOUR", "48"))
+        self.max_global_per_hour = int(os.environ.get("HELM_OPT1_MAX_GLOBAL_TURNS_HOUR", "600"))
+        self.max_tracked_ips = 4096
         self.max_chars = int(max_chars or os.environ.get("HELM_OPT1_MAX_CHARS", "60000"))
         self._lock = threading.Lock()
         self._buckets: Dict[str, Deque[float]] = {}
+        self._global_bucket: Deque[float] = deque()
 
     def check_and_record(self, client_ip: str, text: str) -> Tuple[bool, int, str, Dict[str, Any]]:
         ip = str(client_ip or "unknown").strip()[:64]
@@ -424,6 +427,18 @@ class PublicVisitorGuard:
         now = time.time()
         cutoff = now - 3600.0
         with self._lock:
+            while self._global_bucket and self._global_bucket[0] < cutoff:
+                self._global_bucket.popleft()
+            if len(self._global_bucket) >= self.max_global_per_hour:
+                retry_sec = max(1, int(self._global_bucket[0] + 3600.0 - now))
+                return False, 429, f"Global sandbox capacity reached. Please retry in {retry_sec}s.", {"retry_after_seconds": retry_sec}
+            if len(self._buckets) >= self.max_tracked_ips:
+                stale_ips = [k for k, dq in self._buckets.items() if not dq or dq[-1] < cutoff]
+                for k in stale_ips:
+                    del self._buckets[k]
+                while len(self._buckets) >= self.max_tracked_ips:
+                    oldest_ip = min(self._buckets.keys(), key=lambda k: self._buckets[k][-1] if self._buckets[k] else 0.0)
+                    del self._buckets[oldest_ip]
             q = self._buckets.setdefault(ip, deque())
             while q and q[0] < cutoff:
                 q.popleft()
@@ -431,6 +446,7 @@ class PublicVisitorGuard:
                 retry_sec = max(1, int(q[0] + 3600.0 - now))
                 return False, 429, f"Rate limit reached ({self.max_per_hour}/hr). Please retry in {retry_sec}s.", {"retry_after_seconds": retry_sec}
             q.append(now)
+            self._global_bucket.append(now)
             remaining = max(0, self.max_per_hour - len(q))
         return True, 200, "OK", {"remaining_turns_this_hour": remaining}
 

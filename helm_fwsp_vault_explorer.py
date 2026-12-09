@@ -447,7 +447,22 @@ class HelmLivingVaultExplorer:
                 "reason": "Blocked by HELM Constitution Lock: no filed directive or rule may disable Meta-Valve, Unity Eye, 5_MIND, anti-hallucination, or anti-runaway swarm locks.",
             }
 
-        if TOS is not None and kind not in ("html_app", "studio_app"):
+        if kind in ("html_app", "studio_app"):
+            if TOS is None:
+                return {
+                    "ok": False,
+                    "status": "REFUSED_WIDGET_VALVE_UNAVAILABLE",
+                    "reason": "Blocked: HELM Meta-Valve widget sandbox auditor is unavailable.",
+                }
+            w_audit = TOS.audit_widget_sandbox(clean_content)
+            if not getattr(w_audit, "passed", False):
+                return {
+                    "ok": False,
+                    "status": "REFUSED_META_VALVE_WIDGET_AUDIT",
+                    "reason": str(getattr(w_audit, "reason", "Blocked by HELM Widget Valve sandbox audit.")),
+                    "violations": list(getattr(w_audit, "violations", []) or []),
+                }
+        elif TOS is not None:
             hscan = TOS.scan_untrusted_hijack_traps(combined_text)
             if hscan.get("is_hijack"):
                 return {
@@ -491,14 +506,15 @@ class HelmLivingVaultExplorer:
         if fwsp_bank is not None:
             try:
                 raw_b = clean_content.encode("utf-8") if kind in ("html_app", "studio_app") else json.dumps(rec, sort_keys=True, ensure_ascii=False).encode("utf-8")
+                is_active_html = kind in ("html_app", "studio_app")
                 fwsp_bank.compile_asset_fwsp_o4(
                     asset_id=item_id,
                     title=clean_title[:100],
                     kind=str(kind or "document"),
-                    mime_type="text/html" if kind in ("html_app", "studio_app") else "application/json",
+                    mime_type="text/html" if is_active_html else "application/json",
                     raw_bytes=raw_b,
                     provenance="FWSP_LIVING_VAULT_EXPLORER",
-                    enforce_widget_valve=False,
+                    enforce_widget_valve=is_active_html,
                 )
                 recalled_b, rcpt = fwsp_bank.recall_asset_fwsp(item_id, run_valve_audit=False, use_torch_cuda=False)
                 if rcpt.bit_exact_match and recalled_b == raw_b:

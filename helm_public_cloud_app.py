@@ -15,6 +15,8 @@ import ast
 import collections
 import copy
 from fractions import Fraction
+import hmac
+import ipaddress
 import json
 import logging
 import os
@@ -187,43 +189,149 @@ def scrub_json(obj: Any) -> Any:
 
 
 # ---------------------------------------------------------------------------
-# Sliding-Window Rate Limiter (Per Client IP)
+# Sliding-Window Rate Limiter (Bounded Cardinality + Identity-Independent Global Cap)
 # ---------------------------------------------------------------------------
+MAX_TRACKED_RL_KEYS = 4096
+MAX_GLOBAL_POST_PER_MIN = 200
+MAX_GLOBAL_EXPENSIVE_PER_MIN = 60
+EXPENSIVE_PUBLIC_PATHS = {
+    "/api/fwsp_os/live_voice/speak",
+    "/api/fwsp_os/live_talk",
+    "/api/fwsp_os/speak",
+    "/api/web_explorer/search",
+    "/api/fwsp_os/learn",
+}
+
+
 class _RateLimiter:
     def __init__(self) -> None:
         self._lock = threading.Lock()
-        self._hits: Dict[Tuple[str, str], Deque[float]] = collections.defaultdict(collections.deque)
+        self._hits: Dict[Tuple[str, str], Deque[float]] = {}
+        self._global_hits: Dict[str, Deque[float]] = {
+            "post": collections.deque(),
+            "expensive": collections.deque(),
+        }
         self._last_gc = time.monotonic()
 
-    def allow(self, ip: str, bucket: str, limit: int) -> Tuple[bool, int]:
+    def reset(self) -> None:
+        with self._lock:
+            self._hits.clear()
+            for dq in self._global_hits.values():
+                dq.clear()
+            self._last_gc = time.monotonic()
+
+    def allow(self, ip: str, bucket: str, limit: int, *, expensive: bool = False) -> Tuple[bool, int]:
         now = time.monotonic()
         cutoff = now - RATE_WINDOW_SEC
         with self._lock:
-            if now - self._last_gc > 300.0:
+            # Identity-independent global safety ceilings (defeats distributed / rotated-IP floods)
+            if bucket == "post":
+                gdq = self._global_hits["post"]
+                while gdq and gdq[0] < cutoff:
+                    gdq.popleft()
+                if len(gdq) >= MAX_GLOBAL_POST_PER_MIN:
+                    retry_after = max(1, int(RATE_WINDOW_SEC - (now - gdq[0])) + 1)
+                    return False, retry_after
+            if expensive:
+                edq = self._global_hits["expensive"]
+                while edq and edq[0] < cutoff:
+                    edq.popleft()
+                if len(edq) >= MAX_GLOBAL_EXPENSIVE_PER_MIN:
+                    retry_after = max(1, int(RATE_WINDOW_SEC - (now - edq[0])) + 1)
+                    return False, retry_after
+
+            if now - self._last_gc > 120.0 or len(self._hits) >= MAX_TRACKED_RL_KEYS:
                 stale = [k for k, dq in self._hits.items() if not dq or dq[-1] < cutoff]
                 for k in stale:
                     del self._hits[k]
+                while len(self._hits) >= MAX_TRACKED_RL_KEYS:
+                    oldest_key = min(self._hits.keys(), key=lambda k: self._hits[k][-1] if self._hits[k] else 0.0)
+                    del self._hits[oldest_key]
                 self._last_gc = now
-            dq = self._hits[(ip, bucket)]
+
+            key = (ip, bucket)
+            dq = self._hits.get(key)
+            if dq is None:
+                dq = collections.deque()
+                self._hits[key] = dq
             while dq and dq[0] < cutoff:
                 dq.popleft()
             if len(dq) >= limit:
                 retry_after = max(1, int(RATE_WINDOW_SEC - (now - dq[0])) + 1)
                 return False, retry_after
             dq.append(now)
+            if bucket == "post":
+                self._global_hits["post"].append(now)
+            if expensive:
+                self._global_hits["expensive"].append(now)
             return True, 0
 
 
 _RL = _RateLimiter()
 
 
+def _parse_trusted_proxy_networks() -> Tuple[ipaddress._BaseNetwork, ...]:
+    raw = os.environ.get(
+        "HELM_TRUSTED_PROXY_CIDRS",
+        "127.0.0.1/32,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16",
+    )
+    nets = []
+    for part in raw.split(","):
+        p = part.strip()
+        if not p:
+            continue
+        try:
+            nets.append(ipaddress.ip_network(p, strict=False))
+        except ValueError:
+            continue
+    return tuple(nets)
+
+
+_TRUSTED_PROXY_NETS = _parse_trusted_proxy_networks()
+
+
+def _is_trusted_proxy_ip(addr: str) -> bool:
+    try:
+        ip_obj = ipaddress.ip_address(addr)
+    except ValueError:
+        return False
+    return any(ip_obj in net for net in _TRUSTED_PROXY_NETS)
+
+
 def _client_ip(request: Request) -> str:
-    xff = (request.headers.get("x-forwarded-for") or "").strip()
-    if xff:
-        first = xff.split(",")[0].strip()
-        if first:
-            return first[:64]
-    return (request.client.host if request.client else "unknown")[:64]
+    """Canonical trusted-proxy IP extraction (right-to-left XFF stripping, ipaddress-validated, anti-spoof)."""
+    peer = (request.client.host if request.client else "").strip()
+    if peer and _is_trusted_proxy_ip(peer):
+        xff = (request.headers.get("x-forwarded-for") or "").strip()
+        if xff:
+            tokens = [t.strip() for t in xff.split(",") if t.strip()]
+            for tok in reversed(tokens):
+                try:
+                    cand = ipaddress.ip_address(tok)
+                except ValueError:
+                    continue
+                if not any(cand in net for net in _TRUSTED_PROXY_NETS):
+                    return str(cand)[:64]
+    if peer:
+        try:
+            return str(ipaddress.ip_address(peer))[:64]
+        except ValueError:
+            return peer[:64]
+    return "unknown"
+
+
+def _is_owner_headers(headers_map: Dict[str, str]) -> bool:
+    auth_hdr = str(headers_map.get("authorization") or "").strip()
+    bearer = auth_hdr[7:].strip() if auth_hdr.lower().startswith("bearer ") else ""
+    hdr_tok = str(headers_map.get("x-helm-owner-token") or "").strip()
+    supplied = bearer or hdr_tok
+    if not supplied:
+        return False
+    for env_name in ("HELM_OWNER_APPROVAL_TOKEN", "HELM_ADMIN_TOKEN"):
+        expected = (os.environ.get(env_name) or "").strip()
+        if expected and hmac.compare_digest(supplied, expected):
+            return True
+    return False
 
 
 # ---------------------------------------------------------------------------
@@ -402,32 +510,16 @@ def _handle_public_chat(payload: Dict[str, Any], inner_app: FastAPI) -> JSONResp
             "- This public cloud container runs non-root (`UID 10001`) on a read-only filesystem with **zero AWS IAM roles**, **zero GPU launch endpoints**, strict CSP/HSTS headers, rate limits, and live **TKS Meta-Valve** gating."
         )
     else:
-        # Try local HELM bridge ONLY if cleanly wired and producing a real answer (never leak internal "did not load" errors!)
-        bridge = getattr(inner_app.state, "bridge", None)
-        bridge_reply = ""
-        if bridge is not None and getattr(bridge, "session", None) is not None:
-            try:
-                res = bridge.turn(text)
-                if isinstance(res, dict) and res.get("ok"):
-                    cand = str(res.get("reply") or "").strip()
-                    bad_frags = ("did not load", "nothing was said", "not wired", "nothing to save")
-                    if cand and not any(bf in cand.lower() for bf in bad_frags):
-                        bridge_reply = cand
-                        if res.get("route"):
-                            route = f"HELM_BRIDGE:{res.get('route')}"
-            except Exception:
-                bridge_reply = ""
-        if bridge_reply:
-            reply_parts.append(bridge_reply)
-        else:
-            reply_parts.append(
-                f"Message received cleanly by **HELM Cloud CPU Sandbox** (cleared live by **Content Firewall + TKS Meta-Valve** with `0` threats detected).\n\n"
-                "Open-ended `4B`/`72B` GPU text generation stays offline in this public `$0/hr` CPU sandbox to prevent third-party compute spend, while every deterministic HELM capability is live right now:\n"
-                "- **HELM OS (`/os`):** Living transparent WebGL orb (`Run #164H`), **🎙️ Neural Voices** (`Wakil`, `Quay2`, `Aria`, `Kokoro-82M`), and V5E telemetry.\n"
-                "- **▷ 4K/8K Studio:** Run `#153D` Pelican, Run `#156` Wan2.2 FWSP Side-by-Side, and **⚡ Spin Up From FWSP (Run #157)**.\n"
-                "- **◎ Live Science & `/spec`:** Probe Fleet, Red-Team, FWSP Gauge, and full `18`-capability proof sheet.\n"
-                "- Try asking about **FWSP**, **Wakil/Quay2 voices**, **3D engines**, **security**, **exact arithmetic** (e.g. `144 * 37`), or test a prompt-injection attack!"
-            )
+        # Public cloud chat is strictly stateless and request-local (never mutates process-wide HelmBridge session state).
+        _ = inner_app
+        reply_parts.append(
+            f"Message received cleanly by **HELM Cloud CPU Sandbox** (cleared live by **Content Firewall + TKS Meta-Valve** with `0` threats detected).\n\n"
+            "Open-ended `4B`/`72B` GPU text generation stays offline in this public `$0/hr` CPU sandbox to prevent third-party compute spend, while every deterministic HELM capability is live right now:\n"
+            "- **HELM OS (`/os`):** Living transparent WebGL orb (`Run #164H`), **🎙️ Neural Voices** (`Wakil`, `Quay2`, `Aria`, `Kokoro-82M`), and V5E telemetry.\n"
+            "- **▷ 4K/8K Studio:** Run `#153D` Pelican, Run `#156` Wan2.2 FWSP Side-by-Side, and **⚡ Spin Up From FWSP (Run #157)**.\n"
+            "- **◎ Live Science & `/spec`:** Probe Fleet, Red-Team, FWSP Gauge, and full `18`-capability proof sheet.\n"
+            "- Try asking about **FWSP**, **Wakil/Quay2 voices**, **3D engines**, **security**, **exact arithmetic** (e.g. `144 * 37`), or test a prompt-injection attack!"
+        )
 
     return JSONResponse(scrub_json({
         "ok": True,
@@ -552,6 +644,101 @@ def _handle_public_model_select(payload: Dict[str, Any]) -> JSONResponse:
 
 
 # ---------------------------------------------------------------------------
+# Outermost Pure-ASGI Streaming Body-Cap Middleware (Defeats Chunked Transfer Bypass)
+# ---------------------------------------------------------------------------
+class _StreamingBodyLimitASGI:
+    """Enforces byte ceilings on EVERY incoming http.request chunk before buffering or JSON parsing."""
+
+    def __init__(self, app) -> None:
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") != "http":
+            await self.app(scope, receive, send)
+            return
+
+        method = str(scope.get("method") or "GET").upper()
+        if method not in ("POST", "PUT", "PATCH", "DELETE"):
+            await self.app(scope, receive, send)
+            return
+
+        path = str(scope.get("path") or "/")
+        raw_hdrs = scope.get("headers") or []
+        hdrs_map: Dict[str, str] = {}
+        for k, v in raw_hdrs:
+            hdrs_map[k.decode("latin-1").lower()] = v.decode("latin-1")
+
+        body_limit = (
+            MAX_VAULT_ACTION_BODY_BYTES
+            if (method == "POST" and path == "/api/fwsp_os/vault/action" and _is_owner_headers(hdrs_map))
+            else MAX_BODY_BYTES
+        )
+
+        async def _send_json_err(status_code: int, message: str) -> None:
+            payload_b = json.dumps({"ok": False, "error": message}).encode("utf-8")
+            sec_hdrs = [
+                (b"content-type", b"application/json"),
+                (b"content-length", str(len(payload_b)).encode("ascii")),
+                (b"cache-control", b"no-store"),
+                (b"x-content-type-options", b"nosniff"),
+                (b"x-frame-options", b"SAMEORIGIN"),
+                (b"referrer-policy", b"no-referrer"),
+                (b"permissions-policy", b"camera=(), microphone=(self), geolocation=(), payment=(), usb=()"),
+                (b"strict-transport-security", b"max-age=31536000; includeSubDomains"),
+                (b"content-security-policy", b"default-src 'none'; frame-ancestors 'none'; sandbox"),
+            ]
+            await send({"type": "http.response.start", "status": status_code, "headers": sec_hdrs})
+            await send({"type": "http.response.body", "body": payload_b, "more_body": False})
+
+        # Early Content-Length check (fast-reject before reading chunks)
+        cl = hdrs_map.get("content-length")
+        if cl is not None and cl.strip() != "":
+            try:
+                cl_int = int(cl.strip())
+                if cl_int < 0:
+                    await _send_json_err(400, "Invalid Content-Length.")
+                    return
+                if cl_int > body_limit:
+                    await _send_json_err(413, f"Payload exceeds {body_limit // 1024} KB public limit.")
+                    return
+            except ValueError:
+                await _send_json_err(400, "Invalid Content-Length.")
+                return
+
+        # True streaming chunk-by-chunk ceiling (catches Transfer-Encoding: chunked with NO Content-Length!)
+        chunks: List[bytes] = []
+        total_bytes = 0
+        while True:
+            msg = await receive()
+            mtype = msg.get("type")
+            if mtype == "http.disconnect":
+                return
+            if mtype != "http.request":
+                break
+            chunk = msg.get("body") or b""
+            total_bytes += len(chunk)
+            if total_bytes > body_limit:
+                await _send_json_err(413, f"Payload exceeds {body_limit // 1024} KB public limit.")
+                return
+            if chunk:
+                chunks.append(chunk)
+            if not msg.get("more_body", False):
+                break
+
+        bounded_body = b"".join(chunks)
+        sent_body = False
+
+        async def _replay_receive():
+            nonlocal sent_body
+            if not sent_body:
+                sent_body = True
+                return {"type": "http.request", "body": bounded_body, "more_body": False}
+            return await receive()
+
+        await self.app(scope, _replay_receive, send)
+
+
+# ---------------------------------------------------------------------------
 # Build Hardened Public App
 # ---------------------------------------------------------------------------
 def build_public_app() -> FastAPI:
@@ -580,28 +767,17 @@ def build_public_app() -> FastAPI:
             _apply_security_headers(resp, path)
             return resp
 
-        # 1. Body size hard cap (128 KB globally; 3 MiB strictly on POST /api/fwsp_os/vault/action for /Photos)
-        if method in ("POST", "PUT", "PATCH"):
-            cl = request.headers.get("content-length")
-            body_limit = MAX_VAULT_ACTION_BODY_BYTES if (method == "POST" and path == "/api/fwsp_os/vault/action") else MAX_BODY_BYTES
-            if cl:
-                try:
-                    if int(cl) > body_limit:
-                        r = JSONResponse({"ok": False, "error": f"Payload exceeds {body_limit // 1024} KB public limit."}, status_code=413)
-                        _apply_security_headers(r, path)
-                        return r
-                except ValueError:
-                    r = JSONResponse({"ok": False, "error": "Invalid Content-Length."}, status_code=400)
-                    _apply_security_headers(r, path)
-                    return r
+        # 1. Canonical verified client IP (shared via request.state with all inner guards)
+        ip = _client_ip(request)
+        request.state.verified_client_ip = ip
 
-        # 2. Per-IP sliding-window rate limit (skip static assets)
+        # 2. Per-IP + identity-independent global sliding-window rate limit (skip static assets)
         if not path.startswith("/static/"):
-            ip = _client_ip(request)
+            is_expensive = path in EXPENSIVE_PUBLIC_PATHS
             if method == "POST":
-                ok_rl, retry_s = _RL.allow(ip, "post", MAX_POST_PER_MIN)
+                ok_rl, retry_s = _RL.allow(ip, "post", MAX_POST_PER_MIN, expensive=is_expensive)
             else:
-                ok_rl, retry_s = _RL.allow(ip, "get", MAX_GET_PER_MIN)
+                ok_rl, retry_s = _RL.allow(ip, "get", MAX_GET_PER_MIN, expensive=False)
             if not ok_rl:
                 r = JSONResponse(
                     {"ok": False, "error": "Rate limit exceeded. Please wait briefly and retry."},
@@ -624,7 +800,32 @@ def build_public_app() -> FastAPI:
             _apply_security_headers(r, path)
             return r
 
+        # 4b. Defense-in-depth owner gate on Living Vault action/media routes in public mode
+        if (method == "POST" and path == "/api/fwsp_os/vault/action") or path.startswith("/api/fwsp_os/vault/media/"):
+            req_hdrs = {k.lower(): v for k, v in request.headers.items()}
+            if not _is_owner_headers(req_hdrs):
+                r = JSONResponse(
+                    {"ok": False, "blocked_public_sandbox": True, "error": "OWNER_AUTH_REQUIRED"},
+                    status_code=403,
+                )
+                _apply_security_headers(r, path)
+                return r
+
         # 5. Intercept public sandbox overrides (zero 503s, zero disk writes, zero global poisoning)
+        if method == "GET" and path == "/state":
+            r = JSONResponse({
+                "ok": True,
+                "public_sandbox": True,
+                "mode": "public_cloud_stateless",
+                "turns": 0,
+                "user_facts": [],
+                "memory_items": 0,
+                "valve_armed": True,
+                "precision_policy": "BF16_GPU_ONLY_ZERO_CPU_QUANTIZATION",
+            }, headers={"Cache-Control": "no-store"})
+            _apply_security_headers(r, path)
+            return r
+
         if method == "GET" and path == "/api/studio/status":
             r = JSONResponse({
                 "ok": True,
@@ -912,6 +1113,8 @@ def build_public_app() -> FastAPI:
             _LOG.info("req_id=%s method=%s path=%s status=%d ms=%.2f", req_id, request.method, path, resp.status_code, dt_ms)
         return resp
 
+    # Attach pure-ASGI streaming chunk body-cap at the outermost layer (runs BEFORE BaseHTTPMiddleware & routes)
+    inner.add_middleware(_StreamingBodyLimitASGI)
     return inner
 
 
@@ -926,7 +1129,10 @@ def _apply_security_headers(resp: Response, path: str) -> None:
     resp.headers["Referrer-Policy"] = "no-referrer"
     resp.headers["Permissions-Policy"] = "camera=(), microphone=(self), geolocation=(), payment=(), usb=()"
     resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
-    if not path.startswith("/api/"):
+    if path.startswith("/api/"):
+        if "content-security-policy" not in {k.lower() for k in resp.headers.keys()}:
+            resp.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; sandbox"
+    else:
         resp.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
             "script-src 'self' 'unsafe-inline' blob:; "

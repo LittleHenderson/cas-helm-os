@@ -402,6 +402,10 @@ def main() -> int:
         ("GET", "/receipts/export", None),
         ("GET", "/history", None),
         ("GET", "/eye/scan", None),
+        ("POST", "/api/fwsp_os/vault/action", {"action": "file_directive", "title": "t", "content": "c"}),
+        ("GET", "/api/fwsp_os/vault/media/probe_item", None),
+        ("POST", "/api/fwsp_os/apprentice/forge", {"title": "t"}),
+        ("POST", "/api/fwsp_os/github/explore", {"repo": "LittleHenderson/cas-helm-os"}),
     ]
     for m, p, b in blocked_tests:
         st, _, _ = _req(base, m, p, b)

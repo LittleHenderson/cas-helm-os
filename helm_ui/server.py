@@ -978,11 +978,38 @@ def create_app(bridge: Optional[HelmBridge] = None, *, lan_token: Optional[str] 
             if not hdr or not hmac.compare_digest(hdr, admin_tok):
                 raise HTTPException(status_code=401, detail="Valid operator token required.")
 
+    def _is_owner_request(request: Request) -> bool:
+        """Verify explicit owner Bearer / X-HELM-Owner-Token via constant-time comparison (fail-closed)."""
+        auth_hdr = str(request.headers.get("authorization") or "").strip()
+        bearer = auth_hdr[7:].strip() if auth_hdr.lower().startswith("bearer ") else ""
+        hdr_tok = str(request.headers.get("x-helm-owner-token") or "").strip()
+        supplied = bearer or hdr_tok
+        if not supplied:
+            return False
+        candidates = [
+            (os.environ.get("HELM_OWNER_APPROVAL_TOKEN") or "").strip(),
+            (os.environ.get("HELM_ADMIN_TOKEN") or "").strip(),
+        ]
+        for expected in candidates:
+            if expected and hmac.compare_digest(supplied, expected):
+                return True
+        return False
+
+    def _require_owner_auth(request: Request) -> None:
+        """Fail-closed owner authentication guard for privileged Living Vault, media, and mutation routes."""
+        if os.environ.get("HELM_PUBLIC_MODE") == "1":
+            if not _is_owner_request(request):
+                raise HTTPException(status_code=403, detail="OWNER_AUTH_REQUIRED")
+            return
+        admin_tok = (os.environ.get("HELM_ADMIN_TOKEN") or os.environ.get("HELM_OWNER_APPROVAL_TOKEN") or "").strip()
+        if admin_tok and not _is_owner_request(request):
+            raise HTTPException(status_code=401, detail="OWNER_AUTH_REQUIRED")
+
     def _require_sandbox_session(request: Request) -> None:
         if request.method.upper() not in ("POST", "PUT", "DELETE", "PATCH"):
             return
         cl = request.headers.get("content-length")
-        max_b = 6_291_456 if (request.url.path or "") == "/api/fwsp_os/vault/action" else 131_072
+        max_b = 6_291_456 if ((request.url.path or "") == "/api/fwsp_os/vault/action" and _is_owner_request(request)) else 131_072
         if cl and cl.isdigit() and int(cl) > max_b:
             raise HTTPException(status_code=413, detail=f"Payload exceeds {max_b // 1024} KB public sandbox limit.")
 
@@ -994,7 +1021,11 @@ def create_app(bridge: Optional[HelmBridge] = None, *, lan_token: Optional[str] 
         resp.headers["Referrer-Policy"] = "no-referrer"
         resp.headers["Permissions-Policy"] = "camera=(), microphone=(self), geolocation=()"
         resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
-        if not (request.url.path or "").startswith("/api/"):
+        pth = request.url.path or ""
+        if pth.startswith("/api/"):
+            if "content-security-policy" not in {k.lower() for k in resp.headers.keys()}:
+                resp.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; sandbox"
+        else:
             resp.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' https://upload.wikimedia.org https://i.ytimg.com https://img.youtube.com data: blob:; media-src 'self' blob: data:; connect-src 'self'; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com blob: data:; object-src 'none'; frame-ancestors 'self';"
         return resp
 
@@ -1074,6 +1105,17 @@ def create_app(bridge: Optional[HelmBridge] = None, *, lan_token: Optional[str] 
 
     @app.get("/state")
     def get_state():
+        if os.environ.get("HELM_PUBLIC_MODE") == "1":
+            return JSONResponse({
+                "ok": True,
+                "public_sandbox": True,
+                "mode": "public_cloud_stateless",
+                "turns": 0,
+                "user_facts": [],
+                "memory_items": 0,
+                "valve_armed": True,
+                "precision_policy": "BF16_GPU_ONLY_ZERO_CPU_QUANTIZATION",
+            }, headers={"Cache-Control": "no-store"})
         return JSONResponse(app.state.bridge.state())
 
     @app.get("/eye/scan")
@@ -4544,10 +4586,27 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         return _opt1_orch_holder["inst"]
 
     def _opt1_client_ip(request: Request) -> str:
-        xff = (request.headers.get("x-forwarded-for") or "").strip()
-        if xff:
-            return xff.split(",")[0].strip()[:64]
-        return (request.client.host if request.client else "127.0.0.1")[:64]
+        verified = getattr(request.state, "verified_client_ip", None)
+        if isinstance(verified, str) and verified:
+            return verified[:64]
+        import ipaddress as _ipaddr
+        peer = (request.client.host if request.client else "127.0.0.1").strip()
+        try:
+            peer_ip = _ipaddr.ip_address(peer)
+            peer_trusted = bool(peer_ip.is_loopback or peer_ip.is_private)
+        except ValueError:
+            peer_trusted = False
+        if peer_trusted:
+            xff = (request.headers.get("x-forwarded-for") or "").strip()
+            if xff:
+                for tok in reversed([t.strip() for t in xff.split(",") if t.strip()]):
+                    try:
+                        cand = _ipaddr.ip_address(tok)
+                    except ValueError:
+                        continue
+                    if not (cand.is_loopback or cand.is_private):
+                        return str(cand)[:64]
+        return peer[:64]
 
     @app.get("/api/fwsp_os/opt1_status")
     def api_fwsp_os_opt1_status():
@@ -4664,24 +4723,69 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             _local_cog_holder["inst"] = _COG.HelmCognitiveOSLoop(st_dir)
         return _local_cog_holder["inst"]
 
-    @app.post("/api/fwsp_os/vault/action", dependencies=[Depends(_require_sandbox_session)])
+    @app.post("/api/fwsp_os/vault/action", dependencies=[Depends(_require_owner_auth), Depends(_require_sandbox_session)])
     async def api_fwsp_os_vault_action(request: Request):
-        """Bridge for FWSP Living Vault Explorer UI (Drag-and-Drop/Camera Photo -> /Photos, Owner-Approved Email Send, Hybrid Curiosity Scout)."""
+        """Owner-authenticated bridge for FWSP Living Vault Explorer UI with strict allowlisted gateway payloads."""
         payload: Dict[str, Any] = {}
         try:
-            payload = await request.json()
+            raw_p = await request.json()
+            if isinstance(raw_p, dict):
+                payload = raw_p
         except Exception as _exc:
             payload = {}
             _ = type(_exc).__name__
-        act = str((payload or {}).get("action") or "").strip().lower()
+        act = str(payload.get("action") or "").strip().lower()
+        _ALLOWED_VAULT_ACTIONS = {
+            "lantern_list_targets",
+            "lantern_diagnose_item",
+            "lantern_load_repo",
+            "lantern_autofix_item",
+            "get_ui_morph",
+            "undo_ui_morph",
+            "reset_ui_morph",
+            "file_directive",
+            "file_photo",
+            "file_media",
+            "recall_vault_media",
+            "erase_vault_item",
+            "approve_send_email",
+            "run_curiosity_scout",
+        }
+        if act not in _ALLOWED_VAULT_ACTIONS:
+            return JSONResponse({"action": act, "ok": False, "reason": "Action not allowlisted."}, status_code=400, headers={"Cache-Control": "no-store"})
+
+        def _build_allowlisted_gw_payload() -> Dict[str, Any]:
+            if act in ("lantern_list_targets", "get_ui_morph", "undo_ui_morph", "reset_ui_morph"):
+                return {"action": act}
+            if act == "lantern_diagnose_item":
+                return {"action": act, "item_id": str(payload.get("item_id") or "")[:120], "title": str(payload.get("title") or "")[:160], "html": str(payload.get("html") or "")[:240000]}
+            if act == "lantern_load_repo":
+                return {"action": act, "repo": str(payload.get("repo") or "")[:200]}
+            if act == "lantern_autofix_item":
+                return {"action": act, "item_id": str(payload.get("item_id") or "")[:120], "title": str(payload.get("title") or "")[:160], "html": str(payload.get("html") or "")[:240000], "user_note": str(payload.get("user_note") or "")[:1000]}
+            if act == "file_directive":
+                return {"action": act, "title": str(payload.get("title") or "Owner Standing Directive")[:160], "content": str(payload.get("content") or "")[:16000], "author": str(payload.get("author") or "Wakil (Creator)")[:80]}
+            if act == "file_photo":
+                return {"action": act, "title": str(payload.get("title") or "Uploaded Photo")[:160], "image_data_url": str(payload.get("image_data_url") or ""), "source": str(payload.get("source") or "drag_and_drop")[:64], "caption": str(payload.get("caption") or "")[:500]}
+            if act == "file_media":
+                return {"action": act, "title": str(payload.get("title") or "FWSP Uploaded Asset")[:160], "data_url": str(payload.get("data_url") or payload.get("image_data_url") or ""), "mime_type": str(payload.get("mime_type") or "")[:80], "folder": str(payload.get("folder") or payload.get("folder_override") or "")[:80], "source": str(payload.get("source") or "os_upload")[:64], "caption": str(payload.get("caption") or "")[:500]}
+            if act in ("recall_vault_media", "erase_vault_item"):
+                return {"action": act, "item_id": str(payload.get("item_id") or "")[:120]}
+            if act == "approve_send_email":
+                return {"action": act, "item_id": str(payload.get("item_id") or "")[:120], "owner_confirmed": bool(payload.get("owner_confirmed", False)), "owner_pin": str(payload.get("owner_pin") or "")[:64], "recipient": str(payload.get("recipient") or "")[:254], "subject": str(payload.get("subject") or "")[:200], "body": str(payload.get("body") or "")[:8000]}
+            if act == "run_curiosity_scout":
+                return {"action": act, "topic": str(payload.get("topic") or "")[:200]}
+            return {"action": act}
+
         gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
         gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+        safe_gw_payload = _build_allowlisted_gw_payload()
 
         def _exec_vault_action() -> Dict[str, Any]:
             if gw_url and gw_tok:
                 try:
                     _va_to = 115.0 if act in ("lantern_autofix_item", "lantern_load_repo") else 45.0
-                    gw_res = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, payload, timeout=_va_to)
+                    gw_res = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, safe_gw_payload, timeout=_va_to)
                     if isinstance(gw_res, dict) and gw_res.get("ok") is not False and not gw_res.get("http_status"):
                         return gw_res
                     if isinstance(gw_res, dict) and ("action" in gw_res or "status" in gw_res):
@@ -4770,9 +4874,9 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         res = await asyncio.to_thread(_exec_vault_action)
         return JSONResponse(res, headers={"Cache-Control": "no-store"})
 
-    @app.get("/api/fwsp_os/vault/media/{item_id}")
+    @app.get("/api/fwsp_os/vault/media/{item_id}", dependencies=[Depends(_require_owner_auth)])
     async def api_fwsp_os_vault_media(item_id: str):
-        """Stream bit-exact user-stored Music, Movies, Pictures, Documents, or Apps directly out of HELM FWSP O4 neural weights."""
+        """Owner-authenticated stream of bit-exact FWSP O4 media; active HTML/SVG/JS forced to sandboxed attachment download."""
         import base64 as _b64
         import re as _re
         clean_id = str(item_id or "").strip()
@@ -4804,13 +4908,26 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             raw_bytes = _b64.b64decode(str(res.get("data_b64") or ""), validate=False)
         except Exception:
             return JSONResponse({"ok": False, "error": "Corrupt base64 recall payload."}, status_code=500)
-        mime = str(res.get("mime_type") or "application/octet-stream")
+        _SAFE_INLINE_MIMES = {
+            "image/png", "image/jpeg", "image/webp", "image/gif",
+            "audio/wav", "audio/mpeg", "audio/ogg", "audio/webm",
+            "video/mp4", "video/webm", "application/pdf",
+            "text/plain", "application/json",
+        }
+        raw_mime = str(res.get("mime_type") or "application/octet-stream").split(";")[0].strip().lower()
         hdrs = {
             "Cache-Control": "no-store",
+            "Content-Security-Policy": "default-src 'none'; sandbox; frame-ancestors 'none'",
+            "X-Content-Type-Options": "nosniff",
             "X-HELM-FWSP-Bit-Exact": "true" if res.get("bit_exact") else "false",
             "X-HELM-FWSP-SHA256": str(res.get("sha256") or "")[:64],
             "X-HELM-FWSP-Recall-Ms": str(res.get("fwsp_recall_ms") or "0.0"),
         }
+        if raw_mime in _SAFE_INLINE_MIMES:
+            mime = raw_mime
+        else:
+            mime = "application/octet-stream"
+            hdrs["Content-Disposition"] = f'attachment; filename="{clean_id}.bin"'
         from fastapi.responses import Response as _FastAPIResponse
         return _FastAPIResponse(content=raw_bytes, media_type=mime, headers=hdrs)
 
@@ -4819,8 +4936,10 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
 
     @app.get("/api/fwsp_os/ui_morph")
-    async def api_fwsp_os_get_ui_morph():
-        """Recall HELM's persistent self-coded UI/UX morph state from FWSP/S3 so customizations survive reloads & reboots."""
+    async def api_fwsp_os_get_ui_morph(request: Request):
+        """Recall HELM's persistent self-coded UI/UX morph state (owner-scoped in public cloud mode)."""
+        if os.environ.get("HELM_PUBLIC_MODE") == "1" and not _is_owner_request(request):
+            return JSONResponse({"ok": True, "source": "public_sandbox_default", "morph": {}}, headers={"Cache-Control": "no-store"})
         gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
         gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
 
@@ -4853,7 +4972,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
 
     @app.get("/api/fwsp_os/neural_shelf")
-    async def api_fwsp_os_neural_shelf():
+    async def api_fwsp_os_neural_shelf(request: Request):
         """Phase 1 categorized Neural Scroll Shelf aggregating real live Apps & 3D Games, Movies & Music/Voices, HELMitized Higher Selves, FWSP Cartridges, Quiet-Slot Skill Capsules, and Cloud VMs."""
         import asyncio
         _repo_p = Path(__file__).resolve().parents[1]
@@ -4957,11 +5076,12 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         "launch_type": "voice_switch",
                     })
 
-            # Live GPU Vault items (Apps, Movies, Music, Directives) when GPU gateway is awake
+            # Live GPU Vault items (Apps, Movies, Music, Directives) ONLY for owner-authenticated sessions in public mode
             gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
             gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
             gpu_vault_items: List[Dict[str, Any]] = []
-            if gw_url and gw_tok:
+            _include_owner_vault = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
+            if _include_owner_vault and gw_url and gw_tok:
                 try:
                     vr = _get_opt1_orch()._post_json(
                         f"{gw_url}/vault_action",
@@ -5311,7 +5431,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
         return JSONResponse(await asyncio.to_thread(_fetch), headers={"Cache-Control": "no-store"})
 
-    @app.post("/api/fwsp_os/apprentice/forge")
+    @app.post("/api/fwsp_os/apprentice/forge", dependencies=[Depends(_require_owner_auth)])
     async def api_fwsp_os_apprentice_forge(payload: Dict[str, Any] = Body(...)):
         """Phase 2: Forge a Valve-gated Full-Precision BF16 Apprentice Skill Capsule + Bit-Exact FWSP O4 Cartridge."""
         import asyncio
@@ -5377,7 +5497,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
         return JSONResponse(await asyncio.to_thread(_fetch), headers={"Cache-Control": "no-store"})
 
-    @app.post("/api/fwsp_os/cache/release")
+    @app.post("/api/fwsp_os/cache/release", dependencies=[Depends(_require_owner_auth)])
     async def api_fwsp_os_cache_release(payload: Dict[str, Any] = Body(...)):
         """Phase 3 Smart Option 2: Release active LRU cache slot when user closes an app in Floating HELM Bubble."""
         import asyncio
@@ -5424,7 +5544,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
         return JSONResponse(await asyncio.to_thread(_fetch), headers={"Cache-Control": "no-store"})
 
-    @app.post("/api/fwsp_os/accel/benchmark")
+    @app.post("/api/fwsp_os/accel/benchmark", dependencies=[Depends(_require_owner_auth)])
     async def api_fwsp_os_accel_benchmark():
         """Phase 3 Smart Option 3: Run live 100.000000% bit-exact O4 FWHT recall benchmark on AWS GPU or container."""
         import asyncio
@@ -5444,7 +5564,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
         return JSONResponse(await asyncio.to_thread(_run), headers={"Cache-Control": "no-store"})
 
-    @app.post("/api/fwsp_os/github/explore")
+    @app.post("/api/fwsp_os/github/explore", dependencies=[Depends(_require_owner_auth)])
     async def api_fwsp_os_github_explore(payload: Dict[str, Any] = Body(...)):
         """Phase 4 Part 1: Fetch public GitHub repo -> internal FWSP Lantern 0.11.0 audit -> compile 100% bit-exact FWSP O4 Cartridge -> Live Stage."""
         import asyncio
@@ -5485,7 +5605,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             headers={"Cache-Control": "no-store"},
         )
 
-    @app.post("/api/fwsp_os/sleep_high_grade/approval")
+    @app.post("/api/fwsp_os/sleep_high_grade/approval", dependencies=[Depends(_require_owner_auth)])
     async def api_fwsp_os_sleep_high_grade_approval(request: Request):
         """Stage S5: Owner-authenticated 1-click Approve or Reject for pending High-Grade promotion."""
         import hmac as _hmac
@@ -5497,13 +5617,8 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             _ = type(_exc).__name__
             return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400)
 
-        auth_hdr = str(request.headers.get("authorization") or "").strip()
-        bearer = auth_hdr[7:].strip() if auth_hdr.lower().startswith("bearer ") else ""
-        expected = (
-            os.environ.get("HELM_OWNER_APPROVAL_TOKEN", "").strip()
-            or os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
-        )
-        owner_ok = bool(expected and bearer and _hmac.compare_digest(bearer, expected))
+        _ = _hmac
+        owner_ok = _is_owner_request(request)
         decision = str((payload or {}).get("decision") or "").strip().upper()
         res = _HGC.decide_pending_human_approval(decision=decision, owner_verified=owner_ok)
         code = 200 if res.get("ok") else (403 if res.get("error") == "OWNER_AUTH_REQUIRED" else 400)
