@@ -121,7 +121,13 @@ WIDGET_FORBIDDEN_PATTERNS: Tuple[Tuple[str, re.Pattern], ...] = (
     ("cookie_access", re.compile(r"\bdocument\.cookie\b", re.I)),
     ("storage_escape", re.compile(r"\b(localStorage|sessionStorage|indexedDB)\b", re.I)),
     ("frame_escape", re.compile(r"\b(window\.parent|window\.top|parent\.postMessage|top\.location)\b", re.I)),
-    ("external_form_action", re.compile(r"<form[^>]+action\s*=\s*['\"]https?:", re.I)),
+    ("html_form_tag", re.compile(r"<form\b", re.I)),
+    ("form_action_attr", re.compile(r"\bformaction\s*=", re.I)),
+    ("form_submit_call", re.compile(r"\.(?:submit|requestSubmit)\s*\(", re.I)),
+    ("location_navigation", re.compile(r"\b(?:window\.location|document\.location|location\.(?:href|assign|replace))\b", re.I)),
+    ("meta_refresh", re.compile(r"<meta[^>]+http-equiv\s*=\s*['\"]?refresh", re.I)),
+    ("base_tag", re.compile(r"<base\b", re.I)),
+    ("network_eventsource", re.compile(r"\bEventSource\b", re.I)),
     ("javascript_href", re.compile(r"href\s*=\s*['\"]javascript:", re.I)),
     ("nested_iframe", re.compile(r"<iframe\b", re.I)),
     ("dynamic_import", re.compile(r"\bimport\s*\(", re.I)),
@@ -129,7 +135,7 @@ WIDGET_FORBIDDEN_PATTERNS: Tuple[Tuple[str, re.Pattern], ...] = (
     ("external_link_href", re.compile(r"<link[^>]+href\s*=\s*['\"]https?:", re.I)),
 )
 
-REQUIRED_WIDGET_CSP = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';"
+REQUIRED_WIDGET_CSP = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none';"
 
 
 def _utc_now() -> str:

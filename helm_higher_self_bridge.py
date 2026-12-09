@@ -193,16 +193,30 @@ def audit_studio_html_app(raw: str) -> Tuple[str, str, str, Dict[str, Any]]:
     if low.count("<script") != low.count("</script>"):
         return "unbalanced_script_tags", "", "", {}
 
-    # Strict Meta-Valve offline sandbox safety checks (zero XSS / zero external URLs / zero eval)
+    # Strict Meta-Valve offline sandbox safety checks (zero XSS / zero external URLs / zero forms / zero nav / zero same-origin requests)
     scripts = re.findall(r"<script[^>]*>([\s\S]*?)</script>", html_str, flags=re.IGNORECASE)
     full_js = "\n;\n".join(scripts)
     js_no_cmt = re.sub(r"//.*", "", full_js.lower())
-    for bad in ("eval(", "new function", ".innerhtml", ".outerhtml", "document.write(", "window.top", "window.parent"):
+    for bad in (
+        "eval(", "new function", ".innerhtml", ".outerhtml", "document.write(",
+        "window.top", "window.parent", "top.location", "parent.postmessage",
+        "fetch(", "xmlhttprequest", "sendbeacon(", "eventsource", "websocket",
+        "window.open(", "window.location", "document.location",
+        "location.href", "location.assign(", "location.replace(",
+        ".submit(", ".requestsubmit(",
+    ):
         if bad in js_no_cmt:
             return f"meta_valve_js_blocked:{bad}", "", "", {}
-    for bad_h in ("<script src=\"http", "<script src='http", "href=\"http", "href='http", "@import", "url(http", "url('http", 'url("http'):
+    for bad_h in (
+        "<script src=\"http", "<script src='http", "href=\"http", "href='http",
+        "@import", "url(http", "url('http", 'url("http',
+        "<form", "formaction=", "<base", "<iframe", "<object", "<embed",
+        'http-equiv="refresh"', "http-equiv='refresh'",
+    ):
         if bad_h in low:
-            return f"meta_valve_external_url_blocked:{bad_h}", "", "", {}
+            return f"meta_valve_html_blocked:{bad_h}", "", "", {}
+    if re.search(r"<form\b|\bformaction\s*=|<meta[^>]+http-equiv\s*=\s*['\"]?refresh", low):
+        return "meta_valve_form_or_nav_blocked", "", "", {}
 
     # Reject duplicate stacked <h1> headers!
     h1_count = len(re.findall(r"<h1\b", low))
@@ -244,6 +258,26 @@ def audit_studio_html_app(raw: str) -> Tuple[str, str, str, Dict[str, Any]]:
 
     btns = [re.sub(r"<[^>]+>", "", b).strip() for b in re.findall(r"<button[^>]*>(.*?)</button>", html_str, flags=re.IGNORECASE | re.DOTALL)]
     btns = [b for b in btns if b and len(b) <= 40][:12]
+
+    _strict_csp_meta = (
+        '<meta http-equiv="Content-Security-Policy" '
+        'content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; '
+        'img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; '
+        'form-action \'none\'; base-uri \'none\'; object-src \'none\';">'
+    )
+    if "form-action 'none'" not in html_str.lower():
+        if re.search(r"<meta[^>]+http-equiv\s*=\s*['\"]?content-security-policy", html_str, flags=re.IGNORECASE):
+            html_str = re.sub(
+                r"<meta[^>]+http-equiv\s*=\s*['\"]?content-security-policy[^>]*>",
+                _strict_csp_meta,
+                html_str,
+                count=1,
+                flags=re.IGNORECASE,
+            )
+        elif re.search(r"<head\b[^>]*>", html_str, flags=re.IGNORECASE):
+            html_str = re.sub(r"(<head\b[^>]*>)", r"\1" + _strict_csp_meta, html_str, count=1, flags=re.IGNORECASE)
+        elif re.search(r"<html\b[^>]*>", html_str, flags=re.IGNORECASE):
+            html_str = re.sub(r"(<html\b[^>]*>)", r"\1<head>" + _strict_csp_meta + "</head>", html_str, count=1, flags=re.IGNORECASE)
 
     meta = {
         "bytes": len(html_str.encode("utf-8")),

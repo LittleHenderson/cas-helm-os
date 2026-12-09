@@ -1252,7 +1252,7 @@ def build_public_app() -> FastAPI:
         if not path.startswith("/api/"):
             resp.headers["Content-Security-Policy"] = (
                 "default-src 'self'; "
-                "script-src 'self' 'unsafe-inline' blob:; "
+                "script-src 'self' blob:; "
                 "style-src 'self' 'unsafe-inline'; "
                 "img-src 'self' https://upload.wikimedia.org https://i.ytimg.com https://img.youtube.com data: blob:; "
                 "media-src 'self' blob: data:; "
@@ -1290,7 +1290,7 @@ def _apply_security_headers(resp: Response, path: str) -> None:
     else:
         resp.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
-            "script-src 'self' 'unsafe-inline' blob:; "
+            "script-src 'self' blob:; "
             "style-src 'self' 'unsafe-inline'; "
             "img-src 'self' https://upload.wikimedia.org https://i.ytimg.com https://img.youtube.com data: blob:; "
             "media-src 'self' blob: data:; "

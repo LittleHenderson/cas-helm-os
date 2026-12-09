@@ -792,28 +792,83 @@ class Option1AlwaysOnOrchestrator:
             return "runpod_serverless_gpu", rp_url, rp_key
         return "offline_cpu_only", "", ""
 
-    def _post_json(self, url: str, token: str, payload: Dict[str, Any], timeout: float = 35.0) -> Dict[str, Any]:
-        parsed = urllib.parse.urlparse(url)
-        if parsed.scheme not in ("https", "http") or not parsed.hostname:
+    def _approved_gateway_hosts(self) -> Tuple[str, ...]:
+        hosts = []
+        for env_key in ("HELM_OPT1_GPU_GATEWAY_URL", "HELM_RUNPOD_ENDPOINT_URL"):
+            raw = (os.environ.get(env_key) or "").strip()
+            if raw:
+                h = (urllib.parse.urlsplit(raw).hostname or "").strip().lower()
+                if h and h not in hosts:
+                    hosts.append(h)
+        return tuple(hosts)
+
+    def _post_json(
+        self,
+        url: str,
+        token: str,
+        payload: Dict[str, Any],
+        timeout: float = 35.0,
+        *,
+        max_bytes: int = 262_144,
+        max_err_bytes: int = 4_096,
+    ) -> Dict[str, Any]:
+        import helm_safe_http as _SHTTP
+
+        parsed = urllib.parse.urlsplit(str(url or "").strip())
+        scheme = (parsed.scheme or "").lower()
+        host = (parsed.hostname or "").lower()
+        if not host:
             return {"ok": False, "error": "Invalid GPU gateway URL."}
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "Accept": "application/json",
-                **({"Authorization": f"Bearer {token}"} if token else {}),
-            },
-            method="POST",
+
+        approved_hosts = self._approved_gateway_hosts()
+        if not approved_hosts or host not in approved_hosts:
+            return {"ok": False, "error": "GPU gateway host not in approved allowlist."}
+
+        is_loopback = host in ("127.0.0.1", "localhost", "::1")
+        allow_local_http = (
+            os.environ.get("HELM_PUBLIC_MODE") != "1"
+            and os.environ.get("HELM_ALLOW_LOOPBACK_HTTP") == "1"
+            and is_loopback
         )
-        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        allowed_schemes: Tuple[str, ...] = ("https", "http") if allow_local_http else ("https",)
+        if scheme not in allowed_schemes:
+            return {"ok": False, "error": "GPU gateway requires HTTPS."}
+
+        headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            **({"Authorization": f"Bearer {token}"} if token else {}),
+        }
         try:
-            with opener.open(req, timeout=timeout) as r:
-                return json.loads(r.read().decode("utf-8"))
-        except urllib.error.HTTPError as exc:
-            return {"ok": False, "http_status": exc.code, "error": exc.read().decode("utf-8", errors="replace")[:240]}
-        except Exception as exc:
-            return {"ok": False, "error": f"{type(exc).__name__}:{exc}"}
+            body_bytes = json.dumps(payload).encode("utf-8")
+            status, _hdrs, raw = _SHTTP.safe_http_request_detail(
+                url,
+                method="POST",
+                headers=headers,
+                body=body_bytes,
+                allowed_hosts=approved_hosts,
+                allowed_schemes=allowed_schemes,
+                timeout=float(timeout),
+                max_bytes=max(1, int(max_bytes)),
+                max_err_bytes=max(1, int(max_err_bytes)),
+                max_attempts=1,
+                disallow_redirects=True,
+                allowed_content_types=("application/json",),
+            )
+            if status >= 400:
+                return {"ok": False, "http_status": int(status), "error": f"GPU gateway returned HTTP {int(status)}."}
+            data = json.loads(raw.decode("utf-8"))
+            if not isinstance(data, dict):
+                return {"ok": False, "error": "Unexpected non-object GPU gateway response."}
+            return data
+        except _SHTTP.SafeHttpSizeError:
+            return {"ok": False, "error": "GPU gateway response exceeded size safety ceiling."}
+        except _SHTTP.SafeHttpRedirectError:
+            return {"ok": False, "error": "GPU gateway redirects are disallowed."}
+        except _SHTTP.SafeHttpContentTypeError:
+            return {"ok": False, "error": "Unexpected GPU gateway Content-Type."}
+        except Exception:
+            return {"ok": False, "error": "GPU gateway request failed."}
 
     def status(self) -> Dict[str, Any]:
         mode, gw_url, _ = self._gateway_config()
@@ -1015,6 +1070,7 @@ class Option1AlwaysOnOrchestrator:
                     gw_tok,
                     gw_payload,
                     timeout=40.0,
+                    max_bytes=2_097_152,
                 )
                 if gw_res.get("ok") and (gw_res.get("reply_text") or gw_res.get("rendered_html")):
                     reply_text = str(gw_res.get("reply_text") or "").strip()
@@ -1268,6 +1324,7 @@ class Option1AlwaysOnOrchestrator:
                 gw_tok,
                 {"text": clean_t, "voice": active_voice},
                 timeout=30.0,
+                max_bytes=4_194_304,
             )
             if gw_res.get("ok") and gw_res.get("audio_b64"):
                 act_s = (float(gw_res.get("tts_ms")) / 1000.0) if gw_res.get("tts_ms") is not None else None

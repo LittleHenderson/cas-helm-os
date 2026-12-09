@@ -1,0 +1,102 @@
+version: 0.2
+phases:
+  pre_build:
+    commands:
+      - set -e
+      - echo "=== Logging into Amazon ECR ==="
+      - aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+      - ECR_URI="$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO"
+      - echo "Target image $ECR_URI:$IMAGE_TAG"
+  build:
+    commands:
+      - set -e
+      - ECR_URI="$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO"
+      - echo "=== Checking Sanitized Frontend JS Syntax ==="
+      - node --check helm_ui/static/cockpit.js
+      - node --check helm_ui/static/app.js
+      - node --check helm_ui/static/milestone_lab.js
+      - node --check helm_ui/static/sw.js
+      - node --check helm_ui/static/helm_os.js
+      - node --check helm_ui/static/guide.js
+      - node --check helm_ui/static/spec.js
+      - echo "=== Installing Exact Lantern 0.11.0 + Bandit 1.9.4 + Gitleaks 8.30.1 + pip-audit 2.10.1 in AWS Cloud ==="
+      - curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar -xz -C /usr/local/bin gitleaks && gitleaks version
+      - python3 -m pip install -q --no-cache-dir -r requirements.txt pytest httpx bandit==1.9.4 pip-audit==2.10.1 "lantern[scan] @ git+https://github.com/LittleHenderson/Lantern@46af2d0154f4f9dc9a91b17c896bc0f82c5d1f87"
+      - pytest -q tests/
+      - rm -rf /tmp/lantern_src && mkdir -p /tmp/lantern_src
+      - 'python3 -c "import shutil, pathlib; src=pathlib.Path(\".\"); dst=pathlib.Path(\"/tmp/lantern_src\"); [shutil.copy2(f, dst/f) if (dst/f).parent.mkdir(parents=True, exist_ok=True) or True else None for f in src.rglob(\"*\") if f.is_file() and f.suffix.lower() not in (\".mp4\",\".npz\",\".png\",\".jpg\",\".webp\",\".pt\",\".wav\") and f.name != \"buildspec.yml\"]"'
+      - 'cd /tmp/lantern_src && git init -q && git config user.email ci@caslabai.com && git config user.name CI && git add -A && git commit -qm "ci: hardened scan snapshot"'
+      - 'cd /tmp/lantern_src && PYTHONPATH=. python3 -m pytest -q tests/'
+      - 'cd /tmp/lantern_src && (PYTHONPATH=. lantern behave . || true)'
+      - 'cd /tmp/lantern_src && (PYTHONPATH=. lantern analyze . --trace -- python3 -m pytest -q tests/ || true)'
+      - |
+        python3 - << 'PYLANTERN'
+        import json, pathlib, sys
+        p = pathlib.Path("/tmp/lantern_src/.lantern")
+        files = sorted(str(x.relative_to(p)) for x in p.rglob("*") if x.is_file()) if p.is_dir() else []
+        print("LANTERN_OUT_FILES:", files, flush=True)
+        sec_p = p / "security.json"
+        rdy_p = p / "readiness.json"
+        run_p = p / "run.json"
+        if not sec_p.is_file() or not rdy_p.is_file():
+            print("LANTERN_GATE_FAILED: missing security.json or readiness.json", flush=True)
+            sys.exit(1)
+        sec = json.loads(sec_p.read_text(encoding="utf-8", errors="ignore"))
+        rdy = json.loads(rdy_p.read_text(encoding="utf-8", errors="ignore"))
+        run_d = json.loads(run_p.read_text(encoding="utf-8", errors="ignore")) if run_p.is_file() else {}
+        counts = sec.get("counts", {})
+        print("LANTERN_SECURITY_COUNTS:", json.dumps(counts), flush=True)
+        print("LANTERN_READINESS_SCORE:", rdy.get("score"), "GRADE:", rdy.get("grade"), flush=True)
+        print("LANTERN_RELEASE:", json.dumps(rdy.get("release", {})), flush=True)
+        print("LANTERN_TRACE:", json.dumps(run_d.get("trace", {})), flush=True)
+        for cat in (rdy.get("categories") or []):
+            if isinstance(cat, dict):
+                print(f"LANTERN_CAT: {cat.get('title')} = {cat.get('score')}/{cat.get('weight')} ({cat.get('percent')}%)", flush=True)
+                for chk in (cat.get("checks") or []):
+                    if isinstance(chk, dict) and chk.get("status") not in ("pass", "skip"):
+                        print(f"  LANTERN_GAP: {chk.get('id')} ({chk.get('status')}) {chk.get('earned')}/{chk.get('points')} -> {chk.get('evidence')}", flush=True)
+        for x in sec.get("findings", []):
+            if x.get("in_test") or x.get("in_tests"):
+                continue
+            sev = str(x.get("sev") or x.get("severity") or x.get("level") or "").upper()
+            tool = x.get("tool") or x.get("scanner") or ""
+            rule = x.get("rule") or x.get("rule_id") or x.get("code") or ""
+            fpath = x.get("file") or x.get("path") or ""
+            line = x.get("line") or x.get("start_line") or ""
+            msg = str(x.get("message") or x.get("title") or x.get("why") or "").replace("\n", " ")[:140]
+            print(f"LANTERN_OPEN_FINDING [{sev}] ({tool}/{rule}) {fpath}:{line} -> {msg}", flush=True)
+        total_open = sum(int(counts.get(k, 0)) for k in ("critical", "high", "medium", "low"))
+        print(f"LANTERN_FINAL_TOTAL_OPEN: {total_open} | counts={counts}", flush=True)
+        if total_open > 0:
+            print(f"LANTERN_GATE_FAILED: {total_open} open findings remain -> {counts}", flush=True)
+            sys.exit(1)
+        print("LANTERN_GATE_PASSED: 0 Critical, 0 High, 0 Medium, 0 Low!", flush=True)
+        PYLANTERN
+      - cd "$CODEBUILD_SRC_DIR"
+      - echo "=== Building Hardened HELM OS Public Docker Image ==="
+      - docker build -t "$ECR_URI:$IMAGE_TAG" -t "$ECR_URI:latest" .
+      - echo "=== Running Pre-Push Security, Zero-Leak, Penetration & Functional Gate ==="
+      - docker run --rm "$ECR_URI:$IMAGE_TAG" python3 -c "import os; raise SystemExit(0 if os.getuid()==10001 else 1)"
+      - docker run --rm "$ECR_URI:$IMAGE_TAG" python3 -c "import importlib.util; raise SystemExit(0 if importlib.util.find_spec('boto3') is None else 1)"
+      - docker run -d --name helm_gate --read-only --tmpfs /tmp:rw,exec,nosuid,size=128m -p 127.0.0.1:8080:8080 "$ECR_URI:$IMAGE_TAG"
+      - |
+        for i in $(seq 1 30); do
+          if curl -sf http://127.0.0.1:8080/health >/dev/null; then
+            echo "Container healthy on attempt $i"
+            break
+          fi
+          sleep 1
+        done
+      - docker logs helm_gate | tail -n 20 || true
+      - python3 verify_helm_public.py --base-url http://127.0.0.1:8080
+      - 'MEM_LINE=$(docker stats --no-stream --format "{{.MemUsage}}" helm_gate); echo "CONTAINER_MEM_USAGE: $MEM_LINE"'
+      - docker rm -f helm_gate
+  post_build:
+    commands:
+      - set -e
+      - 'if [ "$CODEBUILD_BUILD_SUCCEEDING" = "0" ]; then echo "ABORTING PUSH (BUILD GATE FAILED)"; exit 1; fi'
+      - ECR_URI="$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO"
+      - echo "=== Gate PASSED 100% -> Pushing to Amazon ECR ==="
+      - docker push "$ECR_URI:$IMAGE_TAG"
+      - docker push "$ECR_URI:latest"
+      - echo "PUSH_COMPLETE $ECR_URI:$IMAGE_TAG"

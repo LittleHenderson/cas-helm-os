@@ -223,30 +223,33 @@ def main() -> int:
         ok(f"GET {ep} -> 200 ({len(raw):,} B, 0 leaks)")
 
     # 3b. Verify ZERO Microsoft/Browser speechSynthesis robot voices in live JS/HTML assets & POST /api/studio/voice/speak
-    for asset_p in ("/static/cockpit.js", "/static/guide.html", "/os"):
+    os_bundle_parts = []
+    for asset_p in ("/static/cockpit.js", "/static/guide.html", "/static/guide.js", "/static/spec.js", "/os", "/static/helm_os.js"):
         st, _, raw = _req(base, "GET", asset_p)
         txt_a = raw.decode("utf-8", errors="ignore")
         if st != 200 or "speechSynthesis" in txt_a or "SpeechSynthesis" in txt_a:
             failures.append(f"{asset_p} still contains speechSynthesis or failed (st={st})!")
         else:
             ok(f"GET {asset_p} -> 0 speechSynthesis robot voices confirmed")
-        if asset_p == "/os":
-            if "AudioContext" not in txt_a or "createAnalyser" not in txt_a or "fftSize" not in txt_a:
-                failures.append("/os missing real Web Audio AudioContext + AnalyserNode voice-cadence bouncing orb wiring!")
-            else:
-                ok("GET /os -> real Web Audio AudioContext + AnalyserNode (fftSize=256) voice-cadence orb confirmed")
-            if "orbVoiceAura" not in txt_a or "sampleLiveVoiceCadenceFull" not in txt_a or "voiceAuraHue" not in txt_a or "hue-rotate(" not in txt_a:
-                failures.append("/os missing multi-band speaking cadence motion + real-time color shifting on Orb!")
-            else:
-                ok("GET /os -> multi-band speaking cadence motion + real-time color shifting (orbVoiceAura + hue-rotate + pitch centroid) confirmed")
-            if "neuralShelfDrawer" not in txt_a or "helmFloatBubbleWrap" not in txt_a or "BUBBLE_IDLE_RETRACT_MS = 7000" not in txt_a or "stopBubbleListeningHard" not in txt_a or "osOrgValveTile" not in txt_a:
-                failures.append("/os missing Phase 1 Neural Scroll Shelf, 7-second Floating Bubble, Stop Listening hard mic off, or 6th Valve organ!")
-            else:
-                ok("GET /os -> Phase 1 Neural Scroll Shelf + 7s Floating Bubble + Stop Listening hard mic off + 6 Live Organs confirmed")
-            if "scroll over top right and bottom middle" not in txt_a or "helmTickerL2R" not in txt_a or "userTranscriptZone" not in txt_a or "helmTranscriptZone" not in txt_a or "#00d4ff" not in txt_a or "imageStageOverlay" not in txt_a or "helmLearnClock" not in txt_a or "helmLearnHeartbeat" not in txt_a or "15000" not in txt_a or "helm-slot-thinking-rings" not in txt_a or "startSlotThinkingRings" not in txt_a or "stopSlotThinkingRings" not in txt_a or "splitWave" not in txt_a or "wakil_master" not in txt_a or "quay2_master" not in txt_a or "syncSelectedVoiceChips" not in txt_a:
-                failures.append("/os missing minimalist fading ticker (15s auto-hide), dual-side synced transcripts, imageStageOverlay, overlaid yellow heartbeat learning clock, whirling split-ring thinking indicator, or 1-click wakil_master/quay2_master voice selection!")
-            else:
-                ok("GET /os -> 15s auto-hide ticker, hover zones, dual-side synced transcripts (#00d4ff/#ffffff), image viewer, yellow heartbeat learning clock, reply-slot whirling multi-color thinking rings, and 1-click wakil_master/quay2_master voice selector confirmed")
+        if asset_p in ("/os", "/static/helm_os.js"):
+            os_bundle_parts.append(txt_a)
+    txt_os = "\n".join(os_bundle_parts)
+    if "AudioContext" not in txt_os or "createAnalyser" not in txt_os or "fftSize" not in txt_os:
+        failures.append("/os + /static/helm_os.js missing real Web Audio AudioContext + AnalyserNode voice-cadence bouncing orb wiring!")
+    else:
+        ok("GET /os + /static/helm_os.js -> real Web Audio AudioContext + AnalyserNode (fftSize=256) voice-cadence orb confirmed")
+    if "orbVoiceAura" not in txt_os or "sampleLiveVoiceCadenceFull" not in txt_os or "voiceAuraHue" not in txt_os or "hue-rotate(" not in txt_os:
+        failures.append("/os + /static/helm_os.js missing multi-band speaking cadence motion + real-time color shifting on Orb!")
+    else:
+        ok("GET /os + /static/helm_os.js -> multi-band speaking cadence motion + real-time color shifting (orbVoiceAura + hue-rotate + pitch centroid) confirmed")
+    if "neuralShelfDrawer" not in txt_os or "helmFloatBubbleWrap" not in txt_os or "BUBBLE_IDLE_RETRACT_MS = 7000" not in txt_os or "stopBubbleListeningHard" not in txt_os or "osOrgValveTile" not in txt_os:
+        failures.append("/os + /static/helm_os.js missing Phase 1 Neural Scroll Shelf, 7-second Floating Bubble, Stop Listening hard mic off, or 6th Valve organ!")
+    else:
+        ok("GET /os + /static/helm_os.js -> Phase 1 Neural Scroll Shelf + 7s Floating Bubble + Stop Listening hard mic off + 6 Live Organs confirmed")
+    if "scroll over top right and bottom middle" not in txt_os or "helmTickerL2R" not in txt_os or "userTranscriptZone" not in txt_os or "helmTranscriptZone" not in txt_os or "#00d4ff" not in txt_os or "imageStageOverlay" not in txt_os or "helmLearnClock" not in txt_os or "helmLearnHeartbeat" not in txt_os or "15000" not in txt_os or "helm-slot-thinking-rings" not in txt_os or "startSlotThinkingRings" not in txt_os or "stopSlotThinkingRings" not in txt_os or "splitWave" not in txt_os or "wakil_master" not in txt_os or "quay2_master" not in txt_os or "syncSelectedVoiceChips" not in txt_os:
+        failures.append("/os + /static/helm_os.js missing minimalist fading ticker (15s auto-hide), dual-side synced transcripts, imageStageOverlay, overlaid yellow heartbeat learning clock, whirling split-ring thinking indicator, or 1-click wakil_master/quay2_master voice selection!")
+    else:
+        ok("GET /os + /static/helm_os.js -> 15s auto-hide ticker, hover zones, dual-side synced transcripts (#00d4ff/#ffffff), image viewer, yellow heartbeat learning clock, reply-slot whirling multi-color thinking rings, and 1-click wakil_master/quay2_master voice selector confirmed")
     st, _, raw = _req(base, "POST", "/api/studio/voice/speak", {"text": "Hello Wakil", "voice": "WAKIL"})
     vd = json.loads(raw) if raw else {}
     if st != 200 or vd.get("use_browser_tts") is not False or not str(vd.get("stream_url", "")).startswith("/api/fwsp_os/"):
@@ -341,7 +344,7 @@ def main() -> int:
     cat_before = len((json.loads(_req(base, "GET", "/api/fwsp_os/catalog")[2])).get("items") or [])
     clean_html = (
         "<!doctype html><html><head><meta charset='utf-8'>"
-        "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';\">"
+        "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none';\">"
         "<title>Clean Sandbox Pulse</title></head><body>"
         "<canvas id='c' width='320' height='180'></canvas>"
         "<button id='btn' type='button'>Pulse</button>"

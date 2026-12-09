@@ -1,4 +1,4 @@
-FROM public.ecr.aws/docker/library/python:3.12-slim
+FROM public.ecr.aws/docker/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -23,16 +23,15 @@ RUN apt-get update -qq \
     && mkdir -p /app/models/kokoro /tmp/helm_sessions \
     && chown 10001:10001 /tmp/helm_sessions
 
-RUN pip install --no-cache-dir "https://github.com/LittleHenderson/Lantern/archive/c90752ee3b30c7651da5cf587b27ed3f64449d10.tar.gz"
 WORKDIR /app
+COPY requirements-docker.lock /tmp/requirements-docker.lock
 
-RUN pip install --no-cache-dir \
-    fastapi==0.115.12 \
-    uvicorn==0.34.2 \
-    numpy==2.2.4 \
-    pydantic==2.11.3 \
-    onnxruntime==1.32.0 \
-    kokoro-onnx==0.6.1
+RUN pip install --no-cache-dir --require-hashes -r /tmp/requirements-docker.lock \
+    && rm -f /tmp/requirements-docker.lock \
+    && curl -fsSL --max-filesize 20000000 "https://github.com/LittleHenderson/Lantern/archive/c90752ee3b30c7651da5cf587b27ed3f64449d10.tar.gz" -o /tmp/lantern.tar.gz \
+    && printf '%s  %s\n' '2396542074ec13962959f098b5848e0c0b6f5ecec3e38e62a02a5bea581d056e' '/tmp/lantern.tar.gz' | sha256sum -c - \
+    && pip install --no-cache-dir --no-deps --no-build-isolation /tmp/lantern.tar.gz \
+    && rm -f /tmp/lantern.tar.gz
 
 RUN curl -fsSL --max-filesize 110000000 https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx -o /tmp/kokoro-v1.0.int8.onnx \
     && curl -fsSL --max-filesize 40000000 https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin -o /tmp/voices-v1.0.bin \

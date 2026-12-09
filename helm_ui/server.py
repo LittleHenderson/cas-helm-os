@@ -26,6 +26,7 @@ import secrets
 import socket
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -37,7 +38,7 @@ from fastapi import Body, Depends, FastAPI, HTTPException, Request
 from helm_safe_http import safe_http_json
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 try:
     from fastapi import Request  # noqa: F401
 except Exception:  # pragma: no cover
@@ -927,11 +928,69 @@ def _studio_conn() -> Optional[Dict[str, Any]]:
     return None
 
 
-def _studio_http(method: str, path: str, payload: Optional[Dict[str, Any]] = None, timeout: float = 120.0) -> Dict[str, Any]:
+_STUDIO_SAFE_MEDIA_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,110}\.(?:png|jpg|jpeg|webp|mp4|webm|wav|mp3)$", re.I)
+_STUDIO_SAFE_PREVIEW_MIMES = {"image/jpeg", "image/png", "image/webp"}
+_STUDIO_SAFE_DOWNLOAD_MIMES = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".mp4": "video/mp4",
+    ".webm": "video/webm",
+    ".wav": "audio/wav",
+    ".mp3": "audio/mpeg",
+}
+
+
+def _sanitize_studio_media_response(res: Any, *, expected_kind: str = "image") -> Dict[str, Any]:
+    """Never forward upstream browser navigation URLs; construct opaque same-origin media paths server-side."""
+    if not isinstance(res, dict):
+        return {"ok": False, "error": "Invalid GPU Studio media response."}
+    out = {k: v for k, v in res.items() if k not in ("file_url", "url", "download_url", "href")}
+    if not out.get("ok"):
+        return out
+    raw_name = str(out.get("filename") or "").strip()
+    if "/" in raw_name or "\\" in raw_name or ".." in raw_name or not _STUDIO_SAFE_MEDIA_NAME_RE.fullmatch(raw_name):
+        return {"ok": False, "error": "GPU Studio returned an invalid or unsafe media filename."}
+    ext = "." + raw_name.rsplit(".", 1)[-1].lower()
+    if expected_kind == "image" and ext not in (".png", ".jpg", ".jpeg", ".webp"):
+        return {"ok": False, "error": "Unexpected image extension from GPU Studio."}
+    if expected_kind == "movie" and ext not in (".mp4", ".webm"):
+        return {"ok": False, "error": "Unexpected movie extension from GPU Studio."}
+    out["filename"] = raw_name
+    out["file_url"] = f"/api/studio/media/file/{urllib.parse.quote(raw_name, safe='')}"
+    if "preview_mime" in out:
+        pm = str(out.get("preview_mime") or "").split(";", 1)[0].strip().lower()
+        out["preview_mime"] = pm if pm in _STUDIO_SAFE_PREVIEW_MIMES else "image/jpeg"
+    if "preview_b64" in out:
+        pb = str(out.get("preview_b64") or "").strip()
+        if not re.fullmatch(r"[A-Za-z0-9+/=\r\n]*", pb):
+            out.pop("preview_b64", None)
+    return out
+
+
+def _studio_http(
+    method: str,
+    path: str,
+    payload: Optional[Dict[str, Any]] = None,
+    timeout: float = 120.0,
+    *,
+    max_bytes: int = 4_194_304,
+) -> Dict[str, Any]:
+    import helm_safe_http as _SHTTP
+
     conn = _studio_conn()
     if not conn:
         return {"ok": False, "connected": False, "error": "Live AWS GPU Studio is not running right now."}
-    url = str(conn["url"]).rstrip("/") + path
+    base = str(conn["url"]).rstrip("/")
+    parsed = urllib.parse.urlsplit(base)
+    host = (parsed.hostname or "").lower()
+    scheme = (parsed.scheme or "").lower()
+    if not host or scheme not in ("https", "http"):
+        return {"ok": False, "connected": False, "error": "Invalid GPU Studio endpoint configuration."}
+    if scheme == "http" and host not in ("127.0.0.1", "localhost", "::1"):
+        return {"ok": False, "connected": False, "error": "Remote GPU Studio requires HTTPS."}
+    url = base + path
     tok = str(conn.get("token") or "").strip()
     headers = {"Accept": "application/json"}
     if tok:
@@ -940,26 +999,44 @@ def _studio_http(method: str, path: str, payload: Optional[Dict[str, Any]] = Non
     if payload is not None:
         data = json.dumps(payload).encode("utf-8")
         headers["Content-Type"] = "application/json"
-    req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
-        with opener.open(req, timeout=timeout) as resp:
-            out = json.loads(resp.read().decode("utf-8"))
-            if isinstance(out, dict):
-                out.setdefault("connected", True)
-                out["expires_at_utc"] = conn.get("expires_at_utc")
-                out["instance_id"] = conn.get("instance_id")
-                out["instance_type"] = conn.get("instance_type")
-                out["hourly_usd"] = conn.get("hourly_usd")
-                out["idle_minutes"] = conn.get("idle_minutes", 60)
+        status, _hdrs, raw = _SHTTP.safe_http_request_detail(
+            url,
+            method=method,
+            headers=headers,
+            body=data,
+            allowed_hosts=(host,),
+            allowed_schemes=(scheme,),
+            timeout=float(timeout),
+            max_bytes=max(1, int(max_bytes)),
+            max_err_bytes=4_096,
+            max_attempts=1,
+            disallow_redirects=True,
+            allowed_content_types=("application/json",),
+        )
+        if status >= 400:
+            return {"ok": False, "connected": False, "error": f"GPU Studio returned HTTP {status}."}
+        out = json.loads(raw.decode("utf-8"))
+        if isinstance(out, dict):
+            out.setdefault("connected", True)
+            out["expires_at_utc"] = conn.get("expires_at_utc")
+            out["instance_id"] = conn.get("instance_id")
+            out["instance_type"] = conn.get("instance_type")
+            out["hourly_usd"] = conn.get("hourly_usd")
+            out["idle_minutes"] = conn.get("idle_minutes", 60)
             return out
-    except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="replace")[:300]
-        return {"ok": False, "connected": False, "error": f"HTTP {exc.code}: {body}"}
-    except Exception as exc:
-        return {"ok": False, "connected": False, "error": f"{type(exc).__name__}: {exc}"}
+        return {"ok": False, "connected": False, "error": "Invalid GPU Studio JSON payload."}
+    except Exception:
+        return {"ok": False, "connected": False, "error": "GPU Studio request failed."}
 
-def create_app(bridge: Optional[HelmBridge] = None, *, lan_token: Optional[str] = None, private_lan_only: bool = False):
+def create_app(
+    bridge: Optional[HelmBridge] = None,
+    *,
+    lan_token: Optional[str] = None,
+    private_lan_only: bool = False,
+    tls_enabled: bool = False,
+    bootstrap_code: Optional[str] = None,
+):
     from fastapi import Body, Depends, FastAPI, HTTPException, Request
     from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
     from fastapi.staticfiles import StaticFiles
@@ -969,14 +1046,55 @@ def create_app(bridge: Optional[HelmBridge] = None, *, lan_token: Optional[str] 
     app.state.private_lan_only = bool(private_lan_only)
     app.state.lan_token_required = bool(lan_token)
 
+    def _validate_same_origin_csrf(request: Request) -> None:
+        """Reject sandboxed srcdoc (Origin: null) and cross-origin state-changing browser requests."""
+        if request.method.upper() not in ("POST", "PUT", "PATCH", "DELETE"):
+            return
+        origin = (request.headers.get("origin") or "").strip()
+        if origin:
+            if origin.lower() == "null":
+                raise HTTPException(status_code=403, detail="Sandboxed null origin rejected on state-changing route.")
+            req_host = (request.headers.get("host") or "").strip().lower()
+            orig_parsed = urllib.parse.urlsplit(origin)
+            orig_host = (orig_parsed.netloc or "").strip().lower()
+            if req_host and orig_host and orig_host != req_host:
+                raise HTTPException(status_code=403, detail="Cross-origin state-changing request rejected.")
+        sec_fetch_site = (request.headers.get("sec-fetch-site") or "").strip().lower()
+        if sec_fetch_site == "cross-site":
+            raise HTTPException(status_code=403, detail="Cross-site state-changing request rejected.")
+
     def _require_operator_auth(request: Request) -> None:
         if os.environ.get("HELM_PUBLIC_MODE") == "1":
             raise HTTPException(status_code=403, detail="Operator endpoint disabled in public sandbox mode.")
+        _validate_same_origin_csrf(request)
         admin_tok = (os.environ.get("HELM_ADMIN_TOKEN") or "").strip()
+        owner_tok = (os.environ.get("HELM_OWNER_APPROVAL_TOKEN") or "").strip()
+        auth_hdr = (request.headers.get("authorization") or "").strip()
+        bearer = auth_hdr[7:].strip() if auth_hdr.lower().startswith("bearer ") else ""
+        hdr = (request.headers.get("x-helm-token") or request.headers.get("x-helm-owner-token") or bearer).strip()
+        client_host = (request.client.host if request.client else "") or ""
+        is_loopback_client = client_host in ("127.0.0.1", "::1", "localhost", "testclient", "")
+        non_loopback_mode = bool(app.state.private_lan_only) or (not is_loopback_client)
+
+        if non_loopback_mode:
+            # Fail closed on EVERY non-loopback listener: explicit admin/owner token mandatory!
+            candidates = [t for t in (admin_tok, owner_tok) if t]
+            if not candidates or not hdr or not any(hmac.compare_digest(hdr, exp) for exp in candidates):
+                raise HTTPException(status_code=401, detail="Valid operator token required on non-loopback listener.")
+            return
+
         if admin_tok:
-            hdr = (request.headers.get("x-helm-token") or request.headers.get("authorization", "").replace("Bearer ", "")).strip()
             if not hdr or not hmac.compare_digest(hdr, admin_tok):
                 raise HTTPException(status_code=401, detail="Valid operator token required.")
+            return
+
+        # Even on local loopback without HELM_ADMIN_TOKEN, block simple HTML-form CSRF content types
+        # (HTML <form> cannot send application/json or custom headers; sandboxed srcdoc also sends Origin: null).
+        if request.method.upper() in ("POST", "PUT", "PATCH", "DELETE"):
+            ct = (request.headers.get("content-type") or "").split(";", 1)[0].strip().lower()
+            has_custom_hdr = bool((request.headers.get("x-helm-csrf") or request.headers.get("x-requested-with") or "").strip())
+            if ct in ("application/x-www-form-urlencoded", "multipart/form-data", "text/plain") and not has_custom_hdr:
+                raise HTTPException(status_code=403, detail="Form-encoded operator request rejected without CSRF header.")
 
     def _is_owner_request(request: Request) -> bool:
         """Verify explicit owner Bearer / X-HELM-Owner-Token via constant-time comparison (fail-closed)."""
@@ -1027,8 +1145,23 @@ def create_app(bridge: Optional[HelmBridge] = None, *, lan_token: Optional[str] 
             if "content-security-policy" not in {k.lower() for k in resp.headers.keys()}:
                 resp.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; sandbox"
         else:
-            resp.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' https://upload.wikimedia.org https://i.ytimg.com https://img.youtube.com data: blob:; media-src 'self' blob: data:; connect-src 'self'; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com blob: data:; object-src 'none'; frame-ancestors 'self';"
+            resp.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' https://upload.wikimedia.org https://i.ytimg.com https://img.youtube.com data: blob:; media-src 'self' blob: data:; connect-src 'self'; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com blob: data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self';"
         return resp
+
+    @app.middleware("http")
+    async def _state_changing_origin_guard(request: Request, call_next):
+        if request.method.upper() in ("POST", "PUT", "PATCH", "DELETE"):
+            origin = (request.headers.get("origin") or "").strip()
+            if origin:
+                if origin.lower() == "null":
+                    return JSONResponse({"ok": False, "error": "Sandboxed null origin rejected."}, status_code=403)
+                req_host = (request.headers.get("host") or "").strip().lower()
+                orig_host = (urllib.parse.urlsplit(origin).netloc or "").strip().lower()
+                if req_host and orig_host and orig_host != req_host:
+                    return JSONResponse({"ok": False, "error": "Cross-origin state-changing request rejected."}, status_code=403)
+            if (request.headers.get("sec-fetch-site") or "").strip().lower() == "cross-site":
+                return JSONResponse({"ok": False, "error": "Cross-site state-changing request rejected."}, status_code=403)
+        return await call_next(request)
 
     @app.middleware("http")
     async def _no_cache_studio_assets(request: Request, call_next):
@@ -1042,47 +1175,107 @@ def create_app(bridge: Optional[HelmBridge] = None, *, lan_token: Optional[str] 
 
     if private_lan_only or lan_token:
         expected_token = str(lan_token or "")
-        _self_ips = {"127.0.0.1", "::1"}
-        try:
-            _self_ips.add(_detect_primary_lan_ip())
-        except Exception:
-            logging.getLogger(__name__).debug("handled exception")
-        try:
-            for _ip in socket.gethostbyname_ex(socket.gethostname())[2]:
-                if _ip:
-                    _self_ips.add(_ip)
-        except Exception:
-            logging.getLogger(__name__).debug("handled exception")
+        _lan_auth_lock = threading.Lock()
+        _lan_bootstrap_ttl = 300.0
+        _lan_session_ttl = 28_800.0
+        _lan_max_sessions = 32
+        _init_code = (bootstrap_code or "").strip() or secrets.token_urlsafe(32)
+        _lan_bootstrap_codes: Dict[str, float] = {_init_code: time.monotonic() + _lan_bootstrap_ttl}
+        _lan_sessions: Dict[str, float] = {}
+        app.state.lan_bootstrap_code = _init_code
+        app.state.lan_tls_enabled = bool(tls_enabled)
+
+        def _consume_bootstrap_code(code: str) -> bool:
+            cand = str(code or "").strip()
+            if not cand:
+                return False
+            now = time.monotonic()
+            with _lan_auth_lock:
+                expired = [k for k, exp in _lan_bootstrap_codes.items() if exp <= now]
+                for k in expired:
+                    _lan_bootstrap_codes.pop(k, None)
+                matched_key = None
+                for k in list(_lan_bootstrap_codes.keys()):
+                    if hmac.compare_digest(cand, k):
+                        matched_key = k
+                if matched_key is not None:
+                    _lan_bootstrap_codes.pop(matched_key, None)
+                    return True
+            return False
+
+        def _mint_lan_session() -> str:
+            tok = secrets.token_urlsafe(32)
+            now = time.monotonic()
+            with _lan_auth_lock:
+                for k in [sk for sk, exp in _lan_sessions.items() if exp <= now]:
+                    _lan_sessions.pop(k, None)
+                while len(_lan_sessions) >= _lan_max_sessions:
+                    oldest = min(_lan_sessions.items(), key=lambda kv: kv[1])[0]
+                    _lan_sessions.pop(oldest, None)
+                _lan_sessions[tok] = now + _lan_session_ttl
+            return tok
+
+        def _is_valid_lan_session(cookie_val: str) -> bool:
+            cand = str(cookie_val or "").strip()
+            if not cand:
+                return False
+            now = time.monotonic()
+            with _lan_auth_lock:
+                for k in [sk for sk, exp in _lan_sessions.items() if exp <= now]:
+                    _lan_sessions.pop(k, None)
+                for sk in list(_lan_sessions.keys()):
+                    if hmac.compare_digest(cand, sk):
+                        return True
+            return False
 
         @app.middleware("http")
         async def _private_lan_guard(request: Request, call_next):
             client_host = (request.client.host if request.client else "") or ""
             if private_lan_only and client_host not in ("testclient", "") and not _is_private_or_loopback_ip(client_host):
                 return JSONResponse({"ok": False, "error": "Private home-Wi-Fi subnet only."}, status_code=403)
-            if expected_token:
-                q_tok = request.query_params.get("token", "")
+
+            req_path = request.url.path or "/"
+            # Reject reusable credentials in query parameters everywhere
+            if "token" in request.query_params:
+                return JSONResponse(
+                    {"ok": False, "error": "Credentials in query parameters are disabled; use one-time /auth/bootstrap over HTTPS."},
+                    status_code=401,
+                )
+
+            # One-time bootstrap exchange -> mints short-lived Secure/HttpOnly/SameSite=Strict session cookie & strips URL
+            if request.method == "GET" and req_path == "/auth/bootstrap":
+                code = str(request.query_params.get("code") or "").strip()
+                if not _consume_bootstrap_code(code):
+                    return JSONResponse({"ok": False, "error": "Invalid, expired, or already-used bootstrap code."}, status_code=401)
+                sess_tok = _mint_lan_session()
+                allow_insecure = (not tls_enabled) and (os.environ.get("HELM_ALLOW_INSECURE_LAN_HTTP") == "1")
+                cookie_secure = not allow_insecure
+                redir = RedirectResponse(url="/os", status_code=303)
+                redir.headers["Cache-Control"] = "no-store"
+                redir.set_cookie(
+                    key="helm_lan_session",
+                    value=sess_tok,
+                    httponly=True,
+                    secure=cookie_secure,
+                    samesite="strict",
+                    max_age=int(_lan_session_ttl),
+                    path="/",
+                )
+                return redir
+
+            if expected_token or private_lan_only:
+                c_sess = request.cookies.get("helm_lan_session", "")
                 h_tok = request.headers.get("x-helm-token", "")
                 auth = request.headers.get("authorization", "")
                 b_tok = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
-                c_tok = request.cookies.get("helm_lan_token", "")
-                supplied = q_tok or h_tok or b_tok or c_tok
-                if not supplied or not hmac.compare_digest(supplied, expected_token):
+                hdr_tok = h_tok or b_tok
+                ok_session = _is_valid_lan_session(c_sess)
+                ok_header = bool(expected_token and hdr_tok and hmac.compare_digest(hdr_tok, expected_token))
+                if not (ok_session or ok_header):
                     return JSONResponse(
-                        {"ok": False, "error": "Private home-Wi-Fi access token required."},
+                        {"ok": False, "error": "Private home-Wi-Fi session cookie or bearer header required."},
                         status_code=401,
                     )
-                if request.method == "GET" and (request.url.path or "") in ("/", "/milestones") and request.query_params.get("stay") != "lan" and client_host in _self_ips:
-                    return RedirectResponse(url="http://127.0.0.1:8769" + (request.url.path or "/"), status_code=302)
-                resp = await call_next(request)
-                if q_tok and hmac.compare_digest(q_tok, expected_token):
-                    resp.set_cookie(
-                        key="helm_lan_token",
-                        value=expected_token,
-                        httponly=True,
-                        samesite="strict",
-                        path="/",
-                    )
-                return resp
             return await call_next(request)
 
     @app.post("/turn", dependencies=[Depends(_require_sandbox_session)])
@@ -1407,35 +1600,61 @@ def create_app(bridge: Optional[HelmBridge] = None, *, lan_token: Optional[str] 
 
     @app.post("/api/studio/media/image", dependencies=[Depends(_require_operator_auth)])
     def post_studio_media_image(payload: Dict[str, Any] = Body(...)):
-        res = _studio_http("POST", "/media/image", payload, timeout=600.0)
+        res = _sanitize_studio_media_response(_studio_http("POST", "/media/image", payload, timeout=600.0), expected_kind="image")
         return JSONResponse(res, status_code=200 if res.get("ok") else 503)
 
     @app.post("/api/studio/media/movie", dependencies=[Depends(_require_operator_auth)])
     def post_studio_media_movie(payload: Dict[str, Any] = Body(...)):
-        res = _studio_http("POST", "/media/movie", payload, timeout=1200.0)
+        res = _sanitize_studio_media_response(_studio_http("POST", "/media/movie", payload, timeout=1200.0), expected_kind="movie")
         return JSONResponse(res, status_code=200 if res.get("ok") else 503)
 
-    @app.get("/api/studio/media/file/{filename}")
+    @app.get("/api/studio/media/file/{filename}", dependencies=[Depends(_require_operator_auth)])
     def get_studio_media_file(filename: str):
-        import re
-        from helm_safe_http import safe_http_json
+        import helm_safe_http as _SHTTP
         from fastapi.responses import Response
-        if not re.match(r"^[a-zA-Z0-9_.-]+$", filename):
-            return JSONResponse({"ok": False, "error": "Invalid filename"}, status_code=400)
+        clean = str(filename or "").strip()
+        if "/" in clean or "\\" in clean or ".." in clean or not _STUDIO_SAFE_MEDIA_NAME_RE.fullmatch(clean):
+            return JSONResponse({"ok": False, "error": "Invalid media filename."}, status_code=400)
         conn = _studio_conn()
         if not conn:
-            return JSONResponse({"ok": False, "error": "GPU Studio not running"}, status_code=503)
+            return JSONResponse({"ok": False, "error": "GPU Studio not running."}, status_code=503)
         base_url = str(conn["url"]).rstrip("/")
+        parsed = urllib.parse.urlsplit(base_url)
+        host = (parsed.hostname or "").lower()
+        scheme = (parsed.scheme or "").lower()
+        if not host or scheme not in ("https", "http") or (scheme == "http" and host not in ("127.0.0.1", "localhost", "::1")):
+            return JSONResponse({"ok": False, "error": "Invalid GPU Studio endpoint."}, status_code=503)
         tok = str(conn.get("token", ""))
-        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        req = urllib.request.Request(f"{base_url}/media/file/{filename}", headers={"Authorization": f"Bearer {tok}"}, method="GET")
+        ext = "." + clean.rsplit(".", 1)[-1].lower()
+        safe_ct = _STUDIO_SAFE_DOWNLOAD_MIMES.get(ext, "application/octet-stream")
         try:
-            with opener.open(req, timeout=60.0) as r:
-                raw = r.read()
-                ct = r.headers.get("Content-Type") or ("video/mp4" if filename.lower().endswith(".mp4") else "image/png")
-                return Response(content=raw, media_type=ct)
-        except Exception as exc:
-            return JSONResponse({"ok": False, "error": str(exc)}, status_code=404)
+            status, _hdrs, raw = _SHTTP.safe_http_request_detail(
+                f"{base_url}/media/file/{urllib.parse.quote(clean, safe='')}",
+                method="GET",
+                headers={"Authorization": f"Bearer {tok}"} if tok else {},
+                allowed_hosts=(host,),
+                allowed_schemes=(scheme,),
+                timeout=60.0,
+                max_bytes=67_108_864,
+                max_err_bytes=4_096,
+                max_attempts=1,
+                disallow_redirects=True,
+                allowed_content_types=(safe_ct, "application/octet-stream"),
+            )
+            if status != 200:
+                return JSONResponse({"ok": False, "error": "Media file unavailable."}, status_code=404)
+            return Response(
+                content=raw,
+                media_type=safe_ct,
+                headers={
+                    "Content-Disposition": f'attachment; filename="{clean}"',
+                    "X-Content-Type-Options": "nosniff",
+                    "Content-Security-Policy": "default-src 'none'; sandbox; frame-ancestors 'none'",
+                    "Cache-Control": "no-store",
+                },
+            )
+        except Exception:
+            return JSONResponse({"ok": False, "error": "Media file unavailable."}, status_code=404)
 
     @app.get("/api/studio/models/catalog")
     def get_studio_models_catalog():
@@ -4938,7 +5157,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             if gw_url and gw_tok:
                 try:
                     _va_to = 115.0 if act in ("lantern_autofix_item", "lantern_load_repo") else 45.0
-                    gw_res = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, safe_gw_payload, timeout=_va_to)
+                    gw_res = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, safe_gw_payload, timeout=_va_to, max_bytes=8_388_608)
                     if isinstance(gw_res, dict) and gw_res.get("ok") is not False and not gw_res.get("http_status"):
                         return gw_res
                     if isinstance(gw_res, dict) and ("action" in gw_res or "status" in gw_res):
@@ -5046,6 +5265,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         gw_tok,
                         {"action": "recall_vault_media", "item_id": clean_id},
                         timeout=30.0,
+                        max_bytes=8_388_608,
                     )
                     if isinstance(gw_res, dict) and gw_res.get("ok") and gw_res.get("data_b64"):
                         return gw_res
@@ -5230,10 +5450,10 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                     })
 
             # Live GPU Vault items (Apps, Movies, Music, Directives) ONLY for owner-authenticated sessions in public mode
-            gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
-            gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
             gpu_vault_items: List[Dict[str, Any]] = []
             _include_owner_vault = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
+            gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/") if _include_owner_vault else ""
+            gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip() if _include_owner_vault else ""
             if _include_owner_vault and gw_url and gw_tok:
                 try:
                     vr = _get_opt1_orch()._post_json(
@@ -5655,24 +5875,65 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         res = await asyncio.to_thread(_do)
         return JSONResponse(res, status_code=200 if res.get("ok") else 400, headers={"Cache-Control": "no-store"})
 
-    @app.get("/api/fwsp_os/cache/status")
-    async def api_fwsp_os_cache_status():
-        """Phase 3 Smart Option 2: Live NVMe/S3 + 24 GB BF16 GPU LRU Smart Cache telemetry."""
-        import asyncio
-        import helm_fwsp_lru_stream_cache as _LC
+    _owner_gw_status_cache_lock = threading.Lock()
+    _owner_gw_status_cache: Dict[str, Tuple[float, Dict[str, Any]]] = {}
+
+    def _coalesced_owner_gateway_status(cache_key: str, action: str, *, timeout: float = 8.0, ttl: float = 15.0) -> Optional[Dict[str, Any]]:
+        now = time.monotonic()
+        with _owner_gw_status_cache_lock:
+            hit = _owner_gw_status_cache.get(cache_key)
+            if hit is not None and (now - hit[0]) < ttl:
+                return dict(hit[1])
         gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
         gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+        if not (gw_url and gw_tok):
+            return None
+        try:
+            gr = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, {"action": action}, timeout=timeout)
+            if isinstance(gr, dict) and (gr.get("ok") or isinstance(gr.get("telemetry"), dict)):
+                with _owner_gw_status_cache_lock:
+                    _owner_gw_status_cache[cache_key] = (time.monotonic(), dict(gr))
+                return gr
+        except Exception as _exc:
+            _ = type(_exc).__name__
+        return None
+
+    @app.get("/api/fwsp_os/cache/status")
+    async def api_fwsp_os_cache_status(request: Request):
+        """Phase 3 Smart Option 2: Public readiness DTO for anonymous callers; detailed owner LRU/GPU cache telemetry requires owner auth."""
+        if os.environ.get("HELM_PUBLIC_MODE") == "1" and not _is_owner_request(request):
+            # Fixed allowlisted readiness DTO: ZERO local item enumeration, ZERO owner IDs/titles/hashes, ZERO gateway calls.
+            return JSONResponse(
+                {
+                    "ok": True,
+                    "source": "public_sandbox_readiness",
+                    "mode": "public_sandbox",
+                    "status": "ready",
+                    "precision": "BF16_FULL_PRECISION_ZERO_CPU_QUANTIZATION",
+                    "capacity_tier": "managed_lru",
+                    "owner_telemetry_gated": True,
+                },
+                headers={"Cache-Control": "no-store"},
+            )
+        import asyncio
+        import helm_fwsp_lru_stream_cache as _LC
 
         def _fetch():
+            gr = _coalesced_owner_gateway_status("cache_status", "cache_status", timeout=8.0)
+            if isinstance(gr, dict) and gr.get("ok"):
+                return {
+                    "ok": True,
+                    "source": "live_bf16_gpu_l4",
+                    "precision": str(gr.get("precision") or "BF16_FULL_PRECISION_ZERO_CPU_QUANTIZATION"),
+                    "active_items_count": int(gr.get("active_items_count") or 0),
+                    "active_bytes": int(gr.get("active_bytes") or 0),
+                    "max_active_bytes": int(gr.get("max_active_bytes") or 0),
+                    "nvme_cached_bytes": int(gr.get("nvme_cached_bytes") or 0),
+                    "evictions": int(gr.get("evictions") or 0),
+                    "items": gr.get("items") if isinstance(gr.get("items"), list) else [],
+                }
             local_st = _LC.get_global_lru_cache().status()
-            if gw_url and gw_tok:
-                try:
-                    gr = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, {"action": "cache_status"}, timeout=8.0)
-                    if isinstance(gr, dict) and gr.get("ok"):
-                        return {"source": "live_bf16_gpu_l4", **gr}
-                except Exception as _exc:
-                    _ = type(_exc).__name__
-            return {"source": "public_sandbox_lru", **local_st}
+            return {"source": "owner_local_lru", **local_st}
 
         return JSONResponse(await asyncio.to_thread(_fetch), headers={"Cache-Control": "no-store"})
 
@@ -5704,22 +5965,34 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         return JSONResponse(await asyncio.to_thread(_do), headers={"Cache-Control": "no-store"})
 
     @app.get("/api/fwsp_os/accel/status")
-    async def api_fwsp_os_accel_status():
-        """Phase 3 Smart Option 3: Live Pure-C / CUDA FWSP Walsh-Hadamard O4 Recall Accelerator status."""
+    async def api_fwsp_os_accel_status(request: Request):
+        """Phase 3 Smart Option 3: Local fixed public readiness DTO for anonymous callers; live GPU gateway status requires owner auth."""
         import asyncio
         import helm_fwsp_o4_accel as _OA
-        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
-        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+        owner_ok = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
 
         def _fetch():
-            if gw_url and gw_tok:
-                try:
-                    gr = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, {"action": "accel_status"}, timeout=8.0)
-                    if isinstance(gr, dict) and gr.get("ok"):
-                        return {"source": "live_bf16_gpu_l4", **gr}
-                except Exception as _exc:
-                    _ = type(_exc).__name__
-            return {"source": "public_sandbox", **_OA.status()}
+            if not owner_ok:
+                st = _OA.status()
+                return {
+                    "ok": bool(st.get("ok", True)),
+                    "source": "public_sandbox",
+                    "engine": str(st.get("active_engine") or st.get("engine") or "numpy_fwht_o4"),
+                    "precision": "BF16_FULL_PRECISION_ZERO_CPU_QUANTIZATION",
+                    "bit_exact_guarantee": "100.000000%",
+                    "owner_live_gpu_gated": True,
+                }
+            gr = _coalesced_owner_gateway_status("accel_status", "accel_status", timeout=8.0)
+            if isinstance(gr, dict) and gr.get("ok"):
+                return {
+                    "ok": True,
+                    "source": "live_bf16_gpu_l4",
+                    "active_engine": str(gr.get("active_engine") or gr.get("engine") or "cuda_fwht_o4"),
+                    "cuda_available": bool(gr.get("cuda_available", False)),
+                    "c_ext_available": bool(gr.get("c_ext_available", False)),
+                    "precision": str(gr.get("precision") or "BF16_FULL_PRECISION_ZERO_CPU_QUANTIZATION"),
+                }
+            return {"source": "owner_local", **_OA.status()}
 
         return JSONResponse(await asyncio.to_thread(_fetch), headers={"Cache-Control": "no-store"})
 
@@ -5819,26 +6092,26 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         )
 
     @app.get("/api/studio/cognitive_organs")
-    async def api_studio_cognitive_organs():
-        """Return live telemetry for all 5 proven HELM organs: CTT/CJT Surgeon, CubeOsc, RPM, RPA, and Noetic Lacunarity."""
-        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
-        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+    async def api_studio_cognitive_organs(request: Request):
+        """Return fixed local telemetry DTO in public mode (zero gateway calls); live GPU gateway X-Ray requires owner auth."""
+        owner_ok = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
+        _ORGAN_KEYS = ("cjt_ctt", "cube_osc", "rpm", "rpa", "noetic_lacunarity", "meta_valve")
+
+        def _pick_organs(src: Dict[str, Any]) -> Dict[str, Any]:
+            return {k: src[k] for k in _ORGAN_KEYS if k in src}
 
         def _fetch_organs() -> Dict[str, Any]:
-            if gw_url and gw_tok:
-                try:
-                    gw_res = _get_opt1_orch()._post_json(
-                        f"{gw_url}/vault_action",
-                        gw_tok,
-                        {"action": "get_cognitive_xray"},
-                        timeout=12.0,
-                    )
-                    if isinstance(gw_res, dict) and isinstance(gw_res.get("telemetry"), dict):
-                        return {"ok": True, "source": "live_gpu", **gw_res["telemetry"]}
-                except Exception as exc:
-                    _ = type(exc).__name__
+            if owner_ok:
+                gw_res = _coalesced_owner_gateway_status("cognitive_organs", "get_cognitive_xray", timeout=12.0)
+                if isinstance(gw_res, dict) and isinstance(gw_res.get("telemetry"), dict):
+                    return {"ok": True, "source": "live_gpu", **_pick_organs(gw_res["telemetry"])}
             cog = _get_local_cog_loop()
-            return {"ok": True, "source": "local_standby", **cog.get_live_cognitive_xray_telemetry()}
+            local_t = cog.get_live_cognitive_xray_telemetry()
+            return {
+                "ok": True,
+                "source": "public_sandbox_standby" if not owner_ok else "local_standby",
+                **_pick_organs(local_t if isinstance(local_t, dict) else {}),
+            }
 
         import asyncio
         res = await asyncio.to_thread(_fetch_organs)
@@ -5886,34 +6159,58 @@ def main(argv: Optional[List[str]] = None) -> None:
     import uvicorn
     ap = argparse.ArgumentParser(description="Run local HELM UI server.")
     ap.add_argument("--m1-live", action="store_true", help="Enable M1 read-only live Unity Eye session watching")
-    ap.add_argument("--port", type=int, default=PORT, help="Local UI HTTP port")
+    ap.add_argument("--port", type=int, default=PORT, help="Local UI HTTP/HTTPS port")
     ap.add_argument("--host", type=str, default=os.environ.get("HELM_UI_HOST", HOST), help="Bind host (127.0.0.1 or private RFC-1918 LAN IP)")
-    ap.add_argument("--private-lan", action="store_true", help="Bind to primary private home-Wi-Fi IPv4 with mandatory token + tools-off lock")
-    ap.add_argument("--lan-token", type=str, default=os.environ.get("HELM_UI_LAN_TOKEN", ""), help="Optional explicit access token for private LAN mode")
+    ap.add_argument("--private-lan", action="store_true", help="Bind to primary private home-Wi-Fi IPv4 over HTTPS with one-time bootstrap + tools-off lock")
+    ap.add_argument("--lan-token", type=str, default=os.environ.get("HELM_UI_LAN_TOKEN", ""), help="Optional explicit header bearer token for private LAN mode")
+    ap.add_argument("--ssl-certfile", type=str, default=os.environ.get("HELM_UI_SSL_CERTFILE", ""), help="Path to TLS certificate PEM (required for non-loopback LAN mode)")
+    ap.add_argument("--ssl-keyfile", type=str, default=os.environ.get("HELM_UI_SSL_KEYFILE", ""), help="Path to TLS private key PEM (required for non-loopback LAN mode)")
     args = ap.parse_args(argv)
     if args.m1_live:
         os.environ["HELM_UI_M1_LIVE"] = "1"
     bind_host = _detect_primary_lan_ip() if args.private_lan else _validate_bind_host(args.host)
     bind_host = _validate_bind_host(bind_host)
     is_lan = bind_host not in ("127.0.0.1", "localhost")
+    certfile = (args.ssl_certfile or "").strip() or None
+    keyfile = (args.ssl_keyfile or "").strip() or None
+    tls_enabled = bool(certfile and keyfile)
     lan_token: Optional[str] = None
+    bootstrap_code: Optional[str] = None
     if is_lan:
+        if not tls_enabled and os.environ.get("HELM_ALLOW_INSECURE_LAN_HTTP") != "1":
+            raise SystemExit(
+                "Refusing plaintext HTTP on non-loopback LAN listener. "
+                "Provide --ssl-certfile and --ssl-keyfile (HTTPS) or explicitly set HELM_ALLOW_INSECURE_LAN_HTTP=1 for unsafe local dev."
+            )
         # Never expose local tool actions over home Wi-Fi.
         os.environ["HELM_UI_ALLOW_TOOLS"] = "0"
-        lan_token = (args.lan_token or "").strip() or secrets.token_urlsafe(24)
-    url = f"http://{bind_host}:{args.port}" + (f"/?token={lan_token}" if lan_token else "")
+        lan_token = (args.lan_token or "").strip() or secrets.token_urlsafe(32)
+        bootstrap_code = secrets.token_urlsafe(32)
+    scheme = "https" if tls_enabled else "http"
+    url = (
+        f"{scheme}://{bind_host}:{args.port}/auth/bootstrap?code={bootstrap_code}"
+        if (is_lan and bootstrap_code)
+        else f"{scheme}://{bind_host}:{args.port}"
+    )
     print(
         f"HELM UI v0 on {url}  "
-        f"(mode={'private-home-wifi' if is_lan else 'loopback-only'}, "
+        f"(mode={'private-home-wifi-tls' if (is_lan and tls_enabled) else ('private-home-wifi-insecure-dev' if is_lan else 'loopback-only')}, "
+        f"one_time_bootstrap={'yes' if bootstrap_code else 'no'}, "
         f"tool actions {'ON' if os.environ.get('HELM_UI_ALLOW_TOOLS') == '1' else 'off'}, "
         f"M1 live Eye {'ON' if _env_flag('HELM_UI_M1_LIVE') else 'off'})",
         flush=True,
     )
+    run_kwargs: Dict[str, Any] = {
+        "host": bind_host,
+        "port": args.port,
+        "log_level": "warning",
+    }
+    if tls_enabled:
+        run_kwargs["ssl_certfile"] = certfile
+        run_kwargs["ssl_keyfile"] = keyfile
     uvicorn.run(
-        create_app(lan_token=lan_token, private_lan_only=is_lan),
-        host=bind_host,
-        port=args.port,
-        log_level="warning",
+        create_app(lan_token=lan_token, private_lan_only=is_lan, tls_enabled=tls_enabled, bootstrap_code=bootstrap_code),
+        **run_kwargs,
     )
 
 

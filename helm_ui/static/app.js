@@ -261,7 +261,7 @@ function _setMutedMsg(el, txt) {
           var fr = document.createElement("iframe");
           fr.className = "preview-frame";
           fr.setAttribute("sandbox", "allow-scripts");
-          fr.srcdoc = code;
+          fr.srcdoc = hardenPreviewSrcdoc(code);
           frameWrap.appendChild(fr);
           wrap.appendChild(frameWrap);
           prevBtn.textContent = "Hide Preview";
@@ -2573,6 +2573,38 @@ function _setMutedMsg(el, txt) {
     }).catch(function () {});
   }
 
+  function safeSameOriginMediaUrl(raw, allowedPrefixes) {
+    if (typeof raw !== "string") return "";
+    var s = raw.trim();
+    if (!s || s.indexOf("\\") !== -1 || /^\/\//.test(s)) return "";
+    try {
+      var u = new URL(s, window.location.origin);
+      if (u.origin !== window.location.origin) return "";
+      if (u.protocol !== "http:" && u.protocol !== "https:") return "";
+      var prefixes = allowedPrefixes || ["/api/studio/media/file/"];
+      var ok = prefixes.some(function (p) {
+        return u.pathname.indexOf(p) === 0 && u.pathname.length > p.length && u.pathname.indexOf("..") === -1;
+      });
+      return ok ? (u.pathname + u.search) : "";
+    } catch (_) {
+      return "";
+    }
+  }
+  function safePreviewImageMime(raw) {
+    var m = String(raw || "image/jpeg").toLowerCase().trim();
+    return (m === "image/jpeg" || m === "image/png" || m === "image/webp") ? m : "image/jpeg";
+  }
+  function safeDownloadFilename(raw, fallback) {
+    var s = String(raw || "").trim();
+    return /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$/.test(s) && s.indexOf("..") === -1 ? s : fallback;
+  }
+  function hardenPreviewSrcdoc(code) {
+    var meta = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\';">';
+    var s = String(code || "");
+    if (/<head\b[^>]*>/i.test(s)) return s.replace(/(<head\b[^>]*>)/i, "$1" + meta);
+    return "<!doctype html><html><head>" + meta + "</head><body>" + s + "</body></html>";
+  }
+
   function wireCreatorAndSurgeryTabs() {
     var picBtn = $("picGenBtn"), movBtn = $("movGenBtn");
     if (picBtn) {
@@ -2588,12 +2620,19 @@ function _setMutedMsg(el, txt) {
           if (!r || !r.ok) { out.appendChild(el("div", "blk", (r && r.error) || "Generation failed")); return; }
           if (r.switch_event) pushSwitchEvent(r.switch_event);
           out.appendChild(el("div", "small ok", r.width + "x" + r.height + " (" + r.upscaler_used + ") · " + r.gen_ms + " ms · SHA-256 " + r.sha256.slice(0, 16)));
-          var im = document.createElement("img");
-          im.className = "lab-img"; im.src = "data:" + (r.preview_mime || "image/jpeg") + ";base64," + r.preview_b64;
-          out.appendChild(im);
-          var dl = el("a", "btn", "Download Full " + r.width + "x" + r.height + " PNG (" + Math.round(r.file_bytes / 1024) + " KB)");
-          dl.href = r.file_url; dl.download = r.filename; dl.style.display = "inline-block"; dl.style.marginTop = "8px";
-          out.appendChild(dl);
+          if (typeof r.preview_b64 === "string" && /^[A-Za-z0-9+/=\r\n]+$/.test(r.preview_b64)) {
+            var im = document.createElement("img");
+            im.className = "lab-img"; im.src = "data:" + safePreviewImageMime(r.preview_mime) + ";base64," + r.preview_b64;
+            out.appendChild(im);
+          }
+          var safeImgUrl = safeSameOriginMediaUrl(r.file_url, ["/api/studio/media/file/"]);
+          if (safeImgUrl) {
+            var dl = el("a", "btn", "Download Full " + r.width + "x" + r.height + " PNG (" + Math.round(r.file_bytes / 1024) + " KB)");
+            dl.href = safeImgUrl; dl.download = safeDownloadFilename(r.filename, "helm_image.png"); dl.rel = "noopener noreferrer"; dl.style.display = "inline-block"; dl.style.marginTop = "8px";
+            out.appendChild(dl);
+          } else {
+            out.appendChild(el("div", "blk", "Download link blocked by same-origin media safety policy."));
+          }
         }).catch(function () { picBtn.disabled = false; picBtn.textContent = "Generate 4K Picture"; });
       });
     }
@@ -2610,14 +2649,21 @@ function _setMutedMsg(el, txt) {
           if (!r || !r.ok) { out.appendChild(el("div", "blk", (r && r.error) || "Movie render failed")); return; }
           (r.switch_events || []).forEach(pushSwitchEvent);
           out.appendChild(el("div", "small ok", r.shots + " shots (" + r.duration_s + "s, " + r.width + "x" + r.height + ") · " + r.tts_engine + " · SHA-256 " + r.sha256.slice(0, 16)));
-          var vid = document.createElement("video");
-          vid.className = "lab-vid"; vid.controls = true; vid.src = r.file_url;
-          out.appendChild(vid);
+          var safeMovUrl = safeSameOriginMediaUrl(r.file_url, ["/api/studio/media/file/"]);
+          if (safeMovUrl) {
+            var vid = document.createElement("video");
+            vid.className = "lab-vid"; vid.controls = true; vid.src = safeMovUrl;
+            out.appendChild(vid);
+          }
           var sb = el("div", "small", "Storyboard: " + (r.storyboard || []).map(function (s) { return "Shot " + s.shot + ": " + s.narration_line; }).join(" | "));
           out.appendChild(sb);
-          var dl = el("a", "btn", "Download Narrated .MP4 (" + Math.round(r.file_bytes / 1024) + " KB)");
-          dl.href = r.file_url; dl.download = r.filename; dl.style.display = "inline-block"; dl.style.marginTop = "8px";
-          out.appendChild(dl);
+          if (safeMovUrl) {
+            var dl = el("a", "btn", "Download Narrated .MP4 (" + Math.round(r.file_bytes / 1024) + " KB)");
+            dl.href = safeMovUrl; dl.download = safeDownloadFilename(r.filename, "helm_movie.mp4"); dl.rel = "noopener noreferrer"; dl.style.display = "inline-block"; dl.style.marginTop = "8px";
+            out.appendChild(dl);
+          } else {
+            out.appendChild(el("div", "blk", "Movie download link blocked by same-origin media safety policy."));
+          }
         }).catch(function () { movBtn.disabled = false; movBtn.textContent = "Generate Narrated Movie"; });
       });
     }

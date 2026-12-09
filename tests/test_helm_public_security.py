@@ -113,7 +113,7 @@ def test_fwsp_neural_os_and_firewall_modules():
 
     sample_html = (
         "<!DOCTYPE html><html><head>"
-        "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';\">"
+        "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none';\">"
         "</head><body><button onclick=\"void(0)\">OK</button><script>void(0);</script></body></html>"
     ).encode("utf-8")
     bank = fnos.FWSPNeuralAssetBank(tier="lower_self", block_keys=64, chunk_width=128, seed=42)
@@ -439,7 +439,7 @@ def test_audit2_finding4_prewarm_blocks_anonymous_wake_and_accounts_spend_atomic
     assert "/api/fwsp_os/prewarm" in PCA.EXPENSIVE_PUBLIC_PATHS
     monkeypatch.setenv("HELM_OPT1_GPU_GATEWAY_URL", "https://example.invalid")
     wake_calls = {"count": 0}
-    monkeypatch.setattr(OPT1.Option1AlwaysOnOrchestrator, "_post_json", lambda self, url, tok, pay, timeout=12.0: (wake_calls.__setitem__("count", wake_calls["count"] + 1) or {"ok": True, "gpu_state": "waking"}))
+    monkeypatch.setattr(OPT1.Option1AlwaysOnOrchestrator, "_post_json", lambda self, url, tok, pay, timeout=12.0, **kwargs: (wake_calls.__setitem__("count", wake_calls["count"] + 1) or {"ok": True, "gpu_state": "waking"}))
 
     # Anonymous public caller MUST NOT invoke /wake
     r = client.post("/api/fwsp_os/prewarm", json={})
@@ -532,7 +532,7 @@ def test_audit3_f3_f4_f5_public_gpu_proxy_blocked_and_atomic_spend_ledger(monkey
     monkeypatch.setattr(
         OPT1.Option1AlwaysOnOrchestrator,
         "_post_json",
-        lambda self, url, tok, pay, timeout=30.0: (gw_calls.__setitem__("count", gw_calls["count"] + 1) or {"ok": True, "reply_text": "gpu", "audio_b64": "UklGRg=="}),
+        lambda self, url, tok, pay, timeout=30.0, **kwargs: (gw_calls.__setitem__("count", gw_calls["count"] + 1) or {"ok": True, "reply_text": "gpu", "audio_b64": "UklGRg=="}),
     )
 
     # Anonymous public live_talk and speak MUST NOT invoke GPU gateway
@@ -609,7 +609,9 @@ def test_audit3_f7_f8_supply_chain_sha256_and_hf_commit_pins():
     assert "6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb" in df
     assert "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d" in df
     assert "sha256sum -c -" in df
-    assert "onnxruntime==1.32.0" in df and "kokoro-onnx==0.6.1" in df
+    assert "--require-hashes" in df and "requirements-docker.lock" in df
+    lock_txt = (ROOT_DIR / "requirements-docker.lock").read_text(encoding="utf-8")
+    assert "onnxruntime==1.32.0" in lock_txt and "kokoro-onnx==0.6.1" in lock_txt
     assert "--limit-concurrency" in df
 
     assert len(ASR.resolve_pinned_hf_commit("Qwen/Qwen3-4B-Instruct-2507")) == 40
@@ -619,10 +621,314 @@ def test_audit3_f7_f8_supply_chain_sha256_and_hf_commit_pins():
 
 
 def test_audit3_f10_helm_os_iframe_capability_bound_and_vault_bridge_removed():
-    """Audit #3 High #10: helm_os.html disables generic owner vault bridges and binds Lantern bridge to per-navigation crypto cap."""
-    hos = (ROOT_DIR / "helm_ui" / "static" / "helm_os.html").read_text(encoding="utf-8")
-    assert 'd.type !== "helm-vault-action"' not in hos
-    assert 'activeStageRole !== "trusted_lantern_studio"' in hos
-    assert "d.cap !== activeStageBridgeCap" in hos
-    assert "ALLOWED_BRIDGE_ACTIONS" in hos
-    assert ".innerHTML" not in hos
+    """Audit #3 High #10: helm_os.html + helm_os.js disable generic owner vault bridges and bind Lantern bridge to per-navigation crypto cap."""
+    hos_html = (ROOT_DIR / "helm_ui" / "static" / "helm_os.html").read_text(encoding="utf-8")
+    hos_js = (ROOT_DIR / "helm_ui" / "static" / "helm_os.js").read_text(encoding="utf-8")
+    assert 'd.type !== "helm-vault-action"' not in hos_js
+    assert 'activeStageRole !== "trusted_lantern_studio"' in hos_js
+    assert "d.cap !== activeStageBridgeCap" in hos_js
+    assert "ALLOWED_BRIDGE_ACTIONS" in hos_js
+    assert ".innerHTML" not in hos_html and ".innerHTML" not in hos_js
+
+
+# =============================================================================
+# Audit #4 Regression Tests (report (13).md / scan-bundle (7): 1 High, 5 Med, 2 Info)
+# =============================================================================
+
+
+def test_audit4_f1_studio_media_opaque_urls_and_no_unsafe_inline_script_csp():
+    """Audit #4 High #1: Server constructs opaque same-origin media URLs, app.js enforces origin/prefix allowlist, and script-src has zero unsafe-inline."""
+    import helm_ui.server as srv
+
+    # Server-side sanitization rejects javascript:, data:, blob:, cross-origin, protocol-relative, traversal, and HTML/SVG names
+    for bad_res in (
+        {"ok": True, "filename": "ok.png", "file_url": "javascript:alert(1)"},
+        {"ok": True, "filename": "ok.mp4", "file_url": "https://evil.invalid/steal.mp4"},
+    ):
+        kind = "image" if bad_res["filename"].endswith(".png") else "movie"
+        san = srv._sanitize_studio_media_response(bad_res, expected_kind=kind)
+        assert san["ok"] is True
+        assert san["file_url"] == f"/api/studio/media/file/{bad_res['filename']}"
+
+    for bad_name in ("javascript:alert(1)", "../etc/passwd", "evil.html", "xss.svg", "a/b.png", "//evil.invalid/x.png", "data:text/html,1"):
+        san = srv._sanitize_studio_media_response({"ok": True, "filename": bad_name, "file_url": bad_name}, expected_kind="image")
+        assert san["ok"] is False
+        assert "file_url" not in san
+
+    # Client app.js enforces same-origin allowlist and never assigns raw r.file_url
+    app_js = (ROOT_DIR / "helm_ui" / "static" / "app.js").read_text(encoding="utf-8")
+    assert "safeSameOriginMediaUrl" in app_js
+    assert "dl.href = r.file_url" not in app_js
+    assert "vid.src = r.file_url" not in app_js
+
+    # CSP script-src on all HTML pages has ZERO 'unsafe-inline' and static HTML files have zero inline <script>
+    client = TestClient(PCA.app)
+    for idx, page in enumerate(("/", "/os", "/app", "/guide", "/spec")):
+        r = client.get(page, headers={"X-Forwarded-For": f"198.51.100.{210 + idx}"})
+        assert r.status_code == 200
+        csp = r.headers.get("content-security-policy", "")
+        script_part = [seg.strip() for seg in csp.split(";") if seg.strip().startswith("script-src")]
+        assert script_part, f"Missing script-src on {page}: {csp}"
+        assert "'unsafe-inline'" not in script_part[0], f"unsafe-inline still in script-src on {page}: {csp}"
+
+    static_dir = ROOT_DIR / "helm_ui" / "static"
+    for html_f in sorted(static_dir.glob("*.html")):
+        txt = html_f.read_text(encoding="utf-8")
+        assert "<script>" not in txt.lower(), f"Inline <script> still present in {html_f.name}"
+
+
+def test_audit4_f2_gateway_client_bounded_streaming_no_redirects_https_only(monkeypatch):
+    """Audit #4 Med #2: _post_json enforces max_bytes+1 on 2xx and 4xx/5xx, rejects redirects, plaintext HTTP, wrong Content-Type, and unapproved hosts."""
+    import http.client
+    import helm_always_on_option1 as OPT1
+    import helm_safe_http as SHTTP
+
+    monkeypatch.setenv("HELM_PUBLIC_MODE", "1")
+    monkeypatch.setenv("HELM_OPT1_GPU_GATEWAY_URL", "https://approved-gw.example.invalid")
+    monkeypatch.setenv("HELM_OPT1_GPU_GATEWAY_TOKEN", "tok-test")
+    orch = OPT1.Option1AlwaysOnOrchestrator(ROOT_DIR)
+
+    # Rejects plaintext HTTP & unapproved host before touching network
+    r_http = orch._post_json("http://approved-gw.example.invalid/vault_action", "tok-test", {"action": "cache_status"})
+    assert r_http["ok"] is False and "HTTPS" in r_http["error"]
+    r_host = orch._post_json("https://unapproved.example.invalid/vault_action", "tok-test", {"action": "cache_status"})
+    assert r_host["ok"] is False and "allowlist" in r_host["error"]
+
+    class _FakeResp:
+        def __init__(self, status: int, headers: list, payload: bytes):
+            self.status = status
+            self._headers = headers
+            self._buf = payload
+            self._pos = 0
+
+        def getheaders(self):
+            return list(self._headers)
+
+        def read(self, amt: int = -1):
+            if amt is None or amt < 0:
+                out = self._buf[self._pos :]
+                self._pos = len(self._buf)
+                return out
+            out = self._buf[self._pos : self._pos + amt]
+            self._pos += len(out)
+            return out
+
+    fake_queue = []
+
+    class _FakeHTTPSConn:
+        def __init__(self, host, port, timeout=None, context=None):
+            pass
+
+        def request(self, method, target, body=None, headers=None):
+            pass
+
+        def getresponse(self):
+            return fake_queue.pop(0)
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(http.client, "HTTPSConnection", _FakeHTTPSConn)
+
+    # 1. Oversized 200 chunked (no Content-Length) exceeding max_bytes+1 rejected BEFORE json.loads
+    fake_queue.append(_FakeResp(200, [("Content-Type", "application/json")], b"{" + b"a" * 300 + b"}"))
+    r_big = orch._post_json("https://approved-gw.example.invalid/vault_action", "tok-test", {"action": "x"}, max_bytes=128)
+    assert r_big["ok"] is False and "ceiling" in r_big["error"]
+
+    # 2. Declared huge Content-Length rejected immediately
+    fake_queue.append(_FakeResp(200, [("Content-Type", "application/json"), ("Content-Length", "99999999")], b"{}"))
+    r_cl = orch._post_json("https://approved-gw.example.invalid/vault_action", "tok-test", {"action": "x"}, max_bytes=128)
+    assert r_cl["ok"] is False and "ceiling" in r_cl["error"]
+
+    # 3. Oversized 500 error body rejected cleanly with bounded read
+    fake_queue.append(_FakeResp(500, [("Content-Type", "text/plain")], b"E" * 5000))
+    r_err = orch._post_json("https://approved-gw.example.invalid/vault_action", "tok-test", {"action": "x"}, max_bytes=4096, max_err_bytes=256)
+    assert r_err["ok"] is False and "ceiling" in r_err["error"]
+
+    # 4. 302 Redirect disallowed on credentialed call
+    fake_queue.append(_FakeResp(302, [("Location", "https://evil.invalid/steal")], b""))
+    r_red = orch._post_json("https://approved-gw.example.invalid/vault_action", "tok-test", {"action": "x"})
+    assert r_red["ok"] is False and "redirect" in r_red["error"].lower()
+
+    # 5. Unexpected Content-Type rejected
+    fake_queue.append(_FakeResp(200, [("Content-Type", "text/html")], b"<html>hi</html>"))
+    r_ct = orch._post_json("https://approved-gw.example.invalid/vault_action", "tok-test", {"action": "x"})
+    assert r_ct["ok"] is False and "content-type" in r_ct["error"].lower()
+
+    # 6. Normal valid bounded JSON succeeds
+    fake_queue.append(_FakeResp(200, [("Content-Type", "application/json; charset=utf-8")], b'{"ok": true, "v": 1}'))
+    r_ok = orch._post_json("https://approved-gw.example.invalid/vault_action", "tok-test", {"action": "x"}, max_bytes=1024)
+    assert r_ok == {"ok": True, "v": 1}
+
+
+def test_audit4_f3_sandboxed_html_form_rejection_and_origin_csrf(monkeypatch):
+    """Audit #4 Med #3: Both HTML audits reject forms/submit/nav; appFrame has no allow-forms; local/LAN operator routes reject Origin: null & non-loopback tokenless POST."""
+    import helm_higher_self_bridge as HSB
+    import helm_tool_os_stage1 as TOS
+    import helm_ui.server as srv
+
+    forged_html = (
+        "<!DOCTYPE html><html><head><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';\">"
+        "<style>body{color:#fff}</style><title>Forge</title></head><body>"
+        "<h1>App</h1><canvas id='c'></canvas>"
+        "<form id='f' method='POST' action='http://127.0.0.1:8769/api/studio/stop-gpu'></form>"
+        "<button id='b1'>A</button><button id='b2'>B</button><button id='b3'>C</button>"
+        "<script>document.getElementById('b1').addEventListener('click',()=>{document.getElementById('f').submit();});</script>"
+        "</body></html>"
+    )
+    reason, _t, _h, _m = HSB.audit_studio_html_app(forged_html)
+    assert reason != "OK", f"HSB audit must reject form submission, got {reason}"
+    aud = TOS.audit_widget_sandbox(forged_html)
+    assert aud.passed is False, f"Widget audit must reject form submission, got {aud.violations}"
+
+    hos_html = (ROOT_DIR / "helm_ui" / "static" / "helm_os.html").read_text(encoding="utf-8")
+    hos_js = (ROOT_DIR / "helm_ui" / "static" / "helm_os.js").read_text(encoding="utf-8")
+    assert "allow-forms" not in hos_html
+    assert "form-action 'none'" in hos_js
+
+    # Non-loopback LAN mode fails closed on operator routes even when HELM_ADMIN_TOKEN is unset; Origin: null always 403
+    monkeypatch.setenv("HELM_PUBLIC_MODE", "0")
+    monkeypatch.delenv("HELM_ADMIN_TOKEN", raising=False)
+    monkeypatch.delenv("HELM_OWNER_APPROVAL_TOKEN", raising=False)
+    lan_app = srv.create_app(lan_token="lan-secret-123", private_lan_only=True, tls_enabled=True)
+    lan_client = TestClient(lan_app)
+    r_lan_unauth = lan_client.post(
+        "/api/studio/stop-gpu",
+        headers={"X-HELM-Token": "lan-secret-123", "Content-Type": "application/json"},
+    )
+    assert r_lan_unauth.status_code == 401
+
+    local_app = srv.create_app(private_lan_only=False)
+    local_client = TestClient(local_app)
+    r_null_orig = local_client.post(
+        "/api/studio/stop-gpu",
+        headers={"Origin": "null", "Content-Type": "application/x-www-form-urlencoded"},
+    )
+    assert r_null_orig.status_code == 403
+    r_form_ct = local_client.post(
+        "/api/studio/stop-gpu",
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    assert r_form_ct.status_code == 403
+
+
+def test_audit4_f4_private_lan_tls_enforcement_and_one_time_bootstrap(monkeypatch):
+    """Audit #4 Med #4: Plaintext LAN startup refused; one-time bootstrap code is single-use, sets Secure/HttpOnly/SameSite=Strict cookie, redirects cleanly, and ?token= is rejected."""
+    import helm_ui.server as srv
+
+    monkeypatch.setenv("HELM_PUBLIC_MODE", "0")
+    monkeypatch.delenv("HELM_ALLOW_INSECURE_LAN_HTTP", raising=False)
+    monkeypatch.delenv("HELM_UI_SSL_CERTFILE", raising=False)
+    monkeypatch.delenv("HELM_UI_SSL_KEYFILE", raising=False)
+
+    with pytest.raises(SystemExit):
+        srv.main(["--host", "192.168.1.50", "--port", "8769"])
+
+    lan_app = srv.create_app(lan_token="lan-hdr-secret", private_lan_only=True, tls_enabled=True)
+    code = lan_app.state.lan_bootstrap_code
+    assert isinstance(code, str) and len(code) >= 32
+    client = TestClient(lan_app)
+
+    # Reusable ?token= in URL is strictly rejected
+    r_qtok = client.get("/os?token=lan-hdr-secret", follow_redirects=False)
+    assert r_qtok.status_code == 401
+
+    # Single-use bootstrap succeeds once, sets Secure/HttpOnly/SameSite=strict short-lived cookie, redirects to clean /os
+    r_boot1 = client.get(f"/auth/bootstrap?code={code}", follow_redirects=False)
+    assert r_boot1.status_code == 303
+    assert r_boot1.headers.get("location") == "/os"
+    set_cookie = r_boot1.headers.get("set-cookie", "")
+    assert "helm_lan_session=" in set_cookie
+    assert "httponly" in set_cookie.lower()
+    assert "secure" in set_cookie.lower()
+    assert "samesite=strict" in set_cookie.lower()
+    assert "max-age=" in set_cookie.lower()
+    assert "lan-hdr-secret" not in set_cookie
+
+    # Replaying the exact same bootstrap code fails (single-use!)
+    r_boot2 = client.get(f"/auth/bootstrap?code={code}", follow_redirects=False)
+    assert r_boot2.status_code == 401
+
+    # Static helm_os.js never appends ?token= or &token= to API requests
+    hos_js = (ROOT_DIR / "helm_ui" / "static" / "helm_os.js").read_text(encoding="utf-8")
+    assert "?token=" not in hos_js and "&token=" not in hos_js
+
+
+def test_audit4_f5_f6_public_status_routes_zero_gateway_calls_and_zero_owner_cache_leak(monkeypatch):
+    """Audit #4 Med #5 & Med #6: Anonymous cache/status, accel/status, cognitive_organs make ZERO gateway calls and disclose ZERO owner cache items/hashes/titles."""
+    import helm_always_on_option1 as OPT1
+    import helm_fwsp_lru_stream_cache as LC
+
+    owner_tok = "audit4-owner-tok-88421"
+    monkeypatch.setenv("HELM_PUBLIC_MODE", "1")
+    monkeypatch.setenv("HELM_OWNER_APPROVAL_TOKEN", owner_tok)
+    monkeypatch.setenv("HELM_OPT1_GPU_GATEWAY_URL", "https://mock-gw.example.invalid")
+    monkeypatch.setenv("HELM_OPT1_GPU_GATEWAY_TOKEN", "mock-gw-secret-token")
+
+    # Populate global process cache with a sensitive owner artifact
+    secret_title = "OwnerPrivateProjectZeta991"
+    secret_id = "owner_secret_item_991"
+    LC.get_global_lru_cache().stream_load(secret_id, title=secret_title, category="owner_private", byte_size=4096)
+
+    gw_calls = []
+
+    def _spy_post_json(self, url, token, payload, timeout=35.0, **kwargs):
+        gw_calls.append({"url": url, "action": payload.get("action")})
+        act = payload.get("action")
+        if act == "cache_status":
+            return {"ok": True, "active_items_count": 1, "active_bytes": 4096, "items": [{"item_id": secret_id, "title": secret_title}], "unapproved_gw_field": "MUST_DROP"}
+        if act == "accel_status":
+            return {"ok": True, "active_engine": "cuda_fwht_o4", "cuda_available": True, "unapproved_gw_field": "MUST_DROP"}
+        if act == "get_cognitive_xray":
+            return {"ok": True, "telemetry": {"cjt_ctt": {"measured": True}, "unapproved_gw_field": "MUST_DROP"}}
+        return {"ok": True}
+
+    monkeypatch.setattr(OPT1.Option1AlwaysOnOrchestrator, "_post_json", _spy_post_json)
+
+    client = TestClient(PCA.app)
+    for idx, ep in enumerate(("/api/fwsp_os/cache/status", "/api/fwsp_os/accel/status", "/api/studio/cognitive_organs")):
+        r = client.get(ep, headers={"X-Forwarded-For": f"198.51.100.{230 + idx}"})
+        assert r.status_code == 200, f"{ep} -> {r.status_code}"
+        body = r.json()
+        assert body.get("ok") is True
+        assert secret_title not in r.text
+        assert secret_id not in r.text
+        assert "items" not in body
+        assert "unapproved_gw_field" not in body
+    assert len(gw_calls) == 0, f"Anonymous status routes must NEVER call GPU gateway, saw: {gw_calls}"
+
+    # Owner-authenticated requests reach detailed status and still drop unapproved arbitrary gateway fields
+    r_own = client.get(
+        "/api/fwsp_os/cache/status",
+        headers={"Authorization": f"Bearer {owner_tok}", "X-Forwarded-For": "198.51.100.235"},
+    )
+    assert r_own.status_code == 200
+    d_own = r_own.json()
+    assert d_own["ok"] is True
+    assert "unapproved_gw_field" not in d_own
+    assert len(gw_calls) == 1 and gw_calls[0]["action"] == "cache_status"
+
+    # Clean up test item from global cache
+    LC.get_global_lru_cache().release(secret_id)
+
+
+def test_audit4_info1_info6_zero_innerhtml_across_all_static_and_immutable_docker_inputs():
+    """Audit #4 Info #1 & Info #6: Zero executable innerHTML/outerHTML in helm_ui/static and full digest/hash pinning in Dockerfile."""
+    import re as _re
+
+    static_dir = ROOT_DIR / "helm_ui" / "static"
+    for p in sorted(static_dir.iterdir()):
+        if p.suffix.lower() not in (".html", ".js"):
+            continue
+        txt = p.read_text(encoding="utf-8")
+        # Strip JS comments before checking for executable innerHTML / outerHTML assignments
+        no_cmt = _re.sub(r"//.*", "", txt)
+        assert not _re.search(r"\.(?:innerHTML|outerHTML)\s*=", no_cmt), f"Executable innerHTML/outerHTML found in {p.name}"
+
+    df = (ROOT_DIR / "Dockerfile").read_text(encoding="utf-8")
+    assert "python:3.12-slim@sha256:" in df
+    assert "--require-hashes -r /tmp/requirements-docker.lock" in df
+    assert "2396542074ec13962959f098b5848e0c0b6f5ecec3e38e62a02a5bea581d056e" in df
+    assert "--no-deps --no-build-isolation" in df
+    lock_txt = (ROOT_DIR / "requirements-docker.lock").read_text(encoding="utf-8")
+    assert "--hash=sha256:" in lock_txt
