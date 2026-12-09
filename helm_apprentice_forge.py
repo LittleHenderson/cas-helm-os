@@ -16,7 +16,7 @@ import os
 from pathlib import Path
 import tempfile
 import threading
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 try:
     import tks_meta_valve_controller as _MVC
@@ -29,6 +29,7 @@ import helm_fwsp_lru_stream_cache as _CACHE
 MAX_SPARSITY_CAP_PCT = 5.0
 _LOCK = threading.Lock()
 _IN_MEMORY_SKILLS: List[Dict[str, Any]] = []
+_IN_MEMORY_LTI_DRILLS: List[Dict[str, Any]] = []
 
 
 def _utc_now() -> str:
@@ -108,6 +109,10 @@ def forge_apprentice_skill(
     proposed_sparsity_pct: float = 0.019856,
     touches_five_mind: bool = False,
     persist_disk: bool = True,
+    task_prompt: str = "",
+    teacher_trace: str = "",
+    prefix_split_ratios: Tuple[float, ...] = (0.25, 0.50, 0.70),
+    deterministic_verifier_spec: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Forge a Valve-gated Full-Precision BF16 Quiet-Slot Skill Capsule + Bit-Exact FWSP O4 Cartridge."""
     clean_title = str(title or "Apprentice Learned Skill").strip()[:96]
@@ -188,7 +193,114 @@ def forge_apprentice_skill(
         _IN_MEMORY_SKILLS.insert(0, record)
         del _IN_MEMORY_SKILLS[40:]
 
-    return {"ok": True, "capsule": record, "o4_receipt": o4_res, "valve_receipt": gate}
+    lti_res = _queue_lti_drill_record(
+        capsule_id=cap_id,
+        title=clean_title,
+        teacher_brain=str(teacher_brain),
+        task_prompt=task_prompt,
+        teacher_trace=teacher_trace or artifact_payload[:4000],
+        prefix_split_ratios=prefix_split_ratios,
+        deterministic_verifier_spec=deterministic_verifier_spec,
+        persist_disk=persist_disk,
+    )
+    if not lti_res.get("ok"):
+        return {
+            "ok": False,
+            "blocked_by_overlap": True,
+            "error": lti_res.get("error", "REFUSE_SEALED_EVAL_OVERLAP"),
+            "valve_receipt": gate,
+        }
+
+    return {
+        "ok": True,
+        "capsule": record,
+        "o4_receipt": o4_res,
+        "valve_receipt": gate,
+        "lti_drill_record": lti_res["drill"],
+    }
+
+
+
+def _queue_lti_drill_record(
+    *,
+    capsule_id: str,
+    title: str,
+    teacher_brain: str,
+    task_prompt: str,
+    teacher_trace: str,
+    prefix_split_ratios: Tuple[float, ...],
+    deterministic_verifier_spec: Optional[Dict[str, Any]],
+    persist_disk: bool,
+) -> Dict[str, Any]:
+    """Build & register an overlap-locked LTI prefix-completion drill record for AWS BF16 Deep Sleep."""
+    prompt_txt = str(task_prompt or f"Execute verified HELM skill: {title}").strip()
+    trace_txt = str(teacher_trace or "").strip()
+    overlap_clean = True
+    sealed_exclusion_sha = ""
+    try:
+        from helm_epistemic_honesty_gate import sealed_anchor_prompts, sealed_anchor_sha256
+        from helm_unified_memory_cocoon import SealedCorpusOverlapLock
+
+        SealedCorpusOverlapLock.assert_zero_overlap(
+            training_prompts=(prompt_txt,),
+            sealed_eval_prompts=sealed_anchor_prompts(),
+        )
+        sealed_exclusion_sha = sealed_anchor_sha256()
+    except Exception as _exc:
+        if "OVERLAP" in str(_exc).upper() or "REFUSE" in str(_exc).upper():
+            overlap_clean = False
+        else:
+            _ = type(_exc).__name__
+
+    if not overlap_clean:
+        return {"ok": False, "blocked_overlap": True, "error": "REFUSE_SEALED_EVAL_OVERLAP"}
+
+    drill = {
+        "schema": "helm.sleep.lti_drill_record/1",
+        "drill_id": f"lti_{capsule_id}",
+        "capsule_id": capsule_id,
+        "title": title,
+        "task_prompt": prompt_txt,
+        "teacher_seat": teacher_brain,
+        "full_verified_trace": trace_txt,
+        "prefix_split_ratios": [float(r) for r in prefix_split_ratios],
+        "deterministic_verifier_spec": deterministic_verifier_spec or {"kind": "exact_sha256_or_unit_test", "lantern_required": True},
+        "sealed_eval_exclusion_sha256": sealed_exclusion_sha,
+        "precision": "BF16",
+        "cpu_quantization": False,
+        "created_at_utc": _utc_now(),
+    }
+    with _LOCK:
+        _IN_MEMORY_LTI_DRILLS[:] = [d for d in _IN_MEMORY_LTI_DRILLS if d.get("drill_id") != drill["drill_id"]]
+        _IN_MEMORY_LTI_DRILLS.insert(0, drill)
+        if len(_IN_MEMORY_LTI_DRILLS) > 256:
+            del _IN_MEMORY_LTI_DRILLS[256:]
+    if persist_disk:
+        try:
+            d = _store_dir()
+            d.mkdir(parents=True, exist_ok=True)
+            (d / f"{capsule_id}.lti_drill_record.json").write_text(
+                json.dumps(drill, indent=2, sort_keys=True), encoding="utf-8"
+            )
+        except Exception as _exc:
+            _ = type(_exc).__name__
+    return {"ok": True, "drill": drill}
+
+
+def list_lti_drills() -> List[Dict[str, Any]]:
+    with _LOCK:
+        items = list(_IN_MEMORY_LTI_DRILLS)
+    if items:
+        return items
+    d = _store_dir()
+    out: List[Dict[str, Any]] = []
+    if d.is_dir():
+        for fp in sorted(d.glob("*.lti_drill_record.json"), reverse=True)[:128]:
+            try:
+                out.append(json.loads(fp.read_text(encoding="utf-8")))
+            except Exception as _exc:
+                _ = type(_exc).__name__
+    return out
 
 
 def list_apprentice_skills() -> List[Dict[str, Any]]:

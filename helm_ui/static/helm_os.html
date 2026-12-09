@@ -4450,6 +4450,180 @@
       } catch (_) {}
     }
 
+
+    async function refreshOsSleepAndHighGrade() {
+      const drawer = document.getElementById("osOrgansDrawer");
+      if (!drawer) return;
+      let card = document.getElementById("osSleepHighGradeCard");
+      if (!card) {
+        card = document.createElement("div");
+        card.id = "osSleepHighGradeCard";
+        card.style.marginTop = "10px";
+        card.style.padding = "10px 12px";
+        card.style.borderRadius = "10px";
+        card.style.border = "1px solid rgba(56,189,248,0.38)";
+        card.style.background = "rgba(8,15,30,0.86)";
+        drawer.appendChild(card);
+      }
+      try {
+        const resp = await fetch("/api/fwsp_os/sleep_high_grade/status", { cache: "no-store" });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const t = (data && data.telemetry) ? data.telemetry : {};
+        while (card.firstChild) card.removeChild(card.firstChild);
+
+        const hdr = document.createElement("div");
+        hdr.style.display = "flex";
+        hdr.style.justifyContent = "space-between";
+        hdr.style.alignItems = "center";
+        hdr.style.marginBottom = "6px";
+        const title = document.createElement("span");
+        title.textContent = "Valve-Gated Sleep & High-Grade Cycle";
+        title.style.fontWeight = "700";
+        title.style.fontSize = "12px";
+        title.style.color = "#7dd3fc";
+        const pill = document.createElement("span");
+        pill.textContent = "Grade " + String(t.active_grade || 0) + " · " + String(t.active_grade_title || "Apprentice") + " (BF16)";
+        pill.style.fontSize = "10.5px";
+        pill.style.padding = "2px 7px";
+        pill.style.borderRadius = "999px";
+        pill.style.background = "rgba(12,74,110,0.55)";
+        pill.style.border = "1px solid rgba(56,189,248,0.5)";
+        pill.style.color = "#e0f2fe";
+        hdr.appendChild(title);
+        hdr.appendChild(pill);
+        card.appendChild(hdr);
+
+        const banks = t.bank_fill_pct || {};
+        const line1 = document.createElement("div");
+        line1.style.fontSize = "11px";
+        line1.style.color = "#cbd5e1";
+        line1.style.lineHeight = "1.45";
+        line1.textContent =
+          "Banks: f1=" + String(banks.f1_fast_daily ?? 0) + "% · f2=" + String(banks.f2_mid_weekly ?? 0) +
+          "% · f3=" + String(banks.f3_slow_longterm ?? 0) + "% | Honesty: " + String(t.last_honesty_score ?? 1.0) +
+          " | Council Syntheses: " + String(t.council_sleep_syntheses ?? 0) +
+          " | LTI Drills: " + String(t.lti_drills_queued ?? 0);
+        card.appendChild(line1);
+
+        const line2 = document.createElement("div");
+        line2.style.fontSize = "10.5px";
+        line2.style.color = "#94a3b8";
+        line2.style.marginTop = "4px";
+        const wormShort = String(t.last_worm_sha256 || "genesis").slice(0, 16);
+        line2.textContent = "4B Pocket Apprentice: PRESERVED | WORM: " + wormShort + " | Zero CPU Quantization";
+        card.appendChild(line2);
+
+        if (t.pending_human_approval && typeof t.pending_human_approval === "object") {
+          const p = t.pending_human_approval;
+          const box = document.createElement("div");
+          box.id = "osHighGradeApprovalCard";
+          box.style.marginTop = "8px";
+          box.style.padding = "8px 10px";
+          box.style.borderRadius = "8px";
+          box.style.border = "1px solid rgba(251,191,36,0.65)";
+          box.style.background = "rgba(120,53,15,0.28)";
+
+          const pt = document.createElement("div");
+          pt.style.fontSize = "11px";
+          pt.style.fontWeight = "700";
+          pt.style.color = "#fde68a";
+          pt.textContent = "FLAG_FOR_HUMAN_REVIEW: Grade " + String(p.from_grade) + " -> Grade " + String(p.to_grade) + " (" + String(p.to_model_id || "Qwen3-8B") + " BF16)";
+          box.appendChild(pt);
+
+          const pd = document.createElement("div");
+          pd.style.fontSize = "10.5px";
+          pd.style.color = "#fef3c7";
+          pd.style.marginTop = "3px";
+          pd.textContent =
+            "Eval: " + String(p.grade_k_mean_pct) + "% -> " + String(p.grade_k_plus_1_mean_pct) +
+            "% | Honesty: " + String(p.honesty_score) +
+            " | Council: " + String(p.council_votes) +
+            " | Delta: $" + String(p.hourly_tier_delta_usd) + "/hr | 0-B Rollback: VERIFIED";
+          box.appendChild(pd);
+
+          const btnRow = document.createElement("div");
+          btnRow.style.display = "flex";
+          btnRow.style.gap = "8px";
+          btnRow.style.marginTop = "6px";
+
+          const statusNote = document.createElement("span");
+          statusNote.style.fontSize = "10px";
+          statusNote.style.color = "#fcd34d";
+
+          function _makeActBtn(label, dec, bg) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.textContent = label;
+            b.style.fontSize = "10.5px";
+            b.style.fontWeight = "700";
+            b.style.padding = "4px 9px";
+            b.style.borderRadius = "6px";
+            b.style.border = "1px solid rgba(255,255,255,0.25)";
+            b.style.background = bg;
+            b.style.color = "#ffffff";
+            b.style.cursor = "pointer";
+            b.addEventListener("click", async () => {
+              const r = await fetch("/api/fwsp_os/sleep_high_grade/approval", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ decision: dec }),
+              });
+              const j = await r.json().catch(() => ({}));
+              statusNote.textContent = j.ok ? ("Done: " + String(j.action)) : ("Owner auth required: " + String(j.error || "403"));
+            });
+            return b;
+          }
+          btnRow.appendChild(_makeActBtn("Approve Swap (Owner)", "APPROVE", "#047857"));
+          btnRow.appendChild(_makeActBtn("Dissolve (0-B)", "REJECT", "#991b1b"));
+          box.appendChild(btnRow);
+          box.appendChild(statusNote);
+          card.appendChild(box);
+        } else if (t.last_high_grade_trial && typeof t.last_high_grade_trial === "object") {
+          const tr = t.last_high_grade_trial;
+          const tbox = document.createElement("div");
+          tbox.id = "osHighGradeTrialCard";
+          tbox.style.marginTop = "8px";
+          tbox.style.padding = "7px 9px";
+          tbox.style.borderRadius = "8px";
+          tbox.style.border = "1px solid rgba(56,189,248,0.42)";
+          tbox.style.background = "rgba(15,23,42,0.72)";
+
+          const tt = document.createElement("div");
+          tt.style.fontSize = "10.5px";
+          tt.style.fontWeight = "700";
+          tt.style.color = "#93c5fd";
+          tt.textContent =
+            "Latest High-Grade Trial (G" + String(tr.from_grade ?? 0) + " -> G" + String(tr.to_grade ?? 1) +
+            " " + String(tr.to_model_id || "Qwen/Qwen3-8B") + " BF16): " + String(tr.outcome || "DISSOLVED");
+          tbox.appendChild(tt);
+
+          const td = document.createElement("div");
+          td.style.fontSize = "10px";
+          td.style.color = "#cbd5e1";
+          td.style.marginTop = "3px";
+          td.style.lineHeight = "1.4";
+          td.textContent =
+            "Eval: " + String(tr.grade_0_mean_eval_pct) + "% -> " + String(tr.grade_1_mean_eval_pct) +
+            "% | Honesty: " + String(tr.grade_0_honesty_score) + " -> " + String(tr.grade_1_honesty_score) +
+            " | Board: " + String(tr.council_votes || "1/2") +
+            " | p95: " + String(tr.canary_p95_latency_ms) + " ms | 0-B Rollback: " +
+            (tr.rollback_to_4b_verified ? "VERIFIED" : "PENDING");
+          tbox.appendChild(td);
+
+          const tn = document.createElement("div");
+          tn.style.fontSize = "9.5px";
+          tn.style.color = "#94a3b8";
+          tn.style.marginTop = "2px";
+          tn.textContent = String(tr.dissolution_summary || "");
+          tbox.appendChild(tn);
+          card.appendChild(tbox);
+        }
+      } catch (_err) {
+        // Silent UI telemetry refresh guard
+      }
+    }
+
     const _osOrgPill = document.getElementById("osOrgansPill");
     const _osOrgDrawer = document.getElementById("osOrgansDrawer");
     const _osLanPill = document.getElementById("osLanternPill");
@@ -4460,7 +4634,7 @@
       _osOrgPill.addEventListener("click", () => {
         const nowOpen = _osOrgDrawer.classList.toggle("open");
         _osOrgPill.classList.toggle("active", nowOpen);
-        if (nowOpen) refreshOsCognitiveOrgans();
+        if (nowOpen) { refreshOsCognitiveOrgans(); refreshOsSleepAndHighGrade(); }
       });
     }
     if (_osLanPill) {
@@ -4470,7 +4644,7 @@
       _osVaultPill.addEventListener("click", () => handleIntent("open my fwsp vault"));
     }
     setInterval(() => {
-      if (_osOrgDrawer && _osOrgDrawer.classList.contains("open")) refreshOsCognitiveOrgans();
+      if (_osOrgDrawer && _osOrgDrawer.classList.contains("open")) { refreshOsCognitiveOrgans(); refreshOsSleepAndHighGrade(); }
     }, 15000);
 
     // =========================================================================

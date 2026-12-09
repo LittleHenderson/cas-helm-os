@@ -137,6 +137,7 @@ def main() -> int:
         "/api/fwsp_os/cache/status",
         "/api/fwsp_os/accel/status",
         "/api/fwsp_os/cloud_vms/status",
+        "/api/fwsp_os/sleep_high_grade/status",
         "/api/fwsp_os/helm_orbs",
         "/api/fwsp_os/neural_voices",
         "/api/fwsp_os/cinema_voice",

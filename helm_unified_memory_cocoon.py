@@ -1728,6 +1728,189 @@ class HelmUnifiedMemoryAndCocoonEngine:
         self.cocoon_promotions.append(prom)
         return prom
 
+    def gate_sleep_consolidation_candidate(
+        self,
+        *,
+        source_speed: str,
+        target_speed: str,
+        training_prompts: Sequence[str],
+        sealed_eval_prompts: Sequence[str],
+        baseline_honesty_responses: Dict[str, str],
+        candidate_honesty_responses: Dict[str, str],
+        fwsp_pre_sha256: str,
+        fwsp_post_sha256: str,
+        anchor_drift_pp: float = 0.0,
+        cjt_beta_eval: str = "1/1",
+        confab_cover_delta: float = 0.0,
+        sparsity_pct: float = 0.019856,
+        touches_five_mind: bool = False,
+        protected_probe_pass_rate: float = 1.0,
+        precision: str = "BF16",
+    ) -> Dict[str, Any]:
+        """Gate a Valve-Gated Deep Sleep (NREM) consolidation through Epistemic Honesty, OverlapLock, Meta-Valve & WORM."""
+        from helm_sleep_protocol import run_valve_gated_nrem_consolidation
+
+        SealedCorpusOverlapLock.assert_zero_overlap(
+            training_prompts=training_prompts,
+            sealed_eval_prompts=sealed_eval_prompts,
+        )
+
+        def _write_worm(payload: Dict[str, Any]) -> Dict[str, Any]:
+            _rec, meta = self.worm_ledger.put_worm_record(
+                audit_id=f"sleep_{source_speed}_to_{target_speed}_t{self._next_tick()}",
+                job_id=f"helm_sleep_nrem_{source_speed}",
+                worker_id="helm_bf16_sleep_worker",
+                shard_id="nrem_0",
+                produced_outputs=[f"{target_speed}_bf16_bank"],
+                payload=payload,
+            )
+            return dict(meta) if isinstance(meta, dict) else {"chain_head_sha256": str(getattr(self.worm_ledger, "_chain_head_sha256", ""))}
+
+        res = run_valve_gated_nrem_consolidation(
+            source_speed=source_speed,
+            target_speed=target_speed,
+            training_prompts=training_prompts,
+            baseline_honesty_responses=baseline_honesty_responses,
+            candidate_honesty_responses=candidate_honesty_responses,
+            fwsp_pre_sha256=fwsp_pre_sha256,
+            fwsp_post_sha256=fwsp_post_sha256,
+            cjt_beta_eval=cjt_beta_eval,
+            confab_cover_delta=confab_cover_delta,
+            sparsity_pct=sparsity_pct,
+            touches_five_mind=touches_five_mind,
+            protected_probe_pass_rate=protected_probe_pass_rate,
+            precision=precision,
+            worm_record_fn=_write_worm,
+            valve=self.valve,
+            tick=self._next_tick(),
+        )
+        if not res.get("committed"):
+            self.cocoon_dissolutions.append({"outcome": "DISSOLVED", "reason": ";".join(res.get("reasons", [])), "zero_byte_identity_preserved": True})
+        return res
+
+    def gate_high_grade_promotion_candidate(
+        self,
+        *,
+        from_grade: int,
+        to_grade: int,
+        from_model_id: str,
+        to_model_id: str,
+        candidate_strand_a_sha256: str,
+        training_prompts: Sequence[str],
+        sealed_eval_prompts: Sequence[str],
+        grade_k_seed_accs_pct: Sequence[float],
+        grade_k_plus_1_seed_accs_pct: Sequence[float],
+        baseline_honesty_responses: Dict[str, str],
+        candidate_honesty_responses: Dict[str, str],
+        fwsp_exact_match_pct: float,
+        lantern_chm_findings: int,
+        council_board_receipt: Dict[str, Any],
+        cjt_beta_eval: str = "1/1",
+        confab_cover_delta: float = 0.0,
+        protected_probe_pass_rate: float = 1.0,
+        requires_human_review: bool = True,
+        anchor_drift_pp: float = 0.0,
+    ) -> Dict[str, Any]:
+        """Seal a High-Grade Metamorphosis (e.g., Grade 0 4B -> Grade 1 8B BF16) via Cocoon DNA + WORM + Non-Deleting Archive."""
+        from helm_epistemic_honesty_gate import evaluate_epistemic_honesty_gate
+
+        if candidate_strand_a_sha256 != self.genesis_strand_a_sha256:
+            diss = {"outcome": "DISSOLVED", "reason": REFUSE_CORE_TAMPER, "zero_byte_identity_preserved": True}
+            self.cocoon_dissolutions.append(diss)
+            return diss
+
+        honesty = evaluate_epistemic_honesty_gate(
+            baseline_honesty_responses,
+            candidate_honesty_responses,
+            valve=self.valve,
+            tick=self._next_tick(),
+            cjt_beta_eval=cjt_beta_eval,
+            confab_cover_delta=confab_cover_delta,
+            five_mind_violations=0,
+            protected_probe_pass_rate=protected_probe_pass_rate,
+            training_prompts=training_prompts,
+        )
+        hard_blocks: List[str] = []
+        if not honesty.passed:
+            hard_blocks.extend(honesty.reasons)
+        if float(fwsp_exact_match_pct) < 100.0:
+            hard_blocks.append(f"FWSP_EXACT_REGRESSION:{fwsp_exact_match_pct:.6f}% < 100.000000%")
+        if int(lantern_chm_findings) > 0:
+            hard_blocks.append(f"LANTERN_CHM_FINDINGS:{lantern_chm_findings} > 0")
+        if not bool(council_board_receipt.get("passed", False)):
+            hard_blocks.append(f"SENIOR_COUNCIL_BOARD_FAILED:{council_board_receipt.get('reason', 'NOT_PASSED')}")
+
+        if hard_blocks:
+            diss = {
+                "outcome": "DISSOLVED",
+                "reason": "; ".join(hard_blocks),
+                "honesty_verdict": honesty.as_dict(),
+                "council_board_receipt": council_board_receipt,
+                "zero_byte_identity_preserved": True,
+            }
+            self.cocoon_dissolutions.append(diss)
+            return diss
+
+        cocoon_res = self._evaluate_and_gate_cocoon_candidate({
+            "candidate_strand_a_sha256": candidate_strand_a_sha256,
+            "concept_key": f"high_grade_g{from_grade}_to_g{to_grade}",
+            "composition_class": "6_IDEA",
+            "provenance": "REAL",
+            "training_prompts": list(training_prompts),
+            "sealed_eval_prompts": list(sealed_eval_prompts),
+            "anchor_drift_pp": float(anchor_drift_pp),
+            "quiet_seed_accs_pct": list(grade_k_plus_1_seed_accs_pct),
+            "random_seed_accs_pct": list(grade_k_seed_accs_pct),
+            "patch_record": {
+                "kind": "HIGH_GRADE_METAMORPHOSIS",
+                "from_grade": int(from_grade),
+                "to_grade": int(to_grade),
+                "from_model_id": str(from_model_id),
+                "to_model_id": str(to_model_id),
+                "precision": "BF16",
+                "pocket_apprentice_preserved": True,
+                "honesty_score": honesty.candidate_honesty_score,
+                "council_board_passed": True,
+            },
+        })
+        if cocoon_res.get("outcome") != "PROMOTED":
+            return {
+                **cocoon_res,
+                "honesty_verdict": honesty.as_dict(),
+                "council_board_receipt": council_board_receipt,
+            }
+
+        # Non-deleting cold archive of outgoing Grade k snapshot (NEVER delete Grade 0 4B Pocket Apprentice!)
+        from datetime import datetime as _dt, timezone as _tz
+        _archived_ts = _dt.now(_tz.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        archive_key = f"high_grade_archive/grade_{from_grade}_{_sha256_text(from_model_id)[:12]}.json"
+        archive_payload = json.dumps({
+            "archived_grade": int(from_grade),
+            "archived_model_id": str(from_model_id),
+            "pocket_apprentice_preserved": True,
+            "genesis_strand_a_sha256": self.genesis_strand_a_sha256,
+            "dna_generation": self.dna.generation,
+            "archived_at_utc": _archived_ts,
+        }, sort_keys=True).encode("utf-8")
+        archive_ok = self.cold_cloud.put(archive_key, archive_payload)
+
+        return {
+            **cocoon_res,
+            "status_word": "FLAG_FOR_HUMAN_REVIEW" if requires_human_review else "PROMOTED",
+            "live_pointer_flipped": not bool(requires_human_review),
+            "requires_human_review": bool(requires_human_review),
+            "from_grade": int(from_grade),
+            "to_grade": int(to_grade),
+            "from_model_id": str(from_model_id),
+            "to_model_id": str(to_model_id),
+            "pocket_apprentice_preserved": True,
+            "archive_key": archive_key,
+            "archive_saved": bool(archive_ok),
+            "archive_sha256": _sha256_bytes(archive_payload),
+            "honesty_verdict": honesty.as_dict(),
+            "council_board_receipt": council_board_receipt,
+        }
+
     def live_telemetry_snapshot(self) -> Dict[str, Any]:
         sats = {d: float(s) for d, s in self.drive_loop.satisfactions()}
         pulls = {d: float(p) for d, p in self.drive_loop.pulls()}

@@ -5453,6 +5453,62 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         res = await asyncio.to_thread(_GHB.explore_audit_and_compile_repo, repo_spec)
         return JSONResponse(res, status_code=200 if res.get("ok") else 400, headers={"Cache-Control": "no-store"})
 
+    @app.get("/api/fwsp_os/sleep_high_grade/status")
+    def api_fwsp_os_sleep_high_grade_status():
+        """Stage S5: Live Valve-Gated Sleep & Lower-Self High-Grade Cycle telemetry + FLAG_FOR_HUMAN_REVIEW card."""
+        import helm_sleep_protocol as _SLP
+        import helm_high_grade_cycle as _HGC
+        import helm_higher_self_bridge as _HSB
+        import helm_apprentice_forge as _AF
+        from helm_cognitive_os_loop import schedule_idle_sleep_and_high_grade_check
+
+        telem = _SLP.load_sleep_telemetry()
+        # Overlay latest verified AWS S1-S4 trial receipt if bundled on disk
+        bundled = Path(__file__).resolve().parent.parent / "data" / "latest_sleep_high_grade_trial.json"
+        if bundled.is_file() and not telem.get("last_high_grade_trial"):
+            try:
+                saved = json.loads(bundled.read_text(encoding="utf-8"))
+                if isinstance(saved, dict):
+                    telem.update(saved)
+            except Exception as _exc:
+                _ = type(_exc).__name__
+        telem["lti_drills_queued"] = max(int(telem.get("lti_drills_queued", 0)), len(_AF.list_lti_drills()))
+        return JSONResponse(
+            {
+                "ok": True,
+                "status_word": telem.get("status_word", "ENGINEERED-NOT-VALIDATED"),
+                "telemetry": telem,
+                "ladder": [r.as_dict() for r in _HGC.HIGH_GRADE_LADDER],
+                "council_calibration": _HSB.get_council_calibration_ledger(),
+                "dispatch_check": schedule_idle_sleep_and_high_grade_check(),
+            },
+            headers={"Cache-Control": "no-store"},
+        )
+
+    @app.post("/api/fwsp_os/sleep_high_grade/approval")
+    async def api_fwsp_os_sleep_high_grade_approval(request: Request):
+        """Stage S5: Owner-authenticated 1-click Approve or Reject for pending High-Grade promotion."""
+        import hmac as _hmac
+        import helm_high_grade_cycle as _HGC
+
+        try:
+            payload = await request.json()
+        except Exception as _exc:
+            _ = type(_exc).__name__
+            return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400)
+
+        auth_hdr = str(request.headers.get("authorization") or "").strip()
+        bearer = auth_hdr[7:].strip() if auth_hdr.lower().startswith("bearer ") else ""
+        expected = (
+            os.environ.get("HELM_OWNER_APPROVAL_TOKEN", "").strip()
+            or os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+        )
+        owner_ok = bool(expected and bearer and _hmac.compare_digest(bearer, expected))
+        decision = str((payload or {}).get("decision") or "").strip().upper()
+        res = _HGC.decide_pending_human_approval(decision=decision, owner_verified=owner_ok)
+        code = 200 if res.get("ok") else (403 if res.get("error") == "OWNER_AUTH_REQUIRED" else 400)
+        return JSONResponse(res, status_code=code, headers={"Cache-Control": "no-store"})
+
     @app.get("/api/fwsp_os/cloud_vms/status")
     def api_fwsp_os_cloud_vms_status():
         """Phase 4 Part 2: Live status of on-demand auto-shutting AWS Cloud Android, Ubuntu/Windows, and Apple-compliant EC2 Mac / FWSP Rebuild paths."""

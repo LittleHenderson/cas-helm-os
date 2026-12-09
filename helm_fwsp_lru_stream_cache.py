@@ -229,6 +229,55 @@ class FWSPLRUStreamCache:
             }
 
 
+
+    def stream_load_sleep_bank(
+        self,
+        *,
+        grade: int,
+        speed: str,
+        slot_idx: int,
+        payload_bytes: Optional[bytes] = None,
+        byte_size: int = 0,
+        sha256: str = "",
+        persist_nvme: bool = False,
+    ) -> Dict[str, Any]:
+        """Stream a Grade-tagged BF16 Sleep expert bank (f1/f2/f3) under strict 24 GB / 48 GB VRAM LRU budget."""
+        item_id = f"sleep_bank:grade_{int(grade)}:{speed}:slot_{int(slot_idx)}"
+        return self.stream_load(
+            item_id,
+            title=f"Grade {int(grade)} BF16 Sleep Bank ({speed} #{int(slot_idx)})",
+            category=f"sleep_bank_grade_{int(grade)}",
+            payload_bytes=payload_bytes,
+            byte_size=byte_size,
+            sha256=sha256,
+            source="s3_nvme_sleep_bf16_stream",
+            persist_nvme=persist_nvme,
+        )
+
+    def stream_load_grade_cartridge(
+        self,
+        *,
+        grade: int,
+        cartridge_id: str,
+        title: str = "",
+        payload_bytes: Optional[bytes] = None,
+        byte_size: int = 0,
+        sha256: str = "",
+        persist_nvme: bool = False,
+    ) -> Dict[str, Any]:
+        """Stream a Grade-tagged 100.000000% bit-exact FWSP O4 Cartridge via S3 -> NVMe -> GPU LRU."""
+        item_id = f"grade_{int(grade)}:{cartridge_id}"
+        return self.stream_load(
+            item_id,
+            title=title or f"Grade {int(grade)} FWSP Cartridge ({cartridge_id})",
+            category=f"fwsp_cartridge_grade_{int(grade)}",
+            payload_bytes=payload_bytes,
+            byte_size=byte_size,
+            sha256=sha256,
+            source="s3_nvme_grade_cartridge_stream",
+            persist_nvme=persist_nvme,
+        )
+
 _GLOBAL_LRU_CACHE: Optional[FWSPLRUStreamCache] = None
 
 

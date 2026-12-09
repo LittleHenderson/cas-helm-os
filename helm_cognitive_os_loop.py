@@ -4,7 +4,7 @@
 # via bloated prompt engineering, artificial short token/word caps, or canned refusal templates —
 # HELM is fundamentally different from traditional LLMs (native ImportanceValveGate, TKSMetaValveController,
 # RoleLinkedScoredCapStore, FWSP O4 weights, QuietSlotSurgeon, UnityEye, CreativityDial). See:
-# s3://<HELM_ASSETS_BUCKET>/docs/HELM_ARCHITECTURAL_DOCTRINE_NO_PROMPT_HANDCUFFS.md
+# s3://helm-opt1-autowake-assets-807562639912-usw2/docs/HELM_ARCHITECTURAL_DOCTRINE_NO_PROMPT_HANDCUFFS.md
 """helm_cognitive_os_loop.py -- Real Runtime Cognitive Operating System Loop for HELM 4B + FWSP:
 
 Implements Wakil's exact OS cognitive loop (ZERO canned fake templates — real tools & real FWSP weights!):
@@ -2593,3 +2593,49 @@ class HelmCognitiveOSLoop:
                 _ = _af_exc
         return fix_res
 
+
+
+def schedule_idle_sleep_and_high_grade_check(
+    *,
+    monthly_spent_usd: float = 0.0,
+    monthly_cap_usd: float = 600.0,
+    explicit_creator_trigger: bool = False,
+) -> Dict[str, Any]:
+    """Check Sleep / High-Grade AWS dispatch eligibility under the $600.00 monthly cap (zero local execution)."""
+    from helm_sleep_protocol import load_sleep_telemetry
+
+    telem = load_sleep_telemetry()
+    remaining_usd = round(max(0.0, float(monthly_cap_usd) - float(monthly_spent_usd)), 6)
+    within_budget = float(monthly_spent_usd) < float(monthly_cap_usd)
+    f3_pct = float((telem.get("bank_fill_pct") or {}).get("f3_slow_longterm", 0.0))
+    stagnant = int(telem.get("consecutive_stagnant_blind_spot_cycles", 0))
+    esc_pct = float(telem.get("escalation_rate_pct", 0.0))
+    cycles = int(telem.get("sleep_cycles_completed", 0))
+    period = max(1, int(telem.get("high_grade_review_period_cycles", 14)))
+
+    outgrowth_reasons: List[str] = []
+    if f3_pct >= 75.0:
+        outgrowth_reasons.append(f"f3_bank_saturation:{f3_pct:.2f}%>=75.0%")
+    if stagnant >= 3:
+        outgrowth_reasons.append(f"stagnant_blind_spots:{stagnant}>=3")
+    if esc_pct > 25.0:
+        outgrowth_reasons.append(f"escalation_pressure:{esc_pct:.2f}%>25.0%")
+    if explicit_creator_trigger:
+        outgrowth_reasons.append("explicit_creator_trigger")
+
+    cadence_due = explicit_creator_trigger or (cycles > 0 and (cycles % period == 0))
+    high_grade_eligible = bool(within_budget and cadence_due and len(outgrowth_reasons) > 0)
+    return {
+        "ok": True,
+        "execution_target": "AWS_CLOUD_BF16_GPU_ONLY",
+        "within_monthly_cap": within_budget,
+        "monthly_spent_usd": round(float(monthly_spent_usd), 6),
+        "monthly_cap_usd": round(float(monthly_cap_usd), 2),
+        "remaining_budget_usd": remaining_usd,
+        "sleep_dispatch_recommended": bool(within_budget),
+        "high_grade_review_due": bool(cadence_due),
+        "high_grade_eligible": high_grade_eligible,
+        "outgrowth_signals": outgrowth_reasons,
+        "active_grade": int(telem.get("active_grade", 0)),
+        "sleep_cycles_completed": cycles,
+    }
