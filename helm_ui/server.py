@@ -4803,7 +4803,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         voice = str((payload if isinstance(payload, dict) else {}).get("voice") or "george").strip()
         hist = (payload if isinstance(payload, dict) else {}).get("history")
         defer_tts = bool((payload if isinstance(payload, dict) else {}).get("defer_tts", False))
-        allow_gw = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
+        allow_gw = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request) or (os.environ.get("HELM_PUBLIC_GPU_TALK_ENABLED") == "1")
         if not _acquire_voice_slot(cip):
             return JSONResponse({"ok": False, "error": "Voice/talk capacity busy; please retry shortly."}, status_code=429, headers={"Cache-Control": "no-store", "Retry-After": "3"})
         try:
@@ -4840,7 +4840,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         cip = _opt1_client_ip(request)
         text_in = str((payload if isinstance(payload, dict) else {}).get("text") or "").strip()
         voice_in = str((payload if isinstance(payload, dict) else {}).get("voice") or "george").strip()
-        allow_gw = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
+        allow_gw = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request) or (os.environ.get("HELM_PUBLIC_GPU_TALK_ENABLED") == "1")
         if not _acquire_voice_slot(cip):
             return JSONResponse({"ok": False, "error": "Speech capacity busy; please retry shortly."}, status_code=429, headers={"Cache-Control": "no-store", "Retry-After": "3"})
         try:

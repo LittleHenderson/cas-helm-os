@@ -554,6 +554,18 @@ def test_audit3_f3_f4_f5_public_gpu_proxy_blocked_and_atomic_spend_ledger(monkey
     guard.reconcile_usage(reservation=r1, actual_seconds=10.0, hourly_usd=0.8048)
     assert guard.status()["spent_usd"] < 0.01
 
+    # Explicit Option B opt-in (HELM_PUBLIC_GPU_TALK_ENABLED=1) allows bounded public /speak with voice allowlist while /prewarm stays locked
+    assert OPT1.sanitize_public_voice("../../etc/passwd") == "george"
+    assert OPT1.sanitize_public_voice("wakil_master") == "wakil_master"
+    monkeypatch.setenv("HELM_PUBLIC_GPU_TALK_ENABLED", "1")
+    r_sp_optb = client.post("/api/fwsp_os/speak", json={"text": "hello investor demo", "voice": "untrusted_voice_xyz"})
+    assert r_sp_optb.status_code == 200
+    assert r_sp_optb.json().get("active_voice") == "george"
+    assert gw_calls["count"] == 1
+    # Even with Option B enabled, anonymous /prewarm and /vault/action remain strictly blocked
+    assert client.post("/api/fwsp_os/prewarm", json={}).json().get("prewarmed") is False
+    assert client.post("/api/fwsp_os/vault/action", json={"action": "file_directive"}).status_code == 403
+
 
 def test_audit3_f6_f9_f11_public_dtos_strip_paths_slated_topics_and_apprentice_metadata(monkeypatch):
     """Audit #3 Low #6, Med #9, Med #11: Public DTOs hide /home/ubuntu paths, owner slated_topics, and owner Apprentice skills."""

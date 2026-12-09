@@ -67,6 +67,26 @@ VOICE_ROSTER: List[Tuple[str, str, str]] = [
 
 # NOTE: NEVER silently alias WAKIL (104.8 Hz real owner master) or Quay2 (164.9 Hz real female master)
 # to unrelated Kokoro studio voices! Original Wakil & Quay2 masters stream bit-exact from FWSP weights.
+PUBLIC_ALLOWED_VOICES = frozenset({
+    "george", "bm_george", "british", "documentary", "helm", "calm",
+    "heart", "af_heart", "warm", "female", "aria",
+    "michael", "am_michael", "marcus", "american", "deep",
+    "af_bella", "af_nova", "af_sky", "af_sarah",
+    "am_adam", "am_onyx", "am_liam", "am_echo",
+    "wakil", "wakil_master", "orig_wakil_master",
+    "quay2", "quay2_master", "orig_quay2_master",
+    "quay", "quay_master", "orig_quay_master",
+})
+
+
+def sanitize_public_voice(voice: str) -> str:
+    v = str(voice or "george").strip()[:64]
+    vl = v.lower()
+    if vl in PUBLIC_ALLOWED_VOICES:
+        return v
+    return "george"
+
+
 VOICE_ALIAS_MAP: Dict[str, Tuple[str, float]] = {
     "george": ("bm_george", 1.0),
     "george_british": ("bm_george", 1.0),
@@ -852,7 +872,7 @@ class Option1AlwaysOnOrchestrator:
             return {"ok": False, "http_status": code, "error": msg, **meta}
 
         clean_u = str(utterance or "").strip()[: self.guard.max_chars]
-        active_voice = str(voice or "george").strip()
+        active_voice = sanitize_public_voice(voice) if os.environ.get("HELM_PUBLIC_MODE") == "1" else str(voice or "george").strip()[:64]
         os_action: Optional[Dict[str, Any]] = None
         reply_text = ""
         brain_backend = "offline_fwsp_concierge"
@@ -1230,7 +1250,7 @@ class Option1AlwaysOnOrchestrator:
         clean_t = _clean_text_for_speech(raw_t, max_chars=1200)
         if not clean_t:
             return {"ok": False, "http_status": 400, "error": "Empty text to speak."}
-        active_voice = str(voice or "george").strip()[:64]
+        active_voice = sanitize_public_voice(voice) if os.environ.get("HELM_PUBLIC_MODE") == "1" else str(voice or "george").strip()[:64]
         vk_low = active_voice.lower()
         cloned_masters = {"wakil_master", "wakil", "orig_wakil_master", "quay2_master", "quay2", "orig_quay2_master", "quay_master", "quay", "orig_quay_master"}
         _gw_allowed = (os.environ.get("HELM_PUBLIC_MODE") != "1") if allow_gpu_gateway is None else bool(allow_gpu_gateway)
