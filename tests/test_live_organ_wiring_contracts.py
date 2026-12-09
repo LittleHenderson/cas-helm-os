@@ -540,3 +540,277 @@ def test_upgrade5_cognitive_organs_http_dto_includes_hierarchy_breakdown(monkeyp
     assert body["hierarchy_tier_breakdown"]["legacy_ctt_mouth_off"] is True
     for tk in ("lower_self", "senior_council", "higher_self_builders", "depth1_swarm"):
         assert tk in body["hierarchy_tier_breakdown"]
+
+
+def test_ui_morph_5leaf_blocks_browser_pill_target_mismatch_and_property_contradictions(tmp_path: Path) -> None:
+    """Regression proof for Wakil Screenshot 1 & 2:
+    - Requesting 'HELM Live Web Browser and all pills within it' borderless/transparent + follow-up 'it was not done'
+      MUST BLOCK broken CSS that only styles #osBrowserPill & .pill (missing #v5eModal + .helm-browser-pill)!
+    - Corrected CSS targeting #v5eModal, .helm-browser-modal, .helm-browser-pill, .helm-browser-tab, .helm-browser-quick-pill
+      with border: none !important; background: transparent !important; MUST PASS all 5 leaves!
+    - Contradictory border: 2px solid on a borderless request MUST BLOCK on Leaf 5 (ui_property_intent_verified)!
+    """
+    loop = COG.HelmCognitiveOSLoop(tmp_path / "ui5_state")
+    loop._sync_memory_state_to_s3 = lambda: False
+
+    hist = [
+        {"role": "user", "content": "Make HELM Live Web Browser and all pills within it completely borderless and transparent"},
+        {"role": "assistant", "content": "Applied patch."},
+    ]
+    screen_st = {"open_modal": True, "open_modal_kind": "browser", "open_modal_title": "HELM LIVE WEB BROWSER"}
+
+    # 1) Exact real broken v23 CSS (only styled #osBrowserPill & .pill, completely missing #v5eModal & .helm-browser-pill!)
+    broken_v23_css = "#osBrowserPill, .os-top-pill, .pill { border: none !important; background: transparent !important; }"
+    res_bad = loop.apply_and_persist_ui_morph(
+        theme_name="Broken v23",
+        summary="Missed modal",
+        custom_css=broken_v23_css,
+        user_request="it was not done",
+        mode="merge",
+    )
+    gate_bad = loop.verify_action_execution_receipt(
+        action_mode="modify_own_ui",
+        morph_result=res_bad,
+        mode="merge",
+        user_request="it was not done",
+        history=hist,
+        ui_screen_state=screen_st,
+        tier="higher_self_builders",
+    )
+    assert gate_bad["passed"] is False
+    assert "BLOCKED:ui_target_coverage_verified" in gate_bad["blocking_reasons"]
+    missing_ids = {m["target_id"] for m in gate_bad["target_coverage_audit"]["missing_targets"]}
+    assert "live_web_browser_modal" in missing_ids
+    assert "live_web_browser_pills" in missing_ids
+
+    # 2) Contradictory property CSS (targets #v5eModal & .helm-browser-pill, but sets solid border instead of borderless!)
+    contradict_css = "#v5eModal, .helm-browser-modal, .helm-browser-pill, .helm-browser-tab, .helm-browser-quick-pill { border: 2px solid #38bdf8 !important; background: #0b1220 !important; }"
+    res_contra = loop.apply_and_persist_ui_morph(
+        theme_name="Contradictory",
+        summary="Solid instead of borderless",
+        custom_css=contradict_css,
+        user_request="it was not done",
+        mode="merge",
+    )
+    gate_contra = loop.verify_action_execution_receipt(
+        action_mode="modify_own_ui",
+        morph_result=res_contra,
+        mode="merge",
+        user_request="it was not done",
+        history=hist,
+        ui_screen_state=screen_st,
+        tier="higher_self_builders",
+    )
+    assert gate_contra["passed"] is False
+    assert "BLOCKED:ui_property_intent_verified" in gate_contra["blocking_reasons"]
+
+    # 3) Real fixed CSS targeting #v5eModal + .helm-browser-pill + .helm-browser-tab + .helm-browser-quick-pill + #v5eClose -> ALL 5 LEAVES PASS!
+    good_css = (
+        "#v5eModal, .helm-browser-modal, #v5eClose, .helm-browser-input, #helmBrowserInput, .helm-browser-go, #helmBrowserGo, "
+        ".helm-browser-pill, .helm-browser-tab, .helm-browser-tab.active, .helm-browser-quick-pill, .helm-browser-card "
+        "{ background: transparent !important; border: none !important; border-color: transparent !important; outline: none !important; box-shadow: none !important; }"
+    )
+    res_good = loop.apply_and_persist_ui_morph(
+        theme_name="True Clear Browser",
+        summary="Borderless transparent HELM Live Web Browser and all pills within it",
+        custom_css=good_css,
+        user_request="it was not done",
+        mode="merge",
+    )
+    gate_good = loop.verify_action_execution_receipt(
+        action_mode="modify_own_ui",
+        morph_result=res_good,
+        mode="merge",
+        user_request="it was not done",
+        history=hist,
+        ui_screen_state=screen_st,
+        tier="higher_self_builders",
+    )
+    assert gate_good["passed"] is True
+    assert all(gate_good["leaves"].values())
+    assert "live_web_browser_modal" in gate_good["target_coverage_audit"]["matched_targets"]
+    assert "live_web_browser_pills" in gate_good["target_coverage_audit"]["matched_targets"]
+
+    # 4) Verify helm_os.js semantic classes, zero inline syncTabs style overrides, reload preserve, and 0 .innerHTML
+    js_txt = (Path(__file__).resolve().parents[1] / "helm_ui" / "static" / "helm_os.js").read_text(encoding="utf-8")
+    assert ".innerHTML" not in js_txt
+    assert "helm-browser-pill" in js_txt and "helm-browser-quick-pill" in js_txt
+    assert 'btn.style.background = active' not in js_txt
+    assert 'public_sandbox_default' in js_txt
+    assert '__helmLastUiMorphAudit' in js_txt
+
+
+def test_universal_12_surface_ui_vision_and_control_across_entire_hierarchy(tmp_path: Path) -> None:
+    """Prove 100% universal UI/UX vision & control across ALL 12 OS surfaces, universal [data-helm-role] selectors,
+    live open_surfaces X-Ray blocking, and ALL hierarchy tiers (Lower Self, Senior Council, Higher-Self Builders, Depth-1 Swarm)."""
+    loop = COG.HelmCognitiveOSLoop(tmp_path / "univ_ui_state")
+    loop._sync_memory_state_to_s3 = lambda: False
+
+    # 1) Universal 12-surface Atlas + [data-helm-role] CSS validation
+    dom_inv = loop.get_dom_inventory()
+    assert dom_inv["ids_count"] == 140
+    assert dom_inv["classes_count"] == 53
+    assert "UNIVERSAL 12-SURFACE OS UI/UX ATLAS" in dom_inv["semantic_map_brief"]
+    univ_css = (
+        '[data-helm-role="pill"], [data-helm-role="modal"], [data-helm-role="card"], '
+        '[data-helm-role="drawer"], [data-helm-role="input"], [data-helm-role="button"] '
+        '{ background: transparent !important; border: none !important; box-shadow: none !important; }'
+    )
+    dom_aud = HLOG.verify_css_targets_real_dom(univ_css, dom_inv)
+    assert dom_aud["all_matched"] is True
+    assert '[data-helm-role="pill"]' in dom_aud["matched_selectors"]
+    assert '[data-helm-role="modal"]' in dom_aud["matched_selectors"]
+
+    # 2) Universal "entire OS borderless and transparent" request passes with universal role selectors
+    res_univ = loop.apply_and_persist_ui_morph(
+        theme_name="Universal Clear OS",
+        summary="Borderless transparent entire OS",
+        custom_css=univ_css,
+        user_request="Make everything on the entire OS borderless and transparent",
+        mode="merge",
+    )
+    gate_univ = loop.verify_action_execution_receipt(
+        action_mode="modify_own_ui",
+        morph_result=res_univ,
+        mode="merge",
+        user_request="Make everything on the entire OS borderless and transparent",
+        tier="higher_self_builders",
+    )
+    assert gate_univ["passed"] is True
+    assert all(gate_univ["leaves"].values())
+
+    # 3) Dynamic live open_surfaces X-Ray check: Voice Studio (#neuralVoiceModal) is open, user says "make this transparent",
+    #    CSS that only touches #cmdDrawer MUST BE BLOCKED by Leaf 4 (dynamic live_open_neuralVoiceModal)!
+    live_voice_xray = {
+        "open_modal": False,
+        "open_drawers": [],
+        "open_surfaces": [
+            {"id": "#neuralVoiceModal", "surface": "voice_studio", "title": "HELM BRAIN VOICES", "role": "modal", "bg": "rgb(13, 19, 32)", "border": "1px solid rgb(56, 189, 248)"}
+        ],
+        "visible_controls": [
+            {"sel": ".nv-btn", "role": "pill", "label": "Wakil", "border": "1px solid", "bg": "rgb(11, 18, 32)"}
+        ],
+        "role_counts": {"pill": 28, "button": 18, "input": 4, "card": 14, "modal": 7, "drawer": 6},
+    }
+    res_miss = loop.apply_and_persist_ui_morph(
+        theme_name="Missed Open Modal",
+        summary="Only styled cmdDrawer",
+        custom_css="#cmdDrawer { background: transparent !important; border: none !important; }",
+        user_request="make this transparent and borderless",
+        mode="merge",
+    )
+    gate_miss = loop.verify_action_execution_receipt(
+        action_mode="modify_own_ui",
+        morph_result=res_miss,
+        mode="merge",
+        user_request="make this transparent and borderless",
+        ui_screen_state=live_voice_xray,
+        tier="lower_self",
+    )
+    assert gate_miss["passed"] is False
+    assert "BLOCKED:ui_target_coverage_verified" in gate_miss["blocking_reasons"]
+
+    # 4) Hierarchy-wide parity: Lower Self, Senior Council, Higher-Self Builders, AND Depth-1 Swarm ALL receive live [UNIVERSAL_OS_UI_VISION]
+    for tier_name in ("lower_self", "senior_council", "higher_self_builders", "depth1_swarm"):
+        pre = loop.prepare_hierarchy_turn(
+            "Make this borderless and transparent",
+            tier=tier_name,
+            provider_id="test_prov",
+            ui_screen_state=live_voice_xray,
+        )
+        assert "[UNIVERSAL_OS_UI_VISION]" in pre["universal_ui_vision_line"]
+        assert "#neuralVoiceModal" in pre["universal_ui_vision_line"]
+
+    # Casual turn with no open overlay and no UI words injects ZERO UI tokens!
+    pre_casual = loop.prepare_hierarchy_turn("What is the capital of France?", tier="lower_self", ui_screen_state={"open_modal": False, "open_drawers": [], "open_surfaces": []})
+    assert pre_casual["universal_ui_vision_line"] == ""
+
+    # Verify telemetry surfaces universal_ui_vision_surfaces == 12 & ui_morph_5leaf_gate_active == True
+    tel = loop.get_live_cognitive_xray_telemetry()
+    assert tel["unity_eye_receipt_gate"]["universal_ui_vision_surfaces"] == 12
+    assert tel["unity_eye_receipt_gate"]["ui_morph_5leaf_gate_active"] is True
+
+    # Verify helm_os.js has tagHelmDomRoles, MutationObserver, __helmCaptureFullDomXRay, and 0 .innerHTML
+    js_txt = (Path(__file__).resolve().parents[1] / "helm_ui" / "static" / "helm_os.js").read_text(encoding="utf-8")
+    assert ".innerHTML" not in js_txt
+    assert "function tagHelmDomRoles" in js_txt
+    assert "MutationObserver" in js_txt
+    assert "__helmCaptureFullDomXRay" in js_txt
+
+
+def test_vertical_higher_over_lower_ui_morph_visibility_and_multiseat_rescue(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify all 3 vertical Higher-over-Lower UI/UX upgrades:
+    1) last_browser_audit with 0 live computed changes surfaces LastBrowserAudit + ZERO_LIVE_PIXEL_CHANGE_RESCUE_NEEDED to Senior Council & Higher-Self Builders.
+    2) Multi-seat Senior Council (Seat 1 Qwen3-235B -> Seat 2 Kimi K3 cross-seat rescue when configured, clean Seat 1 fallback when unset).
+    3) Upward auto-rescue passes failed Lower-Self CSS + blocking reasons to Higher Self and sets upward_auto_rescued=True.
+    """
+    loop = COG.HelmCognitiveOSLoop(tmp_path / "vert_ui_state")
+    loop._sync_memory_state_to_s3 = lambda: False
+
+    # 1) Live last_browser_audit visibility for Higher HELMs
+    uss_zero = {
+        "open_modal": True,
+        "open_modal_kind": "browser",
+        "open_modal_title": "HELM LIVE WEB BROWSER",
+        "open_drawers": [],
+        "open_surfaces": [
+            {"id": "#v5eModal", "surface": "live_modal", "title": "HELM LIVE WEB BROWSER", "role": "modal", "bg": "rgb(13, 19, 32)", "border": "1px solid rgb(56, 189, 248)"}
+        ],
+        "last_browser_audit": {
+            "active": True,
+            "version": 23,
+            "matched_rules": 3,
+            "matched_elements": 7,
+            "computed_changed": 0,
+            "open_modal_open": True,
+            "open_modal_title": "HELM LIVE WEB BROWSER",
+            "open_modal_changed": 0,
+            "changed_sample": [],
+        },
+    }
+    pre_sc = loop.prepare_hierarchy_turn("Check the screen", tier="senior_council", provider_id="qwen3_235b_bedrock", ui_screen_state=uss_zero)
+    assert "LastBrowserAudit(v=23,matched=7,computed_changed=0,open_modal_changed=0)" in pre_sc["universal_ui_vision_line"]
+    assert "ZERO_LIVE_PIXEL_CHANGE_RESCUE_NEEDED" in pre_sc["universal_ui_vision_line"]
+
+    # 2) Multi-seat Senior Council cross-seat rescue (Seat 1 misses #v5eModal -> Seat 2 Kimi K3 rescues cleanly!)
+    monkeypatch.setenv("HELM_KIMI_K3_API_KEY", "unit_test_dummy_key_not_real")
+    seen_calls = []
+
+    def _fake_seat1(**kwargs):
+        seen_calls.append(("qwen3_235b", kwargs.get("user_prompt", "")))
+        return {
+            "ok": True,
+            "text": '{"theme_name":"Missed","summary":"Missed modal","mode":"merge","custom_css":"#osBrowserPill { border: none !important; background: transparent !important; }"}',
+            "model_id": "qwen.qwen3-235b-a22b-2507-v1:0",
+            "elapsed_ms": 12.0,
+        }
+
+    def _fake_seat2(**kwargs):
+        seen_calls.append(("kimi_k3", kwargs.get("user_prompt", "")))
+        return {
+            "ok": True,
+            "text": '{"theme_name":"Cross-Seat Rescued","summary":"Rescued browser and pills","mode":"merge","custom_css":"#v5eModal, .helm-browser-modal, .helm-browser-pill, .helm-browser-tab, .helm-browser-quick-pill { border: none !important; background: transparent !important; box-shadow: none !important; }"}',
+            "model_id": "kimi-k3",
+            "elapsed_ms": 15.0,
+        }
+
+    monkeypatch.setattr(HSB, "call_higher_self", _fake_seat1)
+    monkeypatch.setattr(HSB, "call_kimi_k3", _fake_seat2)
+
+    rescued = HSB.code_ui_morph_via_higher_self(
+        "Output ONLY JSON.",
+        "Make HELM Live Web Browser and all pills within it completely borderless and transparent.",
+        cog_loop=loop,
+        user_request="Make HELM Live Web Browser and all pills within it completely borderless and transparent.",
+        ui_screen_state=uss_zero,
+        failed_lower_self_css="#cmdDrawer { opacity: 1 !important; }",
+        failed_lower_self_reasons=["BLOCKED:ui_target_coverage_verified"],
+    )
+    assert rescued["ok"] is True
+    assert rescued["council_seat_used"] == "kimi_k3"
+    assert rescued["cross_seat_rescued"] is True
+    assert rescued["upward_auto_rescued"] is True
+    assert rescued["last_browser_audit_seen"] is True
+    assert len(seen_calls) == 2
+    assert seen_calls[0][0] == "qwen3_235b" and seen_calls[1][0] == "kimi_k3"
+    assert "UPWARD AUTO-RESCUE FROM LOWER SELF" in seen_calls[0][1]

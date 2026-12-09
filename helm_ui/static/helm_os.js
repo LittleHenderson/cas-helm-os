@@ -1341,17 +1341,90 @@
       if (helmDeviceLocked) { whisper.textContent = "Device locked — scan your face or verify biometrics to unlock."; return; }
       closeV5eModal();
     };
-    function openV5eCard(title, subtitle) {
+    function openV5eCard(title, subtitle, modalKind) {
       stopV5eCamera();
       v5eTitle.textContent = title;
       v5eSub.textContent = subtitle || "";
       while (v5eBody.firstChild) v5eBody.removeChild(v5eBody.firstChild);
+      const mk = String(modalKind || (String(title || "").toUpperCase().includes("BROWSER") ? "browser" : "card"));
+      v5eModal.dataset.modalKind = mk;
+      v5eModal.classList.toggle("helm-browser-modal", mk === "browser");
       v5eModal.classList.add("open");
     }
+    function _inferHelmRole(el, styleCss) {
+      const tg = String(el.tagName || "").toLowerCase();
+      const cs = String(styleCss || "").toLowerCase();
+      const cls = String(el.className || "").toLowerCase();
+      if (tg === "input" || tg === "select" || tg === "textarea") return "input";
+      if (cls.includes("pill") || cls.includes("badge") || cls.includes("nv-btn") || cls.includes("shelf-cat-btn") || cs.includes("border-radius:999")) return "pill";
+      if (tg === "button" || tg === "a") return "button";
+      if (cls.includes("modal") || cls.includes("calm-card") || el.getAttribute("role") === "dialog") return "modal";
+      if (cls.includes("drawer") || String(el.id || "").toLowerCase().includes("drawer")) return "drawer";
+      if (cls.includes("card") || cls.includes("tile") || cls.includes("box") || cls.includes("widget") || (cs.includes("border:") && cs.includes("background:"))) return "card";
+      return "";
+    }
+
+    function tagHelmDomRoles(root) {
+      const base = root || document.body;
+      if (!base || typeof base.querySelectorAll !== "function") return;
+      const surfaceMap = [
+        ["#topLeftBrandZone", "top_nav"],
+        ["#topRightZone", "top_right"],
+        ["#osVoiceDock", "voice_dock"],
+        ["#neuralVoiceModal", "voice_studio"],
+        ["#cmdDrawer", "command_bar"],
+        ["#v5eModal", "live_modal"],
+        ["#higherCard", "higher_modal"],
+        ["#syncCard", "sync_modal"],
+        ["#osOrgansDrawer", "organs_drawer"],
+        ["#neuralShelfDrawer", "neural_shelf"],
+        ["#vaultDrawer", "vault_drawer"],
+        ["#lanternDrawer", "lantern_drawer"],
+        ["#helmFloatBubbleWrap", "floating_bubble"],
+        ["#helmBubblePanel", "floating_bubble"],
+        ["#stageShell", "app_stage"],
+        ["#imageStageOverlay", "image_stage"],
+        ["#webResultsBox", "web_results"],
+        ["#helmOrbGallery", "orb_gallery"],
+        ["#txUnifiedGrid", "transcript"],
+        ["#orbBtn", "orb"],
+        ["#helmCustomWidgetsLayer", "custom_widgets"],
+      ];
+      for (const [sel, sname] of surfaceMap) {
+        const el = document.querySelector(sel);
+        if (el) el.setAttribute("data-helm-surface", sname);
+      }
+      const roleRules = [
+        ["#osBrandPill, .os-top-pill, .pill, .helm-browser-pill, .helm-launch-badge, .helm-council-badge, .org-badge, .org-hierarchy-pill, .org-sleep-pill, .shelf-cat-btn, .shelf-card-badge, .nv-btn, #osVoiceDock > a", "pill"],
+        ["button:not([data-helm-role='pill']), .hud-btn, .hb-btn, .helm-launch-btn, .helm-launch-sec, .helm-browser-go, .helm-cw-btn, #cmdGo, #cmdMic, #cmdImgBtn, #v5eClose", "button"],
+        ["input, select, textarea, #cmdInput, #helmBrowserInput, #ghRepoInput, #hudSkin", "input"],
+        ["#v5eModal, #higherCard, #syncCard, #neuralVoiceModal, #imageStageOverlay, #helmOrbGallery, #webResultsBox, .calm-card", "modal"],
+        ["#cmdDrawer, #osOrgansDrawer, #neuralShelfDrawer, #vaultDrawer, #lanternDrawer, #helmBubblePanel", "drawer"],
+        [".helm-launch-card, .helm-video-card, .helm-browser-card, .org-tile, .org-hierarchy-card, .org-sleep-card, .org-tier-box, .org-approval-box, .org-trial-box, .shelf-card, .helm-custom-widget, .helm-morph-audit-badge, #nvNowPlaying, #syncReceiptBox", "card"],
+        ["#stageShell, .os-hud, #mediaStage", "stage"],
+        ["#orbBtn, #orbCanvas, #orbVoiceAura, #helmLearnClock", "orb"],
+        ["#txUnifiedGrid, .tx-turn, .user-turn, .helm-turn, #whisper, #etaLine, #helmEdgeTicker", "transcript"],
+      ];
+      for (const [sel, rname] of roleRules) {
+        try {
+          base.querySelectorAll(sel).forEach((el) => {
+            if (!el.getAttribute("data-helm-role") || rname === "pill") {
+              el.setAttribute("data-helm-role", rname);
+            }
+          });
+        } catch (_) {}
+      }
+    }
+
     function mkEl(tag, text, styleCss) {
       const el = document.createElement(tag);
       if (text !== undefined && text !== null) el.textContent = String(text);
       if (styleCss) el.setAttribute("style", styleCss);
+      const r = _inferHelmRole(el, styleCss);
+      if (r) {
+        el.setAttribute("data-helm-role", r);
+        el.classList.add("helm-os-" + r);
+      }
       return el;
     }
 
@@ -1670,25 +1743,33 @@
     async function openHelmLiveBrowser(initialInput, initialTab) {
       let curTab = String(initialTab || "web").toLowerCase();
       const rawIn = String(initialInput || "").trim();
-      openV5eCard("HELM LIVE WEB BROWSER", "Search the live web, stream YouTube, view verified images, or launch real websites safely.");
+      openV5eCard("HELM LIVE WEB BROWSER", "Search the live web, stream YouTube, view verified images, or launch real websites safely.", "browser");
 
-      const bar = mkEl("div", "", "display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px");
+      const bar = document.createElement("div");
+      bar.className = "helm-browser-bar";
       const inp = document.createElement("input");
+      inp.id = "helmBrowserInput";
+      inp.className = "helm-browser-input";
       inp.type = "text";
       inp.value = rawIn;
       inp.placeholder = "Search anything live or enter a real domain (e.g. wikipedia.org, github.com)...";
-      inp.style.cssText = "flex:1 1 240px;min-width:180px;background:#060a12;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:9px 12px;font-size:13px;outline:none";
-      const goBtn = mkEl("button", "Search / Go", "background:#0ea5e9;color:#020617;border:none;border-radius:10px;padding:9px 15px;font-weight:700;font-size:13px;cursor:pointer");
+      const goBtn = document.createElement("button");
+      goBtn.id = "helmBrowserGo";
+      goBtn.className = "helm-browser-go";
       goBtn.type = "button";
+      goBtn.textContent = "Search / Go";
       bar.appendChild(inp);
       bar.appendChild(goBtn);
       v5eBody.appendChild(bar);
 
-      const tabsRow = mkEl("div", "", "display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px;align-items:center");
+      const tabsRow = document.createElement("div");
+      tabsRow.className = "helm-browser-tabs";
       const tabBtns = {};
       const mkTab = (id, lbl) => {
-        const b = mkEl("button", lbl, "border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid #334155;background:#0b1220;color:#cbd5e1");
+        const b = document.createElement("button");
+        b.className = "helm-browser-pill helm-browser-tab";
         b.type = "button";
+        b.textContent = lbl;
         b.onclick = () => { curTab = id; syncTabs(); if (inp.value.trim()) runBrowserQuery(inp.value.trim()); };
         tabBtns[id] = b;
         tabsRow.appendChild(b);
@@ -1705,7 +1786,9 @@
         ["CAS Lab", "https://caslabai.com"],
       ];
       for (const [ql, qu] of quickSites) {
-        const qa = mkEl("a", ql + " ↗", "border-radius:999px;padding:4px 10px;font-size:11px;text-decoration:none;border:1px solid rgba(56,189,248,.35);background:rgba(14,165,233,.12);color:#7dd3fc");
+        const qa = document.createElement("a");
+        qa.className = "helm-browser-pill helm-browser-quick-pill";
+        qa.textContent = ql + " ↗";
         qa.href = qu; qa.target = "_blank"; qa.rel = "noopener noreferrer";
         tabsRow.appendChild(qa);
       }
@@ -1713,15 +1796,13 @@
 
       const syncTabs = () => {
         for (const [k, btn] of Object.entries(tabBtns)) {
-          const active = (k === curTab);
-          btn.style.background = active ? "#38bdf8" : "#0b1220";
-          btn.style.color = active ? "#020617" : "#cbd5e1";
-          btn.style.borderColor = active ? "#38bdf8" : "#334155";
+          btn.classList.toggle("active", k === curTab);
         }
       };
       syncTabs();
 
-      const out = mkEl("div", "", "max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px");
+      const out = document.createElement("div");
+      out.className = "helm-browser-results";
       v5eBody.appendChild(out);
 
       const runBrowserQuery = async (val) => {
@@ -1733,11 +1814,11 @@
         }
         if (_isValidWebDomainOrUrl(qv) && curTab === "web") {
           const safeUrl = _normalizeSafeUrl(qv);
-          const card = mkEl("div", "", "background:#060a12;border:1px solid rgba(16,185,129,.45);border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap");
+          const card = mkEl("div", "", "display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"); card.className = "helm-browser-card";
           const info = mkEl("div", "", "min-width:0;flex:1");
           info.appendChild(mkEl("div", "Direct Website Ready", "font-size:11px;color:#34d399;font-weight:700;letter-spacing:.04em"));
           info.appendChild(mkEl("div", safeUrl, "font-size:13px;color:#f8fafc;word-break:break-all"));
-          const openA = mkEl("a", "Open Site ↗", "background:#10b981;color:#052e16;font-weight:700;text-decoration:none;border-radius:9px;padding:7px 14px;font-size:12px");
+          const openA = document.createElement("a"); openA.className = "helm-browser-pill helm-browser-open-btn"; openA.textContent = "Open Site ↗";
           openA.href = safeUrl; openA.target = "_blank"; openA.rel = "noopener noreferrer";
           card.appendChild(info); card.appendChild(openA);
           out.appendChild(card);
@@ -1806,7 +1887,7 @@
               return;
             }
             for (const item of rows) {
-              const card = mkEl("div", "", "background:#060a12;border:1px solid #1e293b;border-radius:11px;padding:10px 12px");
+              const card = document.createElement("div"); card.className = "helm-browser-card";
               const link = mkEl("a", String(item.title || item.url || "Result") + " ↗", "color:#38bdf8;font-size:13px;font-weight:700;text-decoration:none;display:block;margin-bottom:3px");
               const _itRaw = String(item.url || "#"); link.href = /^https?:\/\//i.test(_itRaw) ? _itRaw : "#"; link.target = "_blank"; link.rel = "noopener noreferrer";
               card.appendChild(link);
@@ -2660,6 +2741,30 @@
       };
       actions.appendChild(explainBtn);
 
+      const auditInfo = window.__helmLastUiMorphAudit || null;
+      if (auditInfo && morph.active) {
+        const ab = document.createElement("div");
+        const zeroVis = (Number(auditInfo.matched_elements || 0) === 0) || (auditInfo.open_modal_open && Number(auditInfo.open_modal_changed || 0) === 0 && Number(auditInfo.computed_changed || 0) === 0);
+        ab.className = "helm-morph-audit-badge" + (zeroVis ? " warn" : "");
+        if (zeroVis) {
+          ab.textContent = "Browser Audit: 0 live computed styles changed on currently open screen (" + String(auditInfo.matched_rules || 0) + " CSS rules parsed). Click below to report the exact open panel back to HELM.";
+          const fixBtn = document.createElement("button");
+          fixBtn.type = "button";
+          fixBtn.className = "helm-launch-sec";
+          fixBtn.textContent = "Report Unchanged Panel to HELM";
+          fixBtn.onclick = () => {
+            const mt = auditInfo.open_modal_title || "the currently open panel";
+            handleIntent("Browser audit reported 0 computed style changes on " + mt + " (#v5eModal). Please fix the exact selectors for " + mt + " and all pills inside it.");
+          };
+          actions.appendChild(fixBtn);
+        } else {
+          const sampleStr = (Array.isArray(auditInfo.changed_sample) && auditInfo.changed_sample.length)
+            ? (" · updated: " + auditInfo.changed_sample.slice(0, 5).join(", "))
+            : "";
+          ab.textContent = "Browser Verified: " + String(auditInfo.matched_elements || 0) + " DOM nodes matched · " + String(auditInfo.computed_changed || 0) + " live computed styles changed" + sampleStr;
+        }
+        card.appendChild(ab);
+      }
       card.appendChild(actions);
       slotEl.appendChild(card);
       updateTranscriptVisibility();
@@ -2755,7 +2860,24 @@
 
       const active = !!morph.active;
       document.body.classList.toggle("helm-ui-morphed", active);
+      const _snapStyle = (el) => {
+        try {
+          const cs = window.getComputedStyle(el);
+          return [cs.borderTopWidth, cs.borderTopStyle, cs.borderTopColor, cs.backgroundColor, cs.boxShadow, cs.opacity].join("|");
+        } catch (_) { return ""; }
+      };
+      tagHelmDomRoles(document.body);
+      const _probeNodes = Array.from(document.querySelectorAll(
+        "[data-helm-role], [data-helm-surface], #cmdDrawer, #cmdInput, #osBrandPill, .os-top-pill, #v5eModal, #v5eClose, .helm-browser-pill, .helm-launch-card, #osOrgansDrawer, #neuralShelfDrawer, #neuralVoiceModal, #helmBubblePanel"
+      ));
+      const _beforeMap = new Map();
+      for (const el of _probeNodes) _beforeMap.set(el, _snapStyle(el));
+
       let matchedDomCount = 0;
+      let matchedRuleCount = 0;
+      let computedChangedCount = 0;
+      let openModalChanged = 0;
+      const changedTags = [];
       if (helmMorphStyleEl) {
         helmMorphStyleEl.textContent = active ? String(morph.custom_css || "") : "";
         if (active && helmMorphStyleEl.sheet) {
@@ -2763,14 +2885,41 @@
             const seen = new Set();
             for (const rule of Array.from(helmMorphStyleEl.sheet.cssRules || [])) {
               if (rule.selectorText) {
+                matchedRuleCount += 1;
                 document.querySelectorAll(rule.selectorText).forEach((el) => seen.add(el));
               }
             }
             matchedDomCount = seen.size;
+            for (const el of seen) {
+              if (!_beforeMap.has(el)) _beforeMap.set(el, "");
+            }
           } catch (_) {}
         }
       }
+      for (const [el, prevSig] of _beforeMap.entries()) {
+        const afterSig = _snapStyle(el);
+        if (prevSig && afterSig && prevSig !== afterSig) {
+          computedChangedCount += 1;
+          if (v5eModal && (el === v5eModal || v5eModal.contains(el))) openModalChanged += 1;
+          if (changedTags.length < 8) {
+            changedTags.push(el.id ? ("#" + el.id) : (el.className ? ("." + String(el.className).trim().split(/\s+/)[0]) : el.tagName.toLowerCase()));
+          }
+        }
+      }
+      const _modalOpenNow = !!(v5eModal && v5eModal.classList.contains("open"));
+      const _modalTitleNow = _modalOpenNow && v5eTitle ? String(v5eTitle.textContent || "").trim() : "";
       window.__helmLastUiMorphMatchedCount = matchedDomCount;
+      window.__helmLastUiMorphAudit = {
+        active: active,
+        version: Number(morph.version || 0),
+        matched_rules: matchedRuleCount,
+        matched_elements: matchedDomCount,
+        computed_changed: computedChangedCount,
+        open_modal_open: _modalOpenNow,
+        open_modal_title: _modalTitleNow,
+        open_modal_changed: openModalChanged,
+        changed_sample: changedTags,
+      };
 
       const ov = (morph.orb_override && typeof morph.orb_override === "object") ? morph.orb_override : {};
       const orbBtnEl = document.getElementById("orbBtn");
@@ -2942,11 +3091,119 @@
       const cachedMorph = JSON.parse(localStorage.getItem("helm_os_self_ui_morph_v1") || "null");
       if (cachedMorph && cachedMorph.active) applyHelmSelfUiMorph(cachedMorph);
     } catch (_) {}
+    function getLiveUiScreenState() {
+      tagHelmDomRoles(document.body);
+      const openDrawers = [];
+      for (const did of ["osOrgansDrawer", "neuralShelfDrawer", "vaultDrawer", "lanternDrawer", "helmBubblePanel"]) {
+        const el = document.getElementById(did);
+        if (el && el.classList.contains("open")) openDrawers.push("#" + did);
+      }
+      const modalOpen = !!(v5eModal && v5eModal.classList.contains("open"));
+      const openSurfaces = [];
+      const surfaceEls = Array.from(document.querySelectorAll("[data-helm-surface]"));
+      for (const sEl of surfaceEls) {
+        try {
+          const cs = window.getComputedStyle(sEl);
+          const rect = sEl.getBoundingClientRect();
+          const vis = cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity || "1") > 0.02 && rect.width > 0 && rect.height > 0;
+          if (!vis) continue;
+          const sid = sEl.id ? ("#" + sEl.id) : "";
+          const sname = String(sEl.getAttribute("data-helm-surface") || "");
+          let titleTxt = "";
+          if (sEl.id === "v5eModal" && v5eTitle) titleTxt = String(v5eTitle.textContent || "").trim().slice(0, 64);
+          else {
+            const h = sEl.querySelector("h2, strong, .shelf-head, .org-head");
+            if (h) titleTxt = String(h.textContent || "").trim().slice(0, 64);
+          }
+          openSurfaces.push({
+            id: sid,
+            surface: sname,
+            title: titleTxt,
+            role: String(sEl.getAttribute("data-helm-role") || ""),
+            bg: String(cs.backgroundColor || "").slice(0, 48),
+            border: (String(cs.borderTopWidth || "") + " " + String(cs.borderTopStyle || "") + " " + String(cs.borderTopColor || "")).trim().slice(0, 64),
+          });
+          if (openSurfaces.length >= 16) break;
+        } catch (_) {}
+      }
+
+      const visibleControls = [];
+      const controlRoots = [];
+      if (modalOpen && v5eModal) controlRoots.push(v5eModal);
+      for (const did of ["osOrgansDrawer", "neuralShelfDrawer", "vaultDrawer", "lanternDrawer", "helmBubblePanel", "neuralVoiceModal", "cmdDrawer", "topLeftBrandZone"]) {
+        const el = document.getElementById(did);
+        if (el) {
+          try {
+            const cs = window.getComputedStyle(el);
+            if (cs.display !== "none" && Number(cs.opacity || "1") > 0.02) controlRoots.push(el);
+          } catch (_) {}
+        }
+      }
+      const seenCtrl = new Set();
+      for (const rootEl of controlRoots) {
+        for (const cEl of Array.from(rootEl.querySelectorAll("[data-helm-role='pill'], [data-helm-role='button'], [data-helm-role='input'], [data-helm-role='card']"))) {
+          if (seenCtrl.has(cEl)) continue;
+          seenCtrl.add(cEl);
+          try {
+            const cs = window.getComputedStyle(cEl);
+            if (cs.display === "none" || cs.visibility === "hidden") continue;
+            const cls0 = String(cEl.className || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((c) => "." + c).join("");
+            const sel = (cEl.id ? ("#" + cEl.id) : "") + cls0;
+            visibleControls.push({
+              sel: sel.slice(0, 64),
+              role: String(cEl.getAttribute("data-helm-role") || ""),
+              label: String(cEl.textContent || cEl.getAttribute("placeholder") || "").trim().slice(0, 32),
+              border: (String(cs.borderTopWidth || "") + " " + String(cs.borderTopStyle || "")).trim().slice(0, 28),
+              bg: String(cs.backgroundColor || "").slice(0, 36),
+            });
+            if (visibleControls.length >= 36) break;
+          } catch (_) {}
+        }
+        if (visibleControls.length >= 36) break;
+      }
+
+      const roleCounts = {};
+      for (const r of ["pill", "button", "input", "card", "modal", "drawer"]) {
+        roleCounts[r] = document.querySelectorAll("[data-helm-role='" + r + "']").length;
+      }
+
+      return {
+        open_modal: modalOpen,
+        open_modal_kind: modalOpen ? String(v5eModal.dataset.modalKind || "card") : "",
+        open_modal_title: (modalOpen && v5eTitle) ? String(v5eTitle.textContent || "").trim().slice(0, 80) : "",
+        open_drawers: openDrawers,
+        open_surfaces: openSurfaces,
+        visible_controls: visibleControls,
+        role_counts: roleCounts,
+        active_morph_version: Number((helmActiveUiMorph && helmActiveUiMorph.version) || 0),
+        last_browser_audit: window.__helmLastUiMorphAudit || null,
+      };
+    }
+
+    window.__helmCaptureFullDomXRay = getLiveUiScreenState;
+    try {
+      tagHelmDomRoles(document.body);
+      if (typeof MutationObserver === "function" && document.body) {
+        let _roleTagTimer = null;
+        const _domObs = new MutationObserver(() => {
+          if (_roleTagTimer) return;
+          _roleTagTimer = setTimeout(() => {
+            _roleTagTimer = null;
+            tagHelmDomRoles(document.body);
+          }, 40);
+        });
+        _domObs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+      }
+    } catch (_) {}
+
     (async function hydrateHelmSelfUiMorph() {
       try {
         const res = await fetch(api("/api/fwsp_os/ui_morph"), { cache: "no-store" });
         const data = await res.json();
-        if (data && data.ok && data.morph) applyHelmSelfUiMorph(data.morph);
+        const m = (data && data.ok && data.morph && typeof data.morph === "object") ? data.morph : null;
+        if (!m) return;
+        const hasServerMorph = (String(data.source || "") !== "public_sandbox_default") && (Object.keys(m).length > 0);
+        if (hasServerMorph) applyHelmSelfUiMorph(m);
       } catch (_) {}
     })();
 
@@ -3237,7 +3494,7 @@
           const res = await fetch(api("/api/fwsp_os/live_talk"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ utterance: cleanU, voice: selVoice, history: osChatHistory.slice(-10), defer_tts: true }),
+            body: JSON.stringify({ utterance: cleanU, voice: selVoice, history: osChatHistory.slice(-10), defer_tts: true, ui_screen_state: getLiveUiScreenState() }),
           });
           const rawTxt = await res.text();
           try {
@@ -3281,7 +3538,7 @@
 
         if (turnHandle && turnHandle.hEl && String((data && data.brain_backend) || "").startsWith("senior_council:")) {
           const scB = document.createElement("div");
-          scB.style.cssText = "display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border-radius:999px;background:rgba(168,85,247,.16);border:1px solid rgba(192,132,252,.45);color:#e9d5ff;font-size:11px;font-weight:700;letter-spacing:.04em";
+          scB.className = "helm-council-badge";
           const _ag = Number((data && data.active_grade) || 0);
           const _apprLbl = _ag >= 1 ? ("8B BF16 · Grade " + String(_ag)) : "4B BF16";
           scB.textContent = "SENIOR COUNCIL DEFAULT · Qwen3-235B-A22B (Apprentice: " + _apprLbl + " · 100% Parity)";
@@ -3779,11 +4036,8 @@
           if (!hCard) {
             hCard = document.createElement("div");
             hCard.id = "osHierarchyWiringCard";
-            hCard.style.marginTop = "10px";
-            hCard.style.padding = "10px 12px";
-            hCard.style.borderRadius = "10px";
-            hCard.style.border = "1px solid rgba(52,211,153,0.38)";
-            hCard.style.background = "rgba(6,18,28,0.88)";
+            hCard.className = "org-hierarchy-card";
+            hCard.setAttribute("data-helm-role", "card");
             const sleepCard = document.getElementById("osSleepHighGradeCard");
             if (sleepCard && sleepCard.parentNode === drawerEl) {
               drawerEl.insertBefore(hCard, sleepCard);
@@ -3810,12 +4064,8 @@
           hTitle.style.color = "#6ee7b7";
           const hPill = document.createElement("span");
           hPill.textContent = (ht.legacy_ctt_mouth_off !== false ? "Legacy 9.58M Mouth OFF" : "CHECK MOUTH") + " · Law 2=" + String(cjt.law2_beta_eval_locked || "1/1");
-          hPill.style.fontSize = "10px";
-          hPill.style.padding = "2px 7px";
-          hPill.style.borderRadius = "999px";
-          hPill.style.background = "rgba(6,78,59,0.55)";
-          hPill.style.border = "1px solid rgba(52,211,153,0.45)";
-          hPill.style.color = "#d1fae5";
+          hPill.className = "org-hierarchy-pill";
+          hPill.setAttribute("data-helm-role", "pill");
           hHdr.appendChild(hTitle);
           hHdr.appendChild(hPill);
           hCard.appendChild(hHdr);
@@ -3831,7 +4081,7 @@
           };
 
           hCard.appendChild(mkLine(
-            "1. Unity Eye 3-Leaf AndGate: DOM " + String(domSel.ids || 0) + " IDs / " + String(domSel.classes || 0) + " classes · UI pass "
+            "1. Unity Eye 5-Leaf Universal Gate (" + String(ue.universal_ui_vision_surfaces || 12) + " Surfaces · DOM " + String(domSel.ids || 0) + " IDs / " + String(domSel.classes || 0) + " classes) · UI pass "
             + String(ue.ui_morph_passed || 0) + "/" + String(ue.ui_morph_checked || 0)
             + " (repaired " + String(ue.ui_morph_repaired || 0) + ", phantoms blocked " + String(ue.phantom_ui_blocked || 0) + ")",
             "#bae6fd"
@@ -3877,10 +4127,8 @@
           tiersMeta.forEach(([tk, tLabel]) => {
             const tb = ht[tk] || {};
             const box = document.createElement("div");
-            box.style.padding = "6px 8px";
-            box.style.borderRadius = "8px";
-            box.style.background = "rgba(15,23,42,0.75)";
-            box.style.border = "1px solid rgba(148,163,184,0.22)";
+            box.className = "org-tier-box";
+            box.setAttribute("data-helm-role", "card");
             const t1 = document.createElement("div");
             t1.style.fontSize = "10.5px";
             t1.style.fontWeight = "700";
@@ -3912,11 +4160,8 @@
       if (!card) {
         card = document.createElement("div");
         card.id = "osSleepHighGradeCard";
-        card.style.marginTop = "10px";
-        card.style.padding = "10px 12px";
-        card.style.borderRadius = "10px";
-        card.style.border = "1px solid rgba(56,189,248,0.38)";
-        card.style.background = "rgba(8,15,30,0.86)";
+        card.className = "org-sleep-card";
+        card.setAttribute("data-helm-role", "card");
         drawer.appendChild(card);
       }
       try {
@@ -3938,12 +4183,8 @@
         title.style.color = "#7dd3fc";
         const pill = document.createElement("span");
         pill.textContent = "Grade " + String(t.active_grade || 0) + " · " + String(t.active_grade_title || "Apprentice") + " (BF16)";
-        pill.style.fontSize = "10.5px";
-        pill.style.padding = "2px 7px";
-        pill.style.borderRadius = "999px";
-        pill.style.background = "rgba(12,74,110,0.55)";
-        pill.style.border = "1px solid rgba(56,189,248,0.5)";
-        pill.style.color = "#e0f2fe";
+        pill.className = "org-sleep-pill";
+        pill.setAttribute("data-helm-role", "pill");
         hdr.appendChild(title);
         hdr.appendChild(pill);
         card.appendChild(hdr);
@@ -3972,11 +4213,8 @@
           const p = t.pending_human_approval;
           const box = document.createElement("div");
           box.id = "osHighGradeApprovalCard";
-          box.style.marginTop = "8px";
-          box.style.padding = "8px 10px";
-          box.style.borderRadius = "8px";
-          box.style.border = "1px solid rgba(251,191,36,0.65)";
-          box.style.background = "rgba(120,53,15,0.28)";
+          box.className = "org-approval-box";
+          box.setAttribute("data-helm-role", "card");
 
           const pt = document.createElement("div");
           pt.style.fontSize = "11px";
@@ -4037,11 +4275,8 @@
           const tr = t.last_high_grade_trial;
           const tbox = document.createElement("div");
           tbox.id = "osHighGradeTrialCard";
-          tbox.style.marginTop = "8px";
-          tbox.style.padding = "7px 9px";
-          tbox.style.borderRadius = "8px";
-          tbox.style.border = "1px solid rgba(56,189,248,0.42)";
-          tbox.style.background = "rgba(15,23,42,0.72)";
+          tbox.className = "org-trial-box";
+          tbox.setAttribute("data-helm-role", "card");
 
           const tt = document.createElement("div");
           tt.style.fontSize = "10.5px";

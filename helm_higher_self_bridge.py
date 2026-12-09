@@ -572,26 +572,47 @@ def code_ui_morph_via_higher_self(
     user_prompt: str,
     *,
     cog_loop: Any = None,
+    user_request: str = "",
+    history: Optional[List[Dict[str, Any]]] = None,
+    ui_screen_state: Optional[Dict[str, Any]] = None,
+    provider: str = "auto",
+    failed_lower_self_css: str = "",
+    failed_lower_self_reasons: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
-    """Use Higher Self (Qwen3-235B-A22B) to craft /os CSS & widgets governed by real helm_os.html DOM inventory (max 1 bounded repair)."""
+    """Use Multi-Seat Senior Council (Qwen3-235B-A22B + Kimi K3 cross-seat rescue/fallback) to craft /os CSS & widgets
+    with full Universal 12-Surface DOM Vision, live browser pixel audit visibility, upward auto-rescue, and max 1 bounded repair."""
     loop = cog_loop or _ACTIVE_COG_LOOP
     dom_inv: Dict[str, Any] = {}
     if loop is not None and hasattr(loop, "get_dom_inventory"):
         dom_inv = loop.get_dom_inventory()
     elif _HLOG is not None:
         dom_inv = _HLOG.load_helm_os_dom_inventory()
+    prov_req = str(provider or "auto").strip().lower()
+    kimi_ready = bool(os.environ.get("HELM_KIMI_K3_API_KEY", "").strip())
+    kimi_status = "CONFIGURED_LIVE" if kimi_ready else "READY_AWAITING_API_KEY"
+    init_prov = "kimi_k3" if (prov_req == "kimi_k3" and kimi_ready) else "qwen3_235b_bedrock"
+
+    pre_ui: Dict[str, Any] = {}
     if loop is not None and hasattr(loop, "prepare_hierarchy_turn"):
-        loop.prepare_hierarchy_turn(
-            str(user_prompt)[:300],
+        pre_ui = loop.prepare_hierarchy_turn(
+            str(user_request or user_prompt)[:300],
             tier="higher_self_builders",
-            provider_id="qwen3_235b_bedrock",
+            provider_id=init_prov,
             action_mode="modify_own_ui",
             allow_recipe=False,
             allow_cube_recall=False,
+            ui_screen_state=ui_screen_state,
         )
 
     dom_brief = str(dom_inv.get("brief") or "")
-    eff_sys = str(system_prompt) + (f"\n\n{dom_brief}" if dom_brief and dom_brief not in str(system_prompt) else "")
+    vis_line = str(pre_ui.get("universal_ui_vision_line") or "")
+    if not vis_line and _HLOG is not None and hasattr(_HLOG, "format_universal_ui_vision_line"):
+        vis_line = _HLOG.format_universal_ui_vision_line(dom_inv, ui_screen_state, user_text=str(user_request or user_prompt))
+    eff_sys = str(system_prompt)
+    if dom_brief and dom_brief not in eff_sys:
+        eff_sys += f"\n\n{dom_brief}"
+    if vis_line and vis_line not in eff_sys:
+        eff_sys += f"\n\n{vis_line}"
 
     def _parse_spec(raw_txt: str) -> Optional[Dict[str, Any]]:
         j0 = raw_txt.find("{")
@@ -605,17 +626,45 @@ def code_ui_morph_via_higher_self(
             return None
 
     repaired_via_dom_gate = False
+    cross_seat_rescued = False
+    upward_auto_rescued = bool(str(failed_lower_self_css or "").strip() or (failed_lower_self_reasons or []))
     last_dom_audit: Dict[str, Any] = {}
     prompt_cur = str(user_prompt)
+    if upward_auto_rescued:
+        prompt_cur += (
+            f"\n\nUPWARD AUTO-RESCUE FROM LOWER SELF: Lower Self's CSS failed Unity Eye 5-leaf gate "
+            f"(reasons={list(failed_lower_self_reasons or [])}). Broken CSS snippet: {str(failed_lower_self_css or '')[:600]}. "
+            "Produce a clean corrected CSS patch targeting ALL requested surfaces and universal [data-helm-role] selectors."
+        )
+    seat_used = init_prov
 
-    for attempt in range(1, 3):  # Initial + max 1 bounded repair retry
-        res = call_higher_self(
+    def _invoke_council_seat(seat: str, prompt_text: str, temp: float) -> Tuple[Dict[str, Any], str]:
+        if seat == "kimi_k3" and bool(os.environ.get("HELM_KIMI_K3_API_KEY", "").strip()):
+            kr = call_kimi_k3(
+                system_prompt=eff_sys,
+                user_prompt=prompt_text,
+                max_tokens=HIGHER_SELF_MAX_TOKENS,
+                temperature=temp,
+                skip_governance=True,
+            )
+            if kr.get("ok"):
+                return kr, "kimi_k3"
+        br = call_higher_self(
             system_prompt=eff_sys,
-            user_prompt=prompt_cur,
+            user_prompt=prompt_text,
             max_tokens=HIGHER_SELF_MAX_TOKENS,
-            temperature=0.38 if attempt == 1 else 0.18,
+            temperature=temp,
             skip_governance=True,
         )
+        return br, "qwen3_235b_bedrock"
+
+    for attempt in range(1, 3):  # Initial + max 1 bounded repair retry (cross-seat Kimi K3 rescue when configured!)
+        target_seat = init_prov
+        if attempt == 2 and bool(os.environ.get("HELM_KIMI_K3_API_KEY", "").strip()):
+            target_seat = "qwen3_235b_bedrock" if seat_used == "kimi_k3" else "kimi_k3"
+        res, seat_used = _invoke_council_seat(target_seat, prompt_cur, 0.38 if attempt == 1 else 0.18)
+        if attempt == 2 and seat_used != init_prov and res.get("ok"):
+            cross_seat_rescued = True
         if not res.get("ok"):
             return {
                 "ok": False,
@@ -636,6 +685,38 @@ def code_ui_morph_via_higher_self(
         if css_str and _HLOG is not None and dom_inv.get("loaded"):
             last_dom_audit = _HLOG.verify_css_targets_real_dom(css_str, dom_inv, widgets=widgets)
             unmatched = list(last_dom_audit.get("unmatched_selectors") or [])
+            cov_aud = _HLOG.audit_ui_morph_target_and_property_coverage(
+                css_str,
+                user_request=str(user_request or user_prompt),
+                history=history,
+                ui_screen_state=ui_screen_state,
+            )
+            missing_t = list(cov_aud.get("missing_targets") or [])
+            prop_bad = list(cov_aud.get("property_mismatches") or [])
+            if (not last_dom_audit.get("any_matched")) or unmatched or missing_t or prop_bad:
+                if attempt == 1 and (missing_t or prop_bad) and not unmatched and last_dom_audit.get("any_matched"):
+                    miss_desc = "; ".join(f"{m['label']} -> USE {', '.join(m['recommended_selectors'])}" for m in missing_t)
+                    prompt_cur = (
+                        f"{user_prompt}\n\n"
+                        f"UNITY EYE 5-LEAF TARGET/PROPERTY GATE REJECTED YOUR PREVIOUS CSS!\n"
+                        + (f"MISSING REQUIRED TARGET SELECTORS: {miss_desc}\n" if miss_desc else "")
+                        + (f"PROPERTY INTENT MISMATCHES: {prop_bad}\n" if prop_bad else "")
+                        + "You MUST include !important rules on those EXACT required selectors (and preserve prior working styles via mode='merge'). Output ONLY the repaired valid JSON object."
+                    )
+                    repaired_via_dom_gate = True
+                    continue
+                if (missing_t or prop_bad) and attempt >= 2:
+                    if loop is not None and hasattr(loop, "_bump_tier"):
+                        loop._bump_tier("higher_self_builders", "phantom_blocked")
+                    return {
+                        "ok": False,
+                        "error": "ui_target_or_property_coverage_failed",
+                        "missing_targets": missing_t,
+                        "property_mismatches": prop_bad,
+                        "dom_selector_audit": last_dom_audit,
+                        "repaired_via_dom_gate": repaired_via_dom_gate,
+                        "sensor_receipt": res.get("sensor_receipt") or {},
+                    }
             if (not last_dom_audit.get("any_matched")) or unmatched:
                 if attempt == 1:
                     prompt_cur = (
@@ -663,7 +744,12 @@ def code_ui_morph_via_higher_self(
         return {
             "ok": True,
             "spec": spec,
-            "engine": f"higher_self:{HIGHER_SELF_MODEL_ID}",
+            "engine": f"higher_self:{res.get('model_id', HIGHER_SELF_MODEL_ID)}",
+            "council_seat_used": seat_used,
+            "cross_seat_rescued": cross_seat_rescued,
+            "upward_auto_rescued": upward_auto_rescued,
+            "kimi_k3_seat_status": kimi_status,
+            "last_browser_audit_seen": bool(isinstance(ui_screen_state, dict) and isinstance(ui_screen_state.get("last_browser_audit"), dict)),
             "elapsed_ms": res.get("elapsed_ms", 0.0),
             "dom_selector_audit": last_dom_audit,
             "repaired_via_dom_gate": repaired_via_dom_gate,
@@ -1078,6 +1164,7 @@ def call_senior_council(
     skip_governance: bool = False,
     web_grounded: bool = False,
     verified_urls: Any = (),
+    ui_screen_state: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Invoke HELMitized Senior Council with full multi-turn conversation messages (100% Lower-Self organ parity)."""
     prov = str(provider or "auto").strip().lower()
@@ -1098,6 +1185,7 @@ def call_senior_council(
             tier="senior_council",
             provider_id=eff_prov,
             action_mode="chat",
+            ui_screen_state=ui_screen_state,
         )
         inj = list(pre_ctx.get("injected_context_lines") or [])
         if inj:

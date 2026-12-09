@@ -168,6 +168,32 @@
     /* HIGHER-SELF WAIT CARD + BLUETOOTH PEER CARD (ONLY SHOWN WHEN NEEDED) */
     .calm-card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,460px);background:rgba(13,19,32,.97);border:1px solid rgba(56,189,248,.42);border-radius:20px;padding:22px;display:none;z-index:35;box-shadow:0 24px 60px rgba(0,0,0,.85)}
     .calm-card.open{display:block}
+    #v5eModal{width:min(94vw,580px);max-height:84vh;overflow:auto;z-index:60}
+    .helm-browser-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+    .helm-browser-input{flex:1 1 240px;min-width:180px;background:#060a12;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:9px 12px;font-size:13px;outline:none}
+    .helm-browser-go{background:#0ea5e9;color:#020617;border:none;border-radius:10px;padding:9px 15px;font-weight:700;font-size:13px;cursor:pointer}
+    .helm-browser-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px;align-items:center}
+    .helm-browser-pill{border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+    .helm-browser-tab{border:1px solid #334155;background:#0b1220;color:#cbd5e1}
+    .helm-browser-tab.active{background:#38bdf8;color:#020617;border-color:#38bdf8}
+    .helm-browser-quick-pill{padding:4px 10px;font-size:11px;border:1px solid rgba(56,189,248,.35);background:rgba(14,165,233,.12);color:#7dd3fc}
+    .helm-browser-results{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+    .helm-browser-card{background:#060a12;border:1px solid #1e293b;border-radius:12px;padding:10px 12px}
+    .helm-browser-open-btn{background:#10b981;color:#052e16;font-weight:700;text-decoration:none;border-radius:9px;padding:7px 14px;font-size:12px;border:none;cursor:pointer}
+    .helm-council-badge{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border-radius:999px;background:rgba(168,85,247,.16);border:1px solid rgba(192,132,252,.45);color:#e9d5ff;font-size:11px;font-weight:700;letter-spacing:.04em}
+    .helm-morph-audit-badge{margin-top:8px;padding:6px 10px;border-radius:10px;font-size:11.5px;line-height:1.4;font-family:ui-monospace,Consolas,monospace;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);color:#a7f3d0}
+    .helm-morph-audit-badge.warn{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.45);color:#fde68a}
+    #osVoiceDock>a{color:#7dd3fc;text-decoration:none;font-size:11.5px;font-weight:650;padding:4px 11px;border:1px solid rgba(0,212,255,.45);background:rgba(0,212,255,.10);border-radius:999px}
+    #nvNowPlaying{font-size:.8rem;color:#e2e8f0;padding:8px 10px;border-radius:10px;background:#060a12;border:1px solid #1e293b;font-family:monospace}
+    #webResultsBox{display:none;position:fixed;bottom:104px;left:50%;transform:translateX(-50%);width:min(92vw,620px);max-height:30vh;overflow:auto;text-align:left;padding:8px 10px;background:rgba(5,8,15,.94);border:1px solid rgba(56,189,248,.28);border-radius:14px;z-index:24}
+    .org-hierarchy-card{margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(52,211,153,.38);background:rgba(6,18,28,.88)}
+    .org-hierarchy-pill{font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(6,78,59,.55);border:1px solid rgba(52,211,153,.45);color:#d1fae5}
+    .org-tier-box{padding:6px 8px;border-radius:8px;background:rgba(15,23,42,.75);border:1px solid rgba(148,163,184,.22)}
+    .org-sleep-card{margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(56,189,248,.38);background:rgba(8,15,30,.86)}
+    .org-sleep-pill{font-size:10.5px;padding:2px 7px;border-radius:999px;background:rgba(12,74,110,.55);border:1px solid rgba(56,189,248,.5);color:#e0f2fe}
+    .org-approval-box{margin-top:8px;padding:8px 10px;border-radius:8px;border:1px solid rgba(251,191,36,.65);background:rgba(120,53,15,.28)}
+    .org-trial-box{margin-top:8px;padding:7px 9px;border-radius:8px;border:1px solid rgba(56,189,248,.42);background:rgba(15,23,42,.72)}
+    .helm-os-pill,.helm-os-btn,.helm-os-input,.helm-os-card,.helm-os-modal,.helm-os-drawer{box-sizing:border-box}
     .calm-card h2{margin:0 0 8px;font-size:1.05rem;color:var(--acc2)}
     .calm-card p{margin:0 0 14px;font-size:.9rem;color:var(--ink);line-height:1.5}
     .calm-card .mono-box{background:#060a12;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:.76rem;color:#93c5fd;margin-bottom:14px;word-break:break-word}
@@ -464,7 +490,7 @@
         <option value="calm">Voice: Calm · Soothing Reset</option>
       </select>
       <button type="button" id="osVoicesBtn" title="Play Pitch-Verified Original Wakil (104.8 Hz) &amp; Quay2 (164.9 Hz) Masters from FWSP">&#x1F399; Neural Voices</button>
-      <a href="/app" style="color:#7dd3fc;text-decoration:none;font-size:11.5px;font-weight:650;padding:4px 11px;border:1px solid rgba(0,212,255,.45);background:rgba(0,212,255,.10);border-radius:999px">Cockpit Studio &#x2197;</a>
+      <a href="/app">Cockpit Studio &#x2197;</a>
       <button type="button" id="osGpuBtn" style="display:none" title="Start or Stop Local AWS Live GPU">&#x26A1; Start Live GPU</button>
     </div>
   </div>
@@ -486,7 +512,7 @@
     <div class="nv-chip-row" id="nv4bRow"></div>
     <div id="nvKokoroLabel" style="font-size:.76rem;color:#fbbf24;font-family:monospace;font-weight:700">3. KOKORO-82M 24/7 LIVE STUDIO VOICES (0 GPU)</div>
     <div class="nv-chip-row" id="nvKokoroRow"></div>
-    <div id="nvNowPlaying" style="font-size:.8rem;color:#e2e8f0;padding:8px 10px;border-radius:10px;background:#060a12;border:1px solid #1e293b;font-family:monospace">Click any voice button above to stream bit-exact audio recalled from HELM neural weights.</div>
+    <div id="nvNowPlaying">Click any voice button above to stream bit-exact audio recalled from HELM neural weights.</div>
   </section>
 
   <!-- PURE PITCH-BLACK ZERO-ICON CALM SURFACE -->
@@ -518,7 +544,7 @@
     <div id="whisper" aria-live="polite"></div>
     <div id="etaLine"></div>
     <div id="helmCustomWidgetsLayer" aria-label="HELM Self-Coded Persistent Widgets"></div>
-    <div id="webResultsBox" style="display:none;position:fixed;bottom:104px;left:50%;transform:translateX(-50%);width:min(92vw,620px);max-height:30vh;overflow:auto;text-align:left;padding:8px 10px;background:rgba(5,8,15,.94);border:1px solid rgba(56,189,248,.28);border-radius:14px;z-index:24"></div>
+    <div id="webResultsBox"></div>
   </main>
 
   <!-- ULTRA-SLOW LEFT-TO-RIGHT FADING TICKER (ONLY TEXT ON SCREEN AT REST!) -->
@@ -572,7 +598,7 @@
 
 
   <!-- V5E ON-DEMAND PILLARS 1-4 MODAL (0 ICONS ON BOOT; OPENS ONLY WHEN ASKED: FACE UNLOCK, VAULT, TRASH->REMAKE, WEB TRAVEL, SPEC LEDGER) -->
-  <section id="v5eModal" class="calm-card" role="dialog" aria-label="HELM OS Live Control Card" style="width:min(94vw,580px);max-height:84vh;overflow:auto;z-index:60">
+  <section id="v5eModal" class="calm-card" role="dialog" aria-label="HELM OS Live Control Card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
       <strong id="v5eTitle" style="color:#34d399;font-size:.98rem;font-family:monospace">HELM OS</strong>
       <button type="button" class="hud-btn calm" id="v5eClose">Close</button>
@@ -673,6 +699,6 @@
   </div>
 
 
-  <script src="/static/helm_os.js?v=20261209c"></script>
+  <script src="/static/helm_os.js?v=20261209e"></script>
 </body>
 </html>

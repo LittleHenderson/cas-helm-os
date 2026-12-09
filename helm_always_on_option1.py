@@ -921,7 +921,7 @@ class Option1AlwaysOnOrchestrator:
             "spend_reserved_usd": round(est_wake_usd, 6),
         }
 
-    def talk_turn(self, *, utterance: str, voice: str = "george", client_ip: str = "127.0.0.1", history: Optional[List[Dict[str, str]]] = None, defer_tts: bool = False, allow_gpu_gateway: Optional[bool] = None) -> Dict[str, Any]:
+    def talk_turn(self, *, utterance: str, voice: str = "george", client_ip: str = "127.0.0.1", history: Optional[List[Dict[str, str]]] = None, defer_tts: bool = False, allow_gpu_gateway: Optional[bool] = None, ui_screen_state: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         ok, code, msg, meta = self.guard.check_and_record(client_ip, utterance)
         if not ok:
             return {"ok": False, "http_status": code, "error": msg, **meta}
@@ -1053,6 +1053,8 @@ class Option1AlwaysOnOrchestrator:
                     "history": (history or [])[-16:],
                     "skip_tts": bool(defer_tts),
                 }
+                if isinstance(ui_screen_state, dict):
+                    gw_payload["ui_screen_state"] = ui_screen_state
                 if video_ctx:
                     gw_payload["web_context"] = (
                         video_ctx

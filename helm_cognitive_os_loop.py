@@ -629,15 +629,15 @@ class HelmCognitiveOSLoop:
                 nxt["summary"] = "No earlier UI change in history — restored default Obsidian Calm UI."
         else:
             # Snapshot current active state for instant Undo
-            snap = {k: cur.get(k) for k in ("version", "active", "theme_name", "summary", "custom_css", "orb_override", "ticker_text", "widgets", "updated_at_utc")}
+            snap = {k: cur.get(k) for k in ("version", "active", "theme_name", "summary", "user_request", "custom_css", "orb_override", "ticker_text", "widgets", "updated_at_utc")}
             hist.append(snap)
             hist = hist[-8:]
 
             new_css = _repair_and_expand_os_ui_css(str(custom_css or "").strip(), user_request=user_request)
             if m == "merge" and cur.get("custom_css") and new_css:
                 prev_css = _repair_and_expand_os_ui_css(str(cur.get("custom_css")).strip())
-                # Keep only the most recent 2 prior blocks + new block so stale CSS never piles up or fights new overrides
-                blocks = [b.strip() for b in prev_css.split("/* --- HELM UI Morph Update --- */") if b.strip()][-2:]
+                # Keep up to 6 prior merge blocks so adding browser/modal styling never wipes out earlier #cmdDrawer or top-pill rules
+                blocks = [b.strip() for b in prev_css.split("/* --- HELM UI Morph Update --- */") if b.strip()][-6:]
                 blocks.append(new_css)
                 merged_css = "\n/* --- HELM UI Morph Update --- */\n".join(blocks)[-12000:]
             elif m == "merge" and not new_css:
@@ -708,6 +708,7 @@ class HelmCognitiveOSLoop:
                 "active": bool(merged_css or merged_widgets or merged_orb or merged_ticker),
                 "theme_name": str(theme_name or cur.get("theme_name") or "HELM Custom Studio UI").strip()[:64],
                 "summary": str(summary or user_request or "Custom UI/UX coded by HELM").strip()[:360],
+                "user_request": str(user_request or "").strip()[:360],
                 "custom_css": merged_css,
                 "orb_override": merged_orb,
                 "ticker_text": merged_ticker[:120],
@@ -2604,8 +2605,12 @@ class HelmCognitiveOSLoop:
             "dom_selectors_loaded": {
                 "ids": int(self._dom_inventory.get("ids_count", 0)),
                 "classes": int(self._dom_inventory.get("classes_count", 0)),
+                "js_ids": len(self._dom_inventory.get("js_ids") or ()),
+                "js_classes": len(self._dom_inventory.get("js_classes") or ()),
                 "total": int(self._dom_inventory.get("ids_count", 0)) + int(self._dom_inventory.get("classes_count", 0)),
             },
+            "universal_ui_vision_surfaces": 12,
+            "ui_morph_5leaf_gate_active": True,
         }
         wide_recipe_section = {
             "active": bool(self._wide_recipe_book is not None and (HLOG.organ_flag_enabled("HELM_WIDE_RECIPE_COPROCESSOR", "1") if HLOG is not None else True)),
@@ -2974,6 +2979,9 @@ class HelmCognitiveOSLoop:
         morph_result: Optional[Dict[str, Any]] = None,
         os_action: Optional[Dict[str, Any]] = None,
         mode: str = "merge",
+        user_request: str = "",
+        history: Optional[Sequence[Dict[str, Any]]] = None,
+        ui_screen_state: Optional[Dict[str, Any]] = None,
         html_str: str = "",
         syntax_and_valve_verified: bool = False,
         vault_item_id: str = "",
@@ -2981,11 +2989,22 @@ class HelmCognitiveOSLoop:
         tier: str = "lower_self",
         repaired: bool = False,
     ) -> Dict[str, Any]:
-        """Upgrade #1: Post-Execution 3-Leaf AndGate (helm_fractal_recipe) for modify_own_ui & build_live_app."""
+        """Upgrade #1: Post-Execution 5-Leaf AndGate (helm_fractal_recipe) for modify_own_ui & 3-Leaf for build_live_app."""
         am = str(action_mode or "").strip().lower()
         if am == "modify_own_ui":
             self._ui_gate_stats["ui_morph_checked"] += 1
-            ev = HLOG.evaluate_ui_morph_and_gate(morph_result, os_action=os_action, mode=mode) if HLOG is not None else {"status": "SATISFIED", "passed": True, "blocking_reasons": []}
+            ev = (
+                HLOG.evaluate_ui_morph_and_gate(
+                    morph_result,
+                    os_action=os_action,
+                    mode=mode,
+                    user_request=user_request,
+                    history=history,
+                    ui_screen_state=ui_screen_state,
+                )
+                if HLOG is not None
+                else {"status": "SATISFIED", "passed": True, "blocking_reasons": []}
+            )
             if ev.get("passed"):
                 self._ui_gate_stats["ui_morph_passed"] += 1
                 self._bump_tier(tier, "ui_morph_passed")
@@ -3429,6 +3448,26 @@ class HelmCognitiveOSLoop:
         return g_res
 
     # ---- Shared Hierarchy Governance Layer (ALL 5 Tiers — Zero Bypass Loopholes) ----
+    def get_universal_ui_atlas(self, ui_screen_state: Optional[Dict[str, Any]] = None, *, user_text: str = "") -> Dict[str, Any]:
+        """Return complete 12-surface Universal OS UI/UX Atlas + live browser DOM X-Ray for ANY hierarchy tier."""
+        dom_inv = self.get_dom_inventory() if hasattr(self, "get_dom_inventory") else {}
+        vision_line = (
+            HLOG.format_universal_ui_vision_line(dom_inv, ui_screen_state, user_text=user_text)
+            if HLOG is not None and hasattr(HLOG, "format_universal_ui_vision_line")
+            else ""
+        )
+        return {
+            "universal_surfaces": 12,
+            "universal_roles": ["pill", "button", "input", "card", "modal", "drawer", "stage", "orb", "transcript"],
+            "dom_ids_count": int(dom_inv.get("ids_count", 0)),
+            "dom_classes_count": int(dom_inv.get("classes_count", 0)),
+            "js_ids_count": len(dom_inv.get("js_ids") or ()),
+            "js_classes_count": len(dom_inv.get("js_classes") or ()),
+            "semantic_map_brief": str(dom_inv.get("semantic_map_brief") or ""),
+            "live_vision_line": vision_line,
+            "ui_morph_5leaf_gate_active": True,
+        }
+
     def prepare_hierarchy_turn(
         self,
         user_text: str,
@@ -3439,6 +3478,7 @@ class HelmCognitiveOSLoop:
         action_mode: str = "chat",
         allow_recipe: bool = True,
         allow_cube_recall: bool = True,
+        ui_screen_state: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Pre-Hook shared across Lower Self, Senior Council, Higher-Self Builders, and Depth-1 Swarm."""
         t0 = time.perf_counter()
@@ -3465,6 +3505,13 @@ class HelmCognitiveOSLoop:
             injected.append(str(wide_recipe["receipt_line"]))
         if cube_recall.get("hit") and cube_recall.get("context_line"):
             injected.append(str(cube_recall["context_line"]))
+        ui_vision_line = (
+            HLOG.format_universal_ui_vision_line(self.get_dom_inventory(), ui_screen_state, user_text=user_text)
+            if HLOG is not None and hasattr(HLOG, "format_universal_ui_vision_line")
+            else ""
+        )
+        if ui_vision_line:
+            injected.append(ui_vision_line)
 
         return {
             "tier": tier,
@@ -3475,6 +3522,7 @@ class HelmCognitiveOSLoop:
             "cube_recall": cube_recall,
             "dom_inventory_brief": str(cas_audit.get("dom_inventory_brief") or ""),
             "injected_context_lines": injected,
+            "universal_ui_vision_line": ui_vision_line,
             "pre_ms": round((time.perf_counter() - t0) * 1000.0, 4),
         }
 

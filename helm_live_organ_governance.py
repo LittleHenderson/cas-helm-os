@@ -106,9 +106,14 @@ def _extract_css_selector_headers(css_text: str) -> List[str]:
     while i < n:
         ch = src[i]
         if in_str:
-            if ch == "\\":
+            in_hdr = (depth == 0 or (at_nesting_stack and at_nesting_stack[-1]))
+            if ch == "\\" and i + 1 < n:
+                if in_hdr:
+                    buf.append(ch + src[i + 1])
                 i += 2
                 continue
+            if in_hdr:
+                buf.append(ch)
             if ch == in_str:
                 in_str = ""
             i += 1
@@ -183,20 +188,71 @@ def load_helm_os_dom_inventory(html_path: Optional[Path] = None) -> Dict[str, An
                 style_classes_set.add(c_tok)
     style_classes = frozenset(style_classes_set)
 
+    # Also scan sibling helm_os.js for dynamically created IDs & classes (e.g. #helmBrowserInput, .helm-browser-pill)
+    js_ids_set = set()
+    js_classes_set = set()
+    js_cand = resolved.parent / "helm_os.js"
+    if js_cand.is_file():
+        js_txt = js_cand.read_text(encoding="utf-8", errors="replace")
+        for jid in re.findall(r"""\.id\s*=\s*["']([A-Za-z0-9_-]+)["']""", js_txt):
+            js_ids_set.add(jid)
+        for grp in re.findall(r"""\.className\s*=\s*["']([^"']+)["']""", js_txt):
+            for tok in grp.split():
+                if tok.strip():
+                    js_classes_set.add(tok.strip())
+        for grp in re.findall(r"""classList\.(?:add|toggle)\(([^)]+)\)""", js_txt):
+            for tok in re.findall(r"""["']([A-Za-z0-9_-]+)["']""", grp):
+                js_classes_set.add(tok)
+    js_ids = frozenset(js_ids_set)
+    js_classes = frozenset(js_classes_set)
+
     key_ids = [
         "#cmdDrawer", "#cmdInput", "#cmdImgBtn", "#cmdMic", "#cmdGo",
         "#bottomMidZone", "#calmCanvas", "#orbBtn", "#orbCanvas", "#orbVoiceAura",
         "#topLeftBrandZone", "#osBrandPill", "#osOrgansPill", "#osShelfPill",
         "#osVaultPill", "#osLanternPill", "#osBrowserPill", "#osOrgansDrawer",
-        "#neuralShelfDrawer", "#helmFloatBubbleWrap", "#helmFloatBubbleBtn", "#helmBubblePanel",
+        "#neuralShelfDrawer", "#vaultDrawer", "#lanternDrawer",
+        "#v5eModal", "#v5eTitle", "#v5eSub", "#v5eBody", "#v5eClose",
+        "#helmBrowserInput", "#helmBrowserGo",
+        "#helmFloatBubbleWrap", "#helmFloatBubbleBtn", "#helmBubblePanel",
     ]
-    present_key_ids = [s for s in key_ids if s[1:] in ids]
-    key_classes = [".os-top-pill", ".tx-turn", ".user-turn", ".helm-turn", ".pill", ".org-tile", ".shelf-card", ".hb-btn"]
-    present_key_classes = [c for c in key_classes if (c[1:] in classes or c[1:] in style_classes)]
+    all_ids = ids | js_ids
+    all_cls = classes | style_classes | js_classes
+    present_key_ids = [s for s in key_ids if s[1:] in all_ids]
+    key_classes = [
+        ".os-top-pill", ".calm-card", ".helm-browser-modal", ".helm-browser-pill",
+        ".helm-browser-tab", ".helm-browser-quick-pill", ".helm-browser-input",
+        ".helm-browser-go", ".helm-browser-card", ".helm-launch-card",
+        ".helm-launch-sec", ".helm-launch-btn", ".helm-launch-badge",
+        ".helm-council-badge", ".tx-turn", ".user-turn", ".helm-turn",
+        ".pill", ".org-tile", ".org-badge", ".shelf-card", ".shelf-cat-btn", ".hb-btn",
+    ]
+    present_key_classes = [c for c in key_classes if c[1:] in all_cls]
+    semantic_map_brief = (
+        "UNIVERSAL 12-SURFACE OS UI/UX ATLAS (TOTAL VISION & CONTROL — ZERO BLIND SPOTS): "
+        "UNIVERSAL ROLE SELECTORS (hit 100% of static & dynamically added elements across the ENTIRE OS!): "
+        "[data-helm-role='pill'] (ALL pills/badges/tabs/voice-chips everywhere), "
+        "[data-helm-role='button'] (ALL buttons), [data-helm-role='input'] (ALL inputs/selects), "
+        "[data-helm-role='card'] (ALL cards/tiles), [data-helm-role='modal'] (ALL modals/overlays), [data-helm-role='drawer'] (ALL drawers). "
+        "12 OS SURFACES: "
+        "(1) Top Nav: #topLeftBrandZone, #osBrandPill, .os-top-pill, #osOrgansPill, #osShelfPill, #osVaultPill, #osLanternPill, #osBrowserPill; "
+        "(2) Voice Studio & Top-Right Dock: #topRightZone, #osVoiceDock, #osVoiceDock > a, #neuralVoiceModal, .nv-btn, #nvNowPlaying; "
+        "(3) Central 3D Orb: #orbBtn, #orbCanvas, #orbVoiceAura, #helmLearnClock, #helmOrbGallery; "
+        "(4) Transcripts & Whisper: #txUnifiedGrid, .tx-turn, .user-turn, .helm-turn, #whisper, #etaLine, #helmEdgeTicker; "
+        "(5) Bottom Input Box: #bottomMidZone, #cmdDrawer, #cmdInput, #cmdImgBtn, #cmdMic, #cmdGo; "
+        "(6) In-Chat Cards & Badges: .helm-launch-card, .helm-launch-badge, .helm-launch-sec, .helm-launch-btn, .helm-video-card, .helm-council-badge, .helm-morph-audit-badge; "
+        "(7) HELM Live Web Browser & Universal Modals: #v5eModal, .helm-browser-modal, .calm-card, #v5eBody, #v5eClose, .helm-browser-pill, .helm-browser-tab, .helm-browser-tab.active, .helm-browser-quick-pill, .helm-browser-input, #helmBrowserInput, .helm-browser-go, #helmBrowserGo, .helm-browser-card, #higherCard, #syncCard, #syncReceiptBox; "
+        "(8) Cognitive Organs Drawer: #osOrgansDrawer, .org-tile, .org-badge, .org-hierarchy-card, .org-hierarchy-pill, .org-tier-box, .org-sleep-card, .org-sleep-pill, .org-approval-box, .org-trial-box; "
+        "(9) Neural Scroll Shelf: #neuralShelfDrawer, .shelf-card, .shelf-cat-btn, .shelf-card-badge, .shelf-nav-btn; "
+        "(10) Floating 7s Bubble: #helmFloatBubbleWrap, #helmFloatBubbleBtn, #helmBubblePanel, .hb-btn, .hb-open-row, #hbCmdForm; "
+        "(11) Fullscreen Stage, Media, Image Overlay & Web Results: #stageShell, .os-hud, .pill, .hud-btn, .hud-sel, #mediaStage, #imageStageOverlay, #webResultsBox; "
+        "(12) Custom Widgets: #helmCustomWidgetsLayer, .helm-custom-widget, .helm-cw-btn."
+    )
     brief = (
-        f"Verified helm_os.html DOM inventory ({len(ids)} real IDs, {len(classes)} real HTML classes): "
+        f"Verified helm_os.html DOM inventory ({len(ids)} real IDs, {len(classes)} real HTML classes, +{len(js_ids)} JS IDs, +{len(js_classes)} JS classes): "
         f"Primary IDs: {', '.join(present_key_ids)}. "
-        f"Primary classes: {', '.join(present_key_classes)}."
+        f"Primary classes: {', '.join(present_key_classes)}. "
+        f"{semantic_map_brief}"
     )
     return {
         "loaded": True,
@@ -204,9 +260,12 @@ def load_helm_os_dom_inventory(html_path: Optional[Path] = None) -> Dict[str, An
         "ids": ids,
         "classes": classes,
         "style_classes": style_classes,
+        "js_ids": js_ids,
+        "js_classes": js_classes,
         "tags": STANDARD_HTML_TAGS,
         "ids_count": len(ids),
         "classes_count": len(classes),
+        "semantic_map_brief": semantic_map_brief,
         "brief": brief,
     }
 
@@ -228,8 +287,8 @@ def verify_css_targets_real_dom(
             "any_matched": False,
         }
 
-    known_ids = set(dom_inv.get("ids") or ())
-    known_classes = set(dom_inv.get("classes") or ()) | set(dom_inv.get("style_classes") or ())
+    known_ids = set(dom_inv.get("ids") or ()) | set(dom_inv.get("js_ids") or ())
+    known_classes = set(dom_inv.get("classes") or ()) | set(dom_inv.get("style_classes") or ()) | set(dom_inv.get("js_classes") or ())
     known_tags = set(dom_inv.get("tags") or STANDARD_HTML_TAGS)
 
     for w in (widgets or ()):
@@ -252,7 +311,24 @@ def verify_css_targets_real_dom(
     seen_u: set = set()
     tag_matches: List[str] = []
 
+    _VALID_HELM_ROLES = {"pill", "button", "input", "card", "modal", "drawer", "stage", "orb", "transcript"}
+    _VALID_HELM_SURFACES = {
+        "top_nav", "top_right", "voice_dock", "voice_studio", "command_bar", "live_modal",
+        "higher_modal", "sync_modal", "organs_drawer", "neural_shelf", "vault_drawer",
+        "lantern_drawer", "floating_bubble", "app_stage", "image_stage", "web_results",
+        "orb_gallery", "transcript", "orb", "custom_widgets",
+    }
     for hdr in headers:
+        for attr_k, attr_v in re.findall(r"""\[(data-helm-role|data-helm-surface)\s*=\s*["']?([A-Za-z0-9_-]+)["']?\]""", hdr):
+            sel_a = f'[{attr_k}="{attr_v}"]'
+            if (attr_k == "data-helm-role" and attr_v in _VALID_HELM_ROLES) or (attr_k == "data-helm-surface" and attr_v in _VALID_HELM_SURFACES):
+                if sel_a not in seen_m:
+                    seen_m.add(sel_a)
+                    matched.append(sel_a)
+            else:
+                if sel_a not in seen_u:
+                    seen_u.add(sel_a)
+                    unmatched.append(sel_a)
         cleaned = re.sub(r"\[[^\]]*\]", " ", hdr)
         cleaned = re.sub(r"::[A-Za-z_-]+(?:\([^)]*\))?", " ", cleaned)
         cleaned = re.sub(r":[A-Za-z_-]+(?:\([^)]*\))?", lambda m: ":root" if m.group(0).lower() == ":root" else " ", cleaned)
@@ -315,13 +391,305 @@ def ui_morph_state_sha256(morph_state: Optional[Dict[str, Any]]) -> str:
     return _canon_sha256(canon)
 
 
+_FOLLOWUP_UI_COMPLAINT_RX = re.compile(
+    r"\b(?:it\s+was\s+not\s+done|still\s+not\s+done|not\s+done|didn't\s+work|did\s+not\s+work|"
+    r"nothing\s+changed|still\s+there|no\s+line\s+at\s+all|still\s+has\s+a\s+border|"
+    r"browser\s+audit\s+reported\s+0|try\s+again|still\s+visible|not\s+transparent|not\s+borderless)\b",
+    re.IGNORECASE,
+)
+
+SEMANTIC_UI_TARGET_RULES: Tuple[Dict[str, Any], ...] = (
+    {
+        "target_id": "live_web_browser_modal",
+        "label": "HELM Live Web Browser modal container",
+        "trigger_rx": re.compile(r"\b(?:live\s+web\s+browser|web\s+browser|browser\s+(?:modal|card|window|popup|box|panel))\b", re.IGNORECASE),
+        "any_of_selectors": ("#v5eModal", ".helm-browser-modal", ".calm-card", '[data-helm-role="modal"]', "[data-helm-role='modal']"),
+        "recommended_selectors": ("#v5eModal", ".helm-browser-modal", "#v5eBody", "#v5eClose"),
+    },
+    {
+        "target_id": "live_web_browser_pills",
+        "label": "pills & controls inside HELM Live Web Browser",
+        "trigger_rx": re.compile(
+            r"(?:\b(?:live\s+web\s+browser|web\s+browser|browser\s+(?:modal|card|window|popup|panel))\b[\s\S]{0,90}\b(?:pill|pills|tab|tabs|button|buttons|within\s+it|inside\s+it|everything|all)\b|"
+            r"\b(?:pill|pills|tab|tabs|button|buttons)\b[\s\S]{0,60}\b(?:live\s+web\s+browser|web\s+browser|browser\s+(?:modal|card|window))\b)",
+            re.IGNORECASE,
+        ),
+        "any_of_selectors": (".helm-browser-pill", ".helm-browser-tab", ".helm-browser-quick-pill", "#v5eBody button", "#v5eBody a", "#v5eModal button", "#v5eModal a", '[data-helm-role="pill"]', "[data-helm-role='pill']"),
+        "recommended_selectors": (".helm-browser-pill", ".helm-browser-tab", ".helm-browser-tab.active", ".helm-browser-quick-pill", ".helm-browser-input", "#helmBrowserInput", ".helm-browser-go", "#helmBrowserGo", "#v5eClose"),
+    },
+    {
+        "target_id": "text_box_input",
+        "label": "bottom message text box / command bar",
+        "trigger_rx": re.compile(r"\b(?:text\s*box|input\s*(?:box|bar|field)|chat\s*box|command\s*(?:bar|drawer)|message\s*box|box\s+i\s+write)\b", re.IGNORECASE),
+        "any_of_selectors": ("#cmdDrawer", "#cmdInput"),
+        "recommended_selectors": ("#cmdDrawer", "#cmdInput", "#cmdImgBtn", "#cmdMic", "#cmdGo"),
+    },
+    {
+        "target_id": "top_nav_pills",
+        "label": "top navigation label pills",
+        "trigger_rx": re.compile(r"\b(?:top\s+(?:nav\s+)?pills?|label\s+pills?|(?:all\s+pills|every\s+pill)(?!\s+(?:within|inside|in)\b))\b", re.IGNORECASE),
+        "any_of_selectors": (".os-top-pill", "#osBrandPill", "#osOrgansPill"),
+        "recommended_selectors": ("#osBrandPill", ".os-top-pill", "#osOrgansPill", "#osShelfPill", "#osVaultPill", "#osLanternPill", "#osBrowserPill"),
+    },
+    {
+        "target_id": "in_chat_cards",
+        "label": "in-chat morph/launch cards",
+        "trigger_rx": re.compile(r"\b(?:launch\s+card|morph\s+card|chat\s+card|all\s+cards|all\s+containers)\b", re.IGNORECASE),
+        "any_of_selectors": (".helm-launch-card", ".helm-launch-sec", ".helm-launch-badge"),
+        "recommended_selectors": (".helm-launch-card", ".helm-launch-badge", ".helm-launch-sec", ".helm-launch-btn", ".helm-council-badge"),
+    },
+    {
+        "target_id": "organs_drawer",
+        "label": "Organs drawer",
+        "trigger_rx": re.compile(r"\b(?:organs?\s+(?:drawer|panel|window|card))\b", re.IGNORECASE),
+        "any_of_selectors": ("#osOrgansDrawer", ".org-tile", ".org-hierarchy-card", '[data-helm-role="drawer"]'),
+        "recommended_selectors": ("#osOrgansDrawer", ".org-tile", ".org-badge"),
+    },
+    {
+        "target_id": "neural_shelf_drawer",
+        "label": "Neural Scroll Shelf drawer",
+        "trigger_rx": re.compile(r"\b(?:neural\s+(?:scroll\s+)?shelf|shelf\s+(?:drawer|panel|cards?))\b", re.IGNORECASE),
+        "any_of_selectors": ("#neuralShelfDrawer", ".shelf-card", ".shelf-cat-btn", '[data-helm-role="drawer"]'),
+        "recommended_selectors": ("#neuralShelfDrawer", ".shelf-card", ".shelf-cat-btn", ".shelf-card-badge"),
+    },
+    {
+        "target_id": "floating_bubble",
+        "label": "7-second Floating HELM Bubble & switcher panel",
+        "trigger_rx": re.compile(r"\b(?:floating\s+bubble|helm\s+bubble|bubble\s+(?:panel|button|menu))\b", re.IGNORECASE),
+        "any_of_selectors": ("#helmFloatBubbleWrap", "#helmFloatBubbleBtn", "#helmBubblePanel", ".hb-btn"),
+        "recommended_selectors": ("#helmFloatBubbleWrap", "#helmFloatBubbleBtn", "#helmBubblePanel", ".hb-btn", ".hb-open-row"),
+    },
+    {
+        "target_id": "voice_studio_modal",
+        "label": "Neural Voice Studio modal & voice chips",
+        "trigger_rx": re.compile(r"\b(?:voice\s+(?:studio|modal|picker|dock|panel|chips?|buttons?)|brain\s+voices)\b", re.IGNORECASE),
+        "any_of_selectors": ("#neuralVoiceModal", "#osVoiceDock", ".nv-btn", "#nvNowPlaying", '[data-helm-role="modal"]'),
+        "recommended_selectors": ("#neuralVoiceModal", "#osVoiceDock", ".nv-btn", "#nvNowPlaying"),
+    },
+    {
+        "target_id": "stage_hud_and_overlays",
+        "label": "App Stage HUD, Image Overlay & Web Results box",
+        "trigger_rx": re.compile(r"\b(?:app\s+stage|stage\s+hud|media\s+stage|image\s+(?:stage|overlay)|web\s+results?\s+box|orb\s+gallery)\b", re.IGNORECASE),
+        "any_of_selectors": ("#stageShell", ".os-hud", ".hud-btn", "#imageStageOverlay", "#webResultsBox", "#helmOrbGallery"),
+        "recommended_selectors": ("#stageShell", ".os-hud", ".pill", ".hud-btn", "#imageStageOverlay", "#webResultsBox", "#helmOrbGallery"),
+    },
+    {
+        "target_id": "universal_all_pills_os",
+        "label": "every pill across the entire OS",
+        "trigger_rx": re.compile(r"\b(?:every\s+pill\s+(?:across|in|on)|all\s+pills\s+(?:across|everywhere|in\s+the\s+entire|on\s+the\s+entire|in\s+the\s+os)|entire\s+os|whole\s+(?:os|ui|interface)|everything\s+(?:on\s+(?:the\s+)?screen|borderless|transparent))\b", re.IGNORECASE),
+        "any_of_selectors": ('[data-helm-role="pill"]', "[data-helm-role='pill']", ".helm-browser-pill"),
+        "recommended_selectors": ('[data-helm-role="pill"]', '[data-helm-role="card"]', '[data-helm-role="modal"]', '[data-helm-role="drawer"]', '[data-helm-role="input"]', '[data-helm-role="button"]', "#v5eModal", "#cmdDrawer", ".os-top-pill", ".helm-browser-pill"),
+    },
+)
+
+
+def _extract_css_rule_blocks(css_text: str) -> List[Tuple[str, str]]:
+    """Return list of (selector_header, declarations_body) pairs from CSS outside comments."""
+    src = re.sub(r"/\*[\s\S]*?\*/", " ", str(css_text or ""))
+    out: List[Tuple[str, str]] = []
+    hdr_buf: List[str] = []
+    body_buf: List[str] = []
+    depth = 0
+    in_str = ""
+    i = 0
+    n = len(src)
+    while i < n:
+        ch = src[i]
+        if in_str:
+            if ch == "\\" and i + 1 < n:
+                if depth >= 1:
+                    body_buf.append(ch + src[i + 1])
+                i += 2
+                continue
+            if ch == in_str:
+                in_str = ""
+            if depth >= 1:
+                body_buf.append(ch)
+            else:
+                hdr_buf.append(ch)
+            i += 1
+            continue
+        if ch in ('"', "'"):
+            in_str = ch
+            if depth >= 1:
+                body_buf.append(ch)
+            else:
+                hdr_buf.append(ch)
+            i += 1
+            continue
+        if ch == "{":
+            if depth == 0:
+                body_buf = []
+            else:
+                body_buf.append(ch)
+            depth += 1
+            i += 1
+            continue
+        if ch == "}":
+            depth = max(0, depth - 1)
+            if depth == 0:
+                hdr = "".join(hdr_buf).strip()
+                body = "".join(body_buf).strip()
+                if hdr and not hdr.startswith("@"):
+                    out.append((hdr, body))
+                hdr_buf = []
+                body_buf = []
+            else:
+                body_buf.append(ch)
+            i += 1
+            continue
+        if depth == 0:
+            hdr_buf.append(ch)
+        else:
+            body_buf.append(ch)
+        i += 1
+    return out
+
+
+def build_effective_ui_request(
+    user_request: str,
+    history: Optional[Sequence[Dict[str, Any]]] = None,
+    ui_screen_state: Optional[Dict[str, Any]] = None,
+) -> str:
+    """Combine user_request with recent user UI context when handling follow-ups like 'it was not done'."""
+    cur = str(user_request or "").strip()
+    parts = [cur] if cur else []
+    is_followup = bool(_FOLLOWUP_UI_COMPLAINT_RX.search(cur)) or len(cur.split()) <= 6
+    if is_followup and history:
+        prior_users = [
+            str(m.get("content") or "").strip()
+            for m in reversed(list(history))
+            if isinstance(m, dict) and str(m.get("role") or "").lower() == "user" and str(m.get("content") or "").strip()
+        ]
+        for pu in prior_users[:3]:
+            if pu.lower() != cur.lower():
+                parts.append(pu)
+    if isinstance(ui_screen_state, dict) and ui_screen_state.get("open_modal"):
+        mt = str(ui_screen_state.get("open_modal_title") or "").strip()
+        if mt and is_followup:
+            parts.append(mt)
+    return " | ".join(parts)
+
+
+def audit_ui_morph_target_and_property_coverage(
+    css_text: str,
+    *,
+    user_request: str = "",
+    history: Optional[Sequence[Dict[str, Any]]] = None,
+    ui_screen_state: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Verify CSS actually targets every UI component Wakil named AND applies the requested visual property intent."""
+    eff_req = build_effective_ui_request(user_request, history=history, ui_screen_state=ui_screen_state)
+    rules = _extract_css_rule_blocks(css_text)
+    required_targets: List[Dict[str, Any]] = []
+    for spec in SEMANTIC_UI_TARGET_RULES:
+        if spec["trigger_rx"].search(eff_req):
+            required_targets.append(spec)
+
+    # Also detect property intent from the combined request
+    wants_borderless = bool(re.search(
+        r"\b(?:borderless|no\s+border|no\s+boarder|remove\s+(?:the\s+)?border|clear\s+(?:the\s+)?border|"
+        r"no\s+line(?:s)?\s+at\s+all|zero\s+border|without\s+(?:any\s+)?border|make\s+(?:those\s+)?lines\s+clear)\b",
+        eff_req,
+        re.IGNORECASE,
+    ))
+    wants_transparent = bool(re.search(
+        r"\b(?:transparent|transparency|see[- ]?through|clear\s+background|translucent|glass|invisible\s+box)\b",
+        eff_req,
+        re.IGNORECASE,
+    ))
+    wants_opaque_border = (not wants_borderless) and bool(re.search(
+        r"\b(?:opaque|solid\s+border|visible\s+border|crisp\s+border)\b",
+        eff_req,
+        re.IGNORECASE,
+    ))
+
+    matched_targets: List[str] = []
+    missing_targets: List[Dict[str, Any]] = []
+    property_mismatches: List[str] = []
+
+    def _rule_matches_any(selector_hdr: str, toks: Tuple[str, ...]) -> bool:
+        for tok in toks:
+            if tok in selector_hdr:
+                return True
+        return False
+
+    # Dynamic Live DOM X-Ray Check: if a specific modal/drawer is open on screen AND user says 'this' / follow-up, ensure its live #id or universal role is covered!
+    if isinstance(ui_screen_state, dict) and (not required_targets) and re.search(r"\b(?:this|here|current|open|it\s+was\s+not\s+done|still\s+not\s+done|nothing\s+changed)\b", eff_req, re.IGNORECASE):
+        for sf in (ui_screen_state.get("open_surfaces") or []):
+            if not isinstance(sf, dict):
+                continue
+            sid = str(sf.get("id") or "").strip()
+            srole = str(sf.get("role") or "").strip()
+            if sid and srole in ("modal", "drawer") and sid not in ("#cmdDrawer",):
+                required_targets.append({
+                    "target_id": f"live_open_{sid.lstrip('#')}",
+                    "label": f"currently open {sf.get('title') or sf.get('surface') or sid} ({sid})",
+                    "any_of_selectors": (sid, f'[data-helm-role="{srole}"]', f"[data-helm-role='{srole}']"),
+                    "recommended_selectors": (sid, f'[data-helm-role="{srole}"]', '[data-helm-role="pill"]', '[data-helm-role="card"]'),
+                })
+
+    for spec in required_targets:
+        tid = spec["target_id"]
+        matching_bodies = [body for hdr, body in rules if _rule_matches_any(hdr, spec["any_of_selectors"])]
+        if not matching_bodies:
+            missing_targets.append({
+                "target_id": tid,
+                "label": spec["label"],
+                "recommended_selectors": list(spec["recommended_selectors"]),
+            })
+            continue
+        matched_targets.append(tid)
+        joined_decl = " ; ".join(matching_bodies).lower()
+        if wants_borderless:
+            has_no_border = bool(re.search(r"border(?:-(?:top|right|bottom|left))?\s*:\s*(?:none|0(?:px)?|transparent)|border-color\s*:\s*transparent", joined_decl))
+            has_solid_border = bool(re.search(r"border\s*:\s*[1-9]\d*(?:\.\d+)?px\s+solid", joined_decl))
+            if (not has_no_border) or has_solid_border:
+                property_mismatches.append(f"{tid}:missing_borderless_declaration")
+        if wants_transparent:
+            has_trans_bg = bool(re.search(r"background(?:-color)?\s*:\s*(?:transparent|none|rgba\([^)]*,\s*0(?:\.0+)?\s*\))", joined_decl))
+            if not has_trans_bg:
+                property_mismatches.append(f"{tid}:missing_transparent_background")
+        if wants_opaque_border:
+            has_solid = bool(re.search(r"border(?:-(?:color|width))?\s*:[^;]*(?:solid|#[0-9a-f]{3,8}|rgba\([^)]*,\s*1(?:\.0+)?\s*\))", joined_decl))
+            kills_border = bool(re.search(r"border\s*:\s*(?:none|0(?:px)?)", joined_decl))
+            if (not has_solid) or kills_border:
+                property_mismatches.append(f"{tid}:contradicts_opaque_border_intent")
+
+    # Even if no specific component regex matched, check global CSS doesn't directly contradict explicit borderless/opaque intent
+    if (not required_targets) and rules:
+        all_decl = " ; ".join(b for _, b in rules).lower()
+        if wants_borderless and re.search(r"border\s*:\s*[1-9]\d*(?:\.\d+)?px\s+solid", all_decl) and not re.search(r"border\s*:\s*(?:none|0)", all_decl):
+            property_mismatches.append("global:contradicts_borderless_intent")
+        if wants_opaque_border and re.search(r"border\s*:\s*(?:none|0(?:px)?)", all_decl) and not re.search(r"border\s*:\s*[1-9]\d*(?:\.\d+)?px\s+solid", all_decl):
+            property_mismatches.append("global:contradicts_opaque_border_intent")
+
+    target_ok = len(missing_targets) == 0
+    prop_ok = len(property_mismatches) == 0
+    return {
+        "effective_request": eff_req[:400],
+        "required_targets": [s["target_id"] for s in required_targets],
+        "matched_targets": matched_targets,
+        "missing_targets": missing_targets,
+        "target_coverage_ok": target_ok,
+        "wants_borderless": wants_borderless,
+        "wants_transparent": wants_transparent,
+        "wants_opaque_border": wants_opaque_border,
+        "property_mismatches": property_mismatches,
+        "property_intent_ok": prop_ok,
+    }
+
+
 def evaluate_ui_morph_and_gate(
     morph_result: Optional[Dict[str, Any]],
     *,
     os_action: Optional[Dict[str, Any]] = None,
     mode: str = "merge",
+    user_request: str = "",
+    history: Optional[Sequence[Dict[str, Any]]] = None,
+    ui_screen_state: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Evaluate Upgrade #1's 3-leaf helm_fractal_recipe.AndGate for modify_own_ui."""
+    """Evaluate Upgrade #1's 5-leaf helm_fractal_recipe.AndGate for modify_own_ui (execution + SHA diff + real DOM + target coverage + property intent)."""
     m_res = morph_result if isinstance(morph_result, dict) else {}
     act = os_action if isinstance(os_action, dict) else {}
     m_mode = str(mode or m_res.get("mode") or "merge").strip().lower()
@@ -340,15 +708,29 @@ def evaluate_ui_morph_and_gate(
     )
     if is_reset_or_undo:
         leaf3_dom = bool(m_res.get("ok"))
+        cov_aud: Dict[str, Any] = {"target_coverage_ok": True, "property_intent_ok": True, "matched_targets": [], "missing_targets": [], "property_mismatches": []}
     elif submitted_css:
         leaf3_dom = bool(dom_aud.get("any_matched")) and len(dom_aud.get("unmatched_selectors") or []) == 0
+        eff_user_req = str(user_request or m_res.get("user_request") or morph_obj.get("user_request") or "").strip()
+        cov_aud = audit_ui_morph_target_and_property_coverage(
+            submitted_css,
+            user_request=eff_user_req,
+            history=history,
+            ui_screen_state=ui_screen_state,
+        )
     else:
         leaf3_dom = bool(has_non_css_mutation)
+        cov_aud = {"target_coverage_ok": True, "property_intent_ok": True, "matched_targets": [], "missing_targets": [], "property_mismatches": []}
+
+    leaf4_target = bool(cov_aud.get("target_coverage_ok", True))
+    leaf5_prop = bool(cov_aud.get("property_intent_ok", True))
 
     facts = {
         "ui_morph_executed": leaf1_exec,
         "ui_state_sha_changed": leaf2_sha,
         "ui_selectors_valid_in_dom": leaf3_dom,
+        "ui_target_coverage_verified": leaf4_target,
+        "ui_property_intent_verified": leaf5_prop,
     }
     if HFR is not None:
         gate = HFR.AndGate(
@@ -356,6 +738,8 @@ def evaluate_ui_morph_and_gate(
                 HFR.LeafGate(key="ui_morph_executed", label="ui_morph_executed"),
                 HFR.LeafGate(key="ui_state_sha_changed", label="ui_state_sha_changed"),
                 HFR.LeafGate(key="ui_selectors_valid_in_dom", label="ui_selectors_valid_in_dom"),
+                HFR.LeafGate(key="ui_target_coverage_verified", label="ui_target_coverage_verified"),
+                HFR.LeafGate(key="ui_property_intent_verified", label="ui_property_intent_verified"),
             ),
             label="UNITY_EYE_UI_MORPH_RECEIPT_GATE",
         )
@@ -376,6 +760,7 @@ def evaluate_ui_morph_and_gate(
         "after_sha": str(m_res.get("after_state_sha256") or ""),
         "matched_selectors": list(dom_aud.get("matched_selectors") or []),
         "unmatched_selectors": list(dom_aud.get("unmatched_selectors") or []),
+        "target_coverage_audit": cov_aud,
     }
 
 
@@ -1229,3 +1614,61 @@ def make_empty_hierarchy_counters() -> Dict[str, Dict[str, int]]:
         "cjt_bank_updates": 0,
     }
     return {tier: dict(template) for tier in HIERARCHY_TIERS}
+
+
+def format_universal_ui_vision_line(
+    dom_inv: Optional[Dict[str, Any]] = None,
+    ui_screen_state: Optional[Dict[str, Any]] = None,
+    *,
+    user_text: str = "",
+) -> str:
+    """Build a concise, zero-bloat Universal UI/UX Vision context line for ANY hierarchy tier (Lower Self, Senior Council, Builders, Swarm)."""
+    uss = ui_screen_state if isinstance(ui_screen_state, dict) else {}
+    open_surfs = [sf for sf in (uss.get("open_surfaces") or []) if isinstance(sf, dict)]
+    has_open_overlay = bool(
+        uss.get("open_modal")
+        or (uss.get("open_drawers") or [])
+        or any(str(sf.get("role") or "") in ("modal", "drawer") and str(sf.get("id") or "") != "#cmdDrawer" for sf in open_surfs)
+    )
+    mentions_ui = bool(re.search(
+        r"\b(?:ui|ux|screen|interface|border|boarder|pill|pills|modal|drawer|browser|transparent|opaque|theme|style|css|color|button|text\s*box|input\s*box|card|orb|shelf|organs|bubble|voice\s+studio|morph|not\s+done)\b",
+        str(user_text or ""),
+        re.IGNORECASE,
+    ))
+    last_aud = uss.get("last_browser_audit") if isinstance(uss.get("last_browser_audit"), dict) else None
+    zero_pixel_rescue = bool(
+        last_aud is not None
+        and last_aud.get("active")
+        and int(last_aud.get("computed_changed", 0)) == 0
+        and (bool(last_aud.get("open_modal_open")) or int(last_aud.get("matched_elements", 0)) == 0)
+    )
+    if not has_open_overlay and not mentions_ui and not zero_pixel_rescue:
+        return ""
+    parts: List[str] = ["[UNIVERSAL_OS_UI_VISION]"]
+    if last_aud is not None and (mentions_ui or has_open_overlay or zero_pixel_rescue):
+        aud_tag = (
+            f"LastBrowserAudit(v={int(last_aud.get('version', 0))},"
+            f"matched={int(last_aud.get('matched_elements', 0))},"
+            f"computed_changed={int(last_aud.get('computed_changed', 0))},"
+            f"open_modal_changed={int(last_aud.get('open_modal_changed', 0))})"
+        )
+        if zero_pixel_rescue:
+            aud_tag += " ZERO_LIVE_PIXEL_CHANGE_RESCUE_NEEDED"
+        parts.append(aud_tag)
+    if uss.get("open_modal"):
+        parts.append(f"OpenModal={uss.get('open_modal_title') or 'Modal'} (#v5eModal, kind={uss.get('open_modal_kind') or 'card'})")
+    if uss.get("open_drawers"):
+        parts.append("OpenDrawers=" + ",".join(str(d) for d in (uss.get("open_drawers") or [])[:6]))
+    if open_surfs:
+        sf_brief = "; ".join(
+            f"{sf.get('id') or sf.get('surface')}[role={sf.get('role')},bg={sf.get('bg')},border={sf.get('border')}]"
+            for sf in open_surfs[:6]
+        )
+        parts.append("VisibleSurfaces={" + sf_brief + "}")
+    vis_ctrls = [c for c in (uss.get("visible_controls") or []) if isinstance(c, dict)]
+    if vis_ctrls and mentions_ui:
+        ct_brief = "; ".join(f"{c.get('sel')}({c.get('role')}:'{c.get('label')}',border={c.get('border')})" for c in vis_ctrls[:10])
+        parts.append("VisibleControls={" + ct_brief + "}")
+    if mentions_ui and isinstance(dom_inv, dict) and dom_inv.get("semantic_map_brief"):
+        parts.append("UniversalRoles=[data-helm-role='pill'|'button'|'input'|'card'|'modal'|'drawer']")
+    return " | ".join(parts)

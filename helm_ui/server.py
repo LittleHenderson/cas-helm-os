@@ -5024,6 +5024,60 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         voice = str((payload if isinstance(payload, dict) else {}).get("voice") or "george").strip()
         hist = (payload if isinstance(payload, dict) else {}).get("history")
         defer_tts = bool((payload if isinstance(payload, dict) else {}).get("defer_tts", False))
+        raw_uss = (payload if isinstance(payload, dict) else {}).get("ui_screen_state")
+        ui_screen_state: Optional[Dict[str, Any]] = None
+        if isinstance(raw_uss, dict):
+            open_surfs_clean = []
+            for sf in (raw_uss.get("open_surfaces") or [])[:16]:
+                if isinstance(sf, dict):
+                    open_surfs_clean.append({
+                        "id": str(sf.get("id") or "")[:48],
+                        "surface": str(sf.get("surface") or "")[:32],
+                        "title": str(sf.get("title") or "")[:64],
+                        "role": str(sf.get("role") or "")[:24],
+                        "bg": str(sf.get("bg") or "")[:48],
+                        "border": str(sf.get("border") or "")[:64],
+                    })
+            vis_ctrls_clean = []
+            for ct in (raw_uss.get("visible_controls") or [])[:36]:
+                if isinstance(ct, dict):
+                    vis_ctrls_clean.append({
+                        "sel": str(ct.get("sel") or "")[:64],
+                        "role": str(ct.get("role") or "")[:24],
+                        "label": str(ct.get("label") or "")[:32],
+                        "border": str(ct.get("border") or "")[:28],
+                        "bg": str(ct.get("bg") or "")[:36],
+                    })
+            role_cnts_clean = {}
+            if isinstance(raw_uss.get("role_counts"), dict):
+                for rk in ("pill", "button", "input", "card", "modal", "drawer"):
+                    if rk in raw_uss["role_counts"]:
+                        role_cnts_clean[rk] = int(raw_uss["role_counts"].get(rk) or 0)
+            raw_aud = raw_uss.get("last_browser_audit")
+            last_aud_clean = None
+            if isinstance(raw_aud, dict):
+                last_aud_clean = {
+                    "active": bool(raw_aud.get("active", False)),
+                    "version": int(raw_aud.get("version") or 0),
+                    "matched_rules": int(raw_aud.get("matched_rules") or 0),
+                    "matched_elements": int(raw_aud.get("matched_elements") or 0),
+                    "computed_changed": int(raw_aud.get("computed_changed") or 0),
+                    "open_modal_open": bool(raw_aud.get("open_modal_open", False)),
+                    "open_modal_title": str(raw_aud.get("open_modal_title") or "")[:80],
+                    "open_modal_changed": int(raw_aud.get("open_modal_changed") or 0),
+                    "changed_sample": [str(x)[:40] for x in (raw_aud.get("changed_sample") or []) if isinstance(x, str)][:8],
+                }
+            ui_screen_state = {
+                "open_modal": bool(raw_uss.get("open_modal", False)),
+                "open_modal_kind": str(raw_uss.get("open_modal_kind") or "")[:32],
+                "open_modal_title": str(raw_uss.get("open_modal_title") or "")[:80],
+                "open_drawers": [str(x)[:32] for x in (raw_uss.get("open_drawers") or []) if isinstance(x, str)][:8],
+                "open_surfaces": open_surfs_clean,
+                "visible_controls": vis_ctrls_clean,
+                "role_counts": role_cnts_clean,
+                "active_morph_version": int(raw_uss.get("active_morph_version") or 0),
+                "last_browser_audit": last_aud_clean,
+            }
         allow_gw = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request) or (os.environ.get("HELM_PUBLIC_GPU_TALK_ENABLED") == "1")
         if not _acquire_voice_slot(cip):
             return JSONResponse({"ok": False, "error": "Voice/talk capacity busy; please retry shortly."}, status_code=429, headers={"Cache-Control": "no-store", "Retry-After": "3"})
@@ -5037,6 +5091,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                     history=hist if isinstance(hist, list) else None,
                     defer_tts=defer_tts,
                     allow_gpu_gateway=allow_gw,
+                    ui_screen_state=ui_screen_state,
                 ),
                 timeout=45.0,
             )
