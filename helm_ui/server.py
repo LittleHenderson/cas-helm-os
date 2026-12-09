@@ -996,13 +996,14 @@ def create_app(bridge: Optional[HelmBridge] = None, *, lan_token: Optional[str] 
         return False
 
     def _require_owner_auth(request: Request) -> None:
-        """Fail-closed owner authentication guard for privileged Living Vault, media, and mutation routes."""
+        """Fail-closed owner authentication guard in EVERY deployment mode (public, local, and LAN)."""
         if os.environ.get("HELM_PUBLIC_MODE") == "1":
             if not _is_owner_request(request):
                 raise HTTPException(status_code=403, detail="OWNER_AUTH_REQUIRED")
             return
-        admin_tok = (os.environ.get("HELM_ADMIN_TOKEN") or os.environ.get("HELM_OWNER_APPROVAL_TOKEN") or "").strip()
-        if admin_tok and not _is_owner_request(request):
+        if os.environ.get("HELM_ALLOW_UNAUTH_LOCAL_DEV") == "1":
+            return
+        if not _is_owner_request(request):
             raise HTTPException(status_code=401, detail="OWNER_AUTH_REQUIRED")
 
     def _require_sandbox_session(request: Request) -> None:
@@ -1033,8 +1034,10 @@ def create_app(bridge: Optional[HelmBridge] = None, *, lan_token: Optional[str] 
     async def _no_cache_studio_assets(request: Request, call_next):
         resp = await call_next(request)
         pth = request.url.path or ""
-        if pth in ("/", "/milestones") or pth.startswith("/static/"):
+        if pth in ("/", "/milestones"):
             resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+        elif pth.startswith("/static/") and resp.status_code == 200:
+            resp.headers["Cache-Control"] = "public, max-age=300, must-revalidate"
         return resp
 
     if private_lan_only or lan_token:
@@ -1673,7 +1676,7 @@ def create_app(bridge: Optional[HelmBridge] = None, *, lan_token: Optional[str] 
             return _cl_state
 
     @app.get("/api/chainlink/status")
-    def get_chainlink_status():
+    def get_chainlink_status(request: Request):
         st = _get_chainlink()
         _HCB = st["HCB"]
         _repo_p = Path(__file__).resolve().parents[1]
@@ -1681,11 +1684,17 @@ def create_app(bridge: Optional[HelmBridge] = None, *, lan_token: Optional[str] 
             sys.path.insert(0, str(_repo_p))
         import helm_cas_harness_glass_house as _GH
         import helm_fwsp as _FWSP
+        _show_owner_slate = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
         with _cl_lock:
-            mirror_view = st["hub"].fetch_for_speaker(
-                requester_speaker_id="helm_policy_owner",
-                target_speaker_id="helm_policy_owner",
-            )
+            mirror_cnt = 0
+            slated_pub: List[Dict[str, Any]] = []
+            if _show_owner_slate:
+                mirror_view = st["hub"].fetch_for_speaker(
+                    requester_speaker_id="helm_policy_owner",
+                    target_speaker_id="helm_policy_owner",
+                )
+                mirror_cnt = len(mirror_view.get("events", []))
+                slated_pub = list(st["slated"])[-12:]
             snaps = getattr(st["leaderboard"], "history", [])
             latest_lb = snaps[-1] if snaps else None
             payload = {
@@ -1701,13 +1710,14 @@ def create_app(bridge: Optional[HelmBridge] = None, *, lan_token: Optional[str] 
                 "hotswap_apply_ms": 5.221940,
                 "hotswap_roundtrip_ms": 7.177603,
                 "occupied_bitmap_sha256": st["bank"].occupied_bitmap_sha256(),
-                "mirror_events_count": len(mirror_view.get("events", [])),
-                "slated_topics": list(st["slated"])[-12:],
+                "mirror_events_count": mirror_cnt,
+                "slated_topics_count": len(slated_pub),
+                "slated_topics": slated_pub,
                 "leaderboard": latest_lb,
                 "glass_house": _GH.load_latest_glass_house_status(_repo_p),
                 "fwsp": _FWSP.load_latest_fwsp_status(_repo_p),
             }
-        return JSONResponse(payload)
+        return JSONResponse(payload, headers={"Cache-Control": "no-store"})
 
     @app.post("/api/chainlink/engine", dependencies=[Depends(_require_operator_auth)])
     def switch_chainlink_engine(payload: Dict[str, Any] = Body(...)):
@@ -1799,15 +1809,18 @@ def create_app(bridge: Optional[HelmBridge] = None, *, lan_token: Optional[str] 
         return JSONResponse({"ok": True, "gauge": g.as_dict()})
 
     @app.get("/api/chainlink/leaderboard")
-    def get_chainlink_leaderboard():
+    def get_chainlink_leaderboard(request: Request):
         st = _get_chainlink()
+        _show_owner_slate = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
         with _cl_lock:
             snaps = getattr(st["leaderboard"], "history", [])
+            slated_pub = list(st["slated"])[-12:] if _show_owner_slate else []
             return JSONResponse({
                 "ok": True,
                 "latest": snaps[-1] if snaps else None,
-                "slated_topics": list(st["slated"])[-12:],
-            })
+                "slated_topics_count": len(slated_pub),
+                "slated_topics": slated_pub,
+            }, headers={"Cache-Control": "no-store"})
 
     # === HELM OS V2 OPEN-MODELS + GLASS-HOUSE LAB ROUTES START ===
     _HELM_EQUIV_RATIO = 72_706_203_648 / 4_022_468_096  # exact 18.075023073595062x
@@ -3704,6 +3717,24 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             )
         return payload, 200
 
+    def _sanitize_public_receipt_dto(obj: Any) -> Any:
+        """Strip build-worker filesystem paths (*_path, saved_files, /home/ubuntu/...) from packaged benchmark receipts."""
+        if isinstance(obj, dict):
+            cleaned: Dict[str, Any] = {}
+            for k, v in obj.items():
+                ks = str(k)
+                if ks in ("saved_files", "vault_dir", "output_dir", "manifest_path", "local_path", "source_path") or ks.endswith("_path"):
+                    continue
+                cleaned[ks] = _sanitize_public_receipt_dto(v)
+            return cleaned
+        if isinstance(obj, list):
+            return [_sanitize_public_receipt_dto(x) for x in obj]
+        import tempfile as _tf_dto
+        _tmp_pfx = _tf_dto.gettempdir().rstrip("/") + "/"
+        if isinstance(obj, str) and (obj.startswith("/home/") or obj.startswith("/root/") or obj.startswith(_tmp_pfx) or obj.startswith("/app/")):
+            return "artifacts/" + obj.rsplit("/", 1)[-1]
+        return obj
+
     @app.get("/api/fwsp_os/catalog")
     def get_fwsp_os_catalog():
         _repo_p = Path(__file__).resolve().parents[1]
@@ -3737,7 +3768,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             "higher_self_stats": higher.stats(),
             "items": items,
             "shannon_capacity_table": _FNOS.shannon_capacity_table(),
-            "benchmark_summary": rdata,
+            "benchmark_summary": _sanitize_public_receipt_dto(rdata),
         })
 
     @app.get("/api/fwsp_os/spinup/{asset_id}")
@@ -4267,8 +4298,8 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         res_p = _repo_p / "docs" / "working" / "run163c_all_3_free_3d_engines_20261205" / "out" / "RUN163C_3D_ENGINES_RESULTS.json"
         if not res_p.is_file():
             return JSONResponse({"ok": True, "ready": False, "status": "Run #163C compiling 3 free 3D engines on AWS..."})
-        res = json.loads(res_p.read_text(encoding="utf-8"))
-        return JSONResponse({"ok": True, "ready": True, **res}, headers={"Cache-Control": "no-store"})
+        res = _sanitize_public_receipt_dto(json.loads(res_p.read_text(encoding="utf-8")))
+        return JSONResponse({"ok": True, "ready": True, **(res if isinstance(res, dict) else {})}, headers={"Cache-Control": "no-store"})
     # === HELM OS V5C SELF-DESIGNED BREATHING ORBS (RUN #160) ROUTES END ===
 
     # === HELM OS V5E PILLARS 1-4 + FACE-SCAN UNLOCK + LIVE TRASH/REMAKE ROUTES START ===
@@ -4681,25 +4712,58 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         res = await asyncio.to_thread(_get_opt1_orch().prewarm_gpu)
         return JSONResponse(res, headers={"Cache-Control": "no-store"})
 
+    _voice_inflight_lock = threading.Lock()
+    _voice_inflight_total = {"count": 0}
+    _voice_inflight_by_ip: Dict[str, int] = {}
+    _VOICE_MAX_GLOBAL_INFLIGHT = 4
+    _VOICE_MAX_PER_IP_INFLIGHT = 2
+
+    def _acquire_voice_slot(cip: str) -> bool:
+        with _voice_inflight_lock:
+            cur_ip = _voice_inflight_by_ip.get(cip, 0)
+            if _voice_inflight_total["count"] >= _VOICE_MAX_GLOBAL_INFLIGHT or cur_ip >= _VOICE_MAX_PER_IP_INFLIGHT:
+                return False
+            _voice_inflight_total["count"] += 1
+            _voice_inflight_by_ip[cip] = cur_ip + 1
+            return True
+
+    def _release_voice_slot(cip: str) -> None:
+        with _voice_inflight_lock:
+            _voice_inflight_total["count"] = max(0, _voice_inflight_total["count"] - 1)
+            nxt = _voice_inflight_by_ip.get(cip, 0) - 1
+            if nxt <= 0:
+                _voice_inflight_by_ip.pop(cip, None)
+            else:
+                _voice_inflight_by_ip[cip] = nxt
+
     @app.post("/api/fwsp_os/live_voice/speak", dependencies=[Depends(_require_sandbox_session)])
     async def api_fwsp_os_live_voice_speak(request: Request):
-        """Layer 1 (24/7 Always-On CPU, $0.00/hr GPU): Kokoro-82M INT8 ONNX live custom-sentence speech."""
+        """Layer 1 (24/7 Always-On CPU, $0.00/hr GPU): Kokoro-82M INT8 ONNX live custom-sentence speech with in-flight & deadline caps."""
         from fastapi.responses import Response
+        import asyncio
         import base64
         payload: Dict[str, Any] = {}
         try:
             payload = await request.json()
-        except Exception:
+        except Exception as _exc:
+            _ = type(_exc).__name__
             payload = {}
         orch = _get_opt1_orch()
-        text = str((payload or {}).get("text") or "").strip()
-        voice = str((payload or {}).get("voice") or "george").strip()
-        fmt = str((payload or {}).get("format") or "json").strip().lower()
-        ok, code, msg, meta = orch.guard.check_and_record(_opt1_client_ip(request), text)
+        cip = _opt1_client_ip(request)
+        text = str((payload if isinstance(payload, dict) else {}).get("text") or "").strip()
+        voice = str((payload if isinstance(payload, dict) else {}).get("voice") or "george").strip()
+        fmt = str((payload if isinstance(payload, dict) else {}).get("format") or "json").strip().lower()
+        ok, code, msg, meta = orch.guard.check_and_record(cip, text)
         if not ok:
             return JSONResponse({"ok": False, "error": msg, **meta}, status_code=code, headers={"Cache-Control": "no-store"})
-        import asyncio
-        res = await asyncio.to_thread(orch.kokoro.synthesize, text, voice=voice)
+        if not _acquire_voice_slot(cip):
+            return JSONResponse({"ok": False, "error": "Voice synthesis busy; please retry shortly."}, status_code=429, headers={"Cache-Control": "no-store", "Retry-After": "3"})
+        try:
+            res = await asyncio.wait_for(asyncio.to_thread(orch.kokoro.synthesize, text, voice=voice), timeout=15.0)
+        except asyncio.TimeoutError:
+            return JSONResponse({"ok": False, "error": "Voice synthesis timed out safely."}, status_code=504, headers={"Cache-Control": "no-store"})
+        finally:
+            _release_voice_slot(cip)
         if not res.get("ok"):
             return JSONResponse(
                 {"ok": False, "fallback_to_vault": True, "error": str(res.get("error") or "Kokoro CPU unavailable"), **meta},
@@ -4725,47 +4789,75 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     @app.post("/api/fwsp_os/live_talk", dependencies=[Depends(_require_sandbox_session)])
     async def api_fwsp_os_live_talk(request: Request):
-        """Unified Option 1 Always-On 24/7 Live Talk (Layer 2 Auto-Wake GPU if configured & under cap, Layer 1 CPU Kokoro-82M 24/7)."""
+        """Unified Option 1 Always-On 24/7 Live Talk (GPU gateway owner-gated in public mode; bounded concurrency & deadline)."""
+        import asyncio
         payload: Dict[str, Any] = {}
         try:
             payload = await request.json()
-        except Exception:
+        except Exception as _exc:
+            _ = type(_exc).__name__
             payload = {}
         orch = _get_opt1_orch()
-        utt = str((payload or {}).get("utterance") or (payload or {}).get("text") or "").strip()
-        voice = str((payload or {}).get("voice") or "george").strip()
-        hist = (payload or {}).get("history")
-        import asyncio
-        defer_tts = bool((payload or {}).get("defer_tts", False))
-        res = await asyncio.to_thread(
-            orch.talk_turn,
-            utterance=utt,
-            voice=voice,
-            client_ip=_opt1_client_ip(request),
-            history=hist if isinstance(hist, list) else None,
-            defer_tts=defer_tts,
-        )
+        cip = _opt1_client_ip(request)
+        utt = str((payload if isinstance(payload, dict) else {}).get("utterance") or (payload if isinstance(payload, dict) else {}).get("text") or "").strip()
+        voice = str((payload if isinstance(payload, dict) else {}).get("voice") or "george").strip()
+        hist = (payload if isinstance(payload, dict) else {}).get("history")
+        defer_tts = bool((payload if isinstance(payload, dict) else {}).get("defer_tts", False))
+        allow_gw = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
+        if not _acquire_voice_slot(cip):
+            return JSONResponse({"ok": False, "error": "Voice/talk capacity busy; please retry shortly."}, status_code=429, headers={"Cache-Control": "no-store", "Retry-After": "3"})
+        try:
+            res = await asyncio.wait_for(
+                asyncio.to_thread(
+                    orch.talk_turn,
+                    utterance=utt,
+                    voice=voice,
+                    client_ip=cip,
+                    history=hist if isinstance(hist, list) else None,
+                    defer_tts=defer_tts,
+                    allow_gpu_gateway=allow_gw,
+                ),
+                timeout=45.0,
+            )
+        except asyncio.TimeoutError:
+            return JSONResponse({"ok": False, "error": "Talk request timed out safely."}, status_code=504, headers={"Cache-Control": "no-store"})
+        finally:
+            _release_voice_slot(cip)
         return JSONResponse(res, status_code=int(res.get("http_status", 200)), headers={"Cache-Control": "no-store"})
 
 
     @app.post("/api/fwsp_os/speak", dependencies=[Depends(_require_sandbox_session)])
     async def api_fwsp_os_speak(request: Request):
-        """Instant live GPU speech endpoint (VoxCPM2 Ultimate Cloning for WAKIL/Quay2/QUAY/Aria + CUDA Kokoro-82M for studio voices)."""
+        """Live speech synthesis (GPU gateway owner-gated in public mode; bounded concurrency, visitor guard, & deadline)."""
+        import asyncio
         payload: Dict[str, Any] = {}
         try:
             payload = await request.json()
-        except Exception:
+        except Exception as _exc:
+            _ = type(_exc).__name__
             payload = {}
         orch = _get_opt1_orch()
-        text_in = str((payload or {}).get("text") or "").strip()
-        voice_in = str((payload or {}).get("voice") or "george").strip()
-        import asyncio
-        res = await asyncio.to_thread(
-            orch.speak_text,
-            text=text_in,
-            voice=voice_in,
-            client_ip=_opt1_client_ip(request),
-        )
+        cip = _opt1_client_ip(request)
+        text_in = str((payload if isinstance(payload, dict) else {}).get("text") or "").strip()
+        voice_in = str((payload if isinstance(payload, dict) else {}).get("voice") or "george").strip()
+        allow_gw = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
+        if not _acquire_voice_slot(cip):
+            return JSONResponse({"ok": False, "error": "Speech capacity busy; please retry shortly."}, status_code=429, headers={"Cache-Control": "no-store", "Retry-After": "3"})
+        try:
+            res = await asyncio.wait_for(
+                asyncio.to_thread(
+                    orch.speak_text,
+                    text=text_in,
+                    voice=voice_in,
+                    client_ip=cip,
+                    allow_gpu_gateway=allow_gw,
+                ),
+                timeout=35.0,
+            )
+        except asyncio.TimeoutError:
+            return JSONResponse({"ok": False, "error": "Speech synthesis timed out safely."}, status_code=504, headers={"Cache-Control": "no-store"})
+        finally:
+            _release_voice_slot(cip)
         return JSONResponse(res, status_code=int(res.get("http_status", 200)), headers={"Cache-Control": "no-store"})
 
     # === HELM FWSP LIVING VAULT EXPLORER ACTION ROUTE ===
@@ -5375,25 +5467,26 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 },
             ])
 
-            # Phase 2 Apprentice On-the-Job Skill Capsules (live from module + GPU)
-            try:
-                import helm_apprentice_forge as _AF
-                for sk in _AF.list_apprentice_skills()[:12]:
-                    cid = str(sk.get("capsule_id") or "")
-                    if not cid:
-                        continue
-                    quiet_slot_capsules.insert(0, {
-                        "id": f"qs:{cid}",
-                        "title": str(sk.get("title") or cid),
-                        "subtitle": f"Apprentice BF16 · {sk.get('o4_engine','O4')} ({sk.get('o4_recall_ms',0)} ms) · 5_MIND Locked",
-                        "badge": "APPRENTICE BF16",
-                        "status": "LIVE",
-                        "kind": "quiet_slot",
-                        "launch_type": "capsule_inspector",
-                        "details": str(sk.get("summary") or "") + f" | SHA-256: {str(sk.get('sha256',''))[:16]} | Teacher: {sk.get('teacher_brain','')}",
-                    })
-            except Exception as _exc:
-                _ = type(_exc).__name__
+            # Phase 2 Apprentice On-the-Job Skill Capsules (owner-scoped ONLY in public mode)
+            if _include_owner_vault:
+                try:
+                    import helm_apprentice_forge as _AF
+                    for sk in _AF.list_apprentice_skills()[:12]:
+                        cid = str(sk.get("capsule_id") or "")
+                        if not cid:
+                            continue
+                        quiet_slot_capsules.insert(0, {
+                            "id": f"qs:{cid}",
+                            "title": str(sk.get("title") or cid),
+                            "subtitle": f"Apprentice BF16 · {sk.get('o4_engine','O4')} ({sk.get('o4_recall_ms',0)} ms) · 5_MIND Locked",
+                            "badge": "APPRENTICE BF16",
+                            "status": "LIVE",
+                            "kind": "quiet_slot",
+                            "launch_type": "capsule_inspector",
+                            "details": str(sk.get("summary") or "") + f" | SHA-256: {str(sk.get('sha256',''))[:16]} | Teacher: {sk.get('teacher_brain','')}",
+                        })
+                except Exception as _exc:
+                    _ = type(_exc).__name__
 
             # Phase 4 GitHub -> Lantern -> FWSP O4 Cartridge Explorer launcher + compiled repos
             fwsp_cartridges.insert(1, {
@@ -5460,10 +5553,23 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         return JSONResponse(_HSB.get_senior_council_status(), headers={"Cache-Control": "no-store"})
 
     @app.get("/api/fwsp_os/apprentice/status")
-    async def api_fwsp_os_apprentice_status():
-        """Phase 2: List Apprentice On-the-Job BF16 Quiet-Slot Skill Capsules & Valve receipts."""
+    async def api_fwsp_os_apprentice_status(request: Request):
+        """Phase 2: Public readiness projection for anonymous visitors; owner-scoped Apprentice Skill Capsules when authenticated."""
         import asyncio
         import helm_apprentice_forge as _AF
+        _owner_view = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
+        if not _owner_view:
+            return JSONResponse(
+                {
+                    "ok": True,
+                    "public_sandbox": True,
+                    "precision": "BF16_FULL_PRECISION_ZERO_CPU_QUANTIZATION",
+                    "offline_autonomy_ready": True,
+                    "skills_count": 0,
+                    "skills": [],
+                },
+                headers={"Cache-Control": "no-store"},
+            )
         gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
         gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
 
@@ -5479,9 +5585,21 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                     _ = type(_exc).__name__
             merged = {}
             for s in gpu_skills + local_skills:
+                if not isinstance(s, dict):
+                    continue
                 cid = str(s.get("capsule_id") or "")
                 if cid:
-                    merged[cid] = s
+                    merged[cid] = {
+                        "capsule_id": cid,
+                        "title": str(s.get("title") or "")[:96],
+                        "summary": str(s.get("summary") or "")[:400],
+                        "precision": str(s.get("precision") or "BF16"),
+                        "sha256": str(s.get("sha256") or "")[:64],
+                        "o4_engine": str(s.get("o4_engine") or "O4"),
+                        "o4_recall_ms": float(s.get("o4_recall_ms") or 0.0),
+                        "teacher_brain": str(s.get("teacher_brain") or "")[:80],
+                        "created_at_utc": str(s.get("created_at_utc") or "")[:40],
+                    }
             return {
                 "ok": True,
                 "precision": "BF16_FULL_PRECISION_ZERO_CPU_QUANTIZATION",

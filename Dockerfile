@@ -31,11 +31,16 @@ RUN pip install --no-cache-dir \
     uvicorn==0.34.2 \
     numpy==2.2.4 \
     pydantic==2.11.3 \
-    onnxruntime \
-    kokoro-onnx
+    onnxruntime==1.32.0 \
+    kokoro-onnx==0.6.1
 
-RUN curl -fsSL https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx -o /app/models/kokoro/kokoro-v1.0.int8.onnx \
-    && curl -fsSL https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin -o /app/models/kokoro/voices-v1.0.bin
+RUN curl -fsSL --max-filesize 110000000 https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx -o /tmp/kokoro-v1.0.int8.onnx \
+    && curl -fsSL --max-filesize 40000000 https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin -o /tmp/voices-v1.0.bin \
+    && printf '%s  %s\n%s  %s\n' \
+        '6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb' '/tmp/kokoro-v1.0.int8.onnx' \
+        'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d' '/tmp/voices-v1.0.bin' | sha256sum -c - \
+    && mv /tmp/kokoro-v1.0.int8.onnx /app/models/kokoro/kokoro-v1.0.int8.onnx \
+    && mv /tmp/voices-v1.0.bin /app/models/kokoro/voices-v1.0.bin
 
 COPY --chown=root:root . /app/
 
@@ -49,4 +54,4 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD python3 -c "import http.client; c=http.client.HTTPConnection('127.0.0.1', 8080, timeout=4); c.request('GET', '/health'); r=c.getresponse(); raise SystemExit(0 if r.status==200 else 1)"
 
-CMD ["uvicorn", "helm_public_cloud_app:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "1", "--proxy-headers", "--forwarded-allow-ips=127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16", "--no-server-header"]
+CMD ["uvicorn", "helm_public_cloud_app:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "1", "--limit-concurrency", "64", "--timeout-keep-alive", "15", "--proxy-headers", "--forwarded-allow-ips=127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16", "--no-server-header"]

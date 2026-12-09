@@ -22,6 +22,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -103,18 +104,44 @@ def _extract_last_int(text: str) -> str:
     return nums[-1] if nums else str(text or "").strip()
 
 
+PINNED_HF_MODEL_COMMITS: Dict[str, str] = {
+    "Qwen/Qwen3-4B-Instruct-2507": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "Qwen/Qwen3-8B": "b968826d9c46dd6066d109eabc6255188de91218",
+}
+
+
+def resolve_pinned_hf_commit(model_id: str) -> str:
+    """Resolve a reviewed immutable 40-hex commit SHA for model_id; reject moving branch/tag revisions."""
+    rev = PINNED_HF_MODEL_COMMITS.get(str(model_id or "").strip(), "")
+    if not re.fullmatch(r"[0-9a-f]{40}", rev):
+        raise ValueError(f"Model {model_id!r} lacks a reviewed immutable 40-hex Hugging Face commit pin.")
+    return rev
+
+
 def _load_bf16_model(model_id: str) -> Tuple[Any, Any, Dict[str, Any]]:
     import torch
+    from huggingface_hub import snapshot_download
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     t0 = time.perf_counter()
-    rev = os.environ.get("HELM_HF_PINNED_REVISION", "main")
-    tok = AutoTokenizer.from_pretrained(model_id, revision=rev, trust_remote_code=False)
+    rev = resolve_pinned_hf_commit(model_id)
+    snap_dir = Path(snapshot_download(repo_id=model_id, revision=rev))
+    manifest_rows = []
+    for fpath in sorted(snap_dir.rglob("*")):
+        if fpath.is_file():
+            manifest_rows.append({"file": fpath.relative_to(snap_dir).as_posix(), "bytes": int(fpath.stat().st_size)})
+    snapshot_manifest_sha256 = hashlib.sha256(
+        json.dumps(manifest_rows, sort_keys=True).encode("utf-8")
+    ).hexdigest()
+
+    tok = AutoTokenizer.from_pretrained(str(snap_dir), revision=rev, local_files_only=True, trust_remote_code=False)
     if tok.pad_token_id is None:
         tok.pad_token = tok.eos_token
     model = AutoModelForCausalLM.from_pretrained(
-        model_id,
+        str(snap_dir),
         revision=rev,
+        local_files_only=True,
+        use_safetensors=True,
         torch_dtype=torch.bfloat16,
         device_map="cuda",
         low_cpu_mem_usage=True,
@@ -126,6 +153,10 @@ def _load_bf16_model(model_id: str) -> Tuple[Any, Any, Dict[str, Any]]:
     vram_total = int(torch.cuda.get_device_properties(0).total_memory)
     return model, tok, {
         "model_id": model_id,
+        "requested_revision": rev,
+        "resolved_revision": rev,
+        "snapshot_file_count": len(manifest_rows),
+        "snapshot_manifest_sha256": snapshot_manifest_sha256,
         "load_seconds": round(time.perf_counter() - t0, 2),
         "param_dtypes": dtypes,
         "strict_bf16_only": (dtypes == ["torch.bfloat16"]),

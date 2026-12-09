@@ -1855,6 +1855,7 @@
       higherCard.classList.remove("open");
       syncCard.classList.remove("open");
       calm.classList.remove("hidden");
+      _rotateStageCapability("untrusted_generated");
       frame.srcdoc = "<!doctype html><html><body style='background:#05080f'></body></html>";
       whisper.textContent = "";
       etaLine.textContent = "";
@@ -2006,6 +2007,7 @@
         };
         calm.classList.add("hidden");
         stage.classList.add("open");
+      _rotateStageCapability("untrusted_generated");
         frame.srcdoc = data.html || "";
         return true;
       } catch (err) {
@@ -2101,6 +2103,7 @@
         };
         calm.classList.add("hidden");
         stage.classList.add("open");
+      _rotateStageCapability("untrusted_generated");
         frame.srcdoc = d.html || "";
         whisper.textContent = "Remade " + (d.title || target) + " live into HELM FWSP weights!";
       } catch (err) {
@@ -2482,6 +2485,7 @@
         };
         calm.classList.add("hidden");
         stage.classList.add("open");
+      _rotateStageCapability("untrusted_generated");
         frame.srcdoc = data.html || "";
       } catch (err) {
         orb.classList.remove("working");
@@ -2627,8 +2631,28 @@
       stage.classList.add("open");
     }
 
-    function openLiveGeneratedAppOnStage(title, htmlStr) {
+    let activeStageRole = "untrusted_generated";
+    let activeStageBridgeCap = "";
+
+    function _rotateStageCapability(role) {
+      activeStageRole = String(role || "untrusted_generated");
+      if (activeStageRole === "trusted_lantern_studio") {
+        const arr = new Uint8Array(16);
+        if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+          window.crypto.getRandomValues(arr);
+        } else {
+          for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+        }
+        activeStageBridgeCap = Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
+      } else {
+        activeStageBridgeCap = "";
+      }
+      return activeStageBridgeCap;
+    }
+
+    function openLiveGeneratedAppOnStage(title, htmlStr, trustedRole) {
       clearMediaStage();
+      const cap = _rotateStageCapability(trustedRole || "untrusted_generated");
       lastLiveGeneratedTitle = String(title || "HELM 4B Live Visual App");
       lastLiveGeneratedHtml = String(htmlStr || "");
       clearWebResultsBox();
@@ -2651,7 +2675,9 @@
       }
       calm.classList.add("hidden");
       stage.classList.add("open");
-      frame.srcdoc = lastLiveGeneratedHtml;
+      frame.srcdoc = (activeStageRole === "trusted_lantern_studio" && cap)
+        ? lastLiveGeneratedHtml.split("__HELM_LANTERN_CAP__").join(cap)
+        : lastLiveGeneratedHtml;
     }
 
     function applyNeuralVoiceSwitch(action) {
@@ -4182,135 +4208,61 @@
       if (frame.contentWindow) frame.contentWindow.postMessage({ type: "helm-os-skin", skin: hudSkin.value }, "*");
     };
 
-    // === HELM FWSP VAULT EXPLORER POSTMESSAGE BRIDGE ===
+    // === HELM CAPABILITY-BOUND TRUSTED LANTERN STUDIO BRIDGE (ALL OWNER VAULT BRIDGES DISABLED FOR GENERATED APPS) ===
     window.addEventListener("message", async (ev) => {
-      if (!frame || ev.source !== frame.contentWindow) return;
+      if (!frame || !frame.contentWindow || ev.source !== frame.contentWindow) return;
       const d = ev.data;
       if (!d || typeof d !== "object") return;
-      // === HELM INTERNAL FWSP LANTERN DIAGNOSTICS STUDIO BRIDGE ===
-      if (d.type === "helm-lantern-bridge" && d.reqId) {
-        const reqId = String(d.reqId);
-        const lAct = String(d.action || "");
-        const pay = (d.payload && typeof d.payload === "object") ? d.payload : {};
-        const sendReply = (resultObj) => {
-          try { if (frame && frame.contentWindow) frame.contentWindow.postMessage({ type: "helm-lantern-reply", reqId: reqId, result: resultObj }, "*"); } catch (_) {}
-        };
-        if (lAct === "open_repaired_app" && pay.html) {
-          openLiveGeneratedAppOnStage(String(pay.title || "HELM App (Lantern Fixed)"), String(pay.html));
-          sendReply({ ok: true });
-          return;
-        }
+      // Generic generated/recalled apps can NEVER invoke any parent bridge or vault API
+      if (activeStageRole !== "trusted_lantern_studio" || !activeStageBridgeCap || d.cap !== activeStageBridgeCap) {
+        return;
+      }
+      if (d.type !== "helm-lantern-bridge" || !d.reqId) return;
+      const reqId = String(d.reqId);
+      const lAct = String(d.action || "").trim().toLowerCase();
+      const pay = (d.payload && typeof d.payload === "object") ? d.payload : {};
+      const sendReply = (resultObj) => {
         try {
-          let htmlToSend = String(pay.html || "");
-          if (lAct === "lantern_diagnose_item" && !htmlToSend && pay.spinup_url) {
-            const sp = String(pay.spinup_url).trim();
-            if (sp.startsWith("/api/fwsp_os/spinup/") || sp === "/api/fwsp_os/r168_fps" || sp.startsWith("/api/fwsp_os/lantern/app")) {
-              try {
-                const sr = await fetch(api(sp), { cache: "no-store" });
-                const sd = await sr.json();
-                if (sd && sd.ok && sd.html) htmlToSend = String(sd.html);
-              } catch (_) {}
-            }
+          if (frame && frame.contentWindow && activeStageRole === "trusted_lantern_studio") {
+            frame.contentWindow.postMessage({ type: "helm-lantern-reply", reqId: reqId, result: resultObj }, "*");
           }
-          const bodyObj = Object.assign({ action: lAct }, pay);
-          if (htmlToSend) bodyObj.html = htmlToSend;
-          const lr = await fetch(api("/api/fwsp_os/vault/action"), {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(bodyObj),
-          });
-          const ld = await lr.json();
-          sendReply(ld);
-        } catch (err) {
-          sendReply({ ok: false, error: String(err) });
-        }
+        } catch (_) {}
+      };
+      // Narrow read-only allowlist ONLY; mutating/vault/email/erase actions are NEVER proxied from any iframe
+      const ALLOWED_BRIDGE_ACTIONS = new Set(["lantern_list_targets", "lantern_diagnose_item", "open_repaired_app"]);
+      if (!ALLOWED_BRIDGE_ACTIONS.has(lAct)) {
+        sendReply({ ok: false, error: "Action requires top-level owner UI confirmation (iframe bridge blocked)." });
         return;
       }
-      if (d.type !== "helm-vault-action") return;
-      if (d.action === "diagnose_in_lantern") {
-        openLanternStudioOnStage({
-          item_id: String(d.item_id || ""),
-          title: String(d.title || ""),
-          spinup_url: String(d.spinup_url || ""),
-          kind: String(d.kind || "app"),
-        });
-        return;
-      }
-      if (d.action === "open_vault_media_stage" && d.stream_url) {
-        openMediaStreamStage(String(d.title || "FWSP Media"), String(d.kind || "movie"), String(d.stream_url), "FWSP Neural Vault");
-        return;
-      }
-      if (d.action === "load_media_stream" && d.url && d.item_id) {
-        const u = String(d.url).trim();
-        if (!(u.startsWith("/api/fwsp_os/stream/") || u.startsWith("/api/fwsp_os/vault/media/"))) {
-          if (frame.contentWindow) frame.contentWindow.postMessage({ type: "helm-vault-media-bytes", item_id: d.item_id, ok: false, reason: "Blocked stream URL" }, "*");
-          return;
-        }
-        try {
-          const mr = await fetch(api(u), { cache: "no-store" });
-          if (!mr.ok) {
-            if (frame.contentWindow) frame.contentWindow.postMessage({ type: "helm-vault-media-bytes", item_id: d.item_id, ok: false, reason: "HTTP " + mr.status }, "*");
-            return;
-          }
-          const mime = mr.headers.get("content-type") || "application/octet-stream";
-          const buf = await mr.arrayBuffer();
-          if (frame.contentWindow) {
-            frame.contentWindow.postMessage({ type: "helm-vault-media-bytes", item_id: d.item_id, ok: true, mime, buf }, "*", [buf]);
-          }
-        } catch (err) {
-          if (frame.contentWindow) frame.contentWindow.postMessage({ type: "helm-vault-media-bytes", item_id: d.item_id, ok: false, reason: String(err) }, "*");
-        }
-        return;
-      }
-      if (d.action === "open_vault_app") {
-        try {
-          const sp = String(d.spinup_url || "").trim();
-          if (sp && (sp.startsWith("/api/fwsp_os/spinup/") || sp === "/api/fwsp_os/r168_fps")) {
-            const sr = await fetch(api(sp));
-            const sd = await sr.json();
-            if (sd && sd.ok && sd.html) {
-              openLiveGeneratedAppOnStage(String(d.title || sd.title || "FWSP App"), String(sd.html));
-              return;
-            }
-          }
-          const rr = await fetch(api("/api/fwsp_os/vault/action"), {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "recall_vault_media", item_id: String(d.item_id || "") }),
-          });
-          const rd = await rr.json();
-          if (rd && rd.ok && rd.data_b64) {
-            const binStr = atob(String(rd.data_b64));
-            const bytes = new Uint8Array(binStr.length);
-            for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
-            const htmlOut = new TextDecoder("utf-8").decode(bytes);
-            openLiveGeneratedAppOnStage(String(d.title || rd.title || "HELM App"), htmlOut);
-            return;
-          }
-          if (frame.contentWindow) {
-            frame.contentWindow.postMessage({ type: "helm-vault-result", action: "open_vault_app", ok: false, reason: String((rd && rd.reason) || "Could not recall app HTML.") }, "*");
-          }
-        } catch (err) {
-          if (frame.contentWindow) {
-            frame.contentWindow.postMessage({ type: "helm-vault-result", action: "open_vault_app", ok: false, reason: String(err) }, "*");
-          }
-        }
+      if (lAct === "open_repaired_app" && pay.html) {
+        openLiveGeneratedAppOnStage(String(pay.title || "HELM App (Lantern Fixed)"), String(pay.html), "untrusted_generated");
+        sendReply({ ok: true });
         return;
       }
       try {
-        const resp = await fetch(api("/api/fwsp_os/vault/action"), {
+        let htmlToSend = String(pay.html || "");
+        if (lAct === "lantern_diagnose_item" && !htmlToSend && pay.spinup_url) {
+          const sp = String(pay.spinup_url).trim();
+          if (sp.startsWith("/api/fwsp_os/spinup/") || sp === "/api/fwsp_os/r168_fps" || sp.startsWith("/api/fwsp_os/lantern/app")) {
+            try {
+              const sr = await fetch(api(sp), { cache: "no-store" });
+              const sd = await sr.json();
+              if (sd && sd.ok && sd.html) htmlToSend = String(sd.html);
+            } catch (_) {}
+          }
+        }
+        const narrowBody = (lAct === "lantern_list_targets")
+          ? { action: "lantern_list_targets" }
+          : { action: "lantern_diagnose_item", item_id: String(pay.item_id || "").slice(0, 120), title: String(pay.title || "").slice(0, 160), html: htmlToSend.slice(0, 240000) };
+        const lr = await fetch(api("/api/fwsp_os/vault/action"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(d),
+          body: JSON.stringify(narrowBody),
         });
-        const resJson = await resp.json();
-        if (frame.contentWindow) {
-          frame.contentWindow.postMessage({ type: "helm-vault-result", ...resJson }, "*");
-        }
+        const ld = await lr.json();
+        sendReply(ld);
       } catch (err) {
-        if (frame.contentWindow) {
-          frame.contentWindow.postMessage({ type: "helm-vault-result", action: d.action, ok: false, reason: String(err) }, "*");
-        }
+        sendReply({ ok: false, error: String(err) });
       }
     });
 
@@ -4334,7 +4286,7 @@
         const resp = await fetch(api(url), { cache: "no-store" });
         const d = await resp.json();
         if (d && d.ok && d.html) {
-          openLiveGeneratedAppOnStage(String(d.title || "HELM Lantern Diagnostics Studio"), String(d.html));
+          openLiveGeneratedAppOnStage(String(d.title || "HELM Lantern Diagnostics Studio"), String(d.html), "trusted_lantern_studio");
         }
       } catch (err) {
         if (whisper) whisper.textContent = "Could not open FWSP Lantern Studio: " + String(err);

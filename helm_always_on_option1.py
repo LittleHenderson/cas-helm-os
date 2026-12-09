@@ -504,6 +504,68 @@ class MonthlyGpuSpendGuard:
         allowed = (st["spent_usd"] + max(0.0, float(estimated_next_usd))) <= st["monthly_cap_usd"]
         return allowed, st
 
+    def reserve_budget(
+        self,
+        *,
+        reserve_seconds: float,
+        hourly_usd: float,
+        wake_increment: int = 0,
+    ) -> Tuple[bool, Dict[str, Any]]:
+        """Atomically check remaining monthly cap and reserve conservative cost BEFORE any GPU dispatch."""
+        sec = max(0.0, float(reserve_seconds))
+        rate = max(0.0, float(hourly_usd))
+        est_cost = (sec / 3600.0) * rate
+        with self._lock:
+            d = self._load()
+            spent = float(d.get("spent_usd", 0.0))
+            cap = float(d.get("monthly_cap_usd", self.monthly_cap_usd))
+            if (spent + est_cost) > cap:
+                return False, {
+                    "reserved": False,
+                    "reserved_usd": 0.0,
+                    "reserved_seconds": 0.0,
+                    "spent_usd": round(spent, 6),
+                    "monthly_cap_usd": round(cap, 6),
+                }
+            d["monthly_cap_usd"] = round(cap, 6)
+            d["spent_usd"] = round(spent + est_cost, 6)
+            d["gpu_active_seconds"] = round(float(d.get("gpu_active_seconds", 0.0)) + sec, 2)
+            d["wake_events"] = int(d.get("wake_events", 0)) + int(wake_increment)
+            self._save(d)
+            return True, {
+                "reserved": True,
+                "reserved_usd": round(est_cost, 6),
+                "reserved_seconds": round(sec, 2),
+                "hourly_usd": rate,
+                "spent_usd": d["spent_usd"],
+                "monthly_cap_usd": d["monthly_cap_usd"],
+            }
+
+    def reconcile_usage(
+        self,
+        *,
+        reservation: Dict[str, Any],
+        actual_seconds: Optional[float],
+        hourly_usd: float,
+    ) -> Dict[str, Any]:
+        """Reconcile a prior reservation with trusted actual usage (retains full reservation on ambiguous failure)."""
+        if not isinstance(reservation, dict) or not reservation.get("reserved"):
+            return self.status()
+        if actual_seconds is None:
+            return self.status()
+        act_sec = max(0.0, float(actual_seconds))
+        res_sec = max(0.0, float(reservation.get("reserved_seconds", 0.0)))
+        res_usd = max(0.0, float(reservation.get("reserved_usd", 0.0)))
+        act_usd = (act_sec / 3600.0) * max(0.0, float(hourly_usd))
+        delta_usd = act_usd - res_usd
+        delta_sec = act_sec - res_sec
+        with self._lock:
+            d = self._load()
+            d["spent_usd"] = round(max(0.0, float(d.get("spent_usd", 0.0)) + delta_usd), 6)
+            d["gpu_active_seconds"] = round(max(0.0, float(d.get("gpu_active_seconds", 0.0)) + delta_sec), 2)
+            self._save(d)
+        return self.status()
+
     def record_usage(self, *, elapsed_seconds: float, hourly_usd: float, wake_increment: int = 0) -> Dict[str, Any]:
         cost = max(0.0, (float(elapsed_seconds) / 3600.0) * float(hourly_usd))
         with self._lock:
@@ -551,14 +613,44 @@ class Kokoro24x7CpuVoice:
                 self._boot_error = f"kokoro_onnx_unavailable:{type(exc).__name__}:{exc}"
                 return False
 
+            _KOKORO_ONNX_SHA256 = (
+                os.environ.get("HELM_KOKORO_ONNX_SHA256", "").strip().lower()
+                or "6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb"
+            )
+            _KOKORO_VOICES_SHA256 = (
+                os.environ.get("HELM_KOKORO_VOICES_SHA256", "").strip().lower()
+                or "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"
+            )
+
+            def _verify_asset_sha256(fpath: Path, expected_hex: str, max_bytes: int) -> bool:
+                if not re.fullmatch(r"[0-9a-f]{64}", expected_hex):
+                    return False
+                st_sz = fpath.stat().st_size
+                if st_sz <= 0 or st_sz > max_bytes:
+                    return False
+                h = hashlib.sha256()
+                with fpath.open("rb") as fh:
+                    while True:
+                        blk = fh.read(1048576)
+                        if not blk:
+                            break
+                        h.update(blk)
+                return h.hexdigest() == expected_hex
+
             onnx_env = os.environ.get("HELM_KOKORO_ONNX_PATH", "").strip()
             voices_env = os.environ.get("HELM_KOKORO_VOICES_PATH", "").strip()
             onnx_p = Path(onnx_env) if onnx_env else (self.repo_root / "models" / "kokoro" / "kokoro-v1.0.int8.onnx")
             voices_p = Path(voices_env) if voices_env else (self.repo_root / "models" / "kokoro" / "voices-v1.0.bin")
 
             if onnx_p.is_file() and voices_p.is_file():
+                if not _verify_asset_sha256(onnx_p, _KOKORO_ONNX_SHA256, 110_000_000):
+                    self._boot_error = "kokoro_onnx_sha256_mismatch"
+                    return False
+                if not _verify_asset_sha256(voices_p, _KOKORO_VOICES_SHA256, 40_000_000):
+                    self._boot_error = "kokoro_voices_sha256_mismatch"
+                    return False
                 self._kokoro = Kokoro(str(onnx_p), str(voices_p))
-                self._boot_source = "local_baked_onnx"
+                self._boot_source = "local_baked_onnx_sha256_verified"
                 self._boot_ms = round((time.perf_counter() - t0) * 1000.0, 2)
                 return True
 
@@ -736,15 +828,13 @@ class Option1AlwaysOnOrchestrator:
                 self._prewarm_wake_ts.popleft()
             if len(self._prewarm_wake_ts) >= self._max_prewarm_wakes_per_hour:
                 return {"ok": True, "gpu_state": "wake_quota_reached", "prewarmed": False}
-            budget_ok, _ = self.spend_guard.can_spend(estimated_next_usd=est_wake_usd)
-            if not budget_ok:
-                return {"ok": True, "gpu_state": "spend_cap_reached", "prewarmed": False}
-            # Atomically reserve estimated wake cost BEFORE exercising cloud /wake authority
-            self.spend_guard.record_usage(
-                elapsed_seconds=wake_reserve_sec,
+            budget_ok, _resv = self.spend_guard.reserve_budget(
+                reserve_seconds=wake_reserve_sec,
                 hourly_usd=wake_hourly_usd,
                 wake_increment=1,
             )
+            if not budget_ok:
+                return {"ok": True, "gpu_state": "spend_cap_reached", "prewarmed": False}
             self._last_prewarm_ts = now
             self._prewarm_wake_ts.append(now)
         res = self._post_json(f"{gw_url}/wake", gw_tok, {"source": "owner_prewarm"}, timeout=12.0)
@@ -756,7 +846,7 @@ class Option1AlwaysOnOrchestrator:
             "spend_reserved_usd": round(est_wake_usd, 6),
         }
 
-    def talk_turn(self, *, utterance: str, voice: str = "george", client_ip: str = "127.0.0.1", history: Optional[List[Dict[str, str]]] = None, defer_tts: bool = False) -> Dict[str, Any]:
+    def talk_turn(self, *, utterance: str, voice: str = "george", client_ip: str = "127.0.0.1", history: Optional[List[Dict[str, str]]] = None, defer_tts: bool = False, allow_gpu_gateway: Optional[bool] = None) -> Dict[str, Any]:
         ok, code, msg, meta = self.guard.check_and_record(client_ip, utterance)
         if not ok:
             return {"ok": False, "http_status": code, "error": msg, **meta}
@@ -867,9 +957,17 @@ class Option1AlwaysOnOrchestrator:
         else:
             req_mode = "senior_council_default"
 
-        # 3. NEURAL-FIRST ROUTING: SEND FULL 16-MESSAGE HISTORY STRAIGHT TO HELM 4B + FWSP WEIGHTS!
-        mode, gw_url, gw_tok = self._gateway_config()
-        budget_ok, _ = self.spend_guard.can_spend(estimated_next_usd=0.05)
+        # 3. NEURAL-FIRST ROUTING: Strictly require explicit gateway authorization in public mode + atomic budget reservation!
+        _gw_allowed = (os.environ.get("HELM_PUBLIC_MODE") != "1") if allow_gpu_gateway is None else bool(allow_gpu_gateway)
+        mode, gw_url, gw_tok = self._gateway_config() if _gw_allowed else ("offline_cpu_only", "", "")
+        _talk_resv: Dict[str, Any] = {}
+        budget_ok = False
+        if gw_url:
+            budget_ok, _talk_resv = self.spend_guard.reserve_budget(
+                reserve_seconds=120.0,
+                hourly_usd=0.8048,
+                wake_increment=0,
+            )
 
         if gw_url and budget_ok:
             if mode == "aws_autowake_gpu_gateway":
@@ -896,7 +994,7 @@ class Option1AlwaysOnOrchestrator:
                     f"{gw_url}/talk",
                     gw_tok,
                     gw_payload,
-                    timeout=240.0 if wants_live_app else 115.0,
+                    timeout=40.0,
                 )
                 if gw_res.get("ok") and (gw_res.get("reply_text") or gw_res.get("rendered_html")):
                     reply_text = str(gw_res.get("reply_text") or "").strip()
@@ -936,9 +1034,10 @@ class Option1AlwaysOnOrchestrator:
                         audio_b64 = str(gw_res["audio_b64"])
                         audio_mime = str(gw_res.get("audio_mime") or "audio/wav")
                         voice_backend = str(gw_res.get("voice_backend") or "voxcpm2_48khz_live_gpu")
-                    if gw_res.get("billed_seconds"):
-                        self.spend_guard.record_usage(
-                            elapsed_seconds=float(gw_res["billed_seconds"]),
+                    if gw_res.get("billed_seconds") is not None:
+                        self.spend_guard.reconcile_usage(
+                            reservation=_talk_resv,
+                            actual_seconds=float(gw_res["billed_seconds"]),
                             hourly_usd=float(gw_res.get("hourly_usd", 0.8048)),
                         )
                 elif gw_res.get("waking"):
@@ -1122,23 +1221,37 @@ class Option1AlwaysOnOrchestrator:
             "monthly_spend_guard": self.spend_guard.status(), **meta,
         }
 
-    def speak_text(self, *, text: str, voice: str = "george", client_ip: str = "127.0.0.1") -> Dict[str, Any]:
-        """Synthesize live GPU speech (VoxCPM2 Ultimate Cloning for WAKIL/Quay2/QUAY/Aria, CUDA Kokoro-82M for studio voices)."""
-        clean_t = _clean_text_for_speech(str(text or "").strip(), max_chars=1200)
+    def speak_text(self, *, text: str, voice: str = "george", client_ip: str = "127.0.0.1", allow_gpu_gateway: Optional[bool] = None) -> Dict[str, Any]:
+        """Synthesize live speech with consistent visitor guard, public-mode gateway gate, and atomic GPU spend reservation."""
+        raw_t = str(text or "").strip()
+        ok_g, code_g, msg_g, meta_g = self.guard.check_and_record(client_ip, raw_t)
+        if not ok_g:
+            return {"ok": False, "http_status": code_g, "error": msg_g, **meta_g}
+        clean_t = _clean_text_for_speech(raw_t, max_chars=1200)
         if not clean_t:
             return {"ok": False, "http_status": 400, "error": "Empty text to speak."}
-        active_voice = str(voice or "george").strip()
+        active_voice = str(voice or "george").strip()[:64]
         vk_low = active_voice.lower()
         cloned_masters = {"wakil_master", "wakil", "orig_wakil_master", "quay2_master", "quay2", "orig_quay2_master", "quay_master", "quay", "orig_quay_master"}
-        mode, gw_url, gw_tok = self._gateway_config()
+        _gw_allowed = (os.environ.get("HELM_PUBLIC_MODE") != "1") if allow_gpu_gateway is None else bool(allow_gpu_gateway)
+        mode, gw_url, gw_tok = self._gateway_config() if _gw_allowed else ("offline_cpu_only", "", "")
         if mode == "aws_autowake_gpu_gateway" and gw_url:
+            budget_ok, sp_resv = self.spend_guard.reserve_budget(
+                reserve_seconds=45.0,
+                hourly_usd=0.8048,
+                wake_increment=0,
+            )
+            if not budget_ok:
+                return {"ok": False, "http_status": 429, "error": "Monthly GPU spend cap reached.", "monthly_spend_guard": self.spend_guard.status()}
             gw_res = self._post_json(
                 f"{gw_url}/speak",
                 gw_tok,
                 {"text": clean_t, "voice": active_voice},
-                timeout=48.0,
+                timeout=30.0,
             )
             if gw_res.get("ok") and gw_res.get("audio_b64"):
+                act_s = (float(gw_res.get("tts_ms")) / 1000.0) if gw_res.get("tts_ms") is not None else None
+                self.spend_guard.reconcile_usage(reservation=sp_resv, actual_seconds=act_s, hourly_usd=0.8048)
                 return {
                     "ok": True,
                     "http_status": 200,
@@ -1147,6 +1260,7 @@ class Option1AlwaysOnOrchestrator:
                     "voice_backend": str(gw_res.get("voice_backend") or "gpu_l4"),
                     "tts_ms": gw_res.get("tts_ms"),
                     "active_voice": active_voice,
+                    "monthly_spend_guard": self.spend_guard.status(),
                 }
             # NEVER silently substitute unrelated British George Kokoro for authentic cloned WAKIL/Quay2/QUAY!
             if vk_low in cloned_masters:

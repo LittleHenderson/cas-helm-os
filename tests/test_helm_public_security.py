@@ -20,8 +20,10 @@ client = TestClient(app)
 @pytest.fixture(autouse=True)
 def _reset_rl_between_tests():
     PCA._RL.reset()
+    PCA._INFLIGHT.reset()
     yield
     PCA._RL.reset()
+    PCA._INFLIGHT.reset()
 
 
 def test_health_and_headers():
@@ -369,7 +371,7 @@ def test_audit2_finding2_public_self_teach_stateless_and_bounded_mirror_hub():
 
     r_st = client.get("/api/chainlink/status")
     assert r_st.status_code == 200
-    assert r_st.json().get("slated") == []
+    assert r_st.json().get("slated_topics") == []
 
     # Mirror hub enforces bounded FIFO eviction (<= 128 events per partition)
     hub = HCB.SpeakerPartitionedMirrorHub()
@@ -493,3 +495,122 @@ def test_audit2_finding5_lantern_app_zero_bank_growth_fwsp_slot_reclaim_and_glob
     bank.max_columns = len(bank.columns)
     with pytest.raises(MemoryError):
         bank.compile_asset_fwsp_o4(asset_id="huge_asset", title="Huge", kind="document", mime_type="text/plain", raw_bytes=b"Z" * 16384, enforce_widget_valve=False)
+
+
+def test_audit3_f1_f2_outer_asgi_admission_before_body_and_static_rate_cache():
+    """Audit #3 Med #1 & Med #2: Blocked routes reject 403 before reading body; /static/ is rate-limited & cacheable."""
+    # Blocked route with oversized chunked body is rejected 403 at header-only admission BEFORE body cap/read
+    def _slow_chunk():
+        yield b"{" + b"A" * 200_000 + b"}"
+
+    r_blk = client.post("/api/studio/start-gpu", content=_slow_chunk(), headers={"Content-Type": "application/json"})
+    assert r_blk.status_code == 403
+
+    # Static assets return cacheable Cache-Control (not no-store) and enforce dedicated per-IP static bucket
+    r_st = client.get("/static/cockpit.js")
+    assert r_st.status_code == 200
+    assert "max-age=" in (r_st.headers.get("cache-control") or "")
+    assert "no-store" not in (r_st.headers.get("cache-control") or "")
+
+    # Verify static rate-limit bucket trips cleanly at MAX_STATIC_PER_MIN + 1
+    PCA._RL.reset()
+    hit_429 = False
+    for _ in range(PCA.MAX_STATIC_PER_MIN + 3):
+        ok_s, _ = PCA._RL.allow("198.51.100.99", "static", PCA.MAX_STATIC_PER_MIN)
+        if not ok_s:
+            hit_429 = True
+            break
+    assert hit_429 is True
+
+
+def test_audit3_f3_f4_f5_public_gpu_proxy_blocked_and_atomic_spend_ledger(monkeypatch, tmp_path):
+    """Audit #3 High #3, High #4, Med #5: Anonymous live_talk/speak never hit GPU gateway; spend_guard reserves atomically."""
+    import helm_always_on_option1 as OPT1
+
+    monkeypatch.setenv("HELM_OPT1_GPU_GATEWAY_URL", "https://example.invalid")
+    gw_calls = {"count": 0}
+    monkeypatch.setattr(
+        OPT1.Option1AlwaysOnOrchestrator,
+        "_post_json",
+        lambda self, url, tok, pay, timeout=30.0: (gw_calls.__setitem__("count", gw_calls["count"] + 1) or {"ok": True, "reply_text": "gpu", "audio_b64": "UklGRg=="}),
+    )
+
+    # Anonymous public live_talk and speak MUST NOT invoke GPU gateway
+    r_lt = client.post("/api/fwsp_os/live_talk", json={"utterance": "what is fwsp", "voice": "george", "defer_tts": True})
+    assert r_lt.status_code == 200
+    assert gw_calls["count"] == 0
+
+    r_sp = client.post("/api/fwsp_os/speak", json={"text": "hello world", "voice": "wakil_master"})
+    assert r_sp.status_code == 200
+    assert gw_calls["count"] == 0
+
+    # Atomic reserve_budget prevents concurrent/repeated overspend beyond monthly_cap_usd
+    guard = OPT1.MonthlyGpuSpendGuard(tmp_path / "atomic_spend.json", monthly_cap_usd=0.05)
+    ok1, r1 = guard.reserve_budget(reserve_seconds=120.0, hourly_usd=0.8048)
+    assert ok1 is True and r1["reserved"] is True
+    ok2, r2 = guard.reserve_budget(reserve_seconds=120.0, hourly_usd=0.8048)
+    assert ok2 is False and r2["reserved"] is False
+    # Reconciling downward frees only verified unused delta
+    guard.reconcile_usage(reservation=r1, actual_seconds=10.0, hourly_usd=0.8048)
+    assert guard.status()["spent_usd"] < 0.01
+
+
+def test_audit3_f6_f9_f11_public_dtos_strip_paths_slated_topics_and_apprentice_metadata(monkeypatch):
+    """Audit #3 Low #6, Med #9, Med #11: Public DTOs hide /home/ubuntu paths, owner slated_topics, and owner Apprentice skills."""
+    import secrets as _sec
+    ephemeral_tok = _sec.token_hex(16)
+    monkeypatch.setenv("HELM_OWNER_APPROVAL_TOKEN", ephemeral_tok)
+
+    # Low #6: catalog & 3d_engines contain zero /home/ubuntu build-worker paths
+    for ep in ("/api/fwsp_os/catalog", "/api/fwsp_os/3d_engines"):
+        r = client.get(ep)
+        assert r.status_code == 200
+        assert "/home/ubuntu" not in r.text
+        assert "saved_files" not in r.text
+
+    # Med #9: Owner-created self_teach slate topic is hidden from anonymous chainlink/status and chainlink/leaderboard
+    sentinel_topic = "OwnerPrivateTopicX9412"
+    r_own = client.post(
+        "/api/glass_house/self_teach",
+        json={"topic": sentinel_topic, "scope": "crisp_skill"},
+        headers={"Authorization": f"Bearer {ephemeral_tok}"},
+    )
+    assert r_own.status_code == 200
+    for ep in ("/api/chainlink/status", "/api/chainlink/leaderboard"):
+        r_pub = client.get(ep)
+        assert r_pub.status_code == 200
+        assert r_pub.json().get("slated_topics") == []
+        assert sentinel_topic not in r_pub.text
+
+    # Med #11: Anonymous apprentice/status returns empty public readiness projection (0 owner skills disclosed)
+    r_ap = client.get("/api/fwsp_os/apprentice/status")
+    assert r_ap.status_code == 200
+    assert r_ap.json().get("skills") == []
+    assert r_ap.json().get("skills_count") == 0
+
+
+def test_audit3_f7_f8_supply_chain_sha256_and_hf_commit_pins():
+    """Audit #3 Med #7 & Med #8: Dockerfile verifies Kokoro SHA-256 + pinned wheels; AWS runner enforces immutable 40-hex HF pins."""
+    import scripts.aws_sleep_and_high_grade_runner as ASR
+
+    df = (ROOT_DIR / "Dockerfile").read_text(encoding="utf-8")
+    assert "6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb" in df
+    assert "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d" in df
+    assert "sha256sum -c -" in df
+    assert "onnxruntime==1.32.0" in df and "kokoro-onnx==0.6.1" in df
+    assert "--limit-concurrency" in df
+
+    assert len(ASR.resolve_pinned_hf_commit("Qwen/Qwen3-4B-Instruct-2507")) == 40
+    assert len(ASR.resolve_pinned_hf_commit("Qwen/Qwen3-8B")) == 40
+    with pytest.raises(ValueError, match="immutable 40-hex"):
+        ASR.resolve_pinned_hf_commit("Qwen/Unreviewed-Branch-Model")
+
+
+def test_audit3_f10_helm_os_iframe_capability_bound_and_vault_bridge_removed():
+    """Audit #3 High #10: helm_os.html disables generic owner vault bridges and binds Lantern bridge to per-navigation crypto cap."""
+    hos = (ROOT_DIR / "helm_ui" / "static" / "helm_os.html").read_text(encoding="utf-8")
+    assert 'd.type !== "helm-vault-action"' not in hos
+    assert 'activeStageRole !== "trusted_lantern_studio"' in hos
+    assert "d.cap !== activeStageBridgeCap" in hos
+    assert "ALLOWED_BRIDGE_ACTIONS" in hos
+    assert ".innerHTML" not in hos

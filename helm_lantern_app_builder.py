@@ -199,7 +199,7 @@ _LANTERN_APP_TEMPLATE = r"""<!DOCTYPE html>
         resolve(resp || { ok: false, error: "Empty response" });
       });
       try {
-        window.parent.postMessage({ type: "helm-lantern-bridge", reqId: id, action: action, payload: payload || {} }, "*");
+        window.parent.postMessage({ type: "helm-lantern-bridge", cap: "__HELM_LANTERN_CAP__", reqId: id, action: action, payload: payload || {} }, "*");
       } catch (e) {
         clearTimeout(timer);
         pending.delete(id);

@@ -12,6 +12,7 @@ Wraps helm_ui.server.create_app() with fail-closed public security boundaries:
 from __future__ import annotations
 
 import ast
+import asyncio
 import collections
 import copy
 from fractions import Fraction
@@ -27,7 +28,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
-from typing import Any, Deque, Dict, List, Tuple
+from typing import Any, Deque, Dict, List, Optional, Tuple
 
 logging.basicConfig(level=logging.INFO, format='{"ts":"%(asctime)s","level":"%(levelname)s","logger":"%(name)s","msg":%(message)r}')
 _LOG = logging.getLogger("helm.public")
@@ -127,6 +128,7 @@ _RE_GH_TOKEN = re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b")
 _RE_VS_KEY = re.compile(r"(?:helm_)?voicestudio_local_key_\d+", re.I)
 _RE_OWNER_WAKIL = re.compile(r"\bowner_wakil\b", re.I)
 _RE_APP_PATH = re.compile(r"/app/(?:docs/working/[^\s\"'<>|,;]+|helm_ui/[^\s\"'<>|,;]+)")
+_RE_POSIX_BUILD_PATH = re.compile(r"/(?:home|root|Users|var|tmp)/[^\s\"'<>|,;]+")
 
 
 def scrub_text(s: str) -> str:
@@ -143,6 +145,7 @@ def scrub_text(s: str) -> str:
 
     out = _RE_WIN_PATH.sub(_win_sub, s)
     out = _RE_APP_PATH.sub(_app_sub, out)
+    out = _RE_POSIX_BUILD_PATH.sub(_app_sub, out)
     out = _RE_EC2_ID.sub("[cloud-ephemeral-gpu]", out)
     out = _RE_SG_ID.sub("[redacted-sg]", out)
     out = _RE_SUBNET_ID.sub("[redacted-subnet]", out)
@@ -184,7 +187,15 @@ def scrub_json(obj: Any) -> Any:
         return [scrub_json(x) for x in obj]
     if isinstance(obj, dict):
         work = _compact_fwsp_arms(obj) if ("arms" in obj and "o4_receipt" in obj) else obj
-        return {str(k): scrub_json(v) for k, v in work.items()}
+        return {
+            str(k): scrub_json(v)
+            for k, v in work.items()
+            if str(k) not in (
+                "local_path", "source_path", "repo_root", "codex_day", "session_dir",
+                "state_file", "server_url", "saved_files", "vault_dir", "output_dir", "manifest_path",
+            )
+            and not str(k).endswith("_path")
+        }
     return obj
 
 
@@ -192,9 +203,15 @@ def scrub_json(obj: Any) -> Any:
 # Sliding-Window Rate Limiter (Bounded Cardinality + Identity-Independent Global Cap)
 # ---------------------------------------------------------------------------
 MAX_TRACKED_RL_KEYS = 4096
+MAX_STATIC_PER_MIN = 180
+MAX_GLOBAL_STATIC_PER_MIN = 2400
 MAX_GLOBAL_GET_PER_MIN = 1200
 MAX_GLOBAL_POST_PER_MIN = 200
 MAX_GLOBAL_EXPENSIVE_PER_MIN = 60
+MAX_GLOBAL_INFLIGHT = 64
+MAX_PER_IP_INFLIGHT = 12
+BODY_READ_DEADLINE_SEC = 10.0
+BODY_CHUNK_TIMEOUT_SEC = 4.0
 EXPENSIVE_PUBLIC_PATHS = {
     "/api/fwsp_os/live_voice/speak",
     "/api/fwsp_os/live_talk",
@@ -212,6 +229,7 @@ class _RateLimiter:
         self._lock = threading.Lock()
         self._hits: Dict[Tuple[str, str], Deque[float]] = {}
         self._global_hits: Dict[str, Deque[float]] = {
+            "static": collections.deque(),
             "get": collections.deque(),
             "post": collections.deque(),
             "expensive": collections.deque(),
@@ -230,6 +248,13 @@ class _RateLimiter:
         cutoff = now - RATE_WINDOW_SEC
         with self._lock:
             # Identity-independent global safety ceilings (defeats distributed / rotated-IP floods)
+            if bucket == "static":
+                gsq = self._global_hits["static"]
+                while gsq and gsq[0] < cutoff:
+                    gsq.popleft()
+                if len(gsq) >= MAX_GLOBAL_STATIC_PER_MIN:
+                    retry_after = max(1, int(RATE_WINDOW_SEC - (now - gsq[0])) + 1)
+                    return False, retry_after
             if bucket == "get":
                 ggq = self._global_hits["get"]
                 while ggq and ggq[0] < cutoff:
@@ -272,6 +297,8 @@ class _RateLimiter:
                 retry_after = max(1, int(RATE_WINDOW_SEC - (now - dq[0])) + 1)
                 return False, retry_after
             dq.append(now)
+            if bucket == "static":
+                self._global_hits["static"].append(now)
             if bucket == "get":
                 self._global_hits["get"].append(now)
             if bucket == "post":
@@ -657,11 +684,66 @@ def _handle_public_model_select(payload: Dict[str, Any]) -> JSONResponse:
     }, status_code=400)
 
 
+# ------------------------------------------------------------------# Outermost Pure-ASGI Admission, Static/API Rate Limiter, In-Flight Cap & Slowloris Body Guard
 # ---------------------------------------------------------------------------
-# Outermost Pure-ASGI Streaming Body-Cap Middleware (Defeats Chunked Transfer Bypass)
-# ---------------------------------------------------------------------------
+class _InflightAdmissionGuard:
+    def __init__(self, *, max_global: int = MAX_GLOBAL_INFLIGHT, max_per_ip: int = MAX_PER_IP_INFLIGHT) -> None:
+        self._lock = threading.Lock()
+        self._global = 0
+        self._by_ip: Dict[str, int] = {}
+        self.max_global = max_global
+        self.max_per_ip = max_per_ip
+
+    def acquire(self, ip: str) -> bool:
+        with self._lock:
+            cur_ip = self._by_ip.get(ip, 0)
+            if self._global >= self.max_global or cur_ip >= self.max_per_ip:
+                return False
+            self._global += 1
+            self._by_ip[ip] = cur_ip + 1
+            return True
+
+    def release(self, ip: str) -> None:
+        with self._lock:
+            self._global = max(0, self._global - 1)
+            nxt = self._by_ip.get(ip, 0) - 1
+            if nxt <= 0:
+                self._by_ip.pop(ip, None)
+            else:
+                self._by_ip[ip] = nxt
+
+    def reset(self) -> None:
+        with self._lock:
+            self._global = 0
+            self._by_ip.clear()
+
+
+_INFLIGHT = _InflightAdmissionGuard()
+
+
+def _client_ip_from_scope(scope: Dict[str, Any], hdrs_map: Dict[str, str]) -> str:
+    client = scope.get("client")
+    peer = str(client[0] if (isinstance(client, (tuple, list)) and client) else "").strip()
+    if peer and _is_trusted_proxy_ip(peer):
+        xff = str(hdrs_map.get("x-forwarded-for") or "").strip()
+        if xff:
+            for tok in reversed([t.strip() for t in xff.split(",") if t.strip()]):
+                try:
+                    cand = ipaddress.ip_address(tok)
+                except ValueError:
+                    continue
+                if not any(cand in net for net in _TRUSTED_PROXY_NETS):
+                    return str(cand)[:64]
+    if peer:
+        try:
+            return str(ipaddress.ip_address(peer))[:64]
+        except ValueError:
+            return peer[:64]
+    return "unknown"
+
+
 class _StreamingBodyLimitASGI:
-    """Enforces byte ceilings on EVERY incoming http.request chunk before buffering or JSON parsing."""
+    """Outermost pure-ASGI admission + static/API rate-limiting + route blocking + Slowloris-proof streaming body cap."""
 
     def __init__(self, app) -> None:
         self.app = app
@@ -672,25 +754,30 @@ class _StreamingBodyLimitASGI:
             return
 
         method = str(scope.get("method") or "GET").upper()
-        if method not in ("POST", "PUT", "PATCH", "DELETE"):
+        path = str(scope.get("path") or "/")
+
+        # 0. Instant health check bypass for App Runner load balancer
+        if method == "GET" and path == "/health":
             await self.app(scope, receive, send)
             return
 
-        path = str(scope.get("path") or "/")
         raw_hdrs = scope.get("headers") or []
         hdrs_map: Dict[str, str] = {}
         for k, v in raw_hdrs:
             hdrs_map[k.decode("latin-1").lower()] = v.decode("latin-1")
 
-        body_limit = (
-            MAX_VAULT_ACTION_BODY_BYTES
-            if (method == "POST" and path == "/api/fwsp_os/vault/action" and _is_owner_headers(hdrs_map))
-            else MAX_BODY_BYTES
-        )
+        ip = _client_ip_from_scope(scope, hdrs_map)
+        st_dict = scope.setdefault("state", {})
+        if isinstance(st_dict, dict):
+            st_dict["verified_client_ip"] = ip
+            st_dict["outer_admitted"] = True
 
-        async def _send_json_err(status_code: int, message: str) -> None:
-            payload_b = json.dumps({"ok": False, "error": message}).encode("utf-8")
-            sec_hdrs = [
+        async def _send_json_err(status_code: int, message: str, *, extra_headers: Optional[List[Tuple[bytes, bytes]]] = None, extra_body: Optional[Dict[str, Any]] = None) -> None:
+            body_obj: Dict[str, Any] = {"ok": False, "error": message}
+            if extra_body:
+                body_obj.update(extra_body)
+            payload_b = json.dumps(body_obj).encode("utf-8")
+            sec_hdrs: List[Tuple[bytes, bytes]] = [
                 (b"content-type", b"application/json"),
                 (b"content-length", str(len(payload_b)).encode("ascii")),
                 (b"cache-control", b"no-store"),
@@ -701,58 +788,114 @@ class _StreamingBodyLimitASGI:
                 (b"strict-transport-security", b"max-age=31536000; includeSubDomains"),
                 (b"content-security-policy", b"default-src 'none'; frame-ancestors 'none'; sandbox"),
             ]
+            if extra_headers:
+                sec_hdrs.extend(extra_headers)
             await send({"type": "http.response.start", "status": status_code, "headers": sec_hdrs})
             await send({"type": "http.response.body", "body": payload_b, "more_body": False})
 
-        # Early Content-Length check (fast-reject before reading chunks)
-        cl = hdrs_map.get("content-length")
-        if cl is not None and cl.strip() != "":
-            try:
-                cl_int = int(cl.strip())
-                if cl_int < 0:
+        # 1. Header-only in-flight admission BEFORE reading a single byte of body!
+        if not _INFLIGHT.acquire(ip):
+            await _send_json_err(429, "Too many concurrent requests; please retry shortly.", extra_headers=[(b"retry-after", b"3")])
+            return
+
+        try:
+            # 2. Header-only rate limiting BEFORE reading body (covers /static/ AND API routes!)
+            if path.startswith("/static/"):
+                ok_rl, retry_s = _RL.allow(ip, "static", MAX_STATIC_PER_MIN, expensive=False)
+            else:
+                is_expensive = path in EXPENSIVE_PUBLIC_PATHS
+                if method in ("POST", "PUT", "PATCH", "DELETE"):
+                    ok_rl, retry_s = _RL.allow(ip, "post", MAX_POST_PER_MIN, expensive=is_expensive)
+                else:
+                    ok_rl, retry_s = _RL.allow(ip, "get", MAX_GET_PER_MIN, expensive=is_expensive)
+            if not ok_rl:
+                await _send_json_err(
+                    429,
+                    "Rate limit exceeded. Please wait briefly and retry.",
+                    extra_headers=[(b"retry-after", str(retry_s).encode("ascii"))],
+                )
+                return
+
+            # 3. Header-only route blocking & owner-auth admission BEFORE reading body!
+            if (method, path) in BLOCKED_EXACT or any(path.startswith(pfx) for pfx in BLOCKED_PREFIXES):
+                msg = BLOCKED_EXACT.get((method, path), "Endpoint disabled in public sandbox mode.")
+                await _send_json_err(403, msg, extra_body={"blocked_public_sandbox": True})
+                return
+
+            if (method == "POST" and path == "/api/fwsp_os/vault/action") or path.startswith("/api/fwsp_os/vault/media/"):
+                if not _is_owner_headers(hdrs_map):
+                    await _send_json_err(403, "OWNER_AUTH_REQUIRED", extra_body={"blocked_public_sandbox": True})
+                    return
+
+            if method not in ("POST", "PUT", "PATCH", "DELETE"):
+                await self.app(scope, receive, send)
+                return
+
+            # 4. Early Content-Length ceiling check
+            body_limit = (
+                MAX_VAULT_ACTION_BODY_BYTES
+                if (method == "POST" and path == "/api/fwsp_os/vault/action" and _is_owner_headers(hdrs_map))
+                else MAX_BODY_BYTES
+            )
+            cl = hdrs_map.get("content-length")
+            if cl is not None and cl.strip() != "":
+                try:
+                    cl_int = int(cl.strip())
+                    if cl_int < 0:
+                        await _send_json_err(400, "Invalid Content-Length.")
+                        return
+                    if cl_int > body_limit:
+                        await _send_json_err(413, f"Payload exceeds {body_limit // 1024} KB public limit.")
+                        return
+                except ValueError:
                     await _send_json_err(400, "Invalid Content-Length.")
                     return
-                if cl_int > body_limit:
+
+            # 5. Slowloris-proof streaming chunk reader (hard total & per-chunk deadlines + streaming byte ceiling)
+            chunks: List[bytes] = []
+            total_bytes = 0
+            deadline = time.monotonic() + BODY_READ_DEADLINE_SEC
+            while True:
+                rem = deadline - time.monotonic()
+                if rem <= 0.0:
+                    await _send_json_err(408, "Request body read deadline exceeded.")
+                    return
+                try:
+                    msg = await asyncio.wait_for(receive(), timeout=min(BODY_CHUNK_TIMEOUT_SEC, rem))
+                except asyncio.TimeoutError:
+                    await _send_json_err(408, "Request body read timed out.")
+                    return
+                mtype = msg.get("type")
+                if mtype == "http.disconnect":
+                    return
+                if mtype != "http.request":
+                    break
+                chunk = msg.get("body") or b""
+                total_bytes += len(chunk)
+                if total_bytes > body_limit:
                     await _send_json_err(413, f"Payload exceeds {body_limit // 1024} KB public limit.")
                     return
-            except ValueError:
-                await _send_json_err(400, "Invalid Content-Length.")
-                return
+                if chunk:
+                    chunks.append(chunk)
+                if not msg.get("more_body", False):
+                    break
 
-        # True streaming chunk-by-chunk ceiling (catches Transfer-Encoding: chunked with NO Content-Length!)
-        chunks: List[bytes] = []
-        total_bytes = 0
-        while True:
-            msg = await receive()
-            mtype = msg.get("type")
-            if mtype == "http.disconnect":
-                return
-            if mtype != "http.request":
-                break
-            chunk = msg.get("body") or b""
-            total_bytes += len(chunk)
-            if total_bytes > body_limit:
-                await _send_json_err(413, f"Payload exceeds {body_limit // 1024} KB public limit.")
-                return
-            if chunk:
-                chunks.append(chunk)
-            if not msg.get("more_body", False):
-                break
+            bounded_body = b"".join(chunks)
+            sent_body = False
 
-        bounded_body = b"".join(chunks)
-        sent_body = False
+            async def _replay_receive():
+                nonlocal sent_body
+                if not sent_body:
+                    sent_body = True
+                    return {"type": "http.request", "body": bounded_body, "more_body": False}
+                return await receive()
 
-        async def _replay_receive():
-            nonlocal sent_body
-            if not sent_body:
-                sent_body = True
-                return {"type": "http.request", "body": bounded_body, "more_body": False}
-            return await receive()
-
-        await self.app(scope, _replay_receive, send)
+            await self.app(scope, _replay_receive, send)
+        finally:
+            _INFLIGHT.release(ip)
 
 
-# ---------------------------------------------------------------------------
+# ---------
 # Build Hardened Public App
 # ---------------------------------------------------------------------------
 def build_public_app() -> FastAPI:
@@ -781,17 +924,20 @@ def build_public_app() -> FastAPI:
             _apply_security_headers(resp, path)
             return resp
 
-        # 1. Canonical verified client IP (shared via request.state with all inner guards)
-        ip = _client_ip(request)
+        # 1. Canonical verified client IP (already admitted by outermost pure-ASGI layer before body read)
+        ip = getattr(request.state, "verified_client_ip", None) or _client_ip(request)
         request.state.verified_client_ip = ip
 
-        # 2. Per-IP + identity-independent global sliding-window rate limit (skip static assets)
-        if not path.startswith("/static/"):
-            is_expensive = path in EXPENSIVE_PUBLIC_PATHS
-            if method == "POST":
-                ok_rl, retry_s = _RL.allow(ip, "post", MAX_POST_PER_MIN, expensive=is_expensive)
+        # 2. Fallback rate check ONLY if request bypassed outermost ASGI wrapper in unit tests
+        if not getattr(request.state, "outer_admitted", False):
+            if path.startswith("/static/"):
+                ok_rl, retry_s = _RL.allow(ip, "static", MAX_STATIC_PER_MIN, expensive=False)
             else:
-                ok_rl, retry_s = _RL.allow(ip, "get", MAX_GET_PER_MIN, expensive=is_expensive)
+                is_expensive = path in EXPENSIVE_PUBLIC_PATHS
+                if method in ("POST", "PUT", "PATCH", "DELETE"):
+                    ok_rl, retry_s = _RL.allow(ip, "post", MAX_POST_PER_MIN, expensive=is_expensive)
+                else:
+                    ok_rl, retry_s = _RL.allow(ip, "get", MAX_GET_PER_MIN, expensive=is_expensive)
             if not ok_rl:
                 r = JSONResponse(
                     {"ok": False, "error": "Rate limit exceeded. Please wait briefly and retry."},
@@ -1075,8 +1221,9 @@ def build_public_app() -> FastAPI:
             try:
                 parsed = json.loads(raw_out.decode("utf-8"))
                 cleaned = scrub_json(parsed)
-                if path == "/api/chainlink/status" and isinstance(cleaned, dict):
-                    cleaned["slated"] = []
+                if path in ("/api/chainlink/status", "/api/chainlink/leaderboard") and isinstance(cleaned, dict):
+                    cleaned["slated_topics"] = []
+                    cleaned.pop("slated", None)
                 new_body = json.dumps(cleaned, ensure_ascii=False).encode("utf-8")
                 hdrs = {k: v for k, v in resp.headers.items() if k.lower() not in ("content-length", "access-control-allow-origin", "server")}
                 resp = Response(content=new_body, status_code=resp.status_code, headers=hdrs, media_type="application/json")
