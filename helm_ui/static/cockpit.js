@@ -117,7 +117,7 @@
   var reportedCount = 0;
   function surfaceErr(msg){
     var clean = String(msg || "Unknown script error");
-    try { parent.postMessage({ type: "helm-studio-runtime-err", msg: clean }, "*"); } catch (_) {}
+    try { parent.postMessage({ nonce: "__HELM_BRIDGE_NONCE__", type: "helm-studio-runtime-err", msg: clean }, "*"); } catch (_) {}
     if (reportedCount >= 3) return;
     reportedCount += 1;
     function showBanner(){
@@ -165,16 +165,16 @@
   function reportInfo(){
     const c = getCanvas();
     if (!c) {
-      parent.postMessage({ type: "helm-studio-info", width: innerWidth, height: innerHeight, hasCanvas: false }, "*");
+      parent.postMessage({ nonce: "__HELM_BRIDGE_NONCE__", type: "helm-studio-info", width: innerWidth, height: innerHeight, hasCanvas: false }, "*");
       return;
     }
-    parent.postMessage({ type: "helm-studio-info", width: c.width, height: c.height, hasCanvas: true }, "*");
+    parent.postMessage({ nonce: "__HELM_BRIDGE_NONCE__", type: "helm-studio-info", width: c.width, height: c.height, hasCanvas: true }, "*");
   }
   function applyRes(w, h){
     targetW = w || 0; targetH = h || 0;
     const c = getCanvas();
     if (!c) {
-      parent.postMessage({ type: "helm-studio-info", width: innerWidth, height: innerHeight, hasCanvas: false }, "*");
+      parent.postMessage({ nonce: "__HELM_BRIDGE_NONCE__", type: "helm-studio-info", width: innerWidth, height: innerHeight, hasCanvas: false }, "*");
       return;
     }
     if (targetW > 0 && targetH > 0) {
@@ -202,25 +202,36 @@
         c.height = Math.max(240, Math.round(innerHeight * dpr));
       }
     }
-    parent.postMessage({ type: "helm-studio-info", width: c.width, height: c.height, hasCanvas: true }, "*");
+    parent.postMessage({ nonce: "__HELM_BRIDGE_NONCE__", type: "helm-studio-info", width: c.width, height: c.height, hasCanvas: true }, "*");
+  }
+  const __BRIDGE_NONCE = "__HELM_BRIDGE_NONCE__";
+  function postSafe(payload) {
+    parent.postMessage(Object.assign({ nonce: __BRIDGE_NONCE }, payload), "*");
   }
   window.addEventListener("message", function(ev){
     const d = ev.data || {};
+    if (d.nonce !== __BRIDGE_NONCE) return;
     if (d.type === "helm-studio-res") applyRes(d.w, d.h);
     if (d.type === "helm-studio-snap") {
       const c = getCanvas();
-      if (!c) { parent.postMessage({ type: "helm-studio-err", msg: "No canvas element in this widget." }, "*"); return; }
+      if (!c) { postSafe({ type: "helm-studio-err", msg: "No canvas element in this widget." }); return; }
       try {
-        const url = c.toDataURL("image/png");
-        parent.postMessage({ type: "helm-studio-png", dataUrl: url, width: c.width, height: c.height }, "*");
+        c.toBlob(function(blob) {
+          if (!blob) { postSafe({ type: "helm-studio-err", msg: "PNG capture returned empty blob." }); return; }
+          blob.arrayBuffer().then(function(buf) {
+            parent.postMessage({ nonce: __BRIDGE_NONCE, type: "helm-studio-png", pngBuffer: buf, width: c.width, height: c.height }, "*", [buf]);
+          }).catch(function(e) {
+            postSafe({ type: "helm-studio-err", msg: "PNG capture failed: " + String(e && e.message || e) });
+          });
+        }, "image/png");
       } catch (e) {
-        parent.postMessage({ type: "helm-studio-err", msg: "PNG capture failed: " + e.message }, "*");
+        postSafe({ type: "helm-studio-err", msg: "PNG capture failed: " + e.message });
       }
     }
     if (d.type === "helm-studio-record") {
       const c = getCanvas();
       if (!c || typeof c.captureStream !== "function" || typeof MediaRecorder === "undefined") {
-        parent.postMessage({ type: "helm-studio-err", msg: "Browser does not support Canvas video recording here." }, "*");
+        postSafe({ type: "helm-studio-err", msg: "Browser does not support Canvas video recording here." });
         return;
       }
       const durMs = Math.max(2000, Math.min(12000, d.durationMs || 6000));
@@ -232,21 +243,21 @@
         const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: c.width >= 3840 ? 22000000 : 10000000 });
         rec.ondataavailable = function(e){ if (e.data && e.data.size > 0) chunks.push(e.data); };
         rec.onerror = function(){
-          parent.postMessage({ type: "helm-studio-err", msg: "Video encoder error at " + c.width + "x" + c.height + " (try 4K/1080p for real-time video or Snap PNG for exact 8K)." }, "*");
+          postSafe({ type: "helm-studio-err", msg: "Video encoder error at " + c.width + "x" + c.height + " (try 4K/1080p for real-time video or Snap PNG for exact 8K)." });
         };
         rec.onstop = function(){
-          const blob = new Blob(chunks, { type: mime });
-          const fr = new FileReader();
-          fr.onload = function(){
-            parent.postMessage({ type: "helm-studio-video", dataUrl: fr.result, bytes: blob.size, width: c.width, height: c.height, mime: mime }, "*");
-          };
-          fr.readAsDataURL(blob);
+          const blob = new Blob(chunks, { type: "video/webm" });
+          blob.arrayBuffer().then(function(buf) {
+            parent.postMessage({ nonce: __BRIDGE_NONCE, type: "helm-studio-video", videoBuffer: buf, bytes: blob.size, width: c.width, height: c.height }, "*", [buf]);
+          }).catch(function(e) {
+            postSafe({ type: "helm-studio-err", msg: "Video capture failed: " + String(e && e.message || e) });
+          });
         };
         rec.start(250);
-        parent.postMessage({ type: "helm-studio-rec-started", width: c.width, height: c.height, durationMs: durMs }, "*");
+        postSafe({ type: "helm-studio-rec-started", width: c.width, height: c.height, durationMs: durMs });
         setTimeout(function(){ if (rec.state === "recording") rec.stop(); }, durMs);
       } catch (e) {
-        parent.postMessage({ type: "helm-studio-err", msg: "Encoder limit at " + c.width + "x" + c.height + ": " + e.message + " (use Snap PNG for true 8K frame or 4K/1080p for live video)." }, "*");
+        postSafe({ type: "helm-studio-err", msg: "Encoder limit at " + c.width + "x" + c.height + ": " + e.message + " (use Snap PNG for true 8K frame or 4K/1080p for live video)." });
       }
     }
   });
@@ -254,24 +265,37 @@
 })();
 <\/script>`;
 
+  function generateFrameNonce() {
+    const arr = new Uint8Array(16);
+    if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+      window.crypto.getRandomValues(arr);
+    } else {
+      for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+    }
+    return Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
   function injectStudioBridge(html) {
     if (!html) return "";
+    state.frameNonce = generateFrameNonce();
+    const prebootBound = STUDIO_PREBOOT_SHIM.split("__HELM_BRIDGE_NONCE__").join(state.frameNonce);
+    const bridgeBound = STUDIO_BRIDGE_SCRIPT.split("__HELM_BRIDGE_NONCE__").join(state.frameNonce);
     let out = String(html);
     if (!out.includes("__helmStudioPreboot")) {
       const headMatch = /<head[^>]*>/i.exec(out);
       if (headMatch) {
         const idx = headMatch.index + headMatch[0].length;
-        out = out.slice(0, idx) + "\n" + STUDIO_PREBOOT_SHIM + "\n" + out.slice(idx);
+        out = out.slice(0, idx) + "\n" + prebootBound + "\n" + out.slice(idx);
       } else {
-        out = STUDIO_PREBOOT_SHIM + "\n" + out;
+        out = prebootBound + "\n" + out;
       }
     }
     if (!out.includes("__helmStudioBridge")) {
       const bodyClose = /<\/body>/i.exec(out);
       if (bodyClose) {
-        out = out.slice(0, bodyClose.index) + STUDIO_BRIDGE_SCRIPT + out.slice(bodyClose.index);
+        out = out.slice(0, bodyClose.index) + bridgeBound + out.slice(bodyClose.index);
       } else {
-        out = out + STUDIO_BRIDGE_SCRIPT;
+        out = out + bridgeBound;
       }
     }
     return out;
@@ -1272,7 +1296,7 @@
   /* 4K / 8K REAL-TIME RENDER STUDIO */
   function postToRenderFrame(msg) {
     const fr = $("renderFrame");
-    if (fr && fr.contentWindow) fr.contentWindow.postMessage(msg, "*");
+    if (fr && fr.contentWindow) fr.contentWindow.postMessage(Object.assign({ nonce: state.frameNonce || "" }, msg), "*");
   }
 
   function applyStudioResolution(resKey) {
@@ -1295,7 +1319,7 @@
       + "</style></head><body><div class=\"card\"><div class=\"pill\">STAGE CLOSED &amp; UNLOADED (0 VIDEO CPU/RAM)</div>"
       + "<h3>" + escapeHtml(label || "Studio Stage Closed") + "</h3>"
       + "<p>Heavy video or canvas rendering is completely unloaded so HELM OS runs smoothly.</p>"
-      + "<button type=\"button\" onclick=\"parent.postMessage({type:'helm-studio-reopen'},'*')\">&#x21BA; Reopen Stage</button></div></body></html>";
+      + "<button type=\"button\" onclick=\"parent.postMessage({nonce:'" + (state.frameNonce = generateFrameNonce()) + "',type:'helm-studio-reopen'},'*')\">&#x21BA; Reopen Stage</button></div></body></html>";
   }
 
   function updateCloseStageBtn() {
@@ -1341,35 +1365,63 @@
     if (v4.byId[name]) { openHelmAuthoredArtifact(name, false); } else { loadCodeToStudio(awaitingHelmPlaceholderHtml(name, "Awaiting verified BUILT BY HELM ONLY output from AWS GPU Run #153.")); }
   }
 
-  /* RECEIVE BRIDGE MESSAGES FROM RENDER FRAME (PNG / WEBM VIDEO / ERRORS) */
-  window.addEventListener("message", (ev) => {
-    const d = ev.data || {};
-    if (d.type === "helm-studio-info" && d.hasCanvas) {
-      $("studioResBadge").textContent = `Live Canvas: ${d.width}×${d.height} px · Pure Code`;
+  function _triggerSafeBinaryDownload(buf, expectedMime, magicBytes, filename) {
+    if (!(buf instanceof ArrayBuffer) || buf.byteLength < magicBytes.length || buf.byteLength > 100 * 1024 * 1024) {
+      return false;
     }
-    if (d.type === "helm-studio-png" && d.dataUrl) {
-      const a = document.createElement("a");
-      a.href = d.dataUrl;
-      a.download = `helm_${state.currentPreset}_${d.width}x${d.height}.png`;
-      a.click();
-      $("studioResBadge").textContent = `Saved PNG: ${d.width}×${d.height} px`;
+    const hdr = new Uint8Array(buf, 0, magicBytes.length);
+    for (let i = 0; i < magicBytes.length; i++) {
+      if (hdr[i] !== magicBytes[i]) return false;
+    }
+    const safeBlob = new Blob([buf], { type: expectedMime });
+    const objUrl = URL.createObjectURL(safeBlob);
+    const a = document.createElement("a");
+    a.href = objUrl;
+    a.download = String(filename || "helm_capture.bin").replace(/[^a-zA-Z0-9._-]/g, "_");
+    a.click();
+    setTimeout(() => { try { URL.revokeObjectURL(objUrl); } catch (_) {} }, 5000);
+    return true;
+  }
+
+  /* RECEIVE BRIDGE MESSAGES FROM RENDER FRAME (STRICT SOURCE + CRYPTO NONCE + BINARY MAGIC-BYTE VALIDATED BLOBS) */
+  window.addEventListener("message", (ev) => {
+    const fr = $("renderFrame");
+    if (!fr || !fr.contentWindow || ev.source !== fr.contentWindow) return;
+    const d = ev.data;
+    if (!d || typeof d !== "object") return;
+    if (!state.frameNonce || d.nonce !== state.frameNonce) return;
+    const safeW = Math.max(0, Math.min(16384, Number(d.width || 0) | 0));
+    const safeH = Math.max(0, Math.min(16384, Number(d.height || 0) | 0));
+    if (d.type === "helm-studio-info" && d.hasCanvas) {
+      $("studioResBadge").textContent = `Live Canvas: ${safeW}×${safeH} px · Pure Code`;
+    }
+    if (d.type === "helm-studio-png" && d.pngBuffer instanceof ArrayBuffer) {
+      const okPng = _triggerSafeBinaryDownload(
+        d.pngBuffer,
+        "image/png",
+        [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A],
+        `helm_${state.currentPreset}_${safeW}x${safeH}.png`
+      );
+      $("studioResBadge").textContent = okPng ? `Saved PNG: ${safeW}×${safeH} px` : "Blocked invalid PNG payload.";
     }
     if (d.type === "helm-studio-rec-started") {
       state.isRecording = true;
       $("btnRecVideo").classList.add("recording");
-      $("btnRecVideo").textContent = `● Recording ${d.width}×${d.height}...`;
-      $("studioResBadge").textContent = `Recording 6s WebM at ${d.width}×${d.height}...`;
+      $("btnRecVideo").textContent = `● Recording ${safeW}×${safeH}...`;
+      $("studioResBadge").textContent = `Recording 6s WebM at ${safeW}×${safeH}...`;
     }
-    if (d.type === "helm-studio-video" && d.dataUrl) {
+    if (d.type === "helm-studio-video" && d.videoBuffer instanceof ArrayBuffer) {
       state.isRecording = false;
       $("btnRecVideo").classList.remove("recording");
       $("btnRecVideo").textContent = "● Rec 6s (.webm)";
-      const a = document.createElement("a");
-      a.href = d.dataUrl;
-      a.download = `helm_${state.currentPreset}_${d.width}x${d.height}.webm`;
-      a.click();
-      const mb = (Number(d.bytes || 0) / (1024 * 1024)).toFixed(2);
-      $("studioResBadge").textContent = `Saved Video: ${d.width}×${d.height} (${mb} MiB .webm)`;
+      const okWebm = _triggerSafeBinaryDownload(
+        d.videoBuffer,
+        "video/webm",
+        [0x1A, 0x45, 0xDF, 0xA3],
+        `helm_${state.currentPreset}_${safeW}x${safeH}.webm`
+      );
+      const mb = (d.videoBuffer.byteLength / (1024 * 1024)).toFixed(2);
+      $("studioResBadge").textContent = okWebm ? `Saved Video: ${safeW}×${safeH} (${mb} MiB .webm)` : "Blocked invalid WebM payload.";
     }
     if (d.type === "helm-studio-err") {
       state.isRecording = false;

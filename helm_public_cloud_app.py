@@ -192,12 +192,16 @@ def scrub_json(obj: Any) -> Any:
 # Sliding-Window Rate Limiter (Bounded Cardinality + Identity-Independent Global Cap)
 # ---------------------------------------------------------------------------
 MAX_TRACKED_RL_KEYS = 4096
+MAX_GLOBAL_GET_PER_MIN = 1200
 MAX_GLOBAL_POST_PER_MIN = 200
 MAX_GLOBAL_EXPENSIVE_PER_MIN = 60
 EXPENSIVE_PUBLIC_PATHS = {
     "/api/fwsp_os/live_voice/speak",
     "/api/fwsp_os/live_talk",
     "/api/fwsp_os/speak",
+    "/api/fwsp_os/browser_search",
+    "/api/fwsp_os/prewarm",
+    "/api/fwsp_os/lantern/app",
     "/api/web_explorer/search",
     "/api/fwsp_os/learn",
 }
@@ -208,6 +212,7 @@ class _RateLimiter:
         self._lock = threading.Lock()
         self._hits: Dict[Tuple[str, str], Deque[float]] = {}
         self._global_hits: Dict[str, Deque[float]] = {
+            "get": collections.deque(),
             "post": collections.deque(),
             "expensive": collections.deque(),
         }
@@ -225,6 +230,13 @@ class _RateLimiter:
         cutoff = now - RATE_WINDOW_SEC
         with self._lock:
             # Identity-independent global safety ceilings (defeats distributed / rotated-IP floods)
+            if bucket == "get":
+                ggq = self._global_hits["get"]
+                while ggq and ggq[0] < cutoff:
+                    ggq.popleft()
+                if len(ggq) >= MAX_GLOBAL_GET_PER_MIN:
+                    retry_after = max(1, int(RATE_WINDOW_SEC - (now - ggq[0])) + 1)
+                    return False, retry_after
             if bucket == "post":
                 gdq = self._global_hits["post"]
                 while gdq and gdq[0] < cutoff:
@@ -260,6 +272,8 @@ class _RateLimiter:
                 retry_after = max(1, int(RATE_WINDOW_SEC - (now - dq[0])) + 1)
                 return False, retry_after
             dq.append(now)
+            if bucket == "get":
+                self._global_hits["get"].append(now)
             if bucket == "post":
                 self._global_hits["post"].append(now)
             if expensive:
@@ -777,7 +791,7 @@ def build_public_app() -> FastAPI:
             if method == "POST":
                 ok_rl, retry_s = _RL.allow(ip, "post", MAX_POST_PER_MIN, expensive=is_expensive)
             else:
-                ok_rl, retry_s = _RL.allow(ip, "get", MAX_GET_PER_MIN, expensive=False)
+                ok_rl, retry_s = _RL.allow(ip, "get", MAX_GET_PER_MIN, expensive=is_expensive)
             if not ok_rl:
                 r = JSONResponse(
                     {"ok": False, "error": "Rate limit exceeded. Please wait briefly and retry."},
@@ -1053,13 +1067,7 @@ def build_public_app() -> FastAPI:
 
         # 6. Execute underlying FastAPI route and deep-scrub JSON responses
         resp = await call_next(request)
-        if method == "POST" and path == "/api/glass_house/self_teach":
-            # Prevent cross-visitor stored vandalism or unbounded memory growth in shared chainlink slate
-            try:
-                if hasattr(helm_srv, "_chainlink_state") and isinstance(helm_srv._chainlink_state, dict):
-                    helm_srv._chainlink_state["slated"] = []
-            except Exception as _exc:
-                _LOG.debug("slate reset skipped: %s", type(_exc).__name__)
+
         ctype = (resp.headers.get("content-type") or "").lower()
         if "application/json" in ctype and hasattr(resp, "body_iterator"):
             chunks = [chunk async for chunk in resp.body_iterator]

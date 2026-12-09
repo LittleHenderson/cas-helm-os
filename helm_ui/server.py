@@ -2388,7 +2388,7 @@ def create_app(bridge: Optional[HelmBridge] = None, *, lan_token: Optional[str] 
         })
 
     @app.post("/api/glass_house/self_teach", dependencies=[Depends(_require_sandbox_session)])
-    def run_glass_house_self_teach(payload: Dict[str, Any] = Body(...)):
+    def run_glass_house_self_teach(request: Request, payload: Dict[str, Any] = Body(...)):
         import hashlib as _hl
         _repo_p = Path(__file__).resolve().parents[1]
         if str(_repo_p) not in sys.path:
@@ -2432,35 +2432,63 @@ def create_app(bridge: Optional[HelmBridge] = None, *, lan_token: Optional[str] 
             feature_dim=int(sel.get("hidden_size", 2560)),
         )
 
-        # Stage 6: Queue clean slate ticket into Chain-Link mirror hub if unblocked
+        # Stage 6: Queue clean slate ticket into Chain-Link mirror hub ONLY for owner/local sessions.
+        # In anonymous public mode, stay strictly stateless and request-local (never synthesize owner identity or mutate shared collections!).
         slate_ticket = None
+        _is_anon_public = (os.environ.get("HELM_PUBLIC_MODE") == "1") and (not _is_owner_request(request))
         if not blocked:
             st = _get_chainlink()
             _HCB = st["HCB"]
             ut = f"Hey HELM, slate {topic} for a learning update"
             plat = st["active_platform"] if st["active_platform"] in _HCB.SUPPORTED_EDGE_PLATFORMS else "windows"
-            with _cl_lock:
+            if _is_anon_public:
                 res = _HCB.UserSlateCommandParser.parse_and_screen(
                     utterance=ut,
-                    speaker_id="helm_policy_owner",
-                    owner_speaker_id="helm_policy_owner",
-                    edge_device_id=f"helm_edge_{plat}_01",
+                    speaker_id="public_sandbox_visitor",
+                    owner_speaker_id="public_sandbox_visitor",
+                    edge_device_id=f"helm_public_sandbox_{plat}",
                     edge_platform=plat,
                     occupied_bitmap_sha256=st["bank"].occupied_bitmap_sha256(),
                 )
                 if res.get("ok") and not res.get("blocked"):
                     ev = res["event"]
-                    st["hub"].ingest(ev)
                     slate_ticket = {
                         "topic": ev.slated_topic or topic,
                         "slated_topic": ev.slated_topic or topic,
                         "event_id": ev.event_id,
                         "edge_platform": ev.edge_platform,
                         "higher_self": st["registry"].active_engine()["engine_key"],
-                        "status": "STAGED_FOR_CLOUD_COMMIT",
+                        "status": "EPHEMERAL_PUBLIC_PREVIEW",
+                        "persisted": False,
+                        "stateless_sandbox": True,
                         "timestamp_utc": getattr(ev, "created_at_utc", ""),
                     }
-                    st["slated"].append(slate_ticket)
+            else:
+                with _cl_lock:
+                    res = _HCB.UserSlateCommandParser.parse_and_screen(
+                        utterance=ut,
+                        speaker_id="helm_policy_owner",
+                        owner_speaker_id="helm_policy_owner",
+                        edge_device_id=f"helm_edge_{plat}_01",
+                        edge_platform=plat,
+                        occupied_bitmap_sha256=st["bank"].occupied_bitmap_sha256(),
+                    )
+                    if res.get("ok") and not res.get("blocked"):
+                        ev = res["event"]
+                        st["hub"].ingest(ev)
+                        slate_ticket = {
+                            "topic": ev.slated_topic or topic,
+                            "slated_topic": ev.slated_topic or topic,
+                            "event_id": ev.event_id,
+                            "edge_platform": ev.edge_platform,
+                            "higher_self": st["registry"].active_engine()["engine_key"],
+                            "status": "STAGED_FOR_CLOUD_COMMIT",
+                            "persisted": True,
+                            "timestamp_utc": getattr(ev, "created_at_utc", ""),
+                        }
+                        st["slated"].append(slate_ticket)
+                        if len(st["slated"]) > 128:
+                            del st["slated"][: len(st["slated"]) - 128]
 
         receipt_sha = _hl.sha256(
             json.dumps({"topic": topic, "model": sel["id"], "blocked": blocked, "gauge": gauge.as_dict()}, sort_keys=True).encode("utf-8")
@@ -4486,23 +4514,46 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         except Exception as exc:
             return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
 
+    _browser_search_inflight_lock = threading.Lock()
+    _browser_search_inflight = {"count": 0}
+    _BROWSER_SEARCH_MAX_CONCURRENT = 3
+
     @app.post("/api/fwsp_os/browser_search", dependencies=[Depends(_require_sandbox_session)])
     async def api_fwsp_os_browser_search(req: Request):
-        """Live In-OS Browser search (Web, YouTube, Images) via helm_live_web_search with SSRF & zero-fake-URL receipts."""
+        """Live In-OS Browser search offloaded from the asyncio loop with bounded concurrency and hard 9.0s deadline."""
+        import asyncio
         import helm_live_web_search as _LWS
-        body = await req.json()
-        q = str((body or {}).get("query") or "").strip()[:300]
-        tab = str((body or {}).get("tab") or "web").strip().lower()
+        try:
+            body = await req.json()
+        except Exception as _exc:
+            _ = type(_exc).__name__
+            return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400)
+        q = str((body if isinstance(body, dict) else {}).get("query") or "").strip()[:300]
+        tab = str((body if isinstance(body, dict) else {}).get("tab") or "web").strip().lower()
         if not q:
             return JSONResponse({"ok": False, "error": "Enter a search query or website address."}, status_code=400)
-        if tab == "videos":
-            res = _LWS.live_video_search(q, max_results=6)
-            return JSONResponse({"ok": bool(res.get("ok")), "tab": "videos", "query": res.get("query") or q, "videos": res.get("videos") or [], "providers": res.get("providers_used") or []}, headers={"Cache-Control": "no-store"})
-        if tab == "images":
-            res = _LWS.live_image_search(q, max_results=8)
-            return JSONResponse({"ok": bool(res.get("ok")), "tab": "images", "query": res.get("query") or q, "images": res.get("images") or []}, headers={"Cache-Control": "no-store"})
-        res = _LWS.live_web_search(q, max_results=8)
-        return JSONResponse({"ok": bool(res.get("ok")), "tab": "web", "query": res.get("query") or q, "results": res.get("results") or [], "providers": res.get("providers_used") or []}, headers={"Cache-Control": "no-store"})
+        with _browser_search_inflight_lock:
+            if _browser_search_inflight["count"] >= _BROWSER_SEARCH_MAX_CONCURRENT:
+                return JSONResponse(
+                    {"ok": False, "error": "Search capacity busy; please retry in a few seconds."},
+                    status_code=429,
+                    headers={"Cache-Control": "no-store", "Retry-After": "3"},
+                )
+            _browser_search_inflight["count"] += 1
+        try:
+            if tab == "videos":
+                res = await asyncio.wait_for(asyncio.to_thread(_LWS.live_video_search, q, max_results=6), timeout=9.0)
+                return JSONResponse({"ok": bool(res.get("ok")), "tab": "videos", "query": res.get("query") or q, "videos": res.get("videos") or [], "providers": res.get("providers_used") or []}, headers={"Cache-Control": "no-store"})
+            if tab == "images":
+                res = await asyncio.wait_for(asyncio.to_thread(_LWS.live_image_search, q, max_results=8), timeout=9.0)
+                return JSONResponse({"ok": bool(res.get("ok")), "tab": "images", "query": res.get("query") or q, "images": res.get("images") or []}, headers={"Cache-Control": "no-store"})
+            res = await asyncio.wait_for(asyncio.to_thread(_LWS.live_web_search, q, max_results=8), timeout=9.0)
+            return JSONResponse({"ok": bool(res.get("ok")), "tab": "web", "query": res.get("query") or q, "results": res.get("results") or [], "providers": res.get("providers_used") or []}, headers={"Cache-Control": "no-store"})
+        except asyncio.TimeoutError:
+            return JSONResponse({"ok": False, "tab": tab, "query": q, "error": "Search timed out safely within 9.0s budget."}, status_code=504, headers={"Cache-Control": "no-store"})
+        finally:
+            with _browser_search_inflight_lock:
+                _browser_search_inflight["count"] = max(0, _browser_search_inflight["count"] - 1)
 
     @app.post("/api/fwsp_os/web_travel", dependencies=[Depends(_require_operator_auth)])
     async def api_fwsp_os_web_travel(req: Request):
@@ -4614,9 +4665,19 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         return JSONResponse(_get_opt1_orch().status(), headers={"Cache-Control": "no-store"})
 
     @app.post("/api/fwsp_os/prewarm", dependencies=[Depends(_require_sandbox_session)])
-    async def api_fwsp_os_prewarm():
-        """Non-blocking background pre-warm ping fired on /os page load so HELM 4B GPU starts waking immediately."""
+    async def api_fwsp_os_prewarm(request: Request):
+        """Non-blocking pre-warm ping; in public mode, anonymous visitors never invoke billable GPU /wake authority."""
         import asyncio
+        if os.environ.get("HELM_PUBLIC_MODE") == "1" and not _is_owner_request(request):
+            return JSONResponse(
+                {
+                    "ok": True,
+                    "gpu_state": "public_readonly_no_wake",
+                    "prewarmed": False,
+                    "owner_auth_required_for_wake": True,
+                },
+                headers={"Cache-Control": "no-store"},
+            )
         res = await asyncio.to_thread(_get_opt1_orch().prewarm_gpu)
         return JSONResponse(res, headers={"Cache-Control": "no-store"})
 

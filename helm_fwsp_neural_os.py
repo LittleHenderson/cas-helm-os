@@ -285,11 +285,49 @@ class FWSPNeuralAssetBank:
         self.H: Any = build_signed_hadamard_basis(self.block_keys, seed=self.seed)  # (K, K) float32
         self.columns: List[Any] = []             # Each column is dense (K, D) float32 neural weight matrix
         self.col_used: List[int] = []            # Number of orthogonal key rows occupied in each column
+        self._free_slots: List[Tuple[int, int]] = []  # Reclaimed orthogonal slots available for safe reuse
+        self.max_columns: int = 256              # Hard ceiling (<= 64 MiB float32 columns per bank)
         self.assets: Dict[str, NeuralAssetRecord] = {}
         self.asset_order: List[str] = []
 
+    def _reclaim_asset_slots(self, old_rec: NeuralAssetRecord) -> None:
+        """Orthogonally subtract an overwritten asset's projections and return its slots to _free_slots."""
+        if not old_rec.slots:
+            return
+        if np is None:
+            K = self.block_keys
+            D = self.chunk_width
+            for c_idx, r_idx in old_rec.slots:
+                if 0 <= c_idx < len(self.columns) and 0 <= r_idx < K:
+                    h_row = self.H[r_idx]
+                    col_rows = self.columns[c_idx]
+                    # Project out exact component along orthonormal row h_row: y_old = h_row @ W_col
+                    y_old = [sum(h_row[k] * col_rows[k][d] for k in range(K)) for d in range(D)]
+                    for k in range(K):
+                        hk = h_row[k]
+                        wk = col_rows[k]
+                        for d in range(D):
+                            wk[d] -= hk * y_old[d]
+                    self._free_slots.append((c_idx, r_idx))
+        else:
+            col_rows_map: Dict[int, List[int]] = {}
+            for c_idx, r_idx in old_rec.slots:
+                if 0 <= c_idx < len(self.columns) and 0 <= r_idx < self.block_keys:
+                    col_rows_map.setdefault(c_idx, []).append(r_idx)
+            for c_idx, rows_l in col_rows_map.items():
+                H_sub = self.H[rows_l, :].astype(np.float64)
+                W_col = self.columns[c_idx].astype(np.float64)
+                Y_old = H_sub @ W_col
+                self.columns[c_idx] = (W_col - (H_sub.T @ Y_old)).astype(np.float32)
+                for r_idx in rows_l:
+                    self._free_slots.append((c_idx, r_idx))
+
     def _alloc_slot(self) -> Tuple[int, int]:
+        if self._free_slots:
+            return self._free_slots.pop()
         if not self.columns or self.col_used[-1] >= self.block_keys:
+            if len(self.columns) >= self.max_columns:
+                raise MemoryError(f"FWSP bank reached hard ceiling ({self.max_columns} columns).")
             if np is None:
                 self.columns.append([_py_array("f", [0.0] * self.chunk_width) for _ in range(self.block_keys)])
             else:
@@ -334,6 +372,12 @@ class FWSPNeuralAssetBank:
         if not isinstance(raw_bytes, (bytes, bytearray)):
             raise TypeError("raw_bytes must be bytes")
         data = bytes(raw_bytes)
+        data_sha = _sha256_bytes(data)
+
+        # Idempotent fast-path: identical asset_id + identical sha256 reuses existing orthogonal slots (0 growth!)
+        existing = self.assets.get(str(asset_id))
+        if existing is not None and existing.sha256 == data_sha and existing.byte_length == len(data):
+            return existing
 
         valve_ok = True
         if enforce_widget_valve and kind == "app" and mime_type == "text/html":
@@ -350,6 +394,14 @@ class FWSPNeuralAssetBank:
 
         Y = self._encode_bytes_to_blocks(data)  # (P, D) float32
         P = len(Y) if np is None else Y.shape[0]
+        # Reclaim old slots cleanly if overwriting an existing asset_id with new bytes
+        if existing is not None:
+            self._reclaim_asset_slots(existing)
+        # Pre-check hard bank capacity BEFORE mutating any column
+        avail_in_cur = (self.block_keys - self.col_used[-1]) if self.columns else 0
+        avail_total = len(self._free_slots) + avail_in_cur + max(0, self.max_columns - len(self.columns)) * self.block_keys
+        if P > avail_total:
+            raise MemoryError(f"FWSP bank capacity exceeded: need {P} slots, only {avail_total} available.")
         slots: List[Tuple[int, int]] = []
         # Group allocations by column for fast vectorized FWSP O4 outer update: W_col += H_sub^T @ Y_sub
         col_groups: Dict[int, Tuple[List[int], List[int]]] = {}

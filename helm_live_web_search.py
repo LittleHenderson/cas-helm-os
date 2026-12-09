@@ -15,6 +15,8 @@ from datetime import datetime, timezone
 import html as _html
 import json
 import re
+import threading
+import time
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 import urllib.parse
 import urllib.request
@@ -61,10 +63,62 @@ def _is_safe_snippet(text: str) -> bool:
     return True
 
 
-def _http_get(url: str, timeout: float = 7.0, *, max_bytes: int = 350_000, extra_headers: Optional[Dict[str, str]] = None) -> str:
+_SEARCH_CACHE_LOCK = threading.Lock()
+_SEARCH_CACHE: Dict[Tuple[str, str, int], Tuple[float, Dict[str, Any]]] = {}
+_SEARCH_CACHE_TTL_SEC = 180.0
+_SEARCH_CACHE_MAX = 128
+_MAX_OEMBED_ATTEMPTS = 6
+_SEARCH_OP_DEADLINE_SEC = 8.0
+
+
+def _cache_get(kind: str, norm_q: str, max_results: int) -> Optional[Dict[str, Any]]:
+    key = (kind, norm_q.lower().strip(), int(max_results))
+    now = time.monotonic()
+    with _SEARCH_CACHE_LOCK:
+        hit = _SEARCH_CACHE.get(key)
+        if hit and (now - hit[0]) <= _SEARCH_CACHE_TTL_SEC:
+            return dict(hit[1])
+        if hit:
+            del _SEARCH_CACHE[key]
+    return None
+
+
+def _cache_put(kind: str, norm_q: str, max_results: int, value: Dict[str, Any]) -> None:
+    key = (kind, norm_q.lower().strip(), int(max_results))
+    now = time.monotonic()
+    with _SEARCH_CACHE_LOCK:
+        if len(_SEARCH_CACHE) >= _SEARCH_CACHE_MAX:
+            stale = [k for k, (ts, _) in _SEARCH_CACHE.items() if (now - ts) > _SEARCH_CACHE_TTL_SEC]
+            for k in stale:
+                del _SEARCH_CACHE[k]
+            while len(_SEARCH_CACHE) >= _SEARCH_CACHE_MAX:
+                oldest = min(_SEARCH_CACHE.keys(), key=lambda k: _SEARCH_CACHE[k][0])
+                del _SEARCH_CACHE[oldest]
+        _SEARCH_CACHE[key] = (now, dict(value))
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ValueError("Redirects blocked on allowlisted search transport.")
+
+
+def _http_get(
+    url: str,
+    timeout: float = 4.0,
+    *,
+    max_bytes: int = 350_000,
+    extra_headers: Optional[Dict[str, str]] = None,
+    deadline: Optional[float] = None,
+) -> str:
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme != "https" or (parsed.hostname or "").lower() not in _ALLOWED_HOSTS:
         raise ValueError("Blocked non-allowlisted search host.")
+    eff_timeout = min(float(timeout), 4.0)
+    if deadline is not None:
+        rem = deadline - time.monotonic()
+        if rem <= 0.15:
+            raise TimeoutError("Search operation deadline exceeded.")
+        eff_timeout = min(eff_timeout, rem)
     hdrs = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
         "Accept": "text/html,application/json,application/xml;q=0.9,*/*;q=0.8",
@@ -73,8 +127,8 @@ def _http_get(url: str, timeout: float = 7.0, *, max_bytes: int = 350_000, extra
     if extra_headers:
         hdrs.update(extra_headers)
     req = urllib.request.Request(url, headers=hdrs, method="GET")
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    with opener.open(req, timeout=timeout) as resp:
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirectHandler())
+    with opener.open(req, timeout=eff_timeout) as resp:
         return resp.read(max_bytes).decode("utf-8", errors="replace")
 
 
@@ -191,10 +245,14 @@ def is_web_search_request(utterance: str) -> bool:
     return False
 
 
-def live_web_search(query: str, *, max_results: int = 5) -> Dict[str, Any]:
+def live_web_search(query: str, *, max_results: int = 5, max_total_seconds: float = _SEARCH_OP_DEADLINE_SEC) -> Dict[str, Any]:
     q = extract_search_query(query)
     if not q:
         return {"ok": False, "query": "", "results": [], "error": "Empty search query."}
+    cached = _cache_get("web", q, max_results)
+    if cached is not None:
+        return cached
+    deadline = time.monotonic() + max(1.0, min(float(max_total_seconds), _SEARCH_OP_DEADLINE_SEC))
 
     results: List[Dict[str, str]] = []
     providers_used: List[str] = []
@@ -215,7 +273,7 @@ def live_web_search(query: str, *, max_results: int = 5) -> Dict[str, Any]:
 
     seen_urls: Set[str] = set()
     for name, fn in order:
-        if len(results) >= max_results:
+        if len(results) >= max_results or time.monotonic() >= deadline:
             break
         try:
             hits = fn(q, max_results=max(2, max_results - len(results)))
@@ -231,7 +289,7 @@ def live_web_search(query: str, *, max_results: int = 5) -> Dict[str, Any]:
         except Exception as exc:
             errors.append(f"{name}:{type(exc).__name__}")
 
-    return {
+    out_payload = {
         "ok": len(results) > 0,
         "query": q,
         "searched_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -239,6 +297,9 @@ def live_web_search(query: str, *, max_results: int = 5) -> Dict[str, Any]:
         "results": results[:max_results],
         "errors": errors,
     }
+    if out_payload["ok"]:
+        _cache_put("web", q, max_results, out_payload)
+    return out_payload
 
 
 def format_search_context_for_llm(search_res: Dict[str, Any]) -> str:
@@ -354,13 +415,15 @@ def _walk_yt_video_renderers(obj: Any, out: List[Dict[str, Any]], limit: int) ->
                     return
 
 
-def _verify_youtube_oembed(video_id: str) -> Optional[Dict[str, str]]:
+def _verify_youtube_oembed(video_id: str, *, deadline: Optional[float] = None) -> Optional[Dict[str, str]]:
     if not _YT_ID_RE.match(video_id):
+        return None
+    if deadline is not None and time.monotonic() >= deadline:
         return None
     watch_url = f"https://www.youtube.com/watch?v={video_id}"
     oem_url = "https://www.youtube.com/oembed?url=" + urllib.parse.quote(watch_url, safe="") + "&format=json"
     try:
-        raw = _http_get(oem_url, timeout=5.0, max_bytes=32_000)
+        raw = _http_get(oem_url, timeout=2.5, max_bytes=32_000, deadline=deadline)
         d = json.loads(raw)
         title = _strip_tags(d.get("title") or "")[:150]
         author = _strip_tags(d.get("author_name") or "")[:80]
@@ -371,13 +434,15 @@ def _verify_youtube_oembed(video_id: str) -> Optional[Dict[str, str]]:
     return None
 
 
-def _search_youtube_direct(query: str, max_results: int = 4) -> List[Dict[str, str]]:
+def _search_youtube_direct(query: str, max_results: int = 4, *, deadline: Optional[float] = None) -> List[Dict[str, str]]:
+    eff_deadline = deadline if deadline is not None else (time.monotonic() + _SEARCH_OP_DEADLINE_SEC)
     q = urllib.parse.quote_plus(query)
     raw = _http_get(
         f"https://www.youtube.com/results?search_query={q}&hl=en&gl=US",
-        timeout=8.0,
-        max_bytes=950_000,
+        timeout=4.0,
+        max_bytes=512_000,
         extra_headers={"Cookie": "CONSENT=YES+cb.20210328-17-p0.en+FX+999; PREF=hl=en&gl=US"},
+        deadline=eff_deadline,
     )
     marker = "var ytInitialData = "
     pos = raw.find(marker)
@@ -423,12 +488,18 @@ def _search_youtube_direct(query: str, max_results: int = 4) -> List[Dict[str, s
                         break
             except Exception as _exc:
                 _ = type(_exc).__name__
-    # Regex fallback on same YouTube HTML if JSON blob truncated at max_bytes
+    # Regex fallback on same YouTube HTML with hard attempt ceiling & deadline (prevents unbounded oEmbed fan-out!)
     if len(out) < max_results:
+        oembed_attempts = 0
+        attempted_ids: Set[str] = set()
         for vid in re.findall(r'"videoId":"([A-Za-z0-9_-]{11})"', raw):
-            if vid in seen or not _YT_ID_RE.match(vid):
+            if oembed_attempts >= _MAX_OEMBED_ATTEMPTS or time.monotonic() >= eff_deadline:
+                break
+            if vid in seen or vid in attempted_ids or not _YT_ID_RE.match(vid):
                 continue
-            oem = _verify_youtube_oembed(vid)
+            attempted_ids.add(vid)
+            oembed_attempts += 1
+            oem = _verify_youtube_oembed(vid, deadline=eff_deadline)
             if not oem:
                 continue
             seen.add(vid)
@@ -449,11 +520,17 @@ def _search_youtube_direct(query: str, max_results: int = 4) -> List[Dict[str, s
     return out
 
 
-def _search_youtube_via_bing(query: str, max_results: int = 4) -> List[Dict[str, str]]:
+def _search_youtube_via_bing(query: str, max_results: int = 4, *, deadline: Optional[float] = None) -> List[Dict[str, str]]:
+    eff_deadline = deadline if deadline is not None else (time.monotonic() + _SEARCH_OP_DEADLINE_SEC)
+    if time.monotonic() >= eff_deadline:
+        return []
     hits = _search_bing_rss(f"site:youtube.com/watch {query}", max_results=max_results + 5)
     out: List[Dict[str, str]] = []
     seen: Set[str] = set()
+    oembed_attempts = 0
     for h in hits:
+        if oembed_attempts >= _MAX_OEMBED_ATTEMPTS or time.monotonic() >= eff_deadline:
+            break
         u = str(h.get("url") or "")
         m = re.search(r"(?:youtube\.com/watch\?[^#\s]*v=|youtu\.be/)([A-Za-z0-9_-]{11})", u)
         if not m:
@@ -461,7 +538,9 @@ def _search_youtube_via_bing(query: str, max_results: int = 4) -> List[Dict[str,
         vid = m.group(1)
         if vid in seen:
             continue
-        oem = _verify_youtube_oembed(vid)
+        seen.add(vid)
+        oembed_attempts += 1
+        oem = _verify_youtube_oembed(vid, deadline=eff_deadline)
         if not oem:
             continue
         seen.add(vid)
@@ -482,11 +561,15 @@ def _search_youtube_via_bing(query: str, max_results: int = 4) -> List[Dict[str,
     return out
 
 
-def live_video_search(query: str, *, max_results: int = 4) -> Dict[str, Any]:
-    """Search real public YouTube videos and verify every single video ID & title (zero fake URLs!)."""
+def live_video_search(query: str, *, max_results: int = 4, max_total_seconds: float = _SEARCH_OP_DEADLINE_SEC) -> Dict[str, Any]:
+    """Search real public YouTube videos with hard attempt ceiling, whole-op deadline, and TTL cache."""
     q = extract_video_query(query)
     if not q:
         return {"ok": False, "query": "", "videos": [], "error": "Please tell me what topic you want a YouTube video about."}
+    cached = _cache_get("videos", q, max_results)
+    if cached is not None:
+        return cached
+    deadline = time.monotonic() + max(1.0, min(float(max_total_seconds), _SEARCH_OP_DEADLINE_SEC))
 
     videos: List[Dict[str, str]] = []
     providers_used: List[str] = []
@@ -494,10 +577,10 @@ def live_video_search(query: str, *, max_results: int = 4) -> Dict[str, Any]:
     seen: Set[str] = set()
 
     for pname, pfn in (("youtube_direct", _search_youtube_direct), ("bing_youtube_oembed", _search_youtube_via_bing)):
-        if len(videos) >= max_results:
+        if len(videos) >= max_results or time.monotonic() >= deadline:
             break
         try:
-            hits = pfn(q, max_results=max_results - len(videos))
+            hits = pfn(q, max_results=max_results - len(videos), deadline=deadline)
             if hits:
                 providers_used.append(pname)
             for v in hits:
@@ -510,7 +593,7 @@ def live_video_search(query: str, *, max_results: int = 4) -> Dict[str, Any]:
         except Exception as exc:
             errors.append(f"{pname}:{type(exc).__name__}")
 
-    return {
+    out_payload = {
         "ok": len(videos) > 0,
         "query": q,
         "searched_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -518,6 +601,9 @@ def live_video_search(query: str, *, max_results: int = 4) -> Dict[str, Any]:
         "videos": videos[:max_results],
         "errors": errors,
     }
+    if out_payload["ok"]:
+        _cache_put("videos", q, max_results, out_payload)
+    return out_payload
 
 
 def format_video_context_for_llm(video_res: Dict[str, Any]) -> str:

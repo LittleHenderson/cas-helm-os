@@ -2374,10 +2374,14 @@ class HelmCognitiveOSLoop:
         initial_spinup_url: str = "",
         initial_kind: str = "app",
     ) -> Dict[str, Any]:
-        """Compile/recall HELM Lantern Diagnostics Studio bit-exact via FWSP neural weights."""
+        """Compile HELM Lantern Diagnostics Studio into FWSP weights ONCE and reuse cached receipt (0 per-request bank growth!)."""
         if HLAB is None:
             return {"ok": False, "error": "helm_lantern_app_builder unavailable"}
-        fwsp_rcpt = HLAB.compile_lantern_studio_to_fwsp(self._get_learned_bank())
+        cached_rcpt = getattr(self, "_cached_lantern_fwsp_receipt", None)
+        if not isinstance(cached_rcpt, dict) or not cached_rcpt.get("ok"):
+            fwsp_rcpt = HLAB.compile_lantern_studio_to_fwsp(self._get_learned_bank())
+            cached_rcpt = {k: v for k, v in fwsp_rcpt.items() if k != "html"}
+            self._cached_lantern_fwsp_receipt = cached_rcpt
         html_str = HLAB.render_lantern_studio_html(
             initial_item_id=initial_item_id,
             initial_title=initial_title,
@@ -2388,7 +2392,7 @@ class HelmCognitiveOSLoop:
             "ok": True,
             "title": "HELM Lantern Diagnostics Studio",
             "html": html_str,
-            "fwsp_receipt": {k: v for k, v in fwsp_rcpt.items() if k != "html"},
+            "fwsp_receipt": dict(cached_rcpt),
         }
 
     def lantern_list_targets(self) -> Dict[str, Any]:

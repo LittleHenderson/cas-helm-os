@@ -654,6 +654,9 @@ class Option1AlwaysOnOrchestrator:
         self._fwsp_inv: Optional[Dict[str, Any]] = None
         self._fwsp_inv_rcpt: Dict[str, Any] = {}
         self._last_prewarm_ts: float = 0.0
+        self._prewarm_lock = threading.Lock()
+        self._prewarm_wake_ts: Deque[float] = deque()
+        self._max_prewarm_wakes_per_hour: int = int(os.environ.get("HELM_OPT1_MAX_WAKES_PER_HOUR", "6"))
 
     def _get_fwsp_self_inventory(self) -> Tuple[Dict[str, Any], Dict[str, Any]]:
         if self._fwsp_inv is not None:
@@ -717,23 +720,40 @@ class Option1AlwaysOnOrchestrator:
         }
 
     def prewarm_gpu(self) -> Dict[str, Any]:
-        """Fire a non-blocking wake signal on page load so HELM 4B GPU warms up before the visitor speaks."""
+        """Owner-gated GPU wake with atomic spend reservation & strict global hourly wake ceiling."""
         mode, gw_url, gw_tok = self._gateway_config()
         if mode != "aws_autowake_gpu_gateway" or not gw_url:
             return {"ok": True, "gpu_state": "cpu_only", "prewarmed": False}
-        budget_ok, _ = self.spend_guard.can_spend(estimated_next_usd=0.05)
-        if not budget_ok:
-            return {"ok": True, "gpu_state": "spend_cap_reached", "prewarmed": False}
+        wake_hourly_usd = 0.8048
+        wake_reserve_sec = 180.0
+        est_wake_usd = (wake_reserve_sec / 3600.0) * wake_hourly_usd
         now = time.time()
-        if (now - self._last_prewarm_ts) < 45.0:
-            return {"ok": True, "gpu_state": "cooldown", "prewarmed": False}
-        self._last_prewarm_ts = now
-        res = self._post_json(f"{gw_url}/wake", gw_tok, {"source": "os_page_load_prewarm"}, timeout=12.0)
+        with self._prewarm_lock:
+            if (now - self._last_prewarm_ts) < 45.0:
+                return {"ok": True, "gpu_state": "cooldown", "prewarmed": False}
+            cutoff = now - 3600.0
+            while self._prewarm_wake_ts and self._prewarm_wake_ts[0] < cutoff:
+                self._prewarm_wake_ts.popleft()
+            if len(self._prewarm_wake_ts) >= self._max_prewarm_wakes_per_hour:
+                return {"ok": True, "gpu_state": "wake_quota_reached", "prewarmed": False}
+            budget_ok, _ = self.spend_guard.can_spend(estimated_next_usd=est_wake_usd)
+            if not budget_ok:
+                return {"ok": True, "gpu_state": "spend_cap_reached", "prewarmed": False}
+            # Atomically reserve estimated wake cost BEFORE exercising cloud /wake authority
+            self.spend_guard.record_usage(
+                elapsed_seconds=wake_reserve_sec,
+                hourly_usd=wake_hourly_usd,
+                wake_increment=1,
+            )
+            self._last_prewarm_ts = now
+            self._prewarm_wake_ts.append(now)
+        res = self._post_json(f"{gw_url}/wake", gw_tok, {"source": "owner_prewarm"}, timeout=12.0)
         return {
             "ok": bool(res.get("ok", True)),
             "prewarmed": True,
             "gpu_state": str(res.get("gpu_state") or ("awake" if res.get("worker_ready") else "waking")),
             "worker_ready": bool(res.get("worker_ready", False)),
+            "spend_reserved_usd": round(est_wake_usd, 6),
         }
 
     def talk_turn(self, *, utterance: str, voice: str = "george", client_ip: str = "127.0.0.1", history: Optional[List[Dict[str, str]]] = None, defer_tts: bool = False) -> Dict[str, Any]:

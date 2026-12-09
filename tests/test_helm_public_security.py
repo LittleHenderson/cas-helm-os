@@ -340,3 +340,156 @@ def test_audit_finding5_fail_closed_autofix_widget_valve_and_api_csp(tmp_path):
     assert r_api.status_code == 200
     csp = r_api.headers.get("content-security-policy") or ""
     assert "default-src 'none'" in csp and "sandbox" in csp
+
+
+def test_audit2_finding1_cockpit_postmessage_locked_to_renderframe_nonce_and_binary_blobs():
+    """Audit #2 High #1: cockpit.js postMessage requires renderFrame source, crypto nonce, and binary magic-byte Blobs."""
+    cjs = (ROOT_DIR / "helm_ui" / "static" / "cockpit.js").read_text(encoding="utf-8")
+    assert "ev.source !== fr.contentWindow" in cjs
+    assert "d.nonce !== state.frameNonce" in cjs
+    assert "a.href = d.dataUrl" not in cjs
+    assert "_triggerSafeBinaryDownload" in cjs
+    assert "0x89, 0x50, 0x4E, 0x47" in cjs
+    assert "0x1A, 0x45, 0xDF, 0xA3" in cjs
+    assert "URL.createObjectURL(safeBlob)" in cjs
+
+
+def test_audit2_finding2_public_self_teach_stateless_and_bounded_mirror_hub():
+    """Audit #2 High #2: Anonymous self_teach stays strictly stateless without owner impersonation; mirror hub is FIFO-bounded."""
+    import helm_chainlink_bridge as HCB
+
+    r1 = client.post("/api/glass_house/self_teach", json={"topic": "Photon Interferometry", "scope": "crisp_skill"})
+    assert r1.status_code == 200
+    d1 = r1.json()
+    assert d1.get("ok") is True
+    ticket = d1.get("slate_ticket") or {}
+    assert ticket.get("status") == "EPHEMERAL_PUBLIC_PREVIEW"
+    assert ticket.get("persisted") is False
+    assert ticket.get("stateless_sandbox") is True
+
+    r_st = client.get("/api/chainlink/status")
+    assert r_st.status_code == 200
+    assert r_st.json().get("slated") == []
+
+    # Mirror hub enforces bounded FIFO eviction (<= 128 events per partition)
+    hub = HCB.SpeakerPartitionedMirrorHub()
+    for i in range(150):
+        ev = HCB.FullContextMirrorEvent(
+            event_id=f"ev_{i}",
+            edge_device_id="dev_1",
+            edge_platform="windows",
+            speaker_partition_id="spk_a",
+            target_model_id="qwen3_4b",
+            target_trunk_sha256="0" * 64,
+            domain_tag="test",
+            turn_outcome="SLATED",
+            encrypted_turn_context=f"ctx_{i}",
+            occupied_quiet_col_bitmap_sha256="0" * 64,
+            slated_topic=f"topic_{i}",
+            cross_speaker_isolation_enforced=True,
+        )
+        res = hub.ingest(ev)
+        assert res["ok"] is True
+    fetched = hub.fetch_for_speaker(requester_speaker_id="spk_a", target_speaker_id="spk_a")
+    assert len(fetched["events"]) == HCB.SpeakerPartitionedMirrorHub.MAX_EVENTS_PER_PARTITION
+
+
+def test_audit2_finding3_browser_search_bounded_oembed_no_redirect_and_expensive_rl(monkeypatch):
+    """Audit #2 High #3: browser_search is in expensive bucket, blocks redirects, and caps YouTube oEmbed attempts at 6."""
+    import helm_live_web_search as LWS
+
+    assert "/api/fwsp_os/browser_search" in PCA.EXPENSIVE_PUBLIC_PATHS
+
+    # Redirect handler must refuse redirects
+    nh = LWS._NoRedirectHandler()
+    with pytest.raises(ValueError, match="Redirects blocked"):
+        nh.redirect_request(None, None, 302, "Found", {}, "https://evil.example/")
+
+    # Even with 40 distinct videoIds in YouTube HTML whose oEmbed fails, attempt count is strictly capped at _MAX_OEMBED_ATTEMPTS (6)
+    fake_ids = [f"vid{idx:08d}" for idx in range(40)]
+    fake_html = " ".join(f'"videoId":"{v}"' for v in fake_ids)
+    calls = {"count": 0}
+
+    def _fake_http_get(url, timeout=4.0, **kwargs):
+        return fake_html
+
+    def _fake_oembed(vid, *, deadline=None):
+        calls["count"] += 1
+        return None
+
+    monkeypatch.setattr(LWS, "_http_get", _fake_http_get)
+    monkeypatch.setattr(LWS, "_verify_youtube_oembed", _fake_oembed)
+    out = LWS._search_youtube_direct("quantum optics", max_results=6)
+    assert out == []
+    assert calls["count"] == LWS._MAX_OEMBED_ATTEMPTS
+
+    # Route offloads cleanly and returns 200 with mocked live_web_search
+    monkeypatch.setattr(LWS, "live_web_search", lambda q, max_results=8: {"ok": True, "query": q, "results": [{"title": "OK", "url": "https://en.wikipedia.org/wiki/Optics"}], "providers_used": ["wikipedia"]})
+    r = client.post("/api/fwsp_os/browser_search", json={"query": "optics", "tab": "web"})
+    assert r.status_code == 200
+    assert r.json().get("ok") is True
+
+
+def test_audit2_finding4_prewarm_blocks_anonymous_wake_and_accounts_spend_atomically(monkeypatch, tmp_path):
+    """Audit #2 Medium #4: Anonymous public prewarm never calls /wake; authenticated owner prewarm reserves spend before /wake."""
+    import helm_always_on_option1 as OPT1
+
+    assert "/api/fwsp_os/prewarm" in PCA.EXPENSIVE_PUBLIC_PATHS
+    monkeypatch.setenv("HELM_OPT1_GPU_GATEWAY_URL", "https://example.invalid")
+    wake_calls = {"count": 0}
+    monkeypatch.setattr(OPT1.Option1AlwaysOnOrchestrator, "_post_json", lambda self, url, tok, pay, timeout=12.0: (wake_calls.__setitem__("count", wake_calls["count"] + 1) or {"ok": True, "gpu_state": "waking"}))
+
+    # Anonymous public caller MUST NOT invoke /wake
+    r = client.post("/api/fwsp_os/prewarm", json={})
+    assert r.status_code == 200
+    d = r.json()
+    assert d.get("ok") is True
+    assert d.get("prewarmed") is False
+    assert d.get("gpu_state") == "public_readonly_no_wake"
+    assert wake_calls["count"] == 0
+
+    # Authenticated orchestrator prewarm_gpu reserves spend atomically BEFORE /wake and enforces cooldown
+    orch = OPT1.Option1AlwaysOnOrchestrator(ROOT_DIR, spend_state_path=tmp_path / "spend.json")
+    pw1 = orch.prewarm_gpu()
+    assert pw1.get("prewarmed") is True
+    assert wake_calls["count"] == 1
+    st = orch.spend_guard.status()
+    assert st["wake_events"] == 1
+    assert st["spent_usd"] > 0.0
+    pw2 = orch.prewarm_gpu()
+    assert pw2.get("prewarmed") is False
+    assert pw2.get("gpu_state") == "cooldown"
+
+
+def test_audit2_finding5_lantern_app_zero_bank_growth_fwsp_slot_reclaim_and_global_get_cap():
+    """Audit #2 High #5: Repeated /api/fwsp_os/lantern/app causes 0 bank growth; FWSP reclaims slots & caps columns; GET has global cap."""
+    import helm_fwsp_neural_os as FNOS
+
+    assert "/api/fwsp_os/lantern/app" in PCA.EXPENSIVE_PUBLIC_PATHS
+
+    # 1. Repeated /api/fwsp_os/lantern/app returns 200 and compiles once
+    for _ in range(5):
+        r = client.get("/api/fwsp_os/lantern/app")
+        assert r.status_code == 200
+        assert r.json().get("ok") is True
+
+    # 2. FWSP bank idempotency + slot reclamation on overwrite + hard column cap
+    bank = FNOS.FWSPNeuralAssetBank(tier="lower_self", block_keys=16, chunk_width=64, seed=11)
+    payload_a = b"A" * 512
+    bank.compile_asset_fwsp_o4(asset_id="dup_asset", title="A", kind="document", mime_type="text/plain", raw_bytes=payload_a, enforce_widget_valve=False)
+    cols_after_1 = len(bank.columns)
+    for _ in range(10):
+        bank.compile_asset_fwsp_o4(asset_id="dup_asset", title="A", kind="document", mime_type="text/plain", raw_bytes=payload_a, enforce_widget_valve=False)
+    assert len(bank.columns) == cols_after_1
+
+    # Overwrite with different bytes of same size -> reclaims & reuses old orthogonal slots (0 column growth!)
+    payload_b = b"B" * 512
+    bank.compile_asset_fwsp_o4(asset_id="dup_asset", title="B", kind="document", mime_type="text/plain", raw_bytes=payload_b, enforce_widget_valve=False)
+    assert len(bank.columns) == cols_after_1
+    recalled_b, rcpt = bank.recall_asset_fwsp("dup_asset", run_valve_audit=False)
+    assert recalled_b == payload_b and rcpt.bit_exact_match is True
+
+    # Hard column cap prevents unbounded OOM
+    bank.max_columns = len(bank.columns)
+    with pytest.raises(MemoryError):
+        bank.compile_asset_fwsp_o4(asset_id="huge_asset", title="Huge", kind="document", mime_type="text/plain", raw_bytes=b"Z" * 16384, enforce_widget_valve=False)

@@ -235,7 +235,10 @@ class FullContextMirrorEvent:
 
 
 class SpeakerPartitionedMirrorHub:
-    """Higher-Self receiver ensuring Speaker B can never read Speaker A's full-context partition."""
+    """Higher-Self receiver ensuring Speaker B can never read Speaker A's full-context partition (bounded FIFO)."""
+
+    MAX_PARTITIONS = 64
+    MAX_EVENTS_PER_PARTITION = 128
 
     def __init__(self) -> None:
         self._partitions: Dict[str, List[FullContextMirrorEvent]] = {}
@@ -245,12 +248,21 @@ class SpeakerPartitionedMirrorHub:
             return {"ok": False, "blocked": True, "reason": "UNSUPPORTED_EDGE_PLATFORM"}
         if not event.cross_speaker_isolation_enforced or not event.speaker_partition_id.strip():
             return {"ok": False, "blocked": True, "reason": "SPEAKER_PARTITION_REQUIRED"}
-        self._partitions.setdefault(event.speaker_partition_id, []).append(event)
+        pid = event.speaker_partition_id
+        if pid not in self._partitions and len(self._partitions) >= self.MAX_PARTITIONS:
+            oldest_pid = next(iter(self._partitions))
+            del self._partitions[oldest_pid]
+        part = self._partitions.setdefault(pid, [])
+        # Deduplicate by event_id and bound partition size with FIFO eviction
+        if not any(existing.event_id == event.event_id for existing in part):
+            part.append(event)
+            if len(part) > self.MAX_EVENTS_PER_PARTITION:
+                del part[: len(part) - self.MAX_EVENTS_PER_PARTITION]
         return {
             "ok": True,
             "event_id": event.event_id,
-            "speaker_partition_id": event.speaker_partition_id,
-            "partition_count": len(self._partitions[event.speaker_partition_id]),
+            "speaker_partition_id": pid,
+            "partition_count": len(part),
         }
 
     def fetch_for_speaker(self, *, requester_speaker_id: str, target_speaker_id: str) -> Dict[str, Any]:
