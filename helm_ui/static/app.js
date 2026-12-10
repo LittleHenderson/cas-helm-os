@@ -100,7 +100,12 @@ function _setMutedMsg(el, txt) {
 
   /* ---------------- data layer */
   function getJSON(url, opts) {
-    return fetch(url, opts).then(function (r) { return r.json(); });
+    return fetch(url, opts).then(function (r) { return r.json(); }).then(function (j) {
+      // A refusal from the server carries "error"; several panels read "reason". Offer both,
+      // so a switched-off feature shows the server's own explanation instead of "unknown".
+      if (j && typeof j === "object" && j.ok === false && j.error && !j.reason) j.reason = j.error;
+      return j;
+    });
   }
   var api = {
     turn: function (text) {
@@ -683,7 +688,8 @@ function _setMutedMsg(el, txt) {
   function renderKnows(k, wiring) {
     var body = $("knowsBody"); body.replaceChildren();
     if (!k) {
-      body.appendChild(el("div", "empty", "Not wired: " + ((wiring && wiring.chat) || "HELM state did not load")));
+      body.appendChild(el("div", "empty", "Not wired: " + ((wiring && wiring.chat)
+        || (state.publicSandbox ? "the public cloud sandbox is stateless and keeps no session state" : "HELM state did not load"))));
       return;
     }
     var studioTurns = (state.studio && state.studio.data && (state.studio.data.admitted_turns || 0)) || 0;
@@ -942,7 +948,7 @@ function _setMutedMsg(el, txt) {
   function renderM1(s) {
     var body = $("m1Body"); if (!body) return;
     body.replaceChildren();
-    if (DEMO) {
+    if (DEMO || state.publicSandbox) {
       body.appendChild(el("div", "empty", "Switches and live GPU link are available when running helm_ui/server.py locally."));
       return;
     }
@@ -1227,11 +1233,18 @@ function _setMutedMsg(el, txt) {
   }
   renderChips();
   api.state().then(function (s) {
-    if (!DEMO) { pill.textContent = s.wiring && s.wiring.chat === "wired" ? "Live on this laptop" : "HELM not wired"; pill.classList.toggle("live", s.wiring && s.wiring.chat === "wired"); }
+    state.publicSandbox = !!(s && s.public_sandbox);
+    if (!DEMO) {
+      var chatWired = !!(s.wiring && s.wiring.chat === "wired");
+      pill.textContent = state.publicSandbox ? "Public cloud sandbox" : (chatWired ? "Live on this laptop" : "HELM not wired");
+      pill.classList.toggle("live", chatWired);
+    }
     renderState(s);
-    return api.history();
+    // The public sandbox keeps no shared session history (the endpoint answers 403 there).
+    return state.publicSandbox ? [] : api.history();
   }).then(function (rows) {
-    (rows || []).forEach(function (r) {
+    // Anything but a list (for example a refusal object) means "no earlier turns", not "server down".
+    (Array.isArray(rows) ? rows : []).forEach(function (r) {
       addUser(r.you_said, true);
       addHelm({ ok: true, kind: "reply", reply: r.reply, record: r.record && r.record.status_plain ? r.record : null }, null, true);
     });
@@ -1239,7 +1252,8 @@ function _setMutedMsg(el, txt) {
     refreshStudioStatus();
     refreshInnerMind();
     if (!DEMO) {
-      connectSwitchStream();
+      // GPU event streams are refused by the public sandbox; opening them there only loops on 403.
+      if (!state.publicSandbox) { connectSwitchStream(); connectSurgeryStream(); }
       setInterval(refreshStudioStatus, 15000);
       setInterval(function () { if (!state.studio.connected) refreshStudioStatus(); }, 4000);
       setInterval(function () { if (state.studio.connected) { refreshInnerMind(); pollSwitchesFallback(); } }, 6000);
@@ -1328,8 +1342,9 @@ function _setMutedMsg(el, txt) {
       }
       if (!prevConnected && state.lastState) renderKnows(state.lastState.knows, state.lastState.wiring);
     } else {
+      var inPublicSandbox = !!(state.publicSandbox || (st && st.public_sandbox));
       if (pill) {
-        pill.textContent = "Live on this laptop";
+        pill.textContent = inPublicSandbox ? "Public cloud sandbox" : "Live on this laptop";
         pill.classList.remove("live");
       }
       var bs = st && st.boot_status ? st.boot_status : null;
@@ -1371,6 +1386,9 @@ function _setMutedMsg(el, txt) {
         waitBtn.disabled = true;
         waitRow.appendChild(waitBtn);
         body.appendChild(waitRow);
+      } else if (inPublicSandbox) {
+        sub.textContent = "Public cloud sandbox";
+        body.appendChild(el("div", "empty", (st && st.note) || "This public sandbox runs on cloud CPU. Starting the dedicated cloud GPU is switched off here."));
       } else {
         sub.textContent = "GPU sleeping ($0.00/mo)";
         body.appendChild(el("div", "empty", "Cloud GPU is sleeping right now ($0.00/mo). Click Start Live GPU below to wake HELM's 4B brain, human voice, camera vision, and 4K creator."));
@@ -1426,9 +1444,14 @@ function _setMutedMsg(el, txt) {
     var body = $("mindBody"), sub = $("mindSub");
     if (!body || !sub) return;
     body.replaceChildren();
-    if (DEMO || !m || !m.ok) {
-      sub.textContent = state.studio.connected ? "Initializing..." : "Waiting for GPU";
-      body.appendChild(el("div", "empty", "Connect Live GPU to inspect real-time 7-Desire pulls, Wondering, Contemplation, Daydreaming, Self-Notice, Memory, CLNST-7 Sleep Reading & CLNST-8 Swarm."));
+    // The public sandbox answers {ok:true, connected:false} with no mind readings; that is "no data", not a live mind.
+    var noMindData = !m || !m.ok || typeof m.idle_tick_count === "undefined";
+    if (DEMO || noMindData) {
+      var mindInSandbox = !!(state.publicSandbox || (m && m.public_sandbox));
+      sub.textContent = mindInSandbox ? "Public cloud sandbox" : (state.studio.connected ? "Initializing..." : "Waiting for GPU");
+      body.appendChild(el("div", "empty", mindInSandbox
+        ? "The Inner Mind idle loop runs on the dedicated GPU studio, which is offline in the public sandbox."
+        : "Connect Live GPU to inspect real-time 7-Desire pulls, Wondering, Contemplation, Daydreaming, Self-Notice, Memory, CLNST-7 Sleep Reading & CLNST-8 Swarm."));
       return;
     }
     sub.textContent = "LIVE · " + m.idle_tick_count + " ticks · Bias v" + m.bias_version;
@@ -2784,19 +2807,21 @@ function _setMutedMsg(el, txt) {
         });
       });
     }
-    if (!DEMO && typeof window.EventSource === "function") {
-      try {
-        var ses = new EventSource("/api/studio/surgery/stream");
-        ses.onmessage = function (m) {
-          try {
-            var d = JSON.parse(m.data);
-            if (d.event && d.event.detail && $("surgHudLine")) $("surgHudLine").textContent = d.event.detail;
-          } catch (e) {}
-        };
-      } catch (e) {}
-    }
   }
   wireCreatorAndSurgeryTabs();
+
+  function connectSurgeryStream() {
+    if (DEMO || typeof window.EventSource !== "function") return;
+    try {
+      var ses = new EventSource("/api/studio/surgery/stream");
+      ses.onmessage = function (m) {
+        try {
+          var d = JSON.parse(m.data);
+          if (d.event && d.event.detail && $("surgHudLine")) $("surgHudLine").textContent = d.event.detail;
+        } catch (e) {}
+      };
+    } catch (e) {}
+  }
 
   function refreshStudioStatus() {
     api.studioStatus().then(function (st) {

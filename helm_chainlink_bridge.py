@@ -13,6 +13,7 @@ Implements Directive HELM-DIR-CHAINLINK-4B-72B-20261204 (Rev 1.4):
 """
 from __future__ import annotations
 
+import bisect
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 import hashlib
@@ -281,10 +282,77 @@ _SLATE_PATTERNS = (
     re.compile(r"(?:hey\s+helm[,:\s]+)?slate\s+(.+?)\s+for\s+(?:a\s+)?learning\s+update\b", flags=re.IGNORECASE),
     re.compile(r"(?:hey\s+helm[,:\s]+)?queue\s+(.+?)\s+for\s+(?:a\s+)?learning\s+update\b", flags=re.IGNORECASE),
 )
+# The two patterns above are the grammar of a slate command. Searching with them directly is slow on text that
+# holds long runs of spaces: the time grows much faster than the length, and the search holds every other request
+# while it runs. _slate_topic() finds the same match in near-linear time. The patterns stay here as the reference
+# that it is tested against.
+_SLATE_KEYWORDS = tuple(re.compile(word + r"(\s+)", flags=re.IGNORECASE) for word in ("slate", "queue"))
+_SLATE_TAIL = re.compile(r"for\s+(?:a\s+)?learning\s+update\b", flags=re.IGNORECASE)
+_LINE_BREAK = re.compile("\n")
+
+
+def _slate_topic(text: str) -> Optional[str]:
+    """The topic that _SLATE_PATTERNS capture from `text`, or None when neither pattern matches.
+
+    The result is the first group of the first pattern that matches, with the white space around it removed:
+    the same pattern order, the same leftmost match and the same shortest topic as `search()` gives.
+    """
+    tail_starts = [m.start() for m in _SLATE_TAIL.finditer(text)]
+    # A topic ends at the last character in front of the white space that precedes "for ... learning update".
+    topic_ends: List[int] = []
+    for start in tail_starts:
+        end = start
+        while end > 0 and text[end - 1].isspace():
+            end -= 1
+        if end < start:
+            topic_ends.append(end)
+    if not topic_ends:
+        return None
+    tails = set(tail_starts)
+    line_breaks = [m.start() for m in _LINE_BREAK.finditer(text)]
+    for keyword in _SLATE_KEYWORDS:  # the "slate" form is tried on the whole text before the "queue" form
+        for head in keyword.finditer(text):
+            gap_start, topic_start = head.span(1)
+            # 1. The shortest topic that starts right after the keyword. A topic never runs over a line break.
+            nearest = bisect.bisect_left(topic_ends, topic_start + 1)
+            if nearest < len(topic_ends):
+                topic_end = topic_ends[nearest]
+                next_break = bisect.bisect_left(line_breaks, topic_start)
+                if next_break == len(line_breaks) or line_breaks[next_break] >= topic_end:
+                    return text[topic_start:topic_end]
+            # 2. "slate   for a learning update": the patterns also match when the topic is nothing but white
+            #    space out of the gap after the keyword, which takes a gap of three characters or more with one
+            #    that is not a line break between its first and last. The topic is then empty.
+            gap = text[gap_start:topic_start]
+            if topic_start in tails and len(gap) >= 3 and gap[1:-1].strip("\n"):
+                return ""
+    return None
 
 
 class UserSlateCommandParser:
     """Parses and security-screens 'Hey HELM, slate X for a learning update' voice/text commands."""
+
+    @staticmethod
+    def command_from_fields(utterance: Any = None, topic: Any = None) -> str:
+        """The command text for one slate request, or "" when neither field carries text.
+
+        A complete slate command in either field ("slate ... for a learning update", or the same with
+        "queue") is kept as it is. Otherwise `utterance` is text as it was typed or spoken: when it mentions
+        "slate" it is parsed as it stands, and anything else is taken as the topic. `topic` is the topic
+        itself, so one that merely contains the word (for example "clean slate policy") can be slated.
+        Values that are not text are ignored.
+        """
+        said = utterance.strip() if isinstance(utterance, str) else ""
+        if said:
+            if _slate_topic(said) is not None or "slate " in said.lower():
+                return said
+            return f"Hey HELM, slate {said} for a learning update"
+        named = topic.strip() if isinstance(topic, str) else ""
+        if not named:
+            return ""
+        if _slate_topic(named) is not None:
+            return named
+        return f"Hey HELM, slate {named} for a learning update"
 
     @staticmethod
     def parse_and_screen(
@@ -313,12 +381,8 @@ class UserSlateCommandParser:
                 "status": "BLOCKED_BY_CONTENT_FIREWALL",
                 "firewall_action": ass.action,
             }
-        topic = None
-        for rx in _SLATE_PATTERNS:
-            m = rx.search(utterance.strip())
-            if m:
-                topic = m.group(1).strip().strip("\"'.,!?")
-                break
+        found = _slate_topic(utterance.strip())
+        topic = found.strip().strip("\"'.,!?") if found is not None else None
         if not topic or len(topic) < 2:
             return {"ok": False, "blocked": True, "status": "NO_SLATE_TOPIC_FOUND"}
         ev_id = "slate_" + _sha256_str(f"{speaker_id}|{topic}|{utterance}")[:12]

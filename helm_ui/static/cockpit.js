@@ -9,6 +9,11 @@
     return n;
   }
 
+  // Cut text to at most `max` UTF-16 units without splitting an emoji in half (a lone surrogate is not valid text).
+  function clipText(value, max) {
+    const t = String(value == null ? "" : value).slice(0, max);
+    return /[\uD800-\uDBFF]$/.test(t) ? t.slice(0, -1) : t;
+  }
 
   const PREF_STORAGE = "helm_prefs";
   const PIN_STORAGE = "helm_pins";
@@ -353,6 +358,7 @@
     animRunning: true,
     activeLayer: 4,
     activeAdapter: "auto",
+    publicSandbox: false, // set from /api/studio/status; true on the public cloud site
     sciMode: "map", // map | probes | redteam | ablation | teach
     signalPulse: 0,
     probeSweepT: -1,
@@ -480,7 +486,9 @@
         state.activeAdapter = c.id;
         renderCartridges();
         state.signalPulse = 1.0;
-        if (c.id === "three_books_cube" || c.id === "unified_fwsp_o4") {
+        // The public sandbox keeps the server-wide engine state fixed (it answers 403), so only a local
+        // workstation mirrors the chosen cartridge to the server; the chat request carries it either way.
+        if (!state.publicSandbox && (c.id === "three_books_cube" || c.id === "unified_fwsp_o4")) {
           const cid = c.id === "three_books_cube" ? "three_books_cube_r145" : "unified_fwsp_o4_r146";
           fetch("/api/chainlink/engine", {
             method: "POST",
@@ -597,13 +605,58 @@
     return { ok: res.ok, status: res.status, data };
   }
 
+  // What to show for an accepted slate. A local workstation queues it and returns a ticket; the public sandbox
+  // runs the same screens but is stateless, so it returns no ticket and nothing is queued or saved.
+  function slateAcceptedLine(d) {
+    if (d && d.ticket) {
+      return {
+        saved: true,
+        text: `Slated "${d.ticket.slated_topic}" for your private Higher-Self cocoon (${d.ticket.higher_self}). Your local 4B weights remain frozen until X-Ray & Stage-4 verification pass.`,
+        tag: `SLATE ACCEPTED · ${d.ticket.event_id}`,
+      };
+    }
+    return {
+      saved: false,
+      text: `"${(d && d.topic) || "That topic"}" passed the Content Firewall and Meta-Valve screens. The public sandbox is stateless, so nothing was queued or saved.`,
+      tag: "SLATE VALIDATED · PUBLIC SANDBOX (NOT SAVED)",
+    };
+  }
+
+  // What to show for a refused slate. Only a refusal by a safety screen is called a block; a missing topic,
+  // a rate limit or a server error is reported as what it is.
+  function slateRefusalLine(r) {
+    const d = (r && r.data) || {};
+    const reason = String(d.reason || "");
+    if (/FIREWALL|VALVE|POISON|UNAUTHORIZED/i.test(reason)) {
+      // Name the screen that refused, so a Meta-Valve refusal is not reported as a firewall block.
+      if (/VALVE/i.test(reason)) return { blocked: true, text: reason, screen: "Meta-Valve", tag: "META-VALVE BLOCK" };
+      if (/UNAUTHORIZED/i.test(reason)) return { blocked: true, text: reason, screen: "the speaker check", tag: "SPEAKER BLOCK" };
+      return { blocked: true, text: reason, screen: "Content Firewall / Poison Gate", tag: "FIREWALL BLOCK" };
+    }
+    if (reason === "NO_SLATE_TOPIC_FOUND") {
+      return { blocked: false, text: "no topic was found. Say it as: slate <topic> for a learning update." };
+    }
+    return { blocked: false, text: String(d.error || reason || ("the server answered HTTP " + ((r && r.status) || "?") + ".")) };
+  }
+
   async function sendTurn(text) {
     const trimmed = (text || "").trim();
     if (!trimmed || state.sending) return;
     state.sending = true;
     state.signalPulse = 1.0;
     addMessage("user", trimmed);
+    try {
+      await runTurn(trimmed);
+    } catch (err) {
+      // A failed request must not leave the composer locked until the page is reloaded.
+      console.error("HELM turn did not complete:", err);
+      addMessage("helm", "That turn did not complete: the server could not be reached or sent an unreadable reply.", "TURN NOT COMPLETED");
+    } finally {
+      state.sending = false;
+    }
+  }
 
+  async function runTurn(trimmed) {
     // Direct user commands to list, audition, or choose a voice (by name OR voice type/vibe!) directly from HELM's brain!
     const _vLow = trimmed.toLowerCase();
     const _wantsAudition = /(run through|audition|preview|sample|try|demo|let me hear|hear|list|show|play|test).*(voice|voices)|(what|which)\s+(type of\s+)?voices?|(change|switch|choose|pick)\s+(your\s+|a\s+|my\s+)?voice/.test(_vLow);
@@ -637,26 +690,28 @@
     }
 
     if (/\bslate\b/i.test(trimmed)) {
+      if (/^(?:hey\s+helm[,:\s]+)?slate\W*$/i.test(trimmed)) {
+        // The "+ Slate" chip pre-fills the command; sent with no topic it is a hint, not a request.
+        addMessage("helm", "Add a topic after \"slate\", for example: Hey HELM, slate tide tables for a learning update.", "SLATE · NO TOPIC");
+        return;
+      }
       const sl = await apiJSON("/api/chainlink/slate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ utterance: trimmed, edge_platform: state.prefs.platform }),
       });
       if (sl.ok && sl.data.accepted) {
-        addMessage(
-          "helm",
-          `Slated "${sl.data.ticket.slated_topic}" for your private Higher-Self cocoon (${sl.data.ticket.higher_self}). Your local 4B weights remain frozen until X-Ray & Stage-4 verification pass.`,
-          `SLATE ACCEPTED · ${sl.data.ticket.event_id}`
-        );
+        const okLine = slateAcceptedLine(sl.data);
+        addMessage("helm", okLine.text, okLine.tag);
         refreshChainlink();
       } else {
-        addMessage(
-          "helm",
-          `Blocked by Content Firewall / Poison Gate: ${(sl.data && sl.data.reason) || "Unsafe or malformed slate request."} (0 bytes written.)`,
-          "FIREWALL BLOCK · 0 BYTES WRITTEN"
-        );
+        const ref = slateRefusalLine(sl);
+        if (ref.blocked) {
+          addMessage("helm", `Blocked by ${ref.screen}: ${ref.text} (0 bytes written.)`, `${ref.tag} · 0 BYTES WRITTEN`);
+        } else {
+          addMessage("helm", `Slate request was not accepted: ${ref.text}`, "SLATE NOT ACCEPTED");
+        }
       }
-      state.sending = false;
       return;
     }
 
@@ -685,7 +740,9 @@
     const m = state.selectedModel;
     const shortName = (m.name || m.id || "Qwen3-4B").split(" (")[0];
     const hs = state.chainlink && state.chainlink.higher_self_active;
-    const hsShort = (hs && hs.engine_key === "qwen25_72b") ? "72B Cloud" : "Qwen3-235B Higher Self";
+    // Keys are the Chain-Link registry's engine keys (helm_chainlink_bridge.HIGHER_SELF_ENGINES).
+    const hsNames = { qwen72b: "72B Cloud", qwen3_235b_a22b: "Qwen3-235B Higher Self", qwen25_coder_32b: "Coder-32B Higher Self" };
+    const hsShort = (hs && hsNames[hs.engine_key]) || "Higher Self";
     $("chainLabel").textContent = `${shortName} (${m.num_layers}L) ⇄ ${hsShort}`;
     $("xrayTitle").textContent = `Neural X-Ray · ${shortName} (${m.num_layers} Layers)`;
     $("activeModelBadge").textContent = `Active: ${shortName}`;
@@ -935,12 +992,26 @@
     }
   }
 
+  function showEngineSwitchNote(msg) {
+    const host = document.querySelector("#viewChainlink .engine-switch");
+    if (!host || !host.parentNode) return;
+    let note = $("engineSwitchNote");
+    if (!note) {
+      note = _el("div", "slate-feedback mono muted");
+      note.id = "engineSwitchNote";
+      host.parentNode.insertBefore(note, host.nextSibling);
+    }
+    note.textContent = msg || "";
+    note.classList.toggle("hidden", !msg);
+  }
+
   async function refreshStudioAndKos() {
     const [st, kos] = await Promise.all([
       apiJSON("/api/studio/status"),
       apiJSON("/api/self_knowledge/status"),
     ]);
     if (st.ok && st.data) {
+      state.publicSandbox = !!st.data.public_sandbox;
       const live = !!(st.data.connected || st.data.live || st.data.ready);
       $("connHint").textContent = live ? "AWS GPU Studio Live" : "Public Cloud Sandbox LIVE";
     }
@@ -1511,6 +1582,7 @@
       b.onclick = () => {
         state.prefs.platform = b.dataset.plat;
         applyPrefs();
+        if (state.publicSandbox) return;  // layout choice is saved in this browser; the public server refuses the mirror call
         fetch("/api/chainlink/engine", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1637,7 +1709,13 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ engine_key: card.dataset.engine }),
         });
-        if (r.ok) refreshChainlink();
+        if (r.ok) {
+          showEngineSwitchNote("");
+          refreshChainlink();
+        } else {
+          // Refused (the public sandbox keeps the Higher-Self engine fixed): say why instead of doing nothing.
+          showEngineSwitchNote((r.data && r.data.error) || "The server refused the engine switch.");
+        }
       };
     });
 
@@ -1645,21 +1723,26 @@
       e.preventDefault();
       const val = $("slateInput").value.trim();
       if (!val) return;
+      // This box holds a topic, not a spoken command, so it is sent as one: a topic that merely contains the
+      // word "slate" is then slated like any other.
       const r = await apiJSON("/api/chainlink/slate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ utterance: val, edge_platform: state.prefs.platform }),
+        body: JSON.stringify({ topic: val, edge_platform: state.prefs.platform }),
       });
       const fb = $("slateFeedback");
       fb.classList.remove("hidden");
       if (r.ok && r.data.accepted) {
         fb.style.color = "var(--emerald)";
-        fb.textContent = `ACCEPTED · Slated "${r.data.ticket.slated_topic}" -> ${r.data.ticket.higher_self}`;
+        fb.textContent = slateAcceptedLine(r.data).saved
+          ? `ACCEPTED · Slated "${r.data.ticket.slated_topic}" -> ${r.data.ticket.higher_self}`
+          : `VALIDATED · "${r.data.topic || val}" passed the screens (public sandbox: not queued or saved)`;
         $("slateInput").value = "";
         refreshChainlink();
       } else {
+        const ref = slateRefusalLine(r);
         fb.style.color = "var(--crimson)";
-        fb.textContent = `BLOCKED · ${(r.data && r.data.reason) || "Firewall rejected unsafe slate request"}`;
+        fb.textContent = ref.blocked ? `BLOCKED · ${ref.text}` : `NOT ACCEPTED · ${ref.text}`;
       }
     };
 
@@ -2169,6 +2252,12 @@
       v3.clipTurnIdx += 1;
       return item && item.stream_url ? item.stream_url : null;
     };
+    // Wakil's fallback is the pitch-verified original master. The Run #159 "wakil_unseen" clones are
+    // quarantined by the server for wrong pitch (it never lists or streams them), so they are never used here.
+    const wakilMasterUrl = () => {
+      const m = r159.find((x) => x.clip_id === "orig_wakil_master" && x.stream_url);
+      return (m && m.stream_url) || "/api/fwsp_os/neural_voices/orig_wakil_master";
+    };
     if (k.startsWith("clip:")) {
       return k.slice(5);
     }
@@ -2191,7 +2280,7 @@
     }
     if (k.includes("wakil")) {
       const arr = r159.filter((x) => String(x.voice || "").toLowerCase() === "wakil" && x.tier === "voxcpm2_48khz_voicestudio");
-      return pickCycle(arr) || "/api/fwsp_os/neural_voices/r159_voxcpm2_teacher_wakil_unseen_2";
+      return pickCycle(arr) || wakilMasterUrl();
     }
     if (k.includes("quay2")) {
       const arr = r159.filter((x) => String(x.voice || "").toLowerCase() === "quay2" && x.tier === "voxcpm2_48khz_voicestudio");
@@ -2222,7 +2311,7 @@
       return "/api/fwsp_os/cinema_voice/voice_helm_intro_bm_george";
     }
     if (r159.length) return pickCycle(r159);
-    return "/api/fwsp_os/neural_voices/r159_voxcpm2_teacher_wakil_unseen_2";
+    return wakilMasterUrl();
   }
 
   function _playNeuralAudioUrl(url) {
@@ -2250,7 +2339,7 @@
         const r = await apiJSON("/api/studio/voice/speak", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: clean.slice(0, 500), voice: studioVoiceName, allow_auto_sigh: true }),
+          body: JSON.stringify({ text: clipText(clean, 500), voice: studioVoiceName, allow_auto_sigh: true }),
         });
         if (r.ok && r.data && r.data.audio_b64) {
           const mime = r.data.audio_mime || "audio/wav";
@@ -2280,7 +2369,7 @@
         const lr = await apiJSON("/api/fwsp_os/live_voice/speak", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: clean.slice(0, 390), voice: liveVoiceKey }),
+          body: JSON.stringify({ text: clipText(clean, 390), voice: liveVoiceKey }),
         });
         if (lr.ok && lr.data && lr.data.ok && lr.data.audio_b64) {
           const audio = new Audio("data:" + (lr.data.audio_mime || "audio/wav") + ";base64," + lr.data.audio_b64);
@@ -2434,8 +2523,11 @@
         body: JSON.stringify({ utterance: "Hey HELM, slate " + (res.title || query) + " for a learning update", edge_platform: state.prefs.platform }),
       });
       if (sl.ok && sl.data.accepted) {
-        $("btnWebToSlate").textContent = "Slated ✓";
+        $("btnWebToSlate").textContent = slateAcceptedLine(sl.data).saved ? "Slated ✓" : "Validated ✓ (sandbox, not saved)";
         refreshChainlink();
+      } else {
+        const ref = slateRefusalLine(sl);
+        $("btnWebToSlate").textContent = ref.blocked ? `Blocked by ${ref.screen}` : "Not slated";
       }
     };
     $("btnWebSpeak").onclick = () => speakTextAloud((res.title || "") + ". " + (res.summary || ""));

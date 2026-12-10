@@ -30,7 +30,8 @@
   function speakStep(text) {
     if (!narrateOn || !text) return;
     stopNarrate();
-    guideAudio = new Audio("/api/fwsp_os/neural_voices/r159_voxcpm2_teacher_wakil_unseen_2");
+    // Pitch-verified original Wakil master; the Run #159 "wakil_unseen" clones are quarantined server-side (wrong pitch).
+    guideAudio = new Audio("/api/fwsp_os/neural_voices/orig_wakil_master");
     guideAudio.play().catch(() => {});
   }
   btnNarrate.onclick = () => {

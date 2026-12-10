@@ -768,7 +768,7 @@ def extract_image_query(utterance: str) -> str:
 def detect_search_followup(utterance: str, history: Optional[List[Dict[str, str]]] = None) -> Optional[Dict[str, str]]:
     """Detect user continuations/clarifications for YouTube video, image, or web searches."""
     low = str(utterance or "").strip().lower()
-    hist = history or []
+    hist = [m for m in history if isinstance(m, dict)] if isinstance(history, list) else []
     if not low or not hist:
         return None
     recent_blob = " ".join(str(m.get("content") or "") for m in hist[-4:]).lower()

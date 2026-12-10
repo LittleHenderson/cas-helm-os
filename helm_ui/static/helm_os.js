@@ -1,6 +1,11 @@
   (() => {
     // Never append credentials to URLs; LAN sessions use HttpOnly SameSite=Strict cookies.
     const api = (p) => p;
+    // Cut text to at most `max` UTF-16 units without splitting an emoji in half (a lone surrogate is not valid text).
+    const clipText = (value, max) => {
+      const t = String(value == null ? "" : value).slice(0, max);
+      return /[\uD800-\uDBFF]$/.test(t) ? t.slice(0, -1) : t;
+    };
     const _STRICT_SRCDOC_CSP = "default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none';";
     const _pendingSandboxLoads = new Map();
     window.addEventListener("message", (ev) => {
@@ -895,8 +900,16 @@
           } else {
             osGpuBtn.classList.add("live-boot");
             osGpuBtn.textContent = "⏳ Starting GPU...";
-            await fetch(api("/api/studio/start-gpu"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ttl_minutes: 210, idle_minutes: 60 }) });
-            whisper.textContent = "Starting AWS Live GPU right from HELM OS (~60-90s)...";
+            const startRes = await fetch(api("/api/studio/start-gpu"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ttl_minutes: 210, idle_minutes: 60 }) });
+            const startData = await startRes.json().catch(() => ({}));
+            if (startRes.ok && startData && startData.ok) {
+              whisper.textContent = "Starting AWS Live GPU right from HELM OS (~60-90s)...";
+            } else {
+              // The server refused the launch: show its reason instead of promising a start that is not coming.
+              whisper.textContent = "Live GPU did not start: " + ((startData && startData.error) || `the server answered ${startRes.status}.`);
+              refreshOsGpuStatus();
+              return;
+            }
           }
           setTimeout(refreshOsGpuStatus, 3500);
         } catch (_) {}
@@ -1153,7 +1166,7 @@
           const r = await fetch(api("/api/studio/voice/speak"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: String(text).slice(0, 500), voice: selVoice, allow_auto_sigh: true }),
+            body: JSON.stringify({ text: clipText(text, 500), voice: selVoice, allow_auto_sigh: true }),
           });
           if (r.ok) {
             const d = await r.json();
@@ -1169,7 +1182,7 @@
         const rCpu = await fetch(api("/api/fwsp_os/live_voice/speak"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: String(text).slice(0, 400), voice: selVoice }),
+          body: JSON.stringify({ text: clipText(text, 400), voice: selVoice }),
         });
         if (rCpu.ok) {
           const dCpu = await rCpu.json();
@@ -3110,10 +3123,10 @@
           const sid = sEl.id ? ("#" + sEl.id) : "";
           const sname = String(sEl.getAttribute("data-helm-surface") || "");
           let titleTxt = "";
-          if (sEl.id === "v5eModal" && v5eTitle) titleTxt = String(v5eTitle.textContent || "").trim().slice(0, 64);
+          if (sEl.id === "v5eModal" && v5eTitle) titleTxt = clipText(String(v5eTitle.textContent || "").trim(), 64);
           else {
             const h = sEl.querySelector("h2, strong, .shelf-head, .org-head");
-            if (h) titleTxt = String(h.textContent || "").trim().slice(0, 64);
+            if (h) titleTxt = clipText(String(h.textContent || "").trim(), 64);
           }
           openSurfaces.push({
             id: sid,
@@ -3152,7 +3165,7 @@
             visibleControls.push({
               sel: sel.slice(0, 64),
               role: String(cEl.getAttribute("data-helm-role") || ""),
-              label: String(cEl.textContent || cEl.getAttribute("placeholder") || "").trim().slice(0, 32),
+              label: clipText(String(cEl.textContent || cEl.getAttribute("placeholder") || "").trim(), 32),
               border: (String(cs.borderTopWidth || "") + " " + String(cs.borderTopStyle || "")).trim().slice(0, 28),
               bg: String(cs.backgroundColor || "").slice(0, 36),
             });
@@ -3170,7 +3183,7 @@
       return {
         open_modal: modalOpen,
         open_modal_kind: modalOpen ? String(v5eModal.dataset.modalKind || "card") : "",
-        open_modal_title: (modalOpen && v5eTitle) ? String(v5eTitle.textContent || "").trim().slice(0, 80) : "",
+        open_modal_title: (modalOpen && v5eTitle) ? clipText(String(v5eTitle.textContent || "").trim(), 80) : "",
         open_drawers: openDrawers,
         open_surfaces: openSurfaces,
         visible_controls: visibleControls,
@@ -3217,8 +3230,8 @@
           .slice(-30);
         osChatHistory = [];
         for (const t of txTurns.slice(-12)) {
-          if (t.user) osChatHistory.push({ role: "user", content: String(t.user).slice(0, 1400) });
-          if (t.helm) osChatHistory.push({ role: "assistant", content: String(t.helm).slice(0, 1400) });
+          if (t.user) osChatHistory.push({ role: "user", content: clipText(t.user, 1400) });
+          if (t.helm) osChatHistory.push({ role: "assistant", content: clipText(t.helm, 1400) });
         }
         renderAllTranscriptTurns();
         persistConversationTurns();
@@ -3439,7 +3452,7 @@
       syncCard.classList.remove("open");
       clearWebResultsBox();
       orb.classList.add("working");
-      const cleanU = String(utterance || "").trim().slice(0, 4000);
+      const cleanU = clipText(String(utterance || "").trim(), 4000);
       const learningTurn = isLearningUtterance(cleanU);
       if (learningTurn) startOrbLearningClock();
       const turnHandle = appendConversationTurn(cleanU, "...");
@@ -3882,7 +3895,7 @@
         }
         const narrowBody = (lAct === "lantern_list_targets")
           ? { action: "lantern_list_targets" }
-          : { action: "lantern_diagnose_item", item_id: String(pay.item_id || "").slice(0, 120), title: String(pay.title || "").slice(0, 160), html: htmlToSend.slice(0, 240000) };
+          : { action: "lantern_diagnose_item", item_id: String(pay.item_id || "").slice(0, 120), title: clipText(pay.title || "", 160), html: clipText(htmlToSend, 240000) };
         const lr = await fetch(api("/api/fwsp_os/vault/action"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
