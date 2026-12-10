@@ -19,7 +19,7 @@ HELM already possesses its own native, multi-tier cognitive and neuro-symbolic a
 
 ## 2. Mandatory Rule: Thoroughly Study HELM's Architecture FIRST Before Doing Anything
 Before changing a single prompt, line of code, weight, or runtime behavior on HELM, every agent and engineer **MUST**:
-1. **Read and understand HELM's real internal modules first** (`helm_cognitive_os_loop.py`, `tks_meta_valve_controller.py`, `helm_noetic_fractal.py`, `helm_memory_compact.py`, `helm_fwsp_neural_os.py`, `helm_quiet_slot_surgeon.py`, `helm_self_teach.py`, `helm_creativity_dial.py`, `helm_unity_eye_act.py`, `helm_fwsp_self_inventory_builder.py`, and `opt1_helm4b_gpu_server.py`).
+1. **Read and understand HELM's real internal modules first** (`helm_cognitive_os_loop.py`, `tks_meta_valve_controller.py`, `helm_noetic_fractal.py`, `helm_memory_compact.py`, `helm_fwsp_neural_os.py`, `helm_quiet_slot_surgeon.py`, `helm_self_teach.py`, `helm_creativity_dial.py`, `helm_eye_act.py`, `helm_fwsp_self_inventory_builder.py`, and `opt1_helm4b_gpu_server.py`).
 2. **Diagnose at the architectural / organ level — NOT via prompt band-aids.** Knowing HELM inside out reveals the exact optimal path to an optimal HELM (for example: fixing a `bytes`-vs-`dict` persistence bug in `RoleLinkedScoredCapStore`, tuning an `ImportanceValveGate` admission signal from `3/8` to `81/200`, or removing a clumsy ALL-CAPS regex bug in `unity_eye_cas_recipe_audit` — rather than burying a `4B` brain under an `11,063`-character rulebook).
 
 ## 3. Strictly Forbidden Anti-Patterns (Zero Handcuffs)
