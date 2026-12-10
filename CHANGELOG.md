@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased: answer checks (2026-12-10)
+The four checks that run before a reply is delivered (repeat detector `7.3.8`, link check `5.1.3.2`, blind-spot check `1.3`, screen-claim check `5.1.3.2`) and the Unity Eye pre-check that feeds them. Unlike the repair pass below, this entry changes guard patterns. No model prompt, token cap or weight was changed. Every public function keeps its signature; new parameters are optional.
+
+- **Why:** the checks replaced or rewrote ordinary, correct answers. Each check now acts on evidence of the fault it exists for and leaves the rest of the reply as it was written.
+- **Repeat detector (`7.3.8`):**
+  - Only repeats that sit side by side count: the same word, phrase, sentence or block, back to back. It used to count any sentence that occurred three times anywhere in a reply, and any four words that occurred three times anywhere, so most long answers were called a stutter.
+  - Lists and tables are data: equal list items or table rows count from five in a row, equal cells of one table row only as a runaway. Inside a fenced code block only a runaway counts (the same lines `25` times in a row, over `200` lines).
+  - A repetition the user asked for ("say it five times", "write a chant") is left alone up to `25` copies.
+  - The cleanup takes out the repeated run and nothing else. Line breaks, lists and code blocks are kept; it used to drop every later copy of any sentence and flatten the layout.
+- **Link check (`5.1.3.2`):** the rule is unchanged (a link nobody verified is removed when the turn is not web-grounded). A link the user typed in the same turn, an address on the user's own machine (`localhost`) and anything inside a fenced code block are kept, and so are line breaks and the punctuation after a removed link. Removing a link no longer cancels the blind-spot replacement of the same reply.
+- **Blind-spot check (`1.3`):** a reply is judged against the gaps the pre-check found (`find_unanswered_gaps`), not against one fixed list of words. Asking for the missing detail, offering to look a live fact up, or saying in other plain words that the answer cannot be known is accepted. For a private fact or a device sensor reading the reply has to say so in so many words.
+  - **Behaviour change:** a symbol that is not in HELM's own stock (`UNVERIFIED_SYMBOL`) is a hint to the model and no longer replaces the answer on its own. `HELM_UNITY_EYE_SYMBOL_STRICT=1` restores the previous rule.
+- **Screen-claim check (`5.1.3.2`):** a reply is held back as an unreceipted screen change only when something points at HELM's own screen: a receipt gate was evaluated, the user asked for a screen change, a short follow-up comes after such a request, or the claim itself names HELM's UI. Sentences such as "I removed the border from your CSS example" are no longer replaced. The guard and the loop accept an optional `history`, so a follow-up ("it was not done, try again") is judged against the earlier request.
+- **Unity Eye pre-check:**
+  - A private fact or a sensor reading is a gap only when the user asks HELM for the value itself ("What is my wifi password?"), not when the user asks how to do something or what is normal ("How do I change my wifi password?", "What is a normal CPU temperature?"). `cpu temperature` and `gpu temperature` are recognised when spelled out.
+  - A future year is a gap only when the question asks how something in that year turned out; the year is compared with the current year instead of a fixed `2027`.
+  - A bare `N<number>` is a canon address only in CAS talk (`N95 mask` is not). "How do I send an email?" and "Why does my fix not work?" are questions, not orders with missing details. "Who won" with a year at least two years back is history, not live data.
+  - A named voice is checked against the shipped voice list when the loop runs without a self-inventory; words that only describe a voice ("calmer") are not names.
+- **Tests:** added `tests/test_guard_false_alarms.py` (273 tests; 150 of them fail on the previous code). Samples modelled on the twelve hallucination traps of the 2026-12-06 validation runs are still caught by the pre-check, as far as a rule can see them; the original prompts are not in this repository.
+- **Scope:** callers outside this repository that use these functions directly were not checked against this change.
+
 ## Unreleased: repair pass (2026-12-10)
 Behaviour fixes only. No model prompt, guard pattern, token cap or weight was changed.
 

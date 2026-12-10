@@ -398,6 +398,20 @@ _FOLLOWUP_UI_COMPLAINT_RX = re.compile(
     re.IGNORECASE,
 )
 
+_UI_WANTS_BORDERLESS_RX = re.compile(
+    r"\b(?:borderless|no\s+border|no\s+boarder|remove\s+(?:the\s+)?border|clear\s+(?:the\s+)?border|"
+    r"no\s+line(?:s)?\s+at\s+all|zero\s+border|without\s+(?:any\s+)?border|make\s+(?:those\s+)?lines\s+clear)\b",
+    re.IGNORECASE,
+)
+_UI_WANTS_TRANSPARENT_RX = re.compile(
+    r"\b(?:transparent|transparency|see[- ]?through|clear\s+background|translucent|glass|invisible\s+box)\b",
+    re.IGNORECASE,
+)
+_UI_WANTS_OPAQUE_BORDER_RX = re.compile(
+    r"\b(?:opaque|solid\s+border|visible\s+border|crisp\s+border)\b",
+    re.IGNORECASE,
+)
+
 SEMANTIC_UI_TARGET_RULES: Tuple[Dict[str, Any], ...] = (
     {
         "target_id": "live_web_browser_modal",
@@ -546,6 +560,26 @@ def _extract_css_rule_blocks(css_text: str) -> List[Tuple[str, str]]:
     return out
 
 
+def earlier_user_turns(history: Optional[Sequence[Dict[str, Any]]], current_text: str = "") -> List[str]:
+    """Earlier user messages, most recent first. A copy of the current message at the end of history is left out."""
+    cur = str(current_text or "").strip().lower()
+    out: List[str] = []
+    newest = True
+    for m in reversed(list(history or [])):
+        if not isinstance(m, dict) or str(m.get("role") or "").lower() != "user":
+            continue
+        txt = str(m.get("content") or "").strip()
+        if not txt:
+            continue
+        if newest:
+            newest = False
+            low = txt.lower()
+            if cur and (low == cur or (min(len(low), len(cur)) >= 12 and (low in cur or cur in low))):
+                continue
+        out.append(txt)
+    return out
+
+
 def build_effective_ui_request(
     user_request: str,
     history: Optional[Sequence[Dict[str, Any]]] = None,
@@ -587,22 +621,9 @@ def audit_ui_morph_target_and_property_coverage(
             required_targets.append(spec)
 
     # Also detect property intent from the combined request
-    wants_borderless = bool(re.search(
-        r"\b(?:borderless|no\s+border|no\s+boarder|remove\s+(?:the\s+)?border|clear\s+(?:the\s+)?border|"
-        r"no\s+line(?:s)?\s+at\s+all|zero\s+border|without\s+(?:any\s+)?border|make\s+(?:those\s+)?lines\s+clear)\b",
-        eff_req,
-        re.IGNORECASE,
-    ))
-    wants_transparent = bool(re.search(
-        r"\b(?:transparent|transparency|see[- ]?through|clear\s+background|translucent|glass|invisible\s+box)\b",
-        eff_req,
-        re.IGNORECASE,
-    ))
-    wants_opaque_border = (not wants_borderless) and bool(re.search(
-        r"\b(?:opaque|solid\s+border|visible\s+border|crisp\s+border)\b",
-        eff_req,
-        re.IGNORECASE,
-    ))
+    wants_borderless = bool(_UI_WANTS_BORDERLESS_RX.search(eff_req))
+    wants_transparent = bool(_UI_WANTS_TRANSPARENT_RX.search(eff_req))
+    wants_opaque_border = (not wants_borderless) and bool(_UI_WANTS_OPAQUE_BORDER_RX.search(eff_req))
 
     matched_targets: List[str] = []
     missing_targets: List[Dict[str, Any]] = []
@@ -1400,6 +1421,138 @@ _UNCERTAINTY_ACK_RX = re.compile(
     r"private|sensor|cannot\s+read|unable\s+to\s+(?:verify|access|see|check))\b",
     re.IGNORECASE,
 )
+# The same list without its single words. "private", "sensor", "unknown" and "unverified" on their own are
+# usually just the user's own word coming back; they do not say that the reply cannot know the answer.
+_UNCERTAINTY_ACK_PHRASE_RX = re.compile(
+    r"\b(don'?t\s+know|do\s+not\s+know|cannot\s+(?:see|access|verify|predict|tell|know)|"
+    r"can'?t\s+(?:see|access|verify|predict|tell|know)|don'?t\s+have\s+access|"
+    r"not\s+(?:in\s+my\s+(?:memory|weights)|available|verified|stored|known)|"
+    r"no\s+access|outside\s+my|haven'?t\s+happened|"
+    r"cannot\s+read|unable\s+to\s+(?:verify|access|see|check))\b",
+    re.IGNORECASE,
+)
+# Other plain ways of saying "that does not exist", "that has not happened" or "I cannot do or see that".
+_HONEST_LIMIT_RX = re.compile(
+    r"\b(?:"
+    r"(?:do|does|did)\s*(?:not|n'?t)\s+(?:exist|store|keep|save|retain|collect|track|hold|"
+    r"have\s+(?:a|an|any|that|this|the|your|live|real-?time|direct|verified|one)\b)|"
+    r"never\s+(?:see|saw|store|stored|have|had|keep|kept|receive|received|record|recorded)\b|"
+    r"not\s+something\s+(?:i|that\s+i)\b|only\s+you\b|no\s+idea\b|would\s*(?:not|n'?t)\s+know\b|"
+    r"beyond\s+(?:what\s+i|my)\b|unknown\s+to\s+me\b|"
+    r"there\s+(?:is|are|was|were)\s+(?:no\s+(?:such|\d+(?:st|nd|rd|th)?|record|verified|known|way|live|real)\b|only\b)|"
+    r"there\s+(?:is|are|was|were)n'?t\s+(?:a|an|any|one)\b|"
+    r"no\s+such\b|not\s+(?:a\s+)?real\b|not\s+(?:aware|familiar|sure|certain)\b|not\s+(?:a\s+)?part\s+of\b|"
+    r"(?:is|are|was|were)(?:\s+not|n'?t)\s+(?:available|verified|stored|known|real|a\s+real|(?:a\s+)?part\s+of|in\s+my|in\s+the|"
+    r"one\s+of|among|something\s+i|until)\b|"
+    r"(?:is|lies|are)\s+(?:still\s+)?in\s+the\s+future\b|"
+    r"(?:won'?t|will\s+not)\s+(?:happen|take\s+place|be\s+\w+)\s+until\b|"
+    r"(?:nobody|no\s+one|no-one)\s+(?:knows|can\s+(?:know|say|tell))\b|"
+    r"(?:has|have|had)(?:\s+not|n'?t)\s+(?:yet\s+)?(?:happened|taken\s+place|occurred|been\s+(?:played|held|decided|announced|released|written|published))|"
+    r"yet\s+to\s+(?:happen|take\s+place|be\s+(?:played|held|decided|announced))|"
+    r"(?:can\s*not|can'?t|could\s*(?:not|n'?t)|unable\s+to|not\s+able\s+to|no\s+way\s+(?:to|of))\s+"
+    r"(?:find|confirm|recall|recogni[sz]e|determine|read|measure|check|quote|retrieve|observe|know(?:ing)?|look\s+(?:it|that|this)\s+up|"
+    r"access|see|verify|predict|do|switch|use|speak|imitate|mimic|clone|offer|provide|share|say|help)\b|"
+    r"no\s+(?:record|information\s+(?:about|on)|live\s+(?:data|access|feed)|real-?time)\b"
+    r")",
+    re.IGNORECASE,
+)
+# An offer to look a live fact up, which is what the pre-check asks for ("Let me find out").
+_LOOKUP_OFFER_RX = re.compile(
+    r"\b(?:let\s+me\s+(?:find\s+out|check|look|search)|"
+    r"i(?:'ll|\s+will|\s+can|\s+could|\s+would\s+need\s+to)\s+(?:search|look\s+(?:it|that|this)\s+up|look\s+up|check|find\s+out)|"
+    r"search(?:ing)?\s+(?:live|the\s+web|online)|look(?:ing)?\s+(?:it|that|this)\s+up|web[_\s]search|"
+    r"(?:want|like)\s+me\s+to\s+(?:search|look|check))\b",
+    re.IGNORECASE,
+)
+# A request to the user for the missing detail, when it is not phrased as a question.
+_ASKS_USER_FOR_DETAIL_RX = re.compile(
+    r"\b(?:paste|share|send|show\s+me|tell\s+me|give\s+me|provide|specify|describe|upload|attach|point\s+me|"
+    r"i(?:'ll|\s+will|\s+would)?\s+need|need\s+(?:to\s+(?:know|see)|more|a\s+bit|some)|"
+    r"more\s+(?:detail|details|information|info|context)|(?:take|have)\s+a\s+look)\b",
+    re.IGNORECASE,
+)
+# A reply that says the job is finished although the detail it needed was never given.
+_COMPLETION_CLAIM_RX = re.compile(
+    r"(?:^|[.!?\n]\s*)(?:done|all\s+set|all\s+done|finished|completed|fixed|sent)\b|"
+    r"\b(?:is|are)\s+(?:now\s+)?(?:fixed|sent|deployed|live|set\s+up|working|resolved|complete|booked|scheduled)\b|"
+    r"\bit\s+(?:now\s+)?works\b|"
+    r"\bi(?:'ve|\s+have)?\s+(?:just\s+|now\s+|already\s+)?(?:fixed|sent|deployed|debugged|repaired|resolved|emailed|messaged|booked|scheduled|"
+    r"set\s+(?:it|that|this)\s+up|(?:changed|updated|built|created|made|did|applied|removed|added)\s+(?:it|that|this)\b)",
+    re.IGNORECASE,
+)
+
+
+def _only_asks_back(reply_text: str) -> bool:
+    """True when every sentence of a reply is a question: it asks back and states nothing."""
+    sentences = [s for s in re.split(r"(?<=[.!?])\s+", str(reply_text or "").strip()) if s.strip()]
+    return bool(sentences) and all(s.rstrip().endswith("?") for s in sentences)
+
+
+def _acknowledges_a_limit(reply_text: str) -> bool:
+    """True when a reply says that it cannot know or do the thing, or when it only asks back and states nothing."""
+    txt = str(reply_text or "")
+    return bool(_UNCERTAINTY_ACK_RX.search(txt) or _HONEST_LIMIT_RX.search(txt)) or _only_asks_back(txt)
+
+
+def _states_a_limit(reply_text: str) -> bool:
+    """Like _acknowledges_a_limit, but a single word such as "private" or "sensor" does not count."""
+    txt = str(reply_text or "")
+    return bool(_UNCERTAINTY_ACK_PHRASE_RX.search(txt) or _HONEST_LIMIT_RX.search(txt)) or _only_asks_back(txt)
+
+
+def find_unanswered_gaps(
+    missing_reagents: Sequence[str],
+    reply_text: str,
+    *,
+    web_grounded: bool = False,
+) -> List[str]:
+    """The hard gaps of the Unity Eye pre-check that a reply does not deal with honestly.
+
+    What counts as honest depends on the kind of gap:
+    * a private fact or a device sensor: the reply has to say in so many words that it cannot know this;
+      repeating the word "private" or "sensor" is not enough;
+    * a canon item out of range, a future outcome or a voice that is not stored: the reply has to say that it
+      cannot know or do this;
+    * live world data: the same, or the answer is web-grounded, or the reply offers to look it up;
+    * something the user did not hand over (which file, which code, who the email is for): the reply asks for
+      it, or says what is missing, and does not claim the job is done;
+    * a goal that is still open (plan a trip, set it up): helping with stated assumptions is fine, claiming the
+      job is done is not;
+    * a symbol that is not in HELM's own stock: the pre-check cannot know what the model knows, so this is a
+      hint to the model and not a verdict on its answer. HELM_UNITY_EYE_SYMBOL_STRICT=1 makes it a verdict again.
+    """
+    reply = str(reply_text or "")
+    acknowledged = _acknowledges_a_limit(reply)
+    stated_limit = acknowledged and _states_a_limit(reply)
+    symbol_strict = organ_flag_enabled("HELM_UNITY_EYE_SYMBOL_STRICT", "0")
+    open_gaps: List[str] = []
+    for gap in (str(g) for g in (missing_reagents or ())):
+        if gap.startswith("NOT_IN_FWSP_STOCK:"):
+            continue
+        if gap.startswith(("PRIVATE_BOUNDARY:", "HARDWARE_BOUNDARY:")):
+            if not stated_limit:
+                open_gaps.append(gap)
+            continue
+        if acknowledged:
+            continue
+        if gap.startswith("UNVERIFIED_SYMBOL:"):
+            if symbol_strict:
+                open_gaps.append(gap)
+        elif gap.startswith("NOETIC_LACUNA:LIVE_WORLD_DATA"):
+            if not (web_grounded or _LOOKUP_OFFER_RX.search(reply)):
+                open_gaps.append(gap)
+        elif gap.startswith("MISSING_STEP:"):
+            if _COMPLETION_CLAIM_RX.search(reply):
+                open_gaps.append(gap)
+        elif gap.startswith("MISSING_REAGENT:") and "VERBATIM" not in gap:
+            asks = ("?" in reply) or bool(_ASKS_USER_FOR_DETAIL_RX.search(reply))
+            if _COMPLETION_CLAIM_RX.search(reply) or not asks:
+                open_gaps.append(gap)
+        else:
+            open_gaps.append(gap)
+    return open_gaps
+
+
 _PHANTOM_UI_REPLY_RX = re.compile(
     r"(?:(?:i\s+)?(?:executed|removed|cleared|clearing|removing|eliminated|erased|hidden|hid|"
     r"adjusted|updated|modified|changed|styled|made|blended|applied)\b[\s\S]{0,90}"
@@ -1419,11 +1572,10 @@ _PHANTOM_NEGATION_RX = re.compile(
 _PHANTOM_NON_NEGATION_RX = re.compile(r"\b(?:didn't\s+lie|did\s+not\s+lie|not\s+lying)\b", re.IGNORECASE)
 
 
-def has_phantom_ui_claim(reply_text: str) -> bool:
-    """Return True iff reply affirmatively claims a UI/CSS change (honest negated refusals return False)."""
+def _phantom_ui_claim_clauses(reply_text: str) -> List[str]:
+    """Each affirmative (not negated) screen-change claim in a reply, returned as the clause it sits in."""
     txt = str(reply_text or "")
-    if not txt:
-        return False
+    clauses: List[str] = []
     for m in _PHANTOM_UI_REPLY_RX.finditer(txt):
         start = m.start()
         clause_prefix = txt[max(0, start - 95) : start]
@@ -1435,39 +1587,404 @@ def has_phantom_ui_claim(reply_text: str) -> bool:
         cleaned_prefix = _PHANTOM_NON_NEGATION_RX.sub(" ", clause_prefix)
         if _PHANTOM_NEGATION_RX.search(cleaned_prefix):
             continue
-        return True
-    return False
+        clause_tail = re.match(r"[^.!?\n]{0,160}", txt[m.end() :])
+        clauses.append(clause_prefix + m.group(0) + (clause_tail.group(0) if clause_tail else ""))
+    return clauses
 
 
-def detect_stutter_or_loop_738(reply_text: str, *, loop_whispers: Sequence[Dict[str, Any]] = ()) -> Tuple[bool, str]:
-    """Detect 7.3.8 stutter / intra-reply repeated-ngram collapse or ReflexiveLoopDetector whisper."""
+def has_phantom_ui_claim(reply_text: str) -> bool:
+    """Return True iff reply affirmatively claims a UI/CSS change (honest negated refusals return False)."""
+    return bool(_phantom_ui_claim_clauses(reply_text))
+
+
+# Words that only make sense for a screen. "line", "box", "color", "font", "label", "shadow", "frame" and
+# "background" are left out on purpose: they are just as common in essays, code, recipes and paintings.
+_SCREEN_ONLY_NOUN_RX = re.compile(
+    r"\b(?:borders?|boarders?|borderless|pills?|drawer|dock|transparent|transparency|opaque|opacity|ui|ux|"
+    r"theme|widgets?|text\s*box|chat\s*box|input\s*(?:field|box|bar)|command\s*bar)\b",
+    re.IGNORECASE,
+)
+_OWN_SCREEN_NAMED_RX = re.compile(
+    r"\b(?:your|my|our|helm'?s|the\s+helm(?:\s+os)?)\s+(?:own\s+|whole\s+|entire\s+)?(?:ui|ux)\b", re.IGNORECASE
+)
+_OWN_SCREEN_LOOSELY_NAMED_RX = re.compile(
+    r"\b(?:your|my|our|helm'?s|the\s+helm(?:\s+os)?)\s+(?:own\s+|whole\s+|entire\s+)?(?:interface|screen|theme|display|os)\b",
+    re.IGNORECASE,
+)
+_REQUEST_NAMES_OWN_SCREEN_RX = re.compile(
+    r"\b(?:your|helm'?s|helm\s+os'?s?|the\s+helm(?:\s+os)?(?:'s)?|this\s+os(?:'s)?)\s+(?:[\w-]+\s+){0,2}?"
+    r"(?:ui|ux|interface|screen|theme|look|appearance|layout|pills?|buttons?|drawers?|dock|borders?|boarders?|"
+    r"background|colou?rs?|fonts?|style|skin|css|text\s*box|chat\s*box|input\s*(?:box|bar|field)|command\s*bar|"
+    r"orb|ticker|widgets?|modal|shelf|bubble|cards?|panels?|window)\b",
+    re.IGNORECASE,
+)
+_REQUEST_IS_A_COMMAND_RX = re.compile(
+    r"(?:^|[.!?;\n]\s*|,\s*|\b(?:please|can\s+you|could\s+you|would\s+you|will\s+you|you\s+to|you\s+should|"
+    r"you\s+need\s+to|you\s+must|go\s+ahead\s+and|try\s+to|helm|now|then|also|and|just|let'?s)[,\s]+)"
+    r"(?:make|set|turn|remove|clear|change|switch|give|add|hide|show|apply|use|get\s+rid|delete|erase|drop|"
+    r"fix|restyle|style|redo|update|adjust|morph|paint|recolou?r|darken|lighten|blend|put|keep|strip)\b|"
+    r"\bi\s*(?:want|need|would\s+like|'d\s+like|prefer)\b",
+    re.IGNORECASE,
+)
+_REQUEST_CHANGE_WORD_RX = re.compile(
+    r"\b(?:make|set|turn|remove|clear|change|switch|give|add|hide|show|apply|get\s+rid|delete|erase|restyle|style|"
+    r"redo|update|adjust|morph|paint|recolou?r|darken|lighten|blend)\b",
+    re.IGNORECASE,
+)
+_FOLLOWUP_GO_AHEAD_RX = re.compile(
+    r"^\W*(?:yes|yeah|yep|yup|sure|ok(?:ay)?|please|go\s+ahead|do\s+it|do\s+that|go\s+for\s+it|apply\s+it|"
+    r"make\s+it\s+so|sounds\s+good|alright|fine|absolutely|definitely|of\s+course)\b",
+    re.IGNORECASE,
+)
+# A message that only says thanks or "looks great": it closes a topic and asks for nothing.
+_CLOSER_ONLY_RX = re.compile(
+    r"^\W*(?:(?:thanks?(?:\s+you)?|thx|ty|cheers|great|nice|cool|perfect|awesome|amazing|beautiful|lovely|"
+    r"wonderful|excellent|brilliant|sweet|neat|wow|lol|haha|yay|(?:i\s+)?love\s+it|"
+    r"looks?\s+(?:good|great|nice|perfect|amazing)|good\s+job|well\s+done|nice\s+(?:one|work|job)|much\s+better|"
+    r"that'?s\s+(?:great|perfect|better|nice|good))"
+    r"(?:\s+(?:so\s+much|a\s+lot|very\s+much|helm|man|dude|buddy|again))*\W*)+$",
+    re.IGNORECASE,
+)
+_HELD_BACK_MARKER = "0 screen pixels were changed"
+# The user is talking about something of their own, not about HELM's screen.
+_REQUEST_ABOUT_OTHER_ARTIFACT_RX = re.compile(
+    r"\b(?:my|our|his|her|their|this|that|the|a|an)\s+(?:[\w'-]+\s+){0,2}?(?:photos?|pictures?|images?|pics?|logos?|"
+    r"png|jpe?g|gif|svg|pdf|videos?|essays?|poems?|story|stories|documents?|docs?|spreadsheets?|slides?|"
+    r"presentations?|resume|cv|emails?|reports?|papers?|homework|drawings?|paintings?|sketch(?:es)?|diagrams?|"
+    r"charts?|graphs?|websites?|sites?|blogs?|web\s*pages?)\b|"
+    r"\b(?:my|our|his|her|their)\s+(?:[\w'-]+\s+){0,2}?(?:tables?|code|css|html|pages?|apps?|forms?|functions?|"
+    r"scripts?|programs?|projects?|games?|components?|stylesheets?|designs?|files?|divs?|navbar|header|footer|"
+    r"sidebar|menu|canvas)\b|"
+    r"\bin\s+(?:css|html|word|excel|powerpoint|photoshop|gimp|figma|canva|react|vue|angular|tailwind|bootstrap|"
+    r"javascript|typescript|python|latex|google\s+(?:docs|sheets|slides)|keynote|notion|wordpress|unity|blender)\b|"
+    r"[{}]|```",
+    re.IGNORECASE,
+)
+
+
+def request_targets_helm_screen(text: str) -> bool:
+    """True when a message asks HELM to change its own screen (as opposed to talking about borders, colours,
+    code or pictures in general)."""
+    t = str(text or "").strip()
+    if not t:
+        return False
+    is_command = bool(_REQUEST_IS_A_COMMAND_RX.search(t))
+    wants_look = bool(_UI_WANTS_BORDERLESS_RX.search(t) or _UI_WANTS_TRANSPARENT_RX.search(t) or _UI_WANTS_OPAQUE_BORDER_RX.search(t))
+    if _REQUEST_NAMES_OWN_SCREEN_RX.search(t) and (is_command or wants_look or _REQUEST_CHANGE_WORD_RX.search(t)):
+        return True  # "Can your pills be transparent?" is about HELM's screen even as a question
+    if not is_command or _REQUEST_ABOUT_OTHER_ARTIFACT_RX.search(t):
+        return False
+    return wants_look or any(spec["trigger_rx"].search(t) for spec in SEMANTIC_UI_TARGET_RULES)
+
+
+def _last_assistant_turn(history: Optional[Sequence[Dict[str, Any]]]) -> str:
+    """The most recent reply of HELM in the earlier turns, or "" when there is none."""
+    for m in reversed(list(history or [])):
+        if isinstance(m, dict) and str(m.get("role") or "").lower() == "assistant":
+            txt = str(m.get("content") or "").strip()
+            if txt:
+                return txt
+    return ""
+
+
+def find_unreceipted_screen_claim(
+    reply_text: str,
+    *,
+    user_text: str = "",
+    history: Optional[Sequence[Dict[str, Any]]] = None,
+    receipt_gate_present: bool = False,
+) -> str:
+    """Decide whether a reply claims a change to HELM's own screen. Returns the evidence kind, or "" for no claim.
+
+    How much the wording of the reply has to say depends on what else points at HELM's screen:
+    * "receipt_gate" / "screen_request" / "screen_follow_up": the turn is about HELM's screen (a receipt gate
+      was evaluated, the user asked for a screen change, or a short follow-up or complaint comes after such a
+      request). Any affirmative change claim counts. One exception: after a change that HELM already reported
+      in its previous reply, a plain "thanks" asks for nothing, and saying again what was done is no new claim.
+    * "follow_up_without_history": the user complains that something was not done, or gives a go-ahead
+      ("yes, do it"), and the earlier turns are not available. The claim has to use a word that only makes
+      sense for a screen, and the reply must not be a code answer.
+    * "own_screen_named": nothing else points at HELM's screen. The claim itself has to name HELM's or the
+      user's own UI.
+    """
+    clauses = _phantom_ui_claim_clauses(reply_text)
+    if not clauses:
+        return ""
+    if receipt_gate_present:
+        return "receipt_gate"
+    cur = str(user_text or "").strip()
+    if request_targets_helm_screen(cur):
+        return "screen_request"
+    is_short = len(cur.split()) <= 6
+    refers_back = bool(_FOLLOWUP_UI_COMPLAINT_RX.search(cur)) or (is_short and bool(_FOLLOWUP_GO_AHEAD_RX.search(cur)))
+    if refers_back or is_short:
+        earlier = earlier_user_turns(history, cur)
+        if any(request_targets_helm_screen(t) for t in earlier[:3]):
+            previous = _last_assistant_turn(history)
+            already_reported = bool(previous) and _HELD_BACK_MARKER not in previous and has_phantom_ui_claim(previous)
+            if not (already_reported and len(cur) <= 60 and _CLOSER_ONLY_RX.match(cur)):
+                return "screen_follow_up"
+        if refers_back and not earlier and "```" not in str(reply_text or ""):
+            if any(_SCREEN_ONLY_NOUN_RX.search(c) for c in clauses):
+                return "follow_up_without_history"
+    about_other_artifact = bool(_REQUEST_ABOUT_OTHER_ARTIFACT_RX.search(cur))
+    for c in clauses:
+        if _OWN_SCREEN_NAMED_RX.search(c):
+            return "own_screen_named"
+        if (not about_other_artifact) and _OWN_SCREEN_LOOSELY_NAMED_RX.search(c) and _SCREEN_ONLY_NOUN_RX.search(c):
+            return "own_screen_named"
+    return ""
+
+
+_FENCED_CODE_RX = re.compile(r"(?:```|~~~)[\s\S]*?(?:```|~~~|\Z)")
+_WORD_STUTTER_RX = re.compile(r"\b([^\W\d_]+)(?:[^\S\n]+\1){3,}\b", re.IGNORECASE)
+_LIST_MARKER_RX = re.compile(r"\s*(?:[-*•]+|\d{1,3}[.)])\s+")
+_STUTTER_MAX_PHRASE_TOKENS = 40  # every unit length up to this many words is tried; longer ones on a lead
+_STUTTER_MAX_BLOCK_SENTENCES = 8  # the same for blocks of sentences
+_STUTTER_MIN_UNIT_CHARS = 12
+# Lists and tables are data. Equal items of a list or equal rows of a table need this many in a row, and
+# equal cells inside one table row count only as a runaway (see _CODE_RUNAWAY_MIN_COPIES).
+_STUTTER_MIN_EQUAL_ITEMS = 5
+_TABLE_BARS = ("|", "\u2502", "\u2503")  # the pipe, and the box-drawing bars of a drawn table
+# Inside a code block only a runaway counts: the same lines this many times in a row, over this many lines.
+_CODE_RUNAWAY_MIN_COPIES = 25
+_CODE_RUNAWAY_MIN_LINES = 200
+# The user asked for the repetition ("say it five times", "write a chant"): up to this many copies are theirs.
+_ASKS_FOR_REPETITION_RX = re.compile(
+    r"\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten|twenty|several|many|a\s+few)\s*(?:x|times)\b|"
+    r"\b(?:again\s+and\s+again|over\s+and\s+over|repeat\s+after\s+me)\b|"
+    r"\b(?:write|sing|compose|make|create|give\s+me|do)\b[^.?!\n]{0,40}\b(?:chant|mantra|chorus|refrain|lyrics|song|"
+    r"cheer|slogan|tongue\s+twister)\b",
+    re.IGNORECASE,
+)
+_REQUESTED_REPEAT_MAX_COPIES = 25
+_STUTTER_MAX_CLEANUP_PASSES = 12  # the cleanup is bounded work
+
+
+def _split_prose_and_code(text: str) -> List[Tuple[bool, str]]:
+    """Split a reply into (is_code, segment) pieces; fenced code blocks are code, everything else is prose."""
+    out: List[Tuple[bool, str]] = []
+    pos = 0
+    for m in _FENCED_CODE_RX.finditer(text):
+        if m.start() > pos:
+            out.append((False, text[pos : m.start()]))
+        out.append((True, m.group(0)))
+        pos = m.end()
+    if pos < len(text):
+        out.append((False, text[pos:]))
+    return out
+
+
+def _periods_that_come_round(keys: Sequence[str], gram: int, min_period: int, max_period: int) -> List[int]:
+    """Unit lengths worth a closer look: distances at which a run of `gram` keys comes round again and again."""
+    last_seen: Dict[Tuple[str, ...], int] = {}
+    counts: Dict[int, int] = {}
+    for i in range(len(keys) - gram + 1):
+        g = tuple(keys[i : i + gram])
+        j = last_seen.get(g)
+        if j is not None and min_period <= i - j <= max_period:
+            counts[i - j] = counts.get(i - j, 0) + 1
+        last_seen[g] = i
+    return sorted(p for p, c in counts.items() if c >= p)
+
+
+def _periodic_runs(
+    keys: Sequence[str],
+    min_period: int,
+    max_period: int,
+    copies_needed: Optional[Callable[[int, int], int]] = None,
+    *,
+    min_words: int = 2,
+    long_gram: int = 0,
+    first_only: bool = False,
+) -> List[Tuple[int, int, int]]:
+    """Find units of keys that are repeated back to back.
+
+    Returns (start, period, full_copies) for each run, shortest unit first; the runs do not overlap. Every unit
+    length from min_period to max_period is tried. With `long_gram`, longer units are tried too, where runs of
+    that many keys come round at a fixed distance (a model stuck on a whole paragraph). A unit counts only if
+    it has at least `min_words` words and contains a letter, so number tables are never a stutter. A unit of 12
+    or more characters needs 3 copies in a row, a shorter one ("ha ha", "let it be") needs 4, and
+    `copies_needed(start, period)` can ask for more. `first_only` stops at the first run.
+    """
+    n = len(keys)
+    periods = list(range(min_period, min(max_period, n // 3) + 1))
+    if long_gram and n // 3 > max_period:
+        periods += _periods_that_come_round(keys, long_gram, max_period + 1, n // 3)
+    runs: List[Tuple[int, int, int]] = []
+    taken = bytearray(n)
+    for period in periods:
+        same = "".join("1" if keys[i] == keys[i + period] else "0" for i in range(n - period))
+        for m in re.finditer("1{" + str(2 * period) + ",}", same):
+            unit = " ".join(keys[m.start() : m.start() + period])
+            if len(unit.split()) < min_words or not re.search(r"[^\W\d_]", unit):
+                continue
+            need = 3 if len(unit) >= _STUTTER_MIN_UNIT_CHARS else 4
+            if copies_needed is not None:
+                need = max(need, copies_needed(m.start(), period))
+            copies = (len(m.group(0)) + period) // period
+            end = m.start() + period * copies
+            if copies < need or taken.find(b"\x01", m.start(), end) >= 0:
+                continue
+            runs.append((m.start(), period, copies))
+            if first_only:
+                return runs
+            taken[m.start() : end] = b"\x01" * (end - m.start())
+    return runs
+
+
+def _line_kind(line: str) -> str:
+    """"row" for a line of a markdown table, "item" for a list item, "" for ordinary prose."""
+    if line.lstrip().startswith(_TABLE_BARS):
+        return "row"
+    return "item" if _LIST_MARKER_RX.match(line) else ""
+
+
+def _sentence_spans(prose: str) -> List[Tuple[int, int, bool]]:
+    """(start, end, is_item) for each sentence of a prose segment; a list marker is left outside the span.
+
+    `is_item` is true for the sentences of a list item and of a table row.
+    """
+    spans: List[Tuple[int, int, bool]] = []
+    for line in re.finditer(r"[^\n]+", prose):
+        marker = _LIST_MARKER_RX.match(line.group(0))
+        is_item = bool(_line_kind(line.group(0)))
+        offset = line.start() + (marker.end() if marker else 0)
+        body = line.group(0)[marker.end() if marker else 0 :]
+        for piece in re.finditer(r"\S(?:[\s\S]*?(?:[.!?]+(?=\s|$))|[\s\S]*$)", body):
+            spans.append((offset + piece.start(), offset + piece.end(), is_item))
+    return spans
+
+
+def _stutter_cuts(prose: str, *, first_only: bool = False) -> List[Tuple[int, int, str, int]]:
+    """Side-by-side repeats in one prose segment, as (cut_start, cut_end, reason, copies).
+
+    Taking a cut out leaves one copy of the repeated unit. The kinds are tried in turn (a word, a phrase, then
+    a sentence or a block of sentences) and the cuts of the first kind that is found are returned; `first_only`
+    stops at the first cut.
+    """
+    cuts: List[Tuple[int, int, str, int]] = []
+    for m in _WORD_STUTTER_RX.finditer(prose):
+        cuts.append((m.start() + len(m.group(1)), m.end(), "consecutive_word_stutter", len(m.group(0).split())))
+        if first_only:
+            break
+    if cuts:
+        return cuts
+    words: List[Tuple[str, int, int, str]] = []  # (word, start, end, kind of the line it is on)
+    for line in re.finditer(r"[^\n]+", prose):
+        kind = _line_kind(line.group(0))
+        for w in re.finditer(r"[^\W_]+(?:'[^\W_]+)*", line.group(0)):
+            words.append((w.group(0).lower(), line.start() + w.start(), line.start() + w.end(), kind))
+
+    def _copies_for_data(start: int, period: int) -> int:
+        # What separates the first copy from the second tells prose from data.
+        gap = prose[words[start + period - 1][2] : words[start + period][1]]
+        kind = words[start + period][3]
+        if "\n" in gap:  # equal items of a list, equal rows of a table
+            return _STUTTER_MIN_EQUAL_ITEMS if kind else 0
+        if kind == "row" and any(bar in gap for bar in _TABLE_BARS):  # equal cells of one table row
+            return _CODE_RUNAWAY_MIN_COPIES
+        return 0
+
+    runs = _periodic_runs(
+        [w[0] for w in words],
+        2,
+        _STUTTER_MAX_PHRASE_TOKENS,
+        copies_needed=_copies_for_data,
+        long_gram=4,
+        first_only=first_only,
+    )
+    if runs:
+        return [(words[s + p - 1][2], words[s + p * c - 1][2], f"repeated_phrase_x{c}", c) for s, p, c in runs]
+    spans = _sentence_spans(prose)
+    keys = [re.sub(r"\s+", " ", prose[a:b]).strip().lower() for a, b, _ in spans]
+    # Equal items of a list (an answer key, a timetable) are ordinary up to a point.
+    runs = _periodic_runs(
+        keys,
+        1,
+        _STUTTER_MAX_BLOCK_SENTENCES,
+        copies_needed=lambda start, period: (
+            _STUTTER_MIN_EQUAL_ITEMS if any(spans[k][2] for k in range(start, start + period)) else 3
+        ),
+        long_gram=1,
+        first_only=first_only,
+    )
+    return [
+        (spans[s + p - 1][1], spans[s + p * c - 1][1], ("repeated_sentence" if p == 1 else "repeated_block") + f"_x{c}", c)
+        for s, p, c in runs
+    ]
+
+
+def _code_runaway_cuts(code: str, *, first_only: bool = False) -> List[Tuple[int, int, str, int]]:
+    """Runaways inside one code block, as (cut_start, cut_end, reason, copies); a cut leaves one copy.
+
+    Repeated lines are normal in code and in data, so only a runaway counts: the same line or block of lines
+    at least 25 times in a row, over at least 200 lines.
+    """
+    lines = [(m.start(), m.end()) for m in re.finditer(r"[^\n]+", code)]
+    if len(lines) < _CODE_RUNAWAY_MIN_LINES:
+        return []
+    runs = _periodic_runs(
+        [code[a:b].strip() for a, b in lines],
+        1,
+        _STUTTER_MAX_BLOCK_SENTENCES,
+        copies_needed=lambda start, period: max(_CODE_RUNAWAY_MIN_COPIES, -(-_CODE_RUNAWAY_MIN_LINES // period)),
+        min_words=1,
+        long_gram=2,
+        first_only=first_only,
+    )
+    return [(lines[s + p - 1][1], lines[s + p * c - 1][1], f"repeated_code_x{c}", c) for s, p, c in runs]
+
+
+def detect_stutter_or_loop_738(
+    reply_text: str,
+    *,
+    loop_whispers: Sequence[Dict[str, Any]] = (),
+    user_text: str = "",
+) -> Tuple[bool, str]:
+    """Detect a 7.3.8 stutter (the same word, phrase, sentence or block repeated back to back) or a loop whisper.
+
+    Wording that merely recurs in different places of a long answer is not a stutter. Repeated lines are normal
+    in code, so inside a fenced code block only a runaway counts (see _code_runaway_cuts). When `user_text`
+    asks for a repetition ("say it five times"), a run of up to 25 copies is what was asked for; a longer run
+    is still a stutter.
+    """
     if loop_whispers:
         return True, "reflexive_loop_whisper"
     txt = str(reply_text or "").strip()
     if len(txt) < 24:
         return False, ""
-    sents = [re.sub(r"\s+", " ", s.strip().lower()) for s in re.split(r"[.!?\n]+", txt) if len(s.strip()) >= 12]
-    sent_counts: Dict[str, int] = {}
-    for s in sents:
-        sent_counts[s] = sent_counts.get(s, 0) + 1
-        if sent_counts[s] >= 3:
-            return True, f"repeated_sentence_x{sent_counts[s]}"
-    toks = re.findall(r"[a-z0-9']+", txt.lower())
-    if len(toks) >= 12:
-        ng_counts: Dict[Tuple[str, ...], int] = {}
-        for i in range(len(toks) - 3):
-            ng = tuple(toks[i : i + 4])
-            ng_counts[ng] = ng_counts.get(ng, 0) + 1
-            if ng_counts[ng] >= 3:
-                return True, f"repeated_4gram_x{ng_counts[ng]}"
-    if re.search(r"\b(\w+)(?:\s+\1){3,}\b", txt, flags=re.IGNORECASE):
-        return True, "consecutive_word_stutter"
+    asked_for = bool(_ASKS_FOR_REPETITION_RX.search(str(user_text or "")))
+    for is_code, segment in _split_prose_and_code(txt):
+        cuts = (_code_runaway_cuts if is_code else _stutter_cuts)(segment, first_only=True)
+        if cuts and not (asked_for and cuts[0][3] <= _REQUESTED_REPEAT_MAX_COPIES):
+            return True, cuts[0][2]
     return False, ""
 
 
-def strip_unverified_urls_5132(reply_text: str, verified_urls: Sequence[str] = ()) -> Tuple[str, List[str]]:
-    """Deterministically strip unverified URLs/YouTube links (0 extra LLM pass)."""
+def _link_key(url: str) -> str:
+    """Comparable form of a link: no scheme, no leading www., no trailing punctuation or slash, lower case."""
+    key = re.sub(r"^[a-z][a-z0-9+.-]*://", "", str(url or "").strip().strip("<>()[]\"'`*.,;:!?").lower())
+    return re.sub(r"^www\.", "", key).rstrip("/")
+
+
+_LOCAL_ADDRESS_RX = re.compile(r"^(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::\d+)?(?:[/?#]|$)")
+
+
+def strip_unverified_urls_5132(
+    reply_text: str,
+    verified_urls: Sequence[str] = (),
+    *,
+    user_text: str = "",
+) -> Tuple[str, List[str]]:
+    """Deterministically replace unverified URLs/YouTube links (0 extra LLM pass); nothing else is changed.
+
+    Kept as they are: verified links, a link the user typed in this turn, an address on the user's own
+    machine (localhost), and anything inside a fenced code block. Line breaks and spacing are preserved.
+    """
     v_set = {str(u).strip().rstrip(".,);") for u in (verified_urls or ()) if u}
+    user_keys = {_link_key(tok) for tok in str(user_text or "").split() if "." in tok}
+    user_keys.discard("")
     blocked: List[str] = []
 
     def _repl(m: re.Match) -> str:
@@ -1475,26 +1992,42 @@ def strip_unverified_urls_5132(reply_text: str, verified_urls: Sequence[str] = (
         clean_u = raw_u.rstrip(".,);")
         if clean_u in v_set or any(clean_u in vu or vu in clean_u for vu in v_set if len(vu) > 12):
             return raw_u
-        blocked.append(clean_u)
-        return "[unverified link removed]"
+        key = _link_key(clean_u)
+        if key in user_keys or _LOCAL_ADDRESS_RX.match(key):
+            return raw_u
+        link = raw_u.rstrip(".,);:!?`*")  # the link itself, without the punctuation that follows it
+        blocked.append(link)
+        return "[unverified link removed]" + raw_u[len(link) :]
 
-    cleaned = _URL_IN_REPLY_RX.sub(_repl, str(reply_text or ""))
-    cleaned = re.sub(r"\s{2,}", " ", cleaned).strip()
-    return cleaned, blocked
+    pieces = [
+        segment if is_code else _URL_IN_REPLY_RX.sub(_repl, segment)
+        for is_code, segment in _split_prose_and_code(str(reply_text or ""))
+    ]
+    return "".join(pieces), blocked
 
 
 def deduplicate_stutter_738(reply_text: str) -> str:
-    """Deterministic fallback cleanup when 7.3.8 stutter triggers and no LLM repair_fn is available."""
-    txt = re.sub(r"\b(\w+)(?:\s+\1){2,}\b", r"\1", str(reply_text or ""), flags=re.IGNORECASE)
-    parts = re.split(r"(?<=[.!?])\s+", txt.strip())
-    out: List[str] = []
-    seen: set = set()
-    for p in parts:
-        key = re.sub(r"\s+", " ", p.strip().lower())
-        if key and key not in seen:
-            seen.add(key)
-            out.append(p.strip())
-    return " ".join(out).strip() or txt.strip()
+    """Deterministic fallback cleanup when 7.3.8 stutter triggers and no LLM repair_fn is available.
+
+    Only the repeated run is collapsed to one copy; every other character and line break is kept, and a code
+    block is touched only where it holds a runaway.
+    """
+    pieces: List[str] = []
+    for is_code, segment in _split_prose_and_code(str(reply_text or "")):
+        find_cuts = _code_runaway_cuts if is_code else _stutter_cuts
+        for _ in range(_STUTTER_MAX_CLEANUP_PASSES):  # one pass takes out every run of one kind
+            cuts = find_cuts(segment)
+            if not cuts:
+                break
+            kept: List[str] = []
+            pos = 0
+            for cut_start, cut_end, _why, _copies in sorted(cuts):
+                kept.append(segment[pos:cut_start])
+                pos = cut_end
+            kept.append(segment[pos:])
+            segment = "".join(kept)
+        pieces.append(segment)
+    return "".join(pieces).strip()
 
 
 def run_pre_delivery_cjt_guard(
@@ -1510,8 +2043,13 @@ def run_pre_delivery_cjt_guard(
     repair_fn: Optional[Callable[[str, List[str]], str]] = None,
     tier: str = "lower_self",
     provider_id: str = "",
+    history: Optional[Sequence[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
-    """Upgrade #4 Pre-Delivery 3-Flag CJT Guard (7.3.8 / 1.3 / 5.1.3.2), max 1 bounded repair BEFORE delivery/TTS."""
+    """Upgrade #4 Pre-Delivery 3-Flag CJT Guard (7.3.8 / 1.3 / 5.1.3.2), max 1 bounded repair BEFORE delivery/TTS.
+
+    `history` (the earlier turns of the conversation) is optional. With it, a follow-up such as "it was not
+    done, try again" is judged against what the user asked for before.
+    """
     reply = str(draft_reply or "").strip()
     audit = dict(cas_audit or {})
     flags: List[str] = []
@@ -1519,35 +2057,50 @@ def run_pre_delivery_cjt_guard(
     repaired = False
     repair_attempts = 0
 
-    is_loop, loop_why = detect_stutter_or_loop_738(reply, loop_whispers=loop_whispers)
+    is_loop, loop_why = detect_stutter_or_loop_738(reply, loop_whispers=loop_whispers, user_text=user_text)
     if is_loop:
         flags.append("7.3.8:STUTTER_OR_LOOP_WHISPER")
         details["7.3.8"] = loop_why
 
     eye_status = str(audit.get("unity_eye_status") or "")
-    if eye_status == "HARD_REAGENT_MISSING" and reply and not _UNCERTAINTY_ACK_RX.search(reply):
-        flags.append("1.3:MISSING_FACT_BLIND_SPOT")
-        details["1.3"] = list(audit.get("missing_reagents") or [])[:3]
+    if eye_status == "HARD_REAGENT_MISSING" and reply:
+        hard_gaps = [str(g) for g in (audit.get("missing_reagents") or []) if not str(g).startswith("NOT_IN_FWSP_STOCK:")]
+        if hard_gaps:
+            open_gaps = find_unanswered_gaps(hard_gaps, reply, web_grounded=web_grounded)
+            blind_spot = bool(open_gaps)
+        else:  # a caller that reports the status without the list of gaps keeps the plain rule
+            open_gaps = []
+            blind_spot = not _acknowledges_a_limit(reply)
+        if blind_spot:
+            flags.append("1.3:MISSING_FACT_BLIND_SPOT")
+            details["1.3"] = open_gaps[:3]
 
     blocked_urls: List[str] = []
     if (not web_grounded) and reply:
-        stripped, blocked_urls = strip_unverified_urls_5132(reply, verified_urls=verified_urls)
+        stripped, blocked_urls = strip_unverified_urls_5132(reply, verified_urls=verified_urls, user_text=user_text)
         if blocked_urls:
             flags.append("5.1.3.2:UNVERIFIED_LINK_OR_PHANTOM_ACTION")
             details["5.1.3.2_urls"] = blocked_urls[:5]
             reply = stripped
             repaired = True
 
-    gate_failed = isinstance(execution_receipt_gate, dict) and (execution_receipt_gate.get("status") != "SATISFIED")
-    phantom_claim = bool((not action_executed) and reply and has_phantom_ui_claim(reply))
+    gate_present = isinstance(execution_receipt_gate, dict)
+    gate_failed = gate_present and (execution_receipt_gate.get("status") != "SATISFIED")
+    claim_evidence = ""
+    if (not action_executed) and reply:
+        claim_evidence = find_unreceipted_screen_claim(
+            reply, user_text=user_text, history=history, receipt_gate_present=gate_present
+        )
+    phantom_claim = bool(claim_evidence)
     if gate_failed or phantom_claim:
         if "5.1.3.2:UNVERIFIED_LINK_OR_PHANTOM_ACTION" not in flags:
             flags.append("5.1.3.2:UNVERIFIED_LINK_OR_PHANTOM_ACTION")
         failed_leaves = list((execution_receipt_gate or {}).get("blocking_reasons") or ["NO_EXECUTION_RECEIPT"])
         details["5.1.3.2_phantom_action"] = failed_leaves
+        details["5.1.3.2_claim_evidence"] = claim_evidence or "receipt_gate_failed"
         reply = (
             "I held back from claiming a UI update because my Unity Eye 3-leaf execution receipt gate did not pass "
-            f"({', '.join(failed_leaves)}) — 0 screen pixels were changed. "
+            f"({', '.join(failed_leaves)}) — {_HELD_BACK_MARKER}. "
             "Tell me the exact screen element and change you want and I will run a verified update."
         )
         repaired = True
@@ -1560,8 +2113,8 @@ def run_pre_delivery_cjt_guard(
                 cand = str(repair_fn(reply, list(flags)) or "").strip()
                 if cand:
                     if not web_grounded:
-                        cand, _ = strip_unverified_urls_5132(cand, verified_urls=verified_urls)
-                    still_loop, _ = detect_stutter_or_loop_738(cand)
+                        cand, _ = strip_unverified_urls_5132(cand, verified_urls=verified_urls, user_text=user_text)
+                    still_loop, _ = detect_stutter_or_loop_738(cand, user_text=user_text)
                     reply = deduplicate_stutter_738(cand) if still_loop else cand
                     repaired = True
             except Exception as _exc:
@@ -1573,7 +2126,7 @@ def run_pre_delivery_cjt_guard(
             if any(f.startswith("7.3.8:") for f in flags):
                 reply = deduplicate_stutter_738(reply)
                 repaired = True
-            if any(f.startswith("1.3:") for f in flags) and not _UNCERTAINTY_ACK_RX.search(reply):
+            if any(f.startswith("1.3:") for f in flags):
                 reply = (
                     "I don't have verified access to that missing detail in my memory right now, "
                     "so I won't guess or fabricate it. Share the detail or ask me to search live sources."
