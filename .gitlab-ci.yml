@@ -15,6 +15,6 @@ security_bandit_and_audit:
   stage: security
   image: python:3.12-slim
   script:
-    - pip install --no-cache-dir bandit pip-audit
+    - pip install --no-cache-dir bandit==1.9.4 pip-audit==2.10.1
     - bandit -r . -x ./tests -ll
     - pip-audit -r requirements.txt

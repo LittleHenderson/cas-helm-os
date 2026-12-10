@@ -4,7 +4,8 @@ version = "1.0.0"
 description = "CAS-HELM OS Public Cloud Sandbox — Hardened FastAPI Cockpit, FWSP Engine & Meta-Valve Gate"
 requires-python = ">=3.11"
 dependencies = [
-    "fastapi==0.115.12",
+    "fastapi==0.141.1",
+    "starlette==1.10.0",
     "uvicorn==0.34.2",
     "numpy==2.2.4",
     "pydantic==2.11.3",
