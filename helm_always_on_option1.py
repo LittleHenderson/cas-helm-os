@@ -134,8 +134,30 @@ def _utc_month() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m")
 
 
+_UNPAIRED_SURROGATE_RE = re.compile("[\ud800-\udfff]")
+
+
+def _clean_history(history: Any, max_turns: int = 64) -> List[Dict[str, str]]:
+    """Client-supplied conversation history -> a list of {"role", "content"} string turns.
+
+    The list arrives straight from a request body, so an item may be a number, a string or null, and
+    a turn's fields may be any JSON type. Items that are not objects are dropped; the two fields are
+    coerced to text.
+    """
+    out: List[Dict[str, str]] = []
+    if not isinstance(history, list):
+        return out
+    for m in history[-max_turns:]:
+        if isinstance(m, dict):
+            out.append({"role": str(m.get("role") or ""), "content": str(m.get("content") or "")})
+    return out
+
+
 def _clean_text_for_speech(text: str, max_chars: int = 440) -> str:
     s = str(text or "")
+    # Half of a surrogate pair (an emoji cut in two by a client-side slice) cannot be encoded as UTF-8
+    # and has no sound: drop it before the text is hashed for the cache or handed to the engine.
+    s = _UNPAIRED_SURROGATE_RE.sub("", s)
     s = re.sub(r"```[\s\S]*?```", " ", s)
     s = re.sub(r"`([^`]+)`", r"\1", s)
     s = re.sub(r"\*\*([^*]+)\*\*", r"\1", s)
@@ -261,7 +283,7 @@ def _is_self_ui_morph_request(utterance: str, history: Optional[List[Dict[str, s
         return True
     # Conversational follow-up during an active UI morph session (e.g. "no line at all", "still not done why did you lie", "make it completely invisible")
     if history:
-        recent_ui = " ".join(str(m.get("content") or "") for m in history[-6:]).lower()
+        recent_ui = " ".join(str(m.get("content") or "") for m in history[-6:] if isinstance(m, dict)).lower()
         had_ui_ctx = bool(re.search(
             r"\b(transparent|border|boarder|outline|frame|edge|shadow|text\s*box|input\s*(?:box|bar|field)|command\s*drawer|ui/ux|interface|theme|crystal\s+clear|custom\s+ui|fwsp\s+neural\s+weights|widget)\b",
             recent_ui,
@@ -287,7 +309,7 @@ def _is_live_app_build_or_show_request(utterance: str, history: Optional[List[Di
     ):
         return True
     if history:
-        recent_ctx = " ".join(str(m.get("content") or "") for m in history[-6:]).lower()
+        recent_ctx = " ".join(str(m.get("content") or "") for m in history[-6:] if isinstance(m, dict)).lower()
         had_app_ctx = bool(re.search(r"\b(app|workout|exercise|fitness|music|composer|synth|daw|studio|game|timer|build|rebuild|click\s+to\s+open)\b", recent_ctx))
         if had_app_ctx and re.search(
             r"\b(build\s+(?:it|me\s+one|something|a\s+better|a\s+new)|rebuild\s+(?:it|that|this)|remake\s+(?:it|that|this)|"
@@ -926,6 +948,7 @@ class Option1AlwaysOnOrchestrator:
         if not ok:
             return {"ok": False, "http_status": code, "error": msg, **meta}
 
+        history = _clean_history(history)
         clean_u = str(utterance or "").strip()[: self.guard.max_chars]
         active_voice = sanitize_public_voice(voice) if os.environ.get("HELM_PUBLIC_MODE") == "1" else str(voice or "george").strip()[:64]
         os_action: Optional[Dict[str, Any]] = None
@@ -1035,6 +1058,11 @@ class Option1AlwaysOnOrchestrator:
         # 3. NEURAL-FIRST ROUTING: Strictly require explicit gateway authorization in public mode + atomic budget reservation!
         _gw_allowed = (os.environ.get("HELM_PUBLIC_MODE") != "1") if allow_gpu_gateway is None else bool(allow_gpu_gateway)
         mode, gw_url, gw_tok = self._gateway_config() if _gw_allowed else ("offline_cpu_only", "", "")
+        if mode != "aws_autowake_gpu_gateway":
+            # Only the auto-wake gateway is called from this turn (the pre-warm and speak paths make the same
+            # check). A gateway of any other kind is never dispatched to here, so no budget is reserved for it
+            # and the turn is answered as one with no GPU connected.
+            gw_url = ""
         _talk_resv: Dict[str, Any] = {}
         budget_ok = False
         if gw_url:
@@ -1216,13 +1244,22 @@ class Option1AlwaysOnOrchestrator:
                 os_action = _build_instant_fallback_physics_app("HELM Live Interactive Simulation")
                 reply_text = "I launched a live interactive physics simulation right on your screen! Tap anywhere to spawn bodies and test gravity and collisions."
                 brain_backend = "helm_instant_stage_cpu"
-            elif not budget_ok:
+            elif gw_url and not budget_ok:
                 reply_text = (
                     "Hello! I hear you clearly via my twenty four seven CPU voice. This month's live GPU cap "
                     "has been reached, so I am running safely at zero extra GPU cost. You can still search the live web, "
                     "switch voices from my FWSP weights, play Orbital Noetic, or inspect live storage and battery right now."
                 )
                 brain_backend = "cpu_24x7_spend_cap_guard"
+            elif not gw_url:
+                # No GPU gateway is configured or allowed for this listener. The budget was never consulted, so
+                # the spend cap is not the reason, and no GPU is waking or restarting either: say what is true.
+                reply_text = (
+                    "Hello! I hear you clearly via my twenty four seven CPU voice. My live GPU brain is not connected "
+                    "here, so I cannot reason through new questions right now. You can still search the live web, "
+                    "switch voices from my FWSP weights, play Orbital Noetic, or inspect live storage and battery right now."
+                )
+                brain_backend = "cpu_24x7_no_gpu_gateway"
             elif low in ("hi", "hello", "hey", "yo", "sup", "test", "testing") or any(w in low for w in ("hear me", "hello", "hey helm", "hi helm", "are you there", "are you listening", "talk to me", "mic check")):
                 reply_text = "I'm here. My GPU brain is syncing up — what's on your mind?"
             elif any(w in low for w in ("who are you", "what are you")):

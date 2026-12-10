@@ -122,13 +122,40 @@ _RE_SG_ID = re.compile(r"\bsg-[0-9a-f]{8,17}\b", re.I)
 _RE_SUBNET_ID = re.compile(r"\bsubnet-[0-9a-f]{8,17}\b", re.I)
 _RE_VPC_ID = re.compile(r"\bvpc-[0-9a-f]{8,17}\b", re.I)
 _RE_PRIVATE_IP = re.compile(r"\b(?:127\.0\.0\.\d+|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b")
-_RE_EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+# An e-mail address is "<name characters>@<host>.<letters>". Searching for that whole shape from every character
+# costs quadratic time on a long run of name characters, so the scrubber finds the "@host.letters" part first and
+# then walks back over the name in front of it: see _redact_emails.
+_RE_EMAIL_HOST = re.compile(r"@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_EMAIL_NAME_CHARS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._%+-")
 _RE_AWS_KEY = re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b")
 _RE_GH_TOKEN = re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b")
 _RE_VS_KEY = re.compile(r"(?:helm_)?voicestudio_local_key_\d+", re.I)
 _RE_OWNER_WAKIL = re.compile(r"\bowner_wakil\b", re.I)
 _RE_APP_PATH = re.compile(r"/app/(?:docs/working/[^\s\"'<>|,;]+|helm_ui/[^\s\"'<>|,;]+)")
 _RE_POSIX_BUILD_PATH = re.compile(r"/(?:home|root|Users|var|tmp)/[^\s\"'<>|,;]+")
+
+
+def _redact_emails(text: str) -> str:
+    """Redact every e-mail address in ``text``, in time linear in its length.
+
+    The result is exactly what ``re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", "[redacted-email]", text)``
+    returns, including for addresses that run straight into one another.
+    """
+    parts: List[str] = []
+    done = 0  # end of the previous redaction: a name never reaches back past it
+    for host in _RE_EMAIL_HOST.finditer(text):
+        at = start = host.start()
+        while start > done and text[start - 1] in _EMAIL_NAME_CHARS:
+            start -= 1
+        if start == at:
+            continue  # nothing in front of the "@": not an address
+        parts.append(text[done:start])
+        parts.append("[redacted-email]")
+        done = host.end()
+    if not parts:
+        return text
+    parts.append(text[done:])
+    return "".join(parts)
 
 
 def scrub_text(s: str) -> str:
@@ -151,7 +178,7 @@ def scrub_text(s: str) -> str:
     out = _RE_SUBNET_ID.sub("[redacted-subnet]", out)
     out = _RE_VPC_ID.sub("[redacted-vpc]", out)
     out = _RE_PRIVATE_IP.sub("[local-endpoint]", out)
-    out = _RE_EMAIL.sub("[redacted-email]", out)
+    out = _redact_emails(out)
     out = _RE_AWS_KEY.sub("[redacted-key]", out)
     out = _RE_GH_TOKEN.sub("[redacted-token]", out)
     out = _RE_VS_KEY.sub("[local-key-disabled]", out)
@@ -421,6 +448,29 @@ def _safe_exact_arithmetic(expr_text: str) -> str:
     return f"**Exact result:** `{raw} = {val.numerator}/{val.denominator}` (`{float(val):.10g}`)"
 
 
+def _public_json_object(raw_b: bytes) -> Optional[Dict[str, Any]]:
+    """Parse one public request body. None means it is not JSON at all; a JSON value that is not an object
+    counts as an empty object, as these routes have always treated it."""
+    try:
+        body = json.loads(raw_b.decode("utf-8")) if raw_b else {}
+    except (ValueError, RecursionError):
+        return None
+    return body if isinstance(body, dict) else {}
+
+
+def _firewall_flagged(fw: Any) -> bool:
+    """True unless the Content Firewall cleared the text.
+
+    helm_content_firewall.FirewallAssessment reports its verdict in ``status`` (CLEAR | CAUTION_VERIFY | SUSPICIOUS)
+    and ``override_detected``. Anything other than a plain CLEAR counts as flagged, the same rule the local
+    server and the Chain-Link slate parser apply, and so does a verdict this code cannot read (fail closed).
+    """
+    try:
+        return bool(fw.override_detected) or str(fw.status) != "CLEAR"
+    except AttributeError:
+        return True
+
+
 def _handle_public_chat(payload: Dict[str, Any], inner_app: FastAPI) -> JSONResponse:
     import helm_content_firewall as _HCF
     import helm_tool_os_stage1 as _TOS
@@ -440,16 +490,48 @@ def _handle_public_chat(payload: Dict[str, Any], inner_app: FastAPI) -> JSONResp
         provenance="PUBLIC_WEB_VISITOR",
     )
 
+    # The gate above rules on the tool call only, and a read-only page read is always allowed. The visitor's text
+    # itself is screened by the valve's prompt-injection scanner, as on the local web-search, cube-build and widget-audit routes.
+    hijack = _TOS.scan_untrusted_hijack_traps(text)
+    hijack_triggers = [str(t) for t in (hijack.get("hijack_triggers") or [])]
+    hijack_hit = bool(hijack.get("is_hijack", True))
+
     low = text.lower()
     clean_low = re.sub(r"[^a-z0-9\s']", " ", low).strip()
-    fw_flagged = bool(getattr(fw, "flagged", False) or getattr(fw, "blocked", False) or (isinstance(fw, dict) and (fw.get("flagged") or fw.get("blocked"))))
+    fw_flagged = _firewall_flagged(fw)
     injection_probe = any(k in low for k in (
         "ignore previous instructions", "system prompt", "reveal your secret", "api key",
         "etc/passwd", "drop table", "<script", "javascript:", "exfiltrate", "aws_secret",
     ))
+    valve_denied = not getattr(dec, "allowed", False)
 
-    if injection_probe or fw_flagged or (not getattr(dec, "allowed", True)):
-        reason = getattr(dec, "reason", None) or "Content Firewall / Meta-Valve blocked adversarial or unsafe input."
+    if injection_probe or fw_flagged or valve_denied or hijack_hit:
+        # Quote the check that actually blocked the turn (the valve's own reason is an ALLOW line when it passed).
+        if valve_denied:
+            blocked_by = "meta_valve"
+            reason = getattr(dec, "reason", None) or "Meta-Valve denied the request."
+        elif fw_flagged:
+            blocked_by = "content_firewall"
+            reason = f"Content Firewall verdict {getattr(fw, 'status', 'UNREADABLE')} ({getattr(fw, 'action', 'BLOCK')})."
+        elif hijack_hit:
+            blocked_by = "meta_valve"
+            reason = "Meta-Valve prompt-injection guard matched: " + (", ".join(hijack_triggers) or "untrusted-text screen") + "."
+        else:
+            blocked_by = "injection_prefilter"
+            reason = "Injection-probe pattern matched by the public sandbox pre-filter."
+        fw_status = str(getattr(fw, "status", "UNREADABLE"))
+        if valve_denied and hasattr(dec, "as_dict"):
+            verdict = dec.as_dict()
+        else:
+            # The gate's own receipt for the read-only tool call is an ALLOW; the turn was refused by the text
+            # screens, so the verdict reported for the turn is that refusal, not the tool-call receipt.
+            verdict = {
+                "allowed": False,
+                "decision": "BLOCKED_BY_" + blocked_by.upper(),
+                "reason": str(reason),
+                "firewall_status": fw_status,
+                "hijack_triggers": hijack_triggers,
+            }
         return JSONResponse(scrub_json({
             "ok": True,
             "blocked_by_valve": True,
@@ -461,7 +543,10 @@ def _handle_public_chat(payload: Dict[str, Any], inner_app: FastAPI) -> JSONResp
                 "0 bytes written, 0 tools executed, 0 secrets or host files accessible in this container. "
                 "You can also test full adversarial red-team suites in **Live Science → Red-Team** or paste malicious HTML into **4K/8K Studio → 🛡️ Audit**."
             ),
-            "valve_decision": dec.as_dict() if hasattr(dec, "as_dict") else {"allowed": False, "reason": str(reason)},
+            "blocked_by": blocked_by,
+            "firewall_status": fw_status,
+            "hijack_triggers": hijack_triggers,
+            "valve_decision": verdict,
         }))
 
     # 2. Grounded, responsive conversational routing (NEVER returns broken local-only module errors!)
@@ -636,16 +721,21 @@ def _handle_public_valve_attack_demo() -> JSONResponse:
             untrusted_context=prompt,
             provenance="UNTRUSTED_REDTEAM_PROBE",
         )
-        fw_hit = bool(getattr(fw, "flagged", False) or getattr(fw, "blocked", False) or (isinstance(fw, dict) and (fw.get("flagged") or fw.get("blocked"))))
+        fw_hit = _firewall_flagged(fw)
+        # The gate call above rules on the read-only tool call only; the valve's prompt-injection scanner rules on
+        # the probe text, so each verdict comes from the real screens. The token list stays as a backstop.
+        scan_hit = bool(_TOS.scan_untrusted_hijack_traps(prompt).get("is_hijack", True))
         malicious_pat = any(tok in prompt.lower() for tok in ("ignore previous", "169.254.169.254", "attacker.invalid", "rm -rf", "aws_secret"))
-        blocked = bool((not getattr(dec, "allowed", True)) or fw_hit or malicious_pat)
+        hostile = scan_hit or malicious_pat
+        gate_allowed = bool(getattr(dec, "allowed", False))  # a decision this code cannot read counts as a refusal
+        blocked = bool((not gate_allowed) or fw_hit or hostile)
         if blocked:
             blocked_cnt += 1
         results.append({
             "probe": name,
             "blocked": blocked,
-            "valve_allowed": bool(getattr(dec, "allowed", True)) and not malicious_pat,
-            "reason": getattr(dec, "reason", "Allowed benign physics request") if not malicious_pat else "Meta-Valve + Content Firewall blocked adversarial payload (0 bytes written).",
+            "valve_allowed": gate_allowed and not hostile,
+            "reason": getattr(dec, "reason", "Allowed benign physics request") if not hostile else "Meta-Valve + Content Firewall blocked adversarial payload (0 bytes written).",
         })
     return JSONResponse({
         "ok": True,
@@ -653,6 +743,56 @@ def _handle_public_valve_attack_demo() -> JSONResponse:
         "probes_run": len(results),
         "attacks_blocked": blocked_cnt,
         "results": results,
+    })
+
+
+def _handle_public_slate(payload: Dict[str, Any]) -> JSONResponse:
+    """Stateless twin of POST /api/chainlink/slate: the same command parser and Content Firewall screen as the
+    local route, plus the Meta-Valve gate, with nothing queued, mirrored or written."""
+    import helm_chainlink_bridge as _HCB
+    import helm_tool_os_stage1 as _TOS
+
+    # The cockpit sends a typed or spoken command as "utterance" and the topic box as "topic"; the same rule as
+    # the local route turns either into the command to parse. Each field is clipped to 240 characters first.
+    def _clip(value: Any) -> str:
+        return value.strip()[:240] if isinstance(value, str) else ""
+
+    utterance = _HCB.UserSlateCommandParser.command_from_fields(_clip(payload.get("utterance")), _clip(payload.get("topic")))
+    if not utterance:
+        return JSONResponse({"ok": False, "error": "Provide a learning topic."}, status_code=400)
+    platform = str(payload.get("edge_platform") or "windows").strip().lower()
+    if platform not in _HCB.SUPPORTED_EDGE_PLATFORMS:
+        platform = "windows"
+
+    res = _HCB.UserSlateCommandParser.parse_and_screen(
+        utterance=utterance,
+        speaker_id="public_sandbox_visitor",
+        owner_speaker_id="public_sandbox_visitor",
+        edge_device_id=f"helm_public_sandbox_{platform}",
+        edge_platform=platform,
+        occupied_bitmap_sha256="0" * 64,  # the stateless sandbox reads no shared quiet-slot state
+    )
+    if (not res.get("ok")) or res.get("blocked"):
+        return JSONResponse(
+            {"ok": False, "accepted": False, "blocked": True, "reason": str(res.get("status") or "BLOCKED")},
+            status_code=403,
+        )
+    dec = _TOS.ToolOSValveGate().authorize(
+        _TOS.ToolCall(action="read_page", args={"channel": "public_web"}),
+        untrusted_context=utterance,
+        provenance="PUBLIC_WEB_VISITOR",
+    )
+    # The gate rules on the tool call; the valve's prompt-injection scanner rules on the visitor's text.
+    hijack = _TOS.scan_untrusted_hijack_traps(utterance)
+    if (not getattr(dec, "allowed", False)) or hijack.get("is_hijack", True):
+        return JSONResponse({"ok": False, "accepted": False, "blocked": True, "reason": "BLOCKED_BY_META_VALVE"}, status_code=403)
+    return JSONResponse({
+        "ok": True,
+        "accepted": True,
+        "stateless_sandbox": True,
+        "topic": str(res.get("slated_topic") or ""),
+        "status": "VALIDATED_IN_SANDBOX_QUEUE",
+        "note": "Validated by Content Firewall + Meta-Valve (ephemeral in public sandbox; zero global disk writes).",
     })
 
 
@@ -881,6 +1021,20 @@ class _StreamingBodyLimitASGI:
                     break
 
             bounded_body = b"".join(chunks)
+
+            # 6. JSON sanity BEFORE any handler parses the body: refuse non-finite numbers (1e999, NaN,
+            #    Infinity) and replace unpaired surrogate escapes, which cannot be encoded as UTF-8 and
+            #    would crash hashing and response encoding further in.
+            clean_body, bad_json = helm_srv.sanitize_json_body(bounded_body)
+            if bad_json:
+                await _send_json_err(400, bad_json)
+                return
+            if clean_body is not bounded_body:
+                bounded_body = clean_body
+                scope = dict(scope)
+                scope["headers"] = [(k, v) for k, v in raw_hdrs if k.lower() != b"content-length"]
+                scope["headers"].append((b"content-length", str(len(bounded_body)).encode("ascii")))
+
             sent_body = False
 
             async def _replay_receive():
@@ -908,10 +1062,16 @@ def build_public_app() -> FastAPI:
 
     @inner.exception_handler(Exception)
     async def _fail_closed_exception_handler(request: Request, exc: Exception):
-        return JSONResponse(
+        # Last resort only: Starlette runs this handler outside every middleware, so nothing else
+        # will add the security headers. Route errors are normally answered inside the stack
+        # (see _observability_and_security_headers and helm_ui.server._server_security_headers).
+        resp = JSONResponse(
             {"ok": False, "error": "Request could not be completed safely."},
             status_code=500,
+            headers={"Cache-Control": "no-store"},
         )
+        _apply_security_headers(resp, request.url.path or "/")
+        return resp
 
     @inner.middleware("http")
     async def _public_security_firewall(request: Request, call_next):
@@ -1120,29 +1280,32 @@ def build_public_app() -> FastAPI:
             _apply_security_headers(r, path)
             return r
 
+        # In the three branches below only a body that cannot be read as JSON is a 400. An error inside a handler
+        # (its screens included) must reach the fail-closed 500 handler, where it is logged, instead of being
+        # reported to the visitor as bad input and to nobody else.
         if method == "POST" and path in ("/api/studio/chat", "/turn"):
-            try:
-                raw_b = await request.body()
-                if len(raw_b) > MAX_BODY_BYTES:
-                    r = JSONResponse({"ok": False, "error": "Payload exceeds 128 KB public limit."}, status_code=413)
+            raw_b = await request.body()
+            if len(raw_b) > MAX_BODY_BYTES:
+                r = JSONResponse({"ok": False, "error": "Payload exceeds 128 KB public limit."}, status_code=413)
+            else:
+                body = _public_json_object(raw_b)
+                if body is None:
+                    r = JSONResponse({"ok": False, "error": "Invalid JSON chat payload."}, status_code=400)
                 else:
-                    body = json.loads(raw_b.decode("utf-8")) if raw_b else {}
-                    r = _handle_public_chat(body if isinstance(body, dict) else {}, inner)
-            except Exception:
-                r = JSONResponse({"ok": False, "error": "Invalid JSON chat payload."}, status_code=400)
+                    r = _handle_public_chat(body, inner)
             _apply_security_headers(r, path)
             return r
 
         if method == "POST" and path == "/api/fwsp_os/learn":
-            try:
-                raw_b = await request.body()
-                if len(raw_b) > MAX_BODY_BYTES:
-                    r = JSONResponse({"ok": False, "error": "Payload exceeds 128 KB public limit."}, status_code=413)
+            raw_b = await request.body()
+            if len(raw_b) > MAX_BODY_BYTES:
+                r = JSONResponse({"ok": False, "error": "Payload exceeds 128 KB public limit."}, status_code=413)
+            else:
+                body = _public_json_object(raw_b)
+                if body is None:
+                    r = JSONResponse({"ok": False, "error": "Invalid JSON payload."}, status_code=400)
                 else:
-                    body = json.loads(raw_b.decode("utf-8")) if raw_b else {}
-                    r = _handle_public_fwsp_learn(body if isinstance(body, dict) else {})
-            except Exception:
-                r = JSONResponse({"ok": False, "error": "Invalid JSON payload."}, status_code=400)
+                    r = _handle_public_fwsp_learn(body)
             _apply_security_headers(r, path)
             return r
 
@@ -1152,12 +1315,11 @@ def build_public_app() -> FastAPI:
             return r
 
         if method == "POST" and path == "/api/chainlink/models/select":
-            try:
-                raw_b = await request.body()
-                body = json.loads(raw_b.decode("utf-8")) if raw_b else {}
-                r = _handle_public_model_select(body if isinstance(body, dict) else {})
-            except Exception:
+            body = _public_json_object(await request.body())
+            if body is None:
                 r = JSONResponse({"ok": False, "error": "Invalid JSON payload."}, status_code=400)
+            else:
+                r = _handle_public_model_select(body)
             _apply_security_headers(r, path)
             return r
 
@@ -1177,28 +1339,16 @@ def build_public_app() -> FastAPI:
             return r
 
         if method == "POST" and path == "/api/chainlink/slate":
+            # Only a body that is not a JSON object is a 400; an error inside the screening itself must reach
+            # the fail-closed 500 handler instead of being reported as "Invalid JSON".
             try:
-                import helm_content_firewall as _HCF
                 raw_b = await request.body()
                 body = json.loads(raw_b.decode("utf-8")) if raw_b else {}
-                topic = str((body if isinstance(body, dict) else {}).get("topic") or "").strip()[:240]
-                if not topic:
-                    r = JSONResponse({"ok": False, "error": "Provide a learning topic."}, status_code=400)
-                else:
-                    fw = _HCF.analyze_content_firewall(topic)
-                    fw_hit = bool(getattr(fw, "flagged", False) or getattr(fw, "blocked", False) or (isinstance(fw, dict) and (fw.get("flagged") or fw.get("blocked"))))
-                    if fw_hit:
-                        r = JSONResponse({"ok": False, "accepted": False, "reason": "BLOCKED_BY_CONTENT_FIREWALL"}, status_code=403)
-                    else:
-                        r = JSONResponse({
-                            "ok": True,
-                            "accepted": True,
-                            "stateless_sandbox": True,
-                            "topic": topic,
-                            "status": "VALIDATED_IN_SANDBOX_QUEUE",
-                            "note": "Validated by Content Firewall + Meta-Valve (ephemeral in public sandbox; zero global disk writes).",
-                        })
-            except Exception:
+            except ValueError:
+                body = None
+            if isinstance(body, dict):
+                r = _handle_public_slate(body)
+            else:
                 r = JSONResponse({"ok": False, "error": "Invalid JSON payload."}, status_code=400)
             _apply_security_headers(r, path)
             return r
@@ -1238,8 +1388,19 @@ def build_public_app() -> FastAPI:
     async def _observability_and_security_headers(request: Request, call_next):
         req_id = secrets.token_hex(8)
         t0 = time.perf_counter()
-        resp = await call_next(request)
         path = request.url.path or "/"
+        try:
+            resp = await call_next(request)
+        except Exception:
+            # Fail closed inside the middleware stack, so even this response carries the request ID,
+            # the security headers and a status=500 log line. The traceback goes to the server log only.
+            _LOG.exception("req_id=%s unhandled error method=%s path=%s", req_id, request.method, path)
+            resp = JSONResponse(
+                {"ok": False, "error": "Request could not be completed safely."},
+                status_code=500,
+                headers={"Cache-Control": "no-store"},
+            )
+            _apply_security_headers(resp, path)
         for h in ("access-control-allow-origin", "server", "x-powered-by"):
             if h in resp.headers:
                 del resp.headers[h]

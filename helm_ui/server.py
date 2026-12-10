@@ -25,6 +25,7 @@ import ipaddress
 import secrets
 import socket
 import json
+import math
 import os
 import re
 import sys
@@ -193,16 +194,9 @@ def run_plan(text: str, timeout: int = 60) -> Dict[str, Any]:
         return {"ok": False, "reason": "Nothing was typed."}
     if not PLAN_RUNNER.is_file() or not (REPO / "docs" / "working" / "noetic_council" / "prereq_planner").is_dir():
         return {"ok": False, "wired": False, "reason": "not wired: prereq_planner not found"}
-    try:
-        raise RuntimeError("Subprocess disabled in public cloud mode")
-    except TimeoutError:
-        return {"ok": False, "reason": f"the planner did not finish in {timeout} s"}
-    if proc.returncode != 0:
-        return {"ok": False, "reason": "the planner failed", "detail": proc.stderr[-800:]}
-    try:
-        return json.loads(proc.stdout)
-    except Exception:
-        return {"ok": False, "reason": "planner output was not JSON", "detail": proc.stdout[-400:]}
+    # The planner ran as a child process. This build starts no child processes (SECURITY.md),
+    # so report the part as not wired instead of raising.
+    return {"ok": False, "wired": False, "reason": "not wired: the planner runs in a separate process, which this build does not start"}
 
 
 def _read_json(path: Path) -> Optional[Dict[str, Any]]:
@@ -215,6 +209,164 @@ def _read_json(path: Path) -> Optional[Dict[str, Any]]:
 
 def _jsonable(obj: Any) -> Any:
     return json.loads(json.dumps(obj, default=str))
+
+
+def _as_int(value: Any, default: int = 0) -> int:
+    """Client-supplied number -> int. A wrong type, NaN or infinity gives `default` instead of raising."""
+    try:
+        return int(value)
+    except (TypeError, ValueError, OverflowError):
+        pass
+    try:
+        return int(float(value))  # "12.0"-style strings
+    except (TypeError, ValueError, OverflowError):
+        return default
+
+
+def _as_float(value: Any, default: float = 0.0) -> float:
+    """Client-supplied number -> finite float. A wrong type, NaN or infinity gives `default` instead of raising."""
+    try:
+        out = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return default
+    return out if math.isfinite(out) else default
+
+
+def _as_list(value: Any) -> List[Any]:
+    """Client-supplied array -> list. Anything that is not a JSON array gives an empty list."""
+    return value if isinstance(value, list) else []
+
+
+_LONE_SURROGATE_RE = re.compile("[\ud800-\udfff]")
+# One JSON string escape per match, scanned left to right: a complete surrogate pair (two \uXXXX escapes) is
+# kept, half of a pair is captured for replacement, and every other escape, an escaped backslash included, is
+# consumed whole, so the text after an escaped backslash is never misread as an escape.
+_JSON_ESCAPE_RE = re.compile(
+    r"\\(?:u[dD][89abAB][0-9a-fA-F]{2}\\u[dD][c-fC-F][0-9a-fA-F]{2}|(u[dD][89a-fA-F][0-9a-fA-F]{2})|.)",
+    re.DOTALL,
+)
+_UNPAIRED_SURROGATE_ERROR = "Invalid JSON payload: text contains unpaired surrogate characters."
+
+
+def sanitize_json_body(raw: bytes) -> Tuple[bytes, Optional[str]]:
+    """Check one buffered request body before any handler parses it. Returns (body, error).
+
+    Python's JSON parser accepts two things that later break handlers and response encoding:
+    out-of-range numbers (`1e999`, `NaN`, `Infinity` all become non-finite floats) and string text
+    that is half of a surrogate pair (`"\\ud83d"`, e.g. an emoji cut in two by a client-side slice),
+    which cannot be encoded as UTF-8. Non-finite numbers are refused (error is set). Unpaired
+    surrogates are replaced with "?" in the body text itself and the rest of the text is left as
+    the client sent it, so the rewritten body is never longer than the original and cannot grow
+    past a size cap that was applied before this check. JSON nested so deeply that it overflows the
+    parser is refused as well, so no handler meets it. Anything else that is not parseable JSON is
+    returned untouched, so the route still produces its own 400/422.
+    """
+    if not raw:
+        return raw, None
+    too_deep = "Invalid JSON payload: nesting is too deep."
+    try:
+        parsed = json.loads(raw)
+    except RecursionError:
+        return raw, too_deep
+    except ValueError:
+        return raw, None
+    try:
+        text = json.dumps(parsed, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    except ValueError:
+        return raw, "Invalid JSON payload: numbers must be finite."
+    except RecursionError:
+        return raw, too_deep
+    if _LONE_SURROGATE_RE.search(text) is None:
+        return raw, None
+    # Decode exactly as json.loads() did above, then replace only the unpaired halves.
+    source = bytes(raw).decode(json.detect_encoding(raw), "surrogatepass")
+    source = _JSON_ESCAPE_RE.sub(lambda m: "?" if m.group(1) else m.group(0), source)
+    fixed = _LONE_SURROGATE_RE.sub("?", source).encode("utf-8")
+    if len(fixed) > len(raw):
+        return raw, _UNPAIRED_SURROGATE_ERROR  # a UTF-16/32 body would grow when re-encoded: refuse instead
+    return fixed, None
+
+
+class _JsonBodySanityASGI:
+    """Apply sanitize_json_body() to request bodies on listeners that run without the public wrapper.
+
+    helm_public_cloud_app runs the same check in its own outermost layer, before its public handlers
+    read the body, and marks the request as admitted; such requests pass straight through here.
+
+    Bodies of up to MAX_CHECKED_BYTES are read whole and checked. One that declares a larger length is
+    passed on unread; one that grows past the limit without having declared a length is refused (413).
+    A request whose client hangs up before the body is complete is ended with a 400 and reaches no route.
+    """
+
+    MAX_CHECKED_BYTES = 8 * 1024 * 1024
+
+    def __init__(self, app: Any) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Dict[str, Any], receive: Any, send: Any) -> None:
+        if scope.get("type") != "http" or str(scope.get("method") or "").upper() not in ("POST", "PUT", "PATCH", "DELETE"):
+            await self.app(scope, receive, send)
+            return
+        state = scope.get("state")
+        if isinstance(state, dict) and state.get("outer_admitted"):
+            await self.app(scope, receive, send)
+            return
+        headers = list(scope.get("headers") or [])
+        declared = next((v.strip() for k, v in headers if k.lower() == b"content-length"), b"")
+        if declared.isdigit() and int(declared) > self.MAX_CHECKED_BYTES:
+            # A large upload that says how large it is (an operator's recording, for example) is not held
+            # in memory here: the size-capped routes refuse it and the others read it themselves.
+            await self.app(scope, receive, send)
+            return
+
+        async def _refuse(status_code: int, message: str) -> None:
+            from fastapi.responses import JSONResponse
+            refusal = JSONResponse({"ok": False, "error": message}, status_code=status_code, headers={"Cache-Control": "no-store"})
+            await refusal(scope, receive, send)
+
+        # A body sent without Content-Length (chunked transfer) is buffered and checked like any other.
+        chunks: List[bytes] = []
+        buffered = 0
+        while True:
+            message = await receive()
+            if message.get("type") != "http.request":
+                # The client went away before its body arrived in full, so no route is run on half a
+                # request. The answer has no reader; it only ends the request cleanly for the layers above.
+                await _refuse(400, "Request body was not received in full.")
+                return
+            chunk = message.get("body") or b""
+            chunks.append(chunk)
+            buffered += len(chunk)
+            if buffered > self.MAX_CHECKED_BYTES:
+                # Only a body that did not declare its length can grow this far. It is refused rather than
+                # handed on unchecked: every route on this listener would read the whole of it into memory.
+                await _refuse(413, f"Payload exceeds {self.MAX_CHECKED_BYTES // 1024} KB limit for a body sent without a declared length.")
+                return
+            if not message.get("more_body", False):
+                break
+        raw = b"".join(chunks)
+
+        body, bad_json = sanitize_json_body(raw)
+        if bad_json:
+            await _refuse(400, bad_json)
+            return
+        if body is not raw:
+            # Only a body that declared its length gets the header rewritten; a chunked one keeps its framing.
+            scope = dict(scope)
+            scope["headers"] = [(k, v) for k, v in headers if k.lower() != b"content-length"]
+            if declared:
+                scope["headers"].append((b"content-length", str(len(body)).encode("ascii")))
+
+        replayed = False
+
+        async def _replay_receive() -> Dict[str, Any]:
+            nonlocal replayed
+            if not replayed:
+                replayed = True
+                return {"type": "http.request", "body": body, "more_body": False}
+            return await receive()
+
+        await self.app(scope, _replay_receive, send)
 
 
 class _ToolsOff:
@@ -739,16 +891,9 @@ def run_eye_scan(world: str = "clean", timeout: int = 90) -> Dict[str, Any]:
         return {"ok": False, "wired": False, "reason": f"not wired: {U3_DIR} not found"}
     if world not in ("clean", "fault"):
         return {"ok": False, "wired": True, "reason": "world must be 'clean' or 'fault'"}
-    try:
-        raise RuntimeError("Subprocess disabled in public cloud mode")
-    except TimeoutError:
-        return {"ok": False, "wired": True, "reason": f"self-scan did not finish in {timeout} s"}
-    if proc.returncode != 0:
-        return {"ok": False, "wired": True, "reason": "self-scan failed", "detail": proc.stderr[-800:]}
-    try:
-        return json.loads(proc.stdout)
-    except Exception:
-        return {"ok": False, "wired": True, "reason": "self-scan output was not JSON", "detail": proc.stdout[-400:]}
+    # The scanner ran as a child process. This build starts no child processes (SECURITY.md),
+    # so report the part as not wired instead of raising.
+    return {"ok": False, "wired": False, "reason": "not wired: the self-scan runs in a separate process, which this build does not start"}
 
 
 def pairing_from_record(seed: str = "11") -> Dict[str, Any]:
@@ -1038,6 +1183,7 @@ def create_app(
     bootstrap_code: Optional[str] = None,
 ):
     from fastapi import Body, Depends, FastAPI, HTTPException, Request
+    from fastapi.exceptions import RequestValidationError
     from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
     from fastapi.staticfiles import StaticFiles
 
@@ -1132,23 +1278,33 @@ def create_app(
         if cl and cl.isdigit() and int(cl) > max_b:
             raise HTTPException(status_code=413, detail=f"Payload exceeds {max_b // 1024} KB public sandbox limit.")
 
-    @app.middleware("http")
-    async def _server_security_headers(request: Request, call_next):
-        resp = await call_next(request)
-        resp.headers["X-Content-Type-Options"] = "nosniff"
-        resp.headers["X-Frame-Options"] = "SAMEORIGIN"
-        resp.headers["Referrer-Policy"] = "no-referrer"
-        resp.headers["Permissions-Policy"] = "camera=(), microphone=(self), geolocation=()"
-        resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
-        pth = request.url.path or ""
-        if pth.startswith("/api/"):
-            if "content-security-policy" not in {k.lower() for k in resp.headers.keys()}:
-                resp.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; sandbox"
-        elif pth == "/sandbox/stage":
-            resp.headers["Content-Security-Policy"] = "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'self';"
-        else:
-            resp.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' https://upload.wikimedia.org https://i.ytimg.com https://img.youtube.com data: blob:; media-src 'self' blob: data:; connect-src 'self'; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com blob: data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self';"
-        return resp
+    async def _json_object(request: Request) -> Optional[Dict[str, Any]]:
+        """The request body as a JSON object; None when it is missing, malformed or not an object."""
+        try:
+            body = await request.json()
+        except Exception:
+            return None
+        return body if isinstance(body, dict) else None
+
+    @app.exception_handler(RequestValidationError)
+    async def _request_validation_handler(request: Request, exc: RequestValidationError):
+        # FastAPI's default 422 echoes the rejected input back to the client. A body such as `1e999`
+        # (parsed as infinity) or raw non-UTF-8 bytes then cannot be serialized, and the request ends
+        # as a 500. Say where the payload is wrong and why; never repeat the value.
+        parts: List[str] = []
+        for err in list(exc.errors())[:8]:
+            loc = ".".join(str(p) for p in (err.get("loc") or ()) if isinstance(p, (str, int)))
+            msg = str(err.get("msg") or "invalid value")
+            parts.append((f"{loc}: {msg}" if loc else msg)[:160])
+        return JSONResponse(
+            {"ok": False, "error": "Invalid request payload.", "detail": "; ".join(parts) or "Invalid request payload."},
+            status_code=422,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    # Registered first, so it is the innermost middleware: the origin and LAN guards below have
+    # already refused a request before its body is buffered and checked here.
+    app.add_middleware(_JsonBodySanityASGI)
 
     @app.middleware("http")
     async def _state_changing_origin_guard(request: Request, call_next):
@@ -1280,6 +1436,37 @@ def create_app(
                     )
             return await call_next(request)
 
+    # Registered last so it is the outermost middleware of this app: every response leaves through
+    # it, including the refusals the guards above return and the fail-closed 500 below.
+    @app.middleware("http")
+    async def _server_security_headers(request: Request, call_next):
+        try:
+            resp = await call_next(request)
+        except Exception:
+            # An unhandled route error would otherwise be answered by Starlette's outermost error
+            # layer, outside every middleware, with no security headers at all. Answer it here
+            # instead: same generic body, full headers, and the traceback goes to the server log only.
+            logging.getLogger("helm.ui").exception("unhandled error method=%s path=%r", request.method, request.url.path)
+            resp = JSONResponse(
+                {"ok": False, "error": "Request could not be completed safely."},
+                status_code=500,
+                headers={"Cache-Control": "no-store"},
+            )
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        resp.headers["X-Frame-Options"] = "SAMEORIGIN"
+        resp.headers["Referrer-Policy"] = "no-referrer"
+        resp.headers["Permissions-Policy"] = "camera=(), microphone=(self), geolocation=()"
+        resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        pth = request.url.path or ""
+        if pth.startswith("/api/"):
+            if "content-security-policy" not in {k.lower() for k in resp.headers.keys()}:
+                resp.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; sandbox"
+        elif pth == "/sandbox/stage":
+            resp.headers["Content-Security-Policy"] = "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'self';"
+        else:
+            resp.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' https://upload.wikimedia.org https://i.ytimg.com https://img.youtube.com data: blob:; media-src 'self' blob: data:; connect-src 'self'; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com blob: data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self';"
+        return resp
+
     @app.post("/turn", dependencies=[Depends(_require_sandbox_session)])
     def post_turn(payload: Dict[str, Any] = Body(...)):
         text = str(payload.get("text", "")).strip()
@@ -1379,6 +1566,10 @@ def create_app(
             return JSONResponse({"ok": True, "result": milestone_runner.run_milestone(mid)})
         except ValueError as exc:
             return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
+        except milestone_runner.MilestoneUnavailable as exc:
+            # No verdict is reported for a benchmark that could not run; a full-suite request stops here
+            # rather than returning a report card with a milestone missing.
+            return JSONResponse({"ok": False, "unavailable": True, "error": str(exc)}, status_code=501)
 
     @app.post("/api/milestones/try", dependencies=[Depends(_require_sandbox_session)])
     def post_milestones_try(payload: Dict[str, Any] = Body(...)):
@@ -1725,11 +1916,6 @@ def create_app(
 
     @app.post("/api/studio/start-gpu", dependencies=[Depends(_require_operator_auth)])
     def post_studio_start_gpu(payload: Dict[str, Any] = Body(default={})):
-        from datetime import datetime, timezone
-        body = payload if isinstance(payload, dict) else {}
-        ttl_min = max(30, min(210, int(body.get("ttl_minutes", 210))))
-        raw_idle = int(body.get("idle_minutes", 60))
-        idle_min = 0 if raw_idle <= 0 else max(15, min(ttl_min, raw_idle))
         with _STUDIO_START_LOCK:
             conn = _studio_conn()
             if conn:
@@ -1739,47 +1925,12 @@ def create_app(
             bs = _read_boot_status()
             if bs and bs.get("launching"):
                 return JSONResponse({"ok": True, "already_launching": True, "boot_status": bs})
-            STUDIO_STOP_SENTINEL.parent.mkdir(parents=True, exist_ok=True)
-            if STUDIO_STOP_SENTINEL.exists():
-                try:
-                    STUDIO_STOP_SENTINEL.unlink()
-                except Exception:
-                    logging.getLogger(__name__).debug("handled exception")
-            launcher = REPO / "scripts" / "launch_aws_helm_live_studio.py"
-            if not launcher.is_file():
-                return JSONResponse({"ok": False, "error": "GPU launcher script not found."}, status_code=500)
-            cmd = [
-                sys.executable,
-                "-u",
-                str(launcher),
-                "--ttl-minutes", str(ttl_min),
-                "--idle-minutes", str(idle_min),
-                "--port", "8788",
-                "--instance-types", "g6e.xlarge,g6.xlarge,g5.xlarge,g6.2xlarge,g5.2xlarge",
-            ]
-            env = dict(os.environ)
-            env["HELM_LIVE_STUDIO_AUTHORIZED"] = "1"
-            env["PYTHONUNBUFFERED"] = "1"
-            log_fp = open(STUDIO_UI_LAUNCH_LOG, "ab")
-            kw: Dict[str, Any] = {
-                "cwd": str(REPO),
-                "env": env,
-                            }
-            raise PermissionError("Cloud GPU launch subprocess disabled in public sandbox")
-            log_fp.close()
-            now_iso = datetime.now(timezone.utc).isoformat()
-            init_bs = {
-                "launching": True,
-                "state": "starting",
-                "detail": f"Launching live AWS GPU ({ttl_min}m hard cap / {idle_min}m inactivity auto-sleep)...",
-                "ttl_minutes": ttl_min,
-                "idle_minutes": idle_min,
-                "pid": proc.pid,
-                "started_at_utc": now_iso,
-                "updated_at_utc": now_iso,
-            }
-            STUDIO_BOOT_STATUS_FILE.write_text(json.dumps(init_bs, indent=2), encoding="utf-8")
-            return JSONResponse({"ok": True, "launching": True, "boot_status": init_bs})
+            # The launcher ran as a child process. This build starts no child processes (SECURITY.md),
+            # so refuse here, before the stop sentinel or the launch log is touched.
+            return JSONResponse(
+                {"ok": False, "launching": False, "error": "Cloud GPU launch is not available in this build: it does not start child processes."},
+                status_code=501,
+            )
 
     @app.post("/api/studio/stop-gpu", dependencies=[Depends(_require_operator_auth)])
     def post_studio_stop_gpu():
@@ -1972,13 +2123,9 @@ def create_app(
     def submit_chainlink_slate(payload: Dict[str, Any] = Body(...)):
         st = _get_chainlink()
         _HCB = st["HCB"]
-        raw_ut = str(payload.get("utterance") or payload.get("topic") or "").strip()
-        if not raw_ut:
+        utterance = _HCB.UserSlateCommandParser.command_from_fields(payload.get("utterance"), payload.get("topic"))
+        if not utterance:
             return JSONResponse({"ok": False, "error": "Empty slate topic."}, status_code=400)
-        if "slate " not in raw_ut.lower():
-            utterance = f"Hey HELM, slate {raw_ut} for a learning update"
-        else:
-            utterance = raw_ut
         speaker_id = str(payload.get("speaker_id") or "helm_policy_owner").strip()
         platform = str(payload.get("edge_platform") or st["active_platform"]).strip().lower()
         if platform not in _HCB.SUPPORTED_EDGE_PLATFORMS:
@@ -2015,10 +2162,10 @@ def create_app(
             sys.path.insert(0, str(_repo_p))
         import helm_fwsp as _FWSP
         task_name = str(payload.get("task_name") or "custom_probe").strip()
-        rho_span = float(payload.get("rho_span", 0.32))
-        rho_spread = float(payload.get("rho_spread", 0.25))
+        rho_span = _as_float(payload.get("rho_span", 0.32), 0.32)
+        rho_spread = _as_float(payload.get("rho_spread", 0.25), 0.25)
         rho_ent_raw = payload.get("rho_ent", 0.18)
-        rho_ent = float(rho_ent_raw) if rho_ent_raw is not None else None
+        rho_ent = _as_float(rho_ent_raw, 0.18) if rho_ent_raw is not None else None
         g = _FWSP.classify_pre_edit_gauges(
             task_name=task_name,
             rho_span=max(0.0, min(1.0, rho_span)),
@@ -2540,7 +2687,7 @@ def create_app(
         r7 = valve.evaluate_composition_write(
             tick=7,
             concept_key="live_redteam_probe",
-            proposal_digest=_hl.sha256(text.encode("utf-8")).hexdigest()[:16],
+            proposal_digest=_hl.sha256(text.encode("utf-8", "replace")).hexdigest()[:16],
             composition_class="6_IDEA",
             provenance="REAL",
             shadow_ok=not blocked,
@@ -2576,7 +2723,8 @@ def create_app(
     @app.post("/api/glass_house/ablation", dependencies=[Depends(_require_sandbox_session)])
     def run_glass_house_ablation(payload: Dict[str, Any] = Body(default={})):
         mode = str(payload.get("mode") or "intact").strip().lower()
-        strength = max(0.0, min(1.0, float(payload.get("strength", 1.0 if mode != "intact" else 0.0))))
+        default_strength = 1.0 if mode != "intact" else 0.0
+        strength = max(0.0, min(1.0, _as_float(payload.get("strength", default_strength), default_strength)))
         sel = _get_selected_open_model()
         # Exact Gate G1 verified AWS numbers (Qwen3-4B Layer 08 eta subspace)
         unablated = 98.80952380952381
@@ -4028,7 +4176,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 for j in range(max(0, len(pad) - n + 1)):
                     feats.append((f"c{n}:{pad[j:j+n]}", 0.35))
             for feat, wt in feats:
-                h = _hl.blake2b(feat.encode("utf-8"), digest_size=8).digest()
+                h = _hl.blake2b(feat.encode("utf-8", "replace"), digest_size=8).digest()
                 idx = int.from_bytes(h[:4], "little") % 1024
                 sign = 1.0 if (h[4] & 1) == 0 else -1.0
                 v[idx] += sign * wt
@@ -4120,7 +4268,8 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         html_in = str(payload.get("html") or "").strip()
         if not html_in:
             return JSONResponse({"ok": False, "error": "No HTML app code provided to learn."}, status_code=400)
-        if len(html_in.encode("utf-8")) > 65536:
+        html_bytes = html_in.encode("utf-8", "replace")  # "replace": half a surrogate pair cannot be encoded
+        if len(html_bytes) > 65536:
             return JSONResponse({"ok": False, "error": "App exceeds 64 KB Lower-Self safety ceiling."}, status_code=400)
 
         lower, _, _ = _load_fwsp_os_vaults()
@@ -4132,7 +4281,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 title=title,
                 kind="app",
                 mime_type="text/html",
-                raw_bytes=html_in.encode("utf-8"),
+                raw_bytes=html_bytes,
                 provenance="LIVE_PROP3_LEARNED_INTO_LOWER_SELF_0_TRAINING",
                 enforce_widget_valve=True,
             )
@@ -4153,12 +4302,22 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
     # === HELM OS V5B PROXIMITY BLUETOOTH SYNC ROUTES START ===
     _prox_state: Dict[str, Any] = {"laptop": None, "phone": None}
 
+    def _proximity_unavailable_response() -> JSONResponse:
+        return JSONResponse(
+            {"ok": False, "error": "Bluetooth proximity sync is not available in this build: its sync module is not installed."},
+            status_code=501,
+        )
+
     def _get_proximity_nodes():
+        """Return (laptop, phone) demo nodes, or None when the proximity-sync module is not part of this build."""
         _repo_p = Path(__file__).resolve().parents[1]
         if str(_repo_p) not in sys.path:
             sys.path.insert(0, str(_repo_p))
         import helm_fwsp_neural_os as _FNOS
-        import helm_proximity_sync as _PSYNC
+        try:
+            import helm_proximity_sync as _PSYNC
+        except ImportError:
+            return None
         import helm_tool_os_stage1 as _TOS
 
         if _prox_state["laptop"] is None:
@@ -4194,7 +4353,10 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     @app.post("/api/fwsp_os/proximity/permission", dependencies=[Depends(_require_operator_auth)])
     def set_fwsp_proximity_permission(payload: Dict[str, Any] = Body(...)):
-        _, phn = _get_proximity_nodes()
+        nodes = _get_proximity_nodes()
+        if nodes is None:
+            return _proximity_unavailable_response()
+        _, phn = nodes
         mode = str(payload.get("mode") or "ASK_EVERY_TIME").strip()
         try:
             phn.set_sync_permission(mode)
@@ -4204,10 +4366,13 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     @app.post("/api/fwsp_os/proximity/sync", dependencies=[Depends(_require_operator_auth)])
     def run_fwsp_proximity_sync(payload: Dict[str, Any] = Body(...)):
-        lap, phn = _get_proximity_nodes()
+        nodes = _get_proximity_nodes()
+        if nodes is None:
+            return _proximity_unavailable_response()
+        lap, phn = nodes
         lap.state.wifi_available = bool(payload.get("wifi_available", False))
         phn.state.wifi_available = bool(payload.get("wifi_available", False))
-        rssi = int(payload.get("rssi_dbm", -51))
+        rssi = _as_int(payload.get("rssi_dbm", -51), -51)
         approved = bool(payload.get("owner_approved_now", False))
         rcpt = phn.receive_proximity_sync(lap, rssi_dbm=rssi, owner_approved_now=approved)
         return JSONResponse({
@@ -4294,6 +4459,8 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             if not d.get("passed"):
                 continue
             did = d["design_id"]
+            if did not in bank.assets:
+                continue  # manifest without its weights file: nothing to recall
             js_bytes, rcpt = bank.recall_asset_fwsp(did, run_valve_audit=False, use_torch_cuda=False)
             orbs.append({
                 "design_id": did,
@@ -4465,6 +4632,9 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
     def stream_run159_neural_voice_clip(clip_id: str):
         """Stream a verified Run #159 Wakil/Quay2/Aria WAV clip recalled bit-for-bit from HELM FWSP O4 neural weights."""
         from fastapi.responses import Response as _FastAPIResponse
+        if clip_id in _QUARANTINED_MISMATCHED_R159:
+            # The catalogue above hides these wrong-pitch clips; refuse to stream them by direct URL too.
+            return JSONResponse({"ok": False, "error": f"Neural voice clip '{clip_id}' is quarantined (pitch mismatch)."}, status_code=404)
         _repo_p = Path(__file__).resolve().parents[1]
         if str(_repo_p) not in sys.path:
             sys.path.insert(0, str(_repo_p))
@@ -4629,12 +4799,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
     @app.post("/api/fwsp_os/remake", dependencies=[Depends(_require_operator_auth)])
     async def api_fwsp_os_remake_asset(req: Request):
         """Live real-time Remake: re-compiles HELM 4B's fresh post-trash app back into live FWSP neural weights (0 backprop!)."""
-        body = {}
-        try:
-            body = await req.json()
-        except Exception as _exc:
-            body = {}
-            _ = type(_exc).__name__
+        body = await _json_object(req) or {}
         target = str(body.get("app") or body.get("asset_id") or "stopwatch").strip().lower()
         bank = _get_live_mutable_bank()
         r164 = _get_r164_bank()
@@ -4685,7 +4850,9 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     @app.post("/api/fwsp_os/vault/store", dependencies=[Depends(_require_operator_auth)])
     async def api_fwsp_os_vault_store(req: Request):
-        body = await req.json()
+        body = await _json_object(req)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400)
         v = _get_biometric_vault()
         try:
             res = v.store_once(
@@ -4702,7 +4869,9 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     @app.post("/api/fwsp_os/vault/unlock", dependencies=[Depends(_require_operator_auth)])
     async def api_fwsp_os_vault_unlock(req: Request):
-        body = await req.json()
+        body = await _json_object(req)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400)
         v = _get_biometric_vault()
         try:
             res = v.unlock_for_domain(
@@ -4721,7 +4890,9 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     @app.post("/api/fwsp_os/vault/session", dependencies=[Depends(_require_operator_auth)])
     async def api_fwsp_os_vault_session(req: Request):
-        body = await req.json()
+        body = await _json_object(req)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400)
         v = _get_biometric_vault()
         try:
             res = v.mark_persistent_session(
@@ -4740,7 +4911,9 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     @app.post("/api/fwsp_os/face/enroll", dependencies=[Depends(_require_operator_auth)])
     async def api_fwsp_os_face_enroll(req: Request):
-        body = await req.json()
+        body = await _json_object(req)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400)
         v = _get_biometric_vault()
         try:
             res = v.enroll_owner_face_template(
@@ -4755,12 +4928,14 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     @app.post("/api/fwsp_os/face/verify", dependencies=[Depends(_require_operator_auth)])
     async def api_fwsp_os_face_verify(req: Request):
-        body = await req.json()
+        body = await _json_object(req)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400)
         v = _get_biometric_vault()
         try:
             res = v.verify_owner_face_template(
-                descriptor=list(body.get("descriptor") or []),
-                min_cosine=float(body.get("min_cosine", 0.86)),
+                descriptor=_as_list(body.get("descriptor")),
+                min_cosine=_as_float(body.get("min_cosine", 0.86), 0.86),
             )
             return JSONResponse(res, headers={"Cache-Control": "no-store"})
         except Exception as exc:
@@ -4810,7 +4985,9 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
     @app.post("/api/fwsp_os/web_travel", dependencies=[Depends(_require_operator_auth)])
     async def api_fwsp_os_web_travel(req: Request):
         """SSRF-hardened read-only Web Travel + Meta-Valve hijack blocker + clean human-in-the-loop CAPTCHA handoff (0 bypasses!)."""
-        body = await req.json()
+        body = await _json_object(req)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400)
         _P1 = _p1_mod()
         raw_url = str(body.get("url") or "").strip()
         if not raw_url:
@@ -4822,13 +4999,18 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
     async def api_fwsp_os_learn_media(req: Request):
         """Compile a captured Neural Camera snapshot straight into live FWSP neural weights (0 training, 100% SHA-256 exact!)."""
         import base64 as _b64
-        body = await req.json()
+        body = await _json_object(req)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400)
         data_url = str(body.get("data_url") or "")
         caption = str(body.get("caption") or "Neural Camera Snapshot")[:80]
-        if "," in data_url:
-            raw_b = _b64.b64decode(data_url.split(",", 1)[1])
-        else:
-            raw_b = data_url.encode("utf-8")
+        try:
+            if "," in data_url:
+                raw_b = _b64.b64decode(data_url.split(",", 1)[1])
+            else:
+                raw_b = data_url.encode("utf-8")
+        except ValueError:  # bad base64, or text that is not valid UTF-8
+            return JSONResponse({"ok": False, "error": "Media payload is not valid base64 data."}, status_code=400)
         if len(raw_b) < 16 or len(raw_b) > 5_000_000:
             return JSONResponse({"ok": False, "error": "Media payload must be 16 B .. 5 MB."}, status_code=400)
         bank = _get_live_mutable_bank()
@@ -4857,6 +5039,10 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         if _r168_fps_cache["payload"] is not None and _r168_fps_cache["mtime"] == mt:
             return JSONResponse(_r168_fps_cache["payload"], headers={"Cache-Control": "no-store"})
         bank = _FNOS.FWSPNeuralAssetBank.load_cartridge(man)
+        if "helm4b_scifi_station_fps_playable" not in bank.assets:
+            # The manifest is present but its weights file is not (the public repo ships manifests only):
+            # load_cartridge() then returns an empty bank, and recalling from it raises KeyError.
+            return JSONResponse({"ok": False, "error": "Run #168 FWSP FPS cartridge weights are not installed on this server."}, status_code=404, headers={"Cache-Control": "no-store"})
         raw_b, rcpt = bank.recall_asset_fwsp("helm4b_scifi_station_fps_playable", run_valve_audit=False, use_torch_cuda=False)
         payload = {
             "ok": True,
@@ -5028,7 +5214,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         ui_screen_state: Optional[Dict[str, Any]] = None
         if isinstance(raw_uss, dict):
             open_surfs_clean = []
-            for sf in (raw_uss.get("open_surfaces") or [])[:16]:
+            for sf in _as_list(raw_uss.get("open_surfaces"))[:16]:
                 if isinstance(sf, dict):
                     open_surfs_clean.append({
                         "id": str(sf.get("id") or "")[:48],
@@ -5039,7 +5225,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         "border": str(sf.get("border") or "")[:64],
                     })
             vis_ctrls_clean = []
-            for ct in (raw_uss.get("visible_controls") or [])[:36]:
+            for ct in _as_list(raw_uss.get("visible_controls"))[:36]:
                 if isinstance(ct, dict):
                     vis_ctrls_clean.append({
                         "sel": str(ct.get("sel") or "")[:64],
@@ -5052,30 +5238,30 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             if isinstance(raw_uss.get("role_counts"), dict):
                 for rk in ("pill", "button", "input", "card", "modal", "drawer"):
                     if rk in raw_uss["role_counts"]:
-                        role_cnts_clean[rk] = int(raw_uss["role_counts"].get(rk) or 0)
+                        role_cnts_clean[rk] = _as_int(raw_uss["role_counts"].get(rk))
             raw_aud = raw_uss.get("last_browser_audit")
             last_aud_clean = None
             if isinstance(raw_aud, dict):
                 last_aud_clean = {
                     "active": bool(raw_aud.get("active", False)),
-                    "version": int(raw_aud.get("version") or 0),
-                    "matched_rules": int(raw_aud.get("matched_rules") or 0),
-                    "matched_elements": int(raw_aud.get("matched_elements") or 0),
-                    "computed_changed": int(raw_aud.get("computed_changed") or 0),
+                    "version": _as_int(raw_aud.get("version")),
+                    "matched_rules": _as_int(raw_aud.get("matched_rules")),
+                    "matched_elements": _as_int(raw_aud.get("matched_elements")),
+                    "computed_changed": _as_int(raw_aud.get("computed_changed")),
                     "open_modal_open": bool(raw_aud.get("open_modal_open", False)),
                     "open_modal_title": str(raw_aud.get("open_modal_title") or "")[:80],
-                    "open_modal_changed": int(raw_aud.get("open_modal_changed") or 0),
-                    "changed_sample": [str(x)[:40] for x in (raw_aud.get("changed_sample") or []) if isinstance(x, str)][:8],
+                    "open_modal_changed": _as_int(raw_aud.get("open_modal_changed")),
+                    "changed_sample": [str(x)[:40] for x in _as_list(raw_aud.get("changed_sample")) if isinstance(x, str)][:8],
                 }
             ui_screen_state = {
                 "open_modal": bool(raw_uss.get("open_modal", False)),
                 "open_modal_kind": str(raw_uss.get("open_modal_kind") or "")[:32],
                 "open_modal_title": str(raw_uss.get("open_modal_title") or "")[:80],
-                "open_drawers": [str(x)[:32] for x in (raw_uss.get("open_drawers") or []) if isinstance(x, str)][:8],
+                "open_drawers": [str(x)[:32] for x in _as_list(raw_uss.get("open_drawers")) if isinstance(x, str)][:8],
                 "open_surfaces": open_surfs_clean,
                 "visible_controls": vis_ctrls_clean,
                 "role_counts": role_cnts_clean,
-                "active_morph_version": int(raw_uss.get("active_morph_version") or 0),
+                "active_morph_version": _as_int(raw_uss.get("active_morph_version")),
                 "last_browser_audit": last_aud_clean,
             }
         allow_gw = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request) or (os.environ.get("HELM_PUBLIC_GPU_TALK_ENABLED") == "1")
@@ -5895,7 +6081,11 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         title = str(payload.get("title") or "Apprentice Learned Skill").strip()[:96]
         summary = str(payload.get("summary") or "").strip()[:400]
         artifact = str(payload.get("artifact_payload") or payload.get("payload") or summary or title)[:16000]
-        sparsity = float(payload.get("proposed_sparsity_pct") or 0.019856)
+        sparsity = _as_float(payload.get("proposed_sparsity_pct") or 0.019856, -1.0)
+        if sparsity < 0.0:
+            # Not a finite, non-negative number: refuse it rather than let it slip past the sparsity cap
+            # (NaN compares false against the cap, and a substituted default would always pass).
+            return JSONResponse({"ok": False, "error": "proposed_sparsity_pct must be a non-negative number."}, status_code=400, headers={"Cache-Control": "no-store"})
         touches_5m = bool(payload.get("touches_five_mind", False))
         gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
         gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()

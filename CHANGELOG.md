@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased: repair pass (2026-12-10)
+Behaviour fixes only. No model prompt, guard pattern, token cap or weight was changed.
+
+- **Safety screens now read their real verdicts (public sandbox):**
+  - Public chat, slate and the Meta-Valve attack demo tested `flagged` / `blocked`, two fields the Content Firewall does not return (it reports `status` and `override_detected`), so its verdict was never applied on those routes. They now read the real verdict and fail closed when it cannot be read.
+  - The Meta-Valve gate call on those routes rules on a read-only page read, which is always allowed. Visitor text is now also screened by the valve's own prompt-injection scanner (`scan_untrusted_hijack_traps`), as the local web-search, cube-build and widget-audit routes already were.
+  - A blocked chat turn reports one verdict and names the screen that refused it (`blocked_by`, `firewall_status`, `hijack_triggers`). The attack demo counts a gate decision it cannot read as a refusal.
+  - `POST /api/chainlink/slate` in the public sandbox runs the same command parser and screens as the local route (`UserSlateCommandParser.command_from_fields`) and answers "validated, not saved" instead of implying a queued ticket. A topic that only contains the word "slate" can be slated; values that are not text are refused with a `400`.
+  - A complete command in the `queue ... for a learning update` form is recognised when it is typed or spoken, on both listeners. It used to be wrapped in a second command, which made the whole sentence the topic.
+- **Malformed input no longer ends in a `500`:**
+  - One body check runs ahead of every handler, on the public wrapper and on the local listener (chunked bodies included): non-finite numbers (`1e999`, `NaN`, `Infinity`) and over-deep nesting are refused with a `400`; half of a surrogate pair is replaced in place, and the rewrite can never grow a body past the `128 KB` cap.
+  - On the local listener, a body sent without a declared length is refused with a `413` once it outgrows that check (8 MiB) instead of being handed to a route unchecked. A client that hangs up before its body has arrived gets a plain `400`: no route runs on half a request and nothing is logged as an error.
+  - Validation errors (`422`) no longer echo the rejected value, which itself crashed on values that cannot be serialized.
+  - Client-supplied numbers, lists and chat histories of the wrong type are coerced or refused instead of raising (vault, face, proximity, media, web-travel, live-talk, gauge, ablation and milestone `try` routes). A `NaN` sparsity can no longer slip past the surgery cap.
+- **Unhandled errors stay fail-closed and visible:** the generic `500` is produced inside the middleware stack on both listeners, so it carries the security headers and the request ID and is logged. The public chat, learn and model-select routes no longer report an internal error as "Invalid JSON" (`400`) with nothing logged.
+- **Zero-child-process promise without dead code:** the planner, the self-scan, the GPU launcher and the agentic executor's shell and git tools kept unreachable code after a `raise`, using variables that were never set. Each now answers "not available in this build" (`501` / not wired) before any file is touched.
+- **Parts that are not in this build answer cleanly:** proximity-sync module (`501`), Run #168 weights (`404`), manifests without weights (skipped), the M0 benchmark (`501`, no verdict). Quarantined wrong-pitch voice clips are refused by direct URL as well, and the pages no longer request them.
+- **Status that was not true:**
+  - Live talk blamed "this month's live GPU cap" whenever no GPU gateway was configured at all. It now says the GPU brain is not connected (`cpu_24x7_no_gpu_gateway`); the cap message is kept for the case where the budget really refused.
+  - Stored rule capsules (for example standing directives) were never found by the toolbox search and were counted as `0`: the loop read attributes the capsule records do not have. They are now found and counted. Capsules left by boot probes and self-checks are left out of that search, as the recall function already leaves them out.
+  - With only the second GPU gateway variable set (`HELM_RUNPOD_ENDPOINT_URL`), every live-talk turn booked two minutes of GPU time against the monthly cap and said the GPU brain was restarting, although nothing in the turn calls that kind of gateway. No budget is reserved for it now and the reply says the GPU brain is not connected.
+  - A milestone whose checks fail is no longer labelled `VALIDATED`.
+- **Pages:** the cockpit composer no longer stays locked after a failed request; slate lines name the screen that refused, and the topic box sends a topic; Higher-Self engine keys match the Chain-Link registry, and a refused engine switch says why; the public sandbox no longer calls itself "Live on this laptop" or loops on calls it refuses; the OS page reports a refused GPU start instead of "Starting..."; the Milestone Lab shows the report card on file and says when nothing was run; text is no longer cut through the middle of an emoji; font links that the page's own CSP blocks were removed.
+- **Performance:**
+  - The e-mail scrubber's running time grew with the square of the length of its input. It is linear now and redacts exactly the same text.
+  - The slate command matcher could take very long on text with long runs of spaces, and held every other request on the local listener while it ran. `_slate_topic()` now finds the same match in near-linear time; the two patterns are kept as the reference it is tested against.
+- **Dependencies and CI:** `fastapi 0.115.12 -> 0.141.1` and `starlette 0.46.2 -> 1.10.0` (now pinned directly), with the hash-locked Docker requirements regenerated. `pip-audit -r requirements.txt` reported 7 advisories against `starlette 0.46.2` and is clean now. `bandit` and `pip-audit` are pinned in CI, and three undefined names are fixed (`Any`, `Mapping`, `Sequence`).
+  - **Behaviour change:** FastAPI now refuses a JSON `POST` sent without a `Content-Type: application/json` header (`422`). Every client in this repository already sends the header.
+- **Tests and docs:** added `tests/test_fail_closed_regressions.py` (141 tests; 111 of them fail on the previous code). Added `tests/conftest.py`, which keeps every test away from cloud storage: in a shell that names a memory bucket (`HELM_OPT1_S3_BUCKET`) and has the AWS SDK installed, the test suite read its state from that bucket. The README check count is corrected to the verifier's `118`.
+
 ## 10.4.0-blueprint-complete (2026-12-08)
 - **Phases 2, 3, and 4 Master Blueprint Complete (`pub-20261208T150757Z`, BF16 GPU only, 0 CPU quantization):**
   - **Phase 2 (100%-Parity HELMitized Senior Council Default + Apprentice On-the-Job Learning + Bulletproof UI Morph):**

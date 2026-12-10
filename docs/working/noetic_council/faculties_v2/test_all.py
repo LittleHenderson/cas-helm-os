@@ -749,7 +749,9 @@ def test_the_guardrail_test_can_fail():
     # The module is registered before it is executed because `dataclasses` looks a class's
     # module up in `sys.modules` while building it.
     sys.modules["guard_broken"] = broken
-    exec(compile(injected, "guard_broken.py", "exec"), broken.__dict__)
+    # The only source ever executed here is this build's own guard.py with the two lines changed above
+    # (a mutation check on the guard), never outside input, so the linter's exec warning is waived.
+    exec(compile(injected, "guard_broken.py", "exec"), broken.__dict__)  # nosec B102
 
     def the_check(module):
         """The core assertion of the imagined-evidence case, run against one guard module."""

@@ -13,7 +13,7 @@ This repository is intentionally open for independent static analysis, reachabil
 - `helm_ui/` — Full-stack Studio Cockpit (`/app`), 18-Capability Spec Sheet (`/spec`), Plain-English Guide (`/guide`), Milestones (`M0–M8`, `/milestones`), zero-`innerHTML` DOM frontend, and static-only service worker.
 - Core deterministic Python modules — `helm_fwsp.py`, `helm_fwsp_neural_os.py`, `tks_meta_valve_controller.py`, `helm_content_firewall.py`, `helm_tool_os_stage1.py`, `helm_cas_harness_glass_house.py`, `helm_chainlink_bridge.py`, `helm_knowledge_of_self.py`.
 - `Dockerfile` — Non-root (`UID 10001`), read-only `/app`, OS-patched (`apt-get upgrade -y`), zero-`boto3`, zero-`torch` container.
-- `tests/test_helm_public_security.py` & `verify_helm_public.py` — Automated pytest + `74`-check full-stack security, zero-leak, path-traversal, Meta-Valve, rate-limit, header, and functional gate.
+- `tests/` & `verify_helm_public.py` — Automated pytest suite (`test_helm_public_security.py` public security gate, `test_fail_closed_regressions.py` malformed-input and fail-closed regressions) + `118`-check full-stack security, zero-leak, path-traversal, Meta-Valve, rate-limit, header, and functional gate.
 
 ## Quickstart & Testing
 ```bash

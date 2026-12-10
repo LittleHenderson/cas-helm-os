@@ -58,6 +58,35 @@
     return fetch(url, opt).then(function (r) { return r.json(); });
   }
 
+  // One-line outcome of the last "Run" click, shown under the Run button so a refused or cached run is never silent.
+  var runNote = "";
+  var CACHED_NOTE = "Showing the verified report card on file: this server does not re-run the sealed benchmarks.";
+
+  // A server that re-runs the suites answers {result} or {report}. The public sandbox re-runs nothing and
+  // answers with the verified report card it already holds ({cached_verified_receipt, report_card}).
+  function adoptRunResponse(resp, mid) {
+    if (!resp || !resp.ok) {
+      runNote = "Not run: " + ((resp && resp.error) || "the server refused the request.");
+      return;
+    }
+    var card = resp.report || resp.report_card;
+    if (mid !== "ALL" && resp.result) {
+      runCache[mid] = resp.result;
+      runNote = "";
+    } else if (card && card.results && (mid === "ALL" || card.results[mid])) {
+      if (mid === "ALL") {
+        lastSuiteReport = card;
+        Object.keys(card.results).forEach(function (k) { runCache[k] = card.results[k]; });
+        downloadBtn.disabled = false;
+      } else {
+        runCache[mid] = card.results[mid];
+      }
+      runNote = resp.cached_verified_receipt ? CACHED_NOTE : "";
+    } else {
+      runNote = "Not run: the server sent no result for " + mid + ".";
+    }
+  }
+
   function renderStrip() {
     stripEl.replaceChildren();
     catalog.forEach(function (item) {
@@ -74,6 +103,7 @@
       btn.appendChild(el("div", "ms-pill-st", st));
       btn.addEventListener("click", function () {
         selectedId = item.id;
+        runNote = "";
         renderStrip();
         renderBench();
       });
@@ -141,6 +171,8 @@
           var svCv = extraViz.querySelector("canvas");
           if (svCv) drawSwarmTrajectory(svCv, resp.result.mission.trajectory);
         }
+      }).catch(function () {
+        outPre.textContent = "Error: the server could not be reached or sent an unreadable reply.";
       });
     }
 
@@ -279,12 +311,16 @@
     runBtn.addEventListener("click", function () {
       runBtn.disabled = true; runBtn.textContent = "Running " + item.id + "...";
       apiJson("/api/milestones/run", { milestone: item.id }).then(function (resp) {
-        if (resp.ok && resp.result) runCache[item.id] = resp.result;
+        adoptRunResponse(resp, item.id);
+      }).catch(function () {
+        runNote = "Not run: the server could not be reached or sent an unreadable reply.";
+      }).then(function () {
         renderStrip();
         renderBench();
       });
     });
     benchEl.appendChild(runBtn);
+    if (runNote) benchEl.appendChild(el("div", "muted", runNote));
 
     if (res && res.checks) {
       var tbl = el("table", "ms-checks");
@@ -307,14 +343,13 @@
   runAllBtn.addEventListener("click", function () {
     runAllBtn.disabled = true; runAllBtn.textContent = "Running M0-M8...";
     apiJson("/api/milestones/run", { milestone: "ALL" }).then(function (resp) {
+      adoptRunResponse(resp, "ALL");
+    }).catch(function () {
+      runNote = "Not run: the server could not be reached or sent an unreadable reply.";
+    }).then(function () {
       runAllBtn.disabled = false; runAllBtn.textContent = "Run Full M0\u2013M8 Suite";
-      if (resp.ok && resp.report) {
-        lastSuiteReport = resp.report;
-        Object.keys(resp.report.results || {}).forEach(function (k) { runCache[k] = resp.report.results[k]; });
-        downloadBtn.disabled = false;
-        renderStrip();
-        renderBench();
-      }
+      renderStrip();
+      renderBench();
     });
   });
 

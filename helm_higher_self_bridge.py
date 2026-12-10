@@ -22,7 +22,7 @@ try:
     import helm_lantern_diagnostics as _HLD
 except Exception:  # pragma: no cover
     _HLD = None  # type: ignore
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 try:
     import boto3 as _BOTO3

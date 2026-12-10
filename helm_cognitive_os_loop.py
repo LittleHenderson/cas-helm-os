@@ -375,6 +375,12 @@ class HelmCognitiveOSLoop:
             return False
         return restored
 
+    @staticmethod
+    def _is_housekeeping_capsule(target: str, text: str) -> bool:
+        """Capsules left by boot probes and self-checks are housekeeping, not something HELM was taught."""
+        tgt = str(target or "").lower()
+        return "self-check" in str(text or "").lower() or "probe" in tgt or tgt == "cas_core_reagent_memory_law"
+
     def recall_learned_memories_for_turn(self, query: str, *, limit: int = 6) -> List[str]:
         """Recall Owner Standing Directives and persisted creator-taught Rule Capsules cleanly from RoleLinkedScoredCapStore."""
         if self._capsule_store is None:
@@ -407,7 +413,7 @@ class HelmCognitiveOSLoop:
                 txt = str(c.get("text") or "").strip()
                 role = str(c.get("role") or "")
                 tgt = str(c.get("target") or "").lower()
-                if not txt or "self-check" in txt.lower() or "probe" in tgt or tgt == "cas_core_reagent_memory_law":
+                if not txt or self._is_housekeeping_capsule(tgt, txt):
                     continue
                 low_words = set(re.findall(r"[a-z0-9]{4,}", (tgt + " " + txt).lower()))
                 overlap = len(q_words & low_words)
@@ -965,18 +971,25 @@ class HelmCognitiveOSLoop:
         # 1C. Search compacted importance-scored rule capsules (`helm_memory_compact.RoleLinkedScoredCapStore`)
         if self._capsule_store is not None:
             try:
+                # RoleLinkedScoredCapStore.items() returns plain dict records (target, kind, role, ts, text, ...).
                 for cap in self._capsule_store.items():
-                    c_blob = f"{getattr(cap, 'target', '')} {getattr(cap, 'kind', '')} {getattr(cap, 'text', '')}".lower()
+                    c_target = str(cap.get("target") or "")
+                    c_kind = str(cap.get("kind") or "")
+                    c_text = str(cap.get("text") or "")
+                    # The same capsules that recall_learned_memories_for_turn() leaves out are not stock here.
+                    if not c_text.strip() or self._is_housekeeping_capsule(c_target, c_text):
+                        continue
+                    c_blob = f"{c_target} {c_kind} {c_text}".lower()
                     btoks = {w for w in re.findall(r"[a-z0-9]{2,}", c_blob) if w not in stop}
-                    sc = _strong_hit(btoks, str(getattr(cap, "target", "")).lower())
+                    sc = _strong_hit(btoks, c_target.lower())
                     if sc > 0:
                         matches.append({
                             "source": "helm_memory_compact_rule_capsule",
-                            "asset_id": str(getattr(cap, "target", "capsule")),
-                            "title": str(getattr(cap, "kind", "rule_capsule")),
+                            "asset_id": c_target or "capsule",
+                            "title": c_kind or "rule_capsule",
                             "kind": "rule_capsule",
                             "score": sc + 1,
-                            "preview": str(getattr(cap, "text", ""))[:300],
+                            "preview": c_text[:300],
                         })
             except Exception as exc:
                 _ = exc
@@ -2570,9 +2583,9 @@ class HelmCognitiveOSLoop:
         cap_store = getattr(self, "_capsule_store", None) or getattr(self, "_cap_store", None)
         if cap_store is not None:
             try:
-                caps = list(getattr(cap_store, "capsules", []) or getattr(cap_store, "_capsules", []) or [])
-                cap_count = len(caps)
-                cap_bytes = sum(len(str(c)) for c in caps)
+                # The store keeps its records behind items(); total_bytes() is its exact serialized size.
+                cap_count = len(cap_store.items())
+                cap_bytes = int(cap_store.total_bytes()) if cap_count else 0
             except Exception as _cs_exc:
                 _ = _cs_exc
         valve_guards_section = {

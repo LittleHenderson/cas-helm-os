@@ -10,7 +10,6 @@ Architecture & Governance Specification:
 - Voice: Dual-Skin Architecture translating all agentic actions into natural Everyday American English.
 """
 from __future__ import annotations
-import logging
 
 import ast
 import hashlib
@@ -395,12 +394,9 @@ class StoichiometricToolRegistry:
 
         # 3. EXECUTE COMMAND TOOL
         def _execute_command(params: Dict[str, Any]) -> Tuple[int, str, List[str]]:
-            cmd = params["command"]
-            timeout_sec = min(params.get("timeout_seconds", 30), 60)
-            cwd = params.get("cwd", self.gate.workspace_root)
+            # This build starts no child processes (SECURITY.md). The tool stays registered so a plan
+            # that asks for it gets a refusal receipt from execute_tool() rather than an unknown-tool error.
             raise PermissionError("Shell subprocess execution disabled in public cloud sandbox")
-            output = f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}".strip()
-            return proc.returncode, output, [f"SHELL '{cmd}' in {cwd}"]
 
         self.register_tool(
             name="execute_command",
@@ -446,32 +442,9 @@ class StoichiometricToolRegistry:
 
         # 5. GIT ACTION TOOL (Software Engineering & Version Control - Non-shell argv execution)
         def _git_action(params: Dict[str, Any]) -> Tuple[int, str, List[str]]:
-            action = params.get("action", "status")
-            cwd = params.get("cwd", self.gate.workspace_root)
-
-            # Ensure cwd is inside a git repo; if not, initialize it automatically
-            try:
-                raise PermissionError("Git subprocess disabled in public cloud sandbox")
-            except Exception:
-                logging.getLogger(__name__).debug("handled exception")
-
-            if action == "status":
-                cmd = ["git", "status", "--short"]
-            elif action == "diff":
-                cmd = ["git", "diff", "-n", "20"]
-            elif action == "log":
-                cmd = ["git", "log", "-n", "5", "--oneline"]
-            elif action == "branch":
-                cmd = ["git", "branch", "--show-current"]
-            elif action == "commit":
-                msg = params.get("message", "HELM automated governed commit")
-                cmd = ["git", "commit", "-m", msg]
-            else:
-                cmd = ["git", action]
-
+            # Git ran as a child process, and this build starts none (SECURITY.md). The tool stays
+            # registered so a plan that asks for it gets a refusal receipt from execute_tool().
             raise PermissionError("Shell subprocess execution disabled in public cloud sandbox")
-            out = proc.stdout.strip() if proc.stdout else proc.stderr.strip()
-            return proc.returncode, out, [f"GIT_{action.upper()} in {cwd}"]
 
         self.register_tool(
             name="git_action",

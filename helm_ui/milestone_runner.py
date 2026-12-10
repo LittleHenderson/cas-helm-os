@@ -28,6 +28,13 @@ def _canon_hash(obj: Any) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+class MilestoneUnavailable(RuntimeError):
+    """A milestone's sealed benchmark cannot run because this build does not include the code it needs.
+
+    Raised instead of reporting a result: a benchmark that did not run has no verdict, pass or fail.
+    """
+
+
 MILESTONE_CATALOG: List[Dict[str, Any]] = [
     {
         "id": "M0",
@@ -220,7 +227,13 @@ def run_milestone(mid: str) -> Dict[str, Any]:
     t0 = time.perf_counter()
 
     if mid == "M0":
-        from helm_end_to_end_loop import HELMEndToEndLoop
+        try:
+            from helm_end_to_end_loop import HELMEndToEndLoop
+        except ImportError as exc:
+            raise MilestoneUnavailable(
+                "M0's sealed benchmark needs HELM's end-to-end loop, and this build does not include all of its modules, "
+                "so the benchmark was not run."
+            ) from exc
         from tks_meta_valve_controller import TKSMetaValveController
 
         loop = HELMEndToEndLoop()
@@ -565,6 +578,13 @@ def run_milestone(mid: str) -> Dict[str, Any]:
     else:
         raise ValueError(f"Unknown milestone id: {mid}")
 
+    # A run whose checks did not all pass is never reported as validated. M5 already words its own failure this
+    # way; the same wording is applied to the other milestones. M2 derives its colour and status from measured
+    # results and is left as it is.
+    if res.get("milestone") != "M2" and not res.get("passed"):
+        res["color"] = "🟨"
+        res["claim_status"] = "ENGINEERED-NOT-VALIDATED"
+
     res["elapsed_ms"] = round((time.perf_counter() - t0) * 1000.0, 3)
     res["receipt_sha256"] = _canon_hash(res)
     return res
@@ -700,6 +720,8 @@ def try_milestone(mid: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         if not grid:
             grid = M5.render_synthetic_sprite(str(payload.get("sprite") or "carrot"), seed=9, shift_x=0, noise=0.03)
         user_said = payload.get("user_said")
+        if user_said is not None and not isinstance(user_said, str):
+            raise ValueError("user_said must be text (what the user says the picture shows)")
         mode = str(payload.get("mode") or "weigh")
         reader = M5.ScratchPictureReader(_load_m5_weights_path())
         pred = reader.predict(grid)
