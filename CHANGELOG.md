@@ -30,6 +30,7 @@ Behaviour fixes only. No model prompt, guard pattern, token cap or weight was ch
   - **Behaviour change:** FastAPI now refuses a JSON `POST` sent without a `Content-Type: application/json` header (`422`). Every client in this repository already sends the header.
 - **Tests and docs:** added `tests/test_fail_closed_regressions.py` (141 tests; 111 of them fail on the previous code). Added `tests/conftest.py`, which keeps every test away from cloud storage: in a shell that names a memory bucket (`HELM_OPT1_S3_BUCKET`) and has the AWS SDK installed, the test suite read its state from that bucket. The README check count is corrected to the verifier's `118`.
 - **README Docker command:** the quickstart's `docker run` line mounted `/tmp` with `noexec` and `size=64m`. The container starts that way and answers `/health`, but speech fails: the voice engine loads its speech library from a temporary folder under `/tmp`. The line now uses the same options as the build's own smoke test in `buildspec.yml` (`exec`, `size=128m`), with which speech works.
+- **Doctrine module list:** the list of modules to read first named `helm_unity_eye_act.py`, a file that does not exist. It now names `helm_eye_act.py`, the Unity Eye acting module in this repository.
 
 ## 10.4.0-blueprint-complete (2026-12-08)
 - **Phases 2, 3, and 4 Master Blueprint Complete (`pub-20261208T150757Z`, BF16 GPU only, 0 CPU quantization):**
