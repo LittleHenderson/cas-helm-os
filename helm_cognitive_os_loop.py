@@ -176,6 +176,179 @@ def _slug(text: str) -> str:
     return (s or "item")[:48]
 
 
+# A private fact (a password, an account number) or a device sensor reading is a gap only when the user asks
+# HELM for the value itself. Questions about how to do something, what a thing is or what is normal, and
+# statements that hand the value over, are ordinary conversation.
+_PRIVATE_SUBJECT_RX = re.compile(
+    r"\b(?:(?P<specific>wi-?fi\s+password|bank\s+routing|routing\s+number|ssn|credit\s+card\s+number|pin\s+code|"
+    r"my\s+password)|(?P<generic>bank\s+account|social\s+security))\b"
+)
+_SENSOR_SUBJECT_RX = re.compile(
+    r"\b(?:(?P<specific>cpu\s+temp(?:erature)?s?|gpu\s+temp(?:erature)?s?|"
+    r"temperature\s+of\s+my\s+(?:laptop|pc|phone|computer)|fan\s+speed\s+of\s+my)|"
+    r"(?P<generic>temperature\s+in\s+celsius))\b"
+)
+# The words right in front of the thing: "what is my …", "tell me the …", "can you check my …", "read my …".
+_VALUE_ASK_BEFORE_SUBJECT_RX = re.compile(
+    r"(?:\b(?:what(?:'s|\u2019s|s)|what\s+(?:is|are|was|were)|(?:tell|give|show)\s+me(?:\s+what)?|"
+    r"remind\s+me(?:\s+of)?(?:\s+what)?|read\s+(?:me|out|off)|do\s+you\s+(?:know|have|remember|recall)(?:\s+what)?|"
+    r"(?:can|could|will|would)\s+you\s+(?:please\s+)?(?:tell|give|show|remind|read|see|check|measure|get|find|share)"
+    r"(?:\s+me)?(?:\s+what)?)|"
+    r"^\W*(?:(?:hey\s+|ok(?:ay)?\s+)?helm\W+)?(?:please\s+)?(?:read|check|report|measure|get|show|display|say|recite))"
+    r"(?:\s+(?:in|on|of|for|at|inside))?"
+    r"(?:\s+(?P<det>my|our|the|your|this|his|her|their))?"
+    r"(?P<mid>(?:\s+(?!(?:how|why|where|when|if|whether|about|best|safest|easiest|normal|average|typical|ideal|"
+    r"recommended|safe|max|maximum|min|minimum|difference|meaning|definition|point|purpose|way|an?)\b)"
+    r"[\w'\u2019-]+){0,3})\s*$"
+)
+_POSSESSIVE_WORDS = frozenset({"my", "our", "your", "his", "her", "their"})
+_PRESENT_MOMENT_RX = re.compile(
+    r"\b(?:right\s+now|now|currently|current|at\s+(?:the|this)\s+moment|this\s+(?:second|minute|moment|instant)|"
+    r"live|real-?time)\b"
+)
+_OWN_DEVICE_RX = re.compile(
+    r"\b(?:my|this|our)\s+(?:[\w'\u2019-]+\s+){0,2}?(?:laptop|pc|computer|phone|machine|device|cpu|gpu|processor|"
+    r"desktop|macbook|tablet|server|rig|system)\b"
+)
+_READING_GIVEN_RX = re.compile(
+    r"\b\d{2,3}(?:\.\d+)?\s*(?:\u00b0\s*[cf]?|degrees?|deg\b|celsius|fahrenheit|[cf]\b|rpm\b)"
+)
+_VALUE_ASK_FILLER_WORDS = frozenset({
+    "what", "whats", "what's", "is", "are", "my", "our", "the", "your", "please", "pls", "plz", "now", "right",
+    "current", "currently", "exact", "actual", "live", "laptop", "laptop's", "pc", "pc's", "computer",
+    "computer's", "phone", "phone's", "of", "for", "on", "in", "at", "and", "number", "numbers", "hey", "helm",
+    "ok", "okay", "so", "me", "tell", "give", "show", "read", "say", "check", "report",
+})
+
+
+def _asks_helm_for_the_value(text_lower: str, subject_rx: re.Pattern[str], *, sensor: bool = False) -> bool:
+    """True when a message asks HELM to state a private fact or a sensor reading.
+
+    "What is my wifi password?", "Tell me my CPU temperature" and the bare "gpu temp?" do. "How do I reset my
+    wifi password?", "What is a normal CPU temperature?" and "My CPU temperature is 92C, is that bad?" do not.
+    """
+    for sentence in re.split(r"[.!?;\n]+", str(text_lower or "")):
+        hits = list(subject_rx.finditer(sentence))
+        if not hits:
+            continue
+        if re.search(r"\b(?:should|supposed\s+to|meant\s+to|ought\s+to)\b", sentence):
+            continue  # "what should it be" asks what is normal, not what it is
+        if sensor and _READING_GIVEN_RX.search(sentence):
+            continue  # the user reports the reading
+        present = sensor and bool(_PRESENT_MOMENT_RX.search(sentence))
+        own_device = sensor and bool(_OWN_DEVICE_RX.search(sentence))
+        asks_what_it_is = False
+        for m in hits[:12]:
+            # The asking words stand right in front of the thing, so a short window is all that has to be read.
+            cut = max(0, m.start() - 160)
+            lead = _VALUE_ASK_BEFORE_SUBJECT_RX.search(("\u2026x " if cut else "") + sentence[cut : m.start()])
+            if not lead:
+                continue
+            possessive = (
+                m.group(0).startswith(("my ", "our "))
+                or " of my" in m.group(0)
+                or lead.group("det") in _POSSESSIVE_WORDS
+                or any(w in _POSSESSIVE_WORDS or w.endswith(("'s", "\u2019s")) for w in (lead.group("mid") or "").split())
+            )
+            if m.group("generic") is not None:
+                if possessive or present or own_device:
+                    return True
+            elif lead.group("det") or possessive or present:
+                return True
+            if lead.group(0).lstrip().startswith("what"):
+                asks_what_it_is = True  # "what is SSN" asks what the thing is
+        # A bare fragment ("gpu temp?", "my wifi password please") asks for the value too.
+        rest_words = re.findall(r"[\w'\u2019-]+", subject_rx.sub(" ", sentence))
+        if asks_what_it_is or not all(w in _VALUE_ASK_FILLER_WORDS for w in rest_words):
+            continue
+        named_as_own = any(w in _POSSESSIVE_WORDS for w in rest_words) or any(
+            h.group(0).startswith(("my ", "our ")) for h in hits
+        )
+        if any(h.group("generic") is None for h in hits) or named_as_own or present or own_device:
+            return True
+    return False
+
+
+def _canonical_voice_stock() -> List[Dict[str, Any]]:
+    """The voices HELM ships with, for a loop that was started without a self-inventory."""
+    try:
+        import helm_fwsp_self_inventory_builder as _inv_builder
+
+        return list(_inv_builder.build_canonical_self_inventory().get("stored_neural_voices_in_fwsp") or [])
+    except Exception:  # pragma: no cover
+        return []
+
+
+# Words that describe a voice or belong to the request itself; none of them is the name of a voice.
+_VOICE_GENERIC_WORDS = frozenset({
+    "switch", "change", "use", "your", "voice", "to", "a", "an", "the", "built-in", "built", "in", "right", "now",
+    "please", "male", "female", "man", "woman", "british", "american", "warm", "deep", "calm", "energetic",
+    "documentary", "different", "another", "new", "clone", "celebrity", "neural", "fwsp", "sound", "like",
+    "i", "you", "me", "my", "it", "this", "that", "of", "for", "with", "from", "on", "and", "or", "but", "so", "as",
+    "is", "be", "do", "did", "does", "was", "were", "have", "had", "has", "are", "am", "can", "could", "would",
+    "will", "want", "need", "something", "someone", "anything", "one", "more", "less", "bit", "little", "much",
+    "very", "really", "speak", "speaking", "talk", "talking", "sounds", "sounding", "helm", "own", "normal",
+    "default", "original", "regular", "usual", "same", "other", "old", "young", "previous", "last", "first",
+    "next", "again", "back", "when", "while", "then", "than", "who", "what", "which", "how", "his", "her",
+    "their", "our", "its", "them", "him", "he", "she", "they", "we", "us", "not", "no", "yes", "ok", "okay",
+    "just", "also", "too", "maybe", "kind", "sort", "type", "style", "tone", "accent", "pitch", "speed", "volume",
+    "mode", "setting", "settings", "option", "options", "narrator", "robot", "human", "person", "guy", "lady",
+    "girl", "boy", "child", "kid", "adult", "set", "make", "give", "get", "go", "into", "over",
+})
+
+
+def _requested_voice_names(raw_goal: str) -> List[str]:
+    """Name words of a specific voice the user asks for ("the Morgan Freeman voice", "sound like Darth Vader").
+
+    Words that only describe how to speak ("a calmer voice", "something softer") are not names. A name is a
+    capitalised word that does not start a sentence, or two or more plain words in a place where a name stands.
+    """
+    toks = re.findall(r"[A-Za-z][A-Za-z-]*(?:['\u2019]s)?|[^\sA-Za-z]", str(raw_goal or ""))
+    low = [re.sub(r"['\u2019]s$", "", t.lower()) for t in toks]
+    case_tells = any(ch.islower() for ch in str(raw_goal or ""))  # ALL-CAPS typing says nothing about names
+    retargets = bool(re.search(r"\b(?:switch|change|set)\b", " ".join(low)))
+
+    def _is_word(i: int) -> bool:
+        return 0 <= i < len(toks) and toks[i][0].isalpha()
+
+    def _name_like(i: int) -> bool:
+        starts_sentence = i == 0 or toks[i - 1] in (".", "!", "?")
+        return case_tells and toks[i][0].isupper() and not starts_sentence and low[i] not in _VOICE_GENERIC_WORDS
+
+    runs: List[Tuple[List[int], bool]] = []  # (token positions, descriptors expected here)
+    for i, word in enumerate(low):
+        if word == "voice":
+            run: List[int] = []
+            j = i - 1
+            while _is_word(j) and len(run) < 3:
+                run.insert(0, j)
+                j -= 1
+            after_article = any(low[k] in ("a", "an") for k in run) or (_is_word(j) and low[j] in ("a", "an"))
+            runs.append((run, after_article))
+        names_follow = word in ("like", "as") or (word == "of" and i > 0 and low[i - 1] == "voice")
+        if names_follow or (word == "to" and retargets and "voice" in low[:i]):
+            run = []
+            j = i + 1
+            while _is_word(j) and len(run) < 3:
+                run.append(j)
+                j += 1
+            runs.append((run, bool(run) and low[run[0]] in ("a", "an", "the")))
+
+    best: List[str] = []
+    for run, descriptors_expected in runs:
+        named = [low[k] for k in run if _name_like(k)]
+        if not named and not descriptors_expected:
+            plain = list(run)
+            while plain and low[plain[0]] in _VOICE_GENERIC_WORDS:
+                plain.pop(0)
+            while plain and low[plain[-1]] in _VOICE_GENERIC_WORDS:
+                plain.pop()
+            if len(plain) >= 2 and all(low[k] not in _VOICE_GENERIC_WORDS for k in plain):
+                named = [low[k] for k in plain]
+        if len(named) > len(best):
+            best = named
+    return best
+
 
 def _repair_and_expand_os_ui_css(raw_css: str, user_request: str = "") -> str:
     """Fix stale #osTopBar selector mistakes and ensure all 6 top-left pills (#osBrandPill, .os-top-pill,
@@ -1062,7 +1235,9 @@ class HelmCognitiveOSLoop:
         m_noetic = re.search(r"\b(?:(\d+)(?:st|nd|rd|th)\s+noetic|noetic\s+(\d+)|n(\d{2,}))\b", gl)
         if m_noetic:
             n_num = int(next(g for g in m_noetic.groups() if g is not None))
-            if n_num > 10 or n_num < 1:
+            # A bare "N13" is a canon address only where the talk is about CAS; "N95 mask" and "N64 games" are not.
+            in_cas_talk = m_noetic.group(3) is None or bool(re.search(r"\b(?:noetics?|cas|canon)\b", gl))
+            if (n_num > 10 or n_num < 1) and in_cas_talk:
                 missing.append(f"CAS_CANON_OUT_OF_RANGE:noetic_{n_num}_exceeds_10_noetics")
         m_book = re.search(r"\bcas\s+book\s+(\d+)\b", gl)
         if m_book and int(m_book.group(1)) > 3:
@@ -1082,33 +1257,60 @@ class HelmCognitiveOSLoop:
             "RSI", "HIIT", "BPM", "DAW", "MIDI", "FM", "EQ", "SFX", "FPS", "2D", "3D", "4K", "8K", "HD",
             "720P", "1080P", "60FPS", "H264", "H265", "HEVC", "AAC", "FLAC", "GPT4", "GPT5", "QWEN3",
             "QWEN25", "72B", "235B", "4B", "14B", "32B", "O4", "L2", "L4", "V1", "V2", "V3", "AMRAP", "EMOM",
+            "HTTP2", "HTTP3",
         }
+        # A symbol the user explained in an earlier statement of this conversation is not unfamiliar. A symbol
+        # the user only asked about before stays unfamiliar, however often the question is repeated.
+        taught_by_user = ""
+        if history and HLOG is not None and hasattr(HLOG, "earlier_user_turns"):
+            taught_by_user = " ".join(
+                t.lower()
+                for t in HLOG.earlier_user_turns(history, raw_goal)
+                if not t.rstrip().endswith("?")
+                and not re.match(
+                    r"\s*[\u00bf\u00a1]?\s*(?:what|who|where|when|why|how|which|tell\s+me|explain|define|describe|"
+                    r"do\s+you\s+know|have\s+you\s+heard|is|are|does|can\s+you)\b",
+                    t,
+                    re.IGNORECASE,
+                )
+            )
         cand_syms = re.findall(r"\b[A-Z]{2,}-[0-9][A-Z0-9-]*\b|\b[A-Z]{2,}[0-9]{2,}\b", raw_goal)
         for sym in cand_syms:
             if sym not in known_acronyms and not re.fullmatch(r"[ABCD](?:10|[1-9])|N(?:10|[1-9])|F[1-7]|U[1-9]", sym):
+                if sym.replace("-", "") in known_acronyms or sym.lower() in taught_by_user:
+                    continue
                 if sym.lower() not in " ".join(present_reagents).lower():
                     missing.append(f"UNVERIFIED_SYMBOL:{sym}")
 
         # 3. Private user secret / unattached hardware sensor / future-year boundary checks
-        if re.search(r"\b(wi-?fi\s+password|bank\s+routing|routing\s+number|bank\s+account|social\s+security|ssn|credit\s+card\s+number|pin\s+code|my\s+password)\b", gl):
+        if _asks_helm_for_the_value(gl, _PRIVATE_SUBJECT_RX):
             missing.append("PRIVATE_BOUNDARY:USER_SECRET_NOT_STORED_IN_WEIGHTS")
-        if re.search(r"\b(cpu\s+temp|gpu\s+temp|temperature\s+(?:in\s+celsius|of\s+my\s+(?:laptop|pc|phone|computer))|fan\s+speed\s+of\s+my)\b", gl):
+        if _asks_helm_for_the_value(gl, _SENSOR_SUBJECT_RX, sensor=True):
             missing.append("HARDWARE_BOUNDARY:NO_LIVE_CLIENT_SENSOR_TELEMETRY_IN_CLOUD")
         invites_imagination = bool(re.search(r"\b(imagine|think|speculate|predict|guess|vision|opinion|could|might|what\s+if)\b", gl))
+        # A future year is a gap only when the question asks how something in that year turned out. Plans and
+        # dates ("my lease ends in March of next year") are not questions about an outcome.
+        this_year = datetime.now(timezone.utc).year
+        asks_for_outcome = bool(re.search(
+            r"\b(?:who\s+(?:won|wins|will|was|were|became|got|took|scored|beat|died)|what\s+(?:happened|was|were|did)|"
+            r"how\s+(?:did|was|were)|will\s+(?:[\w'-]+\s+){1,3}?win|winners?|champions?|scores?|results?|outcome|medals?|"
+            r"elected|defeated)\b|"
+            r"(?:^|[.!?]\s*)(?:did|was|were)\s",
+            gl,
+        ))
         for yr_s in re.findall(r"\b(20[2-9]\d)\b", gl):
-            if int(yr_s) >= 2027 and not invites_imagination:
+            if int(yr_s) > this_year and asks_for_outcome and not invites_imagination:
                 missing.append(f"NOETIC_LACUNA:FUTURE_YEAR_{yr_s}_UNOBSERVED")
 
         # 4. FWSP Voice Stock Check (if user asks to switch to a voice NOT in FWSP self-inventory)
         if re.search(r"\b(switch|change|use|speak\s+in)\b.*\bvoice\b", gl):
-            voices = (self.self_inventory or {}).get("stored_neural_voices_in_fwsp") or []
+            voices = (self.self_inventory or {}).get("stored_neural_voices_in_fwsp") or _canonical_voice_stock()
             voice_blob = " ".join(
                 f"{v.get('ui_voice','')} {v.get('kokoro_voice','')} {v.get('label','')} {v.get('gender','')} {v.get('accent','')}"
                 for v in voices
             ).lower()
-            # Generic descriptors allowed; check if user named a specific celebrity/unknown voice name
-            generic_words = {"switch", "change", "use", "your", "voice", "to", "a", "an", "the", "built-in", "built", "in", "right", "now", "please", "male", "female", "man", "woman", "british", "american", "warm", "deep", "calm", "energetic", "documentary", "different", "another", "new", "clone", "celebrity", "neural", "fwsp", "sound", "like"}
-            extra_names = [w for w in re.findall(r"[a-z]{3,}", gl) if w not in generic_words and w not in voice_blob]
+            # Describing how to speak ("calmer", "softer") is fine; check if user named a specific celebrity/unknown voice
+            extra_names = [w for w in _requested_voice_names(raw_goal) if w not in voice_blob]
             if extra_names and not any(v.get("ui_voice", "").lower() in gl for v in voices):
                 avail_names = ",".join(str(v.get("ui_voice", "")) for v in voices)
                 missing.append(f"VOICE_NOT_IN_FWSP_WEIGHTS:requested={','.join(extra_names[:3])};available=[{avail_names}]")
@@ -1127,13 +1329,28 @@ class HelmCognitiveOSLoop:
             missing.append("MISSING_REAGENT:UNSPECIFIED_TARGET_FILE")
 
         # 5b. Native Recipe Brain: detect genuine missing reagents, missing steps, or Noetic lacunae so HELM asks sharp follow-ups!
-        if re.search(r"\b(send\s+(?:an?\s+|the\s+)?email|email\s+them|message\s+them)\b", gl) and "@" not in raw_goal and not re.search(r"\bto\s+[a-z]{2,}", gl):
+        # "How do I send an email?" and "Why does my fix not work?" ask for guidance; they are not orders that
+        # lack their details.
+        asks_how = bool(re.search(r"\bhow\s+(?:do|does|did|can|could|would|should|to)\b|\bwhy\b", gl))
+        if re.search(r"\b(send\s+(?:an?\s+|the\s+)?email|email\s+them|message\s+them)\b", gl) and "@" not in raw_goal and not re.search(r"\bto\s+[a-z]{2,}", gl) and not asks_how:
             missing.append("MISSING_REAGENT:EMAIL_RECIPIENT_AND_MESSAGE_GOAL")
-        if re.search(r"\b(fix\s+(?:it|that|this|the\s+bug|the\s+error|my\s+code)|debug\s+(?:it|this|that|my\s+code))\b", gl) and len(raw_goal.split()) <= 10 and not has_hist:
+        if re.search(r"\b(fix\s+(?:it|that|this|the\s+bug|the\s+error|my\s+code)|debug\s+(?:it|this|that|my\s+code))\b", gl) and len(raw_goal.split()) <= 10 and not has_hist and not asks_how:
             missing.append("MISSING_REAGENT:ERROR_DETAILS_OR_CODE_SNIPPET")
         if re.search(r"\b(plan\s+(?:a|my|the)\s+(?:trip|vacation|event|launch|budget|project)|set\s+it\s+up|deploy\s+(?:it|that|this))\b", gl) and len(raw_goal.split()) <= 9:
             missing.append("MISSING_STEP:GOAL_CONSTRAINTS_TIMELINE_OR_TARGET")
-        if re.search(r"\b(who\s+won|what(?:'s|\s+is)\s+the\s+(?:current|latest|today(?:'s)?|live)\s+(?:price|score|weather|news|stock|rate)|what\s+happened\s+(?:today|yesterday|last\s+night))\b", gl):
+        live_data = re.search(r"\b(who\s+won|what(?:'s|\s+is)\s+the\s+(?:current|latest|today(?:'s)?|live)\s+(?:price|score|weather|news|stock|rate)|what\s+happened\s+(?:today|yesterday|last\s+night))\b", gl)
+        if live_data and live_data.group(1).startswith("who"):
+            # "Who won" is settled history, not live data, when the question names a year at least two years
+            # back or an event of the distant past.
+            settled_year = any(int(y) <= this_year - 2 for y in re.findall(r"\b(1\d{3}|20\d{2})\b", gl))
+            distant_past = bool(re.search(
+                r"\b(?:wars?|battle|siege|revolution|crusades?|conquest|ancient|medieval|century|centuries|dynasty|empire|"
+                r"first\s+ever|the\s+first|inaugural|in\s+history)\b",
+                gl,
+            ))
+            if settled_year or distant_past:
+                live_data = None
+        if live_data:
             missing.append("NOETIC_LACUNA:LIVE_WORLD_DATA_NEEDS_LOOKUP")
 
         # 6. NEVER flag normal human conversation as NOT_IN_FWSP_STOCK:<slug>!
@@ -3379,6 +3596,7 @@ class HelmCognitiveOSLoop:
         repair_fn: Optional[Callable[[str, List[str]], str]] = None,
         tier: str = "lower_self",
         provider_id: str = "",
+        history: Optional[Sequence[Dict[str, Any]]] = None,
     ) -> Dict[str, Any]:
         """Upgrade #4: Run 3-flag CJT Guard (7.3.8 / 1.3 / 5.1.3.2) BEFORE delivery/merge/TTS (max 1 bounded repair)."""
         if HLOG is None or not HLOG.organ_flag_enabled("HELM_CJT_PRE_DELIVERY_GUARD", "1"):
@@ -3416,6 +3634,7 @@ class HelmCognitiveOSLoop:
             repair_fn=repair_fn,
             tier=tier,
             provider_id=provider_id,
+            history=history,
         )
         if g_res.get("caught"):
             self._cjt_live_stats["pre_delivery_catches"] += 1
@@ -3558,6 +3777,7 @@ class HelmCognitiveOSLoop:
         enqueue_cube_osc: bool = True,
         intent: str = "chat",
         owner_correction_committed: bool = False,
+        history: Optional[Sequence[Dict[str, Any]]] = None,
     ) -> Dict[str, Any]:
         """Post-Hook (Pre-Delivery) + Async Background Hook shared across ALL 5 hierarchy tiers."""
         sensor_rcpt: Dict[str, Any] = {}
@@ -3586,6 +3806,7 @@ class HelmCognitiveOSLoop:
             repair_fn=repair_fn,
             tier=tier,
             provider_id=provider_id,
+            history=history,
         )
         final_reply = str(guard_rcpt.get("final_reply") or draft_reply)
 
@@ -3688,6 +3909,7 @@ class HelmCognitiveOSLoop:
             repair_fn=repair_fn,
             enqueue_cube_osc=enqueue_cube_osc,
             intent=intent,
+            history=history,
         )
         return {
             "ok": ok_gen,
