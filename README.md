@@ -20,7 +20,8 @@ This repository is intentionally open for independent static analysis, reachabil
 pip install -r requirements.txt pytest httpx
 pytest -q tests/
 docker build -t cas-helm-os-public .
-docker run -d --name helm_test --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m -p 127.0.0.1:8080:8080 cas-helm-os-public
+# /tmp must allow exec: the voice engine loads its speech library from a temporary folder there.
+docker run -d --name helm_test --read-only --tmpfs /tmp:rw,exec,nosuid,size=128m -p 127.0.0.1:8080:8080 cas-helm-os-public
 python3 verify_helm_public.py --base-url http://127.0.0.1:8080
 ```
 
