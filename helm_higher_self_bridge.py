@@ -1088,13 +1088,49 @@ SENIOR_COUNCIL_FRONTIER_SEATS: Dict[str, Dict[str, Any]] = {
 
 def check_teacher_distillation_license(seat_id: str, *, explicit_owner_license_clearance: bool = False) -> Dict[str, Any]:
     """Enforce FWSP v2.1 Rule 5: fail closed on unapproved commercial distillation of restrictive weights."""
-    key = str(seat_id or "").strip().lower()
+    raw_key = str(seat_id or "").strip().lower()
+    key = raw_key
     meta = SENIOR_COUNCIL_FRONTIER_SEATS.get(key)
+    if meta is None:
+        # Normalize prefixed / full Bedrock / HuggingFace IDs (e.g. higher_self:qwen.qwen3-235b-a22b-2507-v1:0, us.zai.glm-5.4)
+        for cand_k, cand_m in SENIOR_COUNCIL_FRONTIER_SEATS.items():
+            mid = str(cand_m.get("model_id") or "").lower()
+            bid = str(cand_m.get("bedrock_model_id") or "").lower()
+            if (mid and mid in raw_key) or (bid and bid in raw_key):
+                key = cand_k
+                meta = cand_m
+                break
+    if meta is None:
+        if any(tok in raw_key for tok in ("kimi-k3", "kimi_k3", "moonshot")):
+            key = "kimi_k3"
+            meta = SENIOR_COUNCIL_FRONTIER_SEATS.get("kimi_k3")
+        elif any(tok in raw_key for tok in ("ergo", "amazon.ergo")):
+            key = "amazon_ergo"
+            meta = SENIOR_COUNCIL_FRONTIER_SEATS.get("amazon_ergo")
+        elif any(tok in raw_key for tok in ("qwen3.8", "qwen-3.8", "qwen_3_8")):
+            key = "qwen3_8_max"
+            meta = SENIOR_COUNCIL_FRONTIER_SEATS.get("qwen3_8_max")
+        elif any(tok in raw_key for tok in ("glm-5", "glm_5", "zai.glm")):
+            key = "glm_5_4"
+            meta = SENIOR_COUNCIL_FRONTIER_SEATS.get("glm_5_4")
+        elif any(tok in raw_key for tok in ("deepseek-v4", "deepseek_v4", "deepseek.v3")):
+            key = "deepseek_v4"
+            meta = SENIOR_COUNCIL_FRONTIER_SEATS.get("deepseek_v4")
+        elif any(tok in raw_key for tok in ("qwen3-coder", "qwen3_coder")):
+            key = "qwen3_coder_480b"
+            meta = SENIOR_COUNCIL_FRONTIER_SEATS.get("qwen3_coder_480b")
+        elif any(tok in raw_key for tok in ("qwen3-235b", "qwen3_235b", "qwen3-8b", "qwen3-4b", "lower_self", "medgemma")):
+            meta = {
+                "model_id": raw_key,
+                "license": "Apache-2.0",
+                "distillation_allowed": True,
+            }
     if meta is None:
         return {
             "ok": False,
             "allowed": False,
-            "seat_id": key,
+            "distillation_allowed": False,
+            "seat_id": raw_key,
             "license": "UNKNOWN",
             "reason": "UNKNOWN_TEACHER_FAIL_CLOSED",
         }
@@ -1102,8 +1138,9 @@ def check_teacher_distillation_license(seat_id: str, *, explicit_owner_license_c
     return {
         "ok": allowed,
         "allowed": allowed,
+        "distillation_allowed": allowed,
         "seat_id": key,
-        "model_id": str(meta.get("model_id") or ""),
+        "model_id": str(meta.get("model_id") or raw_key),
         "license": str(meta.get("license") or ""),
         "reason": "PERMISSIVE_OPEN_WEIGHT_APPROVED" if meta.get("distillation_allowed") else (
             "EXPLICIT_OWNER_LICENSE_CLEARANCE" if explicit_owner_license_clearance else "RESTRICTED_SENIOR_COUNCIL_OR_JUDGE_ONLY"

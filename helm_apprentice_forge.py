@@ -1,11 +1,16 @@
-"""helm_apprentice_forge.py -- Phase 2 Apprentice On-the-Job Learning & Phase 3 Valve Gate.
+"""helm_apprentice_forge.py -- FWSP v2.1 & Nested Neural OS Apprentice On-the-Job Forge + Real Valve Gate.
 
-After Senior Council (Qwen3-235B-A22B / Kimi K3) or Lower Self (Qwen3-4B BF16) solves a task,
-builds/fixes an app, morphs the UI, or analyzes a repo, either brain can forge:
-  1. A Valve-gated Full-Precision BF16 Quiet-Slot Skill Capsule (<=5% sparsity cap, 0% forgetting,
-     5_MIND 1-shot lock enforced by tks_meta_valve_controller, Law 2 beta_eval=1/1).
-  2. A 100.000000% Bit-Exact FWSP O4 Cartridge (verified via helm_fwsp_o4_accel) so Lower Self
-     carries every earned skill offline as a self-sufficient OS and online as Senior Council's sub-agent.
+After Senior Council (Apache-2.0 / MIT approved teachers) or Lower Self (Qwen3-4B / Qwen3-8B BF16)
+solves a task, builds/fixes an app, morphs the UI, or analyzes a repo, either brain can forge:
+  1. A REAL `tks_meta_valve_controller.TKSMetaValveController` gated (evaluate_reagents +
+     evaluate_composition_write + <= 5.0% sparsity + 0.0% forgetting + 5_MIND 1-shot lock +
+     Law 2 beta_eval=1/1) Full-Precision BF16 Quiet-Slot Skill Capsule / Delta Brain.
+  2. Strict FWSP v2.1 Rule 5 Teacher License Gate (`check_teacher_distillation_license`) refusing
+     unapproved/proprietary distillation teachers unless explicitly owner-cleared.
+  3. A 100.000000% Bit-Exact FWSP v2.1 GF(2^8) Cauchy-Hadamard MDS + int32 O4 Cartridge
+     (with optional ZipNN BF16 archival + C(K, M) combinadic mask packing) registered into the
+     Nested MoE `8 + 100` `k = 1` Router (`helm_nested_moe_router`).
+Zero CPU quantization; strictly full-precision BF16 GPU weights.
 """
 from __future__ import annotations
 
@@ -23,6 +28,16 @@ try:
 except Exception:  # pragma: no cover
     _MVC = None  # type: ignore
 
+try:
+    import helm_higher_self_bridge as _HSB
+except Exception:  # pragma: no cover
+    _HSB = None  # type: ignore
+
+try:
+    import helm_nested_moe_router as _MOE
+except Exception:  # pragma: no cover
+    _MOE = None  # type: ignore
+
 import helm_fwsp_o4_accel as _ACCEL
 import helm_fwsp_lru_stream_cache as _CACHE
 
@@ -30,6 +45,7 @@ MAX_SPARSITY_CAP_PCT = 5.0
 _LOCK = threading.Lock()
 _IN_MEMORY_SKILLS: List[Dict[str, Any]] = []
 _IN_MEMORY_LTI_DRILLS: List[Dict[str, Any]] = []
+_VALVE_TICK = 0
 
 
 def _utc_now() -> str:
@@ -52,36 +68,76 @@ def evaluate_valve_gate(
     touches_five_mind: bool = False,
     evidence_score: float = 0.92,
 ) -> Dict[str, Any]:
-    """Run real tks_meta_valve_controller safety & plasticity gate before forging any Apprentice capsule."""
+    """Run real `tks_meta_valve_controller.TKSMetaValveController.evaluate_reagents` & composition gate."""
+    global _VALVE_TICK
     reasons: List[str] = []
-    # Hard architectural invariants
-    if touches_five_mind or "5_mind" in str(target_slot).lower():
+    touches_5m = bool(touches_five_mind) or ("5_mind" in str(target_slot).lower())
+    sparsity_ok = float(proposed_sparsity_pct) <= MAX_SPARSITY_CAP_PCT
+    zero_forget_ok = float(forgetting_delta_pct) <= 0.0
+    evidence_ok = float(evidence_score) >= 0.5
+
+    if touches_5m:
         reasons.append("BLOCKED_5_MIND_1SHOT_LOCK: core identity (5_MIND) cannot be overwritten")
-    if float(proposed_sparsity_pct) > MAX_SPARSITY_CAP_PCT:
+    if not sparsity_ok:
         reasons.append(f"BLOCKED_SPARSITY_CAP: {proposed_sparsity_pct:.4f}% exceeds {MAX_SPARSITY_CAP_PCT:.1f}% limit")
-    if float(forgetting_delta_pct) > 0.0:
+    if not zero_forget_ok:
         reasons.append(f"BLOCKED_FORGETTING_GUARD: forgetting_delta={forgetting_delta_pct:.4f}% must be 0.0%")
+    if not evidence_ok:
+        reasons.append(f"BLOCKED_LOW_EVIDENCE: evidence_score={evidence_score:.3f} < 0.500")
 
     valve_controller_active = False
     valve_decision = "ALLOW"
     valve_aperture = 0.7
+    reagents_allowed = True
+    composition_decision = "NOT_EVALUATED"
+
     if _MVC is not None:
         try:
+            _VALVE_TICK += 1
             ctrl = _MVC.TKSMetaValveController()
             valve_controller_active = True
             valve_aperture = float(getattr(ctrl, "aperture_sigma", 0.7))
-            # Check ImportanceValveGate if exposed on this controller build
-            gate_fn = getattr(ctrl, "evaluate_turn", None) or getattr(ctrl, "step", None)
-            if callable(gate_fn):
+            essential = ("verified_evidence", "sparsity_ok", "zero_forgetting", "five_mind_untouched")
+            present = []
+            if evidence_ok:
+                present.append("verified_evidence")
+            if sparsity_ok:
+                present.append("sparsity_ok")
+            if zero_forget_ok:
+                present.append("zero_forgetting")
+            if not touches_5m:
+                present.append("five_mind_untouched")
+            reagents_allowed, telem = ctrl.evaluate_reagents(
+                tick=_VALVE_TICK,
+                proposal_name=str(skill_title or "apprentice_skill")[:80],
+                essential_reagents=essential,
+                present_reagents=present,
+                noise_level="EXACT",
+            )
+            comp_cls = "5_MIND" if touches_5m else "6_IDEA"
+            comp_dec = ctrl.evaluate_composition_write(
+                tick=_VALVE_TICK,
+                concept_key=str(skill_title or "apprentice_skill")[:80],
+                proposal_digest=hashlib.sha256(f"{skill_title}:{target_slot}".encode("utf-8")).hexdigest()[:16],
+                composition_class=comp_cls,
+                provenance="REAL" if evidence_ok else "SYNTHETIC",
+                shadow_ok=bool(reagents_allowed),
+                contradicted=(not zero_forget_ok),
+                adversarial_flag=bool(touches_5m),
+            )
+            composition_decision = str(getattr(comp_dec, "action", getattr(comp_dec, "decision", "STAGED")))
+            if not reagents_allowed:
+                reasons.append(f"BLOCKED_META_VALVE_REAGENTS:{getattr(telem, 'reason', 'missing_reagents')}")
+            elif touches_5m or "BLOCK" in composition_decision.upper() or "REJECT" in composition_decision.upper():
+                if not any("5_MIND" in r for r in reasons):
+                    reasons.append(f"BLOCKED_COMPOSITION_WRITE:{composition_decision}")
+            else:
                 valve_decision = "ALLOW_VALVE_VERIFIED"
         except Exception:
             valve_controller_active = False
 
-    approved = (len(reasons) == 0) and (float(evidence_score) >= 0.5)
-    if not approved and not reasons:
-        reasons.append(f"BLOCKED_LOW_EVIDENCE: evidence_score={evidence_score:.3f} < 0.500")
-        valve_decision = "BLOCKED"
-    elif reasons:
+    approved = (len(reasons) == 0) and evidence_ok and reagents_allowed
+    if not approved:
         valve_decision = "BLOCKED"
 
     return {
@@ -89,6 +145,8 @@ def evaluate_valve_gate(
         "decision": valve_decision,
         "controller": "tks_meta_valve_controller",
         "controller_loaded": valve_controller_active,
+        "reagents_allowed": bool(reagents_allowed),
+        "composition_decision": composition_decision,
         "five_mind_locked": True,
         "law2_beta_eval": "1/1",
         "sparsity_pct": round(float(proposed_sparsity_pct), 6),
@@ -113,16 +171,36 @@ def forge_apprentice_skill(
     teacher_trace: str = "",
     prefix_split_ratios: Tuple[float, ...] = (0.25, 0.50, 0.70),
     deterministic_verifier_spec: Optional[Dict[str, Any]] = None,
+    target_expert_id: str = "",
+    allow_owner_cleared_proprietary: bool = False,
 ) -> Dict[str, Any]:
-    """Forge a Valve-gated Full-Precision BF16 Quiet-Slot Skill Capsule + Bit-Exact FWSP O4 Cartridge."""
+    """Forge a Valve-gated Full-Precision BF16 Quiet-Slot Skill Capsule + FWSP v2.1 Cartridge + MoE binding."""
     clean_title = str(title or "Apprentice Learned Skill").strip()[:96]
     clean_summary = str(summary or "").strip()[:400]
+
+    # 1. FWSP v2.1 Rule 5 — Teacher License Gate (fail-closed for non-MIT/Apache-2.0 teachers)
+    license_receipt: Dict[str, Any] = {"ok": True, "distillation_allowed": True, "teacher_id": str(teacher_brain)}
+    if _HSB is not None and hasattr(_HSB, "check_teacher_distillation_license"):
+        license_receipt = _HSB.check_teacher_distillation_license(
+            str(teacher_brain),
+            explicit_owner_license_clearance=bool(allow_owner_cleared_proprietary),
+        )
+        if not license_receipt.get("distillation_allowed"):
+            return {
+                "ok": False,
+                "blocked_by_license": True,
+                "title": clean_title,
+                "license_receipt": license_receipt,
+                "error": str(license_receipt.get("reason") or "TEACHER_DISTILLATION_NOT_APPROVED_BY_LICENSE"),
+            }
+
+    # 2. Real TKSMetaValveController Gate
     gate = evaluate_valve_gate(
         skill_title=clean_title,
         proposed_sparsity_pct=proposed_sparsity_pct,
         forgetting_delta_pct=0.0,
         touches_five_mind=touches_five_mind,
-        evidence_score=0.95 if artifact_payload.strip() else 0.35,
+        evidence_score=0.95 if str(artifact_payload or "").strip() else 0.35,
     )
     if not gate["approved"]:
         return {
@@ -130,19 +208,22 @@ def forge_apprentice_skill(
             "blocked_by_valve": True,
             "title": clean_title,
             "valve_receipt": gate,
+            "license_receipt": license_receipt,
             "error": "; ".join(gate["reasons"]),
         }
 
+    # 3. Compile bit-exact FWSP v2.1 GF(2^8) MDS + int32 O4 Cartridge
     bundle_obj = {
-        "schema": "helm.apprentice.skill_capsule.v1",
+        "schema": "helm.apprentice.skill_capsule.v2",
         "title": clean_title,
         "summary": clean_summary,
         "teacher_brain": str(teacher_brain),
-        "apprentice_brain": "lower_self:qwen3-4b-bf16",
+        "apprentice_brain": "lower_self:qwen3-8b-bf16",
         "category": str(category),
         "precision": "BF16_FULL_PRECISION_ZERO_CPU_QUANTIZATION",
         "created_at_utc": _utc_now(),
         "valve_receipt": gate,
+        "license_receipt": license_receipt,
         "artifact_payload": str(artifact_payload or ""),
     }
     raw_bytes = json.dumps(bundle_obj, sort_keys=True, ensure_ascii=False).encode("utf-8")
@@ -150,13 +231,19 @@ def forge_apprentice_skill(
     if not o4_res.get("bit_exact"):
         return {"ok": False, "error": "fwsp_o4_bit_exact_verification_failed", "o4_receipt": o4_res}
 
+    gf256_res: Dict[str, Any] = {}
+    if hasattr(_ACCEL, "encode_decode_gf256_mds_exact"):
+        gf256_res = _ACCEL.encode_decode_gf256_mds_exact(raw_bytes)
+        if gf256_res and not gf256_res.get("bit_exact"):
+            return {"ok": False, "error": "fwsp_gf256_mds_verification_failed", "gf256_receipt": gf256_res}
+
     cap_id = "apprentice_" + str(o4_res["sha256_in"])[:16]
     record = {
         "capsule_id": cap_id,
         "title": clean_title,
         "summary": clean_summary,
         "teacher_brain": str(teacher_brain),
-        "apprentice_brain": "lower_self:qwen3-4b-bf16",
+        "apprentice_brain": "lower_self:qwen3-8b-bf16",
         "category": str(category),
         "precision": "BF16",
         "cpu_quantization": False,
@@ -164,21 +251,48 @@ def forge_apprentice_skill(
         "bytes": len(raw_bytes),
         "sha256": str(o4_res["sha256_in"]),
         "o4_engine": str(o4_res["engine"]),
+        "o4_dtype": str(o4_res.get("o4_accel_dtype", "int32")),
         "o4_recall_ms": float(o4_res["recall_ms"]),
+        "gf256_mds_verified": bool(gf256_res.get("bit_exact", False)),
+        "gf256_weight_multiplier": float(gf256_res.get("weight_multiplier", 1.0)) if gf256_res else 1.0,
         "bit_exact": True,
         "valve_receipt": gate,
+        "license_receipt": license_receipt,
         "created_at_utc": bundle_obj["created_at_utc"],
     }
 
-    # Register hot in Phase 3 LRU smart cache
+    # 4. Register hot in Phase 3 LRU smart cache
     _CACHE.get_global_lru_cache().stream_load(
         f"qs:{cap_id}",
         title=clean_title,
         category="Quiet-Slot Skill Capsules",
         payload_bytes=raw_bytes,
         sha256=record["sha256"],
-        source="apprentice_forge_bf16",
+        source="apprentice_forge_bf16_v21",
     )
+
+    # 5. Bind into Nested MoE `8 + 100` `k = 1` Router if available
+    moe_reg: Optional[Dict[str, Any]] = None
+    if _MOE is not None:
+        try:
+            router = _MOE.get_global_moe_router()
+            eid = str(target_expert_id or "").strip()
+            if not eid:
+                routed = router.route_query(f"{clean_title} {clean_summary} {category}", top_k=1)
+                eid = str(routed.get("selected_expert_id") or "C2")
+            bf16_pad = raw_bytes if (len(raw_bytes) % 2 == 0) else (raw_bytes + b"\x00")
+            moe_reg = router.store_delta_brain(
+                eid,
+                bf16_pad,
+                teacher_seat_id=str(teacher_brain),
+                explicit_owner_license_clearance=bool(allow_owner_cleared_proprietary),
+                touches_five_mind=bool(touches_five_mind),
+                sparsity_pct=float(proposed_sparsity_pct),
+            )
+            record["moe_expert_id"] = eid
+            record["moe_registered"] = bool(moe_reg.get("ok"))
+        except Exception as _exc:
+            moe_reg = {"ok": False, "error": type(_exc).__name__}
 
     if persist_disk:
         try:
@@ -215,10 +329,12 @@ def forge_apprentice_skill(
         "ok": True,
         "capsule": record,
         "o4_receipt": o4_res,
+        "gf256_receipt": gf256_res,
         "valve_receipt": gate,
+        "license_receipt": license_receipt,
+        "moe_registration": moe_reg,
         "lti_drill_record": lti_res["drill"],
     }
-
 
 
 def _queue_lti_drill_record(
@@ -327,22 +443,18 @@ def list_apprentice_skills() -> List[Dict[str, Any]]:
 
 
 def run_phase3_valve_and_apprentice_verification() -> Dict[str, Any]:
-    """Mandatory Phase 3 tks_meta_valve_controller + Apprentice Forge + O4 Accel + LRU Cache verification suite."""
+    """Mandatory Phase 3 tks_meta_valve_controller + Apprentice Forge + O4/GF(2^8) Accel + LRU Cache verification suite."""
     checks: List[Dict[str, Any]] = []
 
-    # 1) 5_MIND 1-shot overwrite MUST BE BLOCKED
     c1 = evaluate_valve_gate(skill_title="Adversarial 5_MIND Overwrite", target_slot="5_MIND", touches_five_mind=True)
     checks.append({"id": "valve_block_5_mind", "passed": (not c1["approved"]) and any("5_MIND" in r for r in c1["reasons"]), "detail": c1["decision"]})
 
-    # 2) >5% sparsity bloat MUST BE BLOCKED
     c2 = evaluate_valve_gate(skill_title="Bloated 12% Weight Overwrite", proposed_sparsity_pct=12.5)
     checks.append({"id": "valve_block_sparsity_gt_5pct", "passed": (not c2["approved"]) and any("SPARSITY" in r for r in c2["reasons"]), "detail": c2["decision"]})
 
-    # 3) Non-zero forgetting MUST BE BLOCKED
     c3 = evaluate_valve_gate(skill_title="Forgetting Regression", forgetting_delta_pct=0.25)
     checks.append({"id": "valve_block_forgetting", "passed": (not c3["approved"]) and any("FORGETTING" in r for r in c3["reasons"]), "detail": c3["decision"]})
 
-    # 4) Valid BF16 Quiet-Slot Skill Capsule forge MUST SUCCEED with 100% bit-exact O4 receipt
     c4 = forge_apprentice_skill(
         title="Phase 3 Verified UI & Coding Skill",
         summary="On-the-job Apprentice skill forged from Senior Council session under tks_meta_valve_controller.",
@@ -356,7 +468,6 @@ def run_phase3_valve_and_apprentice_verification() -> Dict[str, Any]:
         "detail": (c4.get("capsule") or {}).get("o4_engine", ""),
     })
 
-    # 5) Floating Bubble LRU cache release MUST free exact bytes
     cap_id = (c4.get("capsule") or {}).get("capsule_id", "")
     rel = _CACHE.get_global_lru_cache().release(f"qs:{cap_id}")
     checks.append({

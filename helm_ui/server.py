@@ -5491,7 +5491,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         return JSONResponse(res, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/fwsp_os/vault/media/{item_id}", dependencies=[Depends(_require_owner_auth)])
-    async def api_fwsp_os_vault_media(item_id: str):
+    async def api_fwsp_os_vault_media(item_id: str, request: Request):
         """Owner-authenticated stream of bit-exact FWSP O4 media; active HTML/SVG/JS forced to sandboxed attachment download."""
         import base64 as _b64
         import re as _re
@@ -5546,7 +5546,123 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             mime = "application/octet-stream"
             hdrs["Content-Disposition"] = f'attachment; filename="{clean_id}.bin"'
         from fastapi.responses import Response as _FastAPIResponse
+        total_len = len(raw_bytes)
+        hdrs["Accept-Ranges"] = "bytes"
+        range_hdr = (request.headers.get("range") or request.headers.get("Range") or "").strip()
+        if range_hdr.lower().startswith("bytes="):
+            spec = range_hdr[6:].split(",", 1)[0].strip()
+            parts = spec.split("-", 1)
+            try:
+                if len(parts) != 2:
+                    raise ValueError("bad_range")
+                if parts[0] == "" and parts[1] != "":
+                    suffix = int(parts[1])
+                    if suffix <= 0:
+                        raise ValueError("bad_suffix")
+                    start = max(0, total_len - suffix)
+                    end = total_len - 1
+                else:
+                    start = int(parts[0])
+                    end = int(parts[1]) if parts[1] != "" else (total_len - 1)
+                if start < 0 or end < start or start >= total_len:
+                    return _FastAPIResponse(
+                        content=b"",
+                        status_code=416,
+                        headers={**hdrs, "Content-Range": f"bytes */{total_len}"},
+                    )
+                end = min(end, total_len - 1)
+                chunk = raw_bytes[start : end + 1]
+                hdrs["Content-Range"] = f"bytes {start}-{end}/{total_len}"
+                hdrs["Content-Length"] = str(len(chunk))
+                return _FastAPIResponse(content=chunk, status_code=206, media_type=mime, headers=hdrs)
+            except Exception:
+                return _FastAPIResponse(
+                    content=b"",
+                    status_code=416,
+                    headers={**hdrs, "Content-Range": f"bytes */{total_len}"},
+                )
+        hdrs["Content-Length"] = str(total_len)
         return _FastAPIResponse(content=raw_bytes, media_type=mime, headers=hdrs)
+
+    @app.post("/api/fwsp_os/vault/multipart/init", dependencies=[Depends(_require_owner_auth)])
+    async def api_fwsp_os_vault_multipart_init(request: Request):
+        """Initiate owner-authenticated presigned S3 multipart upload for multi-GB 4K lossless masters."""
+        import re as _re
+        import secrets as _sec
+        body = await request.json()
+        filename = str(body.get("filename") or "master_4k.mp4").strip()[:120]
+        safe_fn = _re.sub(r"[^A-Za-z0-9._-]+", "_", filename) or "master_4k.mp4"
+        mime_type = str(body.get("mime_type") or "video/mp4").strip().lower()
+        total_bytes = max(1, int(body.get("total_bytes") or 0))
+        part_size = max(5 * 1024 * 1024, min(64 * 1024 * 1024, int(body.get("part_size") or 16 * 1024 * 1024)))
+        part_count = max(1, (total_bytes + part_size - 1) // part_size)
+        if part_count > 10000:
+            return JSONResponse({"ok": False, "error": "Exceeds S3 10,000-part limit."}, status_code=400)
+        bucket = os.environ.get("HELM_VAULT_S3_BUCKET", "helm-opt1-autowake-assets-807562639912-usw2").strip()
+        s3_key = f"vault_4k_masters/{_sec.token_hex(8)}_{safe_fn}"
+        # Generate presigned part URLs if boto3 & AWS creds exist; otherwise return deterministic dry-run plan
+        try:
+            import boto3 as _b3
+            s3c = _b3.client("s3", region_name=os.environ.get("AWS_REGION", "us-west-2"))
+            mpu = s3c.create_multipart_upload(Bucket=bucket, Key=s3_key, ContentType=mime_type)
+            upload_id = str(mpu["UploadId"])
+            urls = [
+                s3c.generate_presigned_url(
+                    "upload_part",
+                    Params={"Bucket": bucket, "Key": s3_key, "UploadId": upload_id, "PartNumber": pn},
+                    ExpiresIn=3600,
+                )
+                for pn in range(1, min(part_count, 64) + 1)
+            ]
+            return JSONResponse({
+                "ok": True,
+                "mode": "s3_presigned_multipart",
+                "bucket": bucket,
+                "key": s3_key,
+                "upload_id": upload_id,
+                "part_size": part_size,
+                "part_count": part_count,
+                "presigned_urls": urls,
+                "lossless_policy": "HTTP_206_BYTE_RANGE_ZERO_DIFFUSION",
+            }, headers={"Cache-Control": "no-store"})
+        except Exception as _exc:
+            return JSONResponse({
+                "ok": True,
+                "mode": "plan_only_no_s3_creds",
+                "bucket": bucket,
+                "key": s3_key,
+                "part_size": part_size,
+                "part_count": part_count,
+                "detail": type(_exc).__name__,
+                "lossless_policy": "HTTP_206_BYTE_RANGE_ZERO_DIFFUSION",
+            }, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/fwsp_os/moe/status")
+    async def api_fwsp_os_moe_status():
+        """Read-only telemetry for the Nested Neural OS 8 + 100 = 108 k=1 Cosine-Prototype LoRA-MoE Router."""
+        import helm_nested_moe_router as _MOE
+        return JSONResponse(_MOE.get_global_moe_router().telemetry(), headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/fwsp_os/moe/route", dependencies=[Depends(_require_owner_auth)])
+    async def api_fwsp_os_moe_route(request: Request):
+        import helm_nested_moe_router as _MOE
+        body = await request.json()
+        prompt = str(body.get("prompt") or "")[:2000]
+        top_k = max(1, min(5, int(body.get("top_k") or 1)))
+        res = _MOE.get_global_moe_router().route_query(prompt, top_k=top_k)
+        return JSONResponse(res, headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/fwsp_os/moe/relay", dependencies=[Depends(_require_owner_auth)])
+    async def api_fwsp_os_moe_relay(request: Request):
+        import helm_nested_moe_router as _MOE
+        body = await request.json()
+        raw_steps = list(body.get("steps") or [])
+        stages = [
+            (str(s.get("prompt") or ""), str(s.get("expert_id") or "")) if isinstance(s, dict) else (str(s), "")
+            for s in raw_steps[:8]
+        ]
+        res = _MOE.get_global_moe_router().run_specialist_relay(stages)
+        return JSONResponse(res, headers={"Cache-Control": "no-store"})
 
     # === HELM OS OPTION 1 ALWAYS-ON 24/7 LIVE VOICE & AUTO-WAKE ROUTES END ===
 
@@ -6371,6 +6487,8 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             "unity_eye_receipt_gate",
             "wide_recipe_coprocessor",
             "hierarchy_tier_breakdown",
+            "fwsp_v2",
+            "nested_moe",
             "cognitive_turns_observed",
         )
 

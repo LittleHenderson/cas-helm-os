@@ -123,13 +123,19 @@ class RoleLinkedScoredCapStore:
     def __init__(self, max_bytes: int = 1400) -> None:
         self.max_bytes = int(max_bytes)
         self._records: Dict[Tuple[str, str, str, str], Dict[str, Any]] = {}
+        self._item_bytes: Dict[Tuple[str, str, str, str], int] = {}
+        self._sum_item_bytes = 0
         self._seq = 0
+
+    @staticmethod
+    def _record_byte_len(rec: Dict[str, Any]) -> int:
+        return len(json.dumps(rec, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
 
     def add(self, target: str, kind: str, role: str, ts: str, text: str,
             importance: float = 0.5, turn_id: Optional[int] = None) -> Tuple[str, str, str, str]:
         self._seq += 1
         key = (str(target), str(kind), str(role), str(ts))
-        self._records[key] = {
+        rec = {
             "target": key[0],
             "kind": key[1],
             "role": key[2],
@@ -139,12 +145,23 @@ class RoleLinkedScoredCapStore:
             "turn_id": turn_id,
             "seq": self._seq,
         }
+        old_sz = self._item_bytes.get(key, 0)
+        new_sz = self._record_byte_len(rec)
+        self._records[key] = rec
+        self._item_bytes[key] = new_sz
+        self._sum_item_bytes += (new_sz - old_sz)
         self._enforce_cap()
         return key
 
     def total_bytes(self) -> int:
-        payload = json.dumps(list(self._records.values()), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-        return len(payload.encode("utf-8"))
+        """Exact O(1) serialized UTF-8 byte count matching json.dumps(list(_records.values()), ...)."""
+        n = len(self._records)
+        if n == 0:
+            return 2  # b"[]"
+        if len(self._item_bytes) != n:
+            self._item_bytes = {k: self._record_byte_len(v) for k, v in self._records.items()}
+            self._sum_item_bytes = sum(self._item_bytes.values())
+        return 2 + self._sum_item_bytes + (n - 1)
 
     def _enforce_cap(self) -> None:
         while self._records and self.total_bytes() > self.max_bytes:
@@ -153,6 +170,7 @@ class RoleLinkedScoredCapStore:
                 key=lambda k: (float(self._records[k]["importance"]), int(self._records[k]["seq"])),
             )
             del self._records[victim_key]
+            self._sum_item_bytes = max(0, self._sum_item_bytes - self._item_bytes.pop(victim_key, 0))
 
     def items(self) -> List[Dict[str, Any]]:
         return sorted(self._records.values(), key=lambda r: int(r["seq"]))
@@ -181,7 +199,11 @@ class RoleLinkedScoredCapStore:
         st = cls(max_bytes=int(obj.get("max_bytes", 1400)))
         for rec in obj.get("items", []):
             key = (str(rec["target"]), str(rec["kind"]), str(rec["role"]), str(rec["ts"]))
-            st._records[key] = dict(rec)
+            d = dict(rec)
+            st._records[key] = d
+            sz = st._record_byte_len(d)
+            st._item_bytes[key] = sz
+            st._sum_item_bytes += sz
         st._seq = int(obj.get("seq", len(st._records)))
         st._enforce_cap()
         return st
@@ -246,9 +268,36 @@ def read_cold(path: str) -> List[Dict[str, Any]]:
         return read_cold_bytes(fh.read())
 
 
+def compress_cold_bytes(raw_jsonl: bytes) -> Tuple[bytes, str]:
+    """Losslessly compress cold JSONL transcripts (zstd when available, else zlib level 6) with HMCZ header."""
+    import zlib as _zl
+    try:
+        import zstandard as _zstd  # type: ignore
+        comp = _zstd.ZstdCompressor(level=3).compress(raw_jsonl)
+        return b"HMCZ1" + comp, "zstd"
+    except Exception:
+        comp = _zl.compress(raw_jsonl, level=6)
+        return b"HMCZ2" + comp, "zlib"
+
+
+def decompress_cold_bytes(data: bytes) -> bytes:
+    """Transparently decompress HMCZ/zstd/zlib cold transcripts or pass through legacy plaintext .jsonl."""
+    import zlib as _zl
+    if data.startswith(b"HMCZ1"):
+        import zstandard as _zstd  # type: ignore
+        return _zstd.ZstdDecompressor().decompress(data[5:])
+    if data.startswith(b"HMCZ2"):
+        return _zl.decompress(data[5:])
+    if data.startswith(b"\x28\xb5\x2f\xfd"):
+        import zstandard as _zstd  # type: ignore
+        return _zstd.ZstdDecompressor().decompress(data)
+    return data
+
+
 def read_cold_bytes(data: bytes) -> List[Dict[str, Any]]:
-    """The same, from bytes already in hand (a copy fetched back from the cloud tier)."""
-    return [json.loads(line) for line in data.decode("utf-8").splitlines() if line.strip()]
+    """The same, from bytes already in hand (transparently supporting compressed or legacy plaintext cold copies)."""
+    plain = decompress_cold_bytes(data)
+    return [json.loads(line) for line in plain.decode("utf-8").splitlines() if line.strip()]
 
 
 def content_words(text: str) -> List[str]:
@@ -558,8 +607,19 @@ class Compactor:
                     cubes.append(fid)
         binds = {"cubes": cubes, "coefficients": []}
         # 4. the cold copy first, then its digest
-        cold_path = os.path.join(self.cold_dir, f"{capsule_id}.jsonl")
-        payload = "".join(json.dumps(r, sort_keys=True, ensure_ascii=False) + "\n" for r in records).encode("utf-8")
+        _use_comp = os.environ.get("HELM_COLD_COMPRESS", "1").strip() != "0"
+        plain_payload = "".join(json.dumps(r, sort_keys=True, ensure_ascii=False) + "\n" for r in records).encode("utf-8")
+        if _use_comp and len(plain_payload) >= 256:
+            _comp_payload, _comp_codec = compress_cold_bytes(plain_payload)
+            if len(_comp_payload) < len(plain_payload):
+                payload = _comp_payload
+                cold_path = os.path.join(self.cold_dir, f"{capsule_id}.jsonl.{'zst' if _comp_codec == 'zstd' else 'zlib'}")
+            else:
+                payload = plain_payload
+                cold_path = os.path.join(self.cold_dir, f"{capsule_id}.jsonl")
+        else:
+            payload = plain_payload
+            cold_path = os.path.join(self.cold_dir, f"{capsule_id}.jsonl")
         if dry_run:
             crumb = {"cold_path": cold_path, "sha256": _sha(payload), "turn_ids": turn_ids}
             mass = {"value": len(turn_ids), "confirmed": 0}

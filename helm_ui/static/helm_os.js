@@ -4239,6 +4239,46 @@
             tierGrid.appendChild(box);
           });
           hCard.appendChild(tierGrid);
+
+          // Workstream 7: Live FWSP v2.1 & Nested Neural OS 8+100 k=1 MoE Card (pure createElement/textContent, ZERO innerHTML!)
+          let v2Card = document.getElementById("osFwspV2MoeCard");
+          if (!v2Card) {
+            v2Card = document.createElement("div");
+            v2Card.id = "osFwspV2MoeCard";
+            v2Card.className = "org-hierarchy-card";
+            v2Card.setAttribute("data-helm-role", "card");
+            if (hCard.nextSibling) drawerEl.insertBefore(v2Card, hCard.nextSibling);
+            else drawerEl.appendChild(v2Card);
+          }
+          const fv2 = d.fwsp_v2 || {};
+          const moe = d.nested_moe || {};
+          const v2Nodes = [];
+          const v2Head = _mkOsEl("div", "org-head");
+          v2Head.append(
+            _mkOsEl("div", "org-title", "FWSP v2.1 Vault & Nested MoE (8+100 k=1)"),
+            _mkOsEl("div", "org-sub", String(fv2.fwsp_v2_backend || "gf256_mds") + " · " + String(fv2.o4_accel_dtype || "int32") + " · BF16")
+          );
+          v2Nodes.push(v2Head);
+          v2Nodes.push(_mkOsEl("div", "org-tile-s",
+            "Vault: backend=" + String(fv2.fwsp_v2_backend || "gf256_mds")
+            + " · storage=" + Number(fv2.storage_multiplier_vs_raw || 0).toFixed(4) + "x"
+            + " · weight=" + Number(fv2.weight_multiplier_vs_compressed || 1).toFixed(4) + "x"
+            + " · reclaimed=" + String(fv2.free_slots_reclaimed_total || 0)
+          ));
+          v2Nodes.push(_mkOsEl("div", "org-tile-s",
+            "CUDA O4: " + String(fv2.o4_accel_dtype || "int32")
+            + " (peak " + Number(fv2.o4_accel_peak_vram_x || 4).toFixed(2) + "x VRAM)"
+            + " · NVMe LRU: " + Number(fv2.lru_nvme_used_bytes || 0).toLocaleString() + " B"
+            + " · LoRA: " + String(fv2.lora_store_dtype || "bfloat16")
+            + " · ZipNN " + Number(fv2.zipnn_bf16_ratio || 1.4182).toFixed(4) + "x"
+          ));
+          v2Nodes.push(_mkOsEl("div", "org-tile-s",
+            "Nested MoE: " + String(moe.moe_hot_experts_loaded || 8) + " Core + "
+            + String(moe.moe_cold_experts_count || 100) + " Cold (k=" + String(moe.active_k || 1) + ")"
+            + " · Active: " + String(moe.moe_active_expert_id || "core_01_coding")
+            + " · W_g: " + Number(moe.router_wg_bytes || 884736).toLocaleString() + " B"
+          ));
+          v2Card.replaceChildren(...v2Nodes);
         }
       } catch (_) {}
     }

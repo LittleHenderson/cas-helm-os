@@ -1,10 +1,13 @@
-"""helm_fwsp_lru_stream_cache.py -- On-Demand NVMe/S3 Streaming + LRU Smart Cache for 24 GB BF16 L4 GPU.
+"""helm_fwsp_lru_stream_cache.py -- On-Demand NVMe/S3 Streaming + Enforced-Quota LRU Smart Cache (FWSP v2.1).
 
-Enables unlimited full-precision FWSP Cartridges and Quiet-Slot Skill Capsules without exhausting
-24 GB GPU VRAM: streams active assets from S3 -> NVMe -> GPU/RAM on double-tap launch, evicts
-coldest items strictly by LRU when budget fills, and releases active memory immediately when the
-user clicks Close or Close All in the Floating HELM OS Bubble.
-Zero CPU quantization; strictly full-precision BF16 / exact O4 bytes.
+Enables unlimited full-precision FWSP v2.1 Cartridges and Quiet-Slot Skill Capsules without exhausting
+24 GB GPU VRAM or local NVMe disk:
+  - Enforces BOTH `max_active_bytes` (auto-capped to free_vram - 2 GiB on CUDA when default) AND
+    `max_nvme_bytes` (24 GiB warm NVMe cap, actively unlinking evicted `.bin` files from disk).
+  - Guards single items > `max_active_bytes` so one oversized object never wipes the entire hot cache.
+  - Drops all Python/tensor references BEFORE calling `torch.cuda.empty_cache()`.
+  - Exposes `lru_nvme_used_bytes`, `nvme_evictions`, and `nvme_files_unlinked` in `status()`.
+Zero CPU quantization; strictly full-precision BF16 / exact O4 / GF(2^8) bytes.
 """
 from __future__ import annotations
 
@@ -22,28 +25,77 @@ try:
 except Exception:  # pragma: no cover
     _TORCH = None  # type: ignore
 
+DEFAULT_MAX_ACTIVE_BYTES = 4 * 1024 * 1024 * 1024      # 4 GiB hot tier on 24 GB L4 GPU
+DEFAULT_MAX_NVME_BYTES = 24 * 1024 * 1024 * 1024       # 24 GiB warm NVMe tier (25,769,803,776 B)
+CUDA_VRAM_HEADROOM_BYTES = 2 * 1024 * 1024 * 1024      # Reserve >= 2 GiB CUDA headroom
+
+
+def _auto_cuda_active_budget(requested_bytes: int) -> int:
+    if _TORCH is None or getattr(_TORCH, "cuda", None) is None or not _TORCH.cuda.is_available():
+        return requested_bytes
+    try:
+        free_b, _total_b = _TORCH.cuda.mem_get_info(0)
+        safe_cap = max(256 * 1024 * 1024, int(free_b) - CUDA_VRAM_HEADROOM_BYTES)
+        return min(requested_bytes, safe_cap)
+    except Exception:
+        return requested_bytes
+
 
 class FWSPLRUStreamCache:
-    """Thread-safe byte-budgeted LRU smart cache with NVMe backing and Floating Bubble release hooks."""
+    """Thread-safe byte-budgeted LRU smart cache with enforced NVMe disk quota and Floating Bubble release hooks."""
 
     def __init__(
         self,
         *,
-        max_active_bytes: int = 4 * 1024 * 1024 * 1024,  # 4 GiB hot cartridge/capsule tier on 24 GB L4 GPU
-        max_nvme_bytes: int = 24 * 1024 * 1024 * 1024,   # 24 GiB local NVMe warm tier
+        max_active_bytes: int = DEFAULT_MAX_ACTIVE_BYTES,
+        max_nvme_bytes: int = DEFAULT_MAX_NVME_BYTES,
         nvme_dir: Optional[Path] = None,
+        auto_size_vram: bool = True,
     ) -> None:
         self._lock = threading.Lock()
-        self.max_active_bytes = max(1_048_576, int(max_active_bytes))
-        self.max_nvme_bytes = max(self.max_active_bytes, int(max_nvme_bytes))
-        self.nvme_dir = nvme_dir or (Path(tempfile.gettempdir()) / "helm_fwsp_lru_cache")
+        req_active = max(1024, int(max_active_bytes))
+        if auto_size_vram and req_active == DEFAULT_MAX_ACTIVE_BYTES:
+            req_active = _auto_cuda_active_budget(req_active)
+        self.max_active_bytes = req_active
+        self.max_nvme_bytes = max(1024, int(max_nvme_bytes))
+        self.nvme_dir = Path(nvme_dir) if nvme_dir is not None else (Path(tempfile.gettempdir()) / "helm_fwsp_lru_cache")
         self._active: "OrderedDict[str, Dict[str, Any]]" = OrderedDict()
+        self._nvme_files: "OrderedDict[str, Dict[str, Any]]" = OrderedDict()
         self._active_bytes = 0
+        self._nvme_bytes = 0
         self._hits = 0
         self._misses = 0
         self._evictions = 0
+        self._nvme_evictions = 0
+        self._nvme_files_unlinked = 0
         self._releases = 0
         self._bytes_freed_total = 0
+
+    def _unlink_nvme_entry_locked(self, iid: str) -> int:
+        nrec = self._nvme_files.pop(iid, None)
+        if nrec is None:
+            return 0
+        nb = int(nrec.get("bytes") or 0)
+        self._nvme_bytes = max(0, self._nvme_bytes - nb)
+        p_str = str(nrec.get("path") or "")
+        if p_str:
+            try:
+                p = Path(p_str)
+                if p.exists():
+                    p.unlink()
+                    self._nvme_files_unlinked += 1
+            except Exception as _exc:
+                _ = type(_exc).__name__
+        return nb
+
+    def _evict_nvme_if_needed_locked(self, incoming_bytes: int) -> List[str]:
+        evicted_nvme: List[str] = []
+        while self._nvme_files and (self._nvme_bytes + incoming_bytes > self.max_nvme_bytes):
+            old_id = next(iter(self._nvme_files.keys()))
+            self._unlink_nvme_entry_locked(old_id)
+            self._nvme_evictions += 1
+            evicted_nvme.append(old_id)
+        return evicted_nvme
 
     def _evict_if_needed(self, incoming_bytes: int) -> List[str]:
         evicted: List[str] = []
@@ -53,6 +105,9 @@ class FWSPLRUStreamCache:
             self._active_bytes = max(0, self._active_bytes - b)
             self._evictions += 1
             self._bytes_freed_total += b
+            # Release any attached tensor/buffer references immediately
+            old_rec.pop("_tensor_ref", None)
+            old_rec.clear()
             evicted.append(old_id)
         return evicted
 
@@ -67,6 +122,7 @@ class FWSPLRUStreamCache:
         sha256: str = "",
         source: str = "s3_nvme_stream",
         persist_nvme: bool = False,
+        tensor_ref: Any = None,
     ) -> Dict[str, Any]:
         iid = str(item_id or "").strip()
         if not iid:
@@ -77,11 +133,26 @@ class FWSPLRUStreamCache:
         now = time.time()
 
         with self._lock:
+            # Guard against single item larger than max_active_bytes wiping the whole hot tier
+            if sz > self.max_active_bytes:
+                return {
+                    "ok": False,
+                    "error": "item_exceeds_max_active_bytes",
+                    "item_id": iid,
+                    "bytes": sz,
+                    "max_active_bytes": self.max_active_bytes,
+                    "active_items": len(self._active),
+                    "active_bytes": self._active_bytes,
+                    "hint": "Use HTTP 206 byte-range streaming for assets larger than hot cache tier.",
+                }
+
             if iid in self._active:
                 rec = self._active.pop(iid)
                 rec["last_access_ts"] = now
                 rec["access_count"] = int(rec.get("access_count", 0)) + 1
                 self._active[iid] = rec
+                if iid in self._nvme_files:
+                    self._nvme_files.move_to_end(iid)
                 self._hits += 1
                 return {
                     "ok": True,
@@ -91,22 +162,30 @@ class FWSPLRUStreamCache:
                     "sha256": str(rec["sha256"]),
                     "active_items": len(self._active),
                     "active_bytes": self._active_bytes,
+                    "lru_nvme_used_bytes": self._nvme_bytes,
                 }
 
             self._misses += 1
             evicted = self._evict_if_needed(sz)
             nvme_path = ""
+            nvme_evicted: List[str] = []
             if persist_nvme and raw:
-                try:
-                    self.nvme_dir.mkdir(parents=True, exist_ok=True)
-                    safe_name = hashlib.sha256(iid.encode("utf-8")).hexdigest()[:24] + ".bin"
-                    p = self.nvme_dir / safe_name
-                    p.write_bytes(raw)
-                    nvme_path = str(p)
-                except Exception:
-                    nvme_path = ""
+                if len(raw) <= self.max_nvme_bytes:
+                    try:
+                        if iid in self._nvme_files:
+                            self._unlink_nvme_entry_locked(iid)
+                        nvme_evicted = self._evict_nvme_if_needed_locked(len(raw))
+                        self.nvme_dir.mkdir(parents=True, exist_ok=True)
+                        safe_name = hashlib.sha256(iid.encode("utf-8")).hexdigest()[:24] + ".bin"
+                        p = self.nvme_dir / safe_name
+                        p.write_bytes(raw)
+                        nvme_path = str(p)
+                        self._nvme_files[iid] = {"path": nvme_path, "bytes": len(raw), "written_ts": now}
+                        self._nvme_bytes += len(raw)
+                    except Exception:
+                        nvme_path = ""
 
-            rec = {
+            rec: Dict[str, Any] = {
                 "item_id": iid,
                 "title": str(title or iid),
                 "category": str(category or "FWSP Cartridge"),
@@ -119,23 +198,29 @@ class FWSPLRUStreamCache:
                 "last_access_ts": now,
                 "access_count": 1,
             }
+            if tensor_ref is not None:
+                rec["_tensor_ref"] = tensor_ref
             self._active[iid] = rec
             self._active_bytes += sz
             return {
                 "ok": True,
                 "cache_hit": False,
                 "evicted": evicted,
+                "nvme_evicted": nvme_evicted,
                 "item_id": iid,
                 "bytes": sz,
                 "sha256": digest,
+                "nvme_path": nvme_path,
                 "active_items": len(self._active),
                 "active_bytes": self._active_bytes,
+                "lru_nvme_used_bytes": self._nvme_bytes,
             }
 
-    def release(self, item_id: str) -> Dict[str, Any]:
+    def release(self, item_id: str, *, unlink_nvme: bool = True) -> Dict[str, Any]:
         """Cleanly release an app/cartridge/capsule cache slot when closed from the Floating HELM Bubble."""
         iid = str(item_id or "").strip()
         freed = 0
+        nvme_freed = 0
         found = False
         with self._lock:
             rec = self._active.pop(iid, None)
@@ -145,6 +230,12 @@ class FWSPLRUStreamCache:
                 self._active_bytes = max(0, self._active_bytes - freed)
                 self._releases += 1
                 self._bytes_freed_total += freed
+                # Explicitly release references BEFORE empty_cache()
+                rec.pop("_tensor_ref", None)
+                rec.clear()
+                del rec
+            if unlink_nvme and iid in self._nvme_files:
+                nvme_freed = self._unlink_nvme_entry_locked(iid)
         cuda_cleared = False
         if _TORCH is not None and getattr(_TORCH, "cuda", None) is not None and _TORCH.cuda.is_available():
             try:
@@ -157,19 +248,28 @@ class FWSPLRUStreamCache:
             "released": found,
             "item_id": iid,
             "freed_bytes": freed,
+            "nvme_freed_bytes": nvme_freed,
             "cuda_cache_cleared": cuda_cleared,
             "active_items": len(self._active),
             "active_bytes": self._active_bytes,
+            "lru_nvme_used_bytes": self._nvme_bytes,
         }
 
-    def release_all(self) -> Dict[str, Any]:
+    def release_all(self, *, unlink_nvme: bool = True) -> Dict[str, Any]:
         with self._lock:
             cnt = len(self._active)
             freed = self._active_bytes
+            for rec in self._active.values():
+                rec.pop("_tensor_ref", None)
+                rec.clear()
             self._active.clear()
             self._active_bytes = 0
             self._releases += cnt
             self._bytes_freed_total += freed
+            nvme_freed = 0
+            if unlink_nvme:
+                for iid in list(self._nvme_files.keys()):
+                    nvme_freed += self._unlink_nvme_entry_locked(iid)
         cuda_cleared = False
         if _TORCH is not None and getattr(_TORCH, "cuda", None) is not None and _TORCH.cuda.is_available():
             try:
@@ -181,9 +281,11 @@ class FWSPLRUStreamCache:
             "ok": True,
             "released_count": cnt,
             "freed_bytes": freed,
+            "nvme_freed_bytes": nvme_freed,
             "cuda_cache_cleared": cuda_cleared,
             "active_items": 0,
             "active_bytes": 0,
+            "lru_nvme_used_bytes": self._nvme_bytes,
         }
 
     def status(self) -> Dict[str, Any]:
@@ -216,10 +318,14 @@ class FWSPLRUStreamCache:
                 "active_items_count": len(items),
                 "active_bytes": self._active_bytes,
                 "max_active_bytes": self.max_active_bytes,
+                "lru_nvme_used_bytes": self._nvme_bytes,
+                "nvme_files_count": len(self._nvme_files),
                 "max_nvme_bytes": self.max_nvme_bytes,
                 "hits": self._hits,
                 "misses": self._misses,
                 "evictions": self._evictions,
+                "nvme_evictions": self._nvme_evictions,
+                "nvme_files_unlinked": self._nvme_files_unlinked,
                 "releases": self._releases,
                 "bytes_freed_total": self._bytes_freed_total,
                 "gpu_name": gpu_name,
@@ -227,8 +333,6 @@ class FWSPLRUStreamCache:
                 "gpu_vram_allocated_bytes": gpu_vram_alloc,
                 "items": items,
             }
-
-
 
     def stream_load_sleep_bank(
         self,
@@ -265,7 +369,7 @@ class FWSPLRUStreamCache:
         sha256: str = "",
         persist_nvme: bool = False,
     ) -> Dict[str, Any]:
-        """Stream a Grade-tagged 100.000000% bit-exact FWSP O4 Cartridge via S3 -> NVMe -> GPU LRU."""
+        """Stream a Grade-tagged 100.000000% bit-exact FWSP v2.1 Cartridge via S3 -> NVMe -> GPU LRU."""
         item_id = f"grade_{int(grade)}:{cartridge_id}"
         return self.stream_load(
             item_id,
@@ -277,6 +381,7 @@ class FWSPLRUStreamCache:
             source="s3_nvme_grade_cartridge_stream",
             persist_nvme=persist_nvme,
         )
+
 
 _GLOBAL_LRU_CACHE: Optional[FWSPLRUStreamCache] = None
 

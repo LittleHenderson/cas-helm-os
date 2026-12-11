@@ -86,6 +86,19 @@ ALLOWLISTED_OPEN_MODELS: Dict[str, Dict[str, Any]] = {
         "min_vram_gb": 22,
         "validated_verdict": "VALIDATED_GOLD_MAJORITY (F2-v4 79.4444% mean / 94.1667% peak, +0.00 pp drift)",
     },
+    "Qwen/Qwen3-8B": {
+        "model_id": "Qwen/Qwen3-8B",
+        "short_name": "Qwen3-8B",
+        "family": "Qwen3ForCausalLM",
+        "total_params": 8190735360,
+        "num_layers": 36,
+        "hidden_size": 4096,
+        "target_cols": 195,
+        "exact_weight_budget": 798720,
+        "sparsity_pct": 0.009751505388741428,
+        "min_vram_gb": 24,
+        "validated_verdict": "ACTIVE_GRADE_1_BF16_L4_GPU (195 cols x 4096 = 798,720 weights = 0.009752% <= 5.0% cap)",
+    },
     "Qwen/Qwen3-14B": {
         "model_id": "Qwen/Qwen3-14B",
         "short_name": "Qwen3-14B",
@@ -1332,3 +1345,47 @@ class MaskedBF16ExpertBankRegistry:
             "f3_saturation_triggered": self.fill_percentages().get("f3_slow_longterm", 0.0) >= 75.0,
             "state_sha256": self.state_sha256(),
         }
+
+
+def pack_quiet_slot_mask_combinadic(
+    selected_cols: Sequence[int],
+    total_cols: int,
+    *,
+    signs: Optional[Sequence[int]] = None,
+) -> Dict[str, Any]:
+    """Information-theoretically tight C(K, M) combinadic encoding for sparse Quiet-Slot column masks."""
+    import struct as _st
+    import helm_fwsp_v2_primitives as _V2P
+
+    cols = sorted(set(int(c) for c in selected_cols))
+    enc = _V2P.combinadic_encode_indices(cols, int(total_cols), signs=signs)
+    has_signs = 1 if signs is not None else 0
+    blob = b"HQSC" + _st.pack("<IIB", int(total_cols), len(cols), has_signs) + enc["packed_bytes"]
+    return {
+        "ok": True,
+        "total_cols": int(total_cols),
+        "selected_count": len(cols),
+        "packed_bytes": len(blob),
+        "raw_packed_bytes": int(enc["packed_nbytes"]),
+        "raw_uint16_nbytes": int(enc["raw_uint16_nbytes"]),
+        "savings_pct": float(enc["saved_pct"]),
+        "sha256": hashlib.sha256(blob).hexdigest(),
+        "blob": blob,
+    }
+
+
+def unpack_quiet_slot_mask_combinadic(blob: bytes) -> Dict[str, Any]:
+    """Exact bit-for-bit decode of a C(K, M) combinadic Quiet-Slot column mask."""
+    import struct as _st
+    import helm_fwsp_v2_primitives as _V2P
+
+    if len(blob) < 13 or blob[:4] != b"HQSC":
+        raise ValueError("Invalid combinadic Quiet-Slot mask magic")
+    total_cols, m_count, has_signs = _st.unpack("<IIB", blob[4:13])
+    cols, signs = _V2P.combinadic_decode_indices(blob[13:], int(total_cols), int(m_count), has_signs=bool(has_signs))
+    return {
+        "ok": True,
+        "selected_cols": cols,
+        "total_cols": int(total_cols),
+        "signs": signs,
+    }

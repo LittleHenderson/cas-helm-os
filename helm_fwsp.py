@@ -948,6 +948,39 @@ def _fast_exact_top_r_svd(mat: Any, rank: int) -> Tuple[Any, Any, Any, float]:
     return U_r, S_r, Vh_r, float(min(1.0, kept_e / max(tot_e, 1e-12)))
 
 
+def _resolve_lora_store_dtype(torch_mod: Any, store_dtype: str) -> Any:
+    dt = str(store_dtype or "bfloat16").strip().lower()
+    if dt in ("bfloat16", "bf16"):
+        return torch_mod.bfloat16
+    if dt in ("float32", "fp32"):
+        return torch_mod.float32
+    if dt in ("float16", "fp16"):
+        return torch_mod.float16
+    raise ValueError(f"Unsupported store_dtype={store_dtype!r} (allowed: bfloat16, float32, float16)")
+
+
+def _choose_adaptive_rank(S_r: Any, *, max_rank: int, target_energy: Optional[float], min_rank: int = 4) -> Tuple[int, float]:
+    n_sv = int(S_r.shape[0])
+    if n_sv == 0:
+        return 1, 1.0
+    s2 = S_r.float() * S_r.float()
+    tot = float(s2.sum().item())
+    if tot <= 1e-18:
+        return min(max(1, int(min_rank)), max_rank, n_sv), 1.0
+    if target_energy is None or float(target_energy) >= 1.0:
+        r_sel = min(int(max_rank), n_sv)
+        kept = float(s2[:r_sel].sum().item())
+        return r_sel, kept / tot
+    cum = s2.cumsum(0) / tot
+    hits = (cum >= float(target_energy)).nonzero(as_tuple=False)
+    r_raw = int(hits[0].item()) + 1 if int(hits.numel()) > 0 else n_sv
+    # Align up to multiple of 4 for CUDA tensor-core efficiency without exceeding max_rank
+    r_aligned = ((max(int(min_rank), r_raw) + 3) // 4) * 4
+    r_sel = min(int(max_rank), n_sv, max(1, r_aligned))
+    kept = float(s2[:r_sel].sum().item())
+    return r_sel, kept / tot
+
+
 def pack_layer_deltas_to_lora_sd(
     layer_idx: int,
     solved_layer: Dict[str, Any],
@@ -956,22 +989,39 @@ def pack_layer_deltas_to_lora_sd(
     *,
     rank: int = 48,
     device: str = "cuda",
+    store_dtype: str = "bfloat16",
+    target_energy: Optional[float] = 0.999,
+    min_rank: int = 4,
+    rank_pattern_out: Optional[Dict[str, int]] = None,
+    alpha_pattern_out: Optional[Dict[str, int]] = None,
 ) -> None:
-    """SVD-pack ONE solved layer's 7 projections directly into a PEFT LoRA state_dict on CPU (~10 MB/layer)."""
+    """SVD-pack ONE solved layer's projections into native BF16 PEFT LoRA with optional adaptive rank_pattern."""
     torch = _require_torch()
+    out_dtype = _resolve_lora_store_dtype(torch, store_dtype)
     with torch.no_grad():
         for proj, dW in solved_layer.items():
             sub = "self_attn" if proj in ("q_proj", "k_proj", "v_proj", "o_proj") else "mlp"
             mat = dW.to(device=device, dtype=torch.float32)
             U_r, S_r, Vh_r, e_ratio = _fast_exact_top_r_svd(mat, rank=rank)
+            if rank_pattern_out is not None and target_energy is not None:
+                r_keep, sub_e = _choose_adaptive_rank(S_r, max_rank=rank, target_energy=target_energy, min_rank=min_rank)
+                U_r = U_r[:, :r_keep]
+                S_r = S_r[:r_keep]
+                Vh_r = Vh_r[:r_keep, :]
+                e_ratio = float(e_ratio) * float(sub_e)
             r_eff = int(S_r.shape[0])
             energies_out.append(e_ratio)
             sqrt_s = torch.sqrt(S_r.clamp_min(0.0))
-            B = (U_r * sqrt_s.unsqueeze(0)).to("cpu", dtype=torch.float32).contiguous()
-            A = (sqrt_s.unsqueeze(1) * Vh_r).to("cpu", dtype=torch.float32).contiguous()
-            if r_eff < rank:
-                B_pad = torch.zeros((B.shape[0], rank), dtype=torch.float32)
-                A_pad = torch.zeros((rank, A.shape[1]), dtype=torch.float32)
+            B = (U_r * sqrt_s.unsqueeze(0)).to("cpu", dtype=out_dtype).contiguous()
+            A = (sqrt_s.unsqueeze(1) * Vh_r).to("cpu", dtype=out_dtype).contiguous()
+            pat_key = f"model.layers.{int(layer_idx)}.{sub}.{proj}"
+            if rank_pattern_out is not None:
+                rank_pattern_out[pat_key] = r_eff
+                if alpha_pattern_out is not None:
+                    alpha_pattern_out[pat_key] = r_eff
+            elif r_eff < rank:
+                B_pad = torch.zeros((B.shape[0], rank), dtype=out_dtype)
+                A_pad = torch.zeros((rank, A.shape[1]), dtype=out_dtype)
                 B_pad[:, :r_eff] = B
                 A_pad[:r_eff, :] = A
                 B, A = B_pad, A_pad
@@ -985,17 +1035,22 @@ def save_peft_lora_sd(
     energies: Sequence[float],
     *,
     out_dir: Path,
-    base_model_id: str = "Qwen/Qwen3-4B-Instruct-2507",
+    base_model_id: str = "Qwen/Qwen3-8B",
     rank: int = 48,
+    rank_pattern: Optional[Dict[str, int]] = None,
+    alpha_pattern: Optional[Dict[str, int]] = None,
+    store_dtype: str = "bfloat16",
 ) -> Dict[str, Any]:
-    """Save an already-packed PEFT LoRA state_dict + adapter_config.json to disk."""
+    """Save an already-packed native BF16 PEFT LoRA state_dict + adapter_config.json (with adaptive rank_pattern)."""
     from safetensors.torch import save_file
 
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     save_file(sd, str(out_dir / "adapter_model.safetensors"))
+    rp = {str(k): int(v) for k, v in (rank_pattern or {}).items()}
+    ap = {str(k): int(v) for k, v in (alpha_pattern or rp).items()}
     cfg = {
-        "alpha_pattern": {},
+        "alpha_pattern": ap,
         "auto_mapping": None,
         "base_model_name_or_path": str(base_model_id),
         "bias": "none",
@@ -1007,7 +1062,7 @@ def save_peft_lora_sd(
         "modules_to_save": None,
         "peft_type": "LORA",
         "r": int(rank),
-        "rank_pattern": {},
+        "rank_pattern": rp,
         "revision": None,
         "target_modules": list(LINEAR_PROJ_FAMILIES),
         "task_type": "CAUSAL_LM",
@@ -1016,11 +1071,99 @@ def save_peft_lora_sd(
     return {
         "out_dir": str(out_dir),
         "rank": int(rank),
+        "store_dtype": str(store_dtype),
+        "adaptive_ranks_count": len(rp),
         "projections_packed": len(energies),
         "mean_svd_energy_retained": float(sum(energies) / max(len(energies), 1)),
         "min_svd_energy_retained": float(min(energies) if energies else 0.0),
         "safetensors_bytes": int((out_dir / "adapter_model.safetensors").stat().st_size),
     }
+
+
+def zipnn_pack_lora_sd(sd: Dict[str, Any]) -> Dict[str, Any]:
+    """Lossless ZipNN exponent-split archival for native BF16 PEFT LoRA state_dict (100% bit-exact, 0 quantization)."""
+    import struct as _st
+    import helm_fwsp_v2_primitives as _V2P
+
+    torch = _require_torch()
+    entries: List[Dict[str, Any]] = []
+    raw_chunks: List[bytes] = []
+    bf16_raw_total = 0
+    for k in sorted(sd.keys()):
+        t = sd[k].detach().to("cpu").contiguous()
+        is_bf16 = (t.dtype == torch.bfloat16)
+        if is_bf16:
+            raw = bytes(t.view(torch.uint16).numpy().tobytes())
+            bf16_raw_total += len(raw)
+        else:
+            raw = bytes(t.numpy().tobytes())
+        entries.append({
+            "key": str(k),
+            "shape": [int(x) for x in t.shape],
+            "dtype": str(t.dtype).replace("torch.", ""),
+            "nbytes": len(raw),
+            "is_bf16": is_bf16,
+        })
+        raw_chunks.append(raw)
+
+    all_raw = b"".join(raw_chunks)
+    raw_sha = hashlib.sha256(all_raw).hexdigest()
+    meta_bytes = json.dumps({"schema": "helm.fwsp.zipnn_lora/1", "raw_sha256": raw_sha, "entries": entries}, sort_keys=True).encode("utf-8")
+    if bf16_raw_total == len(all_raw) and (len(all_raw) % 2 == 0):
+        zp_info = _V2P.zipnn_pack_bf16_bytes(all_raw)
+        packed_body = zp_info["packed_bytes"]
+        codec = "zipnn_bf16_lossless"
+    else:
+        comp_body, codec = _V2P.entropy_gated_compress(all_raw)
+        packed_body = comp_body
+    blob = b"HZNN" + _st.pack("<I", len(meta_bytes)) + meta_bytes + packed_body
+    ratio = float(len(all_raw)) / float(max(1, len(blob)))
+    return {
+        "ok": True,
+        "codec": codec,
+        "raw_bytes": len(all_raw),
+        "packed_bytes": len(blob),
+        "zipnn_bf16_ratio": round(ratio, 4),
+        "raw_sha256": raw_sha,
+        "blob": blob,
+    }
+
+
+def zipnn_unpack_lora_sd(blob: bytes) -> Dict[str, Any]:
+    """Bit-exact restore of a ZipNN-packed BF16 PEFT LoRA state_dict with SHA-256 verification."""
+    import struct as _st
+    import numpy as _np
+    import helm_fwsp_v2_primitives as _V2P
+
+    torch = _require_torch()
+    if len(blob) < 8 or blob[:4] != b"HZNN":
+        raise ValueError("Invalid ZipNN LoRA container magic")
+    meta_len = _st.unpack("<I", blob[4:8])[0]
+    meta = json.loads(blob[8 : 8 + meta_len].decode("utf-8"))
+    body = blob[8 + meta_len :]
+    if body.startswith(b"ZNNBF16\x01"):
+        all_raw, _shape = _V2P.zipnn_unpack_bf16_bytes(body)
+    else:
+        all_raw = _V2P.entropy_gated_decompress(body, "zlib")
+    got_sha = hashlib.sha256(all_raw).hexdigest()
+    if got_sha != str(meta.get("raw_sha256") or ""):
+        raise ValueError("ZipNN LoRA SHA-256 verification mismatch")
+    sd: Dict[str, Any] = {}
+    off = 0
+    for ent in meta["entries"]:
+        nb = int(ent["nbytes"])
+        sl = all_raw[off : off + nb]
+        off += nb
+        shape = tuple(int(x) for x in ent["shape"])
+        if ent.get("is_bf16") or ent.get("dtype") == "bfloat16":
+            u16 = _np.frombuffer(sl, dtype=_np.uint16).copy()
+            sd[ent["key"]] = torch.from_numpy(u16).view(torch.bfloat16).reshape(shape).contiguous()
+        else:
+            dt = getattr(torch, str(ent["dtype"]), torch.float32)
+            np_dt = _np.float32 if dt == torch.float32 else _np.float16
+            arr = _np.frombuffer(sl, dtype=np_dt).copy()
+            sd[ent["key"]] = torch.from_numpy(arr).reshape(shape).contiguous()
+    return sd
 
 
 def extract_lora_weight_deltas_from_safetensors(
@@ -1265,18 +1408,25 @@ def pack_deltas_to_peft_lora_svd(
     full_deltas: Dict[str, Any],
     *,
     out_dir: Path,
-    base_model_id: str = "Qwen/Qwen3-4B-Instruct-2507",
+    base_model_id: str = "Qwen/Qwen3-8B",
     rank: int = 48,
     device: str = "cuda",
+    store_dtype: str = "bfloat16",
+    target_energy: Optional[float] = 0.999,
+    min_rank: int = 4,
+    emit_zipnn: bool = False,
 ) -> Dict[str, Any]:
-    """Post-hoc Frobenius SVD_r approximation (Table 3) packing DeltaW_l* into a drop-in PEFT LoRA cartridge."""
+    """Post-hoc Frobenius SVD_r packing DeltaW_l* into native BF16 adaptive-rank PEFT LoRA (+ optional ZipNN archive)."""
     torch = _require_torch()
     from safetensors.torch import save_file
 
+    out_dtype = _resolve_lora_store_dtype(torch, store_dtype)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     sd: Dict[str, Any] = {}
     energies: List[float] = []
+    rank_pattern: Dict[str, int] = {}
+    alpha_pattern: Dict[str, int] = {}
 
     with torch.no_grad():
         for key, dW in sorted(full_deltas.items()):
@@ -1285,28 +1435,23 @@ def pack_deltas_to_peft_lora_svd(
             sub = "self_attn" if proj in ("q_proj", "k_proj", "v_proj", "o_proj") else "mlp"
             mat = dW.to(device=device, dtype=torch.float32)
             U, S, Vh = torch.linalg.svd(mat, full_matrices=False)
-            r_eff = min(int(rank), int(S.shape[0]))
-            tot_e = float((S * S).sum().item())
-            kept_e = float((S[:r_eff] * S[:r_eff]).sum().item())
-            energies.append(kept_e / max(tot_e, 1e-12))
+            r_eff, e_kept = _choose_adaptive_rank(S, max_rank=rank, target_energy=target_energy, min_rank=min_rank)
+            energies.append(e_kept)
 
             sqrt_s = torch.sqrt(S[:r_eff].clamp_min(0.0))
-            B = (U[:, :r_eff] * sqrt_s.unsqueeze(0)).to("cpu", dtype=torch.float32).contiguous()
-            A = (sqrt_s.unsqueeze(1) * Vh[:r_eff, :]).to("cpu", dtype=torch.float32).contiguous()
-            if r_eff < rank:
-                B_pad = torch.zeros((B.shape[0], rank), dtype=torch.float32)
-                A_pad = torch.zeros((rank, A.shape[1]), dtype=torch.float32)
-                B_pad[:, :r_eff] = B
-                A_pad[:r_eff, :] = A
-                B, A = B_pad, A_pad
+            B = (U[:, :r_eff] * sqrt_s.unsqueeze(0)).to("cpu", dtype=out_dtype).contiguous()
+            A = (sqrt_s.unsqueeze(1) * Vh[:r_eff, :]).to("cpu", dtype=out_dtype).contiguous()
 
+            pat_key = f"model.layers.{l_idx}.{sub}.{proj}"
+            rank_pattern[pat_key] = r_eff
+            alpha_pattern[pat_key] = r_eff
             prefix = f"base_model.model.model.layers.{l_idx}.{sub}.{proj}"
             sd[f"{prefix}.lora_A.weight"] = A
             sd[f"{prefix}.lora_B.weight"] = B
 
     save_file(sd, str(out_dir / "adapter_model.safetensors"))
     cfg = {
-        "alpha_pattern": {},
+        "alpha_pattern": alpha_pattern,
         "auto_mapping": None,
         "base_model_name_or_path": str(base_model_id),
         "bias": "none",
@@ -1318,20 +1463,30 @@ def pack_deltas_to_peft_lora_svd(
         "modules_to_save": None,
         "peft_type": "LORA",
         "r": int(rank),
-        "rank_pattern": {},
+        "rank_pattern": rank_pattern,
         "revision": None,
         "target_modules": list(LINEAR_PROJ_FAMILIES),
         "task_type": "CAUSAL_LM",
     }
     (out_dir / "adapter_config.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
-    return {
+    out_res: Dict[str, Any] = {
         "out_dir": str(out_dir),
         "rank": int(rank),
+        "store_dtype": str(store_dtype),
+        "adaptive_ranks_count": len(rank_pattern),
+        "mean_adaptive_rank": round(sum(rank_pattern.values()) / max(1, len(rank_pattern)), 3),
         "projections_packed": len(energies),
         "mean_svd_energy_retained": float(sum(energies) / max(len(energies), 1)),
         "min_svd_energy_retained": float(min(energies) if energies else 0.0),
         "safetensors_bytes": int((out_dir / "adapter_model.safetensors").stat().st_size),
     }
+    if emit_zipnn:
+        zp = zipnn_pack_lora_sd(sd)
+        (out_dir / "adapter_model.zipnn").write_bytes(zp["blob"])
+        out_res["zipnn_bytes"] = int(zp["packed_bytes"])
+        out_res["zipnn_bf16_ratio"] = float(zp["zipnn_bf16_ratio"])
+        out_res["zipnn_raw_sha256"] = str(zp["raw_sha256"])
+    return out_res
 
 
 def apply_full_deltas_inplace(

@@ -1318,6 +1318,86 @@ renderAll();
 </html>"""
         return tpl.replace("__HELM_SNAP_JSON__", snap_json).replace("__HELM_MAX_UPLOAD_BYTES__", str(MAX_FWSP_UPLOAD_BYTES))
 
+
+
+    def register_s3_multipart_master(
+        self,
+        *,
+        title: str,
+        s3_bucket: str,
+        s3_key: str,
+        mime_type: str,
+        byte_size: int,
+        sha256: str,
+        duration_s: float = 0.0,
+        resolution: str = "3840x2160",
+        keyframe_rgb_sample: Optional[bytes] = None,
+        caption: str = "",
+        fwsp_bank: Any = None,
+    ) -> Dict[str, Any]:
+        """Register a multi-GB lossless 4K/media S3 master (> 50 MB) + Sovereign Layer-2 Visual Index (~4,236 B)."""
+        import helm_fwsp_neural_os as _FNOS
+        clean_title = str(title or Path(s3_key).name or "4K Master").strip()[:100]
+        mime = str(mime_type or "video/mp4").strip().lower()
+        ext, default_folder, kind = _ALLOWED_MEDIA_MIMES.get(mime, ("mp4", "/Movies & Videos", "video"))
+        item_id = f"vault_s3_{_slug(default_folder)}_{_slug(clean_title)}_{str(sha256)[:8]}"
+        vis_idx = _FNOS.SovereignVisualIndex()
+        thumb_b = bytes(keyframe_rgb_sample or (f"THUMB:{item_id}:{resolution}".encode("utf-8") * 32))[:2048]
+        cas_reg = f"4K_MASTER|{clean_title}|{resolution}|{duration_s}s|s3://{s3_bucket}/{s3_key}|{sha256[:16]}"
+        vis_rec = vis_idx.index_asset(asset_id=item_id, title=clean_title, thumb_bytes=thumb_b, cas_register=cas_reg)
+        vis_blob = json.dumps(vis_rec, sort_keys=True).encode("utf-8")
+        fwsp_index_compiled = False
+        if fwsp_bank is not None:
+            try:
+                fwsp_bank.compile_asset_fwsp_o4(
+                    asset_id=f"visidx_{item_id}",
+                    title=f"{clean_title} (Visual Index)",
+                    kind="visual_index",
+                    mime_type="application/octet-stream",
+                    raw_bytes=vis_blob,
+                    provenance="SOVEREIGN_LAYER2_VISUAL_INDEX",
+                    enforce_widget_valve=False,
+                )
+                fwsp_index_compiled = True
+            except Exception as _exc:
+                _ = type(_exc).__name__
+        rec = {
+            "item_id": item_id,
+            "folder": default_folder,
+            "title": clean_title,
+            "kind": kind,
+            "mime_type": mime,
+            "content": (
+                f"Lossless 4K/Large S3 Byte-Range Master: s3://{s3_bucket}/{s3_key} ({int(byte_size):,} bytes, {resolution})\n"
+                f"SHA-256: {sha256}\n"
+                f"Layer-2 Sovereign Visual Index: {len(vis_blob):,} B (compiled_in_fwsp={fwsp_index_compiled})\n"
+                f"Codec Policy: 100% lossless byte-range streaming (HTTP 206), ZERO lossy diffusion codecs."
+                + (f"\nNotes: {caption}" if caption else "")
+            ),
+            "author": "Owner:s3_multipart_4k_master",
+            "hierarchy_role": "OwnerDirectS3Multipart",
+            "mission_id": "",
+            "status": "S3_MASTER_HTTP206_READY",
+            "when_conditions": ["owner_requested_media", "http_206_byte_range_streaming"],
+            "how_to_use": f"Stream via HTTP 206 byte ranges (/api/fwsp_os/vault/media/{item_id}) with 0 B permanent GPU VRAM.",
+            "require_owner_confirmation": False,
+            "provenance": "REAL",
+            "cold_uri": f"s3://{s3_bucket}/{s3_key}",
+            "s3_bucket": str(s3_bucket),
+            "s3_key": str(s3_key),
+            "media_bytes": int(byte_size),
+            "sha256": str(sha256),
+            "resolution": str(resolution),
+            "duration_s": float(duration_s),
+            "visual_index_bytes": len(vis_blob),
+            "visual_index_fwsp_compiled": fwsp_index_compiled,
+            "stream_url": f"/api/fwsp_os/vault/media/{item_id}",
+            "created_at_utc": _utc_now(),
+        }
+        self.records[item_id] = rec
+        self._save()
+        return {"ok": True, "item": rec, "visual_index_bytes": len(vis_blob)}
+
     def compile_explorer_app_to_fwsp(self, fwsp_bank: Any, *, initial_folder: str = "/Apps & 3D Games") -> Dict[str, Any]:
         html_str = self.render_explorer_html(initial_folder=initial_folder)
         raw_b = html_str.encode("utf-8")
