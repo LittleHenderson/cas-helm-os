@@ -972,7 +972,7 @@ KIMI_K3_MODEL_ID = os.environ.get("HELM_KIMI_K3_MODEL", "kimi-k3").strip() or "k
 KIMI_K3_BASE_URL = os.environ.get("HELM_KIMI_K3_BASE_URL", "https://api.moonshot.ai/v1").strip().rstrip("/")
 KIMI_K3_BEDROCK_MODEL_ID = os.environ.get("HELM_KIMI_K3_BEDROCK_MODEL_ID", "us.moonshotai.kimi-k3").strip() or "us.moonshotai.kimi-k3"
 KIMI_K3_1_BEDROCK_MODEL_ID = os.environ.get("HELM_KIMI_K3_1_BEDROCK_MODEL_ID", "us.moonshotai.kimi-k3.1").strip() or "us.moonshotai.kimi-k3.1"
-AMAZON_ERGO_BEDROCK_MODEL_ID = os.environ.get("HELM_AMAZON_ERGO_MODEL_ID", "amazon.ergo-1.0").strip() or "amazon.ergo-1.0"
+AMAZON_ERGO_BEDROCK_MODEL_ID = os.environ.get("HELM_AMAZON_ERGO_MODEL_ID", "us.amazon.ergo-1.0").strip() or "us.amazon.ergo-1.0"
 GLM5_BEDROCK_MODEL_ID = os.environ.get("HELM_GLM5_BEDROCK_MODEL_ID", "us.zai.glm-5.4").strip() or "us.zai.glm-5.4"
 DEEPSEEK_BEDROCK_MODEL_ID = os.environ.get("HELM_DEEPSEEK_BEDROCK_MODEL_ID", "deepseek.v3.2").strip() or "deepseek.v3.2"
 QWEN3_CODER_480B_BEDROCK_MODEL_ID = os.environ.get("HELM_QWEN3_CODER_480B_MODEL_ID", "qwen.qwen3-coder-480b-a35b-v1:0").strip() or "qwen.qwen3-coder-480b-a35b-v1:0"
@@ -1186,11 +1186,15 @@ def call_bedrock_council_seat(
             modelId=model_id,
             system=[{"text": str(system_prompt)}],
             messages=converse_msgs,
-            inferenceConfig={
-                "maxTokens": int(min(max_tokens, HIGHER_SELF_MAX_TOKENS)),
-                "temperature": float(temperature),
-                "topP": float(top_p),
-            },
+            inferenceConfig=(
+                {"maxTokens": int(min(max_tokens, HIGHER_SELF_MAX_TOKENS))}
+                if "kimi" in model_id.lower()
+                else {
+                    "maxTokens": int(min(max_tokens, HIGHER_SELF_MAX_TOKENS)),
+                    "temperature": float(temperature),
+                    "topP": float(top_p),
+                }
+            ),
         )
         blocks = (((resp.get("output") or {}).get("message") or {}).get("content") or [])
         parts = [str(b.get("text") or "") for b in blocks if isinstance(b, dict) and b.get("text")]

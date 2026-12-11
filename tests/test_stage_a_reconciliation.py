@@ -67,11 +67,11 @@ def test_stage_a_owner_endpoint_and_cjt_honest_metadata(monkeypatch):
     client = TestClient(app)
     r_anon = client.get("/api/fwsp_os/owner")
     assert r_anon.status_code == 200
-    assert r_anon.json() == {"ok": True, "owner": False, "can_sign_in": True}
+    assert r_anon.json() == {"ok": True, "owner": False, "unfettered_access": False, "sign_in_removed": True, "can_sign_in": False}
 
     r_ok = client.get("/api/fwsp_os/owner", headers={"X-HELM-Owner-Token": "stage-a-test-secret-token"})
     assert r_ok.status_code == 200
-    assert r_ok.json() == {"ok": True, "owner": True, "can_sign_in": True}
+    assert r_ok.json() == {"ok": True, "owner": True, "unfettered_access": False, "sign_in_removed": True, "can_sign_in": False}
 
 
 def test_stage_a_frontier_council_seats_and_license_gate():
@@ -97,6 +97,7 @@ def test_stage_a_helm_os_zero_innerhtml_and_click_isolation_html():
     js_txt = (repo_root / "helm_ui" / "static" / "helm_os.js").read_text(encoding="utf-8")
     html_txt = (repo_root / "helm_ui" / "static" / "helm_os.html").read_text(encoding="utf-8")
     assert ".innerHTML" not in js_txt
-    assert "SIGN_IN_SLOT" in js_txt
+    assert "Owner sign-in" not in js_txt
+    assert "HELM TILLER · PRISM BROWSER" in js_txt
     assert 'fetch(api("/api/studio/cognitive_organs"), { cache: "no-store", headers: withOwner({}) })' in js_txt
     assert "#stageShell:not(.open),#stageShell:not(.open) *{pointer-events:none !important;visibility:hidden !important}" in html_txt

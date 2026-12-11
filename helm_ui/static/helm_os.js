@@ -2,83 +2,8 @@
     // Never append credentials to URLs; LAN sessions use HttpOnly SameSite=Strict cookies.
     const api = (p) => p;
 
-    // Owner sign-in. The key stays on this device. It goes along only with HELM's own requests, in a header, never in a
-    // web address.
-    const SIGN_IN_SLOT = "helm.sign-in.v1";
-    function ownerKey() {
-      try { return sessionStorage.getItem(SIGN_IN_SLOT) || localStorage.getItem(SIGN_IN_SLOT) || ""; } catch (_) { return ""; }
-    }
-    function withOwner(headers) {
-      const key = ownerKey();
-      return key ? Object.assign({}, headers, { "X-HELM-Owner-Token": key }) : headers;
-    }
-    function keepOwnerKey(key, forLater) {
-      try { sessionStorage.removeItem(SIGN_IN_SLOT); localStorage.removeItem(SIGN_IN_SLOT); if (key) (forLater ? localStorage : sessionStorage).setItem(SIGN_IN_SLOT, key); } catch (_) {}
-    }
-    async function askOwner() {
-      try {
-        const r = await fetch(api("/api/fwsp_os/owner"), { cache: "no-store", headers: withOwner({}) });
-        return await r.json();
-      } catch (_) { return { ok: false }; }
-    }
-    (function ownerSignIn() {
-      const dock = document.getElementById("osVoiceDock");
-      if (!dock || typeof HTMLDialogElement !== "function") return;
-      const make = (tag, props, css) => {
-        const e = Object.assign(document.createElement(tag), props);
-        e.style.cssText = css || "";
-        return e;
-      };
-      const pill = "padding:6px 13px;border-radius:999px;border:1px solid rgba(148,163,184,.35);background:#111a2b;color:#e2e8f0;cursor:pointer";
-      const btn = make("button", { type: "button", textContent: "Owner sign-in", title: "Sign in as HELM's owner" });
-      const dlg = make("dialog", { ariaLabel: "Owner sign-in" },
-        "width:min(92vw,340px);padding:16px;border-radius:16px;border:1px solid rgba(56,189,248,.35);background:#060a12;color:#e2e8f0;font-size:13.5px;line-height:1.5");
-      const form = make("form", { method: "dialog" });
-      const msg = make("p", {}, "margin:6px 0 10px;color:#94a3b8");
-      msg.setAttribute("role", "status");
-      const box = make("input", { type: "password", autocomplete: "current-password", spellcheck: false, ariaLabel: "Owner key" },
-        "width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:#0b1220;color:#e2e8f0");
-      const keep = make("input", { type: "checkbox" });
-      const keepRow = make("label", {}, "display:flex;gap:7px;align-items:center;margin:10px 0");
-      const row = make("div", {}, "display:flex;justify-content:flex-end;gap:8px");
-      const closeBtn = make("button", { type: "button", textContent: "Close" }, pill);
-      const outBtn = make("button", { type: "button", textContent: "Sign out" }, pill);
-      const inBtn = make("button", { type: "submit", textContent: "Sign in" }, pill);
-      keepRow.append(keep, "Keep me signed in on this device");
-      row.append(closeBtn, outBtn, inBtn);
-      form.append(make("strong", { textContent: "Owner sign-in" }), msg, box, keepRow, row);
-      dlg.append(form);
-      document.body.append(dlg);
-      dock.append(btn);
-      let signedIn = false;
-      function show(isOwner) {
-        signedIn = isOwner;
-        btn.textContent = isOwner ? "Owner: signed in" : "Owner sign-in";
-        btn.classList.toggle("live-on", isOwner);
-        outBtn.style.display = isOwner ? "" : "none";
-        for (const e of [inBtn, box]) e.style.display = isOwner ? "none" : "";
-        keepRow.style.display = isOwner ? "none" : "flex";
-      }
-      show(false);
-      btn.onclick = () => {
-        msg.textContent = signedIn ? "You are signed in. HELM knows it is you." : "Paste your owner key. It stays on this device.";
-        dlg.showModal();
-      };
-      closeBtn.onclick = () => dlg.close();
-      outBtn.onclick = () => { keepOwnerKey("", false); show(false); msg.textContent = "You are signed out."; };
-      form.onsubmit = async (ev) => {
-        ev.preventDefault();
-        const key = box.value.trim();
-        if (!key) { msg.textContent = "Paste your owner key first."; return; }
-        keepOwnerKey(key, keep.checked);
-        box.value = "";
-        const d = await askOwner();
-        if (d.owner) { show(true); msg.textContent = "Signed in. HELM knows it is you."; setTimeout(() => dlg.close(), 900); return; }
-        keepOwnerKey("", false);
-        msg.textContent = !d.ok ? "HELM could not be reached. Try again." : (d.can_sign_in ? "That key is not right." : "No owner key is set on the server yet.");
-      };
-      if (ownerKey()) askOwner().then((d) => { if (d.ok && !d.owner) keepOwnerKey("", false); show(!!d.owner); });
-    })();
+    // Unfettered access mode: owner sign-in dialog removed per creator directive.
+    const withOwner = (headers) => headers || {};
     // Cut text to at most `max` UTF-16 units without splitting an emoji in half (a lone surrogate is not valid text).
     const clipText = (value, max) => {
       const t = String(value == null ? "" : value).slice(0, max);
@@ -1831,175 +1756,1012 @@
       return "https://" + s;
     }
 
-    async function openHelmLiveBrowser(initialInput, initialTab) {
-      let curTab = String(initialTab || "web").toLowerCase();
-      const rawIn = String(initialInput || "").trim();
-      openV5eCard("HELM LIVE WEB BROWSER", "Search the live web, stream YouTube, view verified images, or launch real websites safely.", "browser");
+    // =========================================================================
+    // HELM TILLER · PRISM — SELF-CONTAINED 2026 IN-OS BROWSER + CLICKABLE
+    // NEURAL WEIGHT FILE SYSTEM (neural://) INSPECTOR (DOM-safe createElement/textContent only)
+    // Co-designed live by HELM Senior Council (Kimi K3, Qwen3-235B, DeepSeek V3.2)
+    // =========================================================================
+    let _tpTabs = [];
+    let _tpActiveId = "";
+    let _tpSeq = 0;
 
-      const bar = document.createElement("div");
-      bar.className = "helm-browser-bar";
+    function _tpDeviceUrlForTab(tab) {
+      if (!tab) return "https://helm.caslabai.com/os";
+      const u = String(tab.deviceUrl || tab.url || "").trim();
+      if (/^https?:\/\//i.test(u)) return u;
+      const q = String(tab.query || "").trim();
+      if (q) {
+        if (tab.mode === "videos") return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+        return "https://duckduckgo.com/?q=" + encodeURIComponent(q);
+      }
+      return "https://helm.caslabai.com/os";
+    }
+
+    function _tpCreateTab(opts) {
+      _tpSeq += 1;
+      const o = opts || {};
+      const id = "tp_tab_" + String(_tpSeq);
+      const tab = {
+        id: id,
+        title: String(o.title || "New Tab"),
+        mode: String(o.mode || "web"),
+        query: String(o.query || ""),
+        url: String(o.url || ""),
+        deviceUrl: String(o.deviceUrl || ""),
+        history: [],
+        histIdx: -1,
+        readerData: null,
+        searchData: null,
+        neuralAssetId: String(o.neuralAssetId || ""),
+        neuralInspectData: null,
+        lastSavedNeural: null,
+      };
+      _tpTabs.push(tab);
+      _tpActiveId = id;
+      return tab;
+    }
+
+    function _tpActiveTab() {
+      return _tpTabs.find((t) => t.id === _tpActiveId) || _tpTabs[0] || null;
+    }
+
+    async function openNeuralFileInspector(assetId) {
+      if (!v5eModal.classList.contains("open") || !v5eModal.classList.contains("helm-browser-modal")) {
+        await openHelmLiveBrowser("", "neural_fs", { inspectAssetId: assetId });
+        return;
+      }
+      const existing = _tpTabs.find((t) => t.mode === "neural_xray" && t.neuralAssetId === assetId);
+      if (existing) {
+        _tpActiveId = existing.id;
+      } else {
+        _tpCreateTab({ title: "Neural X-Ray · " + String(assetId).slice(0, 14), mode: "neural_xray", neuralAssetId: assetId });
+      }
+      if (typeof window.__helmTpRefresh === "function") {
+        await window.__helmTpRefresh(true);
+      }
+    }
+
+    async function openHelmLiveBrowser(initialInput, initialTab, extraOpts) {
+      const opts = extraOpts || {};
+      const rawIn = String(initialInput || "").trim();
+      const startMode = String(initialTab || (opts.inspectAssetId ? "neural_xray" : "web")).toLowerCase();
+
+      openV5eCard(
+        "HELM TILLER · PRISM BROWSER",
+        "Self-contained in-OS browser + clickable Neural Weight File System (neural://) · Restrained Glass · Zero innerHTML",
+        "browser"
+      );
+
+      if (!_tpTabs.length) {
+        _tpCreateTab({
+          title: opts.inspectAssetId ? ("Neural X-Ray · " + String(opts.inspectAssetId).slice(0, 14)) : (rawIn || "Tiller · Prism Home"),
+          mode: opts.inspectAssetId ? "neural_xray" : (_isValidWebDomainOrUrl(rawIn) ? "reader" : startMode),
+          query: rawIn,
+          url: _isValidWebDomainOrUrl(rawIn) ? _normalizeSafeUrl(rawIn) : "",
+          deviceUrl: _isValidWebDomainOrUrl(rawIn) ? _normalizeSafeUrl(rawIn) : "",
+          neuralAssetId: String(opts.inspectAssetId || ""),
+        });
+      } else if (opts.inspectAssetId) {
+        _tpCreateTab({
+          title: "Neural X-Ray · " + String(opts.inspectAssetId).slice(0, 14),
+          mode: "neural_xray",
+          neuralAssetId: String(opts.inspectAssetId),
+        });
+      } else if (rawIn) {
+        const t = _tpCreateTab({
+          title: rawIn.slice(0, 28),
+          mode: _isValidWebDomainOrUrl(rawIn) ? "reader" : startMode,
+          query: rawIn,
+          url: _isValidWebDomainOrUrl(rawIn) ? _normalizeSafeUrl(rawIn) : "",
+          deviceUrl: _isValidWebDomainOrUrl(rawIn) ? _normalizeSafeUrl(rawIn) : "",
+        });
+        _tpActiveId = t.id;
+      }
+
+      // Main 2-column spatial shell (Left Vertical Rail + Right Workspace)
+      const shell = document.createElement("div");
+      shell.className = "tp-shell";
+      shell.setAttribute("data-helm-role", "card");
+
+      // LEFT RAIL: Multi-Tab Sidebar + Neural Weight File System (neural://)
+      const rail = document.createElement("aside");
+      rail.className = "tp-rail";
+      const railTop = document.createElement("div");
+      railTop.className = "tp-rail-head";
+      const railLbl = document.createElement("span");
+      railLbl.textContent = "TABS";
+      railLbl.className = "tp-rail-kicker";
+      const newTabBtn = document.createElement("button");
+      newTabBtn.type = "button";
+      newTabBtn.className = "tp-mini-btn";
+      newTabBtn.textContent = "+ New";
+      railTop.append(railLbl, newTabBtn);
+
+      const tabListEl = document.createElement("div");
+      tabListEl.className = "tp-tab-list";
+
+      const nfsHead = document.createElement("div");
+      nfsHead.className = "tp-rail-head";
+      nfsHead.style.marginTop = "12px";
+      const nfsLbl = document.createElement("span");
+      nfsLbl.textContent = "NEURAL FS (neural://)";
+      nfsLbl.className = "tp-rail-kicker";
+      const nfsOpenBtn = document.createElement("button");
+      nfsOpenBtn.type = "button";
+      nfsOpenBtn.className = "tp-mini-btn";
+      nfsOpenBtn.textContent = "Browse";
+      nfsHead.append(nfsLbl, nfsOpenBtn);
+
+      const nfsListEl = document.createElement("div");
+      nfsListEl.className = "tp-nfs-list";
+
+      rail.append(railTop, tabListEl, nfsHead, nfsListEl);
+
+      // RIGHT WORKSPACE: Spatial Command Omnibox + Mode/Action Bar + Content Viewport + Neural Address Status Bar
+      const main = document.createElement("div");
+      main.className = "tp-main";
+
+      // Row 1: Nav + Spatial Omnibox + Go + Open in Device Browser
+      const omniRow = document.createElement("div");
+      omniRow.className = "tp-omni-row";
+      const backBtn = document.createElement("button");
+      backBtn.type = "button"; backBtn.className = "tp-icon-btn"; backBtn.textContent = "←"; backBtn.title = "Back";
+      const fwdBtn = document.createElement("button");
+      fwdBtn.type = "button"; fwdBtn.className = "tp-icon-btn"; fwdBtn.textContent = "→"; fwdBtn.title = "Forward";
+      const relBtn = document.createElement("button");
+      relBtn.type = "button"; relBtn.className = "tp-icon-btn"; relBtn.textContent = "↻"; relBtn.title = "Reload";
+
       const inp = document.createElement("input");
       inp.id = "helmBrowserInput";
-      inp.className = "helm-browser-input";
+      inp.className = "tp-omnibox helm-browser-input";
       inp.type = "text";
-      inp.value = rawIn;
-      inp.placeholder = "Search anything live or enter a real domain (e.g. wikipedia.org, github.com)...";
+      inp.placeholder = "Search anything, enter any URL (wikipedia.org, github.com, arxiv.org, youtube.com), or click neural://...";
+
       const goBtn = document.createElement("button");
       goBtn.id = "helmBrowserGo";
-      goBtn.className = "helm-browser-go";
       goBtn.type = "button";
-      goBtn.textContent = "Search / Go";
-      bar.appendChild(inp);
-      bar.appendChild(goBtn);
-      v5eBody.appendChild(bar);
+      goBtn.className = "tp-go-btn helm-browser-go";
+      goBtn.textContent = "Go";
 
-      const tabsRow = document.createElement("div");
-      tabsRow.className = "helm-browser-tabs";
-      const tabBtns = {};
-      const mkTab = (id, lbl) => {
-        const b = document.createElement("button");
-        b.className = "helm-browser-pill helm-browser-tab";
-        b.type = "button";
-        b.textContent = lbl;
-        b.onclick = () => { curTab = id; syncTabs(); if (inp.value.trim()) runBrowserQuery(inp.value.trim()); };
-        tabBtns[id] = b;
-        tabsRow.appendChild(b);
-      };
-      mkTab("web", "Live Web");
-      mkTab("videos", "YouTube");
-      mkTab("images", "Images");
+      const devBtn = document.createElement("a");
+      devBtn.id = "helmOpenDeviceBrowser";
+      devBtn.className = "tp-device-btn";
+      devBtn.textContent = "Open in Device Browser ↗";
+      devBtn.target = "_blank";
+      devBtn.rel = "noopener noreferrer";
+      devBtn.href = "https://helm.caslabai.com/os";
 
-      const quickSites = [
-        ["Wikipedia", "https://en.wikipedia.org"],
-        ["GitHub", "https://github.com"],
-        ["YouTube", "https://www.youtube.com"],
-        ["arXiv", "https://arxiv.org"],
-        ["CAS Lab", "https://caslabai.com"],
+      omniRow.append(backBtn, fwdBtn, relBtn, inp, goBtn, devBtn);
+
+      // Row 2: Mode pills + Quick Launchers + HELM-Native Actions (Save to Neural Weights + Ask HELM)
+      const toolRow = document.createElement("div");
+      toolRow.className = "tp-tool-row";
+
+      const modeDefs = [
+        ["web", "Live Web"],
+        ["reader", "Reader View"],
+        ["frame", "Live Frame"],
+        ["videos", "YouTube"],
+        ["images", "Images"],
+        ["neural_fs", "Neural FS"],
       ];
-      for (const [ql, qu] of quickSites) {
-        const qa = document.createElement("a");
-        qa.className = "helm-browser-pill helm-browser-quick-pill";
-        qa.textContent = ql + " ↗";
-        qa.href = qu; qa.target = "_blank"; qa.rel = "noopener noreferrer";
-        tabsRow.appendChild(qa);
+      const modeBtns = {};
+      for (const [mid, mlbl] of modeDefs) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tp-mode-pill helm-browser-pill helm-browser-tab";
+        b.textContent = mlbl;
+        b.onclick = async () => {
+          const t = _tpActiveTab();
+          if (!t) return;
+          t.mode = mid;
+          if (mid === "neural_fs") {
+            t.title = "Neural FS (neural://)";
+            await renderWorkspace(true);
+            return;
+          }
+          const qv = inp.value.trim() || t.url || t.query;
+          if (qv) await navigateTab(t, qv, mid, true);
+          else await renderWorkspace(false);
+        };
+        modeBtns[mid] = b;
+        toolRow.appendChild(b);
       }
-      v5eBody.appendChild(tabsRow);
 
-      const syncTabs = () => {
-        for (const [k, btn] of Object.entries(tabBtns)) {
-          btn.classList.toggle("active", k === curTab);
+      const spacer = document.createElement("div");
+      spacer.style.flex = "1";
+      toolRow.appendChild(spacer);
+
+      const saveNeuralBtn = document.createElement("button");
+      saveNeuralBtn.id = "helmSaveToNeuralBtn";
+      saveNeuralBtn.type = "button";
+      saveNeuralBtn.className = "tp-action-pill tp-action-neural helm-browser-pill helm-browser-quick-pill";
+      saveNeuralBtn.textContent = "Save to Neural Weights";
+
+      const askHelmBtn = document.createElement("button");
+      askHelmBtn.id = "helmAskAboutPageBtn";
+      askHelmBtn.type = "button";
+      askHelmBtn.className = "tp-action-pill helm-browser-pill helm-browser-quick-pill";
+      askHelmBtn.textContent = "Ask HELM";
+
+      toolRow.append(saveNeuralBtn, askHelmBtn);
+
+      // Clickable Neural File Address Banner (shown whenever a page/context is saved into FWSP GF(2^8) weights!)
+      const neuralBanner = document.createElement("div");
+      neuralBanner.id = "helmNeuralAddressBanner";
+      neuralBanner.className = "tp-neural-banner";
+      neuralBanner.style.display = "none";
+
+      // Main opaque crisp content viewport
+      const viewport = document.createElement("div");
+      viewport.id = "helmBrowserViewport";
+      viewport.className = "tp-viewport";
+
+      // Bottom status bar with Meta-Valve Shield + clickable neural:// address
+      const statusBar = document.createElement("div");
+      statusBar.className = "tp-status-bar";
+      const shieldEl = document.createElement("span");
+      shieldEl.className = "tp-shield-badge";
+      shieldEl.textContent = "Meta-Valve Shield · SSRF-Hardened · Zero innerHTML";
+      const statusAddrEl = document.createElement("button");
+      statusAddrEl.type = "button";
+      statusAddrEl.className = "tp-status-addr";
+      statusAddrEl.textContent = "neural://fwsp/gf256_mds · Click Neural FS to inspect neural weight files";
+      statusAddrEl.onclick = async () => {
+        const t = _tpActiveTab();
+        if (t && t.lastSavedNeural && t.lastSavedNeural.asset_id) {
+          await openNeuralFileInspector(t.lastSavedNeural.asset_id);
+        } else {
+          if (t) t.mode = "neural_fs";
+          await renderWorkspace(true);
         }
       };
-      syncTabs();
+      statusBar.append(shieldEl, statusAddrEl);
 
-      const out = document.createElement("div");
-      out.className = "helm-browser-results";
-      v5eBody.appendChild(out);
+      main.append(omniRow, toolRow, neuralBanner, viewport, statusBar);
+      shell.append(rail, main);
+      v5eBody.appendChild(shell);
 
-      const runBrowserQuery = async (val) => {
-        const qv = String(val || "").trim();
-        out.replaceChildren();
-        if (!qv) {
-          out.appendChild(mkEl("div", "Type any search topic or real website domain above and hit Search / Go.", "color:#94a3b8;font-size:13px;padding:10px"));
+      // --- Helper: Refresh left rail Neural FS list ---
+      async function refreshNeuralRail() {
+        try {
+          const r = await fetch(api("/api/fwsp_os/neural_fs/tree"), { cache: "no-store" });
+          const d = await r.json();
+          const nodes = [];
+          const files = Array.isArray(d.fwsp_files) ? d.fwsp_files : [];
+          if (!files.length) {
+            nodes.push(mkEl("div", "No pages saved to GF(2^8) weights yet. Open any page & click Save to Neural Weights.", "font-size:11px;color:#64748b;padding:4px 6px;line-height:1.4"));
+          } else {
+            for (const f of files.slice(0, 8)) {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "tp-nfs-item";
+              b.title = String(f.neural_file_address || f.exact_npz_path || "");
+              const t1 = mkEl("div", String(f.title || f.asset_id).slice(0, 26), "font-size:11.5px;color:#e2e8f0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis");
+              const t2 = mkEl("div", String(f.neural_file_address || "").slice(0, 34) + "…", "font-size:10px;color:#34d399;font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis");
+              b.append(t1, t2);
+              b.onclick = () => openNeuralFileInspector(String(f.asset_id));
+              nodes.push(b);
+            }
+          }
+          const qs = Array.isArray(d.quiet_slot_skills) ? d.quiet_slot_skills : [];
+          if (qs.length) {
+            nodes.push(mkEl("div", "QUIET-SLOT BF16 (" + String(qs.length) + ")", "font-size:9.5px;color:#7dd3fc;letter-spacing:.08em;margin:8px 6px 3px;font-weight:700"));
+            for (const q of qs.slice(0, 4)) {
+              const qb = document.createElement("button");
+              qb.type = "button";
+              qb.className = "tp-nfs-item";
+              qb.title = String(q.neural_file_address || "");
+              qb.append(
+                mkEl("div", String(q.title || q.capsule_id).slice(0, 26), "font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"),
+                mkEl("div", "Qwen3-8B · " + String(q.expert_id || "C2") + " · 195 cols", "font-size:10px;color:#a78bfa;font-family:monospace")
+              );
+              qb.onclick = async () => {
+                const t = _tpActiveTab();
+                if (t) { t.mode = "neural_fs"; await renderWorkspace(true); }
+              };
+              nodes.push(qb);
+            }
+          }
+          nfsListEl.replaceChildren(...nodes);
+        } catch (_) {}
+      }
+
+      function renderTabRail() {
+        const items = [];
+        for (const t of _tpTabs) {
+          const row = document.createElement("div");
+          row.className = "tp-tab-item" + (t.id === _tpActiveId ? " active" : "");
+          const lbl = document.createElement("button");
+          lbl.type = "button";
+          lbl.className = "tp-tab-lbl";
+          const tag = t.mode === "neural_xray" ? "🧬 " : (t.mode === "neural_fs" ? "🗂 " : (t.mode === "videos" ? "▶ " : (t.mode === "reader" ? "📖 " : "🌐 ")));
+          lbl.textContent = tag + String(t.title || "Tab").slice(0, 24);
+          lbl.onclick = async () => {
+            _tpActiveId = t.id;
+            await renderWorkspace(false);
+          };
+          const xBtn = document.createElement("button");
+          xBtn.type = "button";
+          xBtn.className = "tp-tab-x";
+          xBtn.textContent = "×";
+          xBtn.title = "Close tab";
+          xBtn.onclick = async (ev) => {
+            ev.stopPropagation();
+            if (_tpTabs.length <= 1) {
+              _tpTabs = [];
+              _tpCreateTab({ title: "Tiller · Prism Home", mode: "web" });
+            } else {
+              _tpTabs = _tpTabs.filter((x) => x.id !== t.id);
+              if (_tpActiveId === t.id) _tpActiveId = _tpTabs[_tpTabs.length - 1].id;
+            }
+            await renderWorkspace(false);
+          };
+          row.append(lbl, xBtn);
+          items.push(row);
+        }
+        tabListEl.replaceChildren(...items);
+      }
+
+      function updateChrome(tab) {
+        if (!tab) return;
+        inp.value = tab.mode === "neural_xray"
+          ? ("neural://fwsp/gf256_mds/" + String(tab.neuralAssetId || ""))
+          : (tab.mode === "neural_fs" ? "neural://" : (tab.url || tab.query || ""));
+        devBtn.href = _tpDeviceUrlForTab(tab);
+        for (const [k, b] of Object.entries(modeBtns)) {
+          b.classList.toggle("active", k === tab.mode || (tab.mode === "neural_xray" && k === "neural_fs"));
+        }
+        if (tab.lastSavedNeural && tab.lastSavedNeural.neural_file_address) {
+          neuralBanner.style.display = "flex";
+          const bLeft = mkEl("div", "", "min-width:0;flex:1");
+          const addrClickBtn = document.createElement("button");
+          addrClickBtn.type = "button";
+          addrClickBtn.style.cssText = "background:none;border:none;padding:0;margin-top:2px;font-size:11.5px;color:#f8fafc;font-family:monospace;word-break:break-all;text-align:left;text-decoration:underline;cursor:pointer";
+          addrClickBtn.textContent = String(tab.lastSavedNeural.neural_file_address);
+          addrClickBtn.title = "Click to automatically open the .npz neural network file & verify live H·W recall";
+          addrClickBtn.onclick = () => openNeuralFileInspector(String(tab.lastSavedNeural.asset_id));
+          bLeft.append(
+            mkEl("div", "SAVED IN FWSP v2.1 GF(2^8) NEURAL WEIGHTS · CLICK ADDRESS TO OPEN & VERIFY LIVE", "font-size:10px;color:#6ee7b7;font-weight:700;letter-spacing:.06em"),
+            addrClickBtn
+          );
+          const openBtn = mkEl("button", "Open Neural File X-Ray →", "background:#10b981;color:#022c22;border:none;border-radius:8px;padding:6px 12px;font-size:11.5px;font-weight:700;cursor:pointer;flex-shrink:0");
+          openBtn.type = "button";
+          openBtn.onclick = () => openNeuralFileInspector(String(tab.lastSavedNeural.asset_id));
+          neuralBanner.replaceChildren(bLeft, openBtn);
+          statusAddrEl.textContent = String(tab.lastSavedNeural.neural_file_address);
+        } else {
+          neuralBanner.style.display = "none";
+          statusAddrEl.textContent = tab.mode === "neural_xray" && tab.neuralInspectData
+            ? String(tab.neuralInspectData.neural_file_address || "")
+            : "neural://fwsp/gf256_mds · Click Neural FS to inspect neural weight files";
+        }
+      }
+
+      async function navigateTab(tab, rawVal, forcedMode, pushHist) {
+        const qv = String(rawVal || "").trim();
+        if (!qv) return;
+        if (qv.toLowerCase().startsWith("neural://")) {
+          const mCtx = qv.match(/(ctx_[a-zA-Z0-9_-]+)/);
+          if (mCtx) {
+            tab.mode = "neural_xray";
+            tab.neuralAssetId = mCtx[1];
+            tab.title = "Neural X-Ray · " + mCtx[1].slice(0, 14);
+            await renderWorkspace(true);
+            return;
+          }
+          tab.mode = "neural_fs";
+          tab.title = "Neural FS (neural://)";
+          await renderWorkspace(true);
           return;
         }
-        if (_isValidWebDomainOrUrl(qv) && curTab === "web") {
-          const safeUrl = _normalizeSafeUrl(qv);
-          const card = mkEl("div", "", "display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"); card.className = "helm-browser-card";
-          const info = mkEl("div", "", "min-width:0;flex:1");
-          info.appendChild(mkEl("div", "Direct Website Ready", "font-size:11px;color:#34d399;font-weight:700;letter-spacing:.04em"));
-          info.appendChild(mkEl("div", safeUrl, "font-size:13px;color:#f8fafc;word-break:break-all"));
-          const openA = document.createElement("a"); openA.className = "helm-browser-pill helm-browser-open-btn"; openA.textContent = "Open Site ↗";
-          openA.href = safeUrl; openA.target = "_blank"; openA.rel = "noopener noreferrer";
-          card.appendChild(info); card.appendChild(openA);
-          out.appendChild(card);
+        const isUrl = _isValidWebDomainOrUrl(qv);
+        const mode = forcedMode || (isUrl ? (tab.mode === "frame" ? "frame" : "reader") : (tab.mode === "videos" || tab.mode === "images" ? tab.mode : "web"));
+        tab.mode = mode;
+        tab.query = qv;
+        tab.url = isUrl ? _normalizeSafeUrl(qv) : "";
+        tab.deviceUrl = isUrl ? _normalizeSafeUrl(qv) : ("https://duckduckgo.com/?q=" + encodeURIComponent(qv));
+        tab.title = qv.replace(/^https?:\/\//i, "").slice(0, 26);
+        tab.lastSavedNeural = null;
+        if (pushHist) {
+          tab.history = tab.history.slice(0, tab.histIdx + 1);
+          tab.history.push({ query: qv, mode: mode });
+          tab.histIdx = tab.history.length - 1;
         }
-        const statusLine = mkEl("div", "Searching live " + curTab + " for \"" + qv + "\"...", "color:#7dd3fc;font-size:12px;padding:4px 2px");
-        out.appendChild(statusLine);
+        await renderWorkspace(true);
+      }
+
+      // --- Render Neural Weight File System Tree ---
+      async function renderNeuralFsView() {
+        viewport.replaceChildren(mkEl("div", "Loading Neural Network File System (neural://)...", "color:#7dd3fc;font-size:13px;padding:14px"));
         try {
-          const r = await (await fetch(api("/api/fwsp_os/browser_search"), {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ query: qv, tab: curTab }),
-          })).json();
-          statusLine.remove();
-          if (curTab === "videos") {
-            const vids = Array.isArray(r.videos) ? r.videos : [];
-            if (!vids.length) {
-              out.appendChild(mkEl("div", "No verified YouTube videos found for \"" + qv + "\". Try another phrase.", "color:#94a3b8;font-size:13px;padding:8px"));
+          const r = await fetch(api("/api/fwsp_os/neural_fs/tree"), { cache: "no-store" });
+          const d = await r.json();
+          const wrap = mkEl("div", "", "display:flex;flex-direction:column;gap:14px");
+
+          const hero = mkEl("div", "", "background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.28);border-radius:14px;padding:14px");
+          hero.append(
+            mkEl("div", "HELM NEURAL WEIGHT FILE SYSTEM (neural://)", "font-size:13px;font-weight:700;color:#6ee7b7;letter-spacing:.04em"),
+            mkEl("div", "Every FWSP v2.1 GF(2^8) context file and Quiet-Slot BF16 skill has an exact verifiable neural location. Click any address below to open the actual .npz weight matrix, inspect zero-plaintext proof, and watch live H·W bit-exact recall.", "font-size:12px;color:#cbd5e1;margin-top:4px;line-height:1.5"),
+            mkEl("div", "Neural Vault Root: " + String(d.neural_vault_root || d.vault_dir || "neural://fwsp/gf256_mds/"), "font-size:11px;color:#94a3b8;font-family:monospace;margin-top:6px;word-break:break-all")
+          );
+          wrap.appendChild(hero);
+
+          // Section 1: FWSP v2.1 GF(2^8) .npz Context Files
+          const s1 = mkEl("div", "", "display:flex;flex-direction:column;gap:8px");
+          s1.appendChild(mkEl("div", "1. FWSP v2.1 GF(2^8) Neural Weight Files (" + String(d.fwsp_files_count || 0) + ")", "font-size:12px;font-weight:700;color:#38bdf8;letter-spacing:.04em"));
+          const files = Array.isArray(d.fwsp_files) ? d.fwsp_files : [];
+          if (!files.length) {
+            s1.appendChild(mkEl("div", "No browser contexts compiled yet. Open any article (try Wikipedia or GitHub below) and click 'Save to Neural Weights' to create your first live .npz neural file!", "font-size:12px;color:#94a3b8;padding:10px;background:#0b1220;border-radius:10px"));
+          } else {
+            for (const f of files) {
+              const card = mkEl("div", "", "background:#0b1220;border:1px solid rgba(56,189,248,.22);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:5px");
+              const top = mkEl("div", "", "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap");
+              top.append(
+                mkEl("div", String(f.title || f.asset_id), "font-size:13px;font-weight:700;color:#f8fafc"),
+                mkEl("span", String(f.npz_bytes || 0).toLocaleString() + " B .npz · SHA " + String(f.sha256 || "").slice(0, 12), "font-size:10.5px;color:#94a3b8;font-family:monospace")
+              );
+              const addrBtn = document.createElement("button");
+              addrBtn.type = "button";
+              addrBtn.className = "tp-addr-link";
+              addrBtn.textContent = String(f.neural_file_address || "");
+              addrBtn.onclick = () => openNeuralFileInspector(String(f.asset_id));
+              const diskEl = mkEl("div", "Neural Vault File: " + String(f.neural_npz_location || f.exact_npz_path || f.npz_filename || ""), "font-size:10.5px;color:#64748b;font-family:monospace;word-break:break-all");
+              const actRow = mkEl("div", "", "display:flex;gap:8px;margin-top:3px;flex-wrap:wrap");
+              const inspB = mkEl("button", "Inspect Neural Weights & Recall Live →", "background:#10b981;color:#022c22;border:none;border-radius:8px;padding:5px 11px;font-size:11px;font-weight:700;cursor:pointer");
+              inspB.type = "button";
+              inspB.onclick = () => openNeuralFileInspector(String(f.asset_id));
+              const dlA = mkEl("a", "Download Raw .npz ↓", "background:#0f172a;color:#7dd3fc;border:1px solid rgba(56,189,248,.35);border-radius:8px;padding:5px 10px;font-size:11px;text-decoration:none");
+              dlA.href = api(String(f.download_url || ""));
+              actRow.append(inspB, dlA);
+              card.append(top, addrBtn, diskEl, actRow);
+              s1.appendChild(card);
+            }
+          }
+          wrap.appendChild(s1);
+
+          // Section 2: Quiet-Slot BF16 Skill Locations
+          const s2 = mkEl("div", "", "display:flex;flex-direction:column;gap:8px");
+          const qs = Array.isArray(d.quiet_slot_skills) ? d.quiet_slot_skills : [];
+          s2.appendChild(mkEl("div", "2. Quiet-Slot BF16 Skill Locations (" + String(qs.length) + " · Qwen/Qwen3-8B · 5_MIND Locked)", "font-size:12px;font-weight:700;color:#c4b5fd;letter-spacing:.04em"));
+          for (const q of qs) {
+            const card = mkEl("div", "", "background:#0b1220;border:1px solid rgba(167,139,250,.28);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px");
+            card.append(
+              mkEl("div", String(q.title || q.capsule_id) + " · Expert " + String(q.expert_id || "C2"), "font-size:12.5px;font-weight:700;color:#f8fafc")
+            );
+            const qAddrBtn = document.createElement("button");
+            qAddrBtn.type = "button";
+            qAddrBtn.className = "tp-addr-link";
+            qAddrBtn.style.color = "#c4b5fd";
+            qAddrBtn.style.borderColor = "rgba(167,139,250,.4)";
+            qAddrBtn.style.background = "rgba(167,139,250,.1)";
+            qAddrBtn.textContent = String(q.neural_file_address || "");
+            const qDetail = mkEl("div", "", "display:none;background:#050912;border:1px solid rgba(167,139,250,.28);border-radius:9px;padding:9px 11px;margin-top:4px;font-size:11.5px;color:#e2e8f0;line-height:1.5");
+            qDetail.append(
+              mkEl("div", "Host Model: " + String(q.host_model || "Qwen/Qwen3-8B") + " (" + String(q.precision || "BF16") + " full precision · 5_MIND Locked: " + String(!!q.five_mind_locked) + ")", "color:#c4b5fd;font-weight:700"),
+              mkEl("div", "Exact Tensor Path: " + String(q.target_projection || "model.layers.{0..35}.mlp.down_proj") + " · Quiet Cols: " + String(q.quiet_cols || 195) + " · Weight Budget: " + Number(q.exact_weight_budget || 798720).toLocaleString() + " weights", "font-family:monospace;font-size:10.5px;color:#94a3b8;margin-top:3px"),
+              mkEl("div", "Approved Teacher: " + String(q.teacher_brain || "qwen3_235b") + " · SHA-256: " + String(q.sha256 || "").slice(0, 24) + "…", "font-family:monospace;font-size:10.5px;color:#7dd3fc;margin-top:2px"),
+              mkEl("div", String(q.summary || "Valve-gated Quiet-Slot BF16 skill capsule."), "margin-top:5px;color:#e2e8f0")
+            );
+            qAddrBtn.onclick = () => {
+              qDetail.style.display = qDetail.style.display === "none" ? "block" : "none";
+            };
+            card.append(
+              qAddrBtn,
+              mkEl("div", "Projection: " + String(q.target_projection || "") + " · Budget: " + Number(q.exact_weight_budget || 798720).toLocaleString() + " BF16 weights · Click neural:// address to inspect neuron coordinates", "font-size:10.5px;color:#94a3b8"),
+              qDetail
+            );
+            s2.appendChild(card);
+          }
+          if (!qs.length) {
+            s2.appendChild(mkEl("div", "Quiet-Slot BF16 locations ready on Qwen/Qwen3-8B (layers 0..35, mlp.down_proj, 195 quiet cols = 798,720 weights, <=5% cap).", "font-size:11.5px;color:#94a3b8;padding:8px 10px;background:#0b1220;border-radius:10px"));
+          }
+          wrap.appendChild(s2);
+
+          // Section 3: Nested MoE 8+100 Tier-1 Core Slots
+          const s3 = mkEl("div", "", "display:flex;flex-direction:column;gap:6px");
+          const mSlots = Array.isArray(d.moe_tier1_slots) ? d.moe_tier1_slots : [];
+          s3.appendChild(mkEl("div", "3. Nested MoE 8 + 100 Tier-1 Core BF16 Router Slots (W_g = 884,736 B · k = 1)", "font-size:12px;font-weight:700;color:#fde68a;letter-spacing:.04em"));
+          const mGrid = mkEl("div", "", "display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px");
+          for (const ms of mSlots) {
+            const tile = mkEl("div", "", "background:#0b1220;border:1px solid rgba(253,230,138,.18);border-radius:10px;padding:9px 11px");
+            tile.append(
+              mkEl("div", String(ms.expert_id) + " · " + String(ms.name), "font-size:11.5px;font-weight:700;color:#f8fafc"),
+              mkEl("div", String(ms.neural_file_address || ""), "font-size:10px;color:#fde68a;font-family:monospace;word-break:break-all;margin-top:3px"),
+              mkEl("div", "Installed Delta: " + (ms.installed_delta ? "YES (SHA " + String(ms.delta_sha256 || "").slice(0, 10) + ")" : "Ready Slot") + " · Teacher: " + String(ms.teacher || ""), "font-size:10px;color:#94a3b8;margin-top:3px")
+            );
+            mGrid.appendChild(tile);
+          }
+          s3.appendChild(mGrid);
+          wrap.appendChild(s3);
+
+          viewport.replaceChildren(wrap);
+        } catch (err) {
+          viewport.replaceChildren(mkEl("div", "Could not load Neural FS: " + String(err), "color:#fca5a5;padding:12px"));
+        }
+      }
+
+      // --- Render Live Neural Weight X-Ray Inspector (Actual .npz File + 16x16 GF(2^8) Heatmap + Live H*W Recall) ---
+      async function renderNeuralXrayView(tab) {
+        const aid = String(tab.neuralAssetId || "").trim();
+        if (!aid) { await renderNeuralFsView(); return; }
+        viewport.replaceChildren(mkEl("div", "Opening actual .npz neural network file & running live H·W recall for " + aid + "...", "color:#6ee7b7;font-size:13px;padding:14px"));
+        try {
+          const r = await fetch(api("/api/fwsp_os/neural_file/inspect?asset_id=" + encodeURIComponent(aid)), { cache: "no-store" });
+          const d = await r.json();
+          if (!d || !d.ok) {
+            viewport.replaceChildren(mkEl("div", "Inspector notice: " + String((d && d.error) || "File not found"), "color:#fca5a5;padding:14px"));
+            return;
+          }
+          tab.neuralInspectData = d;
+          const ctx = d.recalled_context || {};
+          const zp = d.zero_plaintext_proof || {};
+          const rv = d.live_recall_verification || {};
+          tab.title = "🧬 " + String(ctx.title || aid).slice(0, 20);
+          tab.deviceUrl = String(ctx.url || "https://helm.caslabai.com/os");
+          renderTabRail();
+          updateChrome(tab);
+
+          const wrap = mkEl("div", "", "display:flex;flex-direction:column;gap:12px");
+
+          // Header provenance card
+          const hdr = mkEl("div", "", "background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.32);border-radius:14px;padding:13px 15px");
+          const hTop = mkEl("div", "", "display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap");
+          hTop.append(
+            mkEl("div", "LIVE NEURAL WEIGHT FILE X-RAY · " + String(ctx.title || aid), "font-size:13.5px;font-weight:700;color:#6ee7b7"),
+            mkEl("span", (zp.verified ? "✓ 0 PLAINTEXT IN .NPZ" : "CHECK") + " · " + (rv.bit_exact_match ? "✓ 100.000000% SHA-256 EXACT" : "MISMATCH"), "font-size:11px;font-weight:700;color:#34d399;background:rgba(6,78,59,.55);padding:4px 10px;border-radius:999px")
+          );
+          hdr.append(
+            hTop,
+            mkEl("div", "Neural Address: " + String(d.neural_file_address || ""), "font-size:11.5px;color:#f8fafc;font-family:monospace;word-break:break-all;margin-top:6px"),
+            mkEl("div", "Exact .npz Vault File: " + String(d.neural_npz_location || d.exact_npz_path || d.npz_filename || ""), "font-size:11px;color:#94a3b8;font-family:monospace;word-break:break-all;margin-top:3px"),
+            mkEl("div", "Manifest File: " + String(d.neural_manifest_location || d.exact_manifest_path || ""), "font-size:10.5px;color:#64748b;font-family:monospace;word-break:break-all;margin-top:2px"),
+            mkEl("div", "File Size: " + Number(d.npz_bytes || 0).toLocaleString() + " B · .npz SHA-256: " + String(d.npz_file_sha256 || "").slice(0, 24) + "… · H Matrix Omitted (8-B Seed): " + String(!!d.h_matrix_omitted) + " · Recall: " + Number(rv.fwsp_recall_ms || 0).toFixed(4) + " ms", "font-size:11px;color:#cbd5e1;margin-top:5px")
+          );
+          const btnRow = mkEl("div", "", "display:flex;gap:8px;margin-top:9px;flex-wrap:wrap");
+          const rerunB = mkEl("button", "Re-Run Live H·W Recall ↻", "background:#38bdf8;color:#020617;border:none;border-radius:8px;padding:6px 12px;font-size:11.5px;font-weight:700;cursor:pointer");
+          rerunB.type = "button";
+          rerunB.onclick = () => renderNeuralXrayView(tab);
+          const dlB = mkEl("a", "Download Actual .npz Neural File ↓", "background:#10b981;color:#022c22;border-radius:8px;padding:6px 12px;font-size:11.5px;font-weight:700;text-decoration:none");
+          dlB.href = api(String(d.download_url || ""));
+          const backFs = mkEl("button", "All Neural Files (neural://)", "background:#0f172a;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:6px 11px;font-size:11.5px;cursor:pointer");
+          backFs.type = "button";
+          backFs.onclick = async () => { tab.mode = "neural_fs"; await renderWorkspace(true); };
+          btnRow.append(rerunB, dlB, backFs);
+          hdr.appendChild(btnRow);
+          wrap.appendChild(hdr);
+
+          // Split Dual View: Left = Actual 16x16 GF(2^8) Neural Weight Matrix Heatmap | Right = Live H*W Recalled Content
+          const split = mkEl("div", "", "display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px");
+
+          // Left Pane: 16x16 GF(2^8) Weight Matrix Heatmap
+          const leftP = mkEl("div", "", "background:#0b1220;border:1px solid rgba(56,189,248,.22);border-radius:12px;padding:12px");
+          leftP.append(
+            mkEl("div", "RAW GF(2^8) NEURAL WEIGHT MATRIX SLICE (W[0][0:16, 0:16])", "font-size:11px;font-weight:700;color:#38bdf8;letter-spacing:.05em;margin-bottom:4px"),
+            mkEl("div", "Actual uint8 weight bytes inside the .npz file (0 plaintext hits: title=" + String(zp.title_plaintext_hits_in_npz || 0) + ", url=" + String(zp.url_plaintext_hits_in_npz || 0) + "). Hover any neuron cell to inspect hex value.", "font-size:11px;color:#94a3b8;margin-bottom:8px;line-height:1.4")
+          );
+          const grid = mkEl("div", "", "display:grid;grid-template-columns:repeat(16,1fr);gap:2px");
+          const rows = Array.isArray(d.weight_slice_16x16) ? d.weight_slice_16x16 : [];
+          for (let ri = 0; ri < rows.length; ri++) {
+            const rowVals = rows[ri] || [];
+            for (let ci = 0; ci < rowVals.length; ci++) {
+              const v = Number(rowVals[ci] || 0);
+              const cell = document.createElement("div");
+              const alpha = (0.12 + (v / 255) * 0.82).toFixed(2);
+              cell.style.cssText = "aspect-ratio:1/1;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:8.5px;font-family:monospace;color:#f8fafc;background:rgba(56,189,248," + alpha + ")";
+              cell.textContent = v.toString(16).padStart(2, "0");
+              cell.title = "W[0][" + ri + "," + ci + "] = " + v + " (0x" + v.toString(16).padStart(2, "0") + " in GF(2^8))";
+              grid.appendChild(cell);
+            }
+          }
+          leftP.appendChild(grid);
+          const tens = Array.isArray(d.tensors) ? d.tensors : [];
+          if (tens.length) {
+            const tStr = tens.map((x) => x.name + ": " + JSON.stringify(x.shape) + " " + x.dtype + " (" + Number(x.nbytes || 0).toLocaleString() + " B)").join(" · ");
+            leftP.appendChild(mkEl("div", "Tensors in .npz: " + tStr, "font-size:10px;color:#64748b;font-family:monospace;margin-top:8px;word-break:break-all"));
+          }
+
+          // Right Pane: Live H*W Recalled Context Content
+          const rightP = mkEl("div", "", "background:#0b1220;border:1px solid rgba(16,185,129,.25);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px");
+          rightP.append(
+            mkEl("div", "LIVE H·W RECALLED CONTENT (DECODED FROM NEURAL WEIGHTS)", "font-size:11px;font-weight:700;color:#6ee7b7;letter-spacing:.05em"),
+            mkEl("div", "Operation: " + String(rv.operation || "X = H_gf256 * W_gf256") + " · " + Number(rv.fwsp_recall_ms || 0).toFixed(4) + " ms · " + Number(rv.raw_bytes || 0).toLocaleString() + " B", "font-size:10.5px;color:#94a3b8;font-family:monospace"),
+            mkEl("div", "Title: " + String(ctx.title || ""), "font-size:13px;font-weight:700;color:#f8fafc;margin-top:2px"),
+            mkEl("div", "Source URL: " + String(ctx.url || ""), "font-size:11px;color:#7dd3fc;word-break:break-all"),
+            mkEl("div", "Saved At: " + String(ctx.saved_at_utc || "") + " · Recalled SHA-256: " + String(rv.recalled_sha256 || "").slice(0, 20) + "…", "font-size:10.5px;color:#64748b;font-family:monospace")
+          );
+          const bodyPre = document.createElement("pre");
+          bodyPre.style.cssText = "margin:6px 0 0;padding:10px;background:#050912;border:1px solid #1e293b;border-radius:10px;color:#e2e8f0;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;font-family:Inter,system-ui,sans-serif";
+          bodyPre.textContent = String(ctx.content_text || "");
+          rightP.appendChild(bodyPre);
+
+          split.append(leftP, rightP);
+          wrap.appendChild(split);
+          viewport.replaceChildren(wrap);
+        } catch (err) {
+          viewport.replaceChildren(mkEl("div", "Neural X-Ray error: " + String(err), "color:#fca5a5;padding:14px"));
+        }
+      }
+
+      // --- Render Home Screen ---
+      function renderHomeView(tab) {
+        const wrap = mkEl("div", "", "display:flex;flex-direction:column;gap:14px;padding:6px 2px");
+        const hero = mkEl("div", "", "background:linear-gradient(135deg,rgba(14,165,233,.10),rgba(16,185,129,.08));border:1px solid rgba(56,189,248,.22);border-radius:16px;padding:16px 18px");
+        hero.append(
+          mkEl("div", "HELM TILLER · PRISM", "font-size:16px;font-weight:800;color:#f8fafc;letter-spacing:.04em"),
+          mkEl("div", "Co-designed by HELM & Senior Council (Kimi K3 · Qwen3-235B · DeepSeek V3.2). Everything runs right inside HELM — Reader View, YouTube, Images, GitHub, arXiv, Wikipedia, and clickable neural:// weight files — with 1-click Open in Device Browser anytime.", "font-size:12.5px;color:#cbd5e1;margin-top:5px;line-height:1.5")
+        );
+        wrap.appendChild(hero);
+
+        const qTitle = mkEl("div", "QUICK LAUNCH INSIDE HELM", "font-size:10.5px;font-weight:700;color:#94a3b8;letter-spacing:.08em");
+        wrap.appendChild(qTitle);
+        const qGrid = mkEl("div", "", "display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px");
+        const presets = [
+          ["Wikipedia · Galois Field GF(2^8)", "https://en.wikipedia.org/wiki/Finite_field", "reader", "Native Wikipedia Reader"],
+          ["GitHub · LittleHenderson/cas-helm-os", "https://github.com/LittleHenderson/cas-helm-os", "reader", "Live Repo & README"],
+          ["arXiv · Attention Is All You Need", "https://arxiv.org/abs/1706.03762", "reader", "Native Paper Reader"],
+          ["CAS Lab · caslabai.com", "https://caslabai.com", "reader", "Official Site Reader"],
+          ["YouTube · Neural Networks Explained", "neural networks 3blue1brown", "videos", "Inline YouTube Stage"],
+          ["Neural Weight File System (neural://)", "neural://", "neural_fs", "Inspect .npz Weights"],
+        ];
+        for (const [plbl, purl, pmode, psub] of presets) {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "tp-preset-card helm-browser-card helm-browser-quick-pill";
+          card.append(
+            mkEl("div", plbl, "font-size:12.5px;font-weight:700;color:#f8fafc;text-align:left"),
+            mkEl("div", psub, "font-size:11px;color:#7dd3fc;margin-top:3px;text-align:left")
+          );
+          card.onclick = () => navigateTab(tab, purl, pmode, true);
+          qGrid.appendChild(card);
+        }
+        wrap.appendChild(qGrid);
+        viewport.replaceChildren(wrap);
+      }
+
+      // --- Render Reader / Live Frame / Search / YouTube / Images ---
+      async function renderWorkspace(fetchFresh) {
+        const tab = _tpActiveTab();
+        renderTabRail();
+        updateChrome(tab);
+        if (!tab) return;
+
+        if (tab.mode === "neural_fs") {
+          await renderNeuralFsView();
+          return;
+        }
+        if (tab.mode === "neural_xray") {
+          await renderNeuralXrayView(tab);
+          return;
+        }
+
+        const qv = String(tab.url || tab.query || "").trim();
+        if (!qv) {
+          renderHomeView(tab);
+          return;
+        }
+
+        // LIVE FRAME MODE (runs directly inside HELM + always keeps Open in Device Browser visible)
+        if (tab.mode === "frame") {
+          const targetUrl = _isValidWebDomainOrUrl(qv) ? _normalizeSafeUrl(qv) : ("https://duckduckgo.com/?q=" + encodeURIComponent(qv));
+          tab.deviceUrl = targetUrl;
+          updateChrome(tab);
+          const wrap = mkEl("div", "", "display:flex;flex-direction:column;gap:8px;height:100%");
+          const note = mkEl("div", "", "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#0b1220;border:1px solid #1e293b;border-radius:10px;padding:7px 11px");
+          note.append(
+            mkEl("span", "Sandboxed Live Frame: " + targetUrl + " (if a site blocks framing or requests login/CAPTCHA, switch to Reader View or use Open in Device Browser).", "font-size:11px;color:#94a3b8"),
+            (() => {
+              const sw = mkEl("button", "Switch to Reader View", "background:#1e293b;color:#7dd3fc;border:1px solid #334155;border-radius:7px;padding:4px 9px;font-size:11px;cursor:pointer");
+              sw.type = "button";
+              sw.onclick = () => navigateTab(tab, targetUrl, "reader", false);
+              return sw;
+            })()
+          );
+          const ifr = document.createElement("iframe");
+          ifr.src = targetUrl;
+          ifr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups");
+          ifr.setAttribute("referrerpolicy", "no-referrer");
+          ifr.style.cssText = "width:100%;flex:1;min-height:460px;border:1px solid #1e293b;border-radius:12px;background:#020617";
+          wrap.append(note, ifr);
+          viewport.replaceChildren(wrap);
+          return;
+        }
+
+        // READER MODE (Native Wikipedia / GitHub / arXiv / YouTube / Docs / Search-Grounded Reader)
+        if (tab.mode === "reader") {
+          if (fetchFresh || !tab.readerData) {
+            viewport.replaceChildren(mkEl("div", "Opening inside HELM Tiller · Prism Reader View: " + qv + "...", "color:#7dd3fc;font-size:13px;padding:14px"));
+            try {
+              const r = await fetch(api("/api/fwsp_os/browser_read"), {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ url: qv }),
+              });
+              tab.readerData = await r.json();
+            } catch (err) {
+              viewport.replaceChildren(mkEl("div", "Reader error: " + String(err), "color:#fca5a5;padding:14px"));
               return;
             }
+          }
+          const rd = tab.readerData || {};
+          if (!rd.ok) {
+            viewport.replaceChildren(mkEl("div", String(rd.error || "Could not read page."), "color:#fca5a5;padding:14px"));
+            return;
+          }
+          tab.title = String(rd.title || qv).slice(0, 26);
+          tab.url = String(rd.url || qv);
+          tab.deviceUrl = String(rd.device_browser_url || rd.url || qv);
+          renderTabRail();
+          updateChrome(tab);
+
+          const wrap = mkEl("div", "", "display:flex;flex-direction:column;gap:12px");
+          // If native YouTube video stage, render inline playable video right inside Tiller · Prism!
+          if (rd.video && rd.video.video_id) {
+            const vidBox = mkEl("div", "", "background:#050912;border:1px solid rgba(56,189,248,.25);border-radius:14px;overflow:hidden");
+            const ytFrame = document.createElement("iframe");
+            ytFrame.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(String(rd.video.video_id));
+            ytFrame.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture");
+            ytFrame.setAttribute("allowfullscreen", "true");
+            ytFrame.style.cssText = "width:100%;aspect-ratio:16/9;max-height:420px;border:none;display:block";
+            vidBox.appendChild(ytFrame);
+            wrap.appendChild(vidBox);
+          }
+
+          // Top provenance + lead image
+          const metaBar = mkEl("div", "", "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#0b1220;border:1px solid #1e293b;border-radius:11px;padding:8px 12px");
+          metaBar.append(
+            mkEl("span", String(rd.mode || "reader") + " · SHA " + String(rd.content_sha256 || "").slice(0, 14) + " · " + String(rd.elapsed_ms || 0) + " ms", "font-size:11px;color:#7dd3fc;font-family:monospace"),
+            mkEl("span", "Meta-Valve Screened ✓", "font-size:11px;color:#6ee7b7;font-weight:700")
+          );
+          wrap.appendChild(metaBar);
+
+          const imgs = Array.isArray(rd.images) ? rd.images : [];
+          if (imgs.length && !rd.video) {
+            const imRow = mkEl("div", "", "display:flex;gap:10px;overflow-x:auto;padding-bottom:4px");
+            for (const imRec of imgs.slice(0, 4)) {
+              if (!/^https:\/\//i.test(String(imRec.url || ""))) continue;
+              const im = document.createElement("img");
+              im.src = imRec.url;
+              im.alt = imRec.alt || rd.title || "Image";
+              im.style.cssText = "height:128px;border-radius:10px;border:1px solid #1e293b;object-fit:cover";
+              imRow.appendChild(im);
+            }
+            if (imRow.childNodes.length) wrap.appendChild(imRow);
+          }
+
+          // Crisp opaque reading surface
+          const article = mkEl("article", "", "background:#090f1d;border:1px solid #1e293b;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;max-width:860px");
+          for (const blk of (Array.isArray(rd.blocks) ? rd.blocks : [])) {
+            if (blk.kind === "heading") {
+              article.appendChild(mkEl("h3", blk.text, "margin:6px 0 2px;font-size:16px;font-weight:700;color:#f8fafc;line-height:1.35"));
+            } else if (blk.kind === "quote") {
+              article.appendChild(mkEl("div", blk.text, "padding:9px 13px;border-left:3px solid #38bdf8;background:rgba(56,189,248,.07);border-radius:0 8px 8px 0;color:#bae6fd;font-size:13px;line-height:1.5"));
+            } else if (blk.kind === "code") {
+              const pre = document.createElement("pre");
+              pre.style.cssText = "margin:4px 0;padding:10px;background:#020617;border:1px solid #1e293b;border-radius:8px;color:#e2e8f0;font-size:11.5px;overflow:auto;white-space:pre-wrap";
+              pre.textContent = blk.text;
+              article.appendChild(pre);
+            } else {
+              article.appendChild(mkEl("p", blk.text, "margin:0;color:#e2e8f0;font-size:13.5px;line-height:1.65"));
+            }
+          }
+          wrap.appendChild(article);
+
+          // Inline clickable related links (open right inside Tiller · Prism Reader OR in Device Browser)
+          const links = Array.isArray(rd.links) ? rd.links : [];
+          if (links.length) {
+            const lBox = mkEl("div", "", "display:flex;gap:8px;flex-wrap:wrap");
+            for (const lk of links.slice(0, 8)) {
+              if (!/^https?:\/\//i.test(String(lk.url || ""))) continue;
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "tp-mode-pill";
+              b.textContent = "Read: " + String(lk.title || lk.url).slice(0, 32);
+              b.onclick = () => navigateTab(tab, lk.url, "reader", true);
+              lBox.appendChild(b);
+            }
+            wrap.appendChild(lBox);
+          }
+
+          viewport.replaceChildren(wrap);
+          return;
+        }
+
+        // SEARCH MODES (Live Web, YouTube, Images)
+        if (fetchFresh || !tab.searchData || tab.searchData._mode !== tab.mode || tab.searchData._q !== qv) {
+          viewport.replaceChildren(mkEl("div", "Searching live " + tab.mode + " inside HELM for \"" + qv + "\"...", "color:#7dd3fc;font-size:13px;padding:14px"));
+          try {
+            const r = await fetch(api("/api/fwsp_os/browser_search"), {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ query: qv, tab: tab.mode }),
+            });
+            const d = await r.json();
+            d._mode = tab.mode;
+            d._q = qv;
+            tab.searchData = d;
+          } catch (err) {
+            viewport.replaceChildren(mkEl("div", "Search error: " + String(err), "color:#fca5a5;padding:14px"));
+            return;
+          }
+        }
+        const sd = tab.searchData || {};
+        const out = mkEl("div", "", "display:flex;flex-direction:column;gap:10px");
+
+        if (tab.mode === "videos") {
+          const vids = Array.isArray(sd.videos) ? sd.videos : [];
+          if (!vids.length) {
+            out.appendChild(mkEl("div", "No verified YouTube videos found for \"" + qv + "\".", "color:#94a3b8;font-size:13px;padding:10px"));
+          } else {
             for (const v of vids) {
-              const row = mkEl("div", "", "background:#060a12;border:1px solid #1e293b;border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap");
+              const row = mkEl("div", "", "background:#0b1220;border:1px solid #1e293b;border-radius:12px;padding:11px;display:flex;gap:12px;align-items:center;flex-wrap:wrap");
               if (v.thumbnail) {
                 const im = document.createElement("img");
                 im.src = v.thumbnail; im.alt = v.title || "Video";
-                im.style.cssText = "width:120px;height:68px;object-fit:cover;border-radius:8px;flex-shrink:0";
+                im.style.cssText = "width:140px;height:78px;object-fit:cover;border-radius:9px;flex-shrink:0";
                 row.appendChild(im);
               }
-              const meta = mkEl("div", "", "flex:1 1 180px;min-width:0");
-              meta.appendChild(mkEl("div", String(v.title || "YouTube Video"), "color:#f8fafc;font-size:13px;font-weight:600;margin-bottom:4px"));
-              meta.appendChild(mkEl("div", String(v.channel || ""), "color:#94a3b8;font-size:11px;margin-bottom:6px"));
+              const meta = mkEl("div", "", "flex:1 1 200px;min-width:0");
+              meta.append(
+                mkEl("div", String(v.title || "YouTube Video"), "color:#f8fafc;font-size:13.5px;font-weight:700;margin-bottom:3px"),
+                mkEl("div", String(v.channel || ""), "color:#94a3b8;font-size:11.5px;margin-bottom:7px")
+              );
               const btns = mkEl("div", "", "display:flex;gap:8px;flex-wrap:wrap");
-              const playB = mkEl("button", "Watch Inside HELM ▶", "background:#38bdf8;color:#020617;border:none;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer");
+              const ytUrl = String(v.url || ("https://www.youtube.com/watch?v=" + encodeURIComponent(String(v.video_id || ""))));
+              const playB = mkEl("button", "Play Inside Tiller · Prism ▶", "background:#38bdf8;color:#020617;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer");
               playB.type = "button";
-              playB.onclick = () => {
-                if (typeof openYouTubeStage === "function") { v5eCard.classList.remove("open"); openYouTubeStage(v); }
-              };
-              const ytA = mkEl("a", "YouTube ↗", "background:#0f172a;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:12px;text-decoration:none");
-              const _ytRaw = String(v.url || ("https://www.youtube.com/watch?v=" + encodeURIComponent(String(v.video_id || "")))); ytA.href = /^https:\/\//i.test(_ytRaw) ? _ytRaw : "#";
-              ytA.target = "_blank"; ytA.rel = "noopener noreferrer";
-              btns.appendChild(playB); btns.appendChild(ytA);
-              meta.appendChild(btns); row.appendChild(meta);
+              playB.onclick = () => navigateTab(tab, ytUrl, "reader", true);
+              const extA = mkEl("a", "Device Browser ↗", "background:#0f172a;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:12px;text-decoration:none");
+              extA.href = /^https:\/\//i.test(ytUrl) ? ytUrl : "#"; extA.target = "_blank"; extA.rel = "noopener noreferrer";
+              btns.append(playB, extA);
+              meta.appendChild(btns);
+              row.appendChild(meta);
               out.appendChild(row);
             }
-          } else if (curTab === "images") {
-            const imgs = Array.isArray(r.images) ? r.images : [];
-            if (!imgs.length) {
-              out.appendChild(mkEl("div", "No verified images found for \"" + qv + "\".", "color:#94a3b8;font-size:13px;padding:8px"));
-              return;
-            }
-            const grid = mkEl("div", "", "display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px");
+          }
+        } else if (tab.mode === "images") {
+          const imgs = Array.isArray(sd.images) ? sd.images : [];
+          if (!imgs.length) {
+            out.appendChild(mkEl("div", "No verified images found for \"" + qv + "\".", "color:#94a3b8;font-size:13px;padding:10px"));
+          } else {
+            const grid = mkEl("div", "", "display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px");
             for (const imRec of imgs) {
-              const tile = mkEl("div", "", "background:#060a12;border:1px solid #1e293b;border-radius:10px;overflow:hidden;cursor:pointer");
+              const tile = mkEl("div", "", "background:#0b1220;border:1px solid #1e293b;border-radius:11px;overflow:hidden;cursor:pointer");
               const im = document.createElement("img");
               im.src = imRec.thumb || imRec.url || ""; im.alt = imRec.title || "Image";
-              im.style.cssText = "width:100%;height:96px;object-fit:cover;display:block";
-              tile.appendChild(im);
-              tile.appendChild(mkEl("div", String(imRec.title || "").slice(0, 42), "padding:5px 7px;font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"));
-              tile.onclick = () => { if (typeof openImageOverlay === "function") { v5eCard.classList.remove("open"); openImageOverlay(imgs, qv); } };
+              im.style.cssText = "width:100%;height:112px;object-fit:cover;display:block";
+              tile.append(im, mkEl("div", String(imRec.title || "").slice(0, 44), "padding:6px 8px;font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"));
+              tile.onclick = () => { if (typeof openImageOverlay === "function") openImageOverlay(imgs, qv); };
               grid.appendChild(tile);
             }
             out.appendChild(grid);
+          }
+        } else {
+          const rows = Array.isArray(sd.results) ? sd.results : [];
+          if (!rows.length) {
+            out.appendChild(mkEl("div", "No live web results returned for \"" + qv + "\".", "color:#94a3b8;font-size:13px;padding:10px"));
           } else {
-            const rows = Array.isArray(r.results) ? r.results : [];
-            if (!rows.length) {
-              out.appendChild(mkEl("div", "No live web results returned for \"" + qv + "\". Try rephrasing your query.", "color:#94a3b8;font-size:13px;padding:8px"));
-              return;
-            }
             for (const item of rows) {
-              const card = document.createElement("div"); card.className = "helm-browser-card";
-              const link = mkEl("a", String(item.title || item.url || "Result") + " ↗", "color:#38bdf8;font-size:13px;font-weight:700;text-decoration:none;display:block;margin-bottom:3px");
-              const _itRaw = String(item.url || "#"); link.href = /^https?:\/\//i.test(_itRaw) ? _itRaw : "#"; link.target = "_blank"; link.rel = "noopener noreferrer";
-              card.appendChild(link);
-              if (item.url) card.appendChild(mkEl("div", String(item.url), "color:#64748b;font-size:11px;word-break:break-all;margin-bottom:4px"));
-              if (item.snippet) card.appendChild(mkEl("div", String(item.snippet), "color:#cbd5e1;font-size:12px;line-height:1.45"));
+              const card = mkEl("div", "", "background:#0b1220;border:1px solid #1e293b;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:5px");
+              const iUrl = String(item.url || "");
+              const topR = mkEl("div", "", "display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap");
+              const titleBtn = document.createElement("button");
+              titleBtn.type = "button";
+              titleBtn.style.cssText = "background:none;border:none;padding:0;color:#38bdf8;font-size:13.5px;font-weight:700;cursor:pointer;text-align:left";
+              titleBtn.textContent = String(item.title || iUrl || "Result");
+              titleBtn.onclick = () => { if (/^https?:\/\//i.test(iUrl)) navigateTab(tab, iUrl, "reader", true); };
+
+              const actBtns = mkEl("div", "", "display:flex;gap:6px;flex-shrink:0");
+              const inB = mkEl("button", "Open Inside HELM", "background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.35);border-radius:8px;padding:4px 9px;font-size:11px;font-weight:600;cursor:pointer");
+              inB.type = "button";
+              inB.onclick = () => { if (/^https?:\/\//i.test(iUrl)) navigateTab(tab, iUrl, "reader", true); };
+              const outA = mkEl("a", "Device ↗", "background:#0f172a;color:#6ee7b7;border:1px solid rgba(16,185,129,.35);border-radius:8px;padding:4px 9px;font-size:11px;font-weight:600;text-decoration:none");
+              outA.href = /^https?:\/\//i.test(iUrl) ? iUrl : "#"; outA.target = "_blank"; outA.rel = "noopener noreferrer";
+              actBtns.append(inB, outA);
+              topR.append(titleBtn, actBtns);
+
+              card.appendChild(topR);
+              if (iUrl) card.appendChild(mkEl("div", iUrl, "color:#64748b;font-size:11px;word-break:break-all;font-family:monospace"));
+              if (item.snippet) card.appendChild(mkEl("div", String(item.snippet), "color:#cbd5e1;font-size:12.5px;line-height:1.5"));
               out.appendChild(card);
             }
           }
-        } catch (err) {
-          statusLine.textContent = "Browser search notice: " + (err && err.message ? err.message : "retry in a moment");
+        }
+        viewport.replaceChildren(out);
+      }
+
+      // --- Wire Toolbar & Actions ---
+      newTabBtn.onclick = async () => {
+        _tpCreateTab({ title: "New Tab", mode: "web" });
+        await renderWorkspace(false);
+        inp.focus();
+      };
+      nfsOpenBtn.onclick = async () => {
+        const t = _tpActiveTab();
+        if (t) { t.mode = "neural_fs"; t.title = "Neural FS (neural://)"; }
+        await renderWorkspace(true);
+      };
+      goBtn.onclick = () => {
+        const t = _tpActiveTab();
+        if (t) navigateTab(t, inp.value, null, true);
+      };
+      inp.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          const t = _tpActiveTab();
+          if (t) navigateTab(t, inp.value, null, true);
+        }
+      });
+      backBtn.onclick = async () => {
+        const t = _tpActiveTab();
+        if (t && t.histIdx > 0) {
+          t.histIdx -= 1;
+          const h = t.history[t.histIdx];
+          await navigateTab(t, h.query, h.mode, false);
+        }
+      };
+      fwdBtn.onclick = async () => {
+        const t = _tpActiveTab();
+        if (t && t.histIdx < t.history.length - 1) {
+          t.histIdx += 1;
+          const h = t.history[t.histIdx];
+          await navigateTab(t, h.query, h.mode, false);
+        }
+      };
+      relBtn.onclick = () => renderWorkspace(true);
+
+      saveNeuralBtn.onclick = async () => {
+        const t = _tpActiveTab();
+        if (!t) return;
+        let saveText = "";
+        let saveTitle = t.title || "Browser Context";
+        let saveUrl = _tpDeviceUrlForTab(t);
+        if (t.readerData && t.readerData.plain_text) {
+          saveText = String(t.readerData.plain_text);
+          saveTitle = String(t.readerData.title || saveTitle);
+          saveUrl = String(t.readerData.url || saveUrl);
+        } else if (t.searchData && Array.isArray(t.searchData.results) && t.searchData.results.length) {
+          saveText = t.searchData.results.map((x) => (x.title || "") + "\n" + (x.url || "") + "\n" + (x.snippet || "")).join("\n\n");
+          saveTitle = "Search · " + String(t.query || "");
+        } else {
+          saveText = "Active Tiller · Prism Context\nTitle: " + saveTitle + "\nURL: " + saveUrl;
+        }
+        saveNeuralBtn.textContent = "Compiling GF(2^8)…";
+        try {
+          const r = await fetch(api("/api/fwsp_os/browser_save_context"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: saveUrl, title: saveTitle, content_text: saveText, kind: "tiller_prism_context" }),
+          });
+          const d = await r.json();
+          if (d && d.ok) {
+            t.lastSavedNeural = d;
+            updateChrome(t);
+            await refreshNeuralRail();
+          }
+        } finally {
+          saveNeuralBtn.textContent = "Save to Neural Weights";
         }
       };
 
-      goBtn.onclick = () => runBrowserQuery(inp.value);
-      inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); runBrowserQuery(inp.value); } });
+      askHelmBtn.onclick = () => {
+        const t = _tpActiveTab();
+        if (!t) return;
+        const snippet = (t.readerData && t.readerData.plain_text)
+          ? String(t.readerData.plain_text).slice(0, 600)
+          : String(t.url || t.query || t.title || "");
+        v5eModal.classList.remove("open");
+        const promptTxt = "Summarize and analyze this page I have open in Tiller · Prism (" + String(t.title || t.url) + "): " + snippet;
+        if (typeof handleIntent === "function") handleIntent(promptTxt);
+      };
 
-      if (rawIn) {
-        await runBrowserQuery(rawIn);
-      } else {
-        out.appendChild(mkEl("div", "HELM Live Web Browser ready — search the live web, stream YouTube inside HELM, browse verified images, or enter any real website domain above.", "color:#94a3b8;font-size:13px;padding:10px"));
-      }
+      window.__helmTpRefresh = async (fresh) => {
+        await refreshNeuralRail();
+        await renderWorkspace(!!fresh);
+      };
+
+      await refreshNeuralRail();
+      await renderWorkspace(true);
     }
 
     async function runSafeWebTravel(urlOrSite) {

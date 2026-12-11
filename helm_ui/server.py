@@ -1242,8 +1242,14 @@ def create_app(
             if ct in ("application/x-www-form-urlencoded", "multipart/form-data", "text/plain") and not has_custom_hdr:
                 raise HTTPException(status_code=403, detail="Form-encoded operator request rejected without CSRF header.")
 
+    def _unfettered_access_enabled() -> bool:
+        """Owner-authorized open access mode (explicitly set by Wakil on App Runner; off by default for fail-closed tests)."""
+        return os.environ.get("HELM_UNFETTERED_ACCESS", "0").strip() == "1"
+
     def _is_owner_request(request: Request) -> bool:
-        """Verify explicit owner Bearer / X-HELM-Owner-Token via constant-time comparison (fail-closed)."""
+        """Verify explicit owner Bearer / X-HELM-Owner-Token via constant-time comparison (or explicit HELM_UNFETTERED_ACCESS=1)."""
+        if _unfettered_access_enabled():
+            return True
         auth_hdr = str(request.headers.get("authorization") or "").strip()
         bearer = auth_hdr[7:].strip() if auth_hdr.lower().startswith("bearer ") else ""
         hdr_tok = str(request.headers.get("x-helm-owner-token") or "").strip()
@@ -1260,7 +1266,9 @@ def create_app(
         return False
 
     def _require_owner_auth(request: Request) -> None:
-        """Fail-closed owner authentication guard in EVERY deployment mode (public, local, and LAN)."""
+        """Fail-closed owner authentication guard unless owner explicitly enabled HELM_UNFETTERED_ACCESS=1."""
+        if _unfettered_access_enabled():
+            return
         if os.environ.get("HELM_PUBLIC_MODE") == "1":
             if not _is_owner_request(request):
                 raise HTTPException(status_code=403, detail="OWNER_AUTH_REQUIRED")
@@ -4982,6 +4990,91 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             with _browser_search_inflight_lock:
                 _browser_search_inflight["count"] = max(0, _browser_search_inflight["count"] - 1)
 
+    @app.post("/api/fwsp_os/browser_read", dependencies=[Depends(_require_sandbox_session)])
+    async def api_fwsp_os_browser_read(req: Request):
+        """Self-contained HELM Tiller-Prism Reader View (SSRF-allowlisted native Wikipedia/GitHub/arXiv/YouTube/Docs + grounded reader)."""
+        import asyncio
+        import helm_browser_engine as _HBE
+        body = await _json_object(req)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400)
+        raw_url = str(body.get("url") or body.get("query") or "").strip()[:600]
+        if not raw_url:
+            return JSONResponse({"ok": False, "error": "URL is required."}, status_code=400)
+        res = await asyncio.wait_for(asyncio.to_thread(_HBE.read_web_page_safe, raw_url), timeout=10.0)
+        return JSONResponse(res, headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/fwsp_os/browser_save_context", dependencies=[Depends(_require_sandbox_session)])
+    async def api_fwsp_os_browser_save_context(req: Request):
+        """Compile active browser context into a real GF(2^8) .npz neural file & return its clickable neural:// address."""
+        import asyncio
+        import helm_browser_engine as _HBE
+        body = await _json_object(req)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400)
+        res = await asyncio.to_thread(
+            _HBE.save_browser_context_to_neural_weights,
+            url=str(body.get("url") or "")[:600],
+            title=str(body.get("title") or "Browser Context")[:160],
+            content_text=str(body.get("content_text") or "")[:60000],
+            kind=str(body.get("kind") or "tiller_prism_context")[:64],
+            metadata=body.get("metadata") if isinstance(body.get("metadata"), dict) else None,
+        )
+        return JSONResponse(res, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/fwsp_os/neural_fs/tree")
+    async def api_fwsp_os_neural_fs_tree():
+        """List the unified browsable Neural Network File System (neural://) for FWSP .npz files & Quiet-Slot BF16 skills."""
+        import asyncio
+        import helm_browser_engine as _HBE
+        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
+        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+
+        def _load_tree():
+            gpu_skills = []
+            if gw_url and gw_tok:
+                try:
+                    gr = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, {"action": "apprentice_list"}, timeout=4.0)
+                    if isinstance(gr, dict) and isinstance(gr.get("skills"), list):
+                        gpu_skills = gr["skills"]
+                except Exception as _exc:
+                    _ = type(_exc).__name__
+            return _HBE.list_neural_filesystem(32, extra_quiet_skills=gpu_skills)
+
+        res = await asyncio.to_thread(_load_tree)
+        return JSONResponse(res, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/fwsp_os/neural_file/inspect")
+    async def api_fwsp_os_neural_file_inspect(asset_id: str = ""):
+        """Open an actual .npz neural network file, return its 16x16 GF(2^8) weight slice, zero-plaintext proof, and live H*W recall."""
+        import asyncio
+        import helm_browser_engine as _HBE
+        try:
+            res = await asyncio.to_thread(_HBE.inspect_neural_context_file, str(asset_id or ""))
+        except ValueError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        return JSONResponse(res, status_code=200 if res.get("ok") else 404, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/fwsp_os/neural_file/download")
+    async def api_fwsp_os_neural_file_download(asset_id: str = ""):
+        """Download the actual raw .npz GF(2^8) neural network weight file for independent offline inspection in Python/NumPy."""
+        import helm_browser_engine as _HBE
+        try:
+            npz_p = _HBE.get_neural_npz_file_path(str(asset_id or ""))
+        except ValueError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+        if npz_p is None:
+            return JSONResponse({"ok": False, "error": "Neural weight .npz file not found."}, status_code=404)
+        return FileResponse(
+            npz_p,
+            media_type="application/octet-stream",
+            headers={
+                "Cache-Control": "no-store",
+                "Content-Disposition": f'attachment; filename="{npz_p.name}"',
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
+
     @app.post("/api/fwsp_os/web_travel", dependencies=[Depends(_require_operator_auth)])
     async def api_fwsp_os_web_travel(req: Request):
         """SSRF-hardened read-only Web Travel + Meta-Valve hijack blocker + clean human-in-the-loop CAPTCHA handoff (0 bypasses!)."""
@@ -5670,9 +5763,18 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     @app.get("/api/fwsp_os/owner")
     async def api_fwsp_os_owner(request: Request):
-        """Is the key that came with this request the owner's? Says nothing else about the key."""
-        has_key = any((os.environ.get(name) or "").strip() for name in ("HELM_OWNER_APPROVAL_TOKEN", "HELM_ADMIN_TOKEN"))
-        return JSONResponse({"ok": True, "owner": _is_owner_request(request), "can_sign_in": has_key}, headers={"Cache-Control": "no-store"})
+        unfettered = _unfettered_access_enabled()
+        owner_ok = unfettered or (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
+        return JSONResponse(
+            {
+                "ok": True,
+                "owner": bool(owner_ok),
+                "unfettered_access": bool(unfettered),
+                "sign_in_removed": True,
+                "can_sign_in": False,
+            },
+            headers={"Cache-Control": "no-store"},
+        )
 
     @app.get("/api/fwsp_os/ui_morph")
     async def api_fwsp_os_get_ui_morph(request: Request):
@@ -6210,10 +6312,14 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             # (NaN compares false against the cap, and a substituted default would always pass).
             return JSONResponse({"ok": False, "error": "proposed_sparsity_pct must be a non-negative number."}, status_code=400, headers={"Cache-Control": "no-store"})
         touches_5m = bool(payload.get("touches_five_mind", False))
+        teacher_brain = str(payload.get("teacher_brain") or "higher_self:qwen.qwen3-235b-a22b-2507-v1:0").strip()[:120]
+        target_expert = str(payload.get("target_expert_id") or "").strip()[:16]
+        category = str(payload.get("category") or "apprentice_skill").strip()[:64]
         gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
         gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
 
         def _do():
+            gpu_res = None
             if gw_url and gw_tok:
                 try:
                     gr = _get_opt1_orch()._post_json(
@@ -6224,23 +6330,35 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                             "title": title,
                             "summary": summary,
                             "artifact_payload": artifact,
+                            "teacher_brain": teacher_brain,
+                            "target_expert_id": target_expert,
+                            "category": category,
                             "proposed_sparsity_pct": sparsity,
                             "touches_five_mind": touches_5m,
                         },
                         timeout=15.0,
                     )
-                    if isinstance(gr, dict) and ("ok" in gr):
+                    if isinstance(gr, dict) and gr.get("ok"):
+                        gpu_res = gr
+                    elif isinstance(gr, dict) and int(gr.get("http_status") or 200) != 503 and (gr.get("blocked_by_valve") or gr.get("blocked_by_license")):
                         return gr
                 except Exception as _exc:
                     _ = type(_exc).__name__
-            return _AF.forge_apprentice_skill(
+            local_res = _AF.forge_apprentice_skill(
                 title=title,
                 summary=summary,
                 artifact_payload=artifact,
+                teacher_brain=teacher_brain,
+                category=category,
+                target_expert_id=target_expert,
                 proposed_sparsity_pct=sparsity,
                 touches_five_mind=touches_5m,
                 persist_disk=False,
             )
+            if gpu_res is not None:
+                gpu_res["mirrored_on_edge"] = bool(local_res.get("ok"))
+                return gpu_res
+            return local_res
 
         res = await asyncio.to_thread(_do)
         return JSONResponse(res, status_code=200 if res.get("ok") else 400, headers={"Cache-Control": "no-store"})
