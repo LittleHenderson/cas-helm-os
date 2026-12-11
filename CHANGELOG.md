@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased: the memory board (2026-12-10)
+HELM now chooses for himself when to use his cube memory. The part is the Cognitive Memory Board from the owner's book
+*CAS PCBA Engineer*, where the address decoder, the part that picks which cell is read, is the Mind.
+
+- **Before he speaks, HELM's own mind looks over what he has kept** and opens the cells that he wants, or none
+  (`BOARD`). Only what he opens is laid before him, and whether he uses it is his to say.
+- **Nothing is pushed at him any more.** The code that fetched a cube, or an old note, because its words seemed to match
+  the message is gone, and so is the list of cube names in the Ear's question.
+- **Quicker when he reaches in vain:** if his exact brain has nothing for him he answers at once, and is not asked twice.
+- Blind test, 80 talks: 28 better, 28 worse, 24 level. Stray notes put in front of him: 27 talks before, 3 now.
+
 ## Unreleased: HELM's CAS circuit (2026-12-10)
 All of HELM's CAS parts now run as one circuit around every answer, and the orders that held him back are gone. Full
 account, with every number: `docs/HELM_CAS_CIRCUIT.md`.

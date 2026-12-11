@@ -10,7 +10,8 @@ server that calls the circuit is not part of this repository.
 
 ## One message, all the way through
 
-1. **Memory** is charged first: what matters for this message is there before HELM begins to speak.
+1. **The memory board.** Before he speaks, HELM's own mind looks over what he has kept and opens the cells that he wants,
+   or none. Only what he opens is laid before him.
 2. **HELM starts to answer** at once, from a short description of how he talks.
 3. **The Ear** listens at the same time: what is wanted, how much freedom it calls for, what an answer is made of, what
    is missing.
@@ -31,6 +32,7 @@ server that calls the circuit is not part of this repository.
 |---|---|
 | `TALK` | the short description of how HELM talks |
 | `CHARGE` | memory is ready before he speaks (a capacitor) |
+| `BOARD` | his cubes are on the memory board, and HELM's own mind is the address decoder: he chooses what to open |
 | `APART` | who the person is, read beside what they want, so nobody waits |
 | `EAR` | hears what HELM made up by himself |
 | `RECIPE`, `COMPILER` | what an answer is made of, and what is missing |
@@ -61,6 +63,22 @@ judges (AI judges, two for every talk).
 - Parts against the best single prompt (582 words of instructions): 35 better, 26 worse, 19 level. Chance: 0.3057, so
   **ahead, but not proven**.
 - Sums marked by a program (an earlier version): parts 78 of 80, best prompt 74, words alone 73.
+
+### The memory board (10 December 2026)
+
+Before, a saved note was put in front of HELM when its words seemed to match the message. Now he chooses. The same 80
+talks, with a full memory loaded, marked by eight blind AI judges:
+
+| | Words matched | HELM chooses |
+|---|---|---|
+| Average mark | 1.669 | 1.700 |
+| Talks where a stray note was put in front of him, of 80 | 27 | 3 |
+| Both judges said "untrue", of 80 | 17 | 18 |
+
+Better in 28 talks, worse in 28, level in 24: **no worse, and not proven better.** In a small trial he opened the right
+note 6 times out of 6, and opened one that was not needed 3 times out of 14. On the ten talks about remembering
+the old way got the higher mark (1.80 against 1.30). In nine of the ten both had opened the same memory, and ten talks are
+too few to tell.
 
 **Limits.** One AI companion, one language model, AI judges, 80 talks. Built and tested by the same people.
 
