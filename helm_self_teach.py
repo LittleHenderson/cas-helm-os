@@ -917,7 +917,7 @@ class HELMSelfTeacher:
 
         if not gate_pass:
             self.wsp.restore(w_snap)
-            self.recipe_book = r_snap
+            vars(self.recipe_book).update(vars(r_snap))  # undo in place: the mind holds this same book
             post_w_sha = self.wsp.digest() + ":" + self.recipe_book.learned_digest()
             if not (post_w_sha == pre_w_sha):
                 raise ValueError('Atomic rollback failed to restore exact bytes!')
