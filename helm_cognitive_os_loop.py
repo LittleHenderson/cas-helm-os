@@ -33,6 +33,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import functools
 import queue
 import re
 import threading
@@ -203,6 +204,24 @@ def _repair_and_expand_os_ui_css(raw_css: str, user_request: str = "") -> str:
     return css.strip()
 
 
+def _one_at_a_time(save):
+    """Two people may teach HELM in the same second: one save waits for the other, so neither is damaged."""
+    @functools.wraps(save)
+    def run(self, *args, **kwargs):
+        if kwargs.get("just_asking"):  # a question saves nothing, so it waits for nobody
+            return save(self, *args, **kwargs)
+        with self.memory_lock:
+            return save(self, *args, **kwargs)
+    return run
+
+
+def _write_whole(path: Path, data: bytes) -> None:
+    """All of a file or none of it: nobody ever reads half of one."""
+    new = path.with_name(path.name + ".new")
+    new.write_bytes(data)
+    os.replace(new, path)
+
+
 class HelmCognitiveOSLoop:
     """Real FWSP-Toolbox-First + Research/Vet/Compile + Higher-Self Escalation + Idle Ponder Runtime."""
 
@@ -215,6 +234,7 @@ class HelmCognitiveOSLoop:
         self.escalation_log = self.state_dir / "higher_self_escalations.jsonl"
         self.ponder_log = self.state_dir / "helm_ponder_journal.jsonl"
         self.memory_decision_log = self.state_dir / "helm_memory_decisions.jsonl"
+        self.memory_lock = threading.RLock()  # one save at a time
         self.capsules_path = self.state_dir / "rule_capsules.json"
         self.ui_morph_path = self.state_dir / "helm_ui_ux_morph.json"
         self.wide_recipe_path = self.state_dir / "wide_recipe_book.json"
@@ -430,7 +450,7 @@ class HelmCognitiveOSLoop:
             out: List[str] = []
             seen = set()
             # Include top relevant standing directives (all if explicitly queried, up to 3 naturally on normal turns)
-            max_standing = limit if explicit_recall else min(3, limit)
+            max_standing = max(3, limit - min(3, len(scored))) if explicit_recall else min(3, limit)  # leave room for what people taught
             for _, _, txt in standing[:max_standing]:
                 if txt not in seen:
                     seen.add(txt)
@@ -445,7 +465,8 @@ class HelmCognitiveOSLoop:
         except Exception:
             return []
 
-    def maybe_learn_from_creator_turn(self, user_text: str, history: Optional[List[Dict[str, str]]] = None) -> Optional[Dict[str, Any]]:
+    @_one_at_a_time
+    def maybe_learn_from_creator_turn(self, user_text: str, history: Optional[List[Dict[str, str]]] = None, just_asking: bool = False) -> Optional[Dict[str, Any]]:
         """Automatically run genuine creator teachings, corrections, or preferences through HELM's real
         ImportanceValveGate -> RoleLinkedScoredCapStore -> FWSPNeuralBank -> QuietSlotSurgeon -> S3 persistence."""
         raw = str(user_text or "").strip()
@@ -464,6 +485,8 @@ class HelmCognitiveOSLoop:
         ))
         if not is_teaching:
             return None
+        if just_asking:  # would this be kept? nothing is saved
+            return {"decision": "WOULD_LEARN"}
         topic = re.sub(r"[^a-zA-Z0-9 ]+", " ", raw).strip()[:56] or "creator_lesson"
         res = self.evaluate_and_store_memory(
             topic=topic,
@@ -474,7 +497,7 @@ class HelmCognitiveOSLoop:
             rpm_cause="G_ABSENT_BLOCK",
         )
         print(f"[HELM-LEARN] creator_turn decision={res.get('decision')} imp={res.get('importance_fraction')} gate={res.get('gate_code')}", flush=True)
-        if res.get("decision") == "COMMIT_TO_MEMORY" and self._capsule_store is not None:
+        if res.get("decision") == "COMMIT_TO_MEMORY" and self._capsule_store is not None and not any(c["text"] == raw[:280] for c in self._capsule_store.items()):
             try:
                 self._capsule_store.add(
                     target=_slug(topic),
@@ -485,7 +508,7 @@ class HelmCognitiveOSLoop:
                     importance=0.95,
                     turn_id=self._tick,
                 )
-                self.capsules_path.write_bytes(self._capsule_store.export_state())
+                _write_whole(self.capsules_path, self._capsule_store.export_state())
                 self._sync_memory_state_to_s3()
             except Exception:
                 logging.getLogger(__name__).debug("handled exception")
@@ -503,6 +526,7 @@ class HelmCognitiveOSLoop:
         except Exception as exc:
             _ = exc
 
+    @_one_at_a_time
     def _sync_memory_state_to_s3(self) -> bool:
         """Persist vetted FWSP memories, Rule Capsules, decisions, escalations & ponder logs to private S3
         so everything HELM decides to keep survives ephemeral GPU sleep/wake forever!"""
@@ -1212,7 +1236,7 @@ class HelmCognitiveOSLoop:
         if gap_notes:
             joined_gaps = "; ".join(gap_notes)
             recipe_followup_signal = (
-                f"[Noetic lacuna / Unity Eye gap: {joined_gaps}. Check your CAS (Cognitive Architecture System) books in your neural weights or your FWSP Vault when relevant, use web_search for live facts, or plainly say 'I don't know' if genuinely unknown.]"
+                f"[Noetic lacuna / Unity Eye gap: {joined_gaps}. Check your CAS (Cognitive Architecture System) books in your neural weights or your FWSP Vault when relevant, or use web_search for live facts.]"
             )
 
         return {
@@ -1231,13 +1255,13 @@ class HelmCognitiveOSLoop:
                 if not missing
                 else [
                     "Check FWSP toolbox & CAS recipe stock (missing verified reagent flagged by Unity Eye)",
-                    "Express honesty naturally in the user's own language with varied phrasing (never fabricate or sound scripted)",
                     "Search live verified sources or ask a clarifying follow-up question",
                     "Audit findings through Meta-Valve & Unity Eye before compiling into FWSP weights or escalating to Higher Self",
                 ]
             ),
         }
 
+    @_one_at_a_time
     def vet_and_compile_to_fwsp(
         self,
         *,
@@ -1299,6 +1323,7 @@ class HelmCognitiveOSLoop:
             "backprop_steps": 0,
         }
 
+    @_one_at_a_time
     def evaluate_and_store_memory(
         self,
         *,
@@ -1308,6 +1333,7 @@ class HelmCognitiveOSLoop:
         rpm_cause: str = "LACUNA_UNLEARNED",
         owner_pinned: bool = False,
         kind: str = "knowledge",
+        evidence: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Use HELM's real internal ImportanceValveGate + Rule Capsules + FWSP + Quiet-Slot Surgeon
         to evaluate whether a new realization holds true, decide REMEMBER vs. LEAVE BEHIND, and
@@ -1339,18 +1365,20 @@ class HelmCognitiveOSLoop:
             pull = Fraction(4, 5) if (owner_pinned or rpm_cause in ("G_ABSENT_BLOCK", "REPAIR_SUBGOAL")) else (
                 Fraction(3, 5) if rpm_cause == "LACUNA_UNLEARNED" else Fraction(1, 5)
             )
+            evidence = dict(evidence or {})  # what the loop found out about this lesson
             sig = HST.TeachingSignal(
                 event_id=f"mem_{self._tick}_{hashlib.sha256(raw_text.encode('utf-8')).hexdigest()[:8]}",
                 op="ASSOCIATIVE_WSP_WRITE",
                 taxonomy=kind,
                 concept_key=ckey,
                 cas_address="B5",
-                asom_label="KNOWN_FACT",
+                asom_label=evidence.pop("asom_label", "KNOWN_FACT"),
                 drive_pulls=(pull,),
                 drive_weights=(Fraction(1, 1),),
                 rpm_cause=rpm_cause,
                 owner_pinned=owner_pinned,
                 provenance=provenance,
+                **evidence,
             )
             verdict = self._importance_gate.evaluate(self._tick, sig, self._cover_registry)
             admit = bool(verdict.admitted)
@@ -1382,15 +1410,15 @@ class HelmCognitiveOSLoop:
                 self._capsule_store.add(
                     target=_slug(topic),
                     kind=kind,
-                    role="self_taught_memory",
+                    role="creator_teaching" if kind == "creator_lesson" else "self_taught_memory",
                     ts=_utc_now(),
                     text=raw_text[:280],
-                    importance=0.9 if owner_pinned else 0.75,
+                    importance=0.95 if kind == "creator_lesson" else (0.9 if owner_pinned else 0.75),
                     turn_id=self._tick,
                 )
                 capsule_ok = True
                 try:
-                    self.capsules_path.write_bytes(self._capsule_store.export_state())
+                    _write_whole(self.capsules_path, self._capsule_store.export_state())
                 except Exception as exc:
                     _ = exc
             except Exception as exc:
@@ -1460,6 +1488,7 @@ class HelmCognitiveOSLoop:
         rec["s3_memory_persisted"] = self._sync_memory_state_to_s3()
         return rec
 
+    @_one_at_a_time
     def file_into_vault_explorer(
         self,
         *,
@@ -1503,6 +1532,7 @@ class HelmCognitiveOSLoop:
             res["s3_memory_persisted"] = self._sync_memory_state_to_s3()
         return res
 
+    @_one_at_a_time
     def file_owner_standing_directive(
         self,
         *,
@@ -1556,7 +1586,7 @@ class HelmCognitiveOSLoop:
                 )
                 added_capsules.append({"target": tgt, "bytes": len(txt.encode("utf-8"))})
             try:
-                self.capsules_path.write_bytes(self._capsule_store.export_state())
+                _write_whole(self.capsules_path, self._capsule_store.export_state())
             except Exception as _exc:
                 _ = type(_exc).__name__
             s3_ok = self._sync_memory_state_to_s3()
@@ -1572,6 +1602,7 @@ class HelmCognitiveOSLoop:
             "s3_synced": s3_ok,
         }
 
+    @_one_at_a_time
     def open_vault_explorer_from_fwsp(self, *, initial_folder: str = "/Apps & 3D Games") -> Dict[str, Any]:
         """Compile/recall the Windows-Explorer-style Living Vault Explorer bit-exact from HELM's FWSP neural weights!"""
         if self._vault_explorer is None:
@@ -1771,6 +1802,7 @@ class HelmCognitiveOSLoop:
             summary["s3_memory_persisted"] = self._sync_memory_state_to_s3()
         return summary
 
+    @_one_at_a_time
     def file_media_into_vault(
         self,
         *,
@@ -1815,6 +1847,7 @@ class HelmCognitiveOSLoop:
             res["s3_memory_persisted"] = self._sync_memory_state_to_s3()
         return res
 
+    @_one_at_a_time
     def recall_vault_media(self, item_id: str) -> Dict[str, Any]:
         """Recall exact binary bytes of any stored FWSP Music, Movie, Picture, Document, or Built App."""
         if self._vault_explorer is None:
@@ -1848,6 +1881,7 @@ class HelmCognitiveOSLoop:
                 return {"ok": False, "reason": f"s3_media_recall_error:{type(exc).__name__}"}
         return res
 
+    @_one_at_a_time
     def erase_vault_item(self, item_id: str) -> Dict[str, Any]:
         """Mathematically obliterate a user item from FWSP weights (W -= H^T Y, 0% forgetting of other assets!)."""
         if self._vault_explorer is None:
@@ -1863,6 +1897,7 @@ class HelmCognitiveOSLoop:
             res["s3_memory_persisted"] = self._sync_memory_state_to_s3()
         return res
 
+    @_one_at_a_time
     def file_photo_into_vault(
         self,
         *,
@@ -2288,7 +2323,8 @@ class HelmCognitiveOSLoop:
         missing_items = list(audit.get("missing_reagents") or [])
 
         # 1) Noetic Lacunarity (FractalBlindSpotMeter) + Reflexive Loop Detector
-        fractal_paths = self._classify_turn_fractal_paths(u_txt, r_txt, intent, audit)
+        circuit = bool(audit.get("circuit_on"))  # then the loop itself records what RPM, RPA and the Noetics did
+        fractal_paths = list(audit.get("state_paths") or []) if circuit else self._classify_turn_fractal_paths(u_txt, r_txt, intent, audit)
         if self._blind_spot_meter is not None:
             for fp in fractal_paths:
                 try:
@@ -2305,7 +2341,7 @@ class HelmCognitiveOSLoop:
                     status=eye_status,
                     signature=sig,
                     intensity=Fraction(1, 2) if eye_status == "GATE_PASS" else Fraction(4, 5),
-                    fractal_code=fractal_paths[-1],
+                    fractal_code=fractal_paths[-1] if fractal_paths else "",
                 )
                 whispers = self._loop_detector.observe(obs)
                 for w in whispers:
@@ -2320,7 +2356,7 @@ class HelmCognitiveOSLoop:
         # 2) RPM (Purpose -> Wisdom -> Power prerequisite gate + exact Fraction lacunarity)
         rpm_verdict = "COMPLETE"
         rpm_mirror_bypasses: List[str] = []
-        if self._self_teacher is not None:
+        if self._self_teacher is not None and not circuit:
             try:
                 rpm = self._self_teacher.rpm
                 if eye_status == "HARD_REAGENT_MISSING" or missing_items:
@@ -2337,7 +2373,7 @@ class HelmCognitiveOSLoop:
         # 3) RPA (Recursive Possibility Atlas: HYPOTHETICAL -> VERIFIED | REJECTED + search radius R)
         rpa_node_id = f"turn:{self._cognitive_turn_count}:{_slug(intent)}"
         rpa_status = "HYPOTHETICAL"
-        if self._self_teacher is not None:
+        if self._self_teacher is not None and not circuit:
             try:
                 rpa = self._self_teacher.rpa
                 cas_addr = f"cas://helm/live/{rpa_node_id}"

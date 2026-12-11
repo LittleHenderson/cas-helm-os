@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased: HELM's CAS circuit (2026-12-10)
+All of HELM's CAS parts now run as one circuit around every answer, and the orders that held him back are gone. Full
+account, with every number: `docs/HELM_CAS_CIRCUIT.md`.
+
+- **New: `helm_cas_circuit.py` and `helm_cas_bridge.py`.** The Ear hears what is wanted; the recipe brain says what an
+  answer is made of and what is missing; RPM looks for it, down to something small that can be done now; the CTT bridge
+  carries exact results across; HELM speaks in his own words; ASOM reads him back; the Atlas keeps facts and
+  possibilities apart. Every part has a switch (`HELM_CIRCUIT_<PART>=0`), and `HELM_CIRCUIT=0` turns the circuit off.
+- **Parts inform, HELM decides.** Every note to HELM opens with "What you do with them is up to you".
+- **Taken out:** the lines that told HELM to say "I don't know" in set words, the guard that replaced an answer with a
+  refusal to guess, and the "honest uncertainty" rewrites.
+- **From the owner's book *CAS PCBA Engineer*:** memory that is charged before HELM speaks (capacitor), an alarm that
+  opens only for what an answer waits for (a diode's forward voltage), notes kept short (low-pass filter), stray words
+  in another alphabet filtered out, an exact result that stands when somebody comes back to it (hysteresis).
+- **Two people may teach HELM in the same second:** one save now waits for the other, and a file is written whole or not
+  at all.
+- **Tests:** `tests/test_helm_cas_circuit.py`, including a test that unplugs every part in turn and checks that it is missed.
+
 ## Unreleased: repair pass (2026-12-10)
 Behaviour fixes only. No model prompt, guard pattern, token cap or weight was changed.
 

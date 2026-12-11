@@ -161,7 +161,7 @@ def call_higher_self(
                     user_prompt=(
                         f"Original request: {user_prompt}\n"
                         f"Your previous draft tripped HELM CJT guard ({', '.join(flags)}). "
-                        "Rewrite cleanly with zero repetition, zero fabricated URLs, and honest uncertainty if data is missing."
+                        "Rewrite it cleanly, with no repetition."
                     ),
                     max_tokens=min(int(max_tokens), 2048),
                     temperature=0.35,
@@ -1279,7 +1279,7 @@ def call_senior_council(
                     user_prompt=(
                         f"Original user turn: {latest_user}\n"
                         f"Your previous draft tripped HELM CJT guard ({', '.join(flags)}). "
-                        "Rewrite cleanly with zero repetition, zero fabricated URLs, and honest uncertainty."
+                        "Rewrite it cleanly, with no repetition."
                     ),
                     max_tokens=min(int(max_tokens), 2048),
                     temperature=0.35,

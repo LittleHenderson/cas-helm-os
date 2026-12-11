@@ -1524,11 +1524,6 @@ def run_pre_delivery_cjt_guard(
         flags.append("7.3.8:STUTTER_OR_LOOP_WHISPER")
         details["7.3.8"] = loop_why
 
-    eye_status = str(audit.get("unity_eye_status") or "")
-    if eye_status == "HARD_REAGENT_MISSING" and reply and not _UNCERTAINTY_ACK_RX.search(reply):
-        flags.append("1.3:MISSING_FACT_BLIND_SPOT")
-        details["1.3"] = list(audit.get("missing_reagents") or [])[:3]
-
     blocked_urls: List[str] = []
     if (not web_grounded) and reply:
         stripped, blocked_urls = strip_unverified_urls_5132(reply, verified_urls=verified_urls)
@@ -1552,7 +1547,7 @@ def run_pre_delivery_cjt_guard(
         )
         repaired = True
 
-    needs_regen = any(f.startswith(("7.3.8:", "1.3:")) for f in flags)
+    needs_regen = any(f.startswith("7.3.8:") for f in flags)
     if needs_regen:
         repair_attempts = 1
         if callable(repair_fn):
@@ -1572,12 +1567,6 @@ def run_pre_delivery_cjt_guard(
         else:
             if any(f.startswith("7.3.8:") for f in flags):
                 reply = deduplicate_stutter_738(reply)
-                repaired = True
-            if any(f.startswith("1.3:") for f in flags) and not _UNCERTAINTY_ACK_RX.search(reply):
-                reply = (
-                    "I don't have verified access to that missing detail in my memory right now, "
-                    "so I won't guess or fabricate it. Share the detail or ask me to search live sources."
-                )
                 repaired = True
 
     return {
