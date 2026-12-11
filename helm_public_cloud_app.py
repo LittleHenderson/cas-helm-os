@@ -921,6 +921,7 @@ class _StreamingBodyLimitASGI:
                 (b"content-type", b"application/json"),
                 (b"content-length", str(len(payload_b)).encode("ascii")),
                 (b"cache-control", b"no-store"),
+                (b"x-request-id", secrets.token_hex(8).encode("ascii")),
                 (b"x-content-type-options", b"nosniff"),
                 (b"x-frame-options", b"SAMEORIGIN"),
                 (b"referrer-policy", b"no-referrer"),

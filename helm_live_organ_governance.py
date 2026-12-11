@@ -1579,6 +1579,8 @@ def run_pre_delivery_cjt_guard(
         "details": details,
         "tier": tier,
         "provider_id": provider_id,
+        "guard_flags_active": ["7.3.8:STUTTER_OR_LOOP_WHISPER", "5.1.3.2:UNVERIFIED_LINK_OR_PHANTOM_ACTION"],
+        "flag_1_3_policy": "parts_not_orders_non_destructive_unity_eye_notes",
     }
 
 

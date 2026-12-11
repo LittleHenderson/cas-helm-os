@@ -1,6 +1,84 @@
   (() => {
     // Never append credentials to URLs; LAN sessions use HttpOnly SameSite=Strict cookies.
     const api = (p) => p;
+
+    // Owner sign-in. The key stays on this device. It goes along only with HELM's own requests, in a header, never in a
+    // web address.
+    const SIGN_IN_SLOT = "helm.sign-in.v1";
+    function ownerKey() {
+      try { return sessionStorage.getItem(SIGN_IN_SLOT) || localStorage.getItem(SIGN_IN_SLOT) || ""; } catch (_) { return ""; }
+    }
+    function withOwner(headers) {
+      const key = ownerKey();
+      return key ? Object.assign({}, headers, { "X-HELM-Owner-Token": key }) : headers;
+    }
+    function keepOwnerKey(key, forLater) {
+      try { sessionStorage.removeItem(SIGN_IN_SLOT); localStorage.removeItem(SIGN_IN_SLOT); if (key) (forLater ? localStorage : sessionStorage).setItem(SIGN_IN_SLOT, key); } catch (_) {}
+    }
+    async function askOwner() {
+      try {
+        const r = await fetch(api("/api/fwsp_os/owner"), { cache: "no-store", headers: withOwner({}) });
+        return await r.json();
+      } catch (_) { return { ok: false }; }
+    }
+    (function ownerSignIn() {
+      const dock = document.getElementById("osVoiceDock");
+      if (!dock || typeof HTMLDialogElement !== "function") return;
+      const make = (tag, props, css) => {
+        const e = Object.assign(document.createElement(tag), props);
+        e.style.cssText = css || "";
+        return e;
+      };
+      const pill = "padding:6px 13px;border-radius:999px;border:1px solid rgba(148,163,184,.35);background:#111a2b;color:#e2e8f0;cursor:pointer";
+      const btn = make("button", { type: "button", textContent: "Owner sign-in", title: "Sign in as HELM's owner" });
+      const dlg = make("dialog", { ariaLabel: "Owner sign-in" },
+        "width:min(92vw,340px);padding:16px;border-radius:16px;border:1px solid rgba(56,189,248,.35);background:#060a12;color:#e2e8f0;font-size:13.5px;line-height:1.5");
+      const form = make("form", { method: "dialog" });
+      const msg = make("p", {}, "margin:6px 0 10px;color:#94a3b8");
+      msg.setAttribute("role", "status");
+      const box = make("input", { type: "password", autocomplete: "current-password", spellcheck: false, ariaLabel: "Owner key" },
+        "width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:#0b1220;color:#e2e8f0");
+      const keep = make("input", { type: "checkbox" });
+      const keepRow = make("label", {}, "display:flex;gap:7px;align-items:center;margin:10px 0");
+      const row = make("div", {}, "display:flex;justify-content:flex-end;gap:8px");
+      const closeBtn = make("button", { type: "button", textContent: "Close" }, pill);
+      const outBtn = make("button", { type: "button", textContent: "Sign out" }, pill);
+      const inBtn = make("button", { type: "submit", textContent: "Sign in" }, pill);
+      keepRow.append(keep, "Keep me signed in on this device");
+      row.append(closeBtn, outBtn, inBtn);
+      form.append(make("strong", { textContent: "Owner sign-in" }), msg, box, keepRow, row);
+      dlg.append(form);
+      document.body.append(dlg);
+      dock.append(btn);
+      let signedIn = false;
+      function show(isOwner) {
+        signedIn = isOwner;
+        btn.textContent = isOwner ? "Owner: signed in" : "Owner sign-in";
+        btn.classList.toggle("live-on", isOwner);
+        outBtn.style.display = isOwner ? "" : "none";
+        for (const e of [inBtn, box]) e.style.display = isOwner ? "none" : "";
+        keepRow.style.display = isOwner ? "none" : "flex";
+      }
+      show(false);
+      btn.onclick = () => {
+        msg.textContent = signedIn ? "You are signed in. HELM knows it is you." : "Paste your owner key. It stays on this device.";
+        dlg.showModal();
+      };
+      closeBtn.onclick = () => dlg.close();
+      outBtn.onclick = () => { keepOwnerKey("", false); show(false); msg.textContent = "You are signed out."; };
+      form.onsubmit = async (ev) => {
+        ev.preventDefault();
+        const key = box.value.trim();
+        if (!key) { msg.textContent = "Paste your owner key first."; return; }
+        keepOwnerKey(key, keep.checked);
+        box.value = "";
+        const d = await askOwner();
+        if (d.owner) { show(true); msg.textContent = "Signed in. HELM knows it is you."; setTimeout(() => dlg.close(), 900); return; }
+        keepOwnerKey("", false);
+        msg.textContent = !d.ok ? "HELM could not be reached. Try again." : (d.can_sign_in ? "That key is not right." : "No owner key is set on the server yet.");
+      };
+      if (ownerKey()) askOwner().then((d) => { if (d.ok && !d.owner) keepOwnerKey("", false); show(!!d.owner); });
+    })();
     // Cut text to at most `max` UTF-16 units without splitting an emoji in half (a lone surrogate is not valid text).
     const clipText = (value, max) => {
       const t = String(value == null ? "" : value).slice(0, max);
@@ -2674,7 +2752,7 @@
           try {
             const rr = await fetch(api("/api/fwsp_os/vault/action"), {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: withOwner({ "Content-Type": "application/json" }),
               body: JSON.stringify({ action: "recall_vault_media", item_id: vaultItemId }),
             });
             const rd = await rr.json();
@@ -3029,7 +3107,7 @@
       try {
         const res = await fetch(api("/api/fwsp_os/vault/action"), {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: withOwner({ "Content-Type": "application/json" }),
           body: JSON.stringify({ action: actionName }),
         });
         const data = await res.json();
@@ -3211,7 +3289,7 @@
 
     (async function hydrateHelmSelfUiMorph() {
       try {
-        const res = await fetch(api("/api/fwsp_os/ui_morph"), { cache: "no-store" });
+        const res = await fetch(api("/api/fwsp_os/ui_morph"), { cache: "no-store", headers: withOwner({}) });
         const data = await res.json();
         const m = (data && data.ok && data.morph && typeof data.morph === "object") ? data.morph : null;
         if (!m) return;
@@ -3351,7 +3429,7 @@
             const dataUrl = String(rd.result || "");
             const r = await fetch(api("/api/fwsp_os/vault/action"), {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: withOwner({ "Content-Type": "application/json" }),
               body: JSON.stringify({
                 action: "file_media",
                 title: f.name,
@@ -3466,7 +3544,7 @@
           setTurnThinkingStage(turnHandle, "HELM 4B authoring his own app prompt...");
           const stRes = await fetch(api("/api/fwsp_os/vault/action"), {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: withOwner({ "Content-Type": "application/json" }),
             body: JSON.stringify({
               action: "start_chat_job",
               utterance: cleanU,
@@ -3483,7 +3561,7 @@
               await new Promise((r) => setTimeout(r, 2500));
               const pr = await fetch(api("/api/fwsp_os/vault/action"), {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: withOwner({ "Content-Type": "application/json" }),
                 body: JSON.stringify({ action: "poll_chat_job", job_id: jid }),
               });
               let pj = null;
@@ -3506,7 +3584,7 @@
         if (!data) {
           const res = await fetch(api("/api/fwsp_os/live_talk"), {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: withOwner({ "Content-Type": "application/json" }),
             body: JSON.stringify({ utterance: cleanU, voice: selVoice, history: osChatHistory.slice(-10), defer_tts: true, ui_screen_state: getLiveUiScreenState() }),
           });
           const rawTxt = await res.text();
@@ -3898,7 +3976,7 @@
           : { action: "lantern_diagnose_item", item_id: String(pay.item_id || "").slice(0, 120), title: clipText(pay.title || "", 160), html: clipText(htmlToSend, 240000) };
         const lr = await fetch(api("/api/fwsp_os/vault/action"), {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: withOwner({ "Content-Type": "application/json" }),
           body: JSON.stringify(narrowBody),
         });
         const ld = await lr.json();
@@ -3946,7 +4024,7 @@
       const srcEl = document.getElementById("osOrgSource");
       if (!srcEl) return;
       try {
-        const r = await fetch(api("/api/studio/cognitive_organs"), { cache: "no-store" });
+        const r = await fetch(api("/api/studio/cognitive_organs"), { cache: "no-store", headers: withOwner({}) });
         if (!r.ok) return;
         const d = await r.json();
         const cjt = d.cjt_ctt || {};
@@ -4178,7 +4256,7 @@
         drawer.appendChild(card);
       }
       try {
-        const resp = await fetch("/api/fwsp_os/sleep_high_grade/status", { cache: "no-store" });
+        const resp = await fetch("/api/fwsp_os/sleep_high_grade/status", { cache: "no-store", headers: withOwner({}) });
         if (!resp.ok) return;
         const data = await resp.json();
         const t = (data && data.telemetry) ? data.telemetry : {};
@@ -4271,7 +4349,7 @@
             b.addEventListener("click", async () => {
               const r = await fetch("/api/fwsp_os/sleep_high_grade/approval", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: withOwner({ "Content-Type": "application/json" }),
                 body: JSON.stringify({ decision: dec }),
               });
               const j = await r.json().catch(() => ({}));

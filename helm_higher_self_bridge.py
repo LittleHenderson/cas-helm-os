@@ -970,7 +970,220 @@ def autofix_html_app_with_lantern(
 # =============================================================================
 KIMI_K3_MODEL_ID = os.environ.get("HELM_KIMI_K3_MODEL", "kimi-k3").strip() or "kimi-k3"
 KIMI_K3_BASE_URL = os.environ.get("HELM_KIMI_K3_BASE_URL", "https://api.moonshot.ai/v1").strip().rstrip("/")
+KIMI_K3_BEDROCK_MODEL_ID = os.environ.get("HELM_KIMI_K3_BEDROCK_MODEL_ID", "us.moonshotai.kimi-k3").strip() or "us.moonshotai.kimi-k3"
+KIMI_K3_1_BEDROCK_MODEL_ID = os.environ.get("HELM_KIMI_K3_1_BEDROCK_MODEL_ID", "us.moonshotai.kimi-k3.1").strip() or "us.moonshotai.kimi-k3.1"
+AMAZON_ERGO_BEDROCK_MODEL_ID = os.environ.get("HELM_AMAZON_ERGO_MODEL_ID", "amazon.ergo-1.0").strip() or "amazon.ergo-1.0"
+GLM5_BEDROCK_MODEL_ID = os.environ.get("HELM_GLM5_BEDROCK_MODEL_ID", "us.zai.glm-5.4").strip() or "us.zai.glm-5.4"
+DEEPSEEK_BEDROCK_MODEL_ID = os.environ.get("HELM_DEEPSEEK_BEDROCK_MODEL_ID", "deepseek.v3.2").strip() or "deepseek.v3.2"
+QWEN3_CODER_480B_BEDROCK_MODEL_ID = os.environ.get("HELM_QWEN3_CODER_480B_MODEL_ID", "qwen.qwen3-coder-480b-a35b-v1:0").strip() or "qwen.qwen3-coder-480b-a35b-v1:0"
+QWEN38_MAX_MODEL_ID = os.environ.get("HELM_QWEN38_MAX_MODEL", "qwen3.8-max").strip() or "qwen3.8-max"
+DEEPSEEK_V4_MODEL_ID = os.environ.get("HELM_DEEPSEEK_V4_MODEL", "deepseek-v4").strip() or "deepseek-v4"
 _KIMI_ALLOWED_HOSTS = ("api.moonshot.ai", "api.moonshot.cn", "openrouter.ai", "api.together.xyz", "api.fireworks.ai")
+_FRONTIER_ALLOWED_HOSTS = (
+    "api.moonshot.ai",
+    "api.moonshot.cn",
+    "api.deepseek.com",
+    "dashscope.aliyuncs.com",
+    "dashscope-intl.aliyuncs.com",
+    "openrouter.ai",
+    "api.together.xyz",
+    "api.fireworks.ai",
+)
+
+# Verified Dec 2026 Senior Council & Distillation Teacher License Catalog (FWSP v2.1 Rule 5):
+# - Permissive open-weight checkpoints (MIT / Apache 2.0) are eligible for commercial BF16 Delta Brain distillation.
+# - Restrictive / proprietary seats (Kimi K3 2.8T, Amazon Ergo 1.1T, Qwen 3.8-Max 2.4T) are strictly
+#   Senior Council API reasoning & blind cross-family graduation judges ONLY (distillation_allowed=False).
+SENIOR_COUNCIL_FRONTIER_SEATS: Dict[str, Dict[str, Any]] = {
+    "qwen3_235b": {
+        "id": "qwen3_235b",
+        "name": "Qwen3-235B-A22B (AWS Bedrock)",
+        "provider_family": "qwen",
+        "transport": "aws_bedrock",
+        "model_id": HIGHER_SELF_MODEL_ID,
+        "params_label": "235B-A22B",
+        "license": "Apache-2.0",
+        "distillation_allowed": True,
+        "role": "DEFAULT_PRIMARY_BRAIN",
+        "bedrock_verified_usw2": True,
+    },
+    "qwen3_coder_480b": {
+        "id": "qwen3_coder_480b",
+        "name": "Qwen3-Coder-480B-A35B (AWS Bedrock)",
+        "provider_family": "qwen",
+        "transport": "aws_bedrock",
+        "model_id": QWEN3_CODER_480B_BEDROCK_MODEL_ID,
+        "params_label": "480B-A35B",
+        "license": "Apache-2.0",
+        "distillation_allowed": True,
+        "role": "CODING_TEACHER_AND_ARCHITECT",
+        "bedrock_verified_usw2": True,
+    },
+    "glm_5": {
+        "id": "glm_5",
+        "name": "Z.AI GLM-5.4 (AWS Bedrock, MIT)",
+        "provider_family": "zai_glm",
+        "transport": "aws_bedrock",
+        "model_id": GLM5_BEDROCK_MODEL_ID,
+        "params_label": "744B-MoE",
+        "license": "MIT",
+        "distillation_allowed": True,
+        "role": "OPEN_WEIGHT_CODING_SECURITY_TEACHER",
+        "bedrock_verified_usw2": True,
+    },
+    "kimi_k3": {
+        "id": "kimi_k3",
+        "name": "Moonshot AI Kimi K3 (2.8T, Bedrock + Hosted API)",
+        "provider_family": "moonshot_kimi",
+        "transport": "aws_bedrock_or_api",
+        "model_id": KIMI_K3_MODEL_ID,
+        "bedrock_model_id": KIMI_K3_BEDROCK_MODEL_ID,
+        "bedrock_pro_model_id": KIMI_K3_1_BEDROCK_MODEL_ID,
+        "params_label": "2.8T",
+        "license": "Custom-Commercial-Restrictive",
+        "distillation_allowed": False,
+        "role": "SENIOR_COUNCIL_AND_BLIND_JUDGE_ONLY",
+        "bedrock_verified_usw2": True,
+    },
+    "qwen38_max": {
+        "id": "qwen38_max",
+        "name": "Qwen 3.8-Max (2.4T, Hosted API / Bedrock Qwen Fallback)",
+        "provider_family": "qwen",
+        "transport": "hosted_api_with_bedrock_fallback",
+        "model_id": QWEN38_MAX_MODEL_ID,
+        "fallback_bedrock_model_id": HIGHER_SELF_MODEL_ID,
+        "params_label": "2.4T",
+        "license": "Proprietary-Service-Tier",
+        "distillation_allowed": False,
+        "role": "SENIOR_COUNCIL_AND_BLIND_JUDGE_ONLY",
+        "bedrock_verified_usw2": False,
+    },
+    "deepseek_v4": {
+        "id": "deepseek_v4",
+        "name": "DeepSeek V4 (1.6T, Hosted API / Bedrock DeepSeek V3.2)",
+        "provider_family": "deepseek",
+        "transport": "hosted_api_with_bedrock_fallback",
+        "model_id": DEEPSEEK_V4_MODEL_ID,
+        "fallback_bedrock_model_id": DEEPSEEK_BEDROCK_MODEL_ID,
+        "params_label": "1.6T",
+        "license": "MIT-Public-Weights-Observe-L1L3",
+        "distillation_allowed": True,
+        "role": "MATH_QUANT_SCIENCE_TEACHER",
+        "bedrock_verified_usw2": True,
+    },
+    "amazon_ergo": {
+        "id": "amazon_ergo",
+        "name": "Amazon Ergo 1.0 (1.1T, AWS Bedrock)",
+        "provider_family": "amazon",
+        "transport": "aws_bedrock",
+        "model_id": AMAZON_ERGO_BEDROCK_MODEL_ID,
+        "params_label": "1.1T",
+        "license": "AWS-Proprietary",
+        "distillation_allowed": False,
+        "role": "SENIOR_COUNCIL_AND_BLIND_JUDGE_ONLY",
+        "bedrock_verified_usw2": True,
+    },
+}
+
+
+def check_teacher_distillation_license(seat_id: str, *, explicit_owner_license_clearance: bool = False) -> Dict[str, Any]:
+    """Enforce FWSP v2.1 Rule 5: fail closed on unapproved commercial distillation of restrictive weights."""
+    key = str(seat_id or "").strip().lower()
+    meta = SENIOR_COUNCIL_FRONTIER_SEATS.get(key)
+    if meta is None:
+        return {
+            "ok": False,
+            "allowed": False,
+            "seat_id": key,
+            "license": "UNKNOWN",
+            "reason": "UNKNOWN_TEACHER_FAIL_CLOSED",
+        }
+    allowed = bool(meta.get("distillation_allowed")) or bool(explicit_owner_license_clearance)
+    return {
+        "ok": allowed,
+        "allowed": allowed,
+        "seat_id": key,
+        "model_id": str(meta.get("model_id") or ""),
+        "license": str(meta.get("license") or ""),
+        "reason": "PERMISSIVE_OPEN_WEIGHT_APPROVED" if meta.get("distillation_allowed") else (
+            "EXPLICIT_OWNER_LICENSE_CLEARANCE" if explicit_owner_license_clearance else "RESTRICTED_SENIOR_COUNCIL_OR_JUDGE_ONLY"
+        ),
+    }
+
+
+def call_bedrock_council_seat(
+    *,
+    seat_id: str,
+    system_prompt: str,
+    messages: List[Dict[str, str]],
+    max_tokens: int = 8192,
+    temperature: float = 0.45,
+    top_p: float = 0.92,
+) -> Dict[str, Any]:
+    """Invoke any verified AWS Bedrock Senior Council seat (Kimi K3/K3.1, Amazon Ergo 1.0, GLM-5.4, DeepSeek V3.2, Qwen3)."""
+    key = str(seat_id or "qwen3_235b").strip().lower()
+    meta = SENIOR_COUNCIL_FRONTIER_SEATS.get(key)
+    if meta is None:
+        return {"ok": False, "error": f"unknown_council_seat:{key}", "text": ""}
+    model_id = str(meta.get("bedrock_model_id") or meta.get("fallback_bedrock_model_id") or meta.get("model_id") or HIGHER_SELF_MODEL_ID)
+    client = _get_bedrock_client()
+    if client is None:
+        return {"ok": False, "error": "boto3_bedrock_unavailable", "text": "", "model_id": model_id}
+    converse_msgs: List[Dict[str, Any]] = []
+    for m in (messages or []):
+        role = "assistant" if str(m.get("role") or "").lower() == "assistant" else "user"
+        txt = str(m.get("content") or "").strip()
+        if not txt:
+            continue
+        if not converse_msgs and role != "user":
+            continue
+        if converse_msgs and converse_msgs[-1]["role"] == role:
+            converse_msgs[-1]["content"][0]["text"] += "\n" + txt
+        else:
+            converse_msgs.append({"role": role, "content": [{"text": txt}]})
+    if not converse_msgs:
+        return {"ok": False, "error": "empty_messages", "text": "", "model_id": model_id}
+    t0 = time.perf_counter()
+    try:
+        resp = client.converse(
+            modelId=model_id,
+            system=[{"text": str(system_prompt)}],
+            messages=converse_msgs,
+            inferenceConfig={
+                "maxTokens": int(min(max_tokens, HIGHER_SELF_MAX_TOKENS)),
+                "temperature": float(temperature),
+                "topP": float(top_p),
+            },
+        )
+        blocks = (((resp.get("output") or {}).get("message") or {}).get("content") or [])
+        parts = [str(b.get("text") or "") for b in blocks if isinstance(b, dict) and b.get("text")]
+        raw = "\n".join(parts).strip()
+        raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL | re.IGNORECASE).strip()
+        usage = resp.get("usage") or {}
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        stop_reason = str(resp.get("stopReason") or "")
+        return {
+            "ok": bool(raw),
+            "text": raw,
+            "seat_id": key,
+            "model_id": model_id,
+            "provider": f"{key}_bedrock",
+            "license": str(meta.get("license") or ""),
+            "distillation_allowed": bool(meta.get("distillation_allowed")),
+            "input_tokens": int(usage.get("inputTokens") or 0),
+            "output_tokens": int(usage.get("outputTokens") or 0),
+            "elapsed_ms": elapsed_ms,
+            "stop_reason": stop_reason,
+            "sensor_receipt": _api_proxy_sensor(
+                raw,
+                stop_reason=stop_reason,
+                elapsed_ms=elapsed_ms,
+                provider_id=f"{key}_bedrock",
+            ),
+        }
+    except Exception as exc:
+        return {"ok": False, "error": f"bedrock_seat_error:{type(exc).__name__}", "text": "", "seat_id": key, "model_id": model_id}
+
 
 
 def get_senior_council_status() -> Dict[str, Any]:
@@ -1010,15 +1223,59 @@ def get_senior_council_status() -> Dict[str, Any]:
                 "status": "LIVE" if kimi_key_set else "READY_AWAITING_API_KEY",
             },
             {
+                "id": "amazon_ergo",
+                "name": "Amazon Ergo 1.0 (1.1T, AWS Bedrock)",
+                "model_id": AMAZON_ERGO_BEDROCK_MODEL_ID,
+                "role": "SENIOR_COUNCIL_AND_BLIND_JUDGE_ONLY",
+                "license": "AWS-Proprietary",
+                "distillation_allowed": False,
+                "idle_cost_usd_hr": 0.0,
+                "status": "LIVE_AWS_BEDROCK",
+            },
+            {
+                "id": "glm_5",
+                "name": "Z.AI GLM-5.4 (AWS Bedrock, MIT)",
+                "model_id": GLM5_BEDROCK_MODEL_ID,
+                "role": "OPEN_WEIGHT_CODING_SECURITY_TEACHER",
+                "license": "MIT",
+                "distillation_allowed": True,
+                "idle_cost_usd_hr": 0.0,
+                "status": "LIVE_AWS_BEDROCK",
+            },
+            {
+                "id": "deepseek_v4",
+                "name": "DeepSeek V4 (1.6T API / Bedrock V3.2)",
+                "model_id": DEEPSEEK_V4_MODEL_ID,
+                "fallback_bedrock_model_id": DEEPSEEK_BEDROCK_MODEL_ID,
+                "role": "MATH_QUANT_SCIENCE_TEACHER",
+                "license": "MIT-Public-Weights-Observe-L1L3",
+                "distillation_allowed": True,
+                "idle_cost_usd_hr": 0.0,
+                "status": "LIVE_BEDROCK_FALLBACK",
+            },
+            {
+                "id": "qwen38_max",
+                "name": "Qwen 3.8-Max (2.4T API / Bedrock Qwen3 Fallback)",
+                "model_id": QWEN38_MAX_MODEL_ID,
+                "fallback_bedrock_model_id": HIGHER_SELF_MODEL_ID,
+                "role": "SENIOR_COUNCIL_AND_BLIND_JUDGE_ONLY",
+                "license": "Proprietary-Service-Tier",
+                "distillation_allowed": False,
+                "idle_cost_usd_hr": 0.0,
+                "status": "READY_HOSTED_OR_BEDROCK_FALLBACK",
+            },
+            {
                 "id": "helm_4b_bf16",
-                "name": "HELM 4B Lower Self (Full-Precision BF16 L4 GPU)",
-                "model_id": "Qwen3-4B-Instruct-2507 + r146 (BF16)",
+                "name": "HELM Lower Self (Full-Precision BF16 L4 GPU, Grade 1 Qwen3-8B / Grade 0 4B)",
+                "model_id": "Qwen/Qwen3-8B (BF16) + Pocket Qwen3-4B (BF16)",
                 "role": "APPRENTICE_SUBAGENT_AND_OFFLINE_OS",
                 "max_tokens": 65536,
                 "precision": "BF16_ONLY_ZERO_CPU_QUANTIZATION",
                 "status": "LIVE_24X7_BF16",
             },
         ],
+        "frontier_seats_registry": SENIOR_COUNCIL_FRONTIER_SEATS,
+        "frontier_allowed_hosts": list(_FRONTIER_ALLOWED_HOSTS),
     }
 
 
@@ -1191,6 +1448,38 @@ def call_senior_council(
         if inj:
             eff_sys = eff_sys + "\n" + "\n".join(inj)
 
+    if prov in ("amazon_ergo", "glm_5", "deepseek_v4", "kimi_k3_bedrock", "qwen3_coder_480b"):
+        seat_key = "kimi_k3" if prov == "kimi_k3_bedrock" else prov
+        b_res = call_bedrock_council_seat(
+            seat_id=seat_key,
+            system_prompt=eff_sys,
+            messages=messages,
+            max_tokens=max_tokens,
+            temperature=temperature,
+            top_p=top_p,
+        )
+        if b_res.get("ok"):
+            if loop is not None and pre_ctx is not None and hasattr(loop, "finalize_hierarchy_turn"):
+                fin_b = loop.finalize_hierarchy_turn(
+                    user_text=latest_user,
+                    draft_reply=str(b_res.get("text") or ""),
+                    pre_ctx=pre_ctx,
+                    tier="senior_council",
+                    provider_id=str(b_res.get("provider") or prov),
+                    web_grounded=web_grounded,
+                    verified_urls=verified_urls,
+                    stop_reason=str(b_res.get("stop_reason") or ""),
+                    elapsed_ms=float(b_res.get("elapsed_ms") or 0.0),
+                    enqueue_cube_osc=True,
+                    intent="senior_council_chat",
+                )
+                b_res["text"] = str(fin_b.get("final_reply") or b_res.get("text") or "")
+                b_res["sensor_receipt"] = fin_b.get("sensor_receipt") or b_res.get("sensor_receipt") or {}
+                b_res["cjt_guard"] = fin_b.get("cjt_guard") or {}
+                b_res["wide_recipe"] = pre_ctx.get("wide_recipe") or {}
+                b_res["cube_recall"] = pre_ctx.get("cube_recall") or {}
+                b_res["governance_applied"] = True
+            return b_res
     if prov == "kimi_k3":
         k_res = call_kimi_k3(
             system_prompt=eff_sys,

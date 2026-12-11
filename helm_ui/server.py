@@ -5278,6 +5278,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                     defer_tts=defer_tts,
                     allow_gpu_gateway=allow_gw,
                     ui_screen_state=ui_screen_state,
+                    speaker_is_owner=(os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request),
                 ),
                 timeout=45.0,
             )
@@ -5550,6 +5551,12 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
     # === HELM OS OPTION 1 ALWAYS-ON 24/7 LIVE VOICE & AUTO-WAKE ROUTES END ===
 
 
+
+    @app.get("/api/fwsp_os/owner")
+    async def api_fwsp_os_owner(request: Request):
+        """Is the key that came with this request the owner's? Says nothing else about the key."""
+        has_key = any((os.environ.get(name) or "").strip() for name in ("HELM_OWNER_APPROVAL_TOKEN", "HELM_ADMIN_TOKEN"))
+        return JSONResponse({"ok": True, "owner": _is_owner_request(request), "can_sign_in": has_key}, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/fwsp_os/ui_morph")
     async def api_fwsp_os_get_ui_morph(request: Request):

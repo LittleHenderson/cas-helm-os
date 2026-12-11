@@ -201,6 +201,13 @@ def _repair_and_expand_os_ui_css(raw_css: str, user_request: str = "") -> str:
                 "border: 1.5px solid #38bdf8 !important; border-color: rgba(56, 189, 248, 1) !important; "
                 "opacity: 1 !important; pointer-events: auto !important; transform: translateY(0) !important; }\n"
             )
+    # Structural non-interference guard: hidden overlays must NEVER intercept clicks even if custom CSS styles .pill
+    if "pointer-events" in css.lower() and "#stageShell:not(.open)" not in css:
+        css += (
+            "\n/* HELM Structural Click-Isolation Guard */\n"
+            "#stageShell:not(.open), #stageShell:not(.open) * { pointer-events: none !important; visibility: hidden !important; }\n"
+            "#v5eModal:not(.open), #v5eModal:not(.open) * { pointer-events: none !important; }\n"
+        )
     return css.strip()
 
 
