@@ -21,6 +21,7 @@ import os
 from pathlib import Path
 import tempfile
 import threading
+import time
 from typing import Any, Dict, List, Optional, Tuple
 
 try:
@@ -46,6 +47,78 @@ _LOCK = threading.Lock()
 _IN_MEMORY_SKILLS: List[Dict[str, Any]] = []
 _IN_MEMORY_LTI_DRILLS: List[Dict[str, Any]] = []
 _VALVE_TICK = 0
+_S3_APPRENTICE_INDEX_KEY = "memory_state/apprentice_capsules/index.json"
+_S3_CACHE_TS = 0.0
+_S3_CACHE_ITEMS: List[Dict[str, Any]] = []
+
+
+def _s3_bucket_name() -> str:
+    return os.environ.get("HELM_OPT1_S3_BUCKET", "").strip()
+
+
+def _s3_hydrate_apprentice_skills(force: bool = False) -> List[Dict[str, Any]]:
+    """Hydrate permanent Valve-approved Apprentice Skill Capsules from S3 across deploys & GPU reboots."""
+    global _S3_CACHE_TS, _S3_CACHE_ITEMS
+    bkt = _s3_bucket_name()
+    if not bkt:
+        return []
+    now = time.time()
+    if (not force) and _S3_CACHE_ITEMS and (now - _S3_CACHE_TS) < 15.0:
+        return list(_S3_CACHE_ITEMS)
+    try:
+        import boto3 as _b3
+        reg = os.environ.get("AWS_REGION", "us-west-2").strip() or "us-west-2"
+        s3 = _b3.client("s3", region_name=reg)
+        raw = s3.get_object(Bucket=bkt, Key=_S3_APPRENTICE_INDEX_KEY)["Body"].read().decode("utf-8")
+        data = json.loads(raw)
+        items = data.get("skills") if isinstance(data, dict) else (data if isinstance(data, list) else [])
+        clean = [x for x in items if isinstance(x, dict) and x.get("capsule_id")]
+        _S3_CACHE_ITEMS = clean[:64]
+        _S3_CACHE_TS = now
+        return list(_S3_CACHE_ITEMS)
+    except Exception as _exc:
+        _ = type(_exc).__name__
+        _S3_CACHE_TS = now
+        return list(_S3_CACHE_ITEMS)
+
+
+def _s3_persist_apprentice_skill(record: Dict[str, Any]) -> bool:
+    """Persist every learned Apprentice Skill Capsule permanently to S3 so it survives every reboot & deploy."""
+    global _S3_CACHE_TS, _S3_CACHE_ITEMS
+    bkt = _s3_bucket_name()
+    if not bkt or not isinstance(record, dict) or not record.get("capsule_id"):
+        return False
+    try:
+        import boto3 as _b3
+        reg = os.environ.get("AWS_REGION", "us-west-2").strip() or "us-west-2"
+        s3 = _b3.client("s3", region_name=reg)
+        existing = _s3_hydrate_apprentice_skills(force=True)
+        by_id: Dict[str, Dict[str, Any]] = {}
+        for it in existing:
+            cid = str(it.get("capsule_id") or "")
+            if cid:
+                by_id[cid] = it
+        by_id[str(record["capsule_id"])] = dict(record)
+        merged = sorted(by_id.values(), key=lambda x: str(x.get("created_at_utc") or ""), reverse=True)[:64]
+        payload = {
+            "schema": "helm.apprentice_capsules.index/1",
+            "permanent_on_reboot": True,
+            "updated_at_utc": _utc_now(),
+            "skills_count": len(merged),
+            "skills": merged,
+        }
+        s3.put_object(
+            Bucket=bkt,
+            Key=_S3_APPRENTICE_INDEX_KEY,
+            Body=json.dumps(payload, indent=2, sort_keys=True).encode("utf-8"),
+            ContentType="application/json",
+        )
+        _S3_CACHE_ITEMS = merged
+        _S3_CACHE_TS = time.time()
+        return True
+    except Exception as _exc:
+        _ = type(_exc).__name__
+        return False
 
 
 def _utc_now() -> str:
@@ -301,6 +374,7 @@ def forge_apprentice_skill(
             (d / f"{cap_id}.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
         except Exception as _exc:
             _ = type(_exc).__name__
+        record["permanent_s3_synced"] = _s3_persist_apprentice_skill(record)
 
     with _LOCK:
         _IN_MEMORY_SKILLS[:] = [s for s in _IN_MEMORY_SKILLS if s.get("capsule_id") != cap_id]
@@ -421,6 +495,10 @@ def list_lti_drills() -> List[Dict[str, Any]]:
 
 def list_apprentice_skills() -> List[Dict[str, Any]]:
     by_id: Dict[str, Dict[str, Any]] = {}
+    for rec in _s3_hydrate_apprentice_skills():
+        cid = str(rec.get("capsule_id") or "")
+        if cid:
+            by_id[cid] = rec
     try:
         d = _store_dir()
         if d.is_dir():

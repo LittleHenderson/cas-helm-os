@@ -688,8 +688,11 @@ def measure_quiet_slot_profiles_streaming(
     *,
     use_grad_ckpt: bool = True,
     system_prompt: Optional[str] = None,
+    eng_system_prompt: Optional[str] = None,
     enable_thinking: Optional[bool] = None,
     micro_batch: Optional[int] = None,
+    task_max_len: int = 224,
+    eng_max_len: int = 140,
 ) -> Tuple[List[Any], List[Any]]:
     import torch
     base = unwrap_base_transformer(model)
@@ -739,7 +742,7 @@ def measure_quiet_slot_profiles_streaming(
     mb = max(1, int(micro_batch)) if micro_batch is not None else (2 if use_grad_ckpt else 4)
     try:
         mode_ref[0] = "task"
-        enc_task = [_encode_pair(tokenizer, u, t, max_len=224, system_prompt=system_prompt, enable_thinking=enable_thinking) for u, t in diag_pairs]
+        enc_task = [_encode_pair(tokenizer, u, t, max_len=int(task_max_len), system_prompt=system_prompt, enable_thinking=enable_thinking) for u, t in diag_pairs]
         for i in range(0, len(enc_task), mb):
             batch = enc_task[i : i + mb]
             ml = max(len(x[0]) for x in batch)
@@ -762,7 +765,8 @@ def measure_quiet_slot_profiles_streaming(
                 return _pre
             fwd_hooks.append(dp.register_forward_pre_hook(_mk_fh(li)))
 
-        enc_eng = [_encode_pair(tokenizer, u, t, max_len=140, system_prompt=system_prompt, enable_thinking=enable_thinking) for u, t in eng_calib_pairs]
+        _eng_sp = system_prompt if eng_system_prompt is None else (None if eng_system_prompt == "" else eng_system_prompt)
+        enc_eng = [_encode_pair(tokenizer, u, t, max_len=int(eng_max_len), system_prompt=_eng_sp, enable_thinking=enable_thinking) for u, t in eng_calib_pairs]
         try:
             for i in range(0, len(enc_eng), mb):
                 batch = enc_eng[i : i + mb]
@@ -865,6 +869,7 @@ def compute_calib_ortho_grads_streaming(
     system_prompt: Optional[str] = None,
     enable_thinking: Optional[bool] = None,
     micro_batch: Optional[int] = None,
+    max_len: int = 140,
 ) -> Dict[int, Any]:
     import torch
     base = unwrap_base_transformer(model)
@@ -898,7 +903,7 @@ def compute_calib_ortho_grads_streaming(
 
         ghs.append(wp.register_post_accumulate_grad_hook(_mk(li)))
 
-    enc = [_encode_pair(tokenizer, u, t, max_len=140, system_prompt=system_prompt, enable_thinking=enable_thinking) for u, t in eng_calib_pairs]
+    enc = [_encode_pair(tokenizer, u, t, max_len=int(max_len), system_prompt=system_prompt, enable_thinking=enable_thinking) for u, t in eng_calib_pairs]
     pad_id = tokenizer.pad_token_id
     mb = max(1, int(micro_batch)) if micro_batch is not None else (2 if use_grad_ckpt else 5)
     try:
@@ -952,6 +957,7 @@ def shadow_optimize_sparse_neurons(
     system_prompt: Optional[str] = None,
     enable_thinking: Optional[bool] = None,
     micro_batch: Optional[int] = None,
+    max_len: int = 288,
 ) -> Tuple[Dict[int, Any], float, int]:
     import torch
     base = unwrap_base_transformer(model)
@@ -995,7 +1001,7 @@ def shadow_optimize_sparse_neurons(
         except Exception:
             use_grad_ckpt = False
 
-    encoded = [_encode_pair(tokenizer, u, t, max_len=288, system_prompt=system_prompt, enable_thinking=enable_thinking) for u, t in train_pairs]
+    encoded = [_encode_pair(tokenizer, u, t, max_len=int(max_len), system_prompt=system_prompt, enable_thinking=enable_thinking) for u, t in train_pairs]
     pad_id = tokenizer.pad_token_id
     opt = torch.optim.AdamW(list(deltas.values()), lr=lr, weight_decay=0.0)
     ortho_dev = {li: g.to(dev) for li, g in ortho_grads.items()} if ortho_grads else None

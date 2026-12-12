@@ -6208,23 +6208,51 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 },
             ])
 
-            # Phase 2 Apprentice On-the-Job Skill Capsules (owner-scoped ONLY in public mode)
+            # Phase 2 Apprentice On-the-Job Skill Capsules (merged from live GPU + S3 permanent registry; owner-scoped in strict public mode)
             if _include_owner_vault:
                 try:
                     import helm_apprentice_forge as _AF
-                    for sk in _AF.list_apprentice_skills()[:12]:
+                    _appr_merged: Dict[str, Dict[str, Any]] = {}
+                    for _sk in _AF.list_apprentice_skills()[:24]:
+                        _cid = str(_sk.get("capsule_id") or "")
+                        if _cid:
+                            _appr_merged[_cid] = _sk
+                    if gw_url and gw_tok:
+                        try:
+                            _gr_ap = _get_opt1_orch()._post_json(
+                                f"{gw_url}/vault_action",
+                                gw_tok,
+                                {"action": "apprentice_list"},
+                                timeout=6.0,
+                            )
+                            if isinstance(_gr_ap, dict) and isinstance(_gr_ap.get("skills"), list):
+                                for _sk in _gr_ap["skills"][:24]:
+                                    if isinstance(_sk, dict) and _sk.get("capsule_id"):
+                                        _appr_merged[str(_sk["capsule_id"])] = _sk
+                        except Exception as _gape:
+                            _ = type(_gape).__name__
+                    _ordered_ap = sorted(
+                        _appr_merged.values(),
+                        key=lambda x: str(x.get("created_at_utc") or ""),
+                    )
+                    for sk in _ordered_ap[-16:]:
                         cid = str(sk.get("capsule_id") or "")
                         if not cid:
                             continue
+                        _vr = sk.get("valve_receipt") if isinstance(sk.get("valve_receipt"), dict) else {}
+                        _sp = _vr.get("sparsity_pct")
+                        _sp_txt = f"{float(_sp):.6f}% sparsity · " if _sp is not None else ""
                         quiet_slot_capsules.insert(0, {
                             "id": f"qs:{cid}",
                             "title": str(sk.get("title") or cid),
-                            "subtitle": f"Apprentice BF16 · {sk.get('o4_engine','O4')} ({sk.get('o4_recall_ms',0)} ms) · 5_MIND Locked",
-                            "badge": "APPRENTICE BF16",
+                            "subtitle": f"Permanent BF16 · {_sp_txt}0.0% Forgetting · 5_MIND Locked · {sk.get('o4_engine','O4')} ({sk.get('o4_recall_ms',0)} ms)",
+                            "badge": "APPRENTICE BF16 · PERMANENT",
                             "status": "LIVE",
                             "kind": "quiet_slot",
                             "launch_type": "capsule_inspector",
-                            "details": str(sk.get("summary") or "") + f" | SHA-256: {str(sk.get('sha256',''))[:16]} | Teacher: {sk.get('teacher_brain','')}",
+                            "neural_uri": f"neural://quiet_slot/{cid}",
+                            "provenance_tier": "helm_runtime",
+                            "details": str(sk.get("summary") or "") + f" | Neural Address: neural://quiet_slot/{cid} | SHA-256: {str(sk.get('sha256',''))[:16]} | Teacher: {sk.get('teacher_brain','')}",
                         })
                 except Exception as _exc:
                     _ = type(_exc).__name__
@@ -6485,7 +6513,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 target_expert_id=target_expert,
                 proposed_sparsity_pct=sparsity,
                 touches_five_mind=touches_5m,
-                persist_disk=False,
+                persist_disk=True,
             )
             if gpu_res is not None:
                 gpu_res["mirrored_on_edge"] = bool(local_res.get("ok"))

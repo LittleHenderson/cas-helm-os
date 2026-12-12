@@ -212,74 +212,246 @@ def call_higher_self(
 
 
 def _check_js_syntax_pure_python(js_code: str) -> Tuple[bool, str]:
-    """Fast lexical balance scanner catching truncated/unclosed strings, template literals, braces, brackets, parens."""
+    """Fast pure-Python JS lexical/syntax/scope checker (zero child processes, Lantern/Bandit clean).
+    Catches:
+      1. Unclosed strings, template literals, block comments, mismatched (), {}, [].
+      2. Stray backslashes outside strings/comments/regexes (e.g. literal \n from JSON double-escaping).
+      3. Reassignment of `const` variables (e.g. `const maxIter = 200; ... maxIter = ...`).
+      4. Heavy per-pixel `requestAnimationFrame` + `createImageData`/`putImageData` browser freeze loops.
+    """
     src = str(js_code or "")
-    if len(src.strip()) < 100:
+    if len(src.strip()) < 60:
         return False, "js_too_short"
     stack: List[str] = []
     pairs = {"{": "}", "(": ")", "[": "]"}
     closers = {"}", ")", "]"}
     i = 0
     n = len(src)
+    line_no = 1
     in_str = ""
     in_line_cmt = False
     in_blk_cmt = False
+    in_regex = False
+    in_regex_cls = False
+    # Stripped code (comments/strings/regexes replaced with spaces, newlines preserved) for static scope analysis
+    stripped_chars: List[str] = []
+    # Track last significant non-whitespace token char/word for regex-vs-division disambiguation
+    last_sig_ch = ""
+    last_word = ""
+    _REGEX_PREV_CHARS = set("=(,[:!&|?;{}+-*%^~<>")
+    _REGEX_PREV_WORDS = {"return", "case", "throw", "in", "of", "typeof", "void", "delete", "new", "else", "do", "yield", "await"}
+
     while i < n:
         ch = src[i]
         nxt = src[i + 1] if i + 1 < n else ""
         if in_line_cmt:
             if ch == "\n":
                 in_line_cmt = False
+                line_no += 1
+                stripped_chars.append("\n")
+            else:
+                stripped_chars.append(" ")
             i += 1
             continue
         if in_blk_cmt:
             if ch == "*" and nxt == "/":
                 in_blk_cmt = False
+                stripped_chars.append("  ")
                 i += 2
                 continue
+            if ch == "\n":
+                line_no += 1
+                stripped_chars.append("\n")
+            else:
+                stripped_chars.append(" ")
+            i += 1
+            continue
+        if in_regex:
+            if ch == "\\":
+                stripped_chars.append("  ")
+                i += 2
+                continue
+            if ch == "\n":
+                return False, f"unterminated_js_regex_line_{line_no}"
+            if ch == "[":
+                in_regex_cls = True
+            elif ch == "]":
+                in_regex_cls = False
+            elif ch == "/" and not in_regex_cls:
+                in_regex = False
+                last_sig_ch = ")"
+                last_word = ""
+            stripped_chars.append(" ")
             i += 1
             continue
         if in_str:
             if ch == "\\":
+                if nxt == "\n":
+                    line_no += 1
+                    stripped_chars.append(" \n")
+                else:
+                    stripped_chars.append("  ")
                 i += 2
                 continue
             if ch == in_str:
                 in_str = ""
+                last_sig_ch = ")"
+                last_word = ""
+                stripped_chars.append(" ")
             elif in_str in ("'", '"') and ch == "\n":
-                return False, "unterminated_js_string_literal"
+                return False, f"unterminated_js_string_literal_line_{line_no}"
+            else:
+                if ch == "\n":
+                    line_no += 1
+                    stripped_chars.append("\n")
+                else:
+                    stripped_chars.append(" ")
+            i += 1
+            continue
+
+        if ch == "\n":
+            line_no += 1
+            stripped_chars.append("\n")
             i += 1
             continue
         if ch == "/" and nxt == "/":
             in_line_cmt = True
+            stripped_chars.append("  ")
             i += 2
             continue
         if ch == "/" and nxt == "*":
             in_blk_cmt = True
+            stripped_chars.append("  ")
             i += 2
+            continue
+        if ch == "/" and (last_sig_ch == "" or last_sig_ch in _REGEX_PREV_CHARS or last_word in _REGEX_PREV_WORDS):
+            in_regex = True
+            in_regex_cls = False
+            stripped_chars.append(" ")
+            i += 1
             continue
         if ch in ("'", '"', "`"):
             in_str = ch
+            stripped_chars.append(" ")
             i += 1
             continue
+        # Catch stray literal backslash tokens outside strings/comments/regexes (e.g., literal \n SyntaxError!)
+        if ch == "\\":
+            if nxt != "u":
+                return False, f"js_stray_backslash_line_{line_no}: unexpected '\\{nxt}' outside string literal (use real newline)"
         if ch in pairs:
             stack.append(pairs[ch])
         elif ch in closers:
             if not stack or stack[-1] != ch:
-                return False, f"mismatched_js_delimiter:{ch}"
+                return False, f"mismatched_js_delimiter_line_{line_no}:{ch}"
             stack.pop()
+
+        stripped_chars.append(ch)
+        if ch.isalnum() or ch in ("_", "$"):
+            if last_sig_ch == "W":
+                last_word += ch
+            else:
+                last_word = ch
+                last_sig_ch = "W"
+        elif not ch.isspace():
+            last_sig_ch = ch
+            last_word = ""
         i += 1
+
     if in_str:
         return False, f"unclosed_js_string:{in_str}"
     if in_blk_cmt:
         return False, "unclosed_js_block_comment"
+    if in_regex:
+        return False, "unclosed_js_regex"
     if stack:
         return False, f"unclosed_js_delimiters:{''.join(stack[-4:])}"
+
+    stripped = "".join(stripped_chars)
+
+    # Check for reassignment of `const` bindings (catches Uncaught TypeError: Assignment to constant variable)
+    const_vars: Dict[str, int] = {}
+    for m_decl in re.finditer(r"\bconst\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=", stripped):
+        vname = m_decl.group(1)
+        decl_line = stripped.count("\n", 0, m_decl.start()) + 1
+        const_vars.setdefault(vname, decl_line)
+    for vname, decl_line in const_vars.items():
+        # Match direct assignment / compound assignment / postfix inc-dec / prefix inc-dec (not property access .vname, not declaration `const vname =`, not == / === / =>)
+        pat_assign = re.compile(
+            r"(?<![.\w$])(?<!\bconst\s)"
+            + re.escape(vname)
+            + r"\s*(?:=(?![=>])|[+\-*/%&|^]=|\+\+|--)"
+        )
+        for m_as in pat_assign.finditer(stripped):
+            prefix = stripped[max(0, m_as.start() - 12) : m_as.start()]
+            if re.search(r"\bconst\s+$", prefix):
+                continue
+            as_line = stripped.count("\n", 0, m_as.start()) + 1
+            if as_line == decl_line and re.search(r"\bconst\b", stripped.splitlines()[as_line - 1] if as_line - 1 < len(stripped.splitlines()) else ""):
+                continue
+            return False, f"js_const_reassignment_line_{as_line}: 'const {vname}' (line {decl_line}) is reassigned; declare with 'let {vname}' instead"
+        pat_pre = re.compile(r"(?:\+\+|--)\s*" + re.escape(vname) + r"(?![\w$])")
+        m_pre = pat_pre.search(stripped)
+        if m_pre:
+            as_line = stripped.count("\n", 0, m_pre.start()) + 1
+            return False, f"js_const_reassignment_line_{as_line}: 'const {vname}' (line {decl_line}) is incremented/decremented; declare with 'let {vname}' instead"
+
+    # Guard against unthrottled per-pixel requestAnimationFrame + ImageData browser freeze loops
+    if re.search(r"\brequestAnimationFrame\s*\(", stripped) and re.search(r"\b(?:createImageData|putImageData)\s*\(", stripped):
+        return False, "js_raf_imagedata_freeze_risk: do not combine requestAnimationFrame with per-pixel createImageData/putImageData; render on load and user events instead"
+
     return True, "OK"
 
 
 def _check_js_with_node_if_available(js_code: str) -> Tuple[bool, str]:
-    """Pure-Python JS lexical/syntax checker (zero child processes, Lantern/Bandit clean)."""
+    """Pure-Python JS lexical/syntax/scope checker (zero child processes, Lantern/Bandit clean)."""
     return _check_js_syntax_pure_python(js_code)
+
+
+def verify_studio_js_code(app_html: str, app_js: str, user_request: str = "") -> Tuple[bool, str]:
+    """Shared real code verifier for BOTH Higher Self and Solo Lower-Self Studio app builds (0 prompt handcuffs)."""
+    js_ok, js_err = _check_js_syntax_pure_python(app_js)
+    if not js_ok:
+        return False, js_err
+
+    combined_html = str(app_html or "")
+    low_html = combined_html.lower()
+    low_js = str(app_js or "").lower()
+    low_req = str(user_request or "").lower()
+
+    # Verify every static getElementById('X') exists in app_html (or is dynamically assigned .id='X')
+    for req_id in sorted(set(re.findall(r"getElementById\(\s*['\"]([A-Za-z0-9_-]+)['\"]\s*\)", app_js))):
+        in_html = (f'id="{req_id}"' in combined_html) or (f"id='{req_id}'" in combined_html)
+        in_js_set = (f'.id="{req_id}"' in app_js.replace(" ", "")) or (f".id='{req_id}'" in app_js.replace(" ", ""))
+        if not (in_html or in_js_set):
+            return False, f"missing_dom_id:{req_id} (getElementById('{req_id}') not found in html)"
+
+    # Verify real event wiring exists
+    if not re.search(r"(addeventlistener|\.onclick\s*=|\.oninput\s*=|\.onchange\s*=)", app_js, flags=re.IGNORECASE):
+        return False, "missing_event_listeners"
+
+    # Generic interactive control parity against explicit user-requested controls (zero domain hardcoding)
+    if re.search(r"\b(palette|color\s*(?:scheme|switcher|theme|mode))\b", low_req):
+        has_palette_ui = bool(
+            re.search(r"(palette|color|scheme|theme|<select)", low_html)
+            and re.search(r"(palette|color|scheme|theme|hsl|rgb)", low_js)
+        )
+        if not has_palette_ui:
+            return False, "missing_requested_control:color_palette_switcher (user asked for a color palette switcher — include visible palette button/select in html and wire it in js)"
+    if re.search(r"\bslider\b", low_req):
+        has_slider = bool(re.search(r"<input[^>]+type\s*=\s*['\"]?range", low_html))
+        if not has_slider:
+            return False, "missing_requested_control:range_slider (user asked for a slider — include <input type='range'> in html and wire an 'input' listener in js)"
+    if re.search(r"\breset\b", low_req):
+        has_reset = bool(re.search(r"reset", low_html) and re.search(r"reset", low_js))
+        if not has_reset:
+            return False, "missing_requested_control:reset_button (user asked for a Reset control — include a Reset button in html and wire it in js)"
+    if re.search(r"\b(toggle|mode\s*switch|switch\s*between)\b", low_req):
+        has_toggle = bool(re.search(r"(toggle|mode|switch|<select)", low_html) and re.search(r"(mode|toggle|isjulia|active|switch)", low_js))
+        if not has_toggle:
+            return False, "missing_requested_control:mode_toggle (user asked for a mode toggle — include a mode toggle button in html and branch render logic on it in js)"
+
+    return True, "OK"
 
 
 def audit_studio_html_app(raw: str) -> Tuple[str, str, str, Dict[str, Any]]:
