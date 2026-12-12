@@ -254,3 +254,9 @@ def test_v22_gate_v13_multi_council_good_view_sigreg_and_cross_grade_portability
         "good_view_distill_rho",
     ):
         assert key in d, f"Missing WS 7 v2.2 telemetry key: {key}"
+
+
+def test_platonic_jepa_v22_forwarded_in_organ_keys():
+    """App Runner /api/studio/cognitive_organs MUST forward platonic_jepa_v22 so Organs drawer shows LOADED."""
+    srv_src = (Path(__file__).resolve().parents[1] / "helm_ui" / "server.py").read_text(encoding="utf-8")
+    assert '"platonic_jepa_v22"' in srv_src

@@ -6615,6 +6615,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             "hierarchy_tier_breakdown",
             "fwsp_v2",
             "nested_moe",
+            "platonic_jepa_v22",
             "cognitive_turns_observed",
         )
 
