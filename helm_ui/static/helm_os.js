@@ -4605,7 +4605,7 @@
       if (mWeb && _isValidWebDomainOrUrl(mWeb[1].trim())) { await openHelmLiveBrowser(mWeb[1].trim(), "web"); return; }
       if (/^(?:open\s+)?(youtube|netflix|github|wikipedia|arxiv)$/.test(low)) { await openHelmLiveBrowser(low.replace(/^open\s+/, ""), "web"); return; }
       if (/(spec\s+sheet|spec\s+ledger|what\s+did\s+helm\s+build|authorship)/.test(low)) { await openSpecAuthorshipModal(); return; }
-      if (/(orbital\s+noetic|space\s+station\s+fps|play\s+fps|\bfps\b|first\s+person\s+shooter|sci-fi\s+shooter)/.test(low)) { await launchRun168OrbitalNoeticFPS(); return; }
+      if (!/\b(build|create|make|code|generate|design)\b/.test(low) && /(orbital\s+noetic|space\s+station\s+fps|play\s+fps|(?:launch|open|start|play)\s+(?:the\s+)?fps\b|first\s+person\s+shooter|sci-fi\s+shooter)/.test(low)) { await launchRun168OrbitalNoeticFPS(); return; }
 
 
       // Switch between HELM's 3 own self-designed breathing presences (Run #160)

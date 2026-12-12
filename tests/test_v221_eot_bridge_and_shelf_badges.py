@@ -247,3 +247,12 @@ def test_vault_action_allows_async_chat_job_and_shelf_vault_bridge():
     js_src = (_root / "helm_ui" / "static" / "helm_os.js").read_text(encoding="utf-8")
     assert '"vault_app_stage"' in js_src
     assert ".innerHTML" not in js_src
+
+
+def test_prompt_bar_fps_counter_not_hijacked_by_3d_fps_shortcut():
+    """App-build prompts mentioning a live FPS HUD must never be hijacked by the 3D FPS game shortcut."""
+    from pathlib import Path as _Path
+    js_src = (_Path(__file__).resolve().parent.parent / "helm_ui" / "static" / "helm_os.js").read_text(encoding="utf-8")
+    assert "|\bfps\b|" not in js_src
+    assert "launchRun168OrbitalNoeticFPS()" in js_src
+    assert ".innerHTML" not in js_src
