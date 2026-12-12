@@ -1898,6 +1898,12 @@ def run_senior_council_graduation_board(
     grade_k_outputs: Mapping[str, str],
     grade_k_plus_1_outputs: Mapping[str, str],
     live_bedrock_judge: bool = False,
+    candidate_margin_logits: Any = None,
+    candidate_margin_probs: Any = None,
+    candidate_margin_target_ids: Optional[Sequence[int]] = None,
+    baseline_top1_win_rate: float = 0.85,
+    baseline_prob_margin: float = 0.02,
+    margin_max_regression: float = 0.01,
 ) -> Dict[str, Any]:
     """Exam Layer B — Senior Council Practical Guild Board (4 Rubrics, Blinded Side-by-Side Scoring).
 
@@ -2018,8 +2024,31 @@ def run_senior_council_graduation_board(
             {"seat_id": "kimi_k3_contract_rubric" if kimi_live else "adversarial_critic_contract_rubric", "live_provider": False, "verdict": "PASS" if det_eval["passed"] else "FAIL"},
         ]
 
+    s3_margin_guard: Optional[Dict[str, Any]] = None
+    margin_ok = True
+    if candidate_margin_target_ids is not None and (candidate_margin_logits is not None or candidate_margin_probs is not None):
+        import helm_eot_byte_bridge as _EOT
+        if candidate_margin_logits is not None:
+            s3_margin_guard = _EOT.evaluate_top1_margin_guard(
+                candidate_margin_logits,
+                candidate_margin_target_ids,
+                baseline_win_rate=baseline_top1_win_rate,
+                baseline_margin=baseline_prob_margin,
+                max_regression=margin_max_regression,
+            )
+        else:
+            s3_margin_guard = _EOT.evaluate_top1_margin_guard_from_probs(
+                candidate_margin_probs,
+                candidate_margin_target_ids,
+                baseline_win_rate=baseline_top1_win_rate,
+                baseline_margin=baseline_prob_margin,
+                max_regression=margin_max_regression,
+            )
+        margin_ok = bool(s3_margin_guard.get("passed"))
+
     votes_passed = sum(1 for v in seat_votes if v["verdict"] == "PASS")
-    unanimous = (votes_passed == 2) and bool(det_eval["passed"])
+    unanimous = (votes_passed == 2) and bool(det_eval["passed"]) and margin_ok
+    fail_reason = "UNANIMOUS_2_OF_2_PASS" if unanimous else ("S3_TOP1_MARGIN_GUARD_BLOCKED_TABLE24_TRAP" if not margin_ok else "BOARD_VOTE_OR_RUBRIC_FAILED")
     return {
         "ok": True,
         "passed": unanimous,
@@ -2034,5 +2063,6 @@ def run_senior_council_graduation_board(
         "rubric_scores": det_eval["rubric_scores"],
         "overall_rubric_score": det_eval["overall_score"],
         "seat_votes": seat_votes,
-        "reason": "UNANIMOUS_2_OF_2_PASS" if unanimous else "BOARD_VOTE_OR_RUBRIC_FAILED",
+        "s3_top1_margin_guard": s3_margin_guard,
+        "reason": fail_reason,
     }

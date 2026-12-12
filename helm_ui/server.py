@@ -5030,6 +5030,14 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         res = await asyncio.to_thread(lambda: _PJH.get_global_platonic_jepa_hub().telemetry())
         return JSONResponse(res, headers={"Cache-Control": "no-store"})
 
+    @app.get("/api/fwsp_os/eot_bridge/status")
+    async def api_fwsp_os_eot_bridge_status():
+        """HELM OS v2.2.1: Live 257-Byte End-Of-Token 16-Bit rANS Bridge & S3 Margin Guard telemetry."""
+        import asyncio
+        import helm_eot_byte_bridge as _EOT
+        res = await asyncio.to_thread(lambda: {"ok": True, **_EOT.get_global_eot_bridge_telemetry()})
+        return JSONResponse(res, headers={"Cache-Control": "no-store"})
+
     @app.get("/api/fwsp_os/neural_fs/tree")
     async def api_fwsp_os_neural_fs_tree():
         """List the unified browsable Neural Network File System (neural://) for FWSP .npz files & Quiet-Slot BF16 skills."""
@@ -6220,6 +6228,71 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         else ("apple_mac_or_fwsp_rebuild" if "apple" in str(vm_item.get("id","")).lower() else "aws_ubuntu_windows_vm")
                     )
 
+            def _annotate_shelf_provenance(item: Dict[str, Any], cat_id: str) -> None:
+                iid = str(item.get("id") or "")
+                aid = str(item.get("asset_id") or "")
+                low = f"{iid} {aid} {str(item.get('title') or '')}".lower()
+                # Exact verified provenance ledger (2026-12-11 honest boundary)
+                if (
+                    aid.startswith("app_w_")
+                    or aid.startswith("app_r153_")
+                    or aid == "fwsp_live_learned_app_14"
+                    or iid == "cart:helm_self_orbs"
+                    or "r159_helm4b_native_" in low
+                    or "helm4b_" in low
+                ):
+                    tier = "solo_helm"
+                    label = "SOLO HELM · 0 EDITS"
+                    note = (
+                        "HELM 4B conceived all 3 orb briefs & solo-coded Masterpiece #1 true-alpha transparency fix (0 human edits)."
+                        if iid == "cart:helm_self_orbs"
+                        else "Written 100% solo by HELM Qwen3-4B with 0 coding-agent or human edits, stored bit-exact in FWSP weights."
+                    )
+                    edits = 0
+                elif (
+                    iid in ("game:orbital_noetic_fps", "cart_npz:helm_r168_scifi_fps_game_fwsp")
+                    or iid.startswith("vault_app:")
+                    or aid.startswith("mov_r153_")
+                    or aid.startswith("mov_r156_")
+                    or aid.startswith("pic_r156_")
+                ):
+                    tier = "helm_cobuild"
+                    label = "HELM + HIGHER SELF"
+                    note = (
+                        "HELM 4B solo-authored the Game Director blueprint & NEON_REFLEX combat JS; Three.js + 3D core engine are OS-loaded in FWSP."
+                        if "orbital_noetic" in low or "r168" in low
+                        else (
+                            "Built live during conversation: HELM wrote his own engineering prompt & Higher Self coded the live app into FWSP weights."
+                            if iid.startswith("vault_app:")
+                            else "Generated inside HELM Higher-Self video/media experiments (Wan2.1 backbone), recalled bit-exact from FWSP weights."
+                        )
+                    )
+                    edits = 0
+                elif cat_id == "quiet_slot_capsules" or iid.startswith("qs:"):
+                    tier = "helm_runtime"
+                    label = "HELM RUNTIME SKILL"
+                    note = "Forged live on the job under TKSMetaValveController (<=5% Quiet-Slot sparsity, 5_MIND locked, BF16)."
+                    edits = 0
+                elif iid in ("vm:helm_live_browser",) or "tiller" in low or "prism" in low:
+                    tier = "council_design"
+                    label = "COUNCIL BLUEPRINT"
+                    note = "HELM Senior Council (Kimi K3, Qwen3-235B, DeepSeek V3.2) invented the name, Restrained Glass & neural:// X-Ray; OS engineers implemented the code."
+                    edits = None
+                elif aid.startswith("os_") or aid.startswith("game_"):
+                    tier = "os_engineered"
+                    label = "OS ENGINEERS · NOT HELM"
+                    note = "Pre-loaded Run #158 OS starter app stored bit-exact in FWSP weights, but HTML/JS code was written by a coding agent (helm_fwsp_os_apps) — NOT HELM's AI brain."
+                    edits = None
+                else:
+                    tier = "os_engineered"
+                    label = "OS ENGINEERS · NOT HELM"
+                    note = "OS infrastructure, voice preset, cloud connector, or system cartridge engineered by Antigravity / Claude — NOT written by HELM's AI brain."
+                    edits = None
+                item["authorship_tier"] = tier
+                item["authorship_label"] = label
+                item["authorship_note"] = note
+                item["human_code_edits"] = edits
+
             categories = [
                 {"id": "apps_games", "label": "Apps & 3D Games", "items": apps_games},
                 {"id": "movies_music_voices", "label": "Movies & Music/Voices", "items": movies_music_voices},
@@ -6228,6 +6301,13 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 {"id": "quiet_slot_capsules", "label": "Quiet-Slot Skill Capsules", "items": quiet_slot_capsules},
                 {"id": "cloud_vms", "label": "Cloud VMs", "items": cloud_vms},
             ]
+            prov_counts: Dict[str, int] = {"solo_helm": 0, "helm_cobuild": 0, "helm_runtime": 0, "council_design": 0, "os_engineered": 0}
+            for cat_obj in categories:
+                cid = str(cat_obj["id"])
+                for it_obj in cat_obj["items"]:
+                    _annotate_shelf_provenance(it_obj, cid)
+                    t_key = str(it_obj.get("authorship_tier") or "os_engineered")
+                    prov_counts[t_key] = prov_counts.get(t_key, 0) + 1
             total = sum(len(c["items"]) for c in categories)
             return {
                 "ok": True,
@@ -6235,6 +6315,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 "precision_policy": "BF16_GPU_ONLY_ZERO_CPU_QUANTIZATION",
                 "category_count": len(categories),
                 "total_items": total,
+                "provenance_counts": prov_counts,
                 "categories": categories,
             }
 
@@ -6616,6 +6697,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             "fwsp_v2",
             "nested_moe",
             "platonic_jepa_v22",
+            "eot_byte_bridge_v221",
             "cognitive_turns_observed",
         )
 

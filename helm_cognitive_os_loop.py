@@ -2469,6 +2469,22 @@ class HelmCognitiveOSLoop:
         return summary
 
 
+    def _collect_eot_bridge_v221_telemetry(self) -> Dict[str, Any]:
+        """Exact unrounded v2.2.1 257-Byte End-Of-Token rANS Bridge & S3 Top-1 Margin Guard telemetry."""
+        try:
+            import helm_eot_byte_bridge as _EOT
+            return {"ok": True, **_EOT.get_global_eot_bridge_telemetry()}
+        except Exception as _exc:
+            _ = type(_exc).__name__
+            return {
+                "ok": False,
+                "eot_bridge_enabled": False,
+                "rans_16bit_alphabet_size": 257,
+                "eot_logit_cache_ratio_vs_topk600": 0.0,
+                "graduation_top1_win_rate": 0.0,
+                "graduation_mean_prob_margin": 0.0,
+            }
+
     def _collect_platonic_v22_telemetry(self) -> Dict[str, Any]:
         """Exact unrounded FWSP v2.2 Platonic JEPA Hub & Orthogonal Procrustes (Q) telemetry (Workstream 7)."""
         try:
@@ -2787,6 +2803,7 @@ class HelmCognitiveOSLoop:
             "cognitive_turns_observed": self._cognitive_turn_count,
             "fwsp_v2": self._collect_fwsp_v2_telemetry(),
             "platonic_jepa_v22": self._collect_platonic_v22_telemetry(),
+            "eot_byte_bridge_v221": self._collect_eot_bridge_v221_telemetry(),
             "nested_moe": self._collect_nested_moe_telemetry(),
             "memory_subsystems": self.memory_subsystems_status(),
             "cjt_ctt": cjt_section,

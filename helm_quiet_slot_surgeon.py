@@ -1389,3 +1389,57 @@ def unpack_quiet_slot_mask_combinadic(blob: bytes) -> Dict[str, Any]:
         "total_cols": int(total_cols),
         "signs": signs,
     }
+
+
+def verify_quiet_slot_promotion_margin_guard(
+    *,
+    logits_batch: Any = None,
+    probs_batch: Any = None,
+    target_ids: Sequence[int],
+    baseline_win_rate: float,
+    baseline_margin: float,
+    max_regression: float = 0.01,
+    baseline_inversion_rate: Optional[float] = None,
+    touches_five_mind: bool = False,
+    proposed_sparsity_pct: float = 0.019856,
+    law2_beta_eval: float = 1.0,
+) -> Dict[str, Any]:
+    """FWSP v2.2.1 S3 Hook: Enforce Rank-#1 Argmax + Positive Logit-Margin Guard (Table 24)
+    alongside 5_MIND read-only lock, <=5.0% sparsity cap, and Law 2 (beta_eval == 1/1)
+    BEFORE promoting any Quiet-Slot capsule into the live vault."""
+    import helm_eot_byte_bridge as _EOT
+
+    if touches_five_mind:
+        return {"passed": False, "blocked_reason": "5_MIND_READ_ONLY_LOCK"}
+    if float(proposed_sparsity_pct) > 5.0:
+        return {"passed": False, "blocked_reason": "QUIET_SLOT_SPARSITY_CAP_EXCEEDED"}
+    if abs(float(law2_beta_eval) - 1.0) > 1e-9:
+        return {"passed": False, "blocked_reason": "LAW2_BETA_EVAL_INVARIANT_VIOLATED"}
+
+    if logits_batch is not None:
+        guard = _EOT.evaluate_top1_margin_guard(
+            logits_batch,
+            target_ids,
+            baseline_win_rate=baseline_win_rate,
+            baseline_margin=baseline_margin,
+            max_regression=max_regression,
+            baseline_inversion_rate=baseline_inversion_rate,
+        )
+    elif probs_batch is not None:
+        guard = _EOT.evaluate_top1_margin_guard_from_probs(
+            probs_batch,
+            target_ids,
+            baseline_win_rate=baseline_win_rate,
+            baseline_margin=baseline_margin,
+            max_regression=max_regression,
+            baseline_inversion_rate=baseline_inversion_rate,
+        )
+    else:
+        raise ValueError("Provide either logits_batch or probs_batch")
+
+    return {
+        **guard,
+        "five_mind_locked": True,
+        "sparsity_pct": float(proposed_sparsity_pct),
+        "law2_beta_eval": float(law2_beta_eval),
+    }

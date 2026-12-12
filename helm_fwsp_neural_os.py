@@ -1385,3 +1385,65 @@ class FWSPNeuralAssetBank:
                 storage_multiplier_vs_raw=float(ad.get("storage_multiplier_vs_raw", 1.0)),
             )
         return bank
+
+
+def compile_asset_ws4_eot_rans16(
+    bank: Any,
+    *,
+    asset_id: str,
+    title: str,
+    raw_bytes: bytes,
+    token_spans: Sequence[bytes],
+    step_probs_257: Sequence[Any],
+    kind: str = "document",
+    mime_type: str = "application/octet-stream",
+    tier: str = "lower_self",
+    force_enable: bool = False,
+) -> Dict[str, Any]:
+    """FWSP v2.2.1 S1 Hook (Workstream 4, HELM_FWSP_NEURAL_AC=1):
+    Compress UTF-8/binary bytes + explicit <eot> boundaries via 16-bit rANS (M=65,536, 514 B CDF table)
+    and store directly inside 1.000000x GF(2^8) FWSP with 100.000000% SHA-256 bit-exact round-trip."""
+    import os as _os
+    import helm_eot_byte_bridge as _EOT
+
+    enabled = bool(force_enable or _os.environ.get("HELM_FWSP_NEURAL_AC", "0") == "1")
+    if not enabled:
+        rec = bank.compile_asset_fwsp_o4(
+            asset_id=asset_id,
+            title=title,
+            kind=kind,
+            mime_type=mime_type,
+            raw_bytes=raw_bytes,
+            pre_codec="none",
+        )
+        return {"ok": True, "neural_ac_used": False, "record": rec}
+
+    enc = _EOT.encode_stream_eot_rans16(raw_bytes, token_spans, step_probs_257)
+    if not enc.get("ok"):
+        raise RuntimeError("S1 16-bit rANS round-trip SHA-256 verification failed")
+    rec = bank.compile_asset_fwsp_o4(
+        asset_id=asset_id,
+        title=title,
+        kind=kind,
+        mime_type=mime_type,
+        raw_bytes=enc["encoded_bytes"],
+        provenance="FWSP_V221_S1_EOT_RANS16_GF256",
+        pre_codec="none",
+    )
+    recalled_payload, _ = bank.recall_asset_fwsp(asset_id)
+    restored_bytes = _EOT.decode_stream_eot_rans16(recalled_payload, step_probs_257)
+    import hashlib as _hl
+    raw_sha = _hl.sha256(raw_bytes).hexdigest()
+    restored_sha = _hl.sha256(restored_bytes).hexdigest()
+    return {
+        "ok": raw_sha == restored_sha,
+        "neural_ac_used": True,
+        "raw_bytes_len": len(raw_bytes),
+        "rans16_encoded_len": len(enc["encoded_bytes"]),
+        "cdf_table_bytes": int(enc["cdf_table_bytes"]),
+        "raw_sha256": raw_sha,
+        "restored_sha256": restored_sha,
+        "sha256_exact": raw_sha == restored_sha,
+        "compression_ratio": float(enc["compression_ratio"]),
+        "record": rec,
+    }

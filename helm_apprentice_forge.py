@@ -571,3 +571,91 @@ def forge_multi_council_good_view_skill(
         res["license_tags"] = license_tags
         res["sigreg_recipe"] = {"lr": float(lr), "grad_clip": float(grad_clip), "sigreg_lambda": float(sigreg_lambda), "status": hp_msg}
     return res
+
+
+def forge_cross_tokenizer_or_good_view_skill(
+    *,
+    title: str,
+    summary: str,
+    council_views: List[Dict[str, Any]],
+    endpoint_provider: str = "aws_bedrock",
+    has_full_logits: bool = False,
+    max_logprobs: int = 0,
+    teacher_byte_probs_256: Any = None,
+    student_byte_probs_256: Any = None,
+    eval_logits_batch: Any = None,
+    eval_probs_batch: Any = None,
+    eval_target_ids: Optional[Sequence[int]] = None,
+    baseline_win_rate: float = 0.85,
+    baseline_margin: float = 0.02,
+    max_regression: float = 0.01,
+    target_expert_id: str = "",
+    proposed_sparsity_pct: float = 0.019856,
+    touches_five_mind: bool = False,
+    persist_disk: bool = False,
+) -> Dict[str, Any]:
+    """FWSP v2.2.1 S2 + S3 Hook:
+    - S2: Uses 256/257-byte cross-tokenizer soft KL when open-weight full logits are available;
+          honestly falls back to v2.2 Multi-Council Good-View text distillation on closed Bedrock APIs
+          (0 errors, 0 fake logits).
+    - S3: Runs evaluate_top1_margin_guard() BEFORE promoting forged capsules to block Table 24
+          low-BPB / broken-argmax regressions."""
+    import helm_eot_byte_bridge as _EOT
+
+    route = _EOT.resolve_council_distill_mode(
+        provider=endpoint_provider,
+        has_full_logits=has_full_logits,
+        max_logprobs=max_logprobs,
+    )
+
+    kl_receipt: Optional[Dict[str, Any]] = None
+    if route["eot_logit_bridge_used"] and teacher_byte_probs_256 is not None and student_byte_probs_256 is not None:
+        kl_receipt = _EOT.cross_tokenizer_byte_kl(teacher_byte_probs_256, student_byte_probs_256)
+        if not kl_receipt.get("ok"):
+            return {"ok": False, "distill_route": route, "kl_receipt": kl_receipt, "error": "Non-finite cross-tokenizer KL"}
+
+    # S3 Top-1 Margin Guard BEFORE promotion whenever validation logits/probs are supplied
+    margin_receipt: Optional[Dict[str, Any]] = None
+    if eval_target_ids is not None and (eval_logits_batch is not None or eval_probs_batch is not None):
+        if eval_logits_batch is not None:
+            margin_receipt = _EOT.evaluate_top1_margin_guard(
+                eval_logits_batch,
+                eval_target_ids,
+                baseline_win_rate=baseline_win_rate,
+                baseline_margin=baseline_margin,
+                max_regression=max_regression,
+            )
+        else:
+            margin_receipt = _EOT.evaluate_top1_margin_guard_from_probs(
+                eval_probs_batch,
+                eval_target_ids,
+                baseline_win_rate=baseline_win_rate,
+                baseline_margin=baseline_margin,
+                max_regression=max_regression,
+            )
+        if not margin_receipt.get("passed"):
+            return {
+                "ok": False,
+                "blocked_by_s3_top1_margin_guard": True,
+                "distill_route": route,
+                "kl_receipt": kl_receipt,
+                "margin_guard": margin_receipt,
+                "error": margin_receipt.get("reason", "BLOCKED_BY_TOP1_MARGIN_GUARD"),
+            }
+
+    res = forge_multi_council_good_view_skill(
+        title=title,
+        summary=summary,
+        council_views=council_views,
+        target_expert_id=target_expert_id,
+        proposed_sparsity_pct=proposed_sparsity_pct,
+        touches_five_mind=touches_five_mind,
+        persist_disk=persist_disk,
+    )
+    res["distill_mode"] = route["distill_mode"]
+    res["distill_route"] = route
+    if kl_receipt is not None:
+        res["cross_tokenizer_byte_kl"] = kl_receipt
+    if margin_receipt is not None:
+        res["s3_top1_margin_guard"] = margin_receipt
+    return res

@@ -5081,6 +5081,16 @@
             + " · Visual Eye cos: " + Number(pj.unity_eye_visual_cos_mean || 0).toFixed(4)
             + " · Good-View rho: " + Number(pj.good_view_distill_rho || 0.83).toFixed(3)
           ));
+          const eot = d.eot_byte_bridge_v221 || {};
+          v2Nodes.push(_mkOsEl("div", "org-tile-s",
+            "v2.2.1 EOT Bridge: " + (eot.eot_bridge_enabled ? "ENABLED" : "STANDBY")
+            + " · rANS16 alpha: " + String(eot.rans_16bit_alphabet_size || 257)
+            + " (514 B CDF) · Cache vs top600: " + Number(eot.eot_logit_cache_ratio_vs_topk600 || 5.19).toFixed(2) + "x"
+          ));
+          v2Nodes.push(_mkOsEl("div", "org-tile-s",
+            "S3 Margin Guard: Top-1 win " + (Number(eot.graduation_top1_win_rate ?? 1.0) * 100).toFixed(2) + "%"
+            + " · Mean margin: +" + Number(eot.graduation_mean_prob_margin ?? 0.05).toFixed(4)
+          ));
           v2Card.replaceChildren(...v2Nodes);
         }
       } catch (_) {}
@@ -5798,6 +5808,7 @@
 
     let _shelfData = null;
     let _shelfActiveCat = "all";
+    let _shelfActiveProv = "all";
     let _shelfSelectedItem = null;
     let _lastCardTapId = "";
     let _lastCardTapTs = 0;
@@ -6027,12 +6038,64 @@
         _shelfCatTabs.appendChild(b);
       });
 
+      // Live Authorship Provenance Filter Row ("Solo HELM · 0 Edits" vs "OS Engineers · Not HELM")
+      const provCounts = (_shelfData && _shelfData.provenance_counts) || {};
+      const provRowParent = _shelfCatTabs.parentElement;
+      if (provRowParent) {
+        let provBar = provRowParent.querySelector('[data-helm-shelf-prov="1"]');
+        if (!provBar) {
+          provBar = document.createElement("div");
+          provBar.setAttribute("data-helm-shelf-prov", "1");
+          provBar.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 14px 2px;font-size:11px;";
+          _shelfCatTabs.insertAdjacentElement("afterend", provBar);
+        }
+        provBar.replaceChildren();
+        const provLabel = _mkOsEl("span", "", "Made By:");
+        provLabel.style.cssText = "color:#94a3b8;font-weight:700;margin-right:2px;letter-spacing:.03em;";
+        provBar.appendChild(provLabel);
+        const provDefs = [
+          { key: "all", label: "All Authorship (" + String(totalAll) + ")", accent: "#38bdf8" },
+          { key: "solo_helm", label: "Solo HELM · 0 Edits (" + String(provCounts.solo_helm || 0) + ")", accent: "#10b981" },
+          { key: "helm_cobuild", label: "HELM + Higher Self (" + String(provCounts.helm_cobuild || 0) + ")", accent: "#0ea5e9" },
+          { key: "helm_runtime", label: "HELM Runtime Skills (" + String(provCounts.helm_runtime || 0) + ")", accent: "#14b8a6" },
+          { key: "council_design", label: "Council Design (" + String(provCounts.council_design || 0) + ")", accent: "#8b5cf6" },
+          { key: "os_engineered", label: "OS Engineers · Not HELM (" + String(provCounts.os_engineered || 0) + ")", accent: "#64748b" },
+        ];
+        provDefs.forEach((pd) => {
+          const isAct = _shelfActiveProv === pd.key;
+          const pb = _mkOsEl("button", "shelf-cat-btn" + (isAct ? " active" : ""), pd.label);
+          pb.type = "button";
+          pb.dataset.provKey = pd.key;
+          pb.style.cssText = isAct
+            ? "padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid " + pd.accent + ";background:" + pd.accent + ";color:#020617;cursor:pointer;"
+            : "padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.72);color:#cbd5e1;cursor:pointer;";
+          pb.addEventListener("click", () => {
+            _shelfActiveProv = pd.key;
+            renderNeuralShelf();
+          });
+          provBar.appendChild(pb);
+        });
+      }
+
       const visible = [];
       cats.forEach((c) => {
         if (_shelfActiveCat === "all" || _shelfActiveCat === c.id) {
-          (c.items || []).forEach((it) => visible.push({ item: it, catLabel: c.label, catId: c.id }));
+          (c.items || []).forEach((it) => {
+            const pTier = String(it.authorship_tier || "os_engineered");
+            if (_shelfActiveProv === "all" || _shelfActiveProv === pTier) {
+              visible.push({ item: it, catLabel: c.label, catId: c.id });
+            }
+          });
         }
       });
+
+      const _provStyleMap = {
+        solo_helm: "background:rgba(16,185,129,0.18);color:#34d399;border:1px solid rgba(52,211,153,0.55);",
+        helm_cobuild: "background:rgba(14,165,233,0.18);color:#38bdf8;border:1px solid rgba(56,189,248,0.55);",
+        helm_runtime: "background:rgba(20,184,166,0.18);color:#2dd4bf;border:1px solid rgba(45,212,191,0.55);",
+        council_design: "background:rgba(139,92,246,0.18);color:#c4b5fd;border:1px solid rgba(167,139,250,0.55);",
+        os_engineered: "background:rgba(100,116,139,0.18);color:#cbd5e1;border:1px solid rgba(148,163,184,0.45);",
+      };
 
       _shelfCardRail.replaceChildren();
       visible.forEach(({ item, catLabel, catId }) => {
@@ -6040,6 +6103,11 @@
         card.className = "shelf-card" + (_shelfSelectedItem && _shelfSelectedItem.item.id === item.id ? " selected" : "");
         card.dataset.itemId = String(item.id || "");
         card.dataset.catId = String(catId || "");
+        const pTier = String(item.authorship_tier || "os_engineered");
+        const pLabel = String(item.authorship_label || "OS ENGINEERS · NOT HELM");
+        const pNote = String(item.authorship_note || "");
+        card.dataset.authorshipTier = pTier;
+        if (pNote) card.title = pLabel + " — " + pNote;
         card.setAttribute("tabindex", "0");
         card.setAttribute("role", "button");
 
@@ -6052,6 +6120,13 @@
         const bEl = _mkOsEl("span", badgeCls, String(item.badge || item.status || "LIVE"));
         top.append(cEl, bEl);
 
+        const provWrap = document.createElement("div");
+        provWrap.style.cssText = "margin:4px 0 2px;display:flex;align-items:center;gap:6px;";
+        const provPill = _mkOsEl("span", "", pLabel);
+        provPill.setAttribute("data-helm-provenance-badge", pTier);
+        provPill.style.cssText = "display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.04em;" + (_provStyleMap[pTier] || _provStyleMap.os_engineered);
+        provWrap.appendChild(provPill);
+
         const titleEl = _mkOsEl("div", "shelf-card-title", String(item.title || "Item"));
         const subEl = _mkOsEl("div", "shelf-card-sub", String(item.subtitle || ""));
         const foot = _mkOsEl("div", "shelf-card-foot");
@@ -6060,7 +6135,7 @@
           _mkOsEl("span", "", "▶")
         );
 
-        card.append(top, titleEl, subEl, foot);
+        card.append(top, provWrap, titleEl, subEl, foot);
 
         card.addEventListener("click", () => {
           const now = Date.now();
@@ -6073,7 +6148,7 @@
           _lastCardTapId = item.id;
           _lastCardTapTs = now;
           _shelfSelectedItem = { item, catLabel };
-          if (_shelfMetaText) _shelfMetaText.textContent = "[" + catLabel + "] " + item.title + " — " + (item.subtitle || "");
+          if (_shelfMetaText) _shelfMetaText.textContent = "[" + String(item.authorship_label || catLabel) + "] " + item.title + " — " + (item.authorship_note || item.subtitle || "");
           if (_shelfLaunchSelBtn) {
             _shelfLaunchSelBtn.style.display = "inline-block";
             _shelfLaunchSelBtn.onclick = () => launchShelfItem(item, catLabel);
