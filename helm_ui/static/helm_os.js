@@ -5977,6 +5977,34 @@
         await runOption1LiveTalk(item.prompt);
         return;
       }
+      if (lt === "vault_app_stage" && item.item_id) {
+        try {
+          const rr = await fetch(api("/api/fwsp_os/vault/action"), {
+            method: "POST",
+            headers: withOwner({ "Content-Type": "application/json" }),
+            body: JSON.stringify({ action: "recall_vault_media", item_id: item.item_id }),
+          });
+          const rd = await rr.json();
+          if (rd && rd.ok && rd.data_b64) {
+            const binStr = atob(String(rd.data_b64));
+            const bytes = new Uint8Array(binStr.length);
+            for (let bi = 0; bi < binStr.length; bi++) bytes[bi] = binStr.charCodeAt(bi);
+            const htmlTxt = new TextDecoder("utf-8").decode(bytes);
+            const launchVault = () => openLiveGeneratedAppOnStage(title, htmlTxt, "untrusted_generated");
+            registerOpenApp({
+              id: "vault_app:" + item.item_id,
+              title: title,
+              badge: String(item.authorship_label || item.badge || "VAULT APP"),
+              restore: launchVault,
+              close: () => dissolveToCalm(),
+            });
+            launchVault();
+            return;
+          }
+        } catch (_) {}
+        await openLanternStudioOnStage({ item_id: item.item_id, title: title });
+        return;
+      }
       if (lt === "vault_item" && item.item_id) {
         await openLanternStudioOnStage({ item_id: item.item_id, title: title });
         return;

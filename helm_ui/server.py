@@ -5461,6 +5461,8 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             _ = type(_exc).__name__
         act = str(payload.get("action") or "").strip().lower()
         _ALLOWED_VAULT_ACTIONS = {
+            "start_chat_job",
+            "poll_chat_job",
             "lantern_list_targets",
             "lantern_diagnose_item",
             "lantern_load_repo",
@@ -5480,6 +5482,32 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             return JSONResponse({"action": act, "ok": False, "reason": "Action not allowlisted."}, status_code=400, headers={"Cache-Control": "no-store"})
 
         def _build_allowlisted_gw_payload() -> Dict[str, Any]:
+            if act == "start_chat_job":
+                _raw_hist = payload.get("history") if isinstance(payload.get("history"), list) else []
+                _safe_hist = [
+                    {
+                        "role": "assistant" if str(m.get("role") or "").strip().lower() == "assistant" else "user",
+                        "content": str(m.get("content") or "")[:1200],
+                    }
+                    for m in _raw_hist[-8:]
+                    if isinstance(m, dict)
+                ]
+                _req_m = str(payload.get("mode") or "build_live_app").strip()
+                if _req_m not in ("build_live_app", "modify_own_ui", "higher_self", "kimi_k3", "senior_council_default", "lower_self_direct"):
+                    _req_m = "build_live_app"
+                _utt_s = str(payload.get("utterance") or payload.get("text") or "").strip()[:4000]
+                return {
+                    "action": act,
+                    "utterance": _utt_s,
+                    "text": _utt_s,
+                    "voice": str(payload.get("voice") or "george").strip()[:48],
+                    "history": _safe_hist,
+                    "mode": _req_m,
+                    "defer_tts": bool(payload.get("defer_tts", True)),
+                }
+            if act == "poll_chat_job":
+                _jid = re.sub(r"[^a-zA-Z0-9_-]", "", str(payload.get("job_id") or ""))[:64]
+                return {"action": act, "job_id": _jid}
             if act in ("lantern_list_targets", "get_ui_morph", "undo_ui_morph", "reset_ui_morph"):
                 return {"action": act}
             if act == "lantern_diagnose_item":
@@ -5943,31 +5971,39 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                     vr = _get_opt1_orch()._post_json(
                         f"{gw_url}/vault_action",
                         gw_tok,
-                        {"action": "list_all"},
+                        {"action": "lantern_list_targets"},
                         timeout=8.0,
                     )
-                    if isinstance(vr, dict) and isinstance(vr.get("items"), list):
-                        gpu_vault_items = vr["items"]
+                    if isinstance(vr, dict):
+                        _raw_vt = vr.get("targets") if isinstance(vr.get("targets"), list) else vr.get("items")
+                        if isinstance(_raw_vt, list):
+                            gpu_vault_items = _raw_vt
                 except Exception as _gve:
                     _ = type(_gve).__name__
 
-            for it in gpu_vault_items[:40]:
+            _seen_vault_ids: set = set()
+            for it in gpu_vault_items[:64]:
                 iid = str(it.get("item_id") or it.get("id") or "")
                 folder = str(it.get("folder") or "").strip()
                 title = str(it.get("title") or iid or "FWSP Vault Item")
-                sha_s = str(it.get("sha256") or "")[:10]
-                if not iid:
+                sha_s = str(it.get("sha256") or it.get("updated_at_utc") or "")[:10]
+                if not iid or iid in _seen_vault_ids or iid.startswith("fwsp_builtin_app_"):
                     continue
-                if folder in ("/Apps", "Apps & 3D Games", "/Games"):
-                    apps_games.append({
+                _seen_vault_ids.add(iid)
+                if folder in ("/Apps", "/Apps & 3D Games", "Apps & 3D Games", "/Games"):
+                    _lg = str(it.get("lantern_grade") or "").strip()
+                    _ls = it.get("lantern_score")
+                    _badge_txt = f"VAULT · GRADE {_lg} ({_ls})" if (_lg and _ls is not None) else "VAULT APP"
+                    apps_games.insert(0, {
                         "id": f"vault_app:{iid}",
                         "item_id": iid,
                         "title": title,
-                        "subtitle": f"GPU FWSP Vault {folder} · {sha_s}",
-                        "badge": "VAULT APP",
+                        "subtitle": f"Live GPU FWSP Vault {folder} · {sha_s}",
+                        "badge": _badge_txt,
                         "status": "LIVE",
                         "kind": "vault_app",
-                        "launch_type": "vault_item",
+                        "launch_type": "vault_app_stage",
+                        "updated_at_utc": str(it.get("updated_at_utc") or ""),
                     })
                 elif folder in ("/Movies", "/Music", "/Videos", "/Audio"):
                     movies_music_voices.append({
@@ -6708,7 +6744,15 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             if owner_ok:
                 gw_res = _coalesced_owner_gateway_status("cognitive_organs", "get_cognitive_xray", timeout=12.0)
                 if isinstance(gw_res, dict) and isinstance(gw_res.get("telemetry"), dict):
-                    return {"ok": True, "source": "live_gpu", **_pick_organs(gw_res["telemetry"])}
+                    picked = _pick_organs(gw_res["telemetry"])
+                    if "eot_byte_bridge_v221" not in picked:
+                        try:
+                            _loc_eot = _get_local_cog_loop().get_live_cognitive_xray_telemetry().get("eot_byte_bridge_v221")
+                            if isinstance(_loc_eot, dict):
+                                picked["eot_byte_bridge_v221"] = {**_loc_eot, "telemetry_source": "app_runner_v221"}
+                        except Exception as _eote:
+                            _ = type(_eote).__name__
+                    return {"ok": True, "source": "live_gpu", **picked}
             cog = _get_local_cog_loop()
             local_t = cog.get_live_cognitive_xray_telemetry()
             return {

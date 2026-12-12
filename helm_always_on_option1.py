@@ -1097,11 +1097,12 @@ class Option1AlwaysOnOrchestrator:
                     gw_payload["web_context"] = f"Verified on-screen images are already displayed for '{image_res.get('query', clean_u)}': {img_titles}."
                 if search_ctx:
                     gw_payload["web_context"] = search_ctx
+                _gw_talk_timeout = 115.0 if req_mode in ("build_live_app", "modify_own_ui") else 45.0
                 gw_res = self._post_json(
                     f"{gw_url}/talk",
                     gw_tok,
                     gw_payload,
-                    timeout=40.0,
+                    timeout=_gw_talk_timeout,
                     max_bytes=2_097_152,
                 )
                 if gw_res.get("ok") and (gw_res.get("reply_text") or gw_res.get("rendered_html")):

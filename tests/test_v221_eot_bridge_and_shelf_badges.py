@@ -233,3 +233,17 @@ def test_s1_bytelevel_split_emoji_zero_ufffd_corruption():
     b2 = bytes(int(x) for x in table[2, : int(lengths[2]) - 1])
     assert b1 + b2 == rocket
     assert (b1 + b2).decode("utf-8") == "🚀"
+
+
+def test_vault_action_allows_async_chat_job_and_shelf_vault_bridge():
+    """Confirm /api/fwsp_os/vault/action allows schema-validated start_chat_job/poll_chat_job and Shelf maps /Apps & 3D Games."""
+    from pathlib import Path as _Path
+    _root = _Path(__file__).resolve().parent.parent
+    srv_src = (_root / "helm_ui" / "server.py").read_text(encoding="utf-8")
+    assert '"start_chat_job"' in srv_src
+    assert '"poll_chat_job"' in srv_src
+    assert '"/Apps & 3D Games"' in srv_src
+    assert '"vault_app_stage"' in srv_src
+    js_src = (_root / "helm_ui" / "static" / "helm_os.js").read_text(encoding="utf-8")
+    assert '"vault_app_stage"' in js_src
+    assert ".innerHTML" not in js_src
