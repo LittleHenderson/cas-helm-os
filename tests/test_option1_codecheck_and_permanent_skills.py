@@ -122,3 +122,15 @@ def test_quiet_slot_surgeon_accepts_backward_compatible_max_len_kwargs():
     assert {"task_max_len", "eng_max_len", "eng_system_prompt"} <= funcs["measure_quiet_slot_profiles_streaming"]
     assert "max_len" in funcs["compute_calib_ortho_grads_streaming"]
     assert "max_len" in funcs["shadow_optimize_sparse_neurons"]
+
+
+def test_js_verifier_no_false_positive_on_array_index_or_shadowed_const():
+    js = (
+        "const canvas = document.getElementById('c');\n"
+        "const data = new Uint8ClampedArray(16);\n"
+        "function a() { const px = 1; const i = 0; data[i] = 255; }\n"
+        "function b() { for (let px = 0; px < 4; px++) { const i = px * 4; data[i] = 128; } }\n"
+        "canvas.addEventListener('click', b);\n"
+    )
+    ok, err = HSB._check_js_syntax_pure_python(js)
+    assert ok and err == "OK"

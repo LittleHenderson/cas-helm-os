@@ -369,32 +369,90 @@ def _check_js_syntax_pure_python(js_code: str) -> Tuple[bool, str]:
 
     stripped = "".join(stripped_chars)
 
-    # Check for reassignment of `const` bindings (catches Uncaught TypeError: Assignment to constant variable)
-    const_vars: Dict[str, int] = {}
-    for m_decl in re.finditer(r"\bconst\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=", stripped):
-        vname = m_decl.group(1)
-        decl_line = stripped.count("\n", 0, m_decl.start()) + 1
-        const_vars.setdefault(vname, decl_line)
-    for vname, decl_line in const_vars.items():
-        # Match direct assignment / compound assignment / postfix inc-dec / prefix inc-dec (not property access .vname, not declaration `const vname =`, not == / === / =>)
-        pat_assign = re.compile(
-            r"(?<![.\w$])(?<!\bconst\s)"
-            + re.escape(vname)
-            + r"\s*(?:=(?![=>])|[+\-*/%&|^]=|\+\+|--)"
-        )
-        for m_as in pat_assign.finditer(stripped):
-            prefix = stripped[max(0, m_as.start() - 12) : m_as.start()]
-            if re.search(r"\bconst\s+$", prefix):
+    # Scope-aware check for reassignment of `const` bindings (catches Uncaught TypeError: Assignment to constant variable
+    # without false-triggering on unrelated inner-block `for (let i = ...)` or function-local `const` variables!)
+    _scope_stack: List[Dict[str, Tuple[str, int]]] = [{}]  # stack of {var_name: ("const"|"let"|"var"|"param", decl_line)}
+    _pending_params: Dict[str, Tuple[str, int]] = {}
+    _tok_re = re.compile(
+        r"\n|[{}()\[\],;:.]|\+\+|--|[+\-*/%&|^]=|===|!==|==|!=|=>|<=|>=|="
+        r"|\b(?:const|let|var|function)\b|[A-Za-z_$][A-Za-z0-9_$]*"
+    )
+    _toks = list(_tok_re.finditer(stripped))
+    _cur_line = 1
+    _ti = 0
+    _nt = len(_toks)
+
+    def _lookup_binding(vn: str) -> Optional[Tuple[str, int]]:
+        for sc in reversed(_scope_stack):
+            if vn in sc:
+                return sc[vn]
+        return None
+
+    while _ti < _nt:
+        tv = _toks[_ti].group(0)
+        if tv == "\n":
+            _cur_line += 1
+            _ti += 1
+            continue
+        if tv == "{":
+            _new_sc = dict(_pending_params)
+            _pending_params.clear()
+            _scope_stack.append(_new_sc)
+            _ti += 1
+            continue
+        if tv == "}":
+            if len(_scope_stack) > 1:
+                _scope_stack.pop()
+            _ti += 1
+            continue
+        if tv in ("const", "let", "var"):
+            _kind = tv
+            if _ti + 1 < _nt and re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]*", _toks[_ti + 1].group(0)):
+                _vn = _toks[_ti + 1].group(0)
+                # Track for-loop init `for (let x = ...)` in next block OR current scope cleanly
+                _scope_stack[-1][_vn] = (_kind, _cur_line)
+                # Skip past `const x =` declaration token itself
+                _ti += 2
+                if _ti < _nt and _toks[_ti].group(0) == "=":
+                    _ti += 1
                 continue
-            as_line = stripped.count("\n", 0, m_as.start()) + 1
-            if as_line == decl_line and re.search(r"\bconst\b", stripped.splitlines()[as_line - 1] if as_line - 1 < len(stripped.splitlines()) else ""):
-                continue
-            return False, f"js_const_reassignment_line_{as_line}: 'const {vname}' (line {decl_line}) is reassigned; declare with 'let {vname}' instead"
-        pat_pre = re.compile(r"(?:\+\+|--)\s*" + re.escape(vname) + r"(?![\w$])")
-        m_pre = pat_pre.search(stripped)
-        if m_pre:
-            as_line = stripped.count("\n", 0, m_pre.start()) + 1
-            return False, f"js_const_reassignment_line_{as_line}: 'const {vname}' (line {decl_line}) is incremented/decremented; declare with 'let {vname}' instead"
+        if tv == "function":
+            # Collect function parameter names so params shadow outer consts
+            _scan = _ti + 1
+            while _scan < _nt and _toks[_scan].group(0) not in ("(", "{", "\n"):
+                _scan += 1
+            if _scan < _nt and _toks[_scan].group(0) == "(":
+                _scan += 1
+                _pdepth = 1
+                while _scan < _nt and _pdepth > 0:
+                    _pt = _toks[_scan].group(0)
+                    if _pt == "(":
+                        _pdepth += 1
+                    elif _pt == ")":
+                        _pdepth -= 1
+                    elif _pdepth == 1 and re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]*", _pt):
+                        _pending_params[_pt] = ("param", _cur_line)
+                    _scan += 1
+            _ti += 1
+            continue
+        if tv in ("++", "--"):
+            if _ti + 1 < _nt and re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]*", _toks[_ti + 1].group(0)):
+                _vn = _toks[_ti + 1].group(0)
+                _prev_t = _toks[_ti - 1].group(0) if _ti > 0 else ""
+                if _prev_t != ".":
+                    _b = _lookup_binding(_vn)
+                    if _b and _b[0] == "const":
+                        return False, f"js_const_reassignment_line_{_cur_line}: 'const {_vn}' (line {_b[1]}) is modified; declare with 'let {_vn}' instead"
+            _ti += 1
+            continue
+        if re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]*", tv):
+            _prev_t = _toks[_ti - 1].group(0) if _ti > 0 else ""
+            _nxt_t = _toks[_ti + 1].group(0) if _ti + 1 < _nt else ""
+            if _prev_t != "." and _nxt_t in ("=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "++", "--"):
+                _b = _lookup_binding(tv)
+                if _b and _b[0] == "const":
+                    return False, f"js_const_reassignment_line_{_cur_line}: 'const {tv}' (line {_b[1]}) is reassigned; declare with 'let {tv}' instead"
+        _ti += 1
 
     # Guard against unthrottled per-pixel requestAnimationFrame + ImageData browser freeze loops
     if re.search(r"\brequestAnimationFrame\s*\(", stripped) and re.search(r"\b(?:createImageData|putImageData)\s*\(", stripped):
