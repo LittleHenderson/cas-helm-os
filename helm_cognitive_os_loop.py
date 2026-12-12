@@ -2869,6 +2869,7 @@ class HelmCognitiveOSLoop:
                 "title": str(r.get("title") or ""),
                 "folder": str(r.get("folder") or ""),
                 "kind": kind or "item",
+                "author": str(r.get("author") or ""),
                 "spinup_url": str(r.get("spinup_url") or ""),
                 "lantern_grade": str(lrep.get("grade") or ""),
                 "lantern_score": lrep.get("score"),

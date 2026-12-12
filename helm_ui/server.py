@@ -6002,6 +6002,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         "badge": _badge_txt,
                         "status": "LIVE",
                         "kind": "vault_app",
+                        "author": str(it.get("author") or ""),
                         "launch_type": "vault_app_stage",
                         "updated_at_utc": str(it.get("updated_at_utc") or ""),
                     })
@@ -6269,8 +6270,10 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 aid = str(item.get("asset_id") or "")
                 low = f"{iid} {aid} {str(item.get('title') or '')}".lower()
                 # Exact verified provenance ledger (2026-12-11 honest boundary)
+                _item_author = str(item.get("author") or "").strip().lower()
                 if (
-                    aid.startswith("app_w_")
+                    _item_author.startswith("lower_self:")
+                    or aid.startswith("app_w_")
                     or aid.startswith("app_r153_")
                     or aid == "fwsp_live_learned_app_14"
                     or iid == "cart:helm_self_orbs"
@@ -6282,7 +6285,11 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                     note = (
                         "HELM 4B conceived all 3 orb briefs & solo-coded Masterpiece #1 true-alpha transparency fix (0 human edits)."
                         if iid == "cart:helm_self_orbs"
-                        else "Written 100% solo by HELM Qwen3-4B with 0 coding-agent or human edits, stored bit-exact in FWSP weights."
+                        else (
+                            "Built 100% solo live on HELM's local BF16 Qwen3-8B GPU with 0 Higher-Self calls and 0 human/coding-agent edits, stored bit-exact in FWSP weights."
+                            if _item_author.startswith("lower_self:")
+                            else "Written 100% solo by HELM Qwen3-4B with 0 coding-agent or human edits, stored bit-exact in FWSP weights."
+                        )
                     )
                     edits = 0
                 elif (

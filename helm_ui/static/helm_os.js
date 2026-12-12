@@ -3622,30 +3622,6 @@
       };
       actions.appendChild(explainBtn);
 
-      const auditInfo = window.__helmLastUiMorphAudit || null;
-      if (auditInfo && morph.active) {
-        const ab = document.createElement("div");
-        const zeroVis = (Number(auditInfo.matched_elements || 0) === 0) || (auditInfo.open_modal_open && Number(auditInfo.open_modal_changed || 0) === 0 && Number(auditInfo.computed_changed || 0) === 0);
-        ab.className = "helm-morph-audit-badge" + (zeroVis ? " warn" : "");
-        if (zeroVis) {
-          ab.textContent = "Browser Audit: 0 live computed styles changed on currently open screen (" + String(auditInfo.matched_rules || 0) + " CSS rules parsed). Click below to report the exact open panel back to HELM.";
-          const fixBtn = document.createElement("button");
-          fixBtn.type = "button";
-          fixBtn.className = "helm-launch-sec";
-          fixBtn.textContent = "Report Unchanged Panel to HELM";
-          fixBtn.onclick = () => {
-            const mt = auditInfo.open_modal_title || "the currently open panel";
-            handleIntent("Browser audit reported 0 computed style changes on " + mt + " (#v5eModal). Please fix the exact selectors for " + mt + " and all pills inside it.");
-          };
-          actions.appendChild(fixBtn);
-        } else {
-          const sampleStr = (Array.isArray(auditInfo.changed_sample) && auditInfo.changed_sample.length)
-            ? (" · updated: " + auditInfo.changed_sample.slice(0, 5).join(", "))
-            : "";
-          ab.textContent = "Browser Verified: " + String(auditInfo.matched_elements || 0) + " DOM nodes matched · " + String(auditInfo.computed_changed || 0) + " live computed styles changed" + sampleStr;
-        }
-        card.appendChild(ab);
-      }
       card.appendChild(actions);
       slotEl.appendChild(card);
       updateTranscriptVisibility();

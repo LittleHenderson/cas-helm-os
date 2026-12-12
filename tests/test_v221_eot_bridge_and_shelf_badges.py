@@ -256,3 +256,16 @@ def test_prompt_bar_fps_counter_not_hijacked_by_3d_fps_shortcut():
     assert "|\bfps\b|" not in js_src
     assert "launchRun168OrbitalNoeticFPS()" in js_src
     assert ".innerHTML" not in js_src
+
+
+def test_app_launch_card_no_undefined_morph_and_solo_lower_self_badge():
+    """Confirm attachAppLaunchCardToTurn never references undefined morph and lower_self Vault apps badge as solo_helm."""
+    from pathlib import Path as _Path
+    _root = _Path(__file__).resolve().parent.parent
+    js_src = (_root / "helm_ui" / "static" / "helm_os.js").read_text(encoding="utf-8")
+    p_start = js_src.find("function attachAppLaunchCardToTurn")
+    p_end = js_src.find("function attachVideoCardsToTurn", p_start)
+    assert p_start >= 0 and p_end > p_start
+    assert "morph.active" not in js_src[p_start:p_end]
+    srv_src = (_root / "helm_ui" / "server.py").read_text(encoding="utf-8")
+    assert '_item_author.startswith("lower_self:")' in srv_src
