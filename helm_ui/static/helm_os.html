@@ -204,8 +204,19 @@
     #stageShell:not(.open),#stageShell:not(.open) *{pointer-events:none !important;visibility:hidden !important}
     #v5eModal:not(.open),#v5eModal:not(.open) *{pointer-events:none !important}
 
+    /* HELM Structural Zero-Overlap Backdrop & Smooth Lower-Left Orb Retraction */
+    [data-helm-backdrop="1"]{position:fixed;inset:0;background:rgba(2,5,12,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:84;opacity:0;pointer-events:none;transition:opacity .24s ease}
+    body.helm-modal-open [data-helm-backdrop="1"]{opacity:1;pointer-events:auto}
+    body.helm-modal-open #txUnifiedGrid{opacity:0 !important;visibility:hidden !important;pointer-events:none !important;transition:opacity .18s ease}
+    body.helm-browser-open #bottomMidZone,body.helm-browser-open #helmEdgeTicker{opacity:0 !important;visibility:hidden !important;pointer-events:none !important}
+    #orbBtn.orb-stage{transition:left .32s cubic-bezier(.22,1,.36,1),bottom .32s cubic-bezier(.22,1,.36,1),width .32s cubic-bezier(.22,1,.36,1),height .32s cubic-bezier(.22,1,.36,1),transform .32s cubic-bezier(.22,1,.36,1),opacity .22s ease}
+    body.helm-browser-open #orbBtn.orb-stage{position:fixed !important;left:14px !important;bottom:14px !important;top:auto !important;right:auto !important;width:72px !important;height:72px !important;z-index:98 !important;transform:none !important;opacity:.96 !important}
+    #v5eModal:not(.open){display:none !important;opacity:0 !important;visibility:hidden !important;pointer-events:none !important}
+    #v5eModal.open{z-index:96 !important}
+
     /* HELM Tiller · Prism 2026 Restrained-Glass Full-Stage Browser & Clickable Neural Weight FS */
-    #v5eModal.helm-browser-modal{width:min(96vw,1340px);height:min(88vh,860px);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;padding:14px 16px;background:rgba(5,9,18,.94);backdrop-filter:blur(22px);border:1px solid rgba(56,189,248,.22);border-radius:18px}
+    #v5eModal.helm-browser-modal.open{position:fixed !important;top:60px !important;left:98px !important;right:14px !important;bottom:14px !important;width:auto !important;max-width:1360px !important;height:auto !important;max-height:calc(100vh - 74px) !important;margin:0 auto !important;transform:none !important;display:flex !important;flex-direction:column !important;overflow:hidden !important;padding:14px 16px !important;background:rgba(5,9,18,.97) !important;backdrop-filter:blur(22px) !important;border:1px solid rgba(56,189,248,.24);border-radius:18px !important;z-index:96 !important;box-sizing:border-box !important}
+    @media (max-width:900px){body.helm-browser-open #orbBtn.orb-stage{left:10px !important;bottom:10px !important;width:52px !important;height:52px !important}#v5eModal.helm-browser-modal.open{top:56px !important;left:10px !important;right:10px !important;bottom:70px !important;max-height:calc(100vh - 126px) !important}}
     #v5eModal.helm-browser-modal #v5eBody{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
     .tp-shell{display:grid;grid-template-columns:228px 1fr;gap:12px;flex:1;min-height:0;overflow:hidden}
     @media (max-width:860px){.tp-shell{grid-template-columns:1fr}.tp-rail{max-height:140px;border-right:none;border-bottom:1px solid rgba(148,163,184,.14);padding-bottom:8px}}
@@ -641,6 +652,7 @@
 
 
   <!-- V5E ON-DEMAND PILLARS 1-4 MODAL (0 ICONS ON BOOT; OPENS ONLY WHEN ASKED: FACE UNLOCK, VAULT, TRASH->REMAKE, WEB TRAVEL, SPEC LEDGER) -->
+  <div data-helm-backdrop="1" aria-hidden="true"></div>
   <section id="v5eModal" class="calm-card" role="dialog" aria-label="HELM OS Live Control Card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
       <strong id="v5eTitle" style="color:#34d399;font-size:.98rem;font-family:monospace">HELM OS</strong>
@@ -742,6 +754,6 @@
   </div>
 
 
-  <script src="/static/helm_os.js?v=20261211c"></script>
+  <script src="/static/helm_os.js?v=20261211d"></script>
 </body>
 </html>

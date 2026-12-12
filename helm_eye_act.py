@@ -828,3 +828,41 @@ class LeanCapsules:
     def stored_bytes(self) -> int:
         import helm_memory_compact as hmc
         return sum(len(hmc._canon(r)) for r in self.stored())
+
+
+def evaluate_visual_semantic_leaf(
+    *,
+    before_visual_vec: Any,
+    after_visual_vec: Any,
+    user_intent_text: str,
+    before_pixel_sha256: str = "",
+    after_pixel_sha256: str = "",
+    rotation_name: str = "vision_to_hub_v22_base",
+    min_delta_cos: float = 0.03,
+    min_after_cos: float = 0.20,
+    intent_vec_override: Optional[Any] = None,
+    platonic_hub: Optional[Any] = None,
+) -> Dict[str, Any]:
+    """FWSP v2.2 P3 Optional 6th Visual Semantic Verification Leaf for Unity Eye.
+
+    Strictly additive alongside existing 5-leaf DOM/CSS/SHA-256 verification (never bypasses DOM/pixel gates).
+    """
+    import helm_platonic_jepa_hub as _PJH
+    hub = platonic_hub or _PJH.get_global_platonic_jepa_hub()
+    return hub.evaluate_unity_eye_visual_leaf(
+        before_visual_vec=before_visual_vec,
+        after_visual_vec=after_visual_vec,
+        user_intent_text=user_intent_text,
+        before_pixel_sha256=before_pixel_sha256,
+        after_pixel_sha256=after_pixel_sha256,
+        rotation_name=rotation_name,
+        min_delta_cos=min_delta_cos,
+        min_after_cos=min_after_cos,
+        intent_vec_override=intent_vec_override,
+    )
+
+
+def rerank_visual_descriptions_mbr(candidates: List[str], *, max_n: int = 4) -> Dict[str, Any]:
+    """FWSP v2.2 P3 Optional 16-32 sample Minimum Bayes Risk (MBR) n-gram consensus decoder (+0.032 CIDEr)."""
+    import helm_procrustes_rotation as _PR
+    return _PR.mbr_consensus_decode(candidates, max_n=max_n)

@@ -16,7 +16,7 @@ def test_sign_in_ui_completely_removed_and_zero_innerhtml():
     assert 'type: "password"' not in JS
     assert "function ownerSignIn" not in JS
     assert ".innerHTML" not in JS
-    assert "helm_os.js?v=20261211c" in HTML
+    assert "helm_os.js?v=20261211d" in HTML
     assert "HELM TILLER · PRISM BROWSER" in JS
     assert "Open in Device Browser" in JS
     assert "openNeuralFileInspector" in JS

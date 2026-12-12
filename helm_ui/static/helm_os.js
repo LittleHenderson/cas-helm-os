@@ -1349,9 +1349,36 @@
         v5eCamStream = null;
       }
     }
+    const v5eBackdrop = document.querySelector('[data-helm-backdrop="1"]');
+    function syncV5eModalState() {
+      const isOpen = !!(v5eModal && v5eModal.classList.contains("open"));
+      const isBrowser = !!(isOpen && v5eModal.classList.contains("helm-browser-modal"));
+      document.body.classList.toggle("helm-modal-open", isOpen);
+      document.body.classList.toggle("helm-browser-open", isBrowser);
+      if (orb) orb.setAttribute("data-browser-state", isBrowser ? "open" : "closed");
+    }
     function closeV5eModal() {
       stopV5eCamera();
-      if (v5eModal) v5eModal.classList.remove("open");
+      if (v5eModal) {
+        v5eModal.classList.remove("open");
+        v5eModal.classList.remove("helm-browser-modal");
+      }
+      syncV5eModalState();
+    }
+    if (v5eBackdrop) v5eBackdrop.onclick = () => {
+      if (helmDeviceLocked) return;
+      closeV5eModal();
+    };
+    if (v5eModal && typeof MutationObserver !== "undefined") {
+      new MutationObserver(() => syncV5eModalState()).observe(v5eModal, { attributes: true, attributeFilter: ["class"] });
+    }
+    if (orb) {
+      orb.addEventListener("click", (ev) => {
+        if (document.body.classList.contains("helm-browser-open") && !helmDeviceLocked) {
+          ev.stopImmediatePropagation();
+          closeV5eModal();
+        }
+      }, true);
     }
     if (v5eClose) v5eClose.onclick = () => {
       if (helmDeviceLocked) { whisper.textContent = "Device locked — scan your face or verify biometrics to unlock."; return; }
@@ -1366,6 +1393,7 @@
       v5eModal.dataset.modalKind = mk;
       v5eModal.classList.toggle("helm-browser-modal", mk === "browser");
       v5eModal.classList.add("open");
+      syncV5eModalState();
     }
     function _inferHelmRole(el, styleCss) {
       const tg = String(el.tagName || "").toLowerCase();
@@ -5039,6 +5067,19 @@
             + String(moe.moe_cold_experts_count || 100) + " Cold (k=" + String(moe.active_k || 1) + ")"
             + " · Active: " + String(moe.moe_active_expert_id || "core_01_coding")
             + " · W_g: " + Number(moe.router_wg_bytes || 884736).toLocaleString() + " B"
+          ));
+          const pj = d.platonic_jepa_v22 || {};
+          const rots = Array.isArray(pj.procrustes_rotations_loaded) ? pj.procrustes_rotations_loaded : [];
+          v2Nodes.push(_mkOsEl("div", "org-tile-s",
+            "Platonic JEPA v2.2: " + (pj.platonic_jepa_loaded ? ("LOADED (" + String(pj.platonic_jepa_params_m || 109) + "M BF16)") : "STANDBY")
+            + " · Q rots: " + String(rots.length)
+            + " (err " + Number(pj.procrustes_orthogonality_err_frob || 0).toExponential(2) + ")"
+            + " · Router: " + String(pj.router_embedding_backend || "platonic_jepa_109m")
+          ));
+          v2Nodes.push(_mkOsEl("div", "org-tile-s",
+            "4K Video Index: " + String(pj.video_index_frames_averaged || 8) + "-frame CLS+mean"
+            + " · Visual Eye cos: " + Number(pj.unity_eye_visual_cos_mean || 0).toFixed(4)
+            + " · Good-View rho: " + Number(pj.good_view_distill_rho || 0.83).toFixed(3)
           ));
           v2Card.replaceChildren(...v2Nodes);
         }

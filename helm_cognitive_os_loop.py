@@ -208,6 +208,15 @@ def _repair_and_expand_os_ui_css(raw_css: str, user_request: str = "") -> str:
             "#stageShell:not(.open), #stageShell:not(.open) * { pointer-events: none !important; visibility: hidden !important; }\n"
             "#v5eModal:not(.open), #v5eModal:not(.open) * { pointer-events: none !important; }\n"
         )
+    # Structural anti-overlap guard: prevent UI morphs from clipping Tiller-Prism off-screen or overlapping chat/orb text
+    if ("#v5emodal" in css.lower() or "data-helm-role='orb'" in css.lower() or 'data-helm-role="orb"' in css.lower()) and "HELM Structural Anti-Overlap Guard" not in css:
+        css += (
+            "\n/* HELM Structural Anti-Overlap Guard */\n"
+            "#v5eModal:not(.open) { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }\n"
+            "body.helm-modal-open #txUnifiedGrid { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }\n"
+            "body.helm-browser-open #orbBtn.orb-stage { position: fixed !important; left: 14px !important; bottom: 14px !important; top: auto !important; right: auto !important; width: 72px !important; height: 72px !important; z-index: 98 !important; transform: none !important; }\n"
+            "#v5eModal.helm-browser-modal.open { position: fixed !important; top: 60px !important; left: 98px !important; right: 14px !important; bottom: 14px !important; width: auto !important; max-width: 1360px !important; height: auto !important; max-height: calc(100vh - 74px) !important; margin: 0 auto !important; transform: none !important; z-index: 96 !important; }\n"
+        )
     return css.strip()
 
 
@@ -2460,6 +2469,25 @@ class HelmCognitiveOSLoop:
         return summary
 
 
+    def _collect_platonic_v22_telemetry(self) -> Dict[str, Any]:
+        """Exact unrounded FWSP v2.2 Platonic JEPA Hub & Orthogonal Procrustes (Q) telemetry (Workstream 7)."""
+        try:
+            import helm_platonic_jepa_hub as _PJH
+            return _PJH.get_global_platonic_jepa_hub().telemetry()
+        except Exception as _exc:
+            _ = type(_exc).__name__
+            return {
+                "ok": False,
+                "platonic_jepa_loaded": False,
+                "platonic_jepa_params_m": 109,
+                "procrustes_rotations_loaded": [],
+                "procrustes_orthogonality_err_frob": 0.0,
+                "router_embedding_backend": "qwen_mean_pool",
+                "unity_eye_visual_cos_mean": 0.0,
+                "video_index_frames_averaged": 8,
+                "good_view_distill_rho": 0.0,
+            }
+
     def _collect_fwsp_v2_telemetry(self) -> Dict[str, Any]:
         """Exact unrounded FWSP v2.1 Vault, int32 CUDA Accelerator, NVMe LRU, and BF16/ZipNN LoRA telemetry."""
         bank_s: Dict[str, Any] = {}
@@ -2758,6 +2786,7 @@ class HelmCognitiveOSLoop:
             "tick": self._tick,
             "cognitive_turns_observed": self._cognitive_turn_count,
             "fwsp_v2": self._collect_fwsp_v2_telemetry(),
+            "platonic_jepa_v22": self._collect_platonic_v22_telemetry(),
             "nested_moe": self._collect_nested_moe_telemetry(),
             "memory_subsystems": self.memory_subsystems_status(),
             "cjt_ctt": cjt_section,

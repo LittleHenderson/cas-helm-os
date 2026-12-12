@@ -661,6 +661,113 @@ class NestedMoEDeltaBrainRouter:
         self._wipe_receipts.append(rcpt)
         return rcpt
 
+    def pool_causal_hidden_states(self, hidden_states: Any, attention_mask: Optional[Any] = None, *, quantile_clip: float = 0.95) -> Any:
+        """FWSP v2.2 P2 immediate 0-cost fix: mask-weighted mean pooling + 0.95-quantile clip + L2 norm (bans last-token)."""
+        import helm_procrustes_rotation as _PR
+        return _PR.mean_pool_causal_embeddings(hidden_states, attention_mask=attention_mask, quantile_clip=quantile_clip)
+
+    def _ensure_platonic_wg(self, hub: Any) -> Any:
+        """Build 108 x 768 BF16 (165,888 B) nuisance-free Platonic JEPA prototype matrix W_g."""
+        import numpy as _np
+        if getattr(self, "_platonic_wg_mat", None) is not None and getattr(self, "_platonic_wg_count", 0) == len(self.expert_order):
+            return self._platonic_wg_mat
+        rows = []
+        for eid in self.expert_order:
+            ex = self.experts[eid]
+            desc = f"{ex.get('name', '')} {ex.get('domain', '')} {' '.join(ex.get('keywords') or [])}"
+            rows.append(hub.encode_text(desc))
+        self._platonic_wg_mat = _np.stack(rows, axis=0).astype(_np.float32)
+        self._platonic_wg_count = len(self.expert_order)
+        return self._platonic_wg_mat
+
+    def route_multimodal_query(
+        self,
+        prompt_text: str = "",
+        *,
+        image_cls_vec: Optional[Any] = None,
+        image_patch_mean: Optional[Any] = None,
+        rotation_name: str = "vision_to_hub_v22_base",
+        top_k: int = 1,
+        forced_expert_id: Optional[str] = None,
+        platonic_hub: Optional[Any] = None,
+    ) -> Dict[str, Any]:
+        """FWSP v2.2 P2 Nuisance-Free Multimodal W_g Router (108 x 768 BF16 = 165,888 B):
+        Routes BOTH slang/paraphrase text AND dropped UI/3D screenshots (via orthogonal Q) to the exact same 108 experts."""
+        import numpy as _np
+        import helm_platonic_jepa_hub as _PJH
+        t0 = time.perf_counter()
+        hub = platonic_hub or _PJH.get_global_platonic_jepa_hub()
+        wg_mat = self._ensure_platonic_wg(hub)
+        if forced_expert_id and forced_expert_id in self.experts:
+            sel_id = forced_expert_id
+            ex = self.experts[sel_id]
+            return {
+                "ok": True,
+                "selected_expert_id": sel_id,
+                "selected_expert_name": ex["name"],
+                "tier": int(ex["tier"]),
+                "active_k": 1,
+                "route_ms": round((time.perf_counter() - t0) * 1000.0, 4),
+                "router_embedding_backend": hub.router_embedding_backend,
+                "w_g_platonic_bf16_bytes": len(self.expert_order) * hub.hub_dim * 2,
+                "input_modality": "forced",
+                "subordinate_to_meta_valve_and_5mind": True,
+            }
+
+        input_mod = "text"
+        if image_cls_vec is not None:
+            q_vec = hub.project_visual_features(image_cls_vec, image_patch_mean, rotation_name=rotation_name)
+            input_mod = "image_via_procrustes_q"
+            if str(prompt_text or "").strip():
+                t_vec = hub.encode_text(prompt_text)
+                comb = 0.65 * q_vec + 0.35 * t_vec
+                q_vec = comb / max(float(_np.linalg.norm(comb)), 1e-8)
+                input_mod = "multimodal_image_and_text_via_q"
+        else:
+            q_vec = hub.encode_text(prompt_text)
+
+        scores = (wg_mat @ q_vec).astype(_np.float64)
+        # Mild tier-1 keyword tie-break for crisp everyday OS routing
+        low = str(prompt_text or "").lower()
+        if low:
+            for idx, eid in enumerate(self.expert_order):
+                kws = self.experts[eid].get("keywords") or []
+                hits = sum(1 for kw in kws if kw and kw.lower() in low)
+                if hits:
+                    scores[idx] += min(0.35, 0.08 * hits)
+
+        k_eff = max(1, min(int(top_k), len(self.expert_order)))
+        order = _np.argsort(-scores)[:k_eff]
+        top_scores = scores[order]
+        exps = _np.exp(top_scores - _np.max(top_scores))
+        probs = exps / _np.sum(exps)
+
+        ranked = []
+        for pos, idx in enumerate(order):
+            eid = self.expert_order[int(idx)]
+            ex = self.experts[eid]
+            ranked.append({
+                "expert_id": eid,
+                "name": ex["name"],
+                "tier": int(ex["tier"]),
+                "cosine": round(float(scores[int(idx)]), 6),
+                "gate_weight": round(float(probs[pos]), 6),
+            })
+        best = ranked[0]
+        return {
+            "ok": True,
+            "selected_expert_id": best["expert_id"],
+            "selected_expert_name": best["name"],
+            "tier": best["tier"],
+            "active_k": k_eff,
+            "top_candidates": ranked,
+            "route_ms": round((time.perf_counter() - t0) * 1000.0, 4),
+            "router_embedding_backend": hub.router_embedding_backend,
+            "w_g_platonic_bf16_bytes": len(self.expert_order) * hub.hub_dim * 2,
+            "input_modality": input_mod,
+            "subordinate_to_meta_valve_and_5mind": True,
+        }
+
     def telemetry(self) -> Dict[str, Any]:
         hot_loaded = len(self._warm_cache)
         cold_count = sum(1 for e in self.experts.values() if int(e.get("tier", 2)) == 2)

@@ -1069,6 +1069,36 @@ class FWSPNeuralAssetBank:
             "remaining_asset_count": len(self.assets),
         }
 
+    def index_4k_video_layer2_platonic(
+        self,
+        asset_id: str,
+        frame_cls_vecs: List[Any],
+        frame_mean_patch_vecs: Optional[List[Any]] = None,
+        *,
+        rotation_name: str = "vision_to_hub_v22_base",
+        title: str = "",
+        cas_register: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """FWSP v2.2 P1 Hook: 8-Frame Mean CLS+mean-patch 4K visual index rotated via Q into platonic_hub/1."""
+        import helm_platonic_jepa_hub as _PJH
+        hub = _PJH.get_global_platonic_jepa_hub()
+        return hub.index_4k_video_layer2(
+            asset_id=asset_id,
+            frame_cls_vecs=frame_cls_vecs,
+            frame_mean_patch_vecs=frame_mean_patch_vecs,
+            rotation_name=rotation_name,
+            title=title,
+            cas_register=cas_register,
+            evict_vision_encoder_after=True,
+        )
+
+    def search_4k_video_layer2_platonic(self, query_text_or_vec: Any, *, top_k: int = 5) -> List[Dict[str, Any]]:
+        """FWSP v2.2 P1 Hook: Sub-millisecond rotation-invariant search over vaulted 4K Layer-2 visual index."""
+        import helm_platonic_jepa_hub as _PJH
+        hub = _PJH.get_global_platonic_jepa_hub()
+        q_vec = hub.encode_text(query_text_or_vec) if isinstance(query_text_or_vec, str) else query_text_or_vec
+        return hub.search_layer2_visual_index(q_vec, top_k=top_k)
+
     def anti_plaintext_audit(self) -> Dict[str, Any]:
         needles = {
             "html_doctype": b"<!DOCTYPE html>",

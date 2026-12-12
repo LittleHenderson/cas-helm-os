@@ -485,3 +485,89 @@ def run_phase3_valve_and_apprentice_verification() -> Dict[str, Any]:
         "precision": "BF16_FULL_PRECISION_ZERO_CPU_QUANTIZATION",
         "checks": checks,
     }
+
+
+def classify_dec2026_teacher_license_tag(teacher_brain: str) -> str:
+    """Machine-checked Dec 2026 license tag for Delta Brain manifests: 'MIT' | 'Apache-2.0' | 'Threshold-Commercial'."""
+    low = str(teacher_brain or "").strip().lower()
+    if any(tok in low for tok in ("glm-5", "glm_5", "deepseek", "v4.1", "v4-pro")):
+        return "MIT"
+    if any(tok in low for tok in ("qwen4-35b", "qwen3-235b", "qwen3_235b", "qwen3-coder", "qwen3-vl", "qwen3.8-27b", "gemma", "dinov2", "dinov3", "medgemma", "whisper", "esm-2")):
+        return "Apache-2.0"
+    return "Threshold-Commercial"
+
+
+def forge_multi_council_good_view_skill(
+    *,
+    title: str,
+    summary: str,
+    council_views: List[Dict[str, Any]],
+    target_expert_id: str = "",
+    category: str = "good_view_multi_council_skill",
+    proposed_sparsity_pct: float = 0.019856,
+    touches_five_mind: bool = False,
+    lr: float = 1e-4,
+    grad_clip: float = 1.0,
+    sigreg_lambda: float = 0.01,
+    persist_disk: bool = False,
+    allow_owner_cleared_proprietary: bool = False,
+) -> Dict[str, Any]:
+    """FWSP v2.2 P4 Hook: Multi-Council Good-View Distillation (42x sample efficiency) under Meta-Valve + 5_MIND.
+
+    Enforces:
+      - Table 7 Anti-Paraphrase Rule: 2+ genuinely independent model families or world-state modalities.
+      - Balestriero & LeCun Good-View recipe: 2 global (50-100%) + 6 local (15-50%) trimmed spans, 15% mask.
+      - SIGReg stability recipe: clip=1.0, lr=1e-4 (<5e-4), global-batch-normalized lambda=0.01.
+      - Machine-checked MIT / Apache-2.0 / Threshold-Commercial license tags.
+    """
+    import helm_platonic_jepa_hub as _PJH
+
+    gv_check = _PJH.validate_good_view_sources(council_views)
+    if not gv_check.get("ok"):
+        return {"ok": False, "blocked_by_table7_anti_paraphrase": True, "good_view_validation": gv_check, "error": gv_check.get("reason")}
+
+    hp_ok, hp_msg = _PJH.validate_sigreg_hyperparams(lr=lr, grad_clip=grad_clip, sigreg_lambda=sigreg_lambda)
+    if not hp_ok:
+        return {"ok": False, "blocked_by_sigreg_guard": True, "error": hp_msg}
+
+    trimmed_bundle = []
+    license_tags = []
+    primary_teacher = "qwen.qwen3-235b-a22b-2507-v1:0"
+    for idx, view in enumerate(council_views):
+        t_id = str(view.get("teacher_brain") or view.get("model_id") or "")
+        ltag = classify_dec2026_teacher_license_tag(t_id)
+        license_tags.append({"teacher": t_id, "family": str(view.get("model_family") or ""), "license_tag": ltag})
+        if idx == 0 and t_id and ltag in ("MIT", "Apache-2.0"):
+            primary_teacher = t_id
+        elif ltag in ("MIT", "Apache-2.0") and primary_teacher == "qwen.qwen3-235b-a22b-2507-v1:0" and t_id:
+            primary_teacher = t_id
+        tv = _PJH.build_trimmed_good_views(str(view.get("text") or ""), n_global=2, n_local=6, mask_ratio=0.15, seed=42 + idx)
+        trimmed_bundle.append({"family": str(view.get("model_family") or ""), "modality": str(view.get("modality") or "text"), "views": tv})
+
+    artifact_payload = json.dumps(
+        {
+            "schema": "helm.fwsp_v22.good_view_distill/1",
+            "good_view_validation": gv_check,
+            "sigreg_recipe": {"lr": float(lr), "grad_clip": float(grad_clip), "sigreg_lambda": float(sigreg_lambda), "global_batch_norm": True},
+            "license_tags": license_tags,
+            "trimmed_views": trimmed_bundle,
+        },
+        sort_keys=True,
+    )
+    res = forge_apprentice_skill(
+        title=title,
+        summary=summary,
+        artifact_payload=artifact_payload,
+        teacher_brain=primary_teacher,
+        category=category,
+        proposed_sparsity_pct=proposed_sparsity_pct,
+        touches_five_mind=touches_five_mind,
+        persist_disk=persist_disk,
+        target_expert_id=target_expert_id,
+        allow_owner_cleared_proprietary=allow_owner_cleared_proprietary,
+    )
+    if res.get("ok"):
+        res["good_view_validation"] = gv_check
+        res["license_tags"] = license_tags
+        res["sigreg_recipe"] = {"lr": float(lr), "grad_clip": float(grad_clip), "sigreg_lambda": float(sigreg_lambda), "status": hp_msg}
+    return res

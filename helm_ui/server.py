@@ -5022,6 +5022,14 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         )
         return JSONResponse(res, headers={"Cache-Control": "no-store"})
 
+    @app.get("/api/fwsp_os/platonic_jepa/status")
+    async def api_fwsp_os_platonic_jepa_status():
+        """FWSP v2.2 Workstream 7: Live Platonic JEPA Hub & Orthogonal Procrustes (Q) telemetry."""
+        import asyncio
+        import helm_platonic_jepa_hub as _PJH
+        res = await asyncio.to_thread(lambda: _PJH.get_global_platonic_jepa_hub().telemetry())
+        return JSONResponse(res, headers={"Cache-Control": "no-store"})
+
     @app.get("/api/fwsp_os/neural_fs/tree")
     async def api_fwsp_os_neural_fs_tree():
         """List the unified browsable Neural Network File System (neural://) for FWSP .npz files & Quiet-Slot BF16 skills."""
