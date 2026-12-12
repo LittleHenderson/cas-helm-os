@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
+import tempfile
 from pathlib import Path
 import json
 import math
@@ -861,7 +862,7 @@ class NestedMoEDeltaBrainRouter:
         if not bkt:
             return {"ok": False, "reason": "no_s3_bucket_configured"}
         reg = os.environ.get("AWS_REGION", "us-west-2").strip() or "us-west-2"
-        cache_dir = Path(os.environ.get("HELM_NESTED_MOE_CACHE_DIR", "/tmp/nested_moe_v23"))
+        cache_dir = Path(os.environ.get("HELM_NESTED_MOE_CACHE_DIR") or (Path(tempfile.gettempdir()) / "nested_moe_v23"))
         try:
             cache_dir.mkdir(parents=True, exist_ok=True)
             mf_p = cache_dir / "nested_moe_108_manifest.json"
