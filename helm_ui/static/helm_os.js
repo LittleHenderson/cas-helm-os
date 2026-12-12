@@ -6067,7 +6067,7 @@
           pb.type = "button";
           pb.dataset.provKey = pd.key;
           pb.style.cssText = isAct
-            ? "padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid " + pd.accent + ";background:" + pd.accent + ";color:#020617;cursor:pointer;"
+            ? "padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid " + pd.accent + ";box-shadow:inset 0 -2px 0 " + pd.accent + ";background:rgba(15,23,42,0.85);color:" + pd.accent + ";cursor:pointer;"
             : "padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.72);color:#cbd5e1;cursor:pointer;";
           pb.addEventListener("click", () => {
             _shelfActiveProv = pd.key;

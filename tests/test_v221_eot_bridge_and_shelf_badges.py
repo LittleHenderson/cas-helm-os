@@ -105,11 +105,12 @@ def test_s2_cross_tokenizer_alignment_cache_ratio_and_closed_api_fallback():
     n_tok = 64
     peaked = np.full((n_tok * 4, 257), 1e-6, dtype=np.float32)
     peaked[np.arange(n_tok * 4), np.arange(n_tok * 4) % 257] = 0.999744
-    packed = EOT.pack_257_byte_logit_cache(peaked, num_bpe_tokens=n_tok, dtype="float16")
-    assert packed["ok"] is True
-    assert packed["ratio_vs_topk600_f32_vals"] >= 4.5
-    restored = EOT.unpack_257_byte_logit_cache(packed["blob"], codec=packed["codec"])
-    assert restored.shape == peaked.shape
+    for dt in ("float16", "bfloat16"):
+        packed = EOT.pack_257_byte_logit_cache(peaked, num_bpe_tokens=n_tok, dtype=dt, use_zipnn_if_bf16=True)
+        assert packed["ok"] is True
+        assert packed["ratio_vs_topk600_f32_vals"] >= 4.5
+        restored = EOT.unpack_257_byte_logit_cache(packed["blob"], codec=packed["codec"])
+        assert restored.shape == peaked.shape
 
     # Honest closed-API fallback (AWS Bedrock returns no full logits -> clean v2.2 Good-View text)
     fb = EOT.resolve_council_distill_mode(provider="aws_bedrock", has_full_logits=False, max_logprobs=0)

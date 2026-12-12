@@ -469,7 +469,8 @@ def pack_257_byte_logit_cache(
         if use_zipnn_if_bf16:
             try:
                 import helm_fwsp_v2_primitives as _V2P
-                packed = _V2P.zipnn_pack_bf16_bytes(raw_payload)
+                _zp = _V2P.zipnn_pack_bf16_bytes(raw_payload)
+                packed = _zp["packed_bytes"] if isinstance(_zp, dict) else bytes(_zp)
                 codec = "bf16_zipnn"
             except Exception:
                 packed = zlib.compress(raw_payload, level=6)
@@ -515,7 +516,8 @@ def unpack_257_byte_logit_cache(blob: bytes, *, codec: str = "fp16_zlib") -> np.
     payload = blob[8:]
     if codec == "bf16_zipnn":
         import helm_fwsp_v2_primitives as _V2P
-        raw = _V2P.zipnn_unpack_bf16_bytes(payload)
+        _unp = _V2P.zipnn_unpack_bf16_bytes(payload)
+        raw = _unp[0] if isinstance(_unp, tuple) else bytes(_unp)
         bf16_u16 = np.frombuffer(raw, dtype=np.uint16).reshape(steps, width)
         u32 = bf16_u16.astype(np.uint32) << 16
         return u32.view(np.float32)
