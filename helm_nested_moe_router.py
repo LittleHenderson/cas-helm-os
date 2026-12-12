@@ -230,6 +230,13 @@ class NestedMoEDeltaBrainRouter:
         self._last_swap_ms: float = 0.0
         self._valve_blocks: int = 0
         self._wipe_receipts: List[Dict[str, Any]] = []
+        self._s3_hydrated: bool = False
+        self._s3_hydration_attempted: bool = False
+        self._permanent_on_reboot: bool = False
+        self._mean_zipnn_ratio: float = 1.0
+        self._raw_bf16_bytes_total: int = 0
+        self._vault_npz_bytes: int = 0
+        self._vault_npz_sha256: str = ""
 
         for spec in build_default_108_roster():
             self._register_internal(spec)
@@ -768,6 +775,102 @@ class NestedMoEDeltaBrainRouter:
             "subordinate_to_meta_valve_and_5mind": True,
         }
 
+    def hydrate_bank_bundle(self, manifest_path: Path, vault_npz_path: Path) -> Dict[str, Any]:
+        """Load zero-pickle permanent-on-reboot 8+100 BF16 Nested MoE bank and pre-warm all 8 Tier-1 Core experts."""
+        t0 = time.perf_counter()
+        if _NP is None:
+            return {"ok": False, "error": "numpy_required"}
+        mf = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+        exp_sha = str(mf.get("vault_npz_sha256") or "").strip()
+        raw_npz = Path(vault_npz_path).read_bytes()
+        got_sha = hashlib.sha256(raw_npz).hexdigest()
+        if exp_sha and got_sha != exp_sha:
+            return {"ok": False, "error": f"vault_npz_sha256_mismatch:{got_sha}!={exp_sha}"}
+        experts_meta = mf.get("experts") if isinstance(mf.get("experts"), dict) else {}
+        loaded_count = 0
+        ratios: List[float] = []
+        raw_total = 0
+        with _NP.load(str(vault_npz_path), allow_pickle=False) as npz_data:
+            for eid, em in experts_meta.items():
+                if eid not in self.experts:
+                    continue
+                arr_key = f"W_{eid}"
+                if arr_key not in npz_data:
+                    continue
+                w_arr = _NP.ascontiguousarray(npz_data[arr_key], dtype=_NP.uint8)
+                self._cold_vault[eid] = {
+                    "expert_id": eid,
+                    "W_gf256": w_arr,
+                    "seed_u64": int(em["seed_u64"]),
+                    "chunk_width": int(em["chunk_width"]),
+                    "payload_len": int(em["payload_len"]),
+                    "raw_bf16_bytes": int(em["raw_bf16_bytes"]),
+                    "raw_bf16_sha256": str(em["raw_bf16_sha256"]),
+                    "zipnn_ratio": float(em.get("zipnn_ratio") or 1.0),
+                    "encrypted": bool(em.get("encrypted", False)),
+                    "teacher": str(em.get("teacher") or self.experts[eid].get("teacher") or "qwen3_235b"),
+                    "stored_at_utc": str(em.get("stored_at_utc") or _utc_now()),
+                }
+                ex = self.experts[eid]
+                ex["installed_delta"] = True
+                ex["delta_sha256"] = str(em["raw_bf16_sha256"])
+                ex["raw_bf16_bytes"] = int(em["raw_bf16_bytes"])
+                ex["stored_vault_bytes"] = int(w_arr.nbytes)
+                ex["zipnn_ratio"] = float(em.get("zipnn_ratio") or 1.0)
+                ex["confidential"] = bool(em.get("encrypted", False))
+                ratios.append(float(em.get("zipnn_ratio") or 1.0))
+                raw_total += int(em["raw_bf16_bytes"])
+                loaded_count += 1
+        # Pre-warm all 8 Tier-1 Core Hot experts into _warm_cache via real bit-exact GF(2^8)+ZipNN decode
+        warmed = 0
+        for cid in [e for e in self.expert_order if int(self.experts[e].get("tier", 2)) == 1]:
+            if cid in self._cold_vault:
+                act = self.activate_k1_specialist(cid)
+                if act.get("ok") and act.get("bit_exact"):
+                    warmed += 1
+        if "C1" in self._warm_cache:
+            self.activate_k1_specialist("C1")
+        self._s3_hydrated = loaded_count > 0
+        self._permanent_on_reboot = bool(mf.get("permanent_on_reboot", True)) and self._s3_hydrated
+        self._mean_zipnn_ratio = round(sum(ratios) / len(ratios), 6) if ratios else 1.0
+        self._raw_bf16_bytes_total = int(raw_total)
+        self._vault_npz_bytes = len(raw_npz)
+        self._vault_npz_sha256 = got_sha
+        return {
+            "ok": loaded_count > 0,
+            "loaded_experts": loaded_count,
+            "warm_core_loaded": warmed,
+            "mean_zipnn_ratio": self._mean_zipnn_ratio,
+            "vault_npz_bytes": self._vault_npz_bytes,
+            "vault_npz_sha256": got_sha,
+            "hydrate_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+            "permanent_on_reboot": self._permanent_on_reboot,
+        }
+
+    def hydrate_from_s3_if_configured(self, *, force: bool = False) -> Dict[str, Any]:
+        """Auto-hydrate permanent 8+100 BF16 Nested MoE bank from S3 across deploys & GPU reboots."""
+        if self._s3_hydrated and not force:
+            return {"ok": True, "already_hydrated": True, "installed_delta_brains": sum(1 for e in self.experts.values() if e.get("installed_delta"))}
+        if self._s3_hydration_attempted and not force:
+            return {"ok": False, "skipped": True}
+        self._s3_hydration_attempted = True
+        bkt = os.environ.get("HELM_OPT1_S3_BUCKET", "").strip()
+        if not bkt:
+            return {"ok": False, "reason": "no_s3_bucket_configured"}
+        reg = os.environ.get("AWS_REGION", "us-west-2").strip() or "us-west-2"
+        cache_dir = Path(os.environ.get("HELM_NESTED_MOE_CACHE_DIR", "/tmp/nested_moe_v23"))
+        try:
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            mf_p = cache_dir / "nested_moe_108_manifest.json"
+            vz_p = cache_dir / "nested_moe_108_vault.npz"
+            import boto3 as _b3
+            s3c = _b3.client("s3", region_name=reg)
+            s3c.download_file(bkt, "memory_state/nested_moe_v23/nested_moe_108_manifest.json", str(mf_p))
+            s3c.download_file(bkt, "memory_state/nested_moe_v23/nested_moe_108_vault.npz", str(vz_p))
+            return self.hydrate_bank_bundle(mf_p, vz_p)
+        except Exception as _exc:
+            return {"ok": False, "error": f"{type(_exc).__name__}: {_exc}"}
+
     def telemetry(self) -> Dict[str, Any]:
         hot_loaded = len(self._warm_cache)
         cold_count = sum(1 for e in self.experts.values() if int(e.get("tier", 2)) == 2)
@@ -789,6 +892,12 @@ class NestedMoEDeltaBrainRouter:
             "last_swap_ms": self._last_swap_ms,
             "valve_blocks": self._valve_blocks,
             "hf_direct_plugins_count": len(HF_DIRECT_PLUGIN_CATALOG),
+            "mean_zipnn_ratio": self._mean_zipnn_ratio,
+            "raw_bf16_bytes_total": self._raw_bf16_bytes_total,
+            "vault_npz_bytes": self._vault_npz_bytes,
+            "vault_npz_sha256": self._vault_npz_sha256[:16] if self._vault_npz_sha256 else "",
+            "bank_hydrated_from_s3": self._s3_hydrated,
+            "permanent_on_reboot": self._permanent_on_reboot,
             "subordinate_to_meta_valve_and_5mind": True,
         }
 
@@ -800,4 +909,6 @@ def get_global_moe_router() -> NestedMoEDeltaBrainRouter:
     global _GLOBAL_MOE_ROUTER
     if _GLOBAL_MOE_ROUTER is None:
         _GLOBAL_MOE_ROUTER = NestedMoEDeltaBrainRouter()
+        if os.environ.get("HELM_OPT1_S3_BUCKET", "").strip():
+            _GLOBAL_MOE_ROUTER.hydrate_from_s3_if_configured()
     return _GLOBAL_MOE_ROUTER

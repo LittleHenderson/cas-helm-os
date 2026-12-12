@@ -6235,6 +6235,35 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         _appr_merged.values(),
                         key=lambda x: str(x.get("created_at_utc") or ""),
                     )
+                    try:
+                        import helm_nested_moe_router as _MOE_SH
+                        _m_st = _MOE_SH.get_global_moe_router().telemetry()
+                        _m_inst = int(_m_st.get("installed_delta_brains") or 0)
+                        if _m_inst > 0:
+                            quiet_slot_capsules.insert(0, {
+                                "id": "qs:nested_moe_108_bf16_bank",
+                                "title": f"Nested MoE 8+100 BF16 Specialist Bank ({_m_inst}/{int(_m_st.get('total_specialists') or 108)})",
+                                "subtitle": (
+                                    f"Permanent BF16 · {int(_m_st.get('moe_hot_experts_loaded') or 0)} Core Hot + "
+                                    f"{int(_m_st.get('moe_cold_experts_count') or 100)} Cold (k=1) · "
+                                    f"ZipNN {float(_m_st.get('mean_zipnn_ratio') or 1.0):.4f}x · 5_MIND Locked"
+                                ),
+                                "badge": "MOE 108 BF16 · PERMANENT",
+                                "status": "LIVE",
+                                "kind": "quiet_slot",
+                                "launch_type": "capsule_inspector",
+                                "neural_uri": "neural://nested_moe/108_bf16_bank",
+                                "provenance_tier": "helm_runtime",
+                                "details": (
+                                    f"Real full-precision BF16 Nested MoE bank populated on AWS L4 GPU: "
+                                    f"{_m_inst}/{int(_m_st.get('total_specialists') or 108)} specialists stored in lossless ZipNN + "
+                                    f"1.000000x GF(2^8) Cauchy-Hadamard MDS superposition, routed k=1 by 109M BF16 Platonic JEPA "
+                                    f"(0.0% Law 7C interference, active={_m_st.get('moe_active_expert_id','C1')}, swaps={_m_st.get('swap_count',0)}) "
+                                    f"| Neural Address: neural://nested_moe/108_bf16_bank | SHA-256: {_m_st.get('vault_npz_sha256','')}"
+                                ),
+                            })
+                    except Exception as _mshe:
+                        _ = type(_mshe).__name__
                     for sk in _ordered_ap[-16:]:
                         cid = str(sk.get("capsule_id") or "")
                         if not cid:

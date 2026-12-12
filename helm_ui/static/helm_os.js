@@ -5039,9 +5039,13 @@
             + " · ZipNN " + Number(fv2.zipnn_bf16_ratio || 1.4182).toFixed(4) + "x"
           ));
           v2Nodes.push(_mkOsEl("div", "org-tile-s",
-            "Nested MoE: " + String(moe.moe_hot_experts_loaded || 8) + " Core + "
-            + String(moe.moe_cold_experts_count || 100) + " Cold (k=" + String(moe.active_k || 1) + ")"
-            + " · Active: " + String(moe.moe_active_expert_id || "core_01_coding")
+            "Nested MoE: " + String(moe.moe_hot_experts_loaded ?? 0) + " Core Hot + "
+            + String(moe.moe_cold_experts_count ?? 100) + " Cold ("
+            + String(moe.installed_delta_brains ?? 0) + "/" + String(moe.total_specialists ?? 108)
+            + " BF16 · k=" + String(moe.active_k ?? 1) + ")"
+            + " · Active: " + String(moe.moe_active_expert_id || "none")
+            + " · Swaps: " + String(moe.swap_count ?? 0)
+            + " · ZipNN " + Number(moe.mean_zipnn_ratio || fv2.zipnn_bf16_ratio || 1.4182).toFixed(4) + "x"
             + " · W_g: " + Number(moe.router_wg_bytes || 884736).toLocaleString() + " B"
           ));
           const pj = d.platonic_jepa_v22 || {};

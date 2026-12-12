@@ -454,6 +454,53 @@ def _check_js_syntax_pure_python(js_code: str) -> Tuple[bool, str]:
                     return False, f"js_const_reassignment_line_{_cur_line}: 'const {tv}' (line {_b[1]}) is reassigned; declare with 'let {tv}' instead"
         _ti += 1
 
+    # Check for undefined external CDN libraries inside zero-network CSP-isolated standalone apps
+    for _ext_lib in ("chroma", "d3", "THREE", "p5", "gsap", "Chart", "Plotly", "moment", "fabric", "Konva", "Pixi"):
+        if re.search(r"(?<![.\w$])" + re.escape(_ext_lib) + r"\.[A-Za-z_$]", stripped):
+            if not re.search(r"\b(?:const|let|var|function|class)\s+" + re.escape(_ext_lib) + r"\b", stripped):
+                return False, f"js_undefined_external_lib:{_ext_lib} (standalone apps have zero network/CDN access; use pure JS/Canvas math instead of '{_ext_lib}.*')"
+
+    # Check for classic `for (let x = ...)` block-scope leak (`return x;` right after loop closes!)
+    for _fm in re.finditer(r"\bfor\s*\(\s*let\s+([A-Za-z_$][A-Za-z0-9_$]*)\b", stripped):
+        _lv = _fm.group(1)
+        # Find matching ')' of for(...) header
+        _p_idx = stripped.find("(", _fm.start())
+        _pd = 0
+        _pos = _p_idx
+        while _pos < len(stripped):
+            if stripped[_pos] == "(":
+                _pd += 1
+            elif stripped[_pos] == ")":
+                _pd -= 1
+                if _pd == 0:
+                    break
+            _pos += 1
+        # Check if loop body is `{ ... }`
+        _b_start = _pos + 1
+        while _b_start < len(stripped) and stripped[_b_start].isspace():
+            _b_start += 1
+        if _b_start < len(stripped) and stripped[_b_start] == "{":
+            _bd = 0
+            _b_end = _b_start
+            while _b_end < len(stripped):
+                if stripped[_b_end] == "{":
+                    _bd += 1
+                elif stripped[_b_end] == "}":
+                    _bd -= 1
+                    if _bd == 0:
+                        break
+                _b_end += 1
+            # Inspect the immediate tail (up to enclosing `}`) for `return <lv>` with no outer `let/var/const <lv>` before the for-loop
+            _tail_end = stripped.find("}", _b_end + 1)
+            _tail = stripped[_b_end + 1 : _tail_end] if _tail_end != -1 else stripped[_b_end + 1 : _b_end + 120]
+            if re.search(r"\breturn\s+" + re.escape(_lv) + r"\b", _tail):
+                # Check if enclosing function/block before `_fm.start()` declared `<lv>`
+                _fn_open = stripped.rfind("{", 0, _fm.start())
+                _pre_hdr = stripped[max(0, _fn_open) : _fm.start()]
+                if not re.search(r"\b(?:let|var|const)\s+" + re.escape(_lv) + r"\b", _pre_hdr):
+                    _leak_line = stripped.count("\n", 0, _b_end + 1) + 1
+                    return False, f"js_for_let_scope_leak_line_{_leak_line}: 'let {_lv}' declared inside for(...) is returned outside the loop block; declare 'let {_lv} = 0;' BEFORE the for loop instead"
+
     # Guard against unthrottled per-pixel requestAnimationFrame + ImageData browser freeze loops
     if re.search(r"\brequestAnimationFrame\s*\(", stripped) and re.search(r"\b(?:createImageData|putImageData)\s*\(", stripped):
         return False, "js_raf_imagedata_freeze_risk: do not combine requestAnimationFrame with per-pixel createImageData/putImageData; render on load and user events instead"
@@ -476,6 +523,11 @@ def verify_studio_js_code(app_html: str, app_js: str, user_request: str = "") ->
     low_html = combined_html.lower()
     low_js = str(app_js or "").lower()
     low_req = str(user_request or "").lower()
+
+    # Catch malformed unclosed HTML tags like `<canvas id='appCanvas' class='stage-canvas'\n </main>`
+    _bad_tag = re.search(r"<(canvas|button|input|select|div|main|section|header|footer|span|label)\b[^>]*<", combined_html, flags=re.IGNORECASE)
+    if _bad_tag:
+        return False, f"malformed_html_unclosed_tag:<{_bad_tag.group(1)}> missing closing '>' before next tag"
 
     # Verify every static getElementById('X') exists in app_html (or is dynamically assigned .id='X')
     for req_id in sorted(set(re.findall(r"getElementById\(\s*['\"]([A-Za-z0-9_-]+)['\"]\s*\)", app_js))):

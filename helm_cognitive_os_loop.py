@@ -2555,6 +2555,12 @@ class HelmCognitiveOSLoop:
                 "active_k": int(st.get("active_k", 1)),
                 "installed_delta_brains": int(st.get("installed_delta_brains", 0)),
                 "swap_count": int(st.get("swap_count", 0)),
+                "last_swap_ms": float(st.get("last_swap_ms", 0.0)),
+                "mean_zipnn_ratio": float(st.get("mean_zipnn_ratio", 1.0)),
+                "raw_bf16_bytes_total": int(st.get("raw_bf16_bytes_total", 0)),
+                "vault_npz_bytes": int(st.get("vault_npz_bytes", 0)),
+                "bank_hydrated_from_s3": bool(st.get("bank_hydrated_from_s3", False)),
+                "permanent_on_reboot": bool(st.get("permanent_on_reboot", False)),
                 "law7c_interference": 0.0,
             }
         except Exception:
