@@ -211,3 +211,25 @@ def test_v221_telemetry_keys_shelf_badges_and_zero_innerhtml():
     assert ".innerHTML" not in js_src
     assert "eot_byte_bridge_v221" in js_src
     assert "data-helm-provenance-badge" in js_src
+
+
+def test_s1_bytelevel_split_emoji_zero_ufffd_corruption():
+    """ByteLevel BPE split 4-byte emoji tokens must decode to exact raw UTF-8 bytes with 0 U+FFFD corruption."""
+    u2b = EOT._gpt2_unicode_to_bytes()
+    b2u = {b: ch for ch, b in u2b.items()}
+    rocket = "🚀".encode("utf-8")  # 4 bytes: F0 9F 9A 80
+    part1_tok = "".join(b2u[b] for b in rocket[:2])
+    part2_tok = "".join(b2u[b] for b in rocket[2:])
+
+    class _FakeByteLevelTok:
+        all_special_ids = []
+        def __len__(self): return 3
+        def get_vocab(self): return {"Ġ": 0, part1_tok: 1, part2_tok: 2}
+        def convert_ids_to_tokens(self, ids): return ["Ġ", part1_tok, part2_tok]
+        def decode(self, ids, skip_special_tokens=False): return "�"
+
+    table, lengths = EOT.build_vocab_byte_table(_FakeByteLevelTok())
+    b1 = bytes(int(x) for x in table[1, : int(lengths[1]) - 1])
+    b2 = bytes(int(x) for x in table[2, : int(lengths[2]) - 1])
+    assert b1 + b2 == rocket
+    assert (b1 + b2).decode("utf-8") == "🚀"

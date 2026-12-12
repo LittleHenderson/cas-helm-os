@@ -76,28 +76,58 @@ def record_eot_bridge_telemetry(**updates: Any) -> Dict[str, Any]:
 # =============================================================================
 
 
+def _gpt2_unicode_to_bytes() -> Dict[str, int]:
+    """Exact inverse of GPT-2/Qwen/Llama ByteLevel BPE unicode mapping (zero U+FFFD loss on split UTF-8/emoji)."""
+    bs = list(range(ord("!"), ord("~") + 1)) + list(range(ord("¡"), ord("¬") + 1)) + list(range(ord("®"), ord("ÿ") + 1))
+    cs = list(bs)
+    n = 0
+    for b in range(256):
+        if b not in bs:
+            bs.append(b)
+            cs.append(256 + n)
+            n += 1
+    return {chr(c): b for b, c in zip(bs, cs)}
+
+
 def build_vocab_byte_table(
     tokenizer: Any = None,
     *,
     vocab_bytes: Optional[Sequence[bytes]] = None,
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """Build static (token_to_bytes: int16[V, max_len], lengths: int16[V]) table once on boot (<5 MB RAM).
+    """Build static (token_to_bytes: int16[V, max_len], lengths: int16[V]) table once on boot.
 
-    For every vocab ID t in 0..V-1:
-      - decodes its exact UTF-8 byte sequence (len n)
-      - stores bytes at table[t, :n]
-      - appends <eot> = 256 at table[t, n]
-      - fills remaining slots with -1
-      - sets lengths[t] = n + 1
+    Uses exact ByteLevel BPE inverse mapping when available (Qwen3, Llama-3.1, DeepSeek, GPT-2)
+    so partial multi-byte UTF-8/emoji tokens (e.g. split 4-byte 🚀) preserve exact raw bytes with
+    zero U+FFFD replacement corruption.
     """
     if vocab_bytes is not None:
         decoded = [bytes(b) for b in vocab_bytes]
     elif tokenizer is not None:
         vocab_size = int(len(tokenizer))
-        decoded = [
-            tokenizer.decode([tid], skip_special_tokens=False).encode("utf-8", errors="surrogatepass")
-            for tid in range(vocab_size)
-        ]
+        u2b = _gpt2_unicode_to_bytes()
+        special_ids = set(getattr(tokenizer, "all_special_ids", []) or [])
+        use_bytelevel = False
+        if hasattr(tokenizer, "convert_ids_to_tokens") and hasattr(tokenizer, "get_vocab"):
+            try:
+                vdict = tokenizer.get_vocab()
+                use_bytelevel = ("Ġ" in vdict) or ("Ġthe" in vdict)
+            except Exception:
+                use_bytelevel = False
+        decoded = []
+        if use_bytelevel:
+            tok_strs = tokenizer.convert_ids_to_tokens(list(range(vocab_size)))
+            for tid, tstr in enumerate(tok_strs):
+                if tid in special_ids or not isinstance(tstr, str):
+                    decoded.append(tokenizer.decode([tid], skip_special_tokens=False).encode("utf-8", errors="surrogatepass"))
+                elif all(ch in u2b for ch in tstr):
+                    decoded.append(bytes(u2b[ch] for ch in tstr))
+                else:
+                    decoded.append(tokenizer.decode([tid], skip_special_tokens=False).encode("utf-8", errors="surrogatepass"))
+        else:
+            decoded = [
+                tokenizer.decode([tid], skip_special_tokens=False).encode("utf-8", errors="surrogatepass")
+                for tid in range(vocab_size)
+            ]
     else:
         raise ValueError("Provide either tokenizer or vocab_bytes")
 
