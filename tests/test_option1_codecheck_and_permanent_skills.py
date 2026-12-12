@@ -112,11 +112,13 @@ def test_apprentice_forge_s3_helpers_safe_when_offline(monkeypatch):
 
 
 def test_quiet_slot_surgeon_accepts_backward_compatible_max_len_kwargs():
-    import inspect
-    import helm_quiet_slot_surgeon as HQS
-
-    sig_prof = inspect.signature(HQS.profile_neurons)
-    assert "max_len" in sig_prof.parameters
-    sig_surg = inspect.signature(HQS.run_goldilocks_surgery)
-    assert "task_max_len" in sig_surg.parameters
-    assert "eng_max_len" in sig_surg.parameters
+    import ast
+    tree = ast.parse((ROOT / "helm_quiet_slot_surgeon.py").read_text(encoding="utf-8"))
+    funcs = {
+        n.name: {a.arg for a in n.args.args + n.args.kwonlyargs}
+        for n in tree.body
+        if isinstance(n, ast.FunctionDef)
+    }
+    assert {"task_max_len", "eng_max_len", "eng_system_prompt"} <= funcs["measure_quiet_slot_profiles_streaming"]
+    assert "max_len" in funcs["compute_calib_ortho_grads_streaming"]
+    assert "max_len" in funcs["shadow_optimize_sparse_neurons"]
