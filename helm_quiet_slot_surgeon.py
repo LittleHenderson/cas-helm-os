@@ -943,6 +943,8 @@ def compute_calib_ortho_grads_streaming(
     enable_thinking: Optional[bool] = None,
     micro_batch: Optional[int] = None,
     max_len: int = 140,
+    allow_truncation: bool = True,
+    lm_chunk_size: int = 1024,
 ) -> Dict[int, Any]:
     import torch
     base = unwrap_base_transformer(model)
@@ -977,7 +979,7 @@ def compute_calib_ortho_grads_streaming(
 
         ghs.append(wp.register_post_accumulate_grad_hook(_mk(li)))
 
-    enc = [_encode_pair(tokenizer, u, t, max_len=int(max_len), system_prompt=system_prompt, enable_thinking=enable_thinking) for u, t in eng_calib_pairs]
+    enc = [_encode_pair(tokenizer, u, t, max_len=int(max_len), system_prompt=system_prompt, enable_thinking=enable_thinking, allow_truncation=bool(allow_truncation)) for u, t in eng_calib_pairs]
     pad_id = tokenizer.pad_token_id
     mb = max(1, int(micro_batch)) if micro_batch is not None else (2 if use_grad_ckpt else 5)
     try:
