@@ -784,7 +784,7 @@ class HelmLivingVaultExplorer:
                 "mime_type": rec.get("mime_type", "application/octet-stream"),
                 "s3_bucket": str(rec.get("s3_bucket") or ""),
                 "s3_key": str(rec.get("s3_key") or ""),
-                "byte_size": int(rec.get("byte_size") or rec.get("byte_length") or 0),
+                "byte_size": int(rec.get("media_bytes") or rec.get("byte_size") or rec.get("byte_length") or 0),
                 "sha256": str(rec.get("sha256") or ""),
                 "neural_uri": str(rec.get("neural_uri") or f"neural://vault_s3_206/{item_id}"),
             }
