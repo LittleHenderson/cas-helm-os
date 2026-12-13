@@ -27,7 +27,32 @@ phases:
       - 'python3 -c "import shutil, pathlib; src=pathlib.Path(\".\"); dst=pathlib.Path(\"/tmp/lantern_src\"); [shutil.copy2(f, dst/f) if (dst/f).parent.mkdir(parents=True, exist_ok=True) or True else None for f in src.rglob(\"*\") if f.is_file() and f.suffix.lower() not in (\".mp4\",\".npz\",\".png\",\".jpg\",\".webp\",\".pt\",\".wav\") and f.name != \"buildspec.yml\"]"'
       - 'cd /tmp/lantern_src && git init -q && git config user.email ci@caslabai.com && git config user.name CI && git add -A && git commit -qm "ci: hardened scan snapshot"'
       - 'cd /tmp/lantern_src && PYTHONPATH=. python3 -m pytest -q tests/'
-      - 'cd /tmp/lantern_src && (PYTHONPATH=. lantern behave . || true)'
+      - |
+        # CodeBuild keeps pyenv under /root. Lantern drops privileges and
+        # clears library environment variables before starting the app.
+        # Prepare a separate runtime in this disposable build container.
+        (
+          set -eu
+          cd /tmp/lantern_src
+          runtime=$(mktemp -d /opt/helm-lantern-XXXXXX)
+          chmod 755 "$runtime"
+          home_py=$(python3 -c 'import sys; print(sys.base_prefix)')
+          pyver=$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')
+          mkdir -p "$runtime/bin" "$runtime/lib"
+          cp -L "$(python3 -c 'import sys; print(sys.executable)')" "$runtime/bin/python3"
+          ln -s python3 "$runtime/bin/python"
+          tar -C "$home_py/lib" --exclude=site-packages --exclude=__pycache__ -cf - "python$pyver" | tar -C "$runtime/lib" -xf -
+          shared="libpython$pyver.so.1.0"
+          if [ -f "$home_py/lib/$shared" ]; then
+            cp "$home_py/lib/$shared" "$runtime/lib"
+            ldconfig "$runtime/lib"
+          fi
+          export PATH="$runtime/bin:$PATH"
+          python3 -c "import sys; assert sys.prefix == '$runtime'"
+          python3 -m ensurepip --default-pip
+          python3 -m pip install -q --no-cache-dir -r requirements.txt httpx "lantern[scan] @ git+https://github.com/LittleHenderson/Lantern@46af2d0154f4f9dc9a91b17c896bc0f82c5d1f87"
+          PYTHONPATH=. lantern behave .
+        )
       - 'cd /tmp/lantern_src && (PYTHONPATH=. lantern analyze . --trace -- python3 -m pytest -q tests/ || true)'
       - |
         python3 - << 'PYLANTERN'
