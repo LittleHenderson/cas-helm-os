@@ -5782,6 +5782,8 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         "mime_type": mime_type,
                         "total_bytes": total_bytes,
                         "resolution": str(body.get("resolution") or ""),
+                        "folder_override": str(body.get("folder_override") or ""),
+                        "compile_gf256_shards": bool(body.get("compile_gf256_shards", False)),
                     },
                     timeout=25.0,
                 )
@@ -5870,6 +5872,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 "title": str(body.get("title") or ""),
                 "sha256": str(body.get("sha256") or ""),
                 "caption": str(body.get("caption") or ""),
+                "folder_override": str(body.get("folder_override") or ""),
             },
             timeout=60.0,
         )
@@ -6025,6 +6028,72 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             target_scope=str(body.get("target_scope") or "authorized_helm_artifact"),
         )
         return JSONResponse({"source": "local_app_runner", **res}, headers={"Cache-Control": "no-store"})
+
+    # --- Upgrade 4: Unified Optimal-Choice Orchestrator (RPA + CTT CubeOsc + 108-MoE + Meta-Valve) ---
+    @app.get("/api/fwsp_os/orchestrator/status")
+    async def api_fwsp_os_orchestrator_status():
+        import asyncio as _aio_o
+        import helm_optimal_choice_orchestrator as _OCO_SRV
+        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
+        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+        if gw_url and gw_tok:
+            try:
+                gw_r = await _aio_o.to_thread(
+                    _coalesced_owner_gateway_status, "orchestrator_status", "orchestrator_status", timeout=8.0, ttl=10.0
+                )
+                if isinstance(gw_r, dict) and isinstance(gw_r.get("status"), dict):
+                    return JSONResponse({"ok": True, "source": "live_gpu", **gw_r["status"]}, headers={"Cache-Control": "no-store"})
+            except Exception as _oe:
+                _ = type(_oe).__name__
+        return JSONResponse({"ok": True, "source": "local_app_runner", **_OCO_SRV.get_optimal_choice_orchestrator().status()}, headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/fwsp_os/orchestrator/reason")
+    async def api_fwsp_os_orchestrator_reason(request: Request):
+        import asyncio as _aio_o
+        import helm_optimal_choice_orchestrator as _OCO_SRV
+        body = await request.json()
+        q_txt = str(body.get("query") or body.get("prompt") or "")[:2000]
+        hist = body.get("history") if isinstance(body.get("history"), list) else []
+        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
+        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+        if gw_url and gw_tok:
+            try:
+                gw_r = await _aio_o.to_thread(
+                    _get_opt1_orch()._post_json,
+                    f"{gw_url}/vault_action",
+                    gw_tok,
+                    {"action": "orchestrator_reason", "query": q_txt, "history": hist[-8:]},
+                    timeout=18.0,
+                )
+                if isinstance(gw_r, dict) and gw_r.get("ok") and "ordered_organ_chain" in gw_r:
+                    return JSONResponse({"source": "live_gpu", **gw_r}, headers={"Cache-Control": "no-store"})
+            except Exception as _oe:
+                _ = type(_oe).__name__
+        res = _OCO_SRV.get_optimal_choice_orchestrator().reason_optimal_choice(q_txt, history=hist)
+        return JSONResponse({"source": "local_app_runner", **res}, headers={"Cache-Control": "no-store"})
+
+    # --- Upgrade 3: Universal Vault Explorer Live Inventory Route ---
+    @app.get("/api/fwsp_os/vault/inventory")
+    async def api_fwsp_os_vault_inventory(limit: int = 80):
+        import asyncio as _aio_vi
+        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
+        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+        if gw_url and gw_tok:
+            try:
+                gw_r = await _aio_vi.to_thread(
+                    _get_opt1_orch()._post_json,
+                    f"{gw_url}/vault_action",
+                    gw_tok,
+                    {"action": "vault_list_all", "limit": int(limit or 80)},
+                    timeout=12.0,
+                )
+                if isinstance(gw_r, dict) and gw_r.get("ok") and isinstance(gw_r.get("items"), list):
+                    return JSONResponse({"ok": True, "source": "live_gpu", "count": len(gw_r["items"]), "items": gw_r["items"]}, headers={"Cache-Control": "no-store"})
+            except Exception as _vie:
+                _ = type(_vie).__name__
+        ve = getattr(_get_local_cog_loop(), "_vault_explorer", None)
+        items = ve.list_all_items(limit=int(limit or 80)) if (ve is not None and hasattr(ve, "list_all_items")) else []
+        return JSONResponse({"ok": True, "source": "local_app_runner", "count": len(items), "items": items}, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/fwsp_os/moe/status")
     async def api_fwsp_os_moe_status(request: Request):
@@ -6614,6 +6683,17 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 except Exception as _exc:
                     _ = type(_exc).__name__
 
+            # Upgrade 4: Unified Optimal-Choice Orchestrator (RPA + CTT CubeOsc + 108-MoE)
+            apps_games.insert(0, {
+                "id": "orch:optimal_choice_rpa_cube",
+                "title": "Optimal-Choice Orchestrator (RPA + CubeOsc + 108-MoE)",
+                "subtitle": "Resolves messy/ambiguous requests across all 13 native organs + Layer-35 k=1 specialist (0 prompt handcuffs)",
+                "badge": "ORCHESTRATOR · RPA",
+                "status": "LIVE",
+                "kind": "orchestrator",
+                "launch_type": "optimal_orchestrator_deck",
+                "neural_uri": "neural://orchestrator/rpa_cube_moe",
+            })
             # Part 5: Full-Stack Red Team + Full-Stack Build/Execution Team wired with Lantern 0.11.0
             apps_games.insert(0, {
                 "id": "squad:fullstack_redteam_lantern",
@@ -6676,7 +6756,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             # Wire Phase 4 Cloud VMs cards to live interactive Cloud VM Control Deck Stage
             for vm_item in cloud_vms:
                 if vm_item.get("launch_type") == "vm_blueprint":
-                    vm_item["launch_type"] = "cloud_vm_stage"
+                    vm_item["launch_type"] = "cloud_desktop_live_stage"
                     vm_item["badge"] = "PHASE 4 READY"
                     vm_item["vm_id"] = (
                         "aws_android_vm" if "android" in str(vm_item.get("id","")).lower()
@@ -7159,6 +7239,9 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             "nested_moe",
             "platonic_jepa_v22",
             "eot_byte_bridge_v221",
+            "computer_use",
+            "fullstack_teams",
+            "optimal_orchestrator",
             "cognitive_turns_observed",
         )
 
@@ -7177,6 +7260,24 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                                 picked["eot_byte_bridge_v221"] = {**_loc_eot, "telemetry_source": "app_runner_v221"}
                         except Exception as _eote:
                             _ = type(_eote).__name__
+                    if "computer_use" not in picked:
+                        try:
+                            import helm_computer_use_agent as _CU_FB
+                            picked["computer_use"] = _CU_FB.get_computer_use_controller().status()
+                        except Exception as _cufe:
+                            _ = type(_cufe).__name__
+                    if "fullstack_teams" not in picked:
+                        try:
+                            import helm_redteam_and_build_teams as _RT_FB
+                            picked["fullstack_teams"] = _RT_FB.get_redteam_and_build_orchestrator().status()
+                        except Exception as _rtfe:
+                            _ = type(_rtfe).__name__
+                    if "optimal_orchestrator" not in picked:
+                        try:
+                            import helm_optimal_choice_orchestrator as _OC_FB
+                            picked["optimal_orchestrator"] = _OC_FB.get_optimal_choice_orchestrator().status()
+                        except Exception as _ocfe:
+                            _ = type(_ocfe).__name__
                     return {"ok": True, "source": "live_gpu", **picked}
             cog = _get_local_cog_loop()
             local_t = cog.get_live_cognitive_xray_telemetry()

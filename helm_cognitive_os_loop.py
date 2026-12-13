@@ -3694,10 +3694,28 @@ class HelmCognitiveOSLoop:
         if ui_vision_line:
             injected.append(ui_vision_line)
 
+        optimal_choice: Dict[str, Any] = {}
+        try:
+            import helm_optimal_choice_orchestrator as _OCO
+            _v_titles = (
+                [str(r.get("title") or "") for r in list(getattr(self._vault_explorer, "records", {}).values())[-16:]]
+                if getattr(self, "_vault_explorer", None) is not None
+                else []
+            )
+            optimal_choice = _OCO.get_optimal_choice_orchestrator().reason_optimal_choice(
+                user_text,
+                history=history,
+                cube_recall=cube_recall,
+                vault_titles=_v_titles,
+            )
+        except Exception as _oce:
+            _ = type(_oce).__name__
+
         return {
             "tier": tier,
             "provider_id": provider_id,
             "action_mode": action_mode,
+            "optimal_choice": optimal_choice,
             "cas_audit": cas_audit,
             "wide_recipe": wide_recipe,
             "cube_recall": cube_recall,

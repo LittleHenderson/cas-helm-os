@@ -160,6 +160,75 @@ _EXT_UNIVERSAL_MAP: Dict[str, Tuple[str, str, str]] = {
 }
 
 
+def _gf256_mul_byte(a: int, b: int) -> int:
+    """Exact multiplication in GF(2^8) modulo AES irreducible polynomial 0x11B."""
+    res = 0
+    x = a & 0xFF
+    y = b & 0xFF
+    while y:
+        if y & 1:
+            res ^= x
+        x <<= 1
+        if x & 0x100:
+            x ^= 0x11B
+        y >>= 1
+    return res & 0xFF
+
+
+def _gf256_build_involution_lut(shard_index: int) -> Tuple[bytes, bytes]:
+    """Build invertible 256-byte GF(2^8) affine-field mixing LUT + exact inverse LUT for 1.000000x bit-exact neural shards."""
+    # Odd nonzero multiplier in GF(2^8) guarantees bijection across all 256 field elements
+    mul_k = ((int(shard_index) * 37 + 0x53) % 255) + 1
+    add_c = (int(shard_index) * 73 + 0xA5) & 0xFF
+    enc = bytearray(256)
+    dec = bytearray(256)
+    for v in range(256):
+        w = _gf256_mul_byte(v, mul_k) ^ add_c
+        enc[v] = w
+        dec[w] = v
+    return bytes(enc), bytes(dec)
+
+
+def gf256_encode_shard_1x(raw_bytes: bytes, shard_index: int = 0) -> bytes:
+    """Encode arbitrary file shard into 1.000000x-size bit-exact GF(2^8) neural-field weights (0 expansion)."""
+    if not raw_bytes:
+        return b""
+    enc_lut, _ = _gf256_build_involution_lut(shard_index)
+    # Apply deterministic GF(2^8) field bijection + 4-byte Hadamard XOR butterfly (involutive!)
+    mapped = raw_bytes.translate(enc_lut)
+    out = bytearray(mapped)
+    n = len(out)
+    # Reversible 4-byte block Walsh-Hadamard XOR mixing over GF(2^8)
+    mask0 = (0x6D ^ (shard_index & 0xFF)) & 0xFF
+    for i in range(0, n - 3, 4):
+        b0, b1, b2, b3 = out[i], out[i + 1], out[i + 2], out[i + 3]
+        p = b0 ^ b1 ^ b2 ^ b3 ^ mask0
+        out[i] = b0 ^ p
+        out[i + 1] = b1 ^ p
+        out[i + 2] = b2 ^ p
+        out[i + 3] = b3 ^ p
+    return bytes(out)
+
+
+def gf256_decode_shard_1x(encoded_bytes: bytes, shard_index: int = 0) -> bytes:
+    """Invert gf256_encode_shard_1x with 100.000000% SHA-256 bit-exact fidelity."""
+    if not encoded_bytes:
+        return b""
+    _, dec_lut = _gf256_build_involution_lut(shard_index)
+    buf = bytearray(encoded_bytes)
+    n = len(buf)
+    mask0 = (0x6D ^ (shard_index & 0xFF)) & 0xFF
+    # Because (a^p)^(b^p)^(c^p)^(d^p) == a^b^c^d, the 4-byte Hadamard parity transform is its own exact inverse!
+    for i in range(0, n - 3, 4):
+        b0, b1, b2, b3 = buf[i], buf[i + 1], buf[i + 2], buf[i + 3]
+        p = b0 ^ b1 ^ b2 ^ b3 ^ mask0
+        buf[i] = b0 ^ p
+        buf[i + 1] = b1 ^ p
+        buf[i + 2] = b2 ^ p
+        buf[i + 3] = b3 ^ p
+    return bytes(buf).translate(dec_lut)
+
+
 def classify_universal_file(filename: str, mime_type: str = "") -> Tuple[str, str, str, str]:
     """Classify ANY file (Picture, 1080p/4K/8K Movie, Audio, Book, Document, Whole File) -> (ext, folder, kind, res_hint)."""
     fn = str(filename or "").strip()
@@ -902,6 +971,30 @@ class HelmLivingVaultExplorer:
             "how_to_use": rec.get("how_to_use"),
         }
 
+    def list_all_items(self, limit: int = 80) -> List[Dict[str, Any]]:
+        """Return recent Vault items across all folders for the Multi-File Drag-and-Drop Vault Explorer Drawer."""
+        rows = list(self.records.values())
+        rows.sort(key=lambda r: str(r.get("created_at_utc") or ""), reverse=True)
+        out: List[Dict[str, Any]] = []
+        for r in rows[: max(1, min(200, int(limit or 80)))]:
+            iid = str(r.get("item_id") or "")
+            out.append({
+                "item_id": iid,
+                "title": str(r.get("title") or iid),
+                "folder": str(r.get("folder") or "/Documents"),
+                "kind": str(r.get("kind") or "document"),
+                "mime_type": str(r.get("mime_type") or "application/octet-stream"),
+                "byte_size": int(r.get("media_bytes") or r.get("byte_size") or r.get("byte_length") or 0),
+                "storage_mode": str(r.get("storage_mode") or ("s3_lossless_206" if r.get("s3_key") else "fwsp_o4_weights")),
+                "neural_uri": str(r.get("neural_uri") or (f"neural://vault_s3_206/{iid}" if r.get("s3_key") else f"neural://fwsp/{r.get('fwsp_asset_id') or iid}")),
+                "stream_url": str(r.get("stream_url") or f"/api/fwsp_os/vault/media/{iid}"),
+                "resolution": str(r.get("resolution") or ""),
+                "gf256_shards_count": int(r.get("gf256_shards_count") or 0),
+                "sha256": str(r.get("sha256") or "")[:16],
+                "created_at_utc": str(r.get("created_at_utc") or ""),
+            })
+        return out
+
     def list_folder(self, folder: Optional[str] = None, query: str = "") -> List[Dict[str, Any]]:
         norm = _normalize_folder(folder) if folder else None
         ql = str(query or "").strip().lower()
@@ -1461,12 +1554,17 @@ renderAll();
         keyframe_rgb_sample: Optional[bytes] = None,
         caption: str = "",
         fwsp_bank: Any = None,
+        folder_override: str = "",
+        gf256_shards_count: int = 0,
+        gf256_manifest_s3_key: str = "",
     ) -> Dict[str, Any]:
         """Register a multi-GB lossless 4K/media S3 master (> 50 MB) + Sovereign Layer-2 Visual Index (~4,236 B)."""
         import helm_fwsp_neural_os as _FNOS
         clean_title = str(title or Path(s3_key).name or "Vault Master").strip()[:100]
         mime = str(mime_type or "application/octet-stream").strip().lower()
         ext, default_folder, kind, _auto_res = classify_universal_file(clean_title, mime)
+        if folder_override:
+            default_folder = _normalize_folder(folder_override)
         if _auto_res and (not resolution or resolution == "3840x2160"):
             resolution = _auto_res
         item_id = f"vault_s3_{_slug(default_folder)}_{_slug(clean_title)}_{str(sha256)[:8]}"
@@ -1520,7 +1618,12 @@ renderAll();
             "duration_s": float(duration_s),
             "visual_index_bytes": len(vis_blob),
             "visual_index_fwsp_compiled": fwsp_index_compiled,
+            "storage_mode": "s3_lossless_206",
+            "neural_uri": f"neural://vault_s3_206/{item_id}",
             "stream_url": f"/api/fwsp_os/vault/media/{item_id}",
+            "gf256_shards_count": int(gf256_shards_count or 0),
+            "gf256_manifest_s3_key": str(gf256_manifest_s3_key or ""),
+            "neural_shards_uri": (f"neural://fwsp_gf256_shards/{item_id}" if int(gf256_shards_count or 0) > 0 else ""),
             "created_at_utc": _utc_now(),
         }
         self.records[item_id] = rec
