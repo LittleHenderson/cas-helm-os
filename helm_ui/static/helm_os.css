@@ -85,6 +85,7 @@ body .icon-key:hover { color:white; background:#ffffff0d !important }
 #connection { font-size:12px; gap:8px; color:#b9c3d9; min-height:36px }
 #connection i { width:7px; height:7px; border-radius:50%; color:#ffcd86; background:currentColor; box-shadow:0 0 0 4px #ffcd8610,0 0 10px currentColor }
 #connection[data-state=live] i { color:#63e7c6; box-shadow:0 0 0 4px #63e7c611,0 0 11px #63e7c67a }
+#connection[data-state=ready] i { color:#99cdfd; box-shadow:0 0 0 4px #89bfff12,0 0 10px #89bfff66 }
 #connection[data-state=down] i { color:#ff9caa }
 #osVoiceDock { gap:10px; padding-left:16px; border-left:1px solid #ffffff1c }
 .voice-choice { position:relative; gap:7px; color:#c7cce2 }
@@ -369,3 +370,46 @@ body.helm-browser-open #calmCanvas > :not(.presence), body.helm-browser-open .pr
 body.helm-browser-open .presence { display:flex; pointer-events:none }
 body.helm-browser-open #orbBtn.orb-stage { pointer-events:auto }
 body.helm-browser-open #calmCanvas *:not(#orbBtn) { pointer-events:none !important }
+
+/* The Vault viewer keeps the selected file and alternate demo distinct. */
+#stageShell:has(#mediaStage.open) :is(#hudTimer,#hudSkin) { display:none }
+#stageShell:has(#mediaStage.open) #hudProof {
+  max-width:44vw; text-overflow:ellipsis; white-space:nowrap; overflow:hidden;
+}
+#mediaStage.open {
+  min-height:0; padding:clamp(16px,3vw,32px); justify-content:flex-start;
+  background:radial-gradient(ellipse at 50% 42%,#161e36,transparent 68%),var(--bg);
+}
+#mediaStage .media-panel {
+  display:flex; flex:none; flex-direction:column; margin:auto; align-items:center; gap:12px;
+  width:min(100%,1100px); text-align:center; overflow-wrap:anywhere;
+}
+#mediaStage:is([data-state=test-data],[data-state=error]) .media-panel {
+  width:min(100%,560px); padding:clamp(20px,4vw,40px); background:#101424;
+  border:1px solid #bcc6fc26; border-radius:22px; box-shadow:0 20px 70px #0004;
+}
+#mediaStage :is(video,img) {
+  max-width:100%; max-height:calc(100dvh - 260px); min-height:100px; border-radius:14px;
+  object-fit:contain; background:#000; box-shadow:0 18px 48px #0005;
+}
+#mediaStage audio { width:min(100%,540px) }
+#mediaStage .media-name { color:var(--ice); font-size:14px; font-weight:700 }
+#mediaStage .media-status { font-size:clamp(20px,3vw,25px); font-weight:750; letter-spacing:-.025em }
+#mediaStage[data-state=ready] .media-status { font-size:13px; letter-spacing:0; color:var(--muted) }
+#mediaStage .media-detail { color:var(--text); font-size:14px; line-height:1.65; max-width:440px }
+#mediaStage .media-actions { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:10px }
+#mediaStage .media-panel div:empty { display:none }
+#mediaStage .media-actions :is(button,a) {
+  color:var(--ink) !important; background:#9eb6ff12 !important; padding:11px 16px; min-height:42px;
+  border:1px solid #c3cfff36 !important; border-radius:11px; font-size:13px; font-weight:700; text-decoration:none;
+}
+#mediaStage .media-actions :is(button,a):hover { background:#9eb6ff28 !important }
+#mediaStage .media-actions button.media-demo { background:#6865bf !important; border-color:#c4bcff80 !important }
+#mediaStage .media-actions button.media-demo:hover { background:#7370ca !important }
+#mediaStage .media-actions .vault-download:not(:only-child) {
+  width:100%; border:none !important; background:none !important; color:#b9c5e5 !important;
+  text-decoration:underline; text-underline-offset:4px;
+}
+@media (max-width:520px) {
+  #mediaStage .media-actions :is(button,a) { width:100% }
+}

@@ -1283,13 +1283,19 @@
       if (show) setTimeout(() => cmdInput.focus(), 60);
     }
 
+    let mediaProbe = null;
     function clearMediaStage() {
+      if (mediaProbe) {
+        mediaProbe.abort();
+        mediaProbe = null;
+      }
       if (frame) frame.onload = null;
       if (ytFrame) { ytFrame.src = "about:blank"; ytFrame.style.display = "none"; }
       if (mediaStage) {
         mediaStage.querySelectorAll("video,audio").forEach((m) => { try { m.pause(); m.removeAttribute("src"); m.load(); } catch (_) {} });
         while (mediaStage.firstChild) mediaStage.removeChild(mediaStage.firstChild);
         mediaStage.classList.remove("open");
+        delete mediaStage.dataset.state;
       }
       if (frame) frame.style.display = "block";
     }
@@ -2972,75 +2978,150 @@
       stage.classList.add("open");
     }
 
+    // Old range-verification files were uploaded with video names and MIME
+    // types. Check the actual payload before asking a decoder to play one.
+    async function hasVaultTestPattern(url, signal) {
+      const response = await fetch(url, {
+        headers: withOwner({ Range: "bytes=0-127" }), signal, cache: "no-store",
+      });
+      // A server ignoring Range could return the entire master. Don't buffer it.
+      if (response.status !== 206 || !/^bytes 0-127\/\d+$/i.test(response.headers.get("Content-Range") || "")) {
+        if (response.body) await response.body.cancel();
+        if (!response.ok) throw new Error("Couldn’t reach the original file.");
+        return false;
+      }
+      const bytes = await response.arrayBuffer();
+      const prefix = new TextDecoder().decode(bytes);
+      return ["HELM_8K_LOSSLESS_206_VERIFICATION_FRAME_", "HELM_8K_LOSSLESS_206_GF256_SHARD_FRAME__"]
+        .some(marker => prefix.startsWith(marker.repeat(2)) || prefix.startsWith((marker + "_").repeat(2)));
+    }
+
     function openMediaStreamStage(title, kind, streamUrl, subtitle) {
       if (!mediaStage) return;
       const safeUrl = String(streamUrl || "").trim();
-      if (!(safeUrl.startsWith("/api/fwsp_os/stream/") || safeUrl.startsWith("/api/fwsp_os/vault/media/") || safeUrl.startsWith("data:") || safeUrl.startsWith("blob:"))) return;
+      const local = /^\/api\/fwsp_os\/(?:stream|vault\/media)\/[a-zA-Z0-9_-]+$/.test(safeUrl);
+      if (!local && !safeUrl.startsWith("data:") && !safeUrl.startsWith("blob:")) return;
       clearMediaStage();
       clearWebResultsBox();
       if (frame) frame.style.display = "none";
       const hcb = document.getElementById("hudCodeBtn");
       if (hcb) hcb.style.display = "none";
-      hudTier.textContent = "FWSP NEURAL VAULT · LIVE STREAM";
       hudTier.className = "pill";
-      hudProof.textContent = String(title || "FWSP Media") + (subtitle ? (" · " + subtitle) : "");
+      hudTier.textContent = "Vault";
+      hudProof.textContent = String(title || "Media") + (subtitle ? (" · " + subtitle) : "");
 
-      const resolved = safeUrl.startsWith("/") ? api(safeUrl) : safeUrl;
-      const badge = document.createElement("div");
-      badge.style.cssText = "font-family:monospace;font-size:12px;color:#34d399;text-align:center";
-      badge.textContent = "Loading media…";
-      mediaStage.appendChild(badge);
-
+      const source = local ? api(safeUrl) : safeUrl;
       const k = String(kind || "movie").toLowerCase();
-      if (k === "movie" || k === "video") {
-        const v = document.createElement("video");
-        v.src = resolved;
-        v.controls = true; v.autoplay = true; v.playsInline = true; v.loop = true;
-        v.style.cssText = "max-width:min(94vw,1080px);max-height:74vh;border-radius:14px;border:1px solid #334155;background:#000;box-shadow:0 18px 50px rgba(0,0,0,.75)";
-        mediaStage.appendChild(v);
-      } else if (k === "music" || k === "audio") {
-        const a = document.createElement("audio");
-        a.src = resolved;
-        a.controls = true; a.autoplay = true;
-        a.style.cssText = "width:min(90vw,540px)";
-        mediaStage.appendChild(a);
-      } else {
-        const img = document.createElement("img");
-        img.src = resolved;
-        img.alt = String(title || "FWSP Picture");
-        img.style.cssText = "max-width:min(94vw,1080px);max-height:74vh;border-radius:14px;border:1px solid #334155;object-fit:contain;box-shadow:0 18px 50px rgba(0,0,0,.75)";
-        mediaStage.appendChild(img);
-      }
-      const cap = document.createElement("div");
-      cap.style.cssText = "font-size:13px;color:#cbd5e1;text-align:center";
-      cap.textContent = String(title || "HELM FWSP Asset");
-      mediaStage.appendChild(cap);
-      const viewer = mediaStage.querySelector("img,video,audio");
-      viewer.addEventListener(viewer.tagName === "IMG" ? "load" : "loadedmetadata", () => {
-        badge.textContent = "Media loaded";
-      }, { once: true });
-      viewer.addEventListener("error", () => {
-        badge.textContent = "Preview unavailable. Try downloading the original file.";
-        badge.style.color = "#fda4af";
-        if (/^\/api\/fwsp_os\/(?:stream|vault\/media)\/[a-zA-Z0-9_-]+$/.test(safeUrl)) {
-          const link = _mkOsEl("a", "vault-download", "Download original");
-          link.href = resolved;
-          link.download = title || "media";
-          mediaStage.append(link);
-        }
-      }, { once: true });
-
+      const tag = ["movie", "video"].includes(k) ? "video" : ["music", "audio"].includes(k) ? "audio" : "img";
+      const panel = _mkOsEl("div", "media-panel");
+      const name = _mkOsEl("div", "media-name", title || "Vault preview");
+      const status = _mkOsEl("div", "media-status", "Opening preview…");
+      status.setAttribute("role", "status");
+      const detail = _mkOsEl("div", "media-detail");
+      const actions = _mkOsEl("div", "media-actions");
+      const original = _mkOsEl("a", "vault-download", "Download original");
+      original.href = source;
+      original.download = title || "media";
+      const retry = _mkOsEl("button", "media-retry", "Retry preview");
+      retry.type = "button";
+      retry.onclick = () => openMediaStreamStage(title, kind, safeUrl, subtitle);
+      if (local) actions.append(original);
+      panel.append(name, status, detail, actions);
+      mediaStage.replaceChildren(panel);
+      mediaStage.dataset.state = "loading";
       mediaStage.classList.add("open");
       calm.classList.add("hidden");
       stage.classList.add("open");
+
+      const showError = (message) => {
+        if (!panel.isConnected) return;
+        mediaStage.dataset.state = "error";
+        status.textContent = "Can’t open this preview";
+        detail.textContent = message;
+        actions.prepend(retry);
+      };
+
+      function showPlayer(demo = false) {
+        if (!panel.isConnected) return;
+        const viewer = document.createElement(tag);
+        viewer.hidden = true;
+        if (tag === "img") viewer.alt = title || "Vault picture";
+        else {
+          viewer.controls = true;
+          viewer.autoplay = true;
+          viewer.playsInline = true;
+        }
+        if (demo) {
+          hudTier.textContent = "Demo";
+          hudProof.textContent = "Nebula";
+          name.textContent = "Nebula demo";
+          status.textContent = "Loading demo…";
+          detail.textContent = "The 8K download is a separate version of this demo.";
+          mediaStage.dataset.state = "loading";
+        }
+        viewer.addEventListener(tag === "img" ? "load" : "loadedmetadata", () => {
+          if (!viewer.isConnected) return;
+          mediaStage.dataset.state = "ready";
+          viewer.hidden = false;
+          status.textContent = tag === "video" && viewer.videoWidth && viewer.videoHeight
+            ? viewer.videoWidth + " × " + viewer.videoHeight : "";
+        }, { once: true });
+        viewer.addEventListener("error", () => {
+          if (!viewer.isConnected) return;
+          viewer.remove();
+          if (demo) {
+            showError("The Nebula demo couldn’t load. Retry or download the demo as an 8K MP4.");
+            retry.onclick = () => { retry.remove(); showPlayer(true); };
+          } else {
+            showError(viewer.error && viewer.error.code === 2
+              ? "The connection was interrupted. Retry to reload the file."
+              : "This browser couldn’t read the file. It may be damaged or use an unsupported format.");
+          }
+        }, { once: true });
+        panel.prepend(viewer);
+        viewer.src = demo ? api("/static/guide/nebula.webm") : source;
+      }
+
+      function showTestData() {
+        mediaStage.dataset.state = "test-data";
+        status.textContent = "This file contains test data";
+        detail.textContent = "The original holds repeated text used to verify downloads. It has no video frames. You can watch the separate Nebula demo below.";
+        original.textContent = "Download original test data";
+        const play = _mkOsEl("button", "media-demo", "Play Nebula demo");
+        play.type = "button";
+        play.onclick = () => { play.remove(); showPlayer(true); };
+        const full = _mkOsEl("a", "media-8k", "Download 8K MP4");
+        full.href = api("/static/guide/nebula-8k.mp4");
+        full.download = "nebula-8k.mp4";
+        actions.prepend(play, full);
+      }
+
+      if (tag === "video" && safeUrl.startsWith("/api/fwsp_os/vault/media/vault_s3_") && /_proof_/i.test(safeUrl)) {
+        const controller = new AbortController();
+        mediaProbe = controller;
+        const timeout = setTimeout(() => controller.abort(), 15000);
+        hasVaultTestPattern(source, controller.signal).then(isTest => {
+          if (!panel.isConnected) return;
+          if (isTest) showTestData();
+          else showPlayer();
+        }).catch(() => showError("Couldn’t read this file from the Vault. Check your connection and retry."))
+          .finally(() => {
+            clearTimeout(timeout);
+            if (mediaProbe === controller) mediaProbe = null;
+          });
+      } else showPlayer();
     }
 
     let activeStageRole = "untrusted_generated";
     let activeStageBridgeCap = "";
+    let activeExplorerApps = null;
+    let pendingExplorerLaunch = null;
 
     function _rotateStageCapability(role) {
+      activeExplorerApps = null;
+      pendingExplorerLaunch = null;
       activeStageRole = String(role || "untrusted_generated");
-      if (activeStageRole === "trusted_lantern_studio") {
+      if (activeStageRole === "trusted_lantern_studio" || activeStageRole === "vault_explorer") {
         const arr = new Uint8Array(16);
         if (window.crypto && typeof window.crypto.getRandomValues === "function") {
           window.crypto.getRandomValues(arr);
@@ -3054,7 +3135,7 @@
       return activeStageBridgeCap;
     }
 
-    function openLiveGeneratedAppOnStage(title, htmlStr, trustedRole) {
+    function openLiveGeneratedAppOnStage(title, htmlStr, trustedRole, explorerApps) {
       clearMediaStage();
       const cap = _rotateStageCapability(trustedRole || "untrusted_generated");
       lastLiveGeneratedTitle = String(title || "HELM 4B Live Visual App");
@@ -3079,10 +3160,14 @@
       }
       calm.classList.add("hidden");
       stage.classList.add("open");
-      const _stageDoc = (activeStageRole === "trusted_lantern_studio" && cap)
-        ? lastLiveGeneratedHtml.split("__HELM_LANTERN_CAP__").join(cap)
-        : lastLiveGeneratedHtml;
-      _loadIntoIsolatedSandbox(frame, _stageDoc);
+      let stageDoc = lastLiveGeneratedHtml;
+      if (activeStageRole === "trusted_lantern_studio" && cap) {
+        stageDoc = stageDoc.split("__HELM_LANTERN_CAP__").join(cap);
+      } else if (activeStageRole === "vault_explorer" && cap && explorerApps) {
+        activeExplorerApps = explorerApps;
+        stageDoc = stageDoc.replace("__HELM_EXPLORER_CAP__", cap);
+      }
+      _loadIntoIsolatedSandbox(frame, stageDoc);
     }
 
     function applyNeuralVoiceSwitch(action) {
@@ -3572,6 +3657,126 @@
       v5eModal.classList.add("open");
     }
 
+    // Only the local Explorer shell receives a launch token. Treat the worker's HTML as
+    // a data envelope, never as code trusted to call back into the workspace.
+    async function openVaultExplorer(title, workerHtml, active = () => true) {
+      const ui = await panelJson("/api/fwsp_os/vault/explorer-ui");
+      if (!ui.template?.includes("__HELM_SNAP_JSON__") || !ui.apps) throw new Error("The Explorer is unavailable.");
+      const embedded = workerHtml.match(/\bconst\s+DATA\s*=\s*(\{[^\r\n]*\});[ \t]*(?:\r?\n|$)/);
+      let snapshot;
+      if (embedded) {
+        try { snapshot = JSON.parse(embedded[1]); } catch (_) { /* use the live index below */ }
+      }
+      let scope = "";
+      if (!Array.isArray(snapshot?.records)) {
+        const builtins = Array.isArray(ui.builtins) ? ui.builtins : [];
+        let items = [];
+        try {
+          const inventory = await panelJson("/api/fwsp_os/vault/inventory?limit=200");
+          if (!Array.isArray(inventory.items)) throw new Error("Missing Vault inventory.");
+          items = inventory.items;
+          scope = "Built-ins and up to 200 recent records. For older items, ask HELM to open your FWSP vault.";
+        } catch (err) {
+          if (!builtins.length) throw err;
+          scope = "Recent files are unavailable. Showing built-ins only.";
+        }
+        const byId = new Map(items.map(row => [row?.item_id, row]));
+        // Preserve available metadata while using official titles, folders and kinds for launchers.
+        for (const app of builtins) byId.set(app.item_id, {...byId.get(app.item_id), ...app});
+        snapshot = {records:[...byId.values()], folders:ui.folders};
+      }
+      if (!Array.isArray(snapshot.folders)) snapshot.folders = ui.folders;
+      const apps = new Map();
+      const seen = new Set();
+      snapshot.records = snapshot.records.filter(row => {
+        if (!row || typeof row.item_id !== "string" || seen.has(row.item_id)) return false;
+        seen.add(row.item_id);
+        return true;
+      });
+      for (const row of snapshot.records) {
+        const id = row.item_id;
+        row.actionLabel = "";
+        if (!/^[a-zA-Z0-9_-]{3,120}$/.test(id)) continue;
+        const asset = Object.hasOwn(ui.apps, id) ? ui.apps[id] : "";
+        const media = Object.hasOwn(ui.media, id) ? ui.media[id] : "";
+        const saved = !id.startsWith("fwsp_builtin_");
+        const title = String(row.title || id);
+        if (asset || (saved && ["html_app","studio_app"].includes(row.kind))) {
+          apps.set(id, {asset, title});
+          row.actionLabel = "Open Live App ↗";
+        } else if ((media || saved) && ["audio","music","movie","video","image","photo","picture"].includes(row.kind)) {
+          const url = media ? "/api/fwsp_os/stream/" + media : "/api/fwsp_os/vault/media/" + id;
+          apps.set(id, {url, title, kind:row.kind});
+          row.actionLabel = "Preview";
+        }
+      }
+      const data = JSON.stringify(JSON.stringify({records:snapshot.records, folders:snapshot.folders, initial_folder:snapshot.initial_folder, scope})).replace(/</g, "\\u003c");
+      const html = ui.template.replace("__HELM_SNAP_JSON__", () => "JSON.parse(" + data + ")");
+      if (!active()) return false;
+      openLiveGeneratedAppOnStage(title, html, "vault_explorer", apps, "living_vault_explorer");
+      return true;
+    }
+
+    async function readCatalogApp(asset) {
+      if (!/^[a-zA-Z0-9_-]{3,120}$/.test(asset)) throw new Error("Invalid app reference.");
+      const endpoint = asset === "os_lantern" ? "/api/fwsp_os/lantern/app"
+        : asset === "helm4b_scifi_station_fps_playable" ? "/api/fwsp_os/r168_fps"
+        : "/api/fwsp_os/spinup/" + encodeURIComponent(asset);
+      const result = await panelJson(endpoint);
+      if (!result.ok || typeof result.html !== "string" || !result.html.trim()
+          || (endpoint.includes("/spinup/") && (result.receipt?.asset_id !== asset || result.receipt.kind !== "app"))) {
+        throw new Error("The selected app is unavailable.");
+      }
+      return {html:result.html, role:asset === "os_lantern" ? "trusted_lantern_studio" : "untrusted_generated"};
+    }
+
+    async function readSavedApp(itemId, timeout = 30000) {
+      const result = await panelJson("/api/fwsp_os/vault/action", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({action:"recall_vault_media", item_id:itemId}),
+      }, timeout);
+      if (!result.ok || !result.data_b64 || (result.item_id && result.item_id !== itemId)) {
+        throw new Error("The Vault returned no app content.");
+      }
+      const bytes = Uint8Array.from(atob(result.data_b64), c => c.charCodeAt(0));
+      const html = new TextDecoder("utf-8").decode(bytes);
+      if (!html.trim()) throw new Error("The saved app is empty.");
+      return {html, role:"untrusted_generated"};
+    }
+
+    window.addEventListener("message", async ev => {
+      const d = ev.data;
+      if (!d || ev.source !== frame.contentWindow || activeStageRole !== "vault_explorer" ||
+          !activeStageBridgeCap || d.cap !== activeStageBridgeCap || !Number.isSafeInteger(d.reqId)) return;
+      if (d.type === "helm-explorer-cancel" && pendingExplorerLaunch === d.reqId) {
+        pendingExplorerLaunch = null;
+        return;
+      }
+      if (d.type !== "helm-explorer-launch" || pendingExplorerLaunch !== null) return;
+      const selected = activeExplorerApps?.get(d.item_id);
+      pendingExplorerLaunch = d.reqId;
+      const current = () => activeStageBridgeCap === d.cap && pendingExplorerLaunch === d.reqId &&
+        stage.classList.contains("open") && frame.style.display !== "none";
+      try {
+        if (!selected || !current()) throw new Error("Unknown item.");
+        if (selected.url) {
+          _rotateStageCapability("untrusted_generated");
+          frame.src = "about:blank";
+          openMediaStreamStage(selected.title, selected.kind, selected.url, "Living Vault");
+          return;
+        }
+        const result = selected.asset ? await readCatalogApp(selected.asset) : await readSavedApp(d.item_id);
+        if (current()) openLiveGeneratedAppOnStage(selected.title, result.html, result.role, null, selected.asset || d.item_id);
+      } catch (_) {
+        if (current()) frame.contentWindow.postMessage({
+          type:"helm-explorer-error", reqId:d.reqId,
+          reason:selected ? "Could not load this app. Try Open Live App again." : "No app is available for this item.",
+        }, "*");
+      } finally {
+        if (current()) pendingExplorerLaunch = null;
+      }
+    });
+
     function attachAppLaunchCardToTurn(turnRef, opts) {
       if (!opts) return;
       let slotEl = (turnRef && typeof turnRef === "object" && turnRef.hEl) ? turnRef.hEl : null;
@@ -3613,34 +3818,24 @@
       openBtn.className = "helm-launch-btn";
       openBtn.textContent = (htmlStr || assetId || vaultItemId || cmdStr) ? "Open ↗" : "Find in Vault";
       openBtn.onclick = async () => {
-        if (htmlStr) {
-          openLiveGeneratedAppOnStage(appTitle, htmlStr);
-        } else if (assetId) {
+        if (badgeTxt === "FWSP LIVING VAULT" || assetId || vaultItemId || htmlStr) {
           openBtn.disabled = true;
+          openBtn.textContent = "Opening…";
           try {
-            const endpoint = assetId === "helm4b_scifi_station_fps_playable"
-              ? "/api/fwsp_os/r168_fps" : "/api/fwsp_os/spinup/" + encodeURIComponent(assetId);
-            const result = await panelJson(endpoint);
-            if (!result.html) throw new Error("The app has no launchable content.");
-            openLiveGeneratedAppOnStage(appTitle, String(result.html));
+            if (assetId === "helm_living_vault_explorer_v2" || (!assetId && badgeTxt === "FWSP LIVING VAULT")) {
+              await openVaultExplorer(appTitle, htmlStr, () => openBtn.isConnected);
+            } else if (htmlStr) {
+              openLiveGeneratedAppOnStage(appTitle, htmlStr);
+            } else {
+              const result = assetId ? await readCatalogApp(assetId) : await readSavedApp(vaultItemId);
+              openLiveGeneratedAppOnStage(appTitle, result.html, result.role, null, assetId || vaultItemId);
+            }
           } catch (err) {
             notifyWorkspace("Could not open this app. " + err.message);
-          } finally { openBtn.disabled = false; }
-        } else if (vaultItemId) {
-          try {
-            const rd = await panelJson("/api/fwsp_os/vault/action", {
-              method: "POST", headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ action: "recall_vault_media", item_id: vaultItemId }),
-            });
-            if (rd && rd.ok && rd.data_b64) {
-              const binStr = atob(String(rd.data_b64));
-              const bytes = new Uint8Array(binStr.length);
-              for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
-              openLiveGeneratedAppOnStage(appTitle, new TextDecoder("utf-8").decode(bytes));
-              return;
-            }
-            throw new Error("The Vault returned no content.");
-          } catch (err) { notifyWorkspace("Could not open the saved app. " + err.message); }
+          } finally {
+            openBtn.disabled = false;
+            openBtn.textContent = "Open ↗";
+          }
         } else if (cmdStr) {
           handleIntent(cmdStr);
         } else {
@@ -4381,6 +4576,7 @@
         if (!response.ok || !value || value.ok !== true) {
           const reason = value?.error || value?.reason || value?.detail;
           const err = new Error(typeof reason === "string" ? reason : "HELM returned an incomplete response (HTTP " + response.status + ").");
+          err.gpuState = value?.gpu_state;
           err.retryable = response.status === 429 || response.status >= 500 || !value;
           throw err;
         }
@@ -4442,9 +4638,11 @@
       const turnHandle = appendConversationTurn(cleanU, "...");
       window.__helmSetSpeaking(true);
       startClock();
+      let talking = false;
       try {
         // Build requests are submitted once. Subsequent checks read the same job.
         const _isHeavyBuild = /\b(build|create|make|code|generate|design|rebuild|remake|redesign)\b[\s\S]{0,80}\b(app|game|tool|studio|maker|sequencer|synthesizer|synth|daw|tracker|trainer|workout|exercise|calculator|dashboard|editor|player|visualizer|simulator|timer|widget|demo|demonstration|something\s+(?:spectacular|amazing|crazy|awesome|cool))\b/i.test(cleanU) || /\b(demonstrate\s+something|blow\s+(?:my\s+)?mind|regular\s+llms?\s+can'?t|produce\s+it\s+right\s+here|prove\s+it\s+works|get\s+(?:it|the\s+\w+)\s+to\s+open)\b/i.test(cleanU);
+        talking = !_isHeavyBuild;
         const data = _isHeavyBuild
           ? await followBuild(turnHandle, cleanU, selVoice)
           : await requestChat("live_talk", {
@@ -4468,6 +4666,9 @@
           replyTxt = replyTxt.replace(/\[[^\]]*\]\(https?:\/\/[^)]+\)/gi, "").replace(/https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)\S+/gi, "").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
         }
         if (!replyTxt && !act) throw new Error("HELM returned an empty reply.");
+        if (talking && typeof data.chat_verified === "boolean") {
+          reflectTurn(data.chat_verified === true && data.chat_ready === true && data.gpu_state === "ready", data.gpu_state);
+        }
         const shownTxt = replyTxt || "HELM returned an action.";
         osChatHistory.push({ role: "user", content: clipText(cleanU, 1400) });
         osChatHistory.push({ role: "assistant", content: clipText(shownTxt, 1400) });
@@ -4533,6 +4734,7 @@
             badge: act.source === "helm_fwsp_living_vault_explorer_weights" ? "FWSP LIVING VAULT" : "BUILT BY HELM",
             title: lastLiveGeneratedTitle,
             html: lastLiveGeneratedHtml,
+            asset_id: act.source === "helm_fwsp_living_vault_explorer_weights" ? "helm_living_vault_explorer_v2" : "",
             vault_item_id: String(act.vault_item_id || ""),
             helm_prompt: String(act.helm_self_authored_prompt || ""),
             lantern_report: act.lantern_report || data.lantern_report || null,
@@ -4578,7 +4780,9 @@
           return false;
         }
         turnHandle.turn.failed = true;
-        if (err instanceof TypeError || err.retryable) probeConnection();
+        if (talking || err.gpuState || err.retryable || err instanceof TypeError) {
+          reflectTurn(false, err.gpuState);
+        }
         updateConversationTurnReply(turnHandle, em);
         whisper.textContent = em;
         window.__helmSetSpeaking(false);
@@ -4649,7 +4853,7 @@
       if (mTrash && !/\bicon\b/.test(low)) { await runTrashAppDemo(mTrash[1].trim()); return; }
       const mRemake = low.match(/^remake\s+(?:the\s+)?(stopwatch|camera|ide|terminal)(?:\s+app)?$/);
       if (mRemake) { await runRemakeAppDemo(mRemake[1].trim()); return; }
-      if (/^(?:open\s+)?stopwatch$/.test(low)) { await launchR164Widget("helm4b_focus_stopwatch_remade_v2"); return; }
+      if (/^(?:open\s+)?stopwatch[.!?]*$/.test(low)) { await launchR164Widget("helm4b_focus_stopwatch_remade_v2"); return; }
       if (/^(?:open\s+)?(?:neural\s+)?camera$/.test(low)) { await launchR164Widget("helm4b_neural_camera_app"); return; }
       if (/^(?:open\s+)?(?:coding\s+ide|ide|terminal|console)$/.test(low)) { await launchR164Widget("helm4b_coding_ide_terminal"); return; }
       if (/^(?:lock\s+device|lock\s+screen|lock\s+phone|lock\s+laptop)$/.test(low)) { await openFaceScanModal("lock"); return; }
@@ -4866,10 +5070,6 @@
         const rpa = d.rpa || {};
         const lac = d.noetic_lacunarity || {};
 
-        if (!checking) {
-          if (d.source === "live_gpu") setConnection("live","Connected");
-          else setConnection("limited","Limited");
-        }
         srcEl.textContent = d.source === "live_gpu" && probe.measured
           ? ("LIVE BF16 GPU · " + String(probe.layers_sampled) + "/" + String(probe.layers_total) + "L · " + Number(probe.probe_ms || 0).toFixed(1) + " ms")
           : (d.source === "live_gpu" ? "LIVE GPU" : "STANDBY");
@@ -5793,15 +5993,15 @@
     }
 
     const _origOpenLiveGenerated = openLiveGeneratedAppOnStage;
-    openLiveGeneratedAppOnStage = function(title, htmlStr, trustedRole) {
+    openLiveGeneratedAppOnStage = function(title, htmlStr, trustedRole, explorerApps, stableId) {
       const t = String(title || "HELM 4B Live Visual App");
       const h = String(htmlStr || "");
-      _origOpenLiveGenerated(t, h, trustedRole);
+      _origOpenLiveGenerated(t, h, trustedRole, explorerApps);
       registerOpenApp({
-        id: "stage_app:" + t.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 40),
+        id: "stage_app:" + (stableId || t.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 40)),
         title: t,
         category: "Apps & 3D Games",
-        restore: () => { closeV5eModal(); _origOpenLiveGenerated(t, h, trustedRole); },
+        restore: () => { closeV5eModal(); _origOpenLiveGenerated(t, h, trustedRole, explorerApps); },
         close: () => { dissolveToCalm(); },
       });
     };
@@ -6070,7 +6270,19 @@
       const bPickFiles = mkEl("button", "Choose files", "padding:6px 12px;border-radius:8px;border:1px solid #38bdf8;background:rgba(14,165,233,0.26);color:#e0f2fe;font-size:12px;font-weight:700;cursor:pointer");
       const bPickFolder = mkEl("button", "Choose folder", "padding:6px 12px;border-radius:8px;border:1px solid #4ade80;background:rgba(34,197,94,0.24);color:#dcfce7;font-size:12px;font-weight:700;cursor:pointer");
       const bClassicVault = mkEl("button", "Full vault", "padding:6px 12px;border-radius:8px;border:1px solid #94a3b8;background:rgba(30,41,59,0.55);color:#f1f5f9;font-size:12px;font-weight:600;cursor:pointer");
-      bClassicVault.onclick = () => { closeV5eModal(); handleIntent("open my fwsp vault"); };
+      bClassicVault.onclick = async () => {
+        bClassicVault.disabled = true;
+        bClassicVault.textContent = "Opening…";
+        try {
+          const active = () => v5eModal.classList.contains("open") && bClassicVault.isConnected;
+          if (await openVaultExplorer("Living Vault", "", active)) closeV5eModal();
+        } catch (err) {
+          notifyWorkspace("Could not open Full vault. " + err.message);
+        } finally {
+          bClassicVault.disabled = false;
+          bClassicVault.textContent = "Full vault";
+        }
+      };
 
       const multiFileInp = document.createElement("input");
       multiFileInp.type = "file";
@@ -6127,7 +6339,9 @@
               const title = String(it.title || it.item_id);
               const name = mkEl("div", title, "font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap");
               name.title = title;
-              const meta = [it.folder, it.kind, it.byte_size && Number(it.byte_size).toLocaleString() + " B", it.resolution].filter(Boolean);
+              const meta = [it.folder, it.kind, it.byte_size && Number(it.byte_size).toLocaleString() + " B",
+                // The Vault derives its resolution hint from the filename alone.
+                !["movie", "video"].includes(it.kind) && it.resolution].filter(Boolean);
               card.append(name, mkEl("div", meta.join(" · "), "color:#a8b5c7;font-size:12px;margin:4px 0"));
               if (it.neural_uri) {
                 const uri = mkEl("div", it.neural_uri, "font:11px monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap");
@@ -6138,7 +6352,7 @@
               const isMedia = ["photo", "picture", "image", "movie", "video", "music", "audio"].includes(it.kind);
               const isApp = ["html_app", "studio_app"].includes(it.kind);
               const builtIn = String(it.item_id || "").startsWith("fwsp_builtin_");
-              if (isMedia || isApp || builtIn) {
+              if (isMedia || isApp || (builtIn && it.fwsp_catalog_asset_id)) {
                 const open = _mkOsEl("button", "vault-open", isMedia ? "Preview" : "Open");
                 open.setAttribute("aria-label", open.textContent + " " + title);
                 open.onclick = () => {
@@ -6146,8 +6360,8 @@
                   if (isMedia) {
                     openMediaStreamStage(title, it.kind, it.stream_url, it.folder);
                   } else if (builtIn) {
-                    const asset_id = it.item_id.slice("fwsp_builtin_app_".length);
-                    const type = asset_id === "os_lantern" ? "lantern_studio" : asset_id === "orbital_noetic" ? "r168_fps" : "fwsp_asset";
+                    const asset_id = it.fwsp_catalog_asset_id;
+                    const type = asset_id === "os_lantern" ? "lantern_studio" : asset_id === "helm4b_scifi_station_fps_playable" ? "r168_fps" : "fwsp_asset";
                     launchShelfItem({ ...it, id: it.item_id, asset_id, launch_type: type }, it.folder);
                   } else {
                     launchShelfItem({ ...it, id: it.item_id, launch_type: "vault_app_stage" }, it.folder);
@@ -6861,7 +7075,7 @@
       if (lt === "fwsp_asset" && item.asset_id) {
         try {
           const d = await panelJson("/api/fwsp_os/spinup/" + encodeURIComponent(item.asset_id));
-          if (d.html) openLiveGeneratedAppOnStage(title, String(d.html));
+          if (d.html) openLiveGeneratedAppOnStage(title, String(d.html), "untrusted_generated", null, item.asset_id);
           else if (d.stream_url) openMediaStreamStage(title, item.kind || "video", String(d.stream_url), item.subtitle || "");
           else throw new Error("App content missing");
         } catch (err) {
@@ -6930,16 +7144,8 @@
       }
       if (lt === "vault_app_stage" && item.item_id) {
         try {
-          const rd = await panelJson("/api/fwsp_os/vault/action", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "recall_vault_media", item_id: item.item_id }),
-          }, 45000);
-          if (!rd.data_b64) throw new Error("The vault returned no app content.");
-          const binStr = atob(String(rd.data_b64));
-          const bytes = new Uint8Array(binStr.length);
-          for (let bi = 0; bi < binStr.length; bi++) bytes[bi] = binStr.charCodeAt(bi);
-          openLiveGeneratedAppOnStage(title, new TextDecoder().decode(bytes), "untrusted_generated");
+          const app = await readSavedApp(item.item_id, 45000);
+          openLiveGeneratedAppOnStage(title, app.html, app.role, null, item.item_id);
         } catch (err) {
           showShelfError(title + " · " + err.message);
         }
@@ -7145,8 +7351,12 @@
           _shelfCardRail.querySelectorAll(".shelf-card.selected").forEach((el) => el.classList.remove("selected"));
           card.classList.add("selected");
         };
-        launch.onfocus = select;
-        card.addEventListener("click", () => launch.focus());
+        // Expanding details on focus moved Open between pointer down and click.
+        // Only a completed click on the body of the card expands the footer.
+        card.addEventListener("click", () => {
+          select();
+          launch.focus({preventScroll:true});
+        });
         card.addEventListener("dblclick", (ev) => {
           ev.preventDefault();
           launchShelfItem(item, catLabel);
@@ -7436,36 +7646,91 @@
       }
     });
 
-    // Probe a read-only capability, since public /studio/status deliberately reports disconnected.
+    // A live activity feed is independent of readiness to answer a message.
     const connection = byId("connection");
+    let statusVersion = 0;
+    let nextProbe = 0;
+    let lastVerifiedReply = 0;
+    let lastTurnFailed = false;
     let checking = false;
-    function setConnection(state, label) {
+    let slowChecks = 0;
+    function setConnection(state, label, description) {
       connection.dataset.state = state;
       byId("connectionState").textContent = label;
-      connection.title = (state === "live" ? "HELM reached the live GPU." : "Live GPU connection unconfirmed.") + " Click to check again.";
-      connection.setAttribute("aria-label",label + ". " + connection.title);
+      connection.title = description + " Select to check again.";
+      connection.setAttribute("aria-label", label + ". " + connection.title);
     }
-    async function probeConnection() {
-      if (checking || document.hidden) return;
+    function statusForFailure(code) {
+      lastVerifiedReply = 0;
+      if (!navigator.onLine) return setConnection("down", "Offline", "Your browser is offline.");
+      switch (code) {
+        case "warming": return setConnection("warming", "Loading", "The GPU model is loading.");
+        case "spend_cap_reached": return setConnection("down", "Usage limit", "Live chat has reached its usage limit.");
+        case "offline": return setConnection("down", "GPU offline", "The GPU worker is offline.");
+        case "disabled": return setConnection("limited", "Chat off", "Live chat is not enabled.");
+        case "chat_failed": return setConnection("limited", "Chat failed", "The last reply failed. Edit your message to try again.");
+        default: return setConnection("limited", "Check GPU", "HELM could not confirm the model is ready.");
+      }
+    }
+    function scheduleCheck(ms) {
+      clearTimeout(nextProbe);
+      if (!document.hidden && navigator.onLine) nextProbe = setTimeout(() => probeConnection(), ms);
+    }
+    function reflectTurn(verified, state) {
+      ++statusVersion;
+      checking = false;
+      lastTurnFailed = !verified;
+      lastVerifiedReply = verified ? Date.now() : 0;
+      if (verified && navigator.onLine) {
+        setConnection("live", "Chat live", "HELM just completed a live reply.");
+        scheduleCheck(12000);
+      } else {
+        statusForFailure(state || "chat_failed");
+        scheduleCheck(5000);
+      }
+    }
+    async function probeConnection(manual = false) {
+      if (document.hidden || (checking && !manual)) return;
+      const version = ++statusVersion;
       checking = true;
+      clearTimeout(nextProbe);
+      if (manual) setConnection("checking", "Checking…", "Checking model readiness.");
+      let ready = false;
       try {
         if (!navigator.onLine) throw new Error("Offline");
-        const result = await panelJson("/api/studio/cognitive_organs",{},17000);
-        if (!navigator.onLine) setConnection("down","Offline");
-        else if (result.ok && result.source === "live_gpu" && result.cjt_ctt && result.valve_guards) setConnection("live","Connected");
-        else setConnection("limited","Limited");
+        const result = await panelJson("/api/fwsp_os/opt1_status", {}, 10000);
+        if (version !== statusVersion) return;
+        ready = navigator.onLine && result.ok === true && result.gpu_state === "ready" &&
+          result.worker_ready === true && result.chat_ready === true;
+        if (!ready) statusForFailure(result.gpu_state);
+        else if (lastTurnFailed) setConnection("limited", "Try chat", "The GPU is ready again. Send a message to check chat.");
+        else if (lastVerifiedReply && result.chat_verified === true && Date.now() - lastVerifiedReply < 90000) {
+          setConnection("live", "Chat live", "The GPU is ready and HELM recently answered you.");
+        } else setConnection("ready", "GPU ready", "The model is loaded. Send a message to verify chat.");
       } catch (_) {
-        setConnection("down", navigator.onLine ? "Retry connection" : "Offline");
-      } finally { checking = false; }
+        if (version !== statusVersion) return;
+        lastVerifiedReply = 0;
+        setConnection("down", navigator.onLine ? "Retry" : "Offline", "Could not reach the model status service.");
+      } finally {
+        if (version === statusVersion) {
+          checking = false;
+          slowChecks = ready ? 0 : Math.min(slowChecks + 1, 4);
+          scheduleCheck(ready ? 30000 : Math.min(30000, 3000 * (2 ** (slowChecks - 1))));
+        }
+      }
     }
-    connection.onclick = () => {
-      setConnection("checking","Checking…");
-      probeConnection();
-    };
-    window.addEventListener("offline", () => setConnection("down","Offline"));
-    window.addEventListener("online", probeConnection);
-    document.addEventListener("visibilitychange",probeConnection);
-    setInterval(() => { if (!_osOrgDrawer.classList.contains("open")) probeConnection(); },90000);
+    connection.onclick = () => probeConnection(true);
+    window.addEventListener("offline", () => {
+      ++statusVersion;
+      checking = false;
+      clearTimeout(nextProbe);
+      statusForFailure("offline");
+    });
+    window.addEventListener("online", () => probeConnection(true));
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) clearTimeout(nextProbe);
+      else probeConnection(true);
+    });
     probeConnection();
 
     // Keep keyboard focus inside the frontmost surface and restore it on close.

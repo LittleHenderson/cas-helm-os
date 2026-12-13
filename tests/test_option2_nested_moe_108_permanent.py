@@ -115,7 +115,7 @@ def test_option3_launch_btn_contrast_and_honest_organs_moe_ui():
     assert ".helm-launch-btn{" in html_src
     btn_line = next(ln for ln in html_src.splitlines() if ".helm-launch-btn{" in ln)
     assert "#f8fafc" in btn_line and "#020617;" not in btn_line
-    assert "helm_os.js?v=20261213a" in html_src
+    assert "helm_os.js?v=20261213b" in html_src
     js_src = (ROOT / "helm_ui" / "static" / "helm_os.js").read_text(encoding="utf-8")
     assert "moe.moe_hot_experts_loaded ?? 0" in js_src
     assert "moe.installed_delta_brains ?? 0" in js_src

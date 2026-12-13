@@ -23,6 +23,7 @@ from collections import OrderedDict, deque
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -787,6 +788,13 @@ class Option1AlwaysOnOrchestrator:
         self.kokoro = Kokoro24x7CpuVoice(self.repo_root)
         self._fwsp_inv: Optional[Dict[str, Any]] = None
         self._fwsp_inv_rcpt: Dict[str, Any] = {}
+        self._health_lock = threading.Lock()
+        self._health_url = ""
+        self._health_expires = 0.0
+        self._last_health: Dict[str, Any] = {}
+        self._chat_lock = threading.Lock()
+        self._last_chat_ok: Optional[bool] = None
+        self._last_chat_ts = 0.0
         self._last_prewarm_ts: float = 0.0
         self._prewarm_lock = threading.Lock()
         self._prewarm_wake_ts: Deque[float] = deque()
@@ -883,6 +891,8 @@ class Option1AlwaysOnOrchestrator:
             if not isinstance(data, dict):
                 return {"ok": False, "error": "Unexpected non-object GPU gateway response."}
             return data
+        except TimeoutError:
+            return {"ok": False, "http_status": 504, "error": "GPU gateway timed out."}
         except _SHTTP.SafeHttpSizeError:
             return {"ok": False, "error": "GPU gateway response exceeded size safety ceiling."}
         except _SHTTP.SafeHttpRedirectError:
@@ -907,6 +917,112 @@ class Option1AlwaysOnOrchestrator:
                 "max_prompt_chars": self.guard.max_chars,
             },
         }
+
+    def _worker_health(self, url: str, token: str, *, refresh: bool = False) -> Dict[str, Any]:
+        """Read the worker's health without waking it, reserving spend or generating text."""
+        with self._health_lock:
+            now = time.monotonic()
+            if not refresh and self._health_url == url and now < self._health_expires:
+                return dict(self._last_health)
+            try:
+                result = self._post_json(f"{url}/status", token, {}, timeout=4.0, max_bytes=2_097_152)
+            except (OSError, ValueError):
+                result = {}
+            # Only the readiness signals may cross the public boundary. The raw
+            # status contains infrastructure identifiers and private worker data.
+            result = result if isinstance(result, dict) else {}
+            details = result.get("worker_health")
+            health = details if isinstance(details, dict) else {}
+            running = result.get("gpu_state") == "running"
+            healthy = (
+                result.get("ok") is True and running and result.get("worker_ready") is True
+                and health.get("ok", True) is True and health.get("ready") is True
+                and health.get("reachable", True) is True
+                and not health.get("error") and not health.get("loading")
+            )
+            if result.get("cap_reached") is True or result.get("http_status") == 402:
+                state = "spend_cap_reached"
+            elif result.get("ok") is not True:
+                state = "unavailable"
+            elif healthy:
+                state = "ready"
+            elif result.get("gpu_state") == "pending" or (running and health.get("loading") is True and not health.get("error")):
+                state = "warming"
+            elif result.get("gpu_state") in ("stopped", "stopping", "terminated", "shutting-down", "none"):
+                state = "offline"
+            else:
+                state = "unavailable"
+            self._last_health = {"worker_ready": healthy, "gpu_state": state}
+            self._health_url = url
+            self._health_expires = time.monotonic() + 4.0
+            return dict(self._last_health)
+
+    def record_chat_result(self, result: Dict[str, Any]) -> None:
+        """Only HTTP turns that completed in time count as evidence of chat availability."""
+        if "chat_verified" not in result or result.get("gpu_state") == "disabled":
+            return
+        with self._chat_lock:
+            self._last_chat_ok = result.get("chat_verified") is True and result.get("ok") is True
+            self._last_chat_ts = time.monotonic()
+
+    def chat_status(self, *, allow_gpu_gateway: bool) -> Dict[str, Any]:
+        """A ready worker and a recently successful chat are separate observations."""
+        mode, url, token = self._gateway_config()
+        status = {"chat_ready": False, "chat_verified": False, "worker_ready": False, "gpu_state": "disabled"}
+        if not allow_gpu_gateway or mode != "aws_autowake_gpu_gateway" or not url or not token:
+            return status
+        allowed, _ = self.spend_guard.can_spend(120.0 * 0.8048 / 3600.0)
+        if not allowed:
+            return {**status, "gpu_state": "spend_cap_reached"}
+        status.update(self._worker_health(url, token))
+        if status["gpu_state"] == "ready":
+            with self._chat_lock:
+                if self._last_chat_ok is False:
+                    # Health checks cannot clear a failed generation. A successful
+                    # new turn can, and sending a message is never disabled by this.
+                    status["gpu_state"] = "chat_failed"
+                else:
+                    status["chat_ready"] = True
+                    status["chat_verified"] = self._last_chat_ok is True and time.monotonic() - self._last_chat_ts < 90.0
+        return status
+
+    def chat_failure(self, code: int, state: str, message: str) -> Dict[str, Any]:
+        """Return a transport error, never a synthesized assistant turn."""
+        return {
+            "ok": False, "http_status": code, "error": message, "reply_text": "",
+            "chat_verified": False, "chat_ready": False, "gpu_state": state,
+            "brain_backend": "unavailable",
+            **({"retry_after_seconds": 5} if state == "warming" else {}),
+        }
+
+    def _failed_gateway_turn(self, response: Dict[str, Any], url: str, token: str) -> Dict[str, Any]:
+        status = response.get("http_status")
+        if status == 402 or response.get("cap_reached") is True:
+            return self.chat_failure(429, "spend_cap_reached", "Live chat has reached its monthly spending limit.")
+        if status == 429:
+            return self.chat_failure(429, "chat_failed", "The chat service is busy. Try again shortly.")
+        if status in (408, 504):
+            return self.chat_failure(504, "chat_failed", "The chat service timed out before returning a reply.")
+        if response.get("waking") is True or response.get("warming") is True:
+            # The gateway can also return 202/waking on a worker exception.
+            # Check the actual worker status; never replay a possibly completed turn.
+            state = self._worker_health(url, token, refresh=True)["gpu_state"]
+            if state == "warming":
+                return self.chat_failure(503, state, "HELM is starting. Try again in a few seconds.")
+            if state == "offline":
+                return self.chat_failure(503, state, "The chat worker is offline.")
+            if state == "spend_cap_reached":
+                return self.chat_failure(429, state, "Live chat has reached its monthly spending limit.")
+            if state == "ready":
+                return self.chat_failure(502, "chat_failed", "The worker is online but did not return a chat reply.")
+            return self.chat_failure(503, state, "The chat worker is unavailable. Try again shortly.")
+        if status in (401, 403):
+            return self.chat_failure(502, "chat_failed", "The chat gateway rejected this request.")
+        if status == 503:
+            return self.chat_failure(503, "unavailable", "The chat service is unavailable. Try again shortly.")
+        if response.get("ok") is True:
+            return self.chat_failure(502, "chat_failed", "The chat service returned an empty or invalid reply.")
+        return self.chat_failure(502, "chat_failed", "Could not get a reply from the chat service.")
 
     def prewarm_gpu(self) -> Dict[str, Any]:
         """Owner-gated GPU wake with atomic spend reservation & strict global hourly wake ceiling."""
@@ -936,9 +1052,9 @@ class Option1AlwaysOnOrchestrator:
             self._prewarm_wake_ts.append(now)
         res = self._post_json(f"{gw_url}/wake", gw_tok, {"source": "owner_prewarm"}, timeout=12.0)
         return {
-            "ok": bool(res.get("ok", True)),
-            "prewarmed": True,
-            "gpu_state": str(res.get("gpu_state") or ("awake" if res.get("worker_ready") else "waking")),
+            "ok": res.get("ok") is True,
+            "prewarmed": res.get("ok") is True,
+            "gpu_state": str(res.get("gpu_state") or ("awake" if res.get("worker_ready") else "unavailable")),
             "worker_ready": bool(res.get("worker_ready", False)),
             "spend_reserved_usd": round(est_wake_usd, 6),
         }
@@ -948,6 +1064,9 @@ class Option1AlwaysOnOrchestrator:
         if not ok:
             return {"ok": False, "http_status": code, "error": msg, **meta}
 
+        # The web request has a 120-second deadline. Include web/media work
+        # in the budget instead of losing long model replies after 45 seconds.
+        gateway_deadline = time.monotonic() + 115.0
         history = _clean_history(history)
         clean_u = str(utterance or "").strip()[: self.guard.max_chars]
         active_voice = sanitize_public_voice(voice) if os.environ.get("HELM_PUBLIC_MODE") == "1" else str(voice or "george").strip()[:64]
@@ -956,7 +1075,8 @@ class Option1AlwaysOnOrchestrator:
         brain_backend = "offline_fwsp_concierge"
         decided_by = "fwsp_lower_self_cpu"
         fwsp_inv_rcpt: Dict[str, Any] = {}
-        gpu_state = "asleep"
+        gpu_state = "disabled"
+        live_metadata: Dict[str, Any] = {}
         audio_b64 = ""
         audio_mime = "audio/wav"
         voice_backend = "none"
@@ -1065,6 +1185,10 @@ class Option1AlwaysOnOrchestrator:
             gw_url = ""
         _talk_resv: Dict[str, Any] = {}
         budget_ok = False
+        if gw_url and not gw_tok:
+            return self.chat_failure(503, "disabled", "Live chat authentication is not configured.")
+        if gw_url and time.monotonic() >= gateway_deadline:
+            return self.chat_failure(504, "chat_failed", "The request timed out before reaching live chat.")
         if gw_url:
             budget_ok, _talk_resv = self.spend_guard.reserve_budget(
                 reserve_seconds=120.0,
@@ -1072,135 +1196,119 @@ class Option1AlwaysOnOrchestrator:
                 wake_increment=0,
             )
 
-        if gw_url and budget_ok:
-            if mode == "aws_autowake_gpu_gateway":
-                gw_payload: Dict[str, Any] = {
-                    "text": clean_u,
-                    "voice": active_voice,
-                    "mode": req_mode,
-                    "history": (history or [])[-16:],
-                    "skip_tts": bool(defer_tts),
-                    # Only a caller that checked the owner's key says "owner"; everybody else is a visitor.
-                    "speaker": "owner" if speaker_is_owner else "visitor",
-                }
-                if isinstance(ui_screen_state, dict):
-                    gw_payload["ui_screen_state"] = ui_screen_state
-                if video_ctx:
-                    gw_payload["web_context"] = (
-                        video_ctx
-                        + "\nPlayable video cards are already attached right below your reply. "
-                        + "Verified playable YouTube video cards are attached right below your reply. "
-                        + "NEVER invent any other video IDs or URLs."
-                    )
-                elif image_res and image_res.get("ok"):
-                    img_titles = ", ".join(str(x.get("title") or "") for x in (image_res.get("images") or [])[:3])
-                    gw_payload["web_context"] = f"Verified on-screen images are already displayed for '{image_res.get('query', clean_u)}': {img_titles}."
-                if search_ctx:
-                    gw_payload["web_context"] = search_ctx
-                _gw_talk_timeout = 115.0 if req_mode in ("build_live_app", "modify_own_ui") else 45.0
-                gw_res = self._post_json(
-                    f"{gw_url}/talk",
-                    gw_tok,
-                    gw_payload,
-                    timeout=_gw_talk_timeout,
-                    max_bytes=2_097_152,
+        if gw_url and not budget_ok:
+            message = "The monthly GPU spending cap has been reached for this request."
+            return {
+                **self.chat_failure(429, "spend_cap_reached", message),
+                "brain_backend": "cpu_24x7_spend_cap_guard", "reply_text": message,
+                "monthly_spend_guard": self.spend_guard.status(), **meta,
+            }
+        if gw_url:
+            gw_payload: Dict[str, Any] = {
+                "text": clean_u,
+                "voice": active_voice,
+                "mode": req_mode,
+                "history": (history or [])[-16:],
+                "skip_tts": bool(defer_tts),
+                # Only a caller that checked the owner's key says "owner"; everybody else is a visitor.
+                "speaker": "owner" if speaker_is_owner else "visitor",
+            }
+            if isinstance(ui_screen_state, dict):
+                gw_payload["ui_screen_state"] = ui_screen_state
+            if video_ctx:
+                gw_payload["web_context"] = (
+                    video_ctx
+                    + "\nPlayable video cards are already attached right below your reply. "
+                    + "Verified playable YouTube video cards are attached right below your reply. "
+                    + "NEVER invent any other video IDs or URLs."
                 )
-                if gw_res.get("ok") and (gw_res.get("reply_text") or gw_res.get("rendered_html")):
-                    reply_text = str(gw_res.get("reply_text") or "").strip()
-                    brain_backend = str(gw_res.get("brain_backend") or "helm_4b_r146_live_gpu")
-                    decided_by = str(gw_res.get("decided_by") or "helm_4b_r146_neural_network")
-                    if isinstance(gw_res.get("fwsp_inventory_receipt"), dict):
-                        fwsp_inv_rcpt = gw_res["fwsp_inventory_receipt"]
-                    gpu_state = "awake"
-                    if gw_res.get("rendered_html"):
-                        _gw_act = gw_res.get("os_action") if isinstance(gw_res.get("os_action"), dict) else {}
-                        os_action = {
-                            "type": "render_live_app",
-                            "title": str(gw_res.get("app_title") or _gw_act.get("title") or "HELM 4B Live Visual App"),
-                            "html": str(gw_res["rendered_html"]),
-                            "source": str(_gw_act.get("source") or "higher_self:qwen3-235b-a22b"),
-                            "helm_self_authored_prompt": str(gw_res.get("helm_self_authored_prompt") or _gw_act.get("helm_self_authored_prompt") or ""),
-                            "vault_item_id": str(gw_res.get("vault_item_id") or _gw_act.get("vault_item_id") or ""),
-                            "lantern_report": gw_res.get("lantern_report") or _gw_act.get("lantern_report") or None,
-                        }
-                        if not reply_text:
-                            reply_text = f"I built {os_action['title']} for you. Click 'Click to Open {os_action['title']}' below to launch it whenever you are ready — and ask me anytime if you want me to explain how it works or upgrade anything inside it."
-                    elif isinstance(gw_res.get("os_action"), dict):
-                        gw_act = gw_res["os_action"]
-                        if gw_act.get("type") == "show_images":
-                            if gw_act.get("images"):
-                                os_action = gw_act
-                            elif not (os_action and os_action.get("type") in ("show_images", "show_videos")):
-                                if LWS is not None:
-                                    _ir2 = LWS.live_image_search(str(gw_act.get("query") or clean_u), max_results=4)
-                                    if _ir2.get("ok") and _ir2.get("images"):
-                                        os_action = {"type": "show_images", "query": _ir2.get("query") or clean_u, "images": _ir2["images"]}
-                        elif not (os_action and os_action.get("type") == "show_images" and os_action.get("images")):
-                            os_action = gw_act
-                        if os_action and os_action.get("type") == "set_voice":
-                            active_voice = str(os_action.get("kokoro_voice") or os_action.get("voice") or active_voice)
-                    if gw_res.get("audio_b64"):
-                        audio_b64 = str(gw_res["audio_b64"])
-                        audio_mime = str(gw_res.get("audio_mime") or "audio/wav")
-                        voice_backend = str(gw_res.get("voice_backend") or "voxcpm2_48khz_live_gpu")
-                    if gw_res.get("billed_seconds") is not None:
-                        self.spend_guard.reconcile_usage(
-                            reservation=_talk_resv,
-                            actual_seconds=float(gw_res["billed_seconds"]),
-                            hourly_usd=float(gw_res.get("hourly_usd", 0.8048)),
-                        )
-                elif gw_res.get("waking"):
-                    gpu_state = "waking"
-                    decided_by = "fwsp_lower_self_cpu_while_gpu_waking"
-                    inv, fwsp_inv_rcpt = self._get_fwsp_self_inventory()
-                    self.spend_guard.record_usage(elapsed_seconds=0.0, hourly_usd=0.8048, wake_increment=1)
-                    v_act = _resolve_voice_change_action(clean_u, active_voice)
-                    w_low = clean_u.lower().strip(" ?!.,")
-                    w_prev_u = [str(m.get("content") or "").strip() for m in (history or []) if isinstance(m, dict) and m.get("role") == "user" and str(m.get("content") or "").strip()]
-                    w_prev_a = [str(m.get("content") or "").strip() for m in (history or []) if isinstance(m, dict) and m.get("role") == "assistant" and str(m.get("content") or "").strip()]
-                    w_recall = bool(re.search(r"\b(what\s+did\s+i\s+(?:just\s+)?(?:say|ask|type|tell\s+you)|my\s+last\s+(?:input|message|question|prompt)|repeat\s+what\s+i|do\s+you\s+remember\s+what|what\s+were\s+we\s+talking|recall\s+(?:my|the)\s+last)\b", w_low))
-                    if v_act is not None:
-                        os_action = {**v_act, "from_fwsp_weights": "true"}
-                        if v_act.get("type") == "play_voicestudio_master":
-                            reply_text = f"Playing the pitch-verified original {v_act['label']} straight from my FWSP weights while my HELM 4B GPU finishes waking up."
-                            brain_backend = "fwsp_voicestudio_master_while_gpu_waking"
-                        else:
-                            active_voice = v_act["kokoro_voice"]
-                            reply_text = f"Done! I recalled {v_act['label']} from my FWSP neural voice weights while my HELM 4B GPU finishes waking up. How does this voice sound?"
-                            brain_backend = "fwsp_voice_switch_while_gpu_waking"
-                    elif video_res and video_res.get("ok") and video_res.get("videos") and LWS is not None:
-                        reply_text = LWS.summarize_videos_for_speech(video_res)
-                        brain_backend = "live_youtube_video_search_while_gpu_waking"
-                    elif image_res and image_res.get("ok") and image_res.get("images"):
-                        cnt_i = len(image_res["images"])
-                        iq = image_res.get("query") or clean_u
-                        first_t = str(image_res["images"][0].get("title") or iq)
-                        reply_text = f"I pulled {cnt_i} verified {'image' if cnt_i == 1 else 'images'} for {iq} right up on screen, starting with {first_t}, while my HELM 4B GPU finishes waking."
-                        brain_backend = "live_image_display_while_gpu_waking"
-                    elif w_recall:
-                        if w_prev_u:
-                            reply_text = f"Yes, I remember clearly. Right before this you said: {w_prev_u[-1][:220]}." + (f" And I replied: {w_prev_a[-1][:180]}" if w_prev_a else "")
-                        else:
-                            reply_text = "This is our first turn in this session — anything you say stays right in our active conversation memory."
-                        brain_backend = "helm_working_memory_recall_while_gpu_waking"
-                    elif search_res and search_res.get("ok") and LWS is not None:
-                        reply_text = LWS.summarize_search_for_speech(search_res)
-                        brain_backend = "live_web_search_while_gpu_waking"
-                    elif _is_fwsp_question(clean_u):
-                        reply_text = str((inv.get("fwsp") or {}).get("how_it_works") or FWSP_CANONICAL_EXPLANATION)
-                        if "Fast Weight Superposition" not in reply_text:
-                            reply_text = FWSP_CANONICAL_EXPLANATION
-                        brain_backend = "helm_fwsp_canonical_truth"
-                    elif wants_live_app and re.search(r"\b(physics|gravity|ball|bounce|simulat|collision|engine)\b", clean_u.lower() + " " + " ".join(str(m.get("content", "")) for m in (history or [])[-3:]).lower()):
-                        os_action = _build_instant_fallback_physics_app("HELM Live Physics Engine")
-                        reply_text = "I launched a live interactive physics engine right on your screen while my HELM 4B GPU finishes waking up! Tap anywhere to drop new spheres or slide gravity."
-                        brain_backend = "helm_instant_stage_while_gpu_waking"
-                    else:
-                        reply_text = "My GPU brain is finishing a quick wake cycle right now — give me a few seconds and send that again."
-                        brain_backend = "autowake_warming_gpu"
+            elif image_res and image_res.get("ok"):
+                img_titles = ", ".join(str(x.get("title") or "") for x in (image_res.get("images") or [])[:3])
+                gw_payload["web_context"] = f"Verified on-screen images are already displayed for '{image_res.get('query', clean_u)}': {img_titles}."
+            if search_ctx:
+                gw_payload["web_context"] = search_ctx
+            remaining = gateway_deadline - time.monotonic()
+            if remaining <= 0:
+                return self.chat_failure(504, "chat_failed", "The request timed out before reaching live chat.")
+            try:
+                gw_res = self._post_json(
+                    f"{gw_url}/talk", gw_tok, gw_payload,
+                    timeout=remaining, max_bytes=6_291_456,
+                )
+            except TimeoutError:
+                gw_res = {"ok": False, "http_status": 504}
+            except (OSError, ValueError):
+                gw_res = {"ok": False}
+            gw_res = gw_res if isinstance(gw_res, dict) else {}
+            reply_text = next((
+                gw_res[k].strip() for k in ("reply_text", "reply", "text")
+                if isinstance(gw_res.get(k), str) and gw_res[k].strip()
+            ), "")
+            markup = gw_res.get("rendered_html")
+            has_app = isinstance(markup, str) and bool(markup.strip())
+            if (
+                gw_res.get("ok") is not True or gw_res.get("waking") or gw_res.get("warming")
+                or gw_res.get("error") or gw_res.get("cap_reached") or gw_res.get("http_status") not in (None, 200)
+                or gw_res.get("chat_verified") is False or gw_res.get("fallback") is True
+                or gw_res.get("brain_backend") in ("offline_fwsp_concierge", "autowake_warming_gpu", "cpu_24x7_no_gpu_gateway")
+                or not (reply_text or has_app)
+            ):
+                return self._failed_gateway_turn(gw_res, gw_url, gw_tok)
+            brain_backend = str(gw_res.get("brain_backend") or "live_gateway")
+            decided_by = str(gw_res.get("decided_by") or "live_gateway")
+            for key in ("active_grade", "gen_ms"):
+                value = gw_res.get(key)
+                if type(value) in (int, float) and 0 <= value < math.inf:
+                    live_metadata[key] = value
+            if isinstance(gw_res.get("active_model_id"), str):
+                live_metadata["active_model_id"] = gw_res["active_model_id"]
+            if isinstance(gw_res.get("fwsp_inventory_receipt"), dict):
+                fwsp_inv_rcpt = gw_res["fwsp_inventory_receipt"]
+            gpu_state = "ready"
+            if has_app:
+                _gw_act = gw_res.get("os_action") if isinstance(gw_res.get("os_action"), dict) else {}
+                os_action = {
+                    "type": "render_live_app",
+                    "title": str(gw_res.get("app_title") or _gw_act.get("title") or "HELM app"),
+                    "html": str(gw_res["rendered_html"]),
+                    "source": str(_gw_act.get("source") or brain_backend),
+                    "helm_self_authored_prompt": str(gw_res.get("helm_self_authored_prompt") or _gw_act.get("helm_self_authored_prompt") or ""),
+                    "vault_item_id": str(gw_res.get("vault_item_id") or _gw_act.get("vault_item_id") or ""),
+                    "lantern_report": gw_res.get("lantern_report") or _gw_act.get("lantern_report") or None,
+                }
+                if not reply_text:
+                    reply_text = "Your app is ready to open."
+            elif isinstance(gw_res.get("os_action"), dict):
+                gw_act = gw_res["os_action"]
+                if gw_act.get("type") == "show_images":
+                    if gw_act.get("images"):
+                        os_action = gw_act
+                    elif not (os_action and os_action.get("type") in ("show_images", "show_videos")):
+                        if LWS is not None:
+                            _ir2 = LWS.live_image_search(str(gw_act.get("query") or clean_u), max_results=4)
+                            if _ir2.get("ok") and _ir2.get("images"):
+                                os_action = {"type": "show_images", "query": _ir2.get("query") or clean_u, "images": _ir2["images"]}
+                elif not (os_action and os_action.get("type") == "show_images" and os_action.get("images")):
+                    os_action = gw_act
+                if os_action and os_action.get("type") == "set_voice":
+                    active_voice = str(os_action.get("kokoro_voice") or os_action.get("voice") or active_voice)
+            if gw_res.get("audio_b64"):
+                audio_b64 = str(gw_res["audio_b64"])
+                audio_mime = str(gw_res.get("audio_mime") or "audio/wav")
+                voice_backend = str(gw_res.get("voice_backend") or "live_gateway")
+            # Retain the conservative reservation when metering is missing or malformed.
+            billed = gw_res.get("billed_seconds")
+            rate = gw_res.get("hourly_usd", 0.8048)
+            if type(billed) in (float, int) and type(rate) in (float, int) and 0 <= billed < math.inf and 0 < rate < math.inf:
+                self.spend_guard.reconcile_usage(
+                    reservation=_talk_resv, actual_seconds=billed, hourly_usd=rate,
+                )
 
-        # 4. GROUNDED 24/7 CPU FALLBACKS (recalled from FWSP Self-Inventory Cartridge when GPU is offline/asleep!)
-        if not reply_text:
+        # Standalone sandbox features. Never treat a failed /talk as a new
+        # request to generate a local answer, app or synthetic restart notice.
+        if not gw_url:
+            if allow_gpu_gateway is True:
+                return self.chat_failure(503, "disabled", "Live chat is not configured here.")
             inv, fwsp_inv_rcpt = self._get_fwsp_self_inventory()
             low = clean_u.lower().strip(" ?!.,")
             v_act = _resolve_voice_change_action(clean_u, active_voice)
@@ -1247,28 +1355,9 @@ class Option1AlwaysOnOrchestrator:
                 os_action = _build_instant_fallback_physics_app("HELM Live Interactive Simulation")
                 reply_text = "I launched a live interactive physics simulation right on your screen! Tap anywhere to spawn bodies and test gravity and collisions."
                 brain_backend = "helm_instant_stage_cpu"
-            elif gw_url and not budget_ok:
-                reply_text = (
-                    "Hello! I hear you clearly via my twenty four seven CPU voice. This month's live GPU cap "
-                    "has been reached, so I am running safely at zero extra GPU cost. You can still search the live web, "
-                    "switch voices from my FWSP weights, play Orbital Noetic, or inspect live storage and battery right now."
-                )
-                brain_backend = "cpu_24x7_spend_cap_guard"
-            elif not gw_url:
-                # No GPU gateway is configured or allowed for this listener. The budget was never consulted, so
-                # the spend cap is not the reason, and no GPU is waking or restarting either: say what is true.
-                reply_text = (
-                    "Hello! I hear you clearly via my twenty four seven CPU voice. My live GPU brain is not connected "
-                    "here, so I cannot reason through new questions right now. You can still search the live web, "
-                    "switch voices from my FWSP weights, play Orbital Noetic, or inspect live storage and battery right now."
-                )
-                brain_backend = "cpu_24x7_no_gpu_gateway"
-            elif low in ("hi", "hello", "hey", "yo", "sup", "test", "testing") or any(w in low for w in ("hear me", "hello", "hey helm", "hi helm", "are you there", "are you listening", "talk to me", "mic check")):
-                reply_text = "I'm here. My GPU brain is syncing up — what's on your mind?"
-            elif any(w in low for w in ("who are you", "what are you")):
-                reply_text = "I'm HELM — Wakil's AI Operating System built on CAS and Fast Weight Superposition."
             else:
-                reply_text = "My GPU brain is finishing a momentary restart right now — give me a few seconds and send that again."
+                reply_text = "Live chat is not connected here. Voice controls and saved apps are still available."
+                brain_backend = "cpu_24x7_no_gpu_gateway"
 
         # Bulletproof rescue: strip ANY raw <HELM_ACTION...> tag AND auto-execute unfulfilled search/image promises!
         if reply_text and "<HELM_ACTION" in reply_text.upper():
@@ -1321,6 +1410,8 @@ class Option1AlwaysOnOrchestrator:
             reply_text = "I have a live neural studio voice system stored directly in my FWSP weights. Tell me which voice you want — British male George, deep American male Michael, warm female Heart, Bella, Nova, or Calm — and I will switch right away."
 
         _cloned_masters = {"wakil_master", "wakil", "orig_wakil_master", "quay2_master", "quay2", "orig_quay2_master", "quay_master", "quay", "orig_quay_master"}
+        if gw_url and not reply_text.strip() and not has_app:
+            return self.chat_failure(502, "chat_failed", "The chat service returned no usable reply.")
         if not defer_tts and not audio_b64 and str(active_voice or "").strip().lower() not in _cloned_masters:
             spoken = _clean_text_for_speech(reply_text, max_chars=1200)
             ks = self.kokoro.synthesize(spoken, voice=active_voice)
@@ -1335,6 +1426,8 @@ class Option1AlwaysOnOrchestrator:
             "fwsp_inventory_receipt": fwsp_inv_rcpt,
             "voice_backend": voice_backend, "active_voice": active_voice,
             "gpu_state": gpu_state, "os_action": os_action,
+            "chat_ready": gpu_state == "ready", "chat_verified": gpu_state == "ready",
+            **live_metadata,
             "audio_b64": audio_b64, "audio_mime": audio_mime,
             "monthly_spend_guard": self.spend_guard.status(), **meta,
         }

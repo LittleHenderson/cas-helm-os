@@ -76,7 +76,7 @@ def test_upgrades_1_to_4_frontend_and_routes_zero_innerhtml() -> None:
     js_src = (ROOT / "helm_ui" / "static" / "helm_os.js").read_text(encoding="utf-8")
     srv_src = (ROOT / "helm_ui" / "server.py").read_text(encoding="utf-8")
 
-    assert "helm_os.js?v=20261213a" in html_src
+    assert "helm_os.js?v=20261213b" in html_src
     assert re.findall(r"\.(?:innerHTML|outerHTML)\s*=", js_src) == []
 
     # Upgrade 1: high-contrast luminous buttons on interactive modals

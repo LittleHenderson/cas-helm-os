@@ -5211,9 +5211,14 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         return peer[:64]
 
     @app.get("/api/fwsp_os/opt1_status")
-    def api_fwsp_os_opt1_status():
-        """Option 1 Always-On 24/7 CPU Voice + Auto-Wake Scale-to-Zero GPU status & monthly spend guard."""
-        return JSONResponse(_get_opt1_orch().status(), headers={"Cache-Control": "no-store"})
+    def api_fwsp_os_opt1_status(request: Request):
+        """Use the same chat permission as /live_talk and never call /wake for health checks."""
+        orch = _get_opt1_orch()
+        allowed = (
+            os.environ.get("HELM_PUBLIC_MODE") != "1" or _is_owner_request(request)
+            or os.environ.get("HELM_PUBLIC_GPU_TALK_ENABLED") == "1"
+        )
+        return JSONResponse({**orch.status(), **orch.chat_status(allow_gpu_gateway=allowed)}, headers={"Cache-Control": "no-store"})
 
     @app.post("/api/fwsp_os/prewarm", dependencies=[Depends(_require_sandbox_session)])
     async def api_fwsp_os_prewarm(request: Request):
@@ -5416,8 +5421,12 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 speaker_is_owner=(os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request),
             )
         except asyncio.TimeoutError:
-            return JSONResponse({"ok": False, "error": "Talk request timed out safely."}, status_code=504, headers={"Cache-Control": "no-store"})
-        return JSONResponse(res, status_code=int(res.get("http_status", 200)), headers={"Cache-Control": "no-store"})
+            res = orch.chat_failure(504, "chat_failed", "Live chat timed out before returning a reply.")
+        orch.record_chat_result(res)
+        headers = {"Cache-Control": "no-store"}
+        if res.get("retry_after_seconds"):
+            headers["Retry-After"] = str(res["retry_after_seconds"])
+        return JSONResponse(res, status_code=int(res.get("http_status", 200)), headers=headers)
 
 
     @app.post("/api/fwsp_os/speak", dependencies=[Depends(_require_sandbox_session)])
@@ -6116,6 +6125,20 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         return JSONResponse({"source": "local_app_runner", **res}, headers={"Cache-Control": "no-store"})
 
     # --- Upgrade 3: Universal Vault Explorer Live Inventory Route ---
+    @app.get("/api/fwsp_os/vault/explorer-ui")
+    def api_fwsp_os_explorer_ui():
+        """Static launch shell only. Never include a user's Vault or worker-provided markup."""
+        from helm_ui.explorer_shell import APP_IDS, BUILTINS, DEFAULT_FOLDERS, MEDIA_IDS, TEMPLATE
+
+        return JSONResponse({
+            "ok": True,
+            "template": TEMPLATE,
+            "folders": list(DEFAULT_FOLDERS),
+            "apps": APP_IDS,
+            "media": MEDIA_IDS,
+            "builtins": BUILTINS,
+        }, headers={"Cache-Control": "no-store"})
+
     @app.get("/api/fwsp_os/vault/inventory", dependencies=[Depends(_require_owner_auth)])
     async def api_fwsp_os_vault_inventory(limit: int = 80):
         import asyncio
@@ -6139,6 +6162,11 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
             items = await asyncio.to_thread(_local_inventory)
             source = "local_app_runner"
+        from helm_ui.explorer_shell import APP_IDS
+        items = [
+            {**item, "fwsp_catalog_asset_id": APP_IDS.get(str(item.get("item_id") or ""), "")}
+            for item in items if isinstance(item, dict)
+        ]
         return JSONResponse({"ok": True, "source": source, "count": len(items), "items": items}, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/fwsp_os/moe/status")
