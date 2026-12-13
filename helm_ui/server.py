@@ -6902,10 +6902,15 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 {"id": "cloud_vms", "label": "Cloud VMs", "items": cloud_vms},
             ]
             prov_counts: Dict[str, int] = {"solo_helm": 0, "helm_cobuild": 0, "helm_runtime": 0, "council_design": 0, "os_engineered": 0}
+            # Release metadata belongs to the served workspace, independently of stored asset claims.
+            from helm_ui.release_attribution import classify_workspace_release
+            ledger = json.loads(Path(__file__).with_name("release_attribution.json").read_bytes())
+            assisted_ids = frozenset(ledger["assisted_ids"])
             for cat_obj in categories:
                 cid = str(cat_obj["id"])
                 for it_obj in cat_obj["items"]:
                     _annotate_shelf_provenance(it_obj, cid)
+                    classify_workspace_release(it_obj, cid, assisted_ids)
                     t_key = str(it_obj.get("authorship_tier") or "os_engineered")
                     prov_counts[t_key] = prov_counts.get(t_key, 0) + 1
             total = sum(len(c["items"]) for c in categories)

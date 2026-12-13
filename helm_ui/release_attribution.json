@@ -1,0 +1,91 @@
+{
+  "assisted_ids": [
+    "app:lantern_studio",
+    "cart:living_vault_explorer",
+    "fwsp:app_r153_arcade_game",
+    "fwsp:app_r153_gravity_lab",
+    "fwsp:app_r153_pelican_bike",
+    "fwsp:app_w_01_pomodoro_timer",
+    "fwsp:app_w_02_tip_splitter",
+    "fwsp:app_w_03_habit_checklist",
+    "fwsp:app_w_04_budget_tracker",
+    "fwsp:app_w_05_countdown_clock",
+    "fwsp:app_w_06_habit_checklist",
+    "fwsp:app_w_07_calculator",
+    "fwsp:app_w_08_habit_checklist",
+    "fwsp:app_w_09_timer",
+    "fwsp:app_w_10_budget_tracker",
+    "fwsp:fwsp_live_learned_app_14",
+    "fwsp:game_brick_breaker",
+    "fwsp:game_memory_match",
+    "fwsp:game_snake",
+    "fwsp:os_browser",
+    "fwsp:os_budget",
+    "fwsp:os_calculator",
+    "fwsp:os_calendar",
+    "fwsp:os_calm_orb",
+    "fwsp:os_camera",
+    "fwsp:os_clock",
+    "fwsp:os_code_ide",
+    "fwsp:os_draw",
+    "fwsp:os_family_guard",
+    "fwsp:os_files",
+    "fwsp:os_messages",
+    "fwsp:os_music",
+    "fwsp:os_notes",
+    "fwsp:os_phone",
+    "fwsp:os_photos",
+    "fwsp:os_streaming_hub",
+    "fwsp:os_study",
+    "fwsp:os_terminal",
+    "fwsp:os_video_player",
+    "fwsp:os_weather",
+    "game:orbital_noetic_fps",
+    "orch:optimal_choice_rpa_cube",
+    "squad:fullstack_build_execution",
+    "squad:fullstack_redteam_lantern",
+    "vault_app:vault_apps_3d_games_aether_drift_3a66be7f",
+    "vault_app:vault_apps_3d_games_beatforge_54637ad6",
+    "vault_app:vault_apps_3d_games_beatforge_studio_09404cca",
+    "vault_app:vault_apps_3d_games_cas_v7_4_noetic_state_engine_4062bc4e",
+    "vault_app:vault_apps_3d_games_fractal_odyssey_studio_4575e27c",
+    "vault_app:vault_apps_3d_games_fractal_odyssey_studio_4baece67",
+    "vault_app:vault_apps_3d_games_fractal_odyssey_studio_7ee9c773",
+    "vault_app:vault_apps_3d_games_fractal_odyssey_studio_ad26aeda",
+    "vault_app:vault_apps_3d_games_fractal_odyssey_studio_cbc396fc",
+    "vault_app:vault_apps_3d_games_fractal_odyssey_studio_febadf6e",
+    "vault_app:vault_apps_3d_games_neon_synthbeat_rhythm_trainer_29a298e4",
+    "vault_app:vault_apps_3d_games_neon_synthwave_rhythm_trainer_31f51922",
+    "vault_app:vault_apps_3d_games_neural_particle_flock_fluid_resonance_lab_d1a08ff2",
+    "vault_app:vault_apps_3d_games_resonant_fields_a_quantum_of_motion_472acd19",
+    "vault_app:vault_apps_3d_games_solar_nexus_the_gravity_observatory_6ed70aef"
+  ],
+  "served_release": "e9579b9ce72c815afcd33631b913254065ba7ab6",
+  "assistance": "Astra workspace UI, implementation and repairs by coding agents, including shared host controls. Original stored assets may have different authors. Exact edits are recorded in Git.",
+  "changes": "502f155d4c8bffac8e5acf77941177f38f2adf89",
+  "classifier": {
+    "sha256": "8f3ffa394202c4045cc407be30ad5eb6e7d1680720cafa904af8fb6df61985b7",
+    "author": "HELM Lower Self",
+    "model": "Qwen/Qwen3-8B",
+    "mentoring": "HELM Senior Council attribution lesson during development. Astra provided requirements, evaluation, infrastructure and bindings.",
+    "external_edits_to_classifier": 0,
+    "history": [
+      {
+        "sha256": "41edba5be875a84570f4b851cf9a42456a0c3dcbd4aba8d515bfa3c0f7ae9e50",
+        "request_id": "4dca91ff-4aaf-4cac-b5c2-f2a45d2c2cbe"
+      },
+      {
+        "sha256": "b9cc676340a461a3e81187e54fc6d3c7ee874bd5a089336744cfeac994b042ba",
+        "request_id": "88824c64-e623-4c78-996d-753764195216"
+      },
+      {
+        "sha256": "839b2959094d4f2d5614b7c917b8ad2ed998e41c4882b6fef800e35fcec304ac",
+        "request_id": "8c2795a8-50cf-4035-8458-3a02a7833e68"
+      },
+      {
+        "sha256": "8f3ffa394202c4045cc407be30ad5eb6e7d1680720cafa904af8fb6df61985b7",
+        "request_id": "67b43e3c-78c1-4cbe-a3ab-f95616d5b2cc"
+      }
+    ]
+  }
+}

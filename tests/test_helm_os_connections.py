@@ -103,7 +103,12 @@ def test_shelf_merges_app_metadata_and_media_with_partial_sources(worker, monkey
     assert len(previews) == 3 and all(row["status"] == "PREVIEW" for row in previews)
     assert sum(row.get("item_id") == "app_timer" for row in rows) == 1
     indexed = {row["item_id"]: row for row in rows if row.get("item_id")}
-    assert indexed["app_timer"]["authorship_tier"] == "solo_helm"
+    assert indexed["app_timer"]["authorship_tier"] == "unverified"
+    assert indexed["app_timer"]["external_code_edits"] is None
+    assert body["provenance_counts"]["solo_helm"] == 0
+    assert not any(row.get("authorship_tier") == "solo_helm" for row in rows)
+    assert all(row["authorship_label"] == "Astra Engineering" for row in rows
+               if row["id"] == "cart:living_vault_explorer")
     assert [indexed[x]["kind"] for x in ("photo_one", "song_one", "movie_one")] == ["picture", "music", "movie"]
     for key in ("book_one", "zip_one"):
         assert indexed[key]["launch_type"] == "vault_file"

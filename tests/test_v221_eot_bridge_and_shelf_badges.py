@@ -204,7 +204,7 @@ def test_v221_telemetry_keys_shelf_badges_and_zero_innerhtml():
     assert '"eot_byte_bridge_v221"' in srv_src
     assert "/api/fwsp_os/eot_bridge/status" in srv_src
     assert "_annotate_shelf_provenance" in srv_src
-    assert "SOLO HELM · 0 EDITS" in srv_src
+    assert "classify_workspace_release(it_obj, cid, assisted_ids)" in srv_src
     assert "OS ENGINEERS · NOT HELM" in srv_src
 
     js_src = (REPO_ROOT / "helm_ui" / "static" / "helm_os.js").read_text(encoding="utf-8")
@@ -258,8 +258,8 @@ def test_prompt_bar_fps_counter_not_hijacked_by_3d_fps_shortcut():
     assert ".innerHTML" not in js_src
 
 
-def test_app_launch_card_no_undefined_morph_and_solo_lower_self_badge():
-    """Confirm attachAppLaunchCardToTurn never references undefined morph and lower_self Vault apps badge as solo_helm."""
+def test_app_launch_card_and_served_release_provenance():
+    """Verify classification of this release, including legacy claims and missing IDs."""
     from pathlib import Path as _Path
     _root = _Path(__file__).resolve().parent.parent
     js_src = (_root / "helm_ui" / "static" / "helm_os.js").read_text(encoding="utf-8")
@@ -268,4 +268,23 @@ def test_app_launch_card_no_undefined_morph_and_solo_lower_self_badge():
     assert p_start >= 0 and p_end > p_start
     assert "morph.active" not in js_src[p_start:p_end]
     srv_src = (_root / "helm_ui" / "server.py").read_text(encoding="utf-8")
-    assert '_item_author.startswith("lower_self:")' in srv_src
+    import json
+    import hashlib
+    from helm_ui.release_attribution import classify_workspace_release
+    ledger = json.loads((_root / "helm_ui" / "release_attribution.json").read_bytes())
+    raw = (_root / "helm_ui" / "release_attribution.py").read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == ledger["classifier"]["sha256"]
+    known = set(ledger["assisted_ids"])
+    assert len(known) == 59
+    for key in known:
+        row = {"id": key, "authorship_tier": "solo_helm", "human_code_edits": 0}
+        classify_workspace_release(row, "apps_games", known)
+        assert row["authorship_tier"] == "os_engineered" and row["external_code_edits"]
+        assert row["human_code_edits"] is None
+    for category in ("apps_games", "fwsp_cartridges"):
+        row = {"authorship_tier": "solo_helm", "author": "lower_self:test"}
+        classify_workspace_release(row, category, known)
+        assert row["authorship_tier"] == "unverified" and row["external_code_edits"] is None
+    unrelated = {"authorship_tier": "helm_runtime"}
+    classify_workspace_release(unrelated, "quiet_slot_capsules", known)
+    assert unrelated == {"authorship_tier": "helm_runtime"}
