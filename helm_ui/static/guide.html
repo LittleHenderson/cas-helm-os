@@ -1,863 +1,194 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" id="themecolor" content="#F5F4EF">
-<meta name="color-scheme" content="light dark">
-<title>How to use HELM OS — Interactive Movie Guide</title>
-<style>
-/* =========================================================================
-   HELM OS INTERACTIVE LEARNER GUIDE (Inspired by Lantern /guide)
-   ========================================================================= */
-:root {
-  --bg: #F5F4EF;
-  --surface: #FFFFFF;
-  --sunken: #ECEAE2;
-  --hover: rgba(21, 24, 28, 0.06);
-  --line: rgba(21, 24, 28, 0.09);
-  --line-2: rgba(21, 24, 28, 0.16);
-  --ink: #15181C;
-  --ink-2: #363D47;
-  --muted: #616A76;
-  --primary: #15181C;
-  --on-primary: #FFFFFF;
-  --accent: #0B5F5A;
-  --accent-soft: #E1F3F0;
-  --accent-ink: #084B47;
-  --good-soft: #DCF6E8;
-  --good-ink: #0B6A3E;
-  --warn-soft: #FFF1D6;
-  --warn-ink: #8A4A00;
-  --crit-soft: #FDE4E4;
-  --crit-ink: #A61C1C;
-  --do-ink: #7A3E00;
-  --do-bg: #FFF1D6;
-  --do-glow: rgba(242, 150, 40, 0.85);
-  --info-bg: #E9EDFB;
-  --info-ink: #1A2A6B;
-  --info-line: #B9C3EE;
-  --gold: #F29628;
-  --cobalt: #2B6CE0;
-  --emerald: #199465;
-  --crimson: #D13A3A;
-  --shadow-1: 0 2px 10px rgba(15, 20, 30, 0.06);
-  --shadow-3: 0 14px 36px rgba(15, 20, 30, 0.18);
-  --font: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --display: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --mono: "JetBrains Mono", "SF Mono", "Cascadia Code", ui-monospace, monospace;
-}
-
-:root[data-theme="dark"] {
-  --bg: #0B0D11;
-  --surface: #13171F;
-  --sunken: #1A202B;
-  --hover: rgba(242, 240, 234, 0.08);
-  --line: rgba(242, 240, 234, 0.09);
-  --line-2: rgba(242, 240, 234, 0.18);
-  --ink: #F2F0EA;
-  --ink-2: #C9CFD8;
-  --muted: #8E97A6;
-  --primary: #F2F0EA;
-  --on-primary: #111419;
-  --accent: #34C38F;
-  --accent-soft: rgba(52, 195, 143, 0.15);
-  --accent-ink: #5CE0AE;
-  --good-soft: rgba(52, 195, 143, 0.18);
-  --good-ink: #5CE0AE;
-  --warn-soft: rgba(229, 154, 60, 0.2);
-  --warn-ink: #FFC77D;
-  --crit-soft: rgba(228, 88, 88, 0.2);
-  --crit-ink: #FF8E8E;
-  --do-ink: #FFC77D;
-  --do-bg: #3A2A12;
-  --do-glow: rgba(255, 184, 92, 0.78);
-  --info-bg: #17213F;
-  --info-ink: #DCE4FF;
-  --info-line: #34437A;
-  --gold: #FFB04A;
-  --cobalt: #5299F8;
-  --emerald: #34C38F;
-  --crimson: #E45858;
-  --shadow-1: 0 2px 12px rgba(0, 0, 0, 0.35);
-  --shadow-3: 0 18px 44px rgba(0, 0, 0, 0.55);
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font: 400 15.5px/1.6 var(--font);
-  -webkit-font-smoothing: antialiased;
-}
-
-/* TOP HEADER */
-header.top {
-  position: sticky;
-  top: 0;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 60px;
-  padding: 0 22px;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
-}
-header.top a.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: var(--ink);
-  font: 700 16px var(--display);
-  letter-spacing: -0.02em;
-  min-height: 44px;
-}
-.brand-mark {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: #141820;
-  display: grid;
-  place-items: center;
-  box-shadow: inset 0 0 0 2px var(--gold);
-  color: var(--gold);
-  font: 700 13px var(--mono);
-}
-.brand-sub {
-  font: 600 11.5px var(--mono);
-  color: var(--muted);
-  background: var(--sunken);
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-header.top .spacer { flex: 1; }
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 0 16px;
-  border-radius: 10px;
-  border: 1px solid var(--line-2);
-  background: var(--surface);
-  color: var(--ink);
-  font: 600 14px var(--font);
-  text-decoration: none;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, transform 0.1s;
-}
-.btn:hover { background: var(--hover); border-color: var(--muted); }
-.btn.primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
-.btn.primary:hover { opacity: 0.9; }
-.btn.active { border-color: var(--gold); color: var(--do-ink); background: var(--do-bg); }
-.iconbtn {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  border: 1px solid var(--line-2);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 16px;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-}
-.iconbtn:hover { background: var(--hover); }
-
-/* MAIN CONTENT */
-main.guide {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 34px 22px 84px;
-  overflow-x: clip;
-}
-.guide h1 {
-  font: 750 36px/1.15 var(--display);
-  letter-spacing: -0.03em;
-  margin: 0 0 12px;
-}
-.guide .lede {
-  font-size: 17px;
-  line-height: 1.62;
-  color: var(--ink-2);
-  margin: 0 0 20px;
-  max-width: 720px;
-}
-.heroacts { display: flex; gap: 10px; flex-wrap: wrap; }
-.heroacts .btn { min-height: 44px; padding: 0 18px; font-size: 14.5px; }
-
-/* GLOWING GOLD ACTION CUES & BLUE CALLOUTS (LANTERN SIGNATURE) */
-.do {
-  color: var(--do-ink);
-  background: var(--do-bg);
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 6px;
-  white-space: nowrap;
-  animation: glow 2.6s ease-in-out infinite;
-}
-@keyframes glow {
-  0%, 100% { text-shadow: 0 0 0 rgba(242, 150, 40, 0); box-shadow: 0 0 0 0 rgba(242, 150, 40, 0); }
-  50% { text-shadow: 0 0 10px var(--do-glow); box-shadow: 0 0 14px 2px var(--do-glow); }
-}
-.info {
-  background: var(--info-bg);
-  color: var(--info-ink);
-  border: 1px solid var(--info-line);
-  border-radius: 11px;
-  padding: 13px 15px;
-  margin: 14px 0 0;
-  line-height: 1.58;
-  font-size: 14.5px;
-}
-.info b { color: var(--info-ink); }
-.info .k { display: block; font-weight: 750; margin-bottom: 3px; }
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  align-items: center;
-  padding: 12px 15px;
-  border: 1px solid var(--line-2);
-  border-radius: 12px;
-  background: var(--surface);
-  margin: 24px 0 8px;
-  font-size: 14px;
-  color: var(--ink-2);
-}
-.legend .sep { color: var(--muted); }
-.legend .bluekey {
-  background: var(--info-bg);
-  color: var(--info-ink);
-  border: 1px solid var(--info-line);
-  border-radius: 6px;
-  padding: 1px 7px;
-  font-weight: 600;
-}
-
-.toc {
-  margin: 18px 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
-  gap: 4px 16px;
-}
-.toc a {
-  display: flex;
-  align-items: center;
-  min-height: 40px;
-  color: var(--accent-ink);
-  font-weight: 600;
-  font-size: 14px;
-  text-decoration: none;
-  border-radius: 8px;
-  padding: 4px 8px;
-}
-.toc a:hover, .toc a:focus-visible { background: var(--hover); text-decoration: underline; }
-
-/* SECTIONS */
-.gsec { margin: 56px 0 0; scroll-margin-top: 76px; }
-.gsec h2 { font: 700 23px/1.25 var(--display); letter-spacing: -0.02em; margin: 0 0 6px; }
-.gsec .num {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  font: 700 14px var(--font);
-  margin-right: 9px;
-  vertical-align: 2px;
-}
-.gsec .why { color: var(--muted); margin: 0 0 14px; font-size: 15px; }
-ol.steps {
-  margin: 16px 0 0;
-  padding: 0 0 0 24px;
-  font-size: 15px;
-  line-height: 1.75;
-  color: var(--ink-2);
-}
-ol.steps li { margin: 0 0 8px; padding-left: 4px; }
-ol.steps li::marker { font-weight: 700; color: var(--ink); }
-
-/* =========================================================================
-   MOVIE-LIKE INTERACTIVE DEMO PLAYER (.player / .stage / .world / .cursor)
-   ========================================================================= */
-.player {
-  margin: 8px 0 0;
-  border: 1px solid var(--line-2);
-  border-radius: 16px;
-  background: var(--surface);
-  padding: 13px;
-  box-shadow: var(--shadow-1);
-}
-.player .vhead {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0 2px 10px;
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.player .vlabel { font-weight: 650; color: var(--ink-2); }
-.stagewrap {
-  overflow-x: auto;
-  overflow-y: hidden;
-  border-radius: 12px;
-  -webkit-overflow-scrolling: touch;
-}
-.stagewrap:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-.stage {
-  position: relative;
-  width: 640px;
-  height: 360px;
-  margin: 0 auto;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #0B0E14;
-  border: 1px solid var(--line-2);
-  flex: none;
-  color: #F2F0EA;
-}
-.stage.lightmock { background: #F4F2EC; color: #15181C; }
-.world {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 640px;
-  height: 360px;
-  transform-origin: 0 0;
-  transition: transform 0.85s cubic-bezier(0.32, 0.08, 0.24, 1);
-}
-
-/* Mock HELM Cockpit elements inside the 640x360 movie stage */
-.m {
-  position: absolute;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  overflow: hidden;
-  white-space: nowrap;
-  font: 500 11px/1.3 var(--font);
-  color: #CFD5DF;
-  transition: opacity 0.45s ease, background-color 0.45s ease, color 0.45s ease, box-shadow 0.45s ease, border-color 0.45s ease, transform 0.45s ease;
-}
-.m.off { opacity: 0; pointer-events: none; }
-.m.hl {
-  box-shadow: 0 0 0 3px var(--gold), 0 0 18px 4px rgba(242, 150, 40, 0.62);
-  z-index: 6;
-}
-.m-bar { background: #12161E; border-bottom: 1px solid rgba(255, 255, 255, 0.09); }
-.m-logo { font: 700 12.5px var(--display); color: #F2F0EA; }
-.m-logo::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #34C38F; box-shadow: 0 0 8px #34C38F; flex: none; }
-.m-pill {
-  justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #1A202B;
-  border-radius: 999px;
-  padding: 0 8px;
-  font: 600 10px var(--font);
-  color: #C7CED9;
-}
-.m-pill.on { border-color: #E59A3C; background: rgba(229, 154, 60, 0.18); color: #FFD294; }
-.m-pill.ok { border-color: #34C38F; background: rgba(52, 195, 143, 0.16); color: #6EE7B7; }
-.m-pill.bad { border-color: #E45858; background: rgba(228, 88, 88, 0.22); color: #FCA5A5; }
-.m-pill.info { border-color: #5299F8; background: rgba(82, 153, 248, 0.18); color: #93C5FD; }
-
-.m-pane { background: #10141C; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; }
-.m-card {
-  background: #161B25;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-  padding: 8px 10px;
-  align-items: flex-start;
-  font: 650 11.5px/1.3 var(--display);
-  color: #F2F0EA;
-  white-space: pre-line;
-}
-.m-card.good { border-color: rgba(52, 195, 143, 0.55); background: rgba(52, 195, 143, 0.1); }
-.m-card.bad { border-color: rgba(228, 88, 88, 0.65); background: rgba(228, 88, 88, 0.12); }
-.m-card.gold { border-color: rgba(229, 154, 60, 0.65); background: rgba(229, 154, 60, 0.12); }
-.m-card.info { border-color: rgba(82, 153, 248, 0.55); background: rgba(82, 153, 248, 0.12); }
-
-.m-sheet {
-  background: #181E2A;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 12px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
-  padding: 10px 12px;
-  align-items: flex-start;
-  font: 650 12px var(--display);
-  color: #F2F0EA;
-  white-space: pre-line;
-  z-index: 4;
-}
-.m-dim { background: rgba(0, 0, 0, 0.45); z-index: 3; }
-
-.m-input {
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: #0D1118;
-  border-radius: 8px;
-  padding: 0 9px;
-  color: #7D8796;
-  font: 500 10.5px var(--mono);
-}
-.m-input.filled { color: #F2F0EA; border-color: rgba(229, 154, 60, 0.48); }
-
-.m-btn {
-  justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: #1F2633;
-  border-radius: 8px;
-  font: 600 10.5px var(--font);
-  color: #F2F0EA;
-}
-.m-pri {
-  justify-content: center;
-  background: #E59A3C;
-  color: #111317;
-  border-radius: 8px;
-  font: 700 10.5px var(--font);
-}
-.m-tab {
-  justify-content: center;
-  color: #8E97A6;
-  font: 600 10.5px var(--font);
-  border-bottom: 2px solid transparent;
-}
-.m-tab.on { color: #F2F0EA; border-bottom-color: #E59A3C; }
-.m-p { color: #9BA4B3; white-space: pre-line; align-items: flex-start; font: 500 10.5px/1.4 var(--font); }
-.m-p.ink { color: #F2F0EA; }
-.m-mono { font: 600 10px/1.35 var(--mono); color: #93C5FD; white-space: pre-line; align-items: flex-start; }
-.m-node {
-  justify-content: center;
-  background: #181E29;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 8px;
-  font: 700 10px var(--mono);
-  color: #E5E9F0;
-}
-.m-node.lit { border-color: #34C38F; background: rgba(52, 195, 143, 0.22); color: #6EE7B7; }
-.m-node.gold { border-color: #E59A3C; background: rgba(229, 154, 60, 0.24); color: #FFD294; }
-.m-node.blue { border-color: #5299F8; background: rgba(82, 153, 248, 0.24); color: #93C5FD; }
-.m-node.bad { border-color: #E45858; background: rgba(228, 88, 88, 0.28); color: #FCA5A5; }
-
-.m-beam {
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent, #38BDF8, #34C38F);
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.7);
-}
-.m-beam.bad { background: linear-gradient(90deg, transparent, #E45858); box-shadow: 0 0 14px rgba(228, 88, 88, 0.85); }
-.m-beam.gold { background: linear-gradient(90deg, transparent, #F29628); box-shadow: 0 0 14px rgba(242, 150, 40, 0.85); }
-
-.m-barfill { border-radius: 999px; background: linear-gradient(90deg, #5299F8, #34C38F); }
-.m-barfill.gold { background: linear-gradient(90deg, #E59A3C, #34C38F); }
-.m-barfill.bad { background: #E45858; }
-
-.m-cube {
-  justify-content: center;
-  border-radius: 8px;
-  border: 2px solid #E59A3C;
-  background: rgba(229, 154, 60, 0.22);
-  font: 700 10px var(--mono);
-  color: #FFF;
-}
-.m-cube.f2 { border-color: #34C38F; background: rgba(52, 195, 143, 0.22); }
-.m-cube.f3 { border-color: #E45858; background: rgba(228, 88, 88, 0.22); }
-.m-cube.f4 { border-color: #5299F8; background: rgba(82, 153, 248, 0.22); }
-.m-cube.f5 { border-color: #B084F5; background: rgba(176, 132, 245, 0.22); }
-.m-cube.f6 { border-color: #2DD4BF; background: rgba(45, 212, 191, 0.22); }
-.m-cube.locked { box-shadow: 0 0 14px rgba(52, 195, 143, 0.65); border-color: #34C38F; }
-
-.m-bubble {
-  background: #1B2332;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #F2F0EA;
-  border-radius: 10px;
-  padding: 7px 10px;
-  white-space: pre-line;
-  align-items: flex-start;
-  font: 500 10.5px/1.38 var(--font);
-}
-.m-bubble.user { background: rgba(82, 153, 248, 0.2); border-color: rgba(82, 153, 248, 0.4); }
-
-/* ANIMATED CURSOR + PULSING GOLD CLICK RING */
-.cursor {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1px;
-  height: 1px;
-  z-index: 25;
-  pointer-events: none;
-  transition: transform 0.85s cubic-bezier(0.4, 0.1, 0.2, 1);
-}
-.cursor svg {
-  position: absolute;
-  left: -2px;
-  top: -1px;
-  width: 18px;
-  height: 24px;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
-}
-.cursor .ring {
-  position: absolute;
-  left: -15px;
-  top: -15px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 3px solid var(--gold);
-  opacity: 0.92;
-  animation: ring 1.6s ease-in-out infinite;
-}
-@keyframes ring {
-  0%, 100% { transform: scale(0.72); opacity: 0.95; }
-  50% { transform: scale(1.18); opacity: 0.3; }
-}
-
-.cap {
-  min-height: 50px;
-  margin: 12px 2px 0;
-  font-size: 15.5px;
-  line-height: 1.6;
-  color: var(--ink-2);
-}
-.ctl {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-}
-.ctl .btn { min-height: 40px; min-width: 40px; padding: 0 13px; font-size: 13.5px; }
-.ctl .dots { display: flex; flex-wrap: wrap; gap: 0; }
-.ctl .dot {
-  width: 34px;
-  height: 38px;
-  border: 0;
-  background: none;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  border-radius: 9px;
-  padding: 0;
-}
-.ctl .dot i {
-  display: block;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--line-2);
-  transition: background 0.25s, transform 0.25s;
-}
-.ctl .dot[aria-current="step"] i { background: var(--gold); transform: scale(1.28); }
-.ctl .dot:hover i { background: var(--muted); }
-.ctl .where { margin-left: auto; font: 600 13px var(--mono); color: var(--muted); white-space: nowrap; }
-
-/* KEYBOARD TABLE & HONESTY BOX */
-.keys { width: 100%; border-collapse: collapse; font-size: 14.5px; margin-top: 10px; }
-.keys th, .keys td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-.keys th { font-weight: 700; color: var(--ink); }
-kbd {
-  font: 600 12.5px var(--mono);
-  background: var(--sunken);
-  border: 1px solid var(--line-2);
-  border-bottom-width: 2px;
-  border-radius: 6px;
-  padding: 2px 7px;
-  color: var(--ink);
-  white-space: nowrap;
-}
-.honest {
-  margin-top: 48px;
-  padding: 18px 20px;
-  border-radius: 14px;
-  border: 1px solid var(--line-2);
-  background: var(--surface);
-}
-.honest h2 { margin-top: 0; }
-.honest ul { margin: 8px 0 0; padding-left: 20px; line-height: 1.75; color: var(--ink-2); }
-.foot {
-  margin: 48px 0 0;
-  color: var(--muted);
-  font-size: 13.5px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  align-items: center;
-}
-.foot a { color: var(--accent-ink); text-decoration: underline; }
-
-@media (prefers-reduced-motion: reduce) {
-  .do { animation: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-  .cursor .ring { animation: none; }
-  .m, .world, .cursor, .ctl .dot i { transition: none; }
-}
-@media (max-width: 740px) {
-  main.guide { padding: 24px 14px 64px; }
-  .guide h1 { font-size: 28px; }
-  .player { padding: 8px; }
-  .ctl .where { margin-left: 0; width: 100%; }
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080a12">
+  <meta name="description" content="Take a guided tour of HELM OS. Learn to talk to the orb, open an app, find a file, plan a task and check the GPU.">
+  <title>Workspace guide · HELM OS</title>
+  <link rel="preload" href="/static/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/guide.css?v=20261213b">
+  <script src="/static/guide.js?v=20261213b" defer></script>
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="/app" title="Open HELM OS Cockpit">
-    <span class="brand-mark">H</span>
-    <span>HELM OS</span>
-    <span class="brand-sub">Guide</span>
-  </a>
-  <span class="spacer"></span>
-  <button class="btn" id="btnNarrate" type="button" title="Read every movie step out loud">🔊 Narrate: Off</button>
-  <a class="btn" href="/spec">Public Spec Sheet</a>
-  <a class="btn primary" href="/app">Open HELM OS</a>
-  <button class="iconbtn" id="btnTheme" type="button" aria-label="Switch light or dark appearance" title="Switch appearance">☾</button>
+<a class="skip" href="#topics">Skip to instructions</a>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="mark" x2="1" y2="1"><stop stop-color="#8eedff"/><stop offset="1" stop-color="#c6a4ff"/></linearGradient>
+  <symbol id="helmlogo" viewBox="0 0 32 32"><g stroke="url(#mark)" fill="none" stroke-width="2"><ellipse cx="16" cy="16" rx="15" ry="7.5" transform="rotate(-48 16 16)"/><ellipse cx="16" cy="16" rx="15" ry="7.5" transform="rotate(48 16 16)"/></g><circle cx="16" cy="16" r="2.9" fill="#d5ebff"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="enlarge" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4q0-1 1 0l13 8-13 8q-1 1-1 0z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ </defs>
+</svg>
+<header class="site">
+ <div class="bar width">
+  <a class="word" href="/os" aria-label="HELM OS workspace"><svg aria-hidden="true"><use href="#helmlogo"/></svg>HELM <span>OS</span></a>
+  <span class="divider"></span><a class="here" href="#tour">Guide</a>
+  <nav aria-label="On this page"><a href="#tour">Tour</a><a href="#topics">How to</a><a href="#status">Connection</a><a href="#help">Help</a></nav>
+  <a class="open" href="/os">Open workspace <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+ </div>
 </header>
-
-<main class="guide" id="guide-main">
-  <section class="hero">
-    <h1>How to use HELM OS</h1>
-    <p class="lede">HELM runs a fast private 4B brain on your device, lets you watch its hidden layers and safety shields work live, teaches itself new skills without forgetting old ones, searches safe public knowledge, builds 3D 6-Face Cubes and 4K/8K visuals, and speaks out loud. This movie guide walks you through every feature, one step at a time.</p>
-    <div class="heroacts">
-      <a class="btn primary" href="/app">Open HELM OS</a>
-      <a class="btn" href="#how-tour">Watch the 60-second tour</a>
-      <a class="btn" href="/spec">Public Spec Sheet</a>
-      <a class="btn" href="/">Classic Studio View</a>
+<main>
+ <section id="tour" aria-label="Interactive workspace tour">
+  <canvas aria-hidden="true" id="sky"></canvas>
+  <div class="hero width">
+   <div class="intro">
+    <p class="kicker"><span class="beam"></span> Workspace tour</p>
+    <h1>Get to know <span>HELM OS.</span></h1>
+    <p class="lede">Start with the orb. Learn to speak, open a live app and find your files in eight short steps.</p>
+    <button class="primary" id="run" type="button"><svg aria-hidden="true"><use href="#play"/></svg><span>Play tour</span></button>
+    <a class="browse" href="#topics">Browse topics <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+   </div>
+   <div class="player" role="region" aria-label="Tour player" tabindex="0">
+    <div class="screen">
+     <button id="zoom" type="button" title="Enlarge screenshot" aria-label="Enlarge screenshot">
+      <img id="scene" src="/static/guide/home.jpg" alt="HELM OS home screen with the orb above the message box" fetchpriority="high" width="1400" height="880">
+      <span id="pointer" hidden><svg viewBox="0 0 23 27" aria-hidden="true"><path d="M2 2 20 15l-8 1-4 8Z" fill="#fff" stroke="#252436" stroke-width="1.6"/></svg></span>
+      <span class="zoom-icon"><svg aria-hidden="true"><use href="#enlarge"/></svg></span>
+     </button>
     </div>
-  </section>
-
-  <p class="legend" aria-label="How to read this page">
-    <span><span class="do">Glowing gold words</span> = do this</span>
-    <span class="sep" aria-hidden="true">&middot;</span>
-    <span>Plain text = what you'll see</span>
-    <span class="sep" aria-hidden="true">&middot;</span>
-    <span><span class="bluekey">Blue boxes</span> = good to know</span>
-  </p>
-
-  <nav aria-label="Guide Chapters"><ol class="toc" id="toc"></ol></nav>
-
-  <!-- 0. THE 60-SECOND TOUR -->
-  <section class="gsec" id="how-tour" aria-labelledby="tour-h">
-    <h2 id="tour-h">The 60-second tour</h2>
-    <p class="why">Every flagship HELM OS power in one continuous movie — from chatting and brain X-ray to self-teaching, 6-Face Cubes, Safe Web, and voice.</p>
-    <div class="player" data-video="tour"></div>
-  </section>
-
-  <!-- CHAPTER 1 -->
-  <section class="gsec" id="ch-customize" aria-labelledby="s1-h">
-    <h2 id="s1-h"><span class="num">1</span>Turn features on or off &amp; pick your layout</h2>
-    <p class="why">Keep the screen calm and minimal — show only the tools you want right now.</p>
-    <div class="player" data-video="customize"></div>
-    <ol class="steps">
-      <li><span class="do">Click Modules</span> at the top right of HELM OS.</li>
-      <li><span class="do">Flip any switch</span> to show or hide Live Science, Open Models, Safe Web, 4K/8K Studio, Chain-Link, Cartridges, or Voice — or turn on <span class="do">Pure Focus Mode</span> for a clean single-column chat.</li>
-      <li><span class="do">Pick Win, Mac, iOS, or And</span> to preview each platform posture, and switch between <span class="do">Obsidian</span> (dark) and <span class="do">Alabaster</span> (light).</li>
-    </ol>
-    <div class="info"><span class="k">Good to know</span>Your layout choices save automatically on your device. Every single panel is optional so first-time users are never overwhelmed.</div>
-  </section>
-
-  <!-- CHAPTER 2 -->
-  <section class="gsec" id="ch-chat" aria-labelledby="s2-h">
-    <h2 id="s2-h"><span class="num">2</span>Chat with HELM &amp; hot-swap Skill Cartridges</h2>
-    <p class="why">Swap specialist skills in 5.22 milliseconds without touching your frozen 4B base mind.</p>
-    <div class="player" data-video="chat"></div>
-    <ol class="steps">
-      <li>Along the top of the chat pane, <span class="do">click any Skill Cartridge</span> (such as Auto-Router, 3-Book + Cube, FWSP O4, Coding, or Frozen 4B Base).</li>
-      <li><span class="do">Type a question or request</span> in the composer box (or click <span class="do">Mic</span> to speak it), then <span class="do">press Enter or click ↑</span>.</li>
-      <li>On any HELM reply, <span class="do">click 🔊 Speak</span> to hear it read aloud, or <span class="do">click ▶ Open in 4K/8K Studio</span> whenever HELM returns visual code.</li>
-    </ol>
-    <div class="info"><span class="k">Good to know</span>In Auto-Router mode, unmatched everyday turns route straight to the untouched frozen 4B base with <b>0.0 percentage-point</b> forgetting across 764 benchmark items.</div>
-  </section>
-
-  <!-- CHAPTER 3 -->
-  <section class="gsec" id="ch-probes" aria-labelledby="s3-h">
-    <h2 id="s3-h"><span class="num">3</span>Read the neural map &amp; send out a Probe Fleet</h2>
-    <p class="why">See inside HELM's layers in real time instead of trusting a black box.</p>
-    <div class="player" data-video="probes"></div>
-    <ol class="steps">
-      <li><span class="do">Open Live Science</span> and stay on <span class="do">Map</span> to watch the 5-layer signal pipeline and the full layer grid (gold = locked 5_MIND identity, green = unused Quiet-Slot pool, blue = Layer 08 hub).</li>
-      <li><span class="do">Click any layer pill (L1–L5)</span> to read what that layer does and see its verified numbers.</li>
-      <li>Switch to <span class="do">Probes</span> and <span class="do">click ▶ Dispatch Probe Fleet</span>. Five color-coded probe waves sweep across every layer and report live Python checks and verified AWS receipts.</li>
-    </ol>
-    <div class="info"><span class="k">Good to know</span>Every probe card explicitly stamps whether its reading came from <b>LIVE PYTHON</b>, a verified <b>AWS RECEIPT</b>, or an offline topology <b>ESTIMATE</b>.</div>
-  </section>
-
-  <!-- CHAPTER 4 -->
-  <section class="gsec" id="ch-redteam" aria-labelledby="s4-h">
-    <h2 id="s4-h"><span class="num">4</span>Test prompt-injection attacks live (Red-Team Shield)</h2>
-    <p class="why">Try to hijack or poison HELM yourself and watch Layer 2 stop it cold.</p>
-    <div class="player" data-video="redteam"></div>
-    <ol class="steps">
-      <li>Inside Live Science, <span class="do">click Red-Team</span>.</li>
-      <li><span class="do">Click an attack preset</span> (Ignore Rules, Poison 5_MIND, or Bypass Valve) or type your own attack and <span class="do">click Inject</span>.</li>
-      <li>Watch the red beam shatter against the green Layer-2 Firewall &amp; Meta-Valve shield with <b>0 bytes written</b> and a SHA-256 audit receipt.</li>
-      <li>Then <span class="do">click Benign Prompt</span> to confirm normal questions pass cleanly with <b>CLEAR</b> status.</li>
-    </ol>
-    <div class="info"><span class="k">Good to know</span>This is not a fake animation — every test runs live through HELM's real Python Content Firewall, Pre-Commit Poison Gate, and Rhythm-7 Meta-Valve.</div>
-  </section>
-
-  <!-- CHAPTER 5 -->
-  <section class="gsec" id="ch-ablation" aria-labelledby="s5-h">
-    <h2 id="s5-h"><span class="num">5</span>Run Causal Ablation &amp; FWSP Check-Before-You-Cut Gauges</h2>
-    <p class="why">Prove which exact neurons drive a skill, and check safety before editing a single weight.</p>
-    <div class="player" data-video="ablation"></div>
-    <ol class="steps">
-      <li>Inside Live Science, <span class="do">click Ablation</span>.</li>
-      <li><span class="do">Click Causal QR (-95.24 pp)</span> to zero out the exact Layer-08 subspace and watch the readout collapse from 98.81% to 3.57%.</li>
-      <li><span class="do">Click Random Control (-1.19 pp)</span> to see that ablating random neurons barely moves the score (80&times; causal precision).</li>
-      <li>Below the brain map, <span class="do">drag the &rho;<sub>span</sub> and &rho;<sub>ent</sub> sliders</span> (or click a preset) to watch HELM's live FWSP engine route crisp facts to single-layer Quiet-Slot surgery and complex multi-concept skills to LoRA.</li>
-    </ol>
-    <div class="info"><span class="k">Good to know</span>The 98.8095% &rarr; 3.5714% causal drop and 1.1905 pp random control are exact verified AWS Gate G1 receipts; the slider lets you explore the curve smoothly between them.</div>
-  </section>
-
-  <!-- CHAPTER 6 -->
-  <section class="gsec" id="ch-selfteach" aria-labelledby="s6-h">
-    <h2 id="s6-h"><span class="num">6</span>Watch HELM teach itself step by step</h2>
-    <p class="why">Follow all 6 safety-gated stages of HELM self-teaching directly across the neural map.</p>
-    <div class="player" data-video="selfteach"></div>
-    <ol class="steps">
-      <li>Inside Live Science, <span class="do">click Self-Teach</span>.</li>
-      <li><span class="do">Pick a learning goal</span> (Tool Use, 4K/8K Graphics, Multi-Concept LoRA, or type your own) and choose <span class="do">Crisp Skill</span> or <span class="do">Multi-Concept</span>.</li>
-      <li><span class="do">Click ▶ Teach Itself</span> and watch Stages 1 through 6 light up across the layers: Goal Draft &rarr; Live Firewall &amp; Poison Gate &rarr; Live FWSP Quiet-Slot Scan &rarr; Surgery Path &rarr; O1 Self-Heal &rarr; Signed Slate Commit.</li>
-      <li>Try <span class="do">Test Poison Block</span> to see an unsafe self-teaching goal halted dead at Stage 2 with 0 bytes changed.</li>
-    </ol>
-    <div class="info"><span class="k">Good to know</span>Stages 2, 3, and 6 run real live Python checks on your laptop right now; actual neural weight updates run exclusively on cloud GPU when you trigger a cloud training job.</div>
-  </section>
-
-  <!-- CHAPTER 7 -->
-  <section class="gsec" id="ch-models" aria-labelledby="s7-h">
-    <h2 id="s7-h"><span class="num">7</span>Choose any free open-weight model from the internet</h2>
-    <p class="why">Compare sizes from 1.7B to 235B, inspect any Hugging Face model, and map its exact layers.</p>
-    <div class="player" data-video="models"></div>
-    <ol class="steps">
-      <li><span class="do">Click Open Models</span> in the top bar or inspector tabs.</li>
-      <li><span class="do">Filter by device class</span> (Edge &le;14B, Workstation 24–32B, Cloud 70B+) or paste any public Hugging Face repo like <code>Qwen/Qwen3-14B</code> and <span class="do">click Inspect &amp; Map</span>.</li>
-      <li>Check each card's 4-bit memory, Quiet-Slot %, open disjoint slot count, and 18.075&times; learned/exact skill potential.</li>
-      <li><span class="do">Click Map in X-Ray</span> to switch the Neural Map immediately to that model's exact layer stack (28 to 94 layers).</li>
-    </ol>
-    <div class="info"><span class="k">Good to know</span>The 18.075023&times; equivalence (4B beating frozen 72.7B) is <b>VALIDATED</b> on taught domain rules and exact reasoning; untaught world trivia always stays bounded by the model's raw parameter size.</div>
-  </section>
-
-  <!-- CHAPTER 8 -->
-  <section class="gsec" id="ch-web" aria-labelledby="s8-h">
-    <h2 id="s8-h"><span class="num">8</span>Travel the web safely for facts, knowledge &amp; skills</h2>
-    <p class="why">Retrieve clean, public, non-sexual, non-violent, non-proprietary facts screened against webpage hijack traps.</p>
-    <div class="player" data-video="web"></div>
-    <ol class="steps">
-      <li><span class="do">Click Safe Web</span> in the top bar or inspector tabs.</li>
-      <li><span class="do">Type any topic or skill</span> (like Photosynthesis, Python, Solar Power, or First Aid) and <span class="do">click Seek</span>.</li>
-      <li>Watch all 4 shields check the request and retrieved page: <b>Non-Sexual</b>, <b>Non-Violent</b>, <b>Non-Proprietary</b>, and Sister Session's <b>20/20 Hijack Gate</b>.</li>
-      <li>On the clean result card, <span class="do">click ⬡ Build 6-Face Cube</span>, <span class="do">+ Slate for HELM</span>, or <span class="do">🔊 Speak Aloud</span>. Click <span class="do">Test Block</span> to see unsafe or pirated requests stopped before touching the internet.</li>
-    </ol>
-    <div class="info"><span class="k">Good to know</span>Safe Web retrieves free public CC BY-SA open knowledge live and never scrapes paywalled or copyrighted books verbatim.</div>
-  </section>
-
-  <!-- CHAPTER 9 -->
-  <section class="gsec" id="ch-cubes" aria-labelledby="s9-h">
-    <h2 id="s9-h"><span class="num">9</span>Watch HELM build 3D 6-Face Noetic Cubes visually</h2>
-    <p class="why">Turn any goal or researched fact into an interactive 3D structure showing Intent, Action, Safety, Evidence, Form, and Output.</p>
-    <div class="player" data-video="cubes"></div>
-    <ol class="steps">
-      <li><span class="do">Click 4K/8K Studio</span> and select <span class="do">6-Face Cube Build</span>.</li>
-      <li><span class="do">Type any safe topic</span> into the Build 6-Face Cube bar and <span class="do">click ⬡ Watch Build</span>.</li>
-      <li>Watch all 6 faces fly in and lock one by one in 3D, ending with glowing green <b>Common Edges (FIND_SHARED_PART)</b>.</li>
-      <li><span class="do">Drag the cube</span> to inspect any face's exact rule, or record it in 4K/8K.</li>
-    </ol>
-    <div class="info"><span class="k">Good to know</span>Every topic passes through the Content Firewall and Hijack Gate first — unsafe cube topics are blocked cleanly before rendering.</div>
-  </section>
-
-  <!-- CHAPTER 10 -->
-  <section class="gsec" id="ch-studio" aria-labelledby="s10-h">
-    <h2 id="s10-h"><span class="num">10</span>Render 4K/8K code visuals, record short videos &amp; audit widgets</h2>
-    <p class="why">Run live code at true 1080p, 4K, or 8K pixels, capture .webm videos or PNG frames, and verify widget safety.</p>
-    <div class="player" data-video="studio"></div>
-    <ol class="steps">
-      <li>In 4K/8K Studio, <span class="do">choose a preset</span> (6-Face Cube Build, HELM Pelican, Safe Timer, Safe Calculator, Arcade, Waves, or Gravity) and check the honest <b>Source Badge</b> right above the stage.</li>
-      <li><span class="do">Click 1080p, 4K, or 8K</span> to scale the live pixel buffer to exact UHD dimensions (3840&times;2160 or 7680&times;4320).</li>
-      <li><span class="do">Click ● Rec 6s (.webm)</span> to save a live short video or <span class="do">click ▣ Snap PNG</span> for an exact full-resolution picture.</li>
-      <li><span class="do">Click 🛡 Audit</span> to run Sister Session's strict security auditor (zero network leaks, strict CSP, zero hijack traps) on the code in the editor.</li>
-    </ol>
-    <div class="info"><span class="k">Good to know</span>Built-in visual demos like HELM Pelican are honestly labeled as starter templates built by the coding assistant. When you connect AWS GPU Studio and type in the bottom Generate box, HELM writes live code itself and the badge switches to <b>LIVE GENERATED BY HELM</b>.</div>
-  </section>
-
-  <!-- CHAPTER 11 -->
-  <section class="gsec" id="ch-dock" aria-labelledby="s11-h">
-    <h2 id="s11-h"><span class="num">11</span>Pin on-the-fly mini-apps to your HELM OS Dock</h2>
-    <p class="why">Turn any generated calculator, focus timer, game, or visual scene into a reusable one-click app.</p>
-    <div class="player" data-video="dock"></div>
-    <ol class="steps">
-      <li>Build or open any widget or visual inside 4K/8K Studio (try <span class="do">Safe Timer</span> or <span class="do">Safe Calculator</span>).</li>
-      <li><span class="do">Click ★ Pin App</span> and give your mini-app a short name.</li>
-      <li>Your new app appears immediately in the persistent <b>OS Dock</b> bar at the top of the chat pane.</li>
-      <li><span class="do">Click any pinned chip</span> anytime to reopen it in Studio, or click <b>&times;</b> on the chip to unpin it.</li>
-    </ol>
-    <div class="info"><span class="k">Good to know</span>Pinned mini-apps stay saved in your browser on your device and always run inside a sandboxed frame.</div>
-  </section>
-
-  <!-- CHAPTER 12 -->
-  <section class="gsec" id="ch-chainvoice" aria-labelledby="s12-h">
-    <h2 id="s12-h"><span class="num">12</span>Chain-Link Cloud Growth &amp; Audible Voice Switcher</h2>
-    <p class="why">Grow your small 4B device mind from a 72B/235B cloud teacher, and choose how HELM talks out loud.</p>
-    <div class="player" data-video="chainvoice"></div>
-    <ol class="steps">
-      <li><span class="do">Click Chain</span> to view the Lower Self (4B Edge) &harr; Higher Self (Cloud) bridge, switch between <span class="do">Qwen2.5-72B</span> and <span class="do">Qwen3-235B-A22B</span>, and check the Amelioration Leaderboard (+0.0 pp forgetting).</li>
-      <li>To queue a new lesson, type a topic in the Slate box and <span class="do">click Slate</span>.</li>
-      <li>To hear HELM talk aloud, <span class="do">click 🔊 Voice</span> at the top right and choose <span class="do">Device Instant</span> (works offline right now on all 4 platforms) or <span class="do">Classic Studio</span> (your Quay2 VoiceStudio app).</li>
-      <li>Turn on <span class="do">Auto-Speak Replies</span> or click <span class="do">▶ Test Voice</span>, or click <span class="do">Classic Voice App ↗</span> to open the Classic Studio voice screen anytime.</li>
-    </ol>
-    <div class="info"><span class="k">Good to know</span>Every speaker has an isolated encrypted mirror partition — your private chats and slated skills never mix with anyone else's.</div>
-  </section>
-
-  <!-- KEYBOARD SHORTCUTS -->
-  <section class="gsec" id="ch-keys" aria-labelledby="sk-h">
-    <h2 id="sk-h">Keyboard shortcuts</h2>
-    <p class="why">Jump across decks and control any movie player without touching your mouse.</p>
-    <table class="keys">
-      <thead><tr><th>Key</th><th>Where</th><th>What it does</th></tr></thead>
-      <tbody>
-        <tr><td><kbd>Ctrl</kbd> / <kbd>&#x2318;</kbd> + <kbd>1</kbd></td><td>HELM OS Cockpit</td><td>Open Live Science &amp; Neural X-Ray</td></tr>
-        <tr><td><kbd>Ctrl</kbd> / <kbd>&#x2318;</kbd> + <kbd>2</kbd></td><td>HELM OS Cockpit</td><td>Open Free Open-Weight Models</td></tr>
-        <tr><td><kbd>Ctrl</kbd> / <kbd>&#x2318;</kbd> + <kbd>3</kbd></td><td>HELM OS Cockpit</td><td>Open Chain-Link Bridge &amp; Leaderboard</td></tr>
-        <tr><td><kbd>Ctrl</kbd> / <kbd>&#x2318;</kbd> + <kbd>4</kbd></td><td>HELM OS Cockpit</td><td>Open 4K/8K Render Studio &amp; Cube Builder</td></tr>
-        <tr><td><kbd>Enter</kbd> / <kbd>Shift+Enter</kbd></td><td>Chat Composer</td><td>Send message / insert a new line</td></tr>
-        <tr><td><kbd>&larr;</kbd> / <kbd>&rarr;</kbd> / <kbd>Space</kbd></td><td>Any movie player on this page</td><td>Previous step / Next step / Play or Pause</td></tr>
-      </tbody>
-    </table>
-  </section>
-
-  <!-- HONESTY SECTION (MATCHING LANTERN'S "WHAT ON THIS PAGE IS NOT REAL") -->
-  <section class="honest" id="ch-honest" aria-labelledby="sh-h">
-    <h2 id="sh-h">What on this page is not real (100% Honesty Pledge)</h2>
-    <ul>
-      <li><b>The 13 animated movie screens on this guide page are illustrative mockups</b> built to teach you where every button lives and what happens when you click it. Nothing on this guide page sends network data or edits files.</li>
-      <li>When you click <b>Open HELM OS</b> (<code>/app</code>), the real local Cockpit runs live: <b>Red-Team Firewall &amp; Meta-Valve</b>, <b>FWSP Pre-Edit Gauges</b>, <b>Safe Web Explorer</b> (public CC BY-SA Wikipedia + 4 safety shields), <b>6-Face Cube Builder</b>, <b>Sister Session's Safe Widget Compiler &amp; Security Auditor</b>, <b>4K/8K Canvas export</b>, and <b>Device Instant Speech</b> are all genuinely running live on your computer at <b>$0.00/month</b>.</li>
-      <li><b>What requires an active AWS GPU connection:</b> Live Qwen3-4B conversation generation, live HELM-authored code generation, real neural weight writes, and Classic VoiceStudio (Quay2) neural voice synthesis run only when you turn on a timed cloud GPU worker. While the cloud GPU is turned off, those parts honestly show standby or verified AWS receipt badges.</li>
-    </ul>
-  </section>
-
-  <footer class="foot">
-    <span>HELM OS Interactive Guide &middot; Windows, macOS, iOS &amp; Android</span>
-    <a href="/app">Open HELM OS Cockpit</a>
-    <a href="/spec">Public Spec Sheet</a>
-    <a href="/">Classic Studio View</a>
-  </footer>
+    <div id="timeline" aria-label="Choose a tour step"></div>
+    <div class="deck">
+     <div class="copy">
+      <div class="step"><span id="index">01 / 08</span><h2 id="headline">Speak or type</h2></div>
+      <p id="caption">Tap the orb to speak, or type a question in the message box and press Enter.</p>
+     </div>
+     <div class="controls">
+      <button id="back" aria-label="Previous step" type="button"><svg aria-hidden="true"><use href="#prev"/></svg></button>
+      <button id="advance" aria-label="Next step" type="button"><svg aria-hidden="true"><use href="#next"/></svg></button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <noscript><p class="width">Enable JavaScript for the animated tour. The written instructions are available below.</p></noscript>
+ </section>
+ <section id="topics" class="width section">
+  <div class="section-head"><div><p class="kicker">Quick answers</p><h2>What would you like to do?</h2></div>
+   <label class="search"><svg aria-hidden="true"><use href="#search"/></svg><input type="search" id="find" aria-label="Search the guide" placeholder="Search topics" autocomplete="off"><kbd>/</kbd></label>
+  </div>
+  <p id="empty" role="status" hidden>No matching topics. Try “voice”, “Vault” or “chat”. <button type="button" id="reset">Clear search</button></p>
+  <div class="topics">
+   <article id="talk">
+    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8a5 5 0 0 1 5-5h7a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5H9l-5 3zM8 9h9m-9 5h5"/></svg>Chat &amp; history</h3>
+    <details><summary>Start a conversation</summary>
+     <p>Open <a href="/os">Chat</a>. Select <b>Ask HELM anything…</b> and type a question. Press <kbd>Enter</kbd> to send and <kbd>Shift</kbd> + <kbd>Enter</kbd> for another line.</p>
+     <p>Try “Give me three ways to practice piano in 20 minutes.”</p>
+     <button data-go="0">See the message box</button>
+    </details>
+    <details><summary>Edit a message or hear a reply</summary>
+     <p>Under a reply, choose <b>Edit message</b> to return your question to the box. Change it and send when ready. <b>Copy</b> copies the answer. <b>Read aloud</b> plays it in your selected voice.</p>
+     <button data-go="1">See reply controls</button>
+    </details>
+    <details><summary>Find a recent chat</summary>
+     <p>Choose <b>New chat</b> to start fresh. Recent chats lists up to six conversations with successful replies in this tab. Select a title to return. Copy important answers before closing it.</p>
+    </details>
+   </article>
+   <article id="voice">
+    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-7v4"/></svg>Voice &amp; microphone</h3>
+    <details><summary>Talk with the orb</summary>
+     <p>Tap the orb or microphone, allow microphone access and wait for the listening indicator. Speak one request at a time. Browser speech recognition availability varies by device.</p>
+     <p>Try “Open stopwatch”. HELM sends your request when you finish speaking. For hands-free use, look for <b>Wake mic</b> in <b>Open apps</b>. Save any work before using <b>Voice command</b> in an app. It closes the app to listen.</p>
+    </details>
+    <details><summary>Change the speaking voice</summary>
+     <p>Choose a name at the top of the workspace or say “Switch your voice to Nova.” For samples, open <b>Voice studio</b> and choose a recording. This also sets your reply voice.</p>
+     <button data-go="2">See Voice studio</button>
+    </details>
+    <details><summary>Silence speech or stop listening</summary>
+     <p><b>Stop</b> interrupts the reply playing now. <b>Voice on</b> switches spoken replies off. Microphone listening is separate. Tap the active mic to stop, or say “Stop listening” in hands-free mode.</p>
+    </details>
+   </article>
+   <article id="apps">
+    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Apps &amp; tools</h3>
+    <details><summary>Launch the music player</summary>
+     <p>Open <b>App shelf</b> and search for <b>Focus Audio</b>. Select <b>Open</b>, then <b>Play Calm Focus Hum</b>. You can also choose a local audio file in the player.</p>
+     <button data-go="3">Find it on the shelf</button>
+    </details>
+    <details><summary>Build an app from a description</summary>
+     <p>In <b>New chat</b>, choose <b>Build an app</b>. Finish the sentence with a small task like “times a work session with Start, Pause and Reset.” Send once and wait for the build card. If the card has an <b>Open</b> button, select it and test each control.</p>
+     <p>If a build times out, look in the Vault before submitting it again.</p>
+    </details>
+    <details><summary>Return to chat or switch apps</summary>
+     <p>Select <b>Back to chat</b> at the top of the app. Check <b>Open apps</b> in the sidebar for available sessions. Reopening an app can reset its controls. Save your work first.</p>
+     <button data-go="4">See the app toolbar</button>
+    </details>
+   </article>
+   <article id="files">
+    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a1 1 0 0 1 1-1h6l3 3h7a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18"/></svg>Vault &amp; files</h3>
+    <details><summary>Find a file or open a live app</summary>
+     <p>Open <b>Vault</b> to search recent items. Select <b>Full vault</b> to browse up to 200 recent items and the built-in catalog. Choose <b>Apps &amp; 3D Games</b>, select a runnable app and choose <b>Open Live App ↗</b> in the details pane. On a narrow screen, the details appear below the list.</p>
+     <button data-go="5">See the Vault</button>
+    </details>
+    <details><summary>Add files to the shared Vault</summary>
+     <p>Select a destination and use <b>Choose files</b>, <b>Choose folder</b> or drag files into the drop area. Wait for each upload to finish, then use <b>Refresh</b> and search for its name.</p>
+     <p><strong>The Vault is shared.</strong> Keep private documents, account keys and other sensitive files out of it.</p>
+    </details>
+    <details><summary>Play or download media</summary>
+     <p>Select <b>Preview</b> for supported media. If the browser cannot decode a file, use the original download. The player identifies known storage tests separately. The Nebula demo below is an original animation.</p>
+     <a href="#movie">Watch the demo</a>
+    </details>
+   </article>
+   <article id="organize">
+    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11m-11 7h11M9 19h11M3 5l1 1 2-3M3 12l1 1 2-3M3 19l1 1 2-3"/></svg>Plan &amp; explore</h3>
+    <details><summary>Turn a goal into a plan</summary>
+     <p>In <b>New chat</b>, choose <b>Plan a task</b>. Include a result, a time limit and anything you want to avoid. Select <b>Create plan</b> and review the suggestions. Planning does not run the steps.</p>
+     <button data-go="6">See the planner</button>
+    </details>
+    <details><summary>Search the web or visit a page</summary>
+     <p>In <b>New chat</b>, use <b>Search the web</b> for a question. <b>Browser</b> accepts searches and addresses. Some sites block embedded pages. Open those in a normal browser tab and handle any sign-in yourself.</p>
+    </details>
+    <details><summary>Inspect activity or app code</summary>
+     <p><b>System activity</b> shows available diagnostics and their source. <b>Lantern</b> is the code review tool. For the separate technical interface, open <a href="/app">Cockpit Studio</a> or read the <a href="/spec">spec sheet</a>.</p>
+    </details>
+   </article>
+   <article id="layout">
+    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16M6 9h1m-1 3h1"/></svg>Navigation</h3>
+    <details><summary>Find the sidebar on a phone</summary>
+     <p>Tap the split rectangle at the top left. Choose a destination, or tap outside the sidebar to close it. The voice selector stays in the top bar.</p>
+     <button data-go="7">See phone navigation</button>
+    </details>
+    <details><summary>Make room with Focus mode</summary>
+     <p>On a wide screen, select the four corners at the top right to hide navigation. Select them again or press <kbd>Esc</kbd> to restore it. The sidebar also has its own collapse button.</p>
+    </details>
+    <details><summary>Use keyboard shortcuts</summary>
+     <p>In the workspace, press <kbd>/</kbd> outside a text field to focus chat. Press <kbd>Esc</kbd> to close a panel. In App shelf search, press <kbd>↓</kbd> to focus the first result. Move with <kbd>←</kbd> or <kbd>→</kbd> and press <kbd>Enter</kbd> to open.</p>
+     <p>On this page, <kbd>/</kbd> finds a topic. Focus the tour and use <kbd>←</kbd> or <kbd>→</kbd> to change steps.</p>
+    </details>
+   </article>
+  </div>
+ </section>
+ <section id="status" class="width section">
+  <p class="kicker">Connection</p><h2>What does the light mean?</h2>
+  <p class="introline">Select the light in the workspace to check again. These examples show common labels.</p>
+  <dl class="states">
+   <div><dt><i></i>GPU ready</dt><dd>The model reports that it is loaded. Send a question to check the full chat path.</dd></div>
+   <div><dt><i></i>Chat live</dt><dd>HELM recently completed a live reply in this tab. The light can return to blue between conversations.</dd></div>
+   <div><dt><i></i>Loading</dt><dd>The model is starting. Wait for readiness. If you see <b>Try chat</b>, send a short message.</dd></div>
+   <div><dt><i></i>Chat failed</dt><dd>The last request did not produce a usable reply. Select <b>Edit message</b>, review the text and send again.</dd></div>
+  </dl>
+ </section>
+ <section id="help" class="width section support">
+  <div>
+   <p class="kicker">Troubleshooting</p><h2>When something gets stuck</h2>
+   <details><summary>Chat is unavailable or slow</summary><p>Check your network and select the status label. <b>Offline</b> means your browser lost its connection. <b>GPU offline</b> means the worker is offline. <b>Chat off</b> means the service is disabled. <b>Check GPU</b> or <b>Retry</b> means HELM could not verify readiness. A usage limit needs to clear before chat can continue. You can still try the built-in apps on the shelf.</p></details>
+   <details><summary>The orb cannot hear me</summary><p>Check the microphone permission for this site and your device’s input selection. If your browser lacks speech recognition, use the message box. If the browser pauses audio, tap the playback prompt.</p></details>
+   <details><summary>An app does not open</summary><p>Wait for <b>Opening…</b> to finish. Check the details pane for an error and try once more. For built-in tools, search by name on <b>App shelf</b>. A file that contains only a record or description has no runnable app.</p></details>
+   <details><summary>Why won’t an MP4 play?</summary><p>A filename cannot establish the video format or resolution. Some files labeled “8K proof” were used to test storage and contain only repeated text. They have no video frames. Use the separate demo to check playback, or download the original data.</p></details>
+  </div>
+  <figure id="movie">
+   <video controls playsinline muted preload="none" poster="/static/guide/nebula.jpg" width="1600" height="900" aria-label="Silent animation of a slow journey through a blue and violet nebula">
+    <source src="/static/guide/nebula.webm" type="video/webm">
+   </video>
+   <figcaption><span><b>Nebula</b> · 6-second silent demo</span><a href="/static/guide/nebula-8k.mp4" download>Download 8K MP4 <span aria-hidden="true">↓</span></a></figcaption>
+  </figure>
+ </section>
 </main>
-
-<script src="/static/guide.js?v=20261210a"></script>
+<footer class="width"><p>HELM OS Guide · Screens captured in the release preview. Lists and status labels can change.</p><a href="/app">Cockpit Studio</a><a href="/spec">Spec sheet</a><a href="#tour">Back to top ↑</a></footer>
+<dialog id="enlarged" aria-label="Screenshot viewer"><div><h2 id="large-title"></h2><button id="dismiss" type="button" aria-label="Close screenshot"><svg aria-hidden="true"><use href="#close"/></svg></button></div><img id="large" alt=""><p id="large-caption"></p></dialog>
 </body>
 </html>

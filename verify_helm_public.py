@@ -110,7 +110,7 @@ def main() -> int:
         ok("GET / -> 302 /app")
 
     # 2. All Public Pages & Static Assets (200 + Security Headers + Zero Leaks)
-    for page in ("/app", "/os", "/spec", "/guide", "/milestones", "/manifest.webmanifest", "/sw.js", "/static/cockpit.js", "/static/app.js", "/static/helm_os.css", "/static/manrope-latin.woff2"):
+    for page in ("/app", "/os", "/spec", "/guide", "/milestones", "/manifest.webmanifest", "/sw.js", "/static/cockpit.js", "/static/app.js", "/static/helm_os.css", "/static/guide.css", "/static/manrope-latin.woff2"):
         st, hdrs, raw = _req(base, "GET", page)
         if st != 200 or len(raw) < 200:
             failures.append(f"GET {page} failed: status={st}, bytes={len(raw)}")
@@ -185,6 +185,8 @@ def main() -> int:
                 failures.append(f"GET /api/fwsp_os/r168_fps missing playable ORBITAL NOETIC FWSP payload (len={len(str(fps_d.get('html','')))})")
         if ep == "/api/fwsp_os/opt1_status":
             o1 = json.loads(raw)
+            if not all(isinstance(o1.get(k), bool) for k in ("worker_ready", "chat_ready", "chat_verified")):
+                failures.append("GET /api/fwsp_os/opt1_status missing readiness fields")
             if not o1.get("ok") or "kokoro_cpu_24x7" not in o1 or not o1.get("live_web_search_ready"):
                 failures.append(f"GET /api/fwsp_os/opt1_status invalid payload: {o1}")
         if ep == "/api/fwsp_os/helm_orbs":
