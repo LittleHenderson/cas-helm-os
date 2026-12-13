@@ -768,6 +768,7 @@ def measure_quiet_slot_profiles_streaming(
     if use_grad_ckpt:
         try:
             base.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+            base.train()
             emb_hook = _attach_emb_req_grad_hook(base)
         except Exception:
             use_grad_ckpt = False
@@ -860,6 +861,7 @@ def measure_quiet_slot_profiles_streaming(
         if use_grad_ckpt:
             try:
                 base.gradient_checkpointing_disable()
+                base.eval()
             except Exception:
                 logging.getLogger(__name__).debug("handled exception")
         gc.collect()
@@ -952,6 +954,7 @@ def compute_calib_ortho_grads_streaming(
     if use_grad_ckpt:
         try:
             base.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+            base.train()
             emb_hook = _attach_emb_req_grad_hook(base)
         except Exception:
             use_grad_ckpt = False
@@ -1001,6 +1004,7 @@ def compute_calib_ortho_grads_streaming(
         if use_grad_ckpt:
             try:
                 base.gradient_checkpointing_disable()
+                base.eval()
             except Exception:
                 logging.getLogger(__name__).debug("handled exception")
         gc.collect()
@@ -1070,6 +1074,7 @@ def shadow_optimize_sparse_neurons(
     if use_grad_ckpt:
         try:
             base.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+            base.train()
             emb_hook = _attach_emb_req_grad_hook(base)
         except Exception:
             use_grad_ckpt = False
@@ -1078,7 +1083,10 @@ def shadow_optimize_sparse_neurons(
     pad_id = tokenizer.pad_token_id
     opt = torch.optim.AdamW(list(deltas.values()), lr=lr, weight_decay=0.0)
     ortho_dev = {li: g.to(dev) for li, g in ortho_grads.items()} if ortho_grads else None
-    base.eval()
+    if use_grad_ckpt:
+        base.train()
+    else:
+        base.eval()
     mb = max(1, int(micro_batch)) if micro_batch is not None else (2 if use_grad_ckpt else 4)
     accum = max(1, 4 // mb) if use_grad_ckpt else 1
     try:
@@ -1122,6 +1130,7 @@ def shadow_optimize_sparse_neurons(
         if use_grad_ckpt:
             try:
                 base.gradient_checkpointing_disable()
+                base.eval()
             except Exception:
                 logging.getLogger(__name__).debug("handled exception")
         del opt
