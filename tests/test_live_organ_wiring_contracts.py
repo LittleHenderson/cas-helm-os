@@ -38,10 +38,12 @@ def _make_loop(tmp_path: Path) -> COG.HelmCognitiveOSLoop:
 def test_upgrade1_dom_inventory_and_css_selector_audit(tmp_path: Path):
     dom_inv = HLOG.load_helm_os_dom_inventory(ROOT_DIR / "helm_ui" / "static" / "helm_os.html")
     assert dom_inv["loaded"] is True
-    assert dom_inv["ids_count"] == 140
-    assert dom_inv["classes_count"] == 53
+    assert dom_inv["ids_count"] == 165
+    assert dom_inv["classes_count"] == 62
     assert "cmdDrawer" in dom_inv["ids"]
     assert "cmdInput" in dom_inv["ids"]
+    assert {"orbBtn", "navToggle", "osSpeechToggle", "osSpeechStop", "osVoiceStatus",
+            "connectionState", "newChat", "shelfSearch", "lightField"}.issubset(dom_inv["ids"])
     assert "os-top-pill" in dom_inv["classes"]
 
     good_css = "#cmdDrawer { background: transparent !important; border: none !important; } .os-top-pill { opacity: 1 !important; }"
@@ -78,7 +80,7 @@ def test_upgrade1_ui_morph_sha_diff_3leaf_andgate_and_phantom_block(tmp_path: Pa
     assert pre_vague["unity_eye_status"] == "HARD_REAGENT_MISSING"
     pre_good = loop.unity_eye_cas_recipe_audit("Make #cmdDrawer transparent with no border", history=[], action_mode="modify_own_ui")
     assert pre_good["unity_eye_status"] == "CLEAN_STOCK_MATCH"
-    assert "140 real IDs" in pre_good["dom_inventory_brief"]
+    assert "165 real IDs" in pre_good["dom_inventory_brief"]
 
     # 2) Valid real-selector morph passes 3-leaf AndGate with after_sha != before_sha
     res_ok = loop.apply_and_persist_ui_morph(
@@ -535,8 +537,8 @@ def test_upgrade5_cognitive_organs_http_dto_includes_hierarchy_breakdown(monkeyp
     assert body.get("ok") is True
     for k in ("cjt_ctt", "cube_osc", "unity_eye_receipt_gate", "wide_recipe_coprocessor", "hierarchy_tier_breakdown"):
         assert k in body, f"Missing {k} from /api/studio/cognitive_organs DTO"
-    assert body["unity_eye_receipt_gate"]["dom_selectors_loaded"]["ids"] == 140
-    assert body["unity_eye_receipt_gate"]["dom_selectors_loaded"]["classes"] == 53
+    assert body["unity_eye_receipt_gate"]["dom_selectors_loaded"]["ids"] == 165
+    assert body["unity_eye_receipt_gate"]["dom_selectors_loaded"]["classes"] == 62
     assert body["hierarchy_tier_breakdown"]["legacy_ctt_mouth_off"] is True
     for tk in ("lower_self", "senior_council", "higher_self_builders", "depth1_swarm"):
         assert tk in body["hierarchy_tier_breakdown"]
@@ -648,8 +650,8 @@ def test_universal_12_surface_ui_vision_and_control_across_entire_hierarchy(tmp_
 
     # 1) Universal 12-surface Atlas + [data-helm-role] CSS validation
     dom_inv = loop.get_dom_inventory()
-    assert dom_inv["ids_count"] == 140
-    assert dom_inv["classes_count"] == 53
+    assert dom_inv["ids_count"] == 165
+    assert dom_inv["classes_count"] == 62
     assert "UNIVERSAL 12-SURFACE OS UI/UX ATLAS" in dom_inv["semantic_map_brief"]
     univ_css = (
         '[data-helm-role="pill"], [data-helm-role="modal"], [data-helm-role="card"], '

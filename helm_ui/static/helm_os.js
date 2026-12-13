@@ -1284,6 +1284,7 @@
     }
 
     function clearMediaStage() {
+      if (frame) frame.onload = null;
       if (ytFrame) { ytFrame.src = "about:blank"; ytFrame.style.display = "none"; }
       if (mediaStage) {
         mediaStage.querySelectorAll("video,audio").forEach((m) => { try { m.pause(); m.removeAttribute("src"); m.load(); } catch (_) {} });
@@ -1532,12 +1533,13 @@
       orb.classList.add("working");
       startClock();
       try {
-        const res = await fetch(api("/api/fwsp_os/r164_widget/" + encodeURIComponent(widgetId)));
-        const data = await res.json();
+        const data = await panelJson("/api/fwsp_os/r164_widget/" + encodeURIComponent(widgetId));
+        if (!data.html) throw new Error("No widget content returned.");
         orb.classList.remove("working");
-        if (!data.ok) { stopClock(); whisper.textContent = data.error || "Widget not found."; return false; }
+        clearMediaStage();
         const rcpt = data.receipt || {};
         frame.onload = () => {
+          frame.onload = null;
           const totalMs = stopClock();
           hudTier.textContent = "HELM 4B · FWSP";
           hudTier.className = "pill";
@@ -1555,8 +1557,7 @@
       } catch (err) {
         orb.classList.remove("working");
         stopClock();
-        if (learningTurn) stopOrbLearningClock("paused");
-        whisper.textContent = "Widget recall error: " + err.message;
+        notifyWorkspace("Could not launch the widget. " + err.message);
         return false;
       }
     }
@@ -1636,6 +1637,7 @@
         if (!d.ok) { stopClock(); whisper.textContent = d.error || "Remake failed."; return; }
         const rcpt = d.receipt || {};
         frame.onload = () => {
+          frame.onload = null;
           const totalMs = stopClock();
           hudTier.textContent = "REMADE LIVE · FWSP";
           hudTier.className = "pill";
@@ -2862,6 +2864,7 @@
         if (!data.ok) { stopClock(); whisper.textContent = data.error || "Could not load ORBITAL NOETIC FPS."; return; }
         const rcpt = data.receipt || {};
         frame.onload = () => {
+          frame.onload = null;
           const totalMs = stopClock();
           hudTier.textContent = "HELM 4B + FWSP · 3D FPS";
           hudTier.className = "pill";
@@ -3109,9 +3112,6 @@
     const helmTxList = document.getElementById("helmTranscriptList");
     const txUnifiedGrid = document.getElementById("txUnifiedGrid");
     const txUnifiedList = document.getElementById("txUnifiedList");
-    const topLeftBrandZone = document.getElementById("topLeftBrandZone");
-    const topRightZone = document.getElementById("topRightZone");
-    const bottomMidZone = document.getElementById("bottomMidZone");
     const imgOverlay = document.getElementById("imageStageOverlay");
     const imgHero = document.getElementById("imgStageHero");
     const imgCaption = document.getElementById("imgStageCaption");
@@ -6583,8 +6583,7 @@
             [bAll, bCore, bCold].forEach((btn, i) => {
               const active = ["all", "core", "cold"][i] === tierFilter;
               btn.setAttribute("aria-pressed", String(active));
-              btn.style.borderColor = active ? "#38bdf8" : "#334155";
-              btn.style.background = active ? "rgba(14,165,233,.28)" : "#1e293b";
+              btn.classList.toggle("active", active);
             });
             const q = String(searchInp.value || "").trim().toLowerCase();
             const filtered = allSpecs.filter((sp) => {

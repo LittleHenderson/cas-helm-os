@@ -99,5 +99,12 @@ def test_stage_a_helm_os_zero_innerhtml_and_click_isolation_html():
     assert ".innerHTML" not in js_txt
     assert "Owner sign-in" not in js_txt
     assert "HELM TILLER · PRISM BROWSER" in js_txt
-    assert 'fetch(api("/api/studio/cognitive_organs"), { cache: "no-store", headers: withOwner({}) })' in js_txt
+    # Both the header and activity drawer must read the same, uncached owner-aware endpoint.
+    assert js_txt.count('panelJson("/api/studio/cognitive_organs"') == 2
+    helper = js_txt.split("async function panelJson(", 1)[1].split("function closeNeuralShelf", 1)[0]
+    assert 'fetch(api(path)' in helper
+    assert 'cache: "no-store"' in helper
+    assert "headers: withOwner(options.headers || {})" in helper
+    assert "signal: controller.signal" in helper
+    assert "!r.ok" in helper and "data.ok === false" in helper
     assert "#stageShell:not(.open),#stageShell:not(.open) *{pointer-events:none !important;visibility:hidden !important}" in html_txt
