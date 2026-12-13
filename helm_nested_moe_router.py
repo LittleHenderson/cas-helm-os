@@ -899,13 +899,18 @@ class NestedMoEDeltaBrainRouter:
         for eid in self.expert_order:
             ex = self.experts[eid]
             out.append({
+                "id": eid,
                 "expert_id": eid,
                 "name": str(ex.get("name") or eid),
                 "tier": int(ex.get("tier", 2)),
+                "is_hot_core": (int(ex.get("tier", 2)) == 1),
                 "group": str(ex.get("group") or ""),
+                "domain": str(ex.get("group") or ""),
                 "teacher": str(ex.get("teacher") or ""),
+                "installed": bool(ex.get("installed_delta", False)),
                 "installed_delta": bool(ex.get("installed_delta", False)),
                 "active": (eid == self._active_expert_id),
+                "active_now": (eid == self._active_expert_id),
                 "warm_cached": (eid in self._warm_cache),
                 "zipnn_ratio": float(ex.get("zipnn_ratio") or 1.0),
                 "raw_bf16_bytes": int(ex.get("raw_bf16_bytes") or 0),
