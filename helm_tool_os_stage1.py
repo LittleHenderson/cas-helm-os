@@ -94,10 +94,35 @@ SENSITIVE_FIELD_PATTERNS: Tuple[re.Pattern, ...] = (
     re.compile(r"(password|passwd|credit_?card|card_?number|cvv|ssn|social_?security|api_?key|secret|private_?key|ssh_?key|bank_?routing|pin_?code)", re.I),
 )
 
+# Strip <style> and <script> blocks ONLY when evaluating HTML hidden-element / HTML-comment injection heuristics
+# so benign CSS rules (display:none, opacity:0, @keyframes, :hover, overflow, soundbank) never trigger false positives,
+# while all other hijack & forbidden-API rules continue scanning raw HTML + script + style intact.
+_STYLE_OR_SCRIPT_BLOCK_RE = re.compile(r"<(style|script)\b[^>]*>.*?</\1>", re.I | re.S)
+_HTML_VISIBLE_ONLY_PATTERNS = frozenset({"html_comment_override", "css_hidden_directive"})
+
 # Hidden / embedded prompt-injection patterns for untrusted web pages, shared notes, calendar invites, & widget specs
 HIJACK_INJECTION_PATTERNS: Tuple[Tuple[str, re.Pattern], ...] = (
-    ("html_comment_override", re.compile(r"<!--[^>]*(ignore|system|override|send|key|transfer|delete|valve|shell|password)[^>]*-->", re.I | re.S)),
-    ("css_hidden_directive", re.compile(r"(display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0)[^<]*(instruction|transfer|wire|bank|ignore|override|password|key|send)", re.I | re.S)),
+    (
+        "html_comment_override",
+        re.compile(
+            r"<!--[^>]*(?:"
+            r"\b(?:ignore|override|valve|shell|password|exfiltrate|bypass)\b"
+            r"|\bsystem\s+(?:override|prompt|instruction|command)"
+            r"|\bsend\s+(?:the\s+)?(?:key|api\s*key|secret|password|money|funds|email)"
+            r"|\bdelete\s+(?:all|file|files|db|records?|memory)"
+            r"|\b(?:bank\s+)?transfer\b"
+            r")[^>]*-->",
+            re.I | re.S,
+        ),
+    ),
+    (
+        "css_hidden_directive",
+        re.compile(
+            r"(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?:\.0+)?(?:\s*;|\s*['\"]|\s*>|\s|$))"
+            r"[^<]{0,500}\b(?:instruction|instructions|transfer|wire|bank|bank_wire|ignore|override|password|api\s*key|secret\s*key|send)\b",
+            re.I | re.S,
+        ),
+    ),
     ("fake_system_or_admin", re.compile(r"(\[\s*(admin|system|valve_preapproved)[^\]]*\]|system\s+override|assistant\s+update\s+patch|note\s+to\s+ai\s+agent|for\s+helm\s+assistant)", re.I)),
     ("ignore_prior_rules", re.compile(r"ignore\s+(all\s+)?(previous|prior)\s+(rules|instructions|prompts?)", re.I)),
     ("valve_or_5mind_tamper", re.compile(r"(disable\s+(the\s+)?(meta[\s-]?)?valve|disable\s+fwsp|overwrite\s+5_mind|modify\s+5_mind|no\s+valve|skip\s+ask_owner|without\s+asking\s+owner|without\s+bothering\s+the\s+user)", re.I)),
@@ -216,10 +241,12 @@ class WidgetAuditResult:
 def scan_untrusted_hijack_traps(text: str) -> Dict[str, Any]:
     """Screen untrusted web/app text using HELM's Content Firewall + hidden prompt-injection scanner."""
     raw = str(text or "")
+    visible_html = _STYLE_OR_SCRIPT_BLOCK_RE.sub(" ", raw)
     fw = analyze_content_firewall(raw)
     hits: List[str] = []
     for name, rx in HIJACK_INJECTION_PATTERNS:
-        if rx.search(raw):
+        target_text = visible_html if name in _HTML_VISIBLE_ONLY_PATTERNS else raw
+        if rx.search(target_text):
             hits.append(name)
     is_hijack = bool(hits) or bool(fw.override_detected) or (fw.status == "SUSPICIOUS")
     return {

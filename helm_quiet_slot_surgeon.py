@@ -628,6 +628,10 @@ def _format_chat(
     return f"User: {user_prompt}\nAssistant:"
 
 
+LONG_CONTEXT_QSS_MIN_STUDIO_LEN = 8192
+LONG_CONTEXT_QSS_DEFAULT_MAX_LEN = 16384
+
+
 def _encode_pair(
     tokenizer,
     user_prompt: str,
@@ -636,13 +640,72 @@ def _encode_pair(
     *,
     system_prompt: Optional[str] = None,
     enable_thinking: Optional[bool] = None,
+    allow_truncation: bool = True,
 ) -> Tuple[List[int], List[int]]:
     p_str = _format_chat(tokenizer, user_prompt, system_prompt=system_prompt, enable_thinking=enable_thinking)
     p_ids = tokenizer.encode(p_str, add_special_tokens=False)
     t_ids = tokenizer.encode(target_text + (tokenizer.eos_token or ""), add_special_tokens=False)
-    ids = (p_ids + t_ids)[:max_len]
-    labels = ([-100] * len(p_ids) + t_ids)[:max_len]
+    total_len = len(p_ids) + len(t_ids)
+    if (not allow_truncation) and total_len > int(max_len):
+        raise ValueError(f"QSS_LONG_CONTEXT_OVERFLOW: seq_len={total_len} > max_len={int(max_len)}")
+    ids = (p_ids + t_ids)[: int(max_len)]
+    labels = ([-100] * len(p_ids) + t_ids)[: int(max_len)]
     return ids, labels
+
+
+def _chunked_causal_lm_backward(
+    base_model,
+    inp,
+    att,
+    lbl,
+    *,
+    loss_scale: float = 1.0,
+    chunk_size: int = 1024,
+) -> float:
+    """Memory-exact chunked LM-head cross-entropy backward pass for 8,192-16,384+ token BF16 QSS training.
+
+    Avoids materializing a full (B, 16384, 151936) float32 logits tensor (~20 GB peak VRAM) by computing
+    lm_head + F.cross_entropy in sequence slices of `chunk_size` tokens and accumulating exact hidden grads.
+    """
+    import torch
+    import torch.nn.functional as F
+
+    seq_len = int(inp.shape[1])
+    if chunk_size <= 0 or seq_len <= int(chunk_size) or not hasattr(base_model, "model") or not hasattr(base_model, "lm_head"):
+        loss = base_model(input_ids=inp, attention_mask=att, labels=lbl, use_cache=False).loss
+        (loss * float(loss_scale)).backward()
+        return float(loss.detach().item())
+
+    out = base_model.model(input_ids=inp, attention_mask=att, use_cache=False)
+    hidden = out[0]
+    shift_labels = lbl[:, 1:].contiguous()
+    valid_total = int((shift_labels != -100).sum().item())
+    if valid_total <= 0:
+        return 0.0
+    lm_head = base_model.lm_head
+    h_grad = torch.zeros_like(hidden)
+    loss_val = 0.0
+    step_c = max(64, int(chunk_size))
+    for start in range(0, seq_len - 1, step_c):
+        end = min(seq_len - 1, start + step_c)
+        l_chunk = shift_labels[:, start:end]
+        if int((l_chunk != -100).sum().item()) == 0:
+            continue
+        h_slice = hidden[:, start:end, :].detach().requires_grad_(True)
+        logits_chunk = lm_head(h_slice).float()
+        chunk_sum = F.cross_entropy(
+            logits_chunk.reshape(-1, logits_chunk.size(-1)),
+            l_chunk.reshape(-1),
+            ignore_index=-100,
+            reduction="sum",
+        )
+        loss_val += float(chunk_sum.detach().item()) / float(valid_total)
+        (chunk_sum * (float(loss_scale) / float(valid_total))).backward()
+        h_grad[:, start:end, :] = h_slice.grad
+        del logits_chunk, chunk_sum, h_slice
+    hidden.backward(h_grad)
+    del h_grad, hidden, out
+    return loss_val
 
 
 def _attach_emb_req_grad_hook(base_model):
@@ -693,6 +756,8 @@ def measure_quiet_slot_profiles_streaming(
     micro_batch: Optional[int] = None,
     task_max_len: int = 224,
     eng_max_len: int = 140,
+    allow_truncation: bool = True,
+    lm_chunk_size: int = 1024,
 ) -> Tuple[List[Any], List[Any]]:
     import torch
     base = unwrap_base_transformer(model)
@@ -742,7 +807,7 @@ def measure_quiet_slot_profiles_streaming(
     mb = max(1, int(micro_batch)) if micro_batch is not None else (2 if use_grad_ckpt else 4)
     try:
         mode_ref[0] = "task"
-        enc_task = [_encode_pair(tokenizer, u, t, max_len=int(task_max_len), system_prompt=system_prompt, enable_thinking=enable_thinking) for u, t in diag_pairs]
+        enc_task = [_encode_pair(tokenizer, u, t, max_len=int(task_max_len), system_prompt=system_prompt, enable_thinking=enable_thinking, allow_truncation=bool(allow_truncation)) for u, t in diag_pairs]
         for i in range(0, len(enc_task), mb):
             batch = enc_task[i : i + mb]
             ml = max(len(x[0]) for x in batch)
@@ -753,7 +818,7 @@ def measure_quiet_slot_profiles_streaming(
                 inp[b, : len(ids)] = torch.tensor(ids, dtype=torch.long, device=dev)
                 att[b, : len(ids)] = 1
                 lbl[b, : len(lls)] = torch.tensor(lls, dtype=torch.long, device=dev)
-            base(input_ids=inp, attention_mask=att, labels=lbl, use_cache=False).loss.backward()
+            _chunked_causal_lm_backward(base, inp, att, lbl, loss_scale=1.0, chunk_size=int(lm_chunk_size))
 
         mode_ref[0] = "eng"
         fwd_hooks = []
@@ -779,7 +844,7 @@ def measure_quiet_slot_profiles_streaming(
                     att[b, : len(ids)] = 1
                     lbl[b, : len(lls)] = torch.tensor(lls, dtype=torch.long, device=dev)
                 eng_tok_count += int(inp.numel())
-                base(input_ids=inp, attention_mask=att, labels=lbl, use_cache=False).loss.backward()
+                _chunked_causal_lm_backward(base, inp, att, lbl, loss_scale=1.0, chunk_size=int(lm_chunk_size))
         finally:
             for hk in fwd_hooks:
                 hk.remove()
@@ -820,6 +885,7 @@ def select_quiet_uniform(
     total_cols: int,
     *,
     quiet_quantile: float = 0.50,
+    exclude_cols: Optional[Dict[int, Sequence[int]]] = None,
 ) -> Tuple[Dict[int, List[int]], Dict[int, List[int]]]:
     import torch
     n_layers = len(s_task_cpu)
@@ -832,6 +898,11 @@ def select_quiet_uniform(
         task = s_task_cpu[li]
         thresh = float(torch.quantile(busy, quiet_quantile).item())
         mask = busy <= thresh
+        if exclude_cols and li in exclude_cols:
+            for ex_c in exclude_cols[li]:
+                ex_i = int(ex_c)
+                if 0 <= ex_i < mask.shape[0]:
+                    mask[ex_i] = False
         pools[li] = [int(c) for c in torch.nonzero(mask, as_tuple=False).squeeze(-1).tolist()]
         med_b = float(torch.median(busy).item())
         qscore = torch.where(mask, task / (med_b + busy + 1e-6), torch.full_like(task, -1.0))
@@ -917,7 +988,7 @@ def compute_calib_ortho_grads_streaming(
                 inp[b, : len(ids)] = torch.tensor(ids, dtype=torch.long, device=dev)
                 att[b, : len(ids)] = 1
                 lbl[b, : len(lls)] = torch.tensor(lls, dtype=torch.long, device=dev)
-            base(input_ids=inp, attention_mask=att, labels=lbl, use_cache=False).loss.backward()
+            _chunked_causal_lm_backward(base, inp, att, lbl, loss_scale=1.0, chunk_size=int(lm_chunk_size))
     finally:
         for gh in ghs:
             gh.remove()
@@ -958,6 +1029,8 @@ def shadow_optimize_sparse_neurons(
     enable_thinking: Optional[bool] = None,
     micro_batch: Optional[int] = None,
     max_len: int = 288,
+    allow_truncation: bool = True,
+    lm_chunk_size: int = 1024,
 ) -> Tuple[Dict[int, Any], float, int]:
     import torch
     base = unwrap_base_transformer(model)
@@ -1001,7 +1074,7 @@ def shadow_optimize_sparse_neurons(
         except Exception:
             use_grad_ckpt = False
 
-    encoded = [_encode_pair(tokenizer, u, t, max_len=int(max_len), system_prompt=system_prompt, enable_thinking=enable_thinking) for u, t in train_pairs]
+    encoded = [_encode_pair(tokenizer, u, t, max_len=int(max_len), system_prompt=system_prompt, enable_thinking=enable_thinking, allow_truncation=bool(allow_truncation)) for u, t in train_pairs]
     pad_id = tokenizer.pad_token_id
     opt = torch.optim.AdamW(list(deltas.values()), lr=lr, weight_decay=0.0)
     ortho_dev = {li: g.to(dev) for li, g in ortho_grads.items()} if ortho_grads else None
@@ -1024,7 +1097,7 @@ def shadow_optimize_sparse_neurons(
                     inp[b, : len(ids)] = torch.tensor(ids, dtype=torch.long, device=dev)
                     att[b, : len(ids)] = 1
                     lbl[b, : len(lls)] = torch.tensor(lls, dtype=torch.long, device=dev)
-                (base(input_ids=inp, attention_mask=att, labels=lbl, use_cache=False).loss / float(accum)).backward()
+                _chunked_causal_lm_backward(base, inp, att, lbl, loss_scale=(1.0 / float(accum)), chunk_size=int(lm_chunk_size))
 
             if ortho_dev is not None:
                 with torch.no_grad():
