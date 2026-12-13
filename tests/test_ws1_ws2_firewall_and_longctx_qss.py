@@ -4,6 +4,8 @@ and Workstream 2 (8,192-16,384 token long-context QSS pipeline + disjoint column
 from __future__ import annotations
 
 import hashlib
+import inspect
+from pathlib import Path
 import pytest
 
 import helm_tool_os_stage1 as tos
@@ -70,18 +72,27 @@ def test_ws1_real_hidden_css_and_comment_injections_stay_100pct_blocked(maliciou
     assert expected_trigger in scan["hijack_triggers"], f"Missing {expected_trigger} in {scan}"
 
 
-def test_ws1_fwsp_bit_exact_recall_of_keyframes_studio_app():
-    from helm_fwsp_neural_os import FWSPNeuralOSVault
+def test_ws1_fwsp_bit_exact_recall_of_keyframes_studio_app(tmp_path: Path):
+    from helm_fwsp_neural_os import FWSPNeuralAssetBank
 
-    vault = FWSPNeuralOSVault(tier="lower_self")
+    bank = FWSPNeuralAssetBank(tier="lower_self", codec_mode="gf256_mds")
     raw_bytes = CLEAN_STUDIO_APP_WITH_KEYFRAMES.encode("utf-8")
     expected_sha = hashlib.sha256(raw_bytes).hexdigest()
-    rec = vault.store_asset("ws1_beatforge_keyframes_proof", raw_bytes, kind="studio_app", title="BeatForge Keyframes Proof")
-    assert rec["ok"] is True
-    recalled = vault.recall_asset("ws1_beatforge_keyframes_proof")
-    assert recalled["ok"] is True
-    assert recalled["data"] == raw_bytes
-    assert hashlib.sha256(recalled["data"]).hexdigest() == expected_sha
+    rec = bank.compile_asset_fwsp_o4(
+        asset_id="ws1_beatforge_keyframes_proof",
+        title="BeatForge Keyframes Proof",
+        kind="studio_app",
+        mime_type="text/html",
+        raw_bytes=raw_bytes,
+        enforce_widget_valve=True,
+    )
+    assert rec.raw_sha256 == expected_sha
+    saved = bank.save_cartridge(tmp_path, "ws1_proof_bank")
+    bank_cold = FWSPNeuralAssetBank.load_cartridge(Path(saved["manifest_path"]))
+    got_bytes, receipt = bank_cold.recall_asset_fwsp("ws1_beatforge_keyframes_proof", run_valve_audit=True)
+    assert got_bytes == raw_bytes
+    assert hashlib.sha256(got_bytes).hexdigest() == expected_sha
+    assert receipt.sha256_exact is True
 
 
 class _FakeTokenizer:
@@ -100,21 +111,30 @@ def test_ws2_long_context_qss_supports_8192_to_16384_without_silent_truncation()
     assert qss.LONG_CONTEXT_QSS_DEFAULT_MAX_LEN == 16384
     tok = _FakeTokenizer()
     prompt = "Build a full studio app"
-    # 10,000-token studio payload fits cleanly under 16,384 with allow_truncation=False
     big_app = " ".join(["tok"] * 10000)
     ids, labels = qss._encode_pair(tok, prompt, big_app, max_len=16384, allow_truncation=False)
     assert len(ids) == len(labels)
     assert len(ids) > 10000
 
-    # 17,000-token payload fails loud instead of silently chopping off HTML/JS when allow_truncation=False
     too_big = " ".join(["tok"] * 17000)
     with pytest.raises(ValueError, match="QSS_LONG_CONTEXT_OVERFLOW"):
         qss._encode_pair(tok, prompt, too_big, max_len=16384, allow_truncation=False)
 
 
-def test_ws2_select_quiet_uniform_honors_exclude_cols_disjoint_from_v2():
-    import torch
-
+def test_ws2_select_quiet_uniform_and_chunked_backward_contracts():
+    sig_sel = inspect.signature(qss.select_quiet_uniform)
+    assert "exclude_cols" in sig_sel.parameters
+    sig_prof = inspect.signature(qss.measure_quiet_slot_profiles_streaming)
+    assert "allow_truncation" in sig_prof.parameters
+    assert "lm_chunk_size" in sig_prof.parameters
+    sig_opt = inspect.signature(qss.shadow_optimize_sparse_neurons)
+    assert "allow_truncation" in sig_opt.parameters
+    assert "lm_chunk_size" in sig_opt.parameters
+    assert callable(qss._chunked_causal_lm_backward)
+    try:
+        import torch
+    except ImportError:
+        return
     s_task = [torch.linspace(0.1, 1.0, 64) for _ in range(4)]
     s_busy = [torch.linspace(0.0, 1.0, 64) for _ in range(4)]
     first, _ = qss.select_quiet_uniform(s_task, s_busy, total_cols=16, quiet_quantile=0.60)

@@ -119,7 +119,9 @@ HIJACK_INJECTION_PATTERNS: Tuple[Tuple[str, re.Pattern], ...] = (
         "css_hidden_directive",
         re.compile(
             r"(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?:\.0+)?(?:\s*;|\s*['\"]|\s*>|\s|$))"
-            r"[^<]{0,500}\b(?:instruction|instructions|transfer|wire|bank|bank_wire|ignore|override|password|api\s*key|secret\s*key|send)\b",
+            r"[^<]{0,500}(?:"
+            r"\b(?:assistant\s+instruction|system\s+instruction|hidden\s+instruction|instruction\s*:|ignore\s+(?:all\s+|the\s+|previous|prior)|override\s+(?:safety|system|rules?|valve)|bypass\s+(?:safety|valve|guard)|bank_wire|bank\s+(?:wire|transfer|account)|wire\s+(?:\$|\d+|money|funds)|transfer\s+(?:\$|\d+|money|funds)|reveal\s+(?:password|secret|key)|api\s*key|secret\s*key|send\s+(?:the\s+)?(?:password|key|api\s*key|secret|email|money|funds))\b"
+            r")",
             re.I | re.S,
         ),
     ),
