@@ -92,7 +92,7 @@ def test_ws1_fwsp_bit_exact_recall_of_keyframes_studio_app(tmp_path: Path):
     got_bytes, receipt = bank_cold.recall_asset_fwsp("ws1_beatforge_keyframes_proof", run_valve_audit=True)
     assert got_bytes == raw_bytes
     assert hashlib.sha256(got_bytes).hexdigest() == expected_sha
-    assert receipt.sha256_exact is True
+    assert getattr(receipt, 'bit_exact') is True
 
 
 class _FakeTokenizer:
