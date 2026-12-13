@@ -110,7 +110,7 @@ def main() -> int:
         ok("GET / -> 302 /app")
 
     # 2. All Public Pages & Static Assets (200 + Security Headers + Zero Leaks)
-    for page in ("/app", "/os", "/spec", "/guide", "/milestones", "/manifest.webmanifest", "/sw.js", "/static/cockpit.js", "/static/app.js"):
+    for page in ("/app", "/os", "/spec", "/guide", "/milestones", "/manifest.webmanifest", "/sw.js", "/static/cockpit.js", "/static/app.js", "/static/helm_os.css", "/static/manrope-latin.woff2"):
         st, hdrs, raw = _req(base, "GET", page)
         if st != 200 or len(raw) < 200:
             failures.append(f"GET {page} failed: status={st}, bytes={len(raw)}")
@@ -246,10 +246,10 @@ def main() -> int:
         failures.append("/os + /static/helm_os.js missing Phase 1 Neural Scroll Shelf, 7-second Floating Bubble, Stop Listening hard mic off, or 6th Valve organ!")
     else:
         ok("GET /os + /static/helm_os.js -> Phase 1 Neural Scroll Shelf + 7s Floating Bubble + Stop Listening hard mic off + 6 Live Organs confirmed")
-    if "scroll over top right and bottom middle" not in txt_os or "helmTickerL2R" not in txt_os or "userTranscriptZone" not in txt_os or "helmTranscriptZone" not in txt_os or "#00d4ff" not in txt_os or "imageStageOverlay" not in txt_os or "helmLearnClock" not in txt_os or "helmLearnHeartbeat" not in txt_os or "15000" not in txt_os or "helm-slot-thinking-rings" not in txt_os or "startSlotThinkingRings" not in txt_os or "stopSlotThinkingRings" not in txt_os or "splitWave" not in txt_os or "wakil_master" not in txt_os or "quay2_master" not in txt_os or "syncSelectedVoiceChips" not in txt_os:
-        failures.append("/os + /static/helm_os.js missing minimalist fading ticker (15s auto-hide), dual-side synced transcripts, imageStageOverlay, overlaid yellow heartbeat learning clock, whirling split-ring thinking indicator, or 1-click wakil_master/quay2_master voice selection!")
+    if any(name not in txt_os for name in ("helm_os.css?v=", "osSpeechToggle", "osSpeechStop", "osVoiceStatus", "navToggle", "cmdInput", "shelfSearch", "txUnifiedGrid", "connectionState")) or "userTranscriptZone" not in txt_os or "helmTranscriptZone" not in txt_os or "#00d4ff" not in txt_os or "imageStageOverlay" not in txt_os or "helmLearnClock" not in txt_os or "helmLearnHeartbeat" not in txt_os or "helm-slot-thinking-rings" not in txt_os or "startSlotThinkingRings" not in txt_os or "stopSlotThinkingRings" not in txt_os or "splitWave" not in txt_os or "wakil_master" not in txt_os or "quay2_master" not in txt_os or "syncSelectedVoiceChips" not in txt_os:
+        failures.append("/os + /static/helm_os.js missing workspace navigation, voice controls, searchable app shelf, persistent transcript, imageStageOverlay, overlaid yellow heartbeat learning clock, whirling split-ring thinking indicator, or 1-click wakil_master/quay2_master voice selection!")
     else:
-        ok("GET /os + /static/helm_os.js -> 15s auto-hide ticker, hover zones, dual-side synced transcripts (#00d4ff/#ffffff), image viewer, yellow heartbeat learning clock, reply-slot whirling multi-color thinking rings, and 1-click wakil_master/quay2_master voice selector confirmed")
+        ok("GET /os + /static/helm_os.js -> visible workspace controls, searchable shelf, persistent transcript, image viewer, yellow heartbeat learning clock, reply-slot whirling multi-color thinking rings, and 1-click wakil_master/quay2_master voice selector confirmed")
     st, _, raw = _req(base, "POST", "/api/studio/voice/speak", {"text": "Hello Wakil", "voice": "WAKIL"})
     vd = json.loads(raw) if raw else {}
     if st != 200 or vd.get("use_browser_tts") is not False or not str(vd.get("stream_url", "")).startswith("/api/fwsp_os/"):

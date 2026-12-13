@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#000000">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#080a13">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000000'/%3E%3Cdefs%3E%3CradialGradient id='g' cx='42%25' cy='38%25' r='58%25'%3E%3Cstop offset='0%25' stop-color='%23fffdf7'/%3E%3Cstop offset='65%25' stop-color='%23eae2cf'/%3E%3Cstop offset='100%25' stop-color='%239dc8df'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='32' cy='32' rx='24' ry='9.5' fill='none' stroke='%2300d4ff' stroke-width='2.4' transform='rotate(-28 32 32)' opacity='.9'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='9.5' fill='none' stroke='%2338bdf8' stroke-width='2.1' transform='rotate(32 32 32)' opacity='.85'/%3E%3Ccircle cx='32' cy='32' r='13.5' fill='url(%23g)'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='7.5' fill='none' stroke='%23e0f7ff' stroke-width='1.5' transform='rotate(84 32 32)' opacity='.75'/%3E%3C/svg%3E">
-  <title>HELM · FWSP AI OS</title>
+  <title>HELM OS · Workspace</title>
+  <link rel="preload" href="/static/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <style>
     :root { --bg:#000000; --ink:#ffffff; --muted:#94a3b8; --acc:#10b981; --acc2:#00d4ff; --warn:#f59e0b; --danger:#ef4444; --card:#070b12; --line:#1e293b; }
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -46,21 +47,6 @@
     /* KEEP LEGACY whisper / etaLine SILENTLY ACCESSIBLE WITHOUT CLUTTERING THE PURE-BLACK CANVAS */
     #whisper,#etaLine{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;opacity:0;pointer-events:none}
 
-    /* ULTRA-SLOW LEFT-TO-RIGHT FADING TICKER (ONLY VISIBLE ELEMENT BESIDES THE ORB AT REST!) */
-    #helmEdgeTicker{position:fixed;left:0;right:0;bottom:14px;height:28px;overflow:hidden;pointer-events:none;z-index:12;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,1) 24%,rgba(0,0,0,1) 76%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,1) 24%,rgba(0,0,0,1) 76%,transparent 100%);transition:opacity .4s ease}
-    #helmEdgeTicker.dimmed{opacity:.14}
-    #helmEdgeTicker.expired{opacity:0 !important;transition:opacity 1.2s ease;pointer-events:none}
-    #helmEdgeTickerText{position:absolute;white-space:nowrap;font-size:.82rem;letter-spacing:.14em;color:rgba(226,232,240,.52);font-weight:400;will-change:transform;animation:helmTickerL2R 54s linear infinite}
-    @keyframes helmTickerL2R{0%{transform:translateX(-110%)}100%{transform:translateX(108vw)}}
-
-    /* UNIFIED TOP-LEFT BRAND BADGE (INVISIBLE AT REST; REVEALS ON HOVER/TOUCH TO MATCH /app HEADER!) */
-    #topLeftBrandZone{position:fixed;top:0;left:0;min-width:340px;height:78px;z-index:30;display:flex;align-items:flex-start;gap:8px;padding:14px 16px;pointer-events:auto}
-    #osBrandPill,.os-top-pill{display:inline-flex;align-items:center;gap:8px;padding:5px 13px 5px 8px;border-radius:999px;background:rgba(6,10,18,.90);backdrop-filter:blur(14px);border:1px solid rgba(56,189,248,.28);text-decoration:none;color:#ffffff;font-size:12px;font-weight:700;letter-spacing:.09em;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .32s ease,transform .32s ease,border-color .2s ease;box-shadow:0 6px 22px rgba(0,0,0,.6);cursor:pointer;font-family:inherit}
-    .os-top-pill{padding:7px 12px;letter-spacing:.05em;font-weight:600;color:#a5f3fc}
-    .os-top-pill.active,.os-top-pill:hover{border-color:#00d4ff;color:#ffffff;background:rgba(0,212,255,.16)}
-    .os-top-pill .dot-live{width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981}
-    #topLeftBrandZone:hover #osBrandPill,#topLeftBrandZone:focus-within #osBrandPill,#topLeftBrandZone.revealed #osBrandPill,
-    #topLeftBrandZone:hover .os-top-pill,#topLeftBrandZone:focus-within .os-top-pill,#topLeftBrandZone.revealed .os-top-pill{opacity:1;pointer-events:auto;transform:translateY(0)}
     #osOrgansDrawer{position:fixed;top:62px;left:16px;width:min(460px,calc(100vw - 32px));max-height:calc(100vh - 150px);overflow-y:auto;z-index:42;background:rgba(4,8,16,.95);backdrop-filter:blur(18px);border:1px solid rgba(0,212,255,.32);border-radius:16px;padding:13px 14px;box-shadow:0 18px 48px rgba(0,0,0,.85);display:none;color:#e6f4ff}
     #osOrgansDrawer.open{display:block}
     .org-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
@@ -131,21 +117,6 @@
     }
 
     /* HOVER / SCROLL-OVER REVEAL ZONE: TOP-RIGHT VOICE & CONTROLS (COMPLETELY INVISIBLE AT REST!) */
-    #topRightZone{position:fixed;top:0;right:0;width:min(96vw,520px);height:88px;z-index:30;display:flex;justify-content:flex-end;align-items:flex-start;padding:14px 16px;pointer-events:auto}
-    #osVoiceDock{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 8px;border-radius:999px;background:rgba(6,10,18,.90);backdrop-filter:blur(14px);border:1px solid rgba(56,189,248,.28);opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .32s ease,transform .32s ease}
-    #topRightZone:hover #osVoiceDock,#topRightZone:focus-within #osVoiceDock,#topRightZone.revealed #osVoiceDock{opacity:1;pointer-events:auto;transform:translateY(0)}
-    #osVoiceDock select,#osVoiceDock button{background:rgba(17,26,43,.92);color:var(--ink);border:1px solid rgba(148,163,184,.28);border-radius:999px;padding:4px 10px;font-size:11.5px;cursor:pointer;font-family:inherit}
-    #osVoiceDock button.live-on{border-color:rgba(16,185,129,.7);color:#34d399;background:rgba(16,185,129,.12)}
-    #osVoiceDock button.live-boot{border-color:rgba(245,158,11,.7);color:#fbbf24}
-
-    /* HOVER / SCROLL-OVER REVEAL ZONE: BOTTOM-MIDDLE INPUT BAR (COMPLETELY INVISIBLE AT REST!) */
-    #bottomMidZone{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(94vw,620px);height:98px;z-index:30;display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px;pointer-events:auto}
-    #cmdDrawer{width:100%;background:rgba(13,19,32,.95);border:1px solid var(--line);border-radius:16px;padding:9px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 16px 40px rgba(0,0,0,.78);opacity:0;pointer-events:none;transform:translateY(26px);transition:transform .28s ease,opacity .28s ease}
-    #bottomMidZone:hover #cmdDrawer,#bottomMidZone:focus-within #cmdDrawer,#bottomMidZone.revealed #cmdDrawer,#cmdDrawer.open{transform:translateY(0);opacity:1;pointer-events:auto}
-    #cmdInput{flex:1;background:transparent;border:none;outline:none;color:var(--ink);font-size:.96rem;padding:8px 6px}
-    #cmdGo{background:linear-gradient(135deg,#0ea5e9,#00d4ff);color:#020617;border:none;border-radius:10px;padding:9px 15px;font-weight:750;cursor:pointer;box-shadow:0 0 16px rgba(0,212,255,.28)}
-    #cmdMic,#cmdImgBtn{background:#162033;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;font-size:13px}
-
     /* CLEAN ON-SCREEN IMAGE VIEWER OVERLAY */
     #imageStageOverlay{position:fixed;inset:0;z-index:52;background:rgba(0,0,0,.92);backdrop-filter:blur(10px);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:14px}
     #imageStageOverlay.open{display:flex}
@@ -294,9 +265,6 @@
     .helm-cw-btn{background:rgba(56,189,248,.16);color:#e0f2fe;border:1px solid rgba(56,189,248,.38);border-radius:9px;padding:5px 10px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:inherit}
     .helm-cw-btn:hover{background:rgba(56,189,248,.32);color:#ffffff}
     .helm-cw-frame{width:100%;height:175px;border:none;border-radius:10px;background:#020617}
-  @media(max-width:768px){#txUnifiedGrid{grid-template-columns:1fr!important;gap:8px!important;}.tx-turn-row{grid-template-columns:1fr!important;gap:6px!important;}.tx-turn-row .user-turn,.tx-turn-row .helm-turn{max-width:100%!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;}.helm-vid-card,.helm-launch-card{width:100%!important;max-width:100%!important;box-sizing:border-box!important;}#bottomMidZone{left:8px!important;right:8px!important;width:auto!important;max-width:calc(100vw - 16px)!important;transform:none!important;}#bottomMidZone form,#cmdDock{width:100%!important;max-width:100%!important;box-sizing:border-box!important;gap:6px!important;padding:6px 8px!important;}#cmdInput{min-width:0!important;flex:1 1 auto!important;}}
-
-    /* === PHASE 1: NEURAL SCROLL SHELF + 7-SECOND FLOATING HELM BUBBLE + 6 ORGANS === */
     #neuralShelfDrawer{
       position:fixed;left:16px;right:16px;bottom:84px;z-index:44;
       max-width:1180px;margin:0 auto;
@@ -461,6 +429,7 @@
 
 </style>
   <style id="helmSelfUiMorphStyle"></style>
+  <link rel="stylesheet" href="/static/helm_os.css?v=20261213a">
 </head>
 <body>
   <!-- BLINKING LOW-BATTERY ALERT (INVISIBLE UNLESS BATTERY <= 20% AND UNPLUGGED!) -->
@@ -476,34 +445,56 @@
   <!-- USER-REQUESTED ICONS ONLY (0 ICONS BY DEFAULT UNTIL YOU ASK HELM TO MAKE ONE!) -->
   <div id="userIconTray" aria-label="User Requested Icons"></div>
 
-  <!-- TOP-RIGHT HOVER / SCROLL-OVER ZONE (COMPLETELY INVISIBLE AT REST!) -->
-  <!-- TOP-LEFT HOVER/REVEAL UNIFIED HELM BRAND BADGE (MATCHES /app LOGO & PALETTE; INVISIBLE AT REST!) -->
-  <div id="topLeftBrandZone" aria-label="HELM Brand Home">
-    <a id="osBrandPill" href="/app" title="Switch to HELM Cockpit Studio">
-      <svg class="helm-logo-svg" width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true"><defs><radialGradient id="helmOrbGrad" cx="42%" cy="38%" r="58%"><stop offset="0%" stop-color="#fffdf7"/><stop offset="65%" stop-color="#ebe3d0"/><stop offset="100%" stop-color="#9dc8df"/></radialGradient></defs><ellipse cx="32" cy="32" rx="25" ry="9.5" stroke="#00d4ff" stroke-width="2.5" transform="rotate(-28 32 32)" opacity="0.92"/><ellipse cx="32" cy="32" rx="25" ry="9.5" stroke="#38bdf8" stroke-width="2.2" transform="rotate(32 32 32)" opacity="0.86"/><circle cx="32" cy="32" r="13.5" fill="url(#helmOrbGrad)"/><ellipse cx="32" cy="32" rx="23" ry="7.5" stroke="#e0f7ff" stroke-width="1.6" transform="rotate(84 32 32)" opacity="0.78"/></svg>
-      <span>HELM</span><span class="brand-sub">OS</span>
-    </a>
-    <button type="button" class="os-top-pill" id="osOrgansPill" title="Inspect HELM's Live 6 Cognitive Organs (CTT/CJT, Valve, CubeOsc, RPM, RPA, Noetic Lacunarity)"><span class="dot-live"></span><span>Organs</span></button>
-    <button type="button" class="os-top-pill" id="osShelfPill" title="Open HELM Categorized Neural Scroll Shelf (Double-Tap to Launch)"><span>Shelf</span></button>
-    <button type="button" class="os-top-pill" id="osVaultPill" title="Open HELM FWSP Living Vault Explorer"><span>Vault</span></button>
-    <button type="button" class="os-top-pill" id="osLanternPill" title="Open HELM Internal FWSP Lantern 0.11.0 Diagnostics Studio"><span>Lantern</span></button>
-      <button type="button" class="os-top-pill" id="osBrowserPill" title="Open HELM Live In-OS Web Browser"><span>Browser</span></button>
-  </div>
+  <button type="button" id="navShade" aria-label="Close navigation" tabindex="-1"></button>
+  <nav id="topLeftBrandZone" aria-label="Workspace">
+    <div class="brand-row">
+      <a id="osBrandPill" href="/os" aria-label="HELM OS home">
+        <svg viewBox="0 0 44 44" width="34" height="34" fill="none" aria-hidden="true">
+          <defs><linearGradient id="mark" x2=".9" y2=".85"><stop stop-color="#c8f6ff"/><stop offset=".44" stop-color="#85cdff"/><stop offset="1" stop-color="#b39bff"/></linearGradient></defs>
+          <g stroke="url(#mark)" stroke-width="2.45">
+            <ellipse cx="22" cy="22" rx="10" ry="20" transform="rotate(42 22 22)"/>
+            <ellipse cx="22" cy="22" rx="10" ry="20" transform="rotate(-42 22 22)"/>
+          </g><circle cx="22" cy="22" r="4" fill="#dcf3ff"/>
+        </svg>
+        <span>HELM <b>OS</b></span>
+      </a>
+      <button id="navClose" class="icon-key" title="Collapse sidebar" aria-label="Collapse sidebar"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 4v16"/></svg></button>
+    </div>
+    <button id="newChat" class="nav-item" title="Start a new conversation"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New chat</button>
+    <div class="nav-scroll">
+      <h2>Workspace</h2>
+      <button class="nav-item" id="chatHome" aria-current="page"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 20H5l-2 1 1-5a9 9 0 1 1 5 4ZM8 10h8M8 14h5"/></svg> Chat</button>
+      <button class="nav-item os-top-pill" id="osShelfPill" aria-controls="neuralShelfDrawer" title="Browse apps and media"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg> App shelf</button>
+      <button class="nav-item os-top-pill" id="osVaultPill" title="Store and open files"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V6q0-2 2-2h5l3 3h6q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V7Zm0 3h18"/></svg> Vault</button>
+      <button class="nav-item os-top-pill" id="osBrowserPill" title="Browse the web and neural files"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3q-8 9 0 18 8-9 0-18Z"/></svg> Browser</button>
+      <h2>Tools</h2>
+      <button class="nav-item" id="osVoicesBtn"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-8v6"/></svg> Voice studio</button>
+      <button class="nav-item os-top-pill" id="osOrgansPill" aria-controls="osOrgansDrawer" title="Inspect live cognitive organs"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5L10 4l4 16 3-8h5"/></svg> System activity</button>
+      <button class="nav-item os-top-pill" id="osLanternPill" title="Open diagnostics"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5l-8-3ZM8.5 12l2.5 2.5 4.5-5"/></svg> Lantern</button>
+      <button class="nav-item" id="appManager"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8l10-5 10 5-10 5L2 8Zm1 5 9 4.5 9-4.5M3 17.5l9 4.5 9-4.5"/></svg> Open apps<span id="openTotal"></span></button>
+      <section id="historyGroup" hidden><h2>Recent chats</h2><div id="chatHistory"></div></section>
+    </div>
+    <div class="nav-bottom">
+      <a class="nav-item" href="/guide"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1ZM12 6v14"/></svg> Guide <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6H7m11 0v11"/></svg></a>
+      <a class="nav-item" href="/app"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16q1 0 1 1v11q0 1-1 1H4q-1 0-1-1V5q0-1 1-1ZM12 17v4m-4 0h8M7 8l2.5 2.5L7 13m5 0h4"/></svg> Cockpit Studio <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6H7m11 0v11"/></svg></a>
+    </div>
+  </nav>
 
   <!-- LIVE 6-ORGAN COGNITIVE X-RAY DRAWER RIGHT INSIDE /os -->
   <div id="osOrgansDrawer" role="region" aria-label="HELM Live 6 Cognitive Organs">
     <div class="org-head">
-      <span class="org-title">All 6 Live Cognitive Organs &middot; CJT/CTT &middot; Valve &middot; CubeOsc &middot; RPM &middot; RPA &middot; Lacunarity</span>
-      <span class="org-badge" id="osOrgSource">Syncing GPU&hellip;</span>
+      <span class="org-title">System activity</span>
+      <span class="org-badge" id="osOrgSource">Connecting…</span>
+      <button class="icon-key" type="button" id="closeOrgans" aria-label="Close system activity"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     </div>
-    <div class="org-tile-s" id="osOrgCjtMeta">Law 2 &beta;_eval=1/1 &middot; Live BF16 GPU Decoder Gains</div>
+    <div class="org-tile-s" id="osOrgCjtMeta">&mdash;</div>
     <div class="org-cjt-grid" id="osOrgCjtGrid"></div>
     <div class="org-pills" id="osOrgGuards"></div>
     <div class="org-tiles">
       <div class="org-tile">
         <div class="org-tile-h"><span>CTT Cube Oscillator</span><span id="osOrgCubeMode" style="color:#7dd3fc">OSC</span></div>
         <div class="org-tile-v" id="osOrgCubeVal">&mdash;</div>
-        <div class="org-tile-s" id="osOrgCubeSub">6-face geometric memory &amp; 53,370 B ladder</div>
+        <div class="org-tile-s" id="osOrgCubeSub">&mdash;</div>
       </div>
       <div class="org-tile">
         <div class="org-tile-h"><span>RPM Prerequisite Gate</span><span id="osOrgRpmMech" style="color:#7dd3fc">2/4</span></div>
@@ -521,38 +512,44 @@
         <div class="org-cats" id="osOrgLacCats"></div>
       </div>
       <div class="org-tile" id="osOrgValveTile">
-        <div class="org-tile-h"><span>Valve &amp; Guards (tks_meta_valve)</span><span id="osOrgValveLock" style="color:#6ee7b7">5_MIND LOCKED</span></div>
-        <div class="org-tile-v" id="osOrgValveVal">4/4 Gates &middot; &le;5% Cap</div>
-        <div class="org-tile-s" id="osOrgValveSub">Hard Receipt Gates #1&ndash;#4 &middot; Rule Capsules synced</div>
+        <div class="org-tile-h"><span>Valve &amp; Guards (tks_meta_valve)</span><span id="osOrgValveLock" style="color:#6ee7b7">&mdash;</span></div>
+        <div class="org-tile-v" id="osOrgValveVal">&mdash;</div>
+        <div class="org-tile-s" id="osOrgValveSub">&mdash;</div>
       </div>
     </div>
   </div>
 
-  <div id="topRightZone" aria-label="Scroll over top right for voice and controls">
-    <div id="osVoiceDock" aria-label="HELM Neural Voice and GPU Controls">
-      <select id="osVoiceSel" title="Choose 24/7 Live Speaking Voice">
-        <option value="wakil_master">Voice: WAKIL · wakil_master (104.8 Hz Cloned)</option>
-        <option value="quay2_master">Voice: Quay2 · quay2_master (164.9 Hz Cloned)</option>
-        <option value="quay_master">Voice: QUAY · quay_master (178.5 Hz Cloned)</option>
-        <option value="aria">Voice: Aria · Studio Female</option>
-        <option value="george" selected>Voice: George · British Male</option>
-        <option value="michael">Voice: Michael · Deep Male</option>
-        <option value="adam">Voice: Adam · Warm Male</option>
-        <option value="heart">Voice: Heart · Warm Female</option>
-        <option value="bella">Voice: Bella · Crisp Female</option>
-        <option value="nova">Voice: Nova · Bright Female</option>
-        <option value="calm">Voice: Calm · Soothing Reset</option>
-      </select>
-      <button type="button" id="osVoicesBtn" title="Play Pitch-Verified Original Wakil (104.8 Hz) &amp; Quay2 (164.9 Hz) Masters from FWSP">&#x1F399; Neural Voices</button>
-      <a href="/app">Cockpit Studio &#x2197;</a>
+  <header id="topRightZone">
+    <button id="navToggle" class="icon-key" aria-label="Show sidebar" aria-controls="topLeftBrandZone" title="Show sidebar"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 4v16"/></svg></button>
+    <div class="page-title" id="chatTitle">Chat</div>
+    <button id="connection" type="button" data-state="checking" title="Check connection" aria-label="Check HELM connection">
+      <i></i><span id="connectionState" role="status">Connecting</span>
+    </button>
+    <div id="osVoiceDock">
+      <label class="voice-choice"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-8v6"/></svg>
+        <select id="osVoiceSel" aria-label="Speaking voice" title="Choose speaking voice">
+          <option value="wakil_master">Wakil</option>
+          <option value="quay2_master">Quay2</option>
+          <option value="quay_master">Quay</option>
+          <option value="aria">Aria</option>
+          <option value="george" selected>George</option>
+          <option value="michael">Michael</option>
+          <option value="adam">Adam</option>
+          <option value="heart">Heart</option>
+          <option value="bella">Bella</option>
+          <option value="nova">Nova</option>
+          <option value="calm">Calm</option>
+        </select><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </label>
       <button type="button" id="osGpuBtn" style="display:none" title="Start or Stop Local AWS Live GPU">&#x26A1; Start Live GPU</button>
     </div>
-  </div>
+    <button id="focusMode" class="icon-key" aria-label="Focus mode" aria-pressed="false" title="Toggle focus mode"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </header>
 
   <!-- NEURAL VOICE STUDIO MODAL (PITCH-VERIFIED ORIGINAL WAKIL 104.8 Hz & QUAY2 164.9 Hz MASTERS IN FWSP) -->
   <section id="neuralVoiceModal" role="dialog" aria-label="HELM Neural Voice Studio">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
-      <strong style="color:#38bdf8;font-size:.98rem;font-family:monospace">HELM BRAIN VOICES (PITCH-VERIFIED WAKIL · QUAY2 · STUDIO)</strong>
+      <strong style="color:#38bdf8;font-size:.98rem;font-family:monospace">Voice studio</strong>
       <div style="display:flex;gap:6px">
         <button type="button" class="hud-btn" id="btnAuditionOsVoices">&#x25B6; Audition All</button>
         <button type="button" class="hud-btn calm" id="btnStopOsVoices">&#x25A0; Stop</button>
@@ -560,17 +557,18 @@
       </div>
     </div>
     <p id="nvMetaLine" style="margin:0 0 10px;font-size:.82rem;color:#94a3b8;line-height:1.45">Loading pitch-verified original Wakil (104.8 Hz) &amp; Quay2 (164.9 Hz) masters from HELM FWSP neural weights...</p>
-    <div id="nv48Label" style="font-size:.76rem;color:#38bdf8;font-family:monospace;font-weight:700">1. ORIGINAL PITCH-VERIFIED VOICESTUDIO MASTERS (WAKIL 104.8 Hz · QUAY2 164.9 Hz · QUAY 178.5 Hz)</div>
+    <div id="nv48Label" style="font-size:.76rem;color:#38bdf8;font-family:monospace;font-weight:700">Original voices</div>
     <div class="nv-chip-row" id="nv48Row"></div>
-    <div id="nv4bLabel" style="font-size:.76rem;color:#34d399;font-family:monospace;font-weight:700">2. VERIFIED NEURAL CODEC &amp; CALIBRATED BRAIN CLIPS (FWSP)</div>
+    <div id="nv4bLabel" style="font-size:.76rem;color:#34d399;font-family:monospace;font-weight:700">Calibrated voices</div>
     <div class="nv-chip-row" id="nv4bRow"></div>
-    <div id="nvKokoroLabel" style="font-size:.76rem;color:#fbbf24;font-family:monospace;font-weight:700">3. KOKORO-82M 24/7 LIVE STUDIO VOICES (0 GPU)</div>
+    <div id="nvKokoroLabel" style="font-size:.76rem;color:#fbbf24;font-family:monospace;font-weight:700">Kokoro studio voices</div>
     <div class="nv-chip-row" id="nvKokoroRow"></div>
     <div id="nvNowPlaying">Click any voice button above to stream bit-exact audio recalled from HELM neural weights.</div>
   </section>
 
-  <!-- PURE PITCH-BLACK ZERO-ICON CALM SURFACE -->
-  <main id="calmCanvas" aria-label="HELM Zero-UI Calm Surface">
+  <main id="calmCanvas" aria-label="Chat with HELM">
+    <div class="presence">
+      <canvas aria-hidden="true" id="lightField"></canvas>
     <!-- LEFT OF ORB: USER WORDS IN ELECTRIC BLUE (INVISIBLE AT REST; APPEARS ON SPEAK / HOVER / SCROLL, SYNCED WITH RIGHT) -->
     <aside id="userTranscriptZone" class="tx-side" aria-label="Your conversation words">
       <div id="userTranscriptList" class="tx-scroll"></div>
@@ -585,13 +583,19 @@
       </div>
     </button>
 
+    </div>
+    <div id="welcome">
+      <h1>How can I help?</h1>
+      <p>Tap the orb to speak or type a message.</p>
+    </div>
+
     <!-- RIGHT OF ORB: HELM WORDS TOP-TO-DOWN IN PURE WHITE (LEGACY ANCHOR) -->
     <aside id="helmTranscriptZone" class="tx-side" aria-label="HELM spoken words">
       <div id="helmTranscriptList" class="tx-scroll"></div>
     </aside>
 
     <!-- UNIFIED LOCKSTEP DUAL-SIDE TRANSCRIPT GRID (0.000 px ALIGNMENT DRIFT!) -->
-    <section id="txUnifiedGrid" aria-label="HELM Conversation Transcript">
+    <section id="txUnifiedGrid" tabindex="0" role="log" aria-live="polite" aria-label="HELM Conversation Transcript">
       <div id="txUnifiedList"></div>
     </section>
 
@@ -599,12 +603,30 @@
     <div id="etaLine"></div>
     <div id="helmCustomWidgetsLayer" aria-label="HELM Self-Coded Persistent Widgets"></div>
     <div id="webResultsBox"></div>
+    <div id="bottomMidZone">
+      <div id="osVoiceStatus" role="status"></div>
+      <div class="composer">
+        <form id="cmdDrawer" autocomplete="off">
+          <textarea id="cmdInput" rows="1" placeholder="Ask HELM anything…" aria-label="Message HELM" maxlength="4000"></textarea>
+          <div class="cmd-tools">
+            <input id="cmdImgFile" type="file" accept="*/*" multiple hidden>
+            <button type="button" id="cmdImgBtn" class="icon-key" title="Upload files to Vault" aria-label="Upload files to Vault"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 11-8.5 8.5a6 6 0 0 1-8.5-8.5l8.5-8.5a4 4 0 0 1 5.7 5.7L8.7 16.7a2 2 0 0 1-2.9-2.9L14 5.6"/></svg></button>
+            <button type="button" id="osSpeechToggle"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3V9ZM16 9q3 3 0 6M19 6q6 6 0 12"/></svg><span data-speech-label>Voice on</span></button>
+            <button type="button" id="osSpeechStop" aria-label="Stop speech" hidden><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg> Stop</button>
+            <span id="charCount" hidden></span>
+            <button type="button" id="cmdMic" class="icon-key" title="Speak" aria-label="Speak to HELM"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0V6ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3"/></svg></button>
+            <button type="submit" id="cmdGo" class="icon-key" aria-label="Send message" title="Send message (Enter)"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+          </div>
+        </form>
+      </div>
+      <div id="shortcuts" aria-label="Quick actions">
+        <button type="button" id="buildShortcut"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg> Build an app</button>
+        <button type="button" id="searchShortcut"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg> Search the web</button>
+        <button type="button" id="planShortcut"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM16 8l-2.5 5.5L8 16l2.5-5.5L16 8Z"/></svg> Plan a task</button>
+      </div>
+    </div>
   </main>
-
-  <!-- ULTRA-SLOW LEFT-TO-RIGHT FADING TICKER (ONLY TEXT ON SCREEN AT REST!) -->
-  <div id="helmEdgeTicker" aria-hidden="true">
-    <span id="helmEdgeTickerText">scroll over top right and bottom middle</span>
-  </div>
+  <div id="workspaceNotice" role="status" hidden></div>
 
   <!-- FRAMELESS ON-SCREEN IMAGE VIEWER OVERLAY -->
   <section id="imageStageOverlay" role="dialog" aria-label="HELM On-Screen Image Display">
@@ -616,24 +638,13 @@
     <div id="imgStageThumbs"></div>
   </section>
 
-  <!-- BOTTOM-MIDDLE HOVER / SCROLL-OVER ZONE (COMPLETELY INVISIBLE AT REST!) -->
-  <div id="bottomMidZone" aria-label="Scroll over bottom middle to type or speak">
-    <form id="cmdDrawer" autocomplete="off">
-      <input id="cmdInput" type="text" placeholder="Talk to HELM, show an image of Saturn, change voice, search the web, or play orbital noetic..." aria-label="Hidden command box">
-      <input id="cmdImgFile" type="file" accept="*/*" multiple style="display:none">
-      <button type="button" id="cmdImgBtn" title="Store Music, Video, Picture, or Document into HELM FWSP Neural Weights">Vault+</button>
-      <button type="button" id="cmdMic" title="Speak">&#x1F3A4;</button>
-      <button type="submit" id="cmdGo">Go</button>
-    </form>
-  </div>
-
   <!-- HIGHER-SELF WAIT-TIME COMMUNICATION CARD -->
   <section id="higherCard" class="calm-card" role="dialog" aria-label="HELM Higher-Self Communication">
     <h2 id="hcTitle">Contacting Higher Self</h2>
     <p id="hcBody"></p>
     <div class="hc-row">
       <button type="button" class="hud-btn" id="hcStudio">Open Full Cockpit Studio</button>
-      <button type="button" class="hud-btn calm" id="hcClose">Back to Calm</button>
+      <button type="button" class="hud-btn calm" id="hcClose">Back to chat</button>
     </div>
   </section>
 
@@ -679,8 +690,8 @@
           <option value="terminal-green">Skin: Terminal Green</option>
         </select>
         <button type="button" class="hud-btn" id="hudCodeBtn" style="display:none">&lt;/&gt; Code</button>
-        <button type="button" class="hud-btn" id="hudVoiceCmd">&#x1F3A4; Switch</button>
-        <button type="button" class="hud-btn calm" id="hudDissolve">Dissolve to Calm</button>
+        <button type="button" class="hud-btn" id="hudVoiceCmd">Voice command</button>
+        <button type="button" class="hud-btn calm" id="hudDissolve">Back to chat</button>
       </div>
     </div>
     <iframe id="appFrame" sandbox="allow-scripts" allow="fullscreen" title="HELM Neural App Stage"></iframe>
@@ -692,9 +703,10 @@
   <section id="neuralShelfDrawer" role="region" aria-label="HELM Categorized Neural Scroll Shelf">
     <div class="shelf-top">
       <div class="shelf-title-wrap">
-        <span class="shelf-title">Neural Scroll Shelf</span>
+        <span class="shelf-title">App shelf</span>
         <span class="shelf-hint" id="shelfStatusHint">Double-tap any item to launch &middot; Full-Precision BF16 Only</span>
       </div>
+      <input id="shelfSearch" type="search" aria-label="Search shelf" placeholder="Search shelf…" autocomplete="off">
       <div class="shelf-controls">
         <button type="button" class="shelf-nav-btn" id="shelfPrevBtn" title="Scroll shelf left">&larr;</button>
         <button type="button" class="shelf-nav-btn" id="shelfNextBtn" title="Scroll shelf right">&rarr;</button>
@@ -716,7 +728,7 @@
       <div class="hb-head">
         <div class="hb-brand">
           <svg width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true"><ellipse cx="32" cy="32" rx="25" ry="9.5" stroke="#00d4ff" stroke-width="2.5" transform="rotate(-28 32 32)"/><ellipse cx="32" cy="32" rx="25" ry="9.5" stroke="#38bdf8" stroke-width="2.2" transform="rotate(32 32 32)"/><circle cx="32" cy="32" r="13" fill="#f8f2e2"/></svg>
-          <span>HELM Floating OS</span>
+          <span>Open apps</span>
         </div>
         <button type="button" class="hb-btn" id="hbCollapseBtn" title="Collapse Floating Bubble">&times;</button>
       </div>
@@ -754,6 +766,6 @@
   </div>
 
 
-  <script src="/static/helm_os.js?v=20261212g"></script>
+  <script src="/static/helm_os.js?v=20261213a"></script>
 </body>
 </html>

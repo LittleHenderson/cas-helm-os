@@ -467,7 +467,7 @@
       galOverlay.append(hdr, vb, gd);
     }
     document.body.appendChild(galOverlay);
-    document.getElementById("btnCloseGal").onclick = () => { galOverlay.style.display = "none"; };
+    document.getElementById("btnCloseGal").onclick = () => { stopOsAudio(); galOverlay.style.display = "none"; };
 
     const galRenderers = [];
     async function openHelmOrbGallery() {
@@ -483,18 +483,13 @@
           const d = await r.json();
           if (d.ok && Array.isArray(d.clips) && d.clips.length) {
             vb.replaceChildren(); const _vbLbl = document.createElement("strong"); _vbLbl.style.cssText = "color:#38bdf8;font-family:monospace;margin-right:6px"; _vbLbl.textContent = "HELM OFFLINE CINEMA VOICE (KOKORO-82M · 54 STUDIO VOICES):"; vb.appendChild(_vbLbl);
-            let curAud = null;
             d.clips.forEach((c) => {
               const b = document.createElement("button");
               b.type = "button";
               b.className = "hud-btn";
               b.textContent = "Play: " + c.voice + " (" + c.duration_seconds.toFixed(1) + "s)";
               b.title = c.title;
-              b.onclick = () => {
-                if (curAud) { curAud.pause(); curAud = null; }
-                curAud = new Audio(api(c.stream_url));
-                curAud.play().catch(() => {});
-              };
+              b.onclick = () => playUnlockedVoiceSrc(api(c.stream_url));
               vb.appendChild(b);
             });
           } else {
@@ -542,7 +537,16 @@
       }
     }
 
+    const lowMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let lastOrbFrame = 0;
     function driveHelmOrbLoop(nowMs) {
+      // Avoid spending GPU time behind a full-screen app or an opaque sheet.
+      const occluded = stage.classList.contains("open") || (document.body.classList.contains("helm-modal-open") && !document.body.classList.contains("helm-browser-open"));
+      if (occluded || (lowMotion.matches && nowMs - lastOrbFrame < 250)) {
+        requestAnimationFrame(driveHelmOrbLoop);
+        return;
+      }
+      lastOrbFrame = nowMs;
       const cad = (typeof sampleLiveVoiceCadenceFull === "function")
         ? sampleLiveVoiceCadenceFull()
         : { energy: 0, bass: 0, mid: 0, treble: 0, centroid: 0.45, flux: 0, speaking: false };
@@ -797,7 +801,6 @@
     const osVoicesBtn = document.getElementById("osVoicesBtn");
     const osGpuBtn = document.getElementById("osGpuBtn");
     const nvModal = document.getElementById("neuralVoiceModal");
-    let osCurAudio = null;
     let osGpuLive = false;
     let osGpuBooting = false;
     let osPublicCloudMode = false;
@@ -813,50 +816,127 @@
     if (osVoiceSel) {
       osVoiceSel.onchange = () => {
         try { localStorage.setItem("helm_os_voice", osVoiceSel.value); } catch (_) {}
-        whisper.textContent = "HELM voice set to " + osVoiceSel.options[osVoiceSel.selectedIndex].text; syncSelectedVoiceChips();
+        if (voicePlayback) stopOsAudio();
+        syncSelectedVoiceChips();
       };
     }
 
-    let osAuditionToken = 0;
-    function stopOsAudio() {
-      osAuditionToken += 1;
-      if (osCurAudio) {
-        try { osCurAudio.pause(); } catch (_) {}
-        osCurAudio = null;
+    const speechToggle = document.getElementById("osSpeechToggle");
+    const speechStop = document.getElementById("osSpeechStop");
+    const voiceStatus = document.getElementById("osVoiceStatus");
+    let speechEnabled = true;
+    let voicePlayback = null;
+    let voiceRevision = 0;
+    try { speechEnabled = localStorage.getItem("helm_os_spoken_replies") !== "off"; } catch (_) {}
+
+    function showVoiceStatus(message, retry) {
+      if (!voiceStatus) return;
+      voiceStatus.textContent = message;
+      if (retry) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "hud-btn";
+        const preview = nvModal && nvModal.classList.contains("open") && document.getElementById("nvNowPlaying");
+        button.textContent = preview ? "Play sample" : "Play reply";
+        button.onclick = () => {
+          button.remove();
+          retry();
+        };
+        (preview || voiceStatus).appendChild(button);
       }
-      document.querySelectorAll(".nv-btn.playing").forEach((el) => el.classList.remove("playing"));
     }
 
-    async function runOsBrainVoiceAudition() {
-      if (!osR159Clips.length && !osR162Clips.length) await loadOsNeuralVoiceVaults();
+    function syncSpeechControls() {
+      if (speechStop) speechStop.hidden = !voicePlayback;
+      if (!speechToggle) return;
+      speechToggle.setAttribute("aria-pressed", String(speechEnabled));
+      speechToggle.setAttribute("aria-label", "Spoken replies");
+      speechToggle.dataset.enabled = String(speechEnabled);
+      speechToggle.title = speechEnabled ? "Mute spoken replies" : "Enable spoken replies";
+      const label = speechToggle.querySelector("[data-speech-label]");
+      if (label) label.textContent = speechEnabled ? "Voice on" : "Voice off";
+    }
+
+    // A single playback session owns the current clip, prefetch and hands-free pause.
+    function stopOsAudio() {
+      ++voiceRevision;
+      if (voicePlayback) {
+        voicePlayback.abort();
+        voicePlayback = null;
+        helmUnlockedAudio.pause();
+        helmUnlockedAudio.removeAttribute("src");
+        helmUnlockedAudio.load();
+        window.__helmSetSpeaking(false);
+        document.querySelectorAll(".nv-btn.playing").forEach((el) => el.classList.remove("playing"));
+        showVoiceStatus("");
+        syncSpeechControls();
+        resumeHandsFree();
+      }
+      return voiceRevision;
+    }
+
+    if (speechStop) speechStop.onclick = () => stopOsAudio();
+    if (speechToggle) speechToggle.onclick = () => {
+      speechEnabled = !speechEnabled;
+      if (!speechEnabled) stopOsAudio();
+      try { localStorage.setItem("helm_os_spoken_replies", speechEnabled ? "on" : "off"); } catch (_) {}
+      syncSpeechControls();
+    };
+    syncSpeechControls();
+
+    async function runVoicePlayback(play, preview = false) {
       stopOsAudio();
-      const tok = ++osAuditionToken;
-      const np = document.getElementById("nvNowPlaying");
-      const queue = [];
-      osR159Clips.forEach((c) => queue.push({ voice: c.voice, label: c.voice + " (" + c.tier_label + ")", url: c.stream_url }));
-      osR162Clips.forEach((c) => queue.push({ voice: "kokoro", label: "VoiceStudio Kokoro · " + c.voice, url: c.stream_url }));
-      const picks = queue.slice(0, 7);
-      for (let i = 0; i < picks.length; i++) {
-        if (osAuditionToken !== tok) break;
-        const it = picks[i];
-        if (np) np.textContent = "Auditioning (" + (i + 1) + "/" + picks.length + "): " + it.label + " — pick from the dropdown or say 'use " + it.voice + "'";
-        whisper.textContent = "Auditioning voice " + (i + 1) + "/" + picks.length + ": " + it.label;
-        await new Promise((resolve) => {
-          const a = new Audio(api(it.url));
-          osCurAudio = a;
-          let done = false;
-          const fin = () => { if (!done) { done = true; resolve(); } };
-          a.onended = fin;
-          a.onerror = fin;
-          setTimeout(fin, 12000);
-          a.play().catch(fin);
+      const session = new AbortController();
+      voicePlayback = session;
+      // Escape and backdrop dismissal must stop a preview too.
+      if (preview && nvModal && nvModal.classList.contains("open")) {
+        const watcher = new MutationObserver(() => {
+          if (!nvModal.classList.contains("open") && voicePlayback === session) stopOsAudio();
         });
-        if (osAuditionToken !== tok) break;
-        await new Promise((r) => setTimeout(r, 400));
+        watcher.observe(nvModal, { attributes: true, attributeFilter: ["class"] });
+        session.signal.addEventListener("abort", () => watcher.disconnect(), { once: true });
       }
-      if (osAuditionToken === tok && np) {
-        np.textContent = "Audition complete! Click any voice above or say 'use Wakil', 'use Quay2', 'use Aria', or 'use Kokoro'.";
+      pauseMicForPlayback();
+      showVoiceStatus("");
+      syncSpeechControls();
+      try {
+        await play(session.signal);
+        return !session.signal.aborted;
+      } catch (error) {
+        if (!session.signal.aborted) {
+          const message = error.message || "Audio unavailable. Try again.";
+          showVoiceStatus(message);
+          const nowPlaying = document.getElementById("nvNowPlaying");
+          if (preview && nowPlaying) nowPlaying.textContent = message;
+        }
+        return false;
+      } finally {
+        if (voicePlayback === session) {
+          session.abort();
+          voicePlayback = null;
+          helmUnlockedAudio.pause();
+          window.__helmSetSpeaking(false);
+          syncSpeechControls();
+          resumeHandsFree();
+        }
       }
+    }
+
+    function runOsBrainVoiceAudition() {
+      return runVoicePlayback(async (signal) => {
+        if (!osR159Clips.length && !osR162Clips.length) await loadOsNeuralVoiceVaults();
+        if (signal.aborted) return;
+        const np = document.getElementById("nvNowPlaying");
+        const queue = [...osR159Clips, ...osR162Clips];
+        if (!queue.length) throw new Error("No samples available. Reopen Voices to retry.");
+        for (const [i, clip] of queue.entries()) {
+          if (signal.aborted) return;
+          const sample = mapClipToActiveVoice(clip, osR162Clips.includes(clip));
+          if (np) np.textContent = "Playing " + (i + 1) + " of " + queue.length + " · " + sample.label;
+          await playVoiceClip(api(clip.stream_url), signal);
+        }
+        if (!signal.aborted && np) np.textContent = "Finished. Select a voice to use it for replies.";
+      }, true);
     }
 
     async function refreshOsGpuStatus() {
@@ -919,45 +999,55 @@
       };
     }
 
-    async function loadOsNeuralVoiceVaults() {
-      try {
-        const [r159, r162] = await Promise.all([
-          fetch(api("/api/fwsp_os/neural_voices")).then((x) => x.ok ? x.json() : null).catch(() => null),
-          fetch(api("/api/fwsp_os/cinema_voice")).then((x) => x.ok ? x.json() : null).catch(() => null),
-        ]);
-        if (r159 && r159.ok && Array.isArray(r159.clips)) osR159Clips = r159.clips;
-        if (r162 && r162.ok && Array.isArray(r162.clips)) osR162Clips = r162.clips;
-        renderNeuralVoiceModal(r159, r162);
-      } catch (_) {}
+    let voiceCatalogRequest = null;
+    function loadOsNeuralVoiceVaults() {
+      if (voiceCatalogRequest) return voiceCatalogRequest;
+      const meta = document.getElementById("nvMetaLine");
+      if (meta) meta.textContent = "Loading voice samples…";
+      const load = async (route) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        try {
+          const response = await fetch(api(route), { signal: controller.signal });
+          const data = response.ok ? await response.json() : null;
+          return data && data.ok && Array.isArray(data.clips)
+            ? data.clips.filter((clip) => clip && clip.stream_url && clip.voice) : [];
+        } catch (_) {
+          return [];
+        } finally {
+          clearTimeout(timer);
+        }
+      };
+      voiceCatalogRequest = Promise.all([
+        load("/api/fwsp_os/neural_voices"), load("/api/fwsp_os/cinema_voice"),
+      ]).then(([masters, studio]) => {
+        osR159Clips = masters;
+        osR162Clips = studio;
+        renderNeuralVoiceModal();
+      }).finally(() => { voiceCatalogRequest = null; });
+      return voiceCatalogRequest;
     }
 
-    function mapClipToActiveVoice(c, isKokoro) {
-      const rawV = String((c && c.voice) || "").toLowerCase();
-      const rawId = String((c && c.clip_id) || "").toLowerCase();
-      if (isKokoro) {
-        if (rawV.includes("george")) return { key: "george", label: "George · British Male" };
-        if (rawV.includes("michael")) return { key: "michael", label: "Michael · Deep Male" };
-        if (rawV.includes("adam")) return { key: "adam", label: "Adam · Warm Male" };
-        if (rawV.includes("heart")) return { key: "heart", label: "Heart · Warm Female" };
-        if (rawV.includes("bella")) return { key: "bella", label: "Bella · Crisp Female" };
-        if (rawV.includes("nova")) return { key: "nova", label: "Nova · Bright Female" };
-        return { key: rawV || "george", label: String((c && c.voice) || "George") };
-      }
-      if (rawV === "wakil" || rawId.includes("wakil")) return { key: "wakil_master", label: "WAKIL · wakil_master (104.8 Hz Cloned)" };
-      if (rawV === "quay2" || rawId.includes("quay2")) return { key: "quay2_master", label: "Quay2 · quay2_master (164.9 Hz Cloned)" };
-      if (rawV === "quay" || rawId.includes("quay_master")) return { key: "quay_master", label: "QUAY · quay_master (178.5 Hz Cloned)" };
-      if (rawV === "aria" || rawId.includes("aria")) return { key: "aria", label: "Aria · Studio Female" };
-      return { key: rawV || "george", label: String((c && c.voice) || "George") };
+    function mapClipToActiveVoice(clip, isKokoro) {
+      const id = String(clip.clip_id || "").toLowerCase();
+      const raw = String(clip.voice || "").toLowerCase();
+      const key = isKokoro
+        ? (id.includes("calm_breath") ? "calm" : raw.replace(/^[ab][mf]_/, ""))
+        : (["wakil", "quay", "quay2"].includes(raw) ? raw + "_master" : raw);
+      const option = osVoiceSel && Array.from(osVoiceSel.options).find(o => o.value === key);
+      return { key, label: option ? option.text : clip.voice };
     }
 
     function syncSelectedVoiceChips() {
       const cur = osVoiceSel ? String(osVoiceSel.value || "").toLowerCase() : "";
       document.querySelectorAll(".nv-btn[data-voice-key]").forEach((el) => {
-        el.classList.toggle("selected", String(el.dataset.voiceKey || "").toLowerCase() === cur);
+        const selected = String(el.dataset.voiceKey || "").toLowerCase() === cur;
+        el.classList.toggle("selected", selected);
+        el.setAttribute("aria-pressed", String(selected));
       });
     }
 
-    function renderNeuralVoiceModal(r159, r162) {
+    function renderNeuralVoiceModal() {
       const meta = document.getElementById("nvMetaLine");
       const r4b = document.getElementById("nv4bRow");
       const r48 = document.getElementById("nv48Row");
@@ -965,9 +1055,10 @@
       const np = document.getElementById("nvNowPlaying");
       if (!r4b || !r48 || !rkk) return;
       r4b.replaceChildren(); r48.replaceChildren(); rkk.replaceChildren();
-      if (meta && r159 && r159.ok) {
-        meta.textContent = "Click ANY voice below to select it as HELM's active live speaking voice (24/7 L4 GPU — WAKIL, Quay2, QUAY, Aria, & Studio Voices)! · Base Trunk Bit-Exact: " +
-          (r159.trunk_bit_exact_invariant ? "YES (0% forgetting)" : "checking");
+      if (meta) {
+        meta.textContent = osR159Clips.length && osR162Clips.length
+          ? "Choose a sample to hear it and set your reply voice."
+          : "Some samples are unavailable. Reopen Voices to retry.";
       }
       const makeBtn = (label, url, desc, voiceKey, voiceLabel) => {
         const b = document.createElement("button");
@@ -975,44 +1066,54 @@
         b.className = "nv-btn";
         b.dataset.voiceKey = voiceKey;
         b.textContent = label;
-        b.onclick = () => {
-          stopOsAudio();
-          applyNeuralVoiceSwitch({ voice: voiceKey, label: voiceLabel });
-          syncSelectedVoiceChips();
-          document.querySelectorAll(".nv-btn.playing").forEach((el) => el.classList.remove("playing"));
-          b.classList.add("playing");
-          osCurAudio = new Audio(api(url));
-          osCurAudio.onended = () => b.classList.remove("playing");
-          osCurAudio.play().catch(() => {});
-          if (np) np.textContent = "ACTIVE VOICE SET: " + voiceLabel + " — HELM will now speak every live reply in this voice! (Preview: " + desc + ")";
-          whisper.textContent = "HELM voice set to " + voiceLabel;
+        b.onclick = async () => {
+          if (!applyNeuralVoiceSwitch({ voice: voiceKey })) return;
+          if (np) np.textContent = "Selected " + voiceLabel + " · Playing sample";
+          const played = await runVoicePlayback((signal) => {
+            b.classList.add("playing");
+            return playVoiceClip(api(url), signal);
+          }, true);
+          if (!voicePlayback) b.classList.remove("playing");
+          if (played && np) np.textContent = "Selected " + voiceLabel;
         };
+        b.title = desc;
         return b;
       };
-      osR159Clips.forEach((c) => {
-        const f0Str = c.median_f0_hz ? (" · " + Number(c.median_f0_hz).toFixed(1) + " Hz") : "";
-        const lbl = c.voice + " · " + c.clip_id.replace(/^(r159_(helm4b_native|voxcpm2_teacher)_|orig_)/, "") + " (" + Number(c.duration_seconds || 0).toFixed(1) + "s" + f0Str + ")";
-        const desc = c.tier_label + ' [' + c.voice + ']';
-        const mapped = mapClipToActiveVoice(c, false);
-        if (c.tier === "voicestudio_original_master") r48.appendChild(makeBtn(lbl, c.stream_url, desc, mapped.key, mapped.label));
-        else r4b.appendChild(makeBtn(lbl, c.stream_url, desc, mapped.key, mapped.label));
-      });
-      osR162Clips.forEach((c) => {
-        const lbl = c.voice + " (" + Number(c.duration_seconds || 0).toFixed(1) + "s)";
-        const mapped = mapClipToActiveVoice(c, true);
-        rkk.appendChild(makeBtn(lbl, c.stream_url, "Kokoro-82M GPU Studio [" + c.voice + "]", mapped.key, mapped.label));
-      });
+      for (const [clips, isKokoro] of [[osR159Clips, false], [osR162Clips, true]]) {
+        for (const clip of clips) {
+          const original = clip.tier === "voicestudio_original_master";
+          const row = isKokoro ? rkk : original ? r48 : r4b;
+          const { key, label } = mapClipToActiveVoice(clip, isKokoro);
+          const seconds = Number(clip.duration_seconds || 0).toFixed(1);
+          const detail = clip.median_f0_hz ? " · " + clip.median_f0_hz + " Hz" : "";
+          const caption = label + detail + " · " + seconds + " s";
+          row.appendChild(makeBtn(caption, clip.stream_url, clip.title || clip.tier_label || label, key, label));
+        }
+      }
       syncSelectedVoiceChips();
     }
 
     if (osVoicesBtn && nvModal) {
-      osVoicesBtn.onclick = () => { nvModal.classList.add("open"); if (!osR159Clips.length && !osR162Clips.length) loadOsNeuralVoiceVaults(); syncSelectedVoiceChips(); };
+      osVoicesBtn.onclick = () => {
+        nvModal.classList.add("open");
+        const np = document.getElementById("nvNowPlaying");
+        if (np) {
+          np.setAttribute("role", "status");
+          np.textContent = "Selected " + osVoiceSel.selectedOptions[0].text;
+        }
+        if (!osR159Clips.length || !osR162Clips.length) loadOsNeuralVoiceVaults();
+        syncSelectedVoiceChips();
+      };
       const cbtn = document.getElementById("btnCloseNvModal");
       if (cbtn) cbtn.onclick = () => { nvModal.classList.remove("open"); };
       const abtn = document.getElementById("btnAuditionOsVoices");
       if (abtn) abtn.onclick = () => { runOsBrainVoiceAudition(); };
       const sbtn = document.getElementById("btnStopOsVoices");
-      if (sbtn) sbtn.onclick = () => { stopOsAudio(); };
+      if (sbtn) sbtn.onclick = () => {
+        stopOsAudio();
+        const np = document.getElementById("nvNowPlaying");
+        if (np) np.textContent = "Playback stopped.";
+      };
     }
     let osGpuPollTimer = null;
     refreshOsGpuStatus();
@@ -1023,7 +1124,6 @@
       }
       refreshOsGpuStatus();
     }, 18000);
-    loadOsNeuralVoiceVaults();
 
     // Persistent user-gesture-unlocked HTMLAudioElement + Web Audio AnalyserNode for real 60fps voice-cadence orb bounce!
     const helmUnlockedAudio = document.createElement("audio");
@@ -1112,110 +1212,70 @@
 
     function unlockHelmAudioGesture() {
       ensureVoiceCadenceAnalyser();
-      if (helmAudioPrimed) return;
+      if (helmAudioPrimed || voicePlayback) return;
       helmAudioPrimed = true;
       try {
         helmUnlockedAudio.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
         const p = helmUnlockedAudio.play();
-        if (p && typeof p.then === "function") p.then(() => { helmUnlockedAudio.pause(); }).catch(() => { helmAudioPrimed = false; });
+        if (p && typeof p.then === "function") p.then(() => { if (!voicePlayback) helmUnlockedAudio.pause(); }).catch(() => { helmAudioPrimed = false; });
       } catch (_) { helmAudioPrimed = false; }
     }
     document.addEventListener("pointerdown", unlockHelmAudioGesture, { passive: true });
     document.addEventListener("keydown", unlockHelmAudioGesture, { passive: true });
 
-    function showTapToSpeakButton(audioSrc) {
-      if (!etaLine) return;
-      while (etaLine.firstChild) etaLine.removeChild(etaLine.firstChild);
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "hud-btn pri";
-      b.textContent = "🔊 Tap here to hear HELM speak";
-      b.onclick = () => {
-        helmUnlockedAudio.src = audioSrc;
-        helmUnlockedAudio.play().catch(() => {});
-        while (etaLine.firstChild) etaLine.removeChild(etaLine.firstChild);
-      };
-      etaLine.appendChild(b);
+    // Attach completion listeners before play() so even short sounds are accounted for.
+    function playVoiceClip(audioSrc, signal) {
+      if (signal.aborted) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const audio = helmUnlockedAudio;
+        let stallTimer;
+        let settled = false;
+        const finish = (error) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(stallTimer);
+          signal.removeEventListener("abort", cancel);
+          audio.removeEventListener("ended", cancel);
+          audio.removeEventListener("error", failed);
+          audio.removeEventListener("timeupdate", progress);
+          if (error) reject(error);
+          else resolve();
+        };
+        const cancel = () => finish();
+        const failed = () => finish(new Error("Audio couldn’t play. Try again or choose another voice."));
+        const progress = () => {
+          clearTimeout(stallTimer);
+          stallTimer = setTimeout(failed, 45000);
+        };
+        const start = async () => {
+          if (signal.aborted || settled) return;
+          ensureVoiceCadenceAnalyser();
+          showVoiceStatus("");
+          progress();
+          try {
+            await audio.play();
+          } catch (error) {
+            if (settled || signal.aborted) return;
+            if (error.name !== "NotAllowedError") return failed();
+            clearTimeout(stallTimer);
+            showVoiceStatus("Playback needs a tap. ", start);
+          }
+        };
+        signal.addEventListener("abort", cancel, { once: true });
+        audio.addEventListener("ended", cancel);
+        audio.addEventListener("error", failed);
+        audio.addEventListener("timeupdate", progress);
+        audio.src = audioSrc;
+        start();
+      });
     }
 
-    async function playUnlockedVoiceSrc(audioSrc) {
-      stopOsAudio();
-      ensureVoiceCadenceAnalyser();
-      if (helmAudioCtx && helmAudioCtx.state === "suspended") {
-        try { await helmAudioCtx.resume(); } catch (_) {}
-      }
-      osCurAudio = helmUnlockedAudio;
-      helmUnlockedAudio.src = audioSrc;
-      try {
-        if (typeof window.__helmSetSpeaking === "function") window.__helmSetSpeaking(true);
-        await helmUnlockedAudio.play();
-        if (etaLine) while (etaLine.firstChild) etaLine.removeChild(etaLine.firstChild);
-        return true;
-      } catch (_) {
-        showTapToSpeakButton(audioSrc);
-        return false;
-      }
+    function playUnlockedVoiceSrc(audioSrc) {
+      return runVoicePlayback((signal) => playVoiceClip(audioSrc, signal), true);
     }
 
-    async function speakCalm(text) {
-      const selVoice = osVoiceSel ? osVoiceSel.value : "WAKIL";
-      if (!text) return;
-      if (!osR159Clips.length && !osR162Clips.length) {
-        await loadOsNeuralVoiceVaults();
-      }
-      // Priority 1: Live GPU 48kHz real-time custom-sentence speech (Wakil / Quay2 / Aria / Marcus) when Live GPU is ON!
-      if (osGpuLive && selVoice !== "kokoro") {
-        try {
-          const r = await fetch(api("/api/studio/voice/speak"), {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: clipText(text, 500), voice: selVoice, allow_auto_sigh: true }),
-          });
-          if (r.ok) {
-            const d = await r.json();
-            if (d && d.audio_b64) {
-              await playUnlockedVoiceSrc("data:" + (d.audio_mime || "audio/wav") + ";base64," + d.audio_b64);
-              return;
-            }
-          }
-        } catch (_) {}
-      }
-      // Priority 1B (Option 1 Always-On 24/7 CPU): Live custom-sentence Kokoro-82M INT8 ONNX speech at $0.00/hr extra GPU!
-      try {
-        const rCpu = await fetch(api("/api/fwsp_os/live_voice/speak"), {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: clipText(text, 400), voice: selVoice }),
-        });
-        if (rCpu.ok) {
-          const dCpu = await rCpu.json();
-          if (dCpu && dCpu.ok && dCpu.audio_b64) {
-            await playUnlockedVoiceSrc("data:" + (dCpu.audio_mime || "audio/wav") + ";base64," + dCpu.audio_b64);
-            return;
-          }
-        }
-      } catch (_) {}
-      // Priority 2: Direct HELM Brain Voice Vault (Wakil, Quay2, Aria & VoiceStudio Kokoro-82M) — ZERO Microsoft robot voices!
-      const target = String(selVoice || "wakil").toLowerCase();
-      let clip = null;
-      if (target === "wakil" || target === "wakil_48k" || target === "quay2" || target === "quay2_48k" || target === "aria" || target === "aria_48k") {
-        const baseV = target.replace(/_48k$/, "");
-        clip = osR159Clips.find((c) => String(c.voice || "").toLowerCase() === baseV && c.tier === "voxcpm2_48khz_voicestudio")
-            || osR159Clips.find((c) => String(c.voice || "").toLowerCase() === baseV);
-      } else if (target === "george" || target === "george_british") {
-        clip = osR162Clips.find((c) => String(c.clip_id || "").includes("intro_bm_george"));
-      } else if (target === "michael" || target === "michael_american" || target === "marcus") {
-        clip = osR162Clips.find((c) => String(c.voice || "").toLowerCase().includes("michael"));
-      } else if (target === "heart" || target === "heart_female") {
-        clip = osR162Clips.find((c) => String(c.voice || "").toLowerCase().includes("heart"));
-      } else if (target === "calm" || target === "calm_reset") {
-        clip = osR162Clips.find((c) => String(c.clip_id || "").includes("calm_breath"));
-      }
-      if (!clip && osR159Clips.length) clip = osR159Clips[0];
-      if (!clip && osR162Clips.length) clip = osR162Clips[0];
-      if (clip && clip.stream_url) {
-        await playUnlockedVoiceSrc(api(clip.stream_url));
-      }
+    function speakCalm(text) {
+      if (speechEnabled && text) fetchAndPlayGpuVoiceStream(text, osVoiceSel ? osVoiceSel.value : "george");
     }
 
     function toggleDrawer(show) {
@@ -1365,10 +1425,6 @@
       }
       syncV5eModalState();
     }
-    if (v5eBackdrop) v5eBackdrop.onclick = () => {
-      if (helmDeviceLocked) return;
-      closeV5eModal();
-    };
     if (v5eModal && typeof MutationObserver !== "undefined") {
       new MutationObserver(() => syncV5eModalState()).observe(v5eModal, { attributes: true, attributeFilter: ["class"] });
     }
@@ -1856,7 +1912,7 @@
 
       openV5eCard(
         "HELM TILLER · PRISM BROWSER",
-        "Self-contained in-OS browser + clickable Neural Weight File System (neural://) · Restrained Glass · Zero innerHTML",
+        "Browse the web, save pages, and inspect saved files.",
         "browser"
       );
 
@@ -2924,12 +2980,12 @@
       if (hcb) hcb.style.display = "none";
       hudTier.textContent = "FWSP NEURAL VAULT · LIVE STREAM";
       hudTier.className = "pill";
-      hudProof.textContent = String(title || "FWSP Media") + (subtitle ? (" · " + subtitle) : " · 100% SHA-256 Bit-Exact");
+      hudProof.textContent = String(title || "FWSP Media") + (subtitle ? (" · " + subtitle) : "");
 
       const resolved = safeUrl.startsWith("/") ? api(safeUrl) : safeUrl;
       const badge = document.createElement("div");
       badge.style.cssText = "font-family:monospace;font-size:12px;color:#34d399;text-align:center";
-      badge.textContent = "RECALLED & STREAMED STRAIGHT FROM HELM FWSP NEURAL WEIGHTS (0 TRAINING · 100.000000% BIT-EXACT)";
+      badge.textContent = "Loading media…";
       mediaStage.appendChild(badge);
 
       const k = String(kind || "movie").toLowerCase();
@@ -2956,6 +3012,20 @@
       cap.style.cssText = "font-size:13px;color:#cbd5e1;text-align:center";
       cap.textContent = String(title || "HELM FWSP Asset");
       mediaStage.appendChild(cap);
+      const viewer = mediaStage.querySelector("img,video,audio");
+      viewer.addEventListener(viewer.tagName === "IMG" ? "load" : "loadedmetadata", () => {
+        badge.textContent = "Media loaded";
+      }, { once: true });
+      viewer.addEventListener("error", () => {
+        badge.textContent = "Preview unavailable. Try downloading the original file.";
+        badge.style.color = "#fda4af";
+        if (/^\/api\/fwsp_os\/(?:stream|vault\/media)\/[a-zA-Z0-9_-]+$/.test(safeUrl)) {
+          const link = _mkOsEl("a", "vault-download", "Download original");
+          link.href = resolved;
+          link.download = title || "media";
+          mediaStage.append(link);
+        }
+      }, { once: true });
 
       mediaStage.classList.add("open");
       calm.classList.add("hidden");
@@ -2987,7 +3057,7 @@
       lastLiveGeneratedTitle = String(title || "HELM 4B Live Visual App");
       lastLiveGeneratedHtml = String(htmlStr || "");
       clearWebResultsBox();
-      hudTier.textContent = "HELM 4B · LIVE VISUAL STAGE";
+      hudTier.textContent = "HELM · App";
       hudTier.className = "pill higher";
       hudProof.textContent = lastLiveGeneratedTitle + " · Interactive Live Output";
       const hcb = document.getElementById("hudCodeBtn");
@@ -2995,7 +3065,7 @@
         hcb.style.display = "inline-block";
         hcb.onclick = () => {
           v5eTitle.textContent = "LIVE SOURCE CODE · " + lastLiveGeneratedTitle;
-          v5eSub.textContent = "Generated live by HELM 4B and audited through HELM Meta-Valve sandbox.";
+          v5eSub.textContent = "Source for the current app.";
           while (v5eBody.firstChild) v5eBody.removeChild(v5eBody.firstChild);
           const pre = document.createElement("pre");
           pre.style.cssText = "margin:0;padding:10px;border-radius:10px;background:#020617;border:1px solid #1e293b;color:#7dd3fc;font-size:11px;white-space:pre-wrap;word-break:break-word;max-height:58vh;overflow:auto";
@@ -3013,20 +3083,23 @@
     }
 
     function applyNeuralVoiceSwitch(action) {
-      if (!osVoiceSel || !action) return;
-      const targetVal = String(action.voice || action.ui_voice || "george");
-      let matched = Array.from(osVoiceSel.options).some((o) => o.value.toLowerCase() === targetVal.toLowerCase());
-      if (matched) {
-        const opt = Array.from(osVoiceSel.options).find((o) => o.value.toLowerCase() === targetVal.toLowerCase());
-        if (opt) osVoiceSel.value = opt.value;
-      } else {
-        const opt = document.createElement("option");
-        opt.value = targetVal;
-        opt.textContent = "Voice: " + String(action.label || targetVal);
-        osVoiceSel.appendChild(opt);
-        osVoiceSel.value = targetVal;
+      if (!osVoiceSel || !action) return false;
+      const raw = String(action.voice || action.ui_voice || "").toLowerCase();
+      const aliases = {
+        wakil: "wakil_master", quay2: "quay2_master", quay: "quay_master",
+        orig_wakil_master: "wakil_master", orig_quay2_master: "quay2_master", orig_quay_master: "quay_master",
+        bm_george: "george", am_michael: "michael", am_adam: "adam",
+        af_heart: "heart", af_bella: "bella", af_nova: "nova",
+      };
+      const selected = aliases[raw] || raw;
+      if (!Array.from(osVoiceSel.options).some((option) => option.value === selected)) {
+        showVoiceStatus("That voice is unavailable. Choose a voice from the menu.");
+        return false;
       }
-      try { localStorage.setItem("helm_os_voice", osVoiceSel.value); } catch (_) {}
+      osVoiceSel.value = selected;
+      try { localStorage.setItem("helm_os_voice", selected); } catch (_) {}
+      syncSelectedVoiceChips();
+      return true;
     }
 
     // === DUAL-SIDE SYNCED BORDERLESS TRANSCRIPTS + ON-SCREEN IMAGE VIEWER + HOVER/SCROLL ZONES ===
@@ -3039,7 +3112,6 @@
     const topLeftBrandZone = document.getElementById("topLeftBrandZone");
     const topRightZone = document.getElementById("topRightZone");
     const bottomMidZone = document.getElementById("bottomMidZone");
-    const edgeTicker = document.getElementById("helmEdgeTicker");
     const imgOverlay = document.getElementById("imageStageOverlay");
     const imgHero = document.getElementById("imgStageHero");
     const imgCaption = document.getElementById("imgStageCaption");
@@ -3049,23 +3121,8 @@
     const cmdImgFile = document.getElementById("cmdImgFile");
 
     let txTurns = [];
-    let txHovering = false;
-    let txSpeaking = false;
-    let txScrollTimer = null;
-    let txSpeakFadeTimer = null;
-    let txSyncingScroll = false;
-    let topRightTimer = null;
-    let bottomMidTimer = null;
-
-    let tickerExpired = false;
-    // Automatically make the ticker disappear permanently after 15 seconds on site!
-    setTimeout(() => {
-      tickerExpired = true;
-      if (edgeTicker) {
-        edgeTicker.classList.add("expired");
-        setTimeout(() => { if (edgeTicker) edgeTicker.style.display = "none"; }, 1250);
-      }
-    }, 15000);
+    let chatPending = false;
+    let uploadsPending = 0;
 
     // Gentle warm-yellow slow heartbeating learning clock overlaid on top of the orb
     // 4d. INLINE REPLY-SLOT WHIRLING SPLIT-APART MULTI-COLOR THINKING RINGS (REPLACES "..." ON RIGHT SIDE OF ORB!)
@@ -3244,47 +3301,28 @@
     }
 
     function updateTranscriptVisibility() {
-      const hasContent = txTurns.length > 0;
-      const show = hasContent && (txSpeaking || txHovering || txScrollTimer !== null || activeSlotRingMap.size > 0);
-      if (txUnifiedGrid) txUnifiedGrid.classList.toggle("visible", show);
-      if (userTxZone) userTxZone.classList.toggle("visible", show);
-      if (helmTxZone) helmTxZone.classList.toggle("visible", show);
-      if (edgeTicker && !tickerExpired) edgeTicker.classList.toggle("dimmed", show);
+      document.body.classList.toggle("in-chat", txTurns.length > 0);
+      const title = document.getElementById("chatTitle");
+      title.textContent = txTurns[0]?.user || "Chat";
     }
 
-    function flashTranscriptScrollReveal() {
-      if (txScrollTimer) clearTimeout(txScrollTimer);
-      txScrollTimer = setTimeout(() => {
-        txScrollTimer = null;
-        updateTranscriptVisibility();
-      }, 3200);
-      updateTranscriptVisibility();
-    }
-
-    window.__helmSetSpeaking = (isSpk) => {
-      if (txSpeakFadeTimer) { clearTimeout(txSpeakFadeTimer); txSpeakFadeTimer = null; }
-      if (isSpk) {
-        txSpeaking = true;
-        updateTranscriptVisibility();
-      } else {
-        txSpeakFadeTimer = setTimeout(() => {
-          txSpeaking = false;
-          txSpeakFadeTimer = null;
-          updateTranscriptVisibility();
-        }, 2600);
-      }
+    window.__helmSetSpeaking = (active) => {
+      orb.classList.toggle("responding", Boolean(active));
     };
-
-    helmUnlockedAudio.addEventListener("playing", () => window.__helmSetSpeaking(true));
-    helmUnlockedAudio.addEventListener("ended", () => window.__helmSetSpeaking(false));
-    helmUnlockedAudio.addEventListener("pause", () => { if (helmUnlockedAudio.ended) window.__helmSetSpeaking(false); });
+    helmUnlockedAudio.addEventListener("playing", () => {
+      if (voicePlayback) window.__helmSetSpeaking(true);
+    });
 
     function syncTranscriptRowHeights() {
       // Single unified CSS Grid (.tx-pair-row) enforces 0.000 px alignment drift natively!
     }
 
     function scrollTranscriptsToBottom() {
-      if (txUnifiedGrid) txUnifiedGrid.scrollTop = txUnifiedGrid.scrollHeight;
+      if (!txUnifiedGrid) return;
+      const last = txUnifiedList.lastElementChild;
+      if (last && last.offsetHeight > txUnifiedGrid.clientHeight) {
+        txUnifiedGrid.scrollTop = last.offsetTop;
+      } else txUnifiedGrid.scrollTop = txUnifiedGrid.scrollHeight;
     }
 
     function _isErrorReplyText(txt) {
@@ -3295,7 +3333,7 @@
     function persistConversationTurns() {
       try {
         const cleanToSave = txTurns
-          .filter((t) => t && t.helm && t.helm !== "..." && !_isErrorReplyText(t.helm))
+          .filter((t) => t && !t.failed && t.helm && t.helm !== "..." && !_isErrorReplyText(t.helm))
           .slice(-30)
           .map((t) => ({
             user: t.user || "",
@@ -3306,6 +3344,7 @@
               title: t.card.title || "",
               command: t.card.command || "",
               vault_item_id: t.card.vault_item_id || "",
+              asset_id: t.card.asset_id || "",
               helm_prompt: t.card.helm_prompt || "",
               videos: Array.isArray(t.card.videos) ? t.card.videos.slice(0, 4) : null,
             } : null,
@@ -3370,6 +3409,38 @@
       return { row, uEl, hEl };
     }
 
+    function addTurnTools(ref) {
+      if (!ref.hEl || !ref.turn?.helm) return;
+      const tools = document.createElement("div");
+      tools.className = "turn-tools";
+      const add = (label, click) => {
+        const b = document.createElement("button");
+        b.textContent = label;
+        b.onclick = click;
+        tools.appendChild(b);
+      };
+      if (!ref.turn.failed) {
+        add("Copy", async () => {
+          try { await navigator.clipboard.writeText(ref.turn.helm); notifyWorkspace("Reply copied."); }
+          catch (_) { notifyWorkspace("Select the reply and copy it with your keyboard."); }
+        });
+        add("Read aloud", () => {
+          unlockHelmAudioGesture();
+          fetchAndPlayGpuVoiceStream(ref.turn.helm, osVoiceSel.value);
+        });
+      }
+      add("Edit message", () => {
+        if (cmdInput.value.trim() && cmdInput.value !== ref.turn.user) {
+          notifyWorkspace("Finish your draft before editing another message.");
+          return;
+        }
+        cmdInput.value = ref.turn.user;
+        fitComposer();
+        cmdInput.focus();
+      });
+      ref.hEl.appendChild(tools);
+    }
+
     function renderAllTranscriptTurns() {
       if (!txUnifiedList) return;
       clearAllSlotThinkingRings();
@@ -3378,6 +3449,7 @@
         const { row, uEl, hEl } = _createUnifiedPairRow(turn.user || "", (turn.helm && turn.helm !== "...") ? turn.helm : "");
         txUnifiedList.appendChild(row);
         const ref = { turn, row, uEl, hEl };
+        addTurnTools(ref);
         if (turn.card) {
           if (turn.card.kind === "videos" && Array.isArray(turn.card.videos) && turn.card.videos.length) {
             attachVideoCardsToTurn(ref, { videos: turn.card.videos });
@@ -3387,6 +3459,7 @@
               title: turn.card.title,
               command: turn.card.command || "",
               vault_item_id: turn.card.vault_item_id || "",
+              asset_id: turn.card.asset_id || "",
               helm_prompt: turn.card.helm_prompt || "",
               lantern_report: turn.card.lantern_report || null,
             });
@@ -3416,7 +3489,7 @@
         const created = _createUnifiedPairRow(uClean, hClean);
         row = created.row; uEl = created.uEl; hEl = created.hEl;
         txUnifiedList.appendChild(row);
-        if (hClean === "...") updateTranscriptVisibility();
+        updateTranscriptVisibility();
         requestAnimationFrame(() => scrollTranscriptsToBottom());
       }
       persistConversationTurns();
@@ -3438,7 +3511,6 @@
 
     function updateConversationTurnReply(turnRef, helmText) {
       const hClean = String(helmText || "").trim();
-      clearAllSlotThinkingRings();
       let slotEl = null;
       if (turnRef && typeof turnRef === "object") {
         if (turnRef.turn) turnRef.turn.helm = hClean;
@@ -3454,6 +3526,10 @@
       if (slotEl) {
         stopSlotThinkingRings(slotEl);
         setFormattedTurnText(slotEl, hClean);
+        if (turnRef?.turn) {
+          slotEl.classList.toggle("failed", !!turnRef.turn.failed);
+          addTurnTools(turnRef);
+        }
         updateTranscriptVisibility();
         requestAnimationFrame(() => scrollTranscriptsToBottom());
       }
@@ -3506,9 +3582,10 @@
       const htmlStr = String(opts.html || "");
       const cmdStr = String(opts.command || "");
       const vaultItemId = String(opts.vault_item_id || "");
+      const assetId = String(opts.asset_id || "");
       const helmPrompt = String(opts.helm_prompt || "");
       if (turnRef && turnRef.turn && !turnRef.turn.card) {
-        turnRef.turn.card = { kind: "app", badge: badgeTxt, title: appTitle, command: cmdStr || (badgeTxt.includes("VAULT") ? "open my fwsp vault" : ""), vault_item_id: vaultItemId, helm_prompt: helmPrompt, lantern_report: (opts && opts.lantern_report) ? opts.lantern_report : null };
+        turnRef.turn.card = { kind: "app", badge: badgeTxt, title: appTitle, command: cmdStr || (badgeTxt.includes("VAULT") ? "open my fwsp vault" : ""), asset_id: assetId, vault_item_id: vaultItemId, helm_prompt: helmPrompt, lantern_report: (opts && opts.lantern_report) ? opts.lantern_report : null };
         persistConversationTurns();
       }
 
@@ -3534,18 +3611,27 @@
       const openBtn = document.createElement("button");
       openBtn.type = "button";
       openBtn.className = "helm-launch-btn";
-      openBtn.textContent = "Click to Open " + appTitle + " ↗";
+      openBtn.textContent = (htmlStr || assetId || vaultItemId || cmdStr) ? "Open ↗" : "Find in Vault";
       openBtn.onclick = async () => {
         if (htmlStr) {
           openLiveGeneratedAppOnStage(appTitle, htmlStr);
+        } else if (assetId) {
+          openBtn.disabled = true;
+          try {
+            const endpoint = assetId === "helm4b_scifi_station_fps_playable"
+              ? "/api/fwsp_os/r168_fps" : "/api/fwsp_os/spinup/" + encodeURIComponent(assetId);
+            const result = await panelJson(endpoint);
+            if (!result.html) throw new Error("The app has no launchable content.");
+            openLiveGeneratedAppOnStage(appTitle, String(result.html));
+          } catch (err) {
+            notifyWorkspace("Could not open this app. " + err.message);
+          } finally { openBtn.disabled = false; }
         } else if (vaultItemId) {
           try {
-            const rr = await fetch(api("/api/fwsp_os/vault/action"), {
-              method: "POST",
-              headers: withOwner({ "Content-Type": "application/json" }),
+            const rd = await panelJson("/api/fwsp_os/vault/action", {
+              method: "POST", headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ action: "recall_vault_media", item_id: vaultItemId }),
             });
-            const rd = await rr.json();
             if (rd && rd.ok && rd.data_b64) {
               const binStr = atob(String(rd.data_b64));
               const bytes = new Uint8Array(binStr.length);
@@ -3553,12 +3639,12 @@
               openLiveGeneratedAppOnStage(appTitle, new TextDecoder("utf-8").decode(bytes));
               return;
             }
-          } catch (_) {}
-          handleIntent("open my fwsp vault");
+            throw new Error("The Vault returned no content.");
+          } catch (err) { notifyWorkspace("Could not open the saved app. " + err.message); }
         } else if (cmdStr) {
           handleIntent(cmdStr);
         } else {
-          handleIntent("open my fwsp vault");
+          openUniversalVaultDropDrawer();
         }
       };
       actions.appendChild(openBtn);
@@ -4082,64 +4168,6 @@
       }
     } catch (_) {}
 
-    // Bidirectional lockstep scrolling + hover/scroll reveal on BOTH sides of the orb
-    function wireTranscriptSide(zone, list, peerList) {
-      if (!zone || !list) return;
-      zone.addEventListener("pointerenter", () => { txHovering = true; updateTranscriptVisibility(); });
-      zone.addEventListener("pointerleave", () => { txHovering = false; updateTranscriptVisibility(); });
-      zone.addEventListener("wheel", (ev) => {
-        flashTranscriptScrollReveal();
-        if (list.scrollHeight > list.clientHeight) {
-          list.scrollTop += ev.deltaY;
-          if (peerList) peerList.scrollTop = list.scrollTop;
-        }
-      }, { passive: true });
-      zone.addEventListener("touchstart", () => { flashTranscriptScrollReveal(); }, { passive: true });
-      list.addEventListener("scroll", () => {
-        if (txSyncingScroll) return;
-        txSyncingScroll = true;
-        if (peerList) peerList.scrollTop = list.scrollTop;
-        flashTranscriptScrollReveal();
-        requestAnimationFrame(() => { txSyncingScroll = false; });
-      }, { passive: true });
-    }
-    if (txUnifiedGrid) {
-      txUnifiedGrid.addEventListener("pointerenter", () => { txHovering = true; updateTranscriptVisibility(); });
-      txUnifiedGrid.addEventListener("pointerleave", () => { txHovering = false; updateTranscriptVisibility(); });
-      txUnifiedGrid.addEventListener("scroll", () => { flashTranscriptScrollReveal(); }, { passive: true });
-      window.addEventListener("wheel", (ev) => {
-        if (stage.classList.contains("open") || !txTurns.length) return;
-        flashTranscriptScrollReveal();
-        txUnifiedGrid.scrollTop += ev.deltaY;
-      }, { passive: true });
-    }
-    if (topLeftBrandZone) {
-      topLeftBrandZone.addEventListener("touchstart", () => {
-        topLeftBrandZone.classList.add("revealed");
-        setTimeout(() => topLeftBrandZone.classList.remove("revealed"), 4000);
-      }, { passive: true });
-    }
-    window.addEventListener("resize", () => syncTranscriptRowHeights());
-
-    // Hover & scroll-over reveal for Top-Right and Bottom-Middle zones
-    function wireRevealZone(zoneEl, timerKind) {
-      if (!zoneEl) return;
-      const revealTemp = (ms) => {
-        zoneEl.classList.add("revealed");
-        if (timerKind === "top") {
-          if (topRightTimer) clearTimeout(topRightTimer);
-          topRightTimer = setTimeout(() => { zoneEl.classList.remove("revealed"); topRightTimer = null; }, ms);
-        } else {
-          if (bottomMidTimer) clearTimeout(bottomMidTimer);
-          bottomMidTimer = setTimeout(() => { zoneEl.classList.remove("revealed"); bottomMidTimer = null; }, ms);
-        }
-      };
-      zoneEl.addEventListener("wheel", () => revealTemp(3200), { passive: true });
-      zoneEl.addEventListener("touchstart", () => revealTemp(4500), { passive: true });
-    }
-    wireRevealZone(topRightZone, "top");
-    wireRevealZone(bottomMidZone, "bottom");
-
     // On-screen Image Viewer (handles HELM vault images, verified Wikimedia/Wikipedia images, and user local photos!)
     function closeImageOverlay() {
       if (imgOverlay) imgOverlay.classList.remove("open");
@@ -4181,142 +4209,80 @@
       return await new Promise((resolve, reject) => {
         const rd = new FileReader();
         rd.onload = () => resolve(String(rd.result || ""));
-        rd.onerror = () => reject(new Error("File read error"));
+        rd.onerror = rd.onabort = () => reject(new Error("File could not be read."));
         rd.readAsDataURL(blob);
       });
     }
 
-    async function _uploadSingleFileToHelmVault(f, opts) {
-      const o = (opts && typeof opts === 'object') ? opts : {};
-      const notifyProg = (pct, msg) => { if (typeof o.onProgress === 'function') o.onProgress(pct, msg); };
+    async function _uploadSingleFileToHelmVault(f, opts = {}) {
       if (!f) return;
-      const sizeLabel = f.size >= 1048576
-        ? ((f.size / 1048576).toFixed(2) + " MiB")
-        : (Math.max(1, Math.round(f.size / 1024)) + " KB");
-      // <= 3.5 MiB -> direct bit-exact FWSP O4 neural weight compilation
-      if (f.size <= 3670016) {
-        const dataUrl = await _readBlobAsDataUrl(f);
-        if (!dataUrl.startsWith("data:")) return;
-        const th = appendConversationTurn("[Store in FWSP Vault: " + f.name + " (" + sizeLabel + ")]", "Compiling into bit-exact FWSP O4 neural weights...");
-        window.__helmSetSpeaking(true);
-        try {
-          const resp = await fetch(api("/api/fwsp_os/vault/action"), {
-            method: "POST",
-            headers: withOwner({ "Content-Type": "application/json" }),
-            body: JSON.stringify({
-              action: "file_media",
-              title: f.name,
-              mime_type: f.type || "application/octet-stream",
-              folder_override: o.folderOverride || "",
-              data_url: dataUrl,
-              source: "os_universal_vault_upload",
-            }),
-          });
-          const d = await resp.json();
-          if (d && d.ok && d.item) {
-            const it = d.item;
-            const nUri = it.neural_uri || ("neural://fwsp/" + String(it.fwsp_asset_id || it.item_id || ""));
-            notifyProg(100, "Bit-Exact FWSP O4 (" + String(it.folder || "") + ") · " + nUri);
-            updateConversationTurnReply(
-              th,
-              "Stored " + it.title + " (" + it.byte_length + " bytes) directly inside my FWSP neural weights under " + it.folder
-              + " with 100.000000% SHA-256 bit-exact recall (" + (it.fwsp_recall_ms || "0.2") + " ms, 0 training) · Address: " + nUri
-            );
-            if (it.kind === "photo") {
-              openImageOverlay([{ url: dataUrl, title: it.title, caption: "Compiled into HELM FWSP O4 neural weights (" + it.folder + ")." }], it.title);
-            } else {
-              attachAppLaunchCardToTurn(th, {
-                badge: "FWSP " + String(it.folder || "VAULT").toUpperCase(),
-                title: it.title,
-                command: "open my vault",
-              });
-            }
-          } else {
-            updateConversationTurnReply(th, "Could not compile " + f.name + " into FWSP: " + String((d && (d.reason || d.error)) || "upload rejected"));
-          }
-        } catch (err) {
-          updateConversationTurnReply(th, "FWSP upload error: " + String(err && err.message ? err.message : err));
-        } finally {
-          setTimeout(() => window.__helmSetSpeaking(false), 1800);
-        }
-        return;
-      }
-
-      // > 3.5 MiB (1080p/4K/8K movies, large books, archives, whole files) -> lossless chunked S3 multipart + HTTP 206 streaming!
-      const th = appendConversationTurn("[Vault Lossless Master: " + f.name + " (" + sizeLabel + ")]", "Starting lossless S3 chunked upload (1080p/4K/8K/Books/Whole Files, HTTP 206 zero-diffusion)...");
-      window.__helmSetSpeaking(true);
+      const { folderOverride = "", compileGf256 = false, onProgress } = opts;
+      uploadsPending++;
+      const th = appendConversationTurn("Upload " + f.name + " · " + f.size.toLocaleString() + " bytes", "Reading file…");
+      if (!onProgress) updateTranscriptVisibility();
+      const post = (endpoint, body) => panelJson("/api/fwsp_os/vault/" + endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }, 70000);
+      const mime = f.type || "application/octet-stream";
+      const direct = f.size <= 3670016;
+      let result;
       try {
-        const initResp = await fetch(api("/api/fwsp_os/vault/multipart/init"), {
-          method: "POST",
-          headers: withOwner({ "Content-Type": "application/json" }),
-          body: JSON.stringify({
-            filename: f.name,
-            mime_type: f.type || "application/octet-stream",
-            total_bytes: f.size,
-            folder_override: o.folderOverride || "",
-            compile_gf256_shards: Boolean(o.compileGf256),
-          }),
-        });
-        const initD = await initResp.json();
-        if (!initD || !initD.ok || !initD.session_id) {
-          updateConversationTurnReply(th, "Vault lossless upload init note: " + String((initD && (initD.error || initD.mode)) || "GPU S3 bridge unavailable"));
-          return;
-        }
-        const chunkSz = Number(initD.chunk_size || 2097152);
-        const totalChunks = Math.max(1, Math.ceil(f.size / chunkSz));
-        for (let ci = 0; ci < totalChunks; ci++) {
-          const start = ci * chunkSz;
-          const end = Math.min(f.size, start + chunkSz);
-          const sliceBlob = f.slice(start, end);
-          const b64Full = await _readBlobAsDataUrl(sliceBlob);
-          const commaIdx = b64Full.indexOf(",");
-          const dataB64 = commaIdx >= 0 ? b64Full.slice(commaIdx + 1) : b64Full;
-          const pct = Math.min(99, Math.round((end / f.size) * 100));
-          notifyProg(pct, "Chunk " + String(ci + 1) + "/" + String(totalChunks) + (o.compileGf256 ? " (HTTP 206 + 1.0x GF256 Shards)" : " (Lossless HTTP 206)"));
-          updateConversationTurnReply(th, "Streaming " + f.name + " lossless chunk " + String(ci + 1) + "/" + String(totalChunks) + " (" + String(pct) + "%)...");
-          const cResp = await fetch(api("/api/fwsp_os/vault/multipart/chunk"), {
-            method: "POST",
-            headers: withOwner({ "Content-Type": "application/json" }),
-            body: JSON.stringify({ session_id: initD.session_id, data_b64: dataB64 }),
-          });
-          const cD = await cResp.json();
-          if (!cD || !cD.ok) {
-            throw new Error(String((cD && cD.error) || ("Chunk " + String(ci + 1) + " failed")));
-          }
-        }
-        updateConversationTurnReply(th, "Finalizing lossless S3 Vault master & Visual Index for " + f.name + "...");
-        const finResp = await fetch(api("/api/fwsp_os/vault/multipart/complete"), {
-          method: "POST",
-          headers: withOwner({ "Content-Type": "application/json" }),
-          body: JSON.stringify({
-            session_id: initD.session_id,
-            title: f.name,
-            folder_override: o.folderOverride || "",
-            caption: "Universal Vault Lossless Master (" + sizeLabel + (o.compileGf256 ? ", HTTP 206 + 1.0x GF(2^8) Neural Shards)." : ", HTTP 206)."),
-          }),
-        });
-        const finD = await finResp.json();
-        if (finD && finD.ok && finD.item) {
-          const it = finD.item;
-          const nUri = (it.neural_shards_uri || it.neural_uri || ("neural://vault_s3_206/" + String(it.item_id || "")));
-          notifyProg(100, "Saved (" + String(it.folder || initD.folder || "") + ")" + (Number(finD.gf256_shards_count || 0) > 0 ? (" · " + String(finD.gf256_shards_count) + " GF256 1.0x Shards") : " · HTTP 206") + " · " + nUri);
-          updateConversationTurnReply(
-            th,
-            "Saved " + it.title + " (" + sizeLabel + ") into " + String(it.folder || initD.folder || "/Whole Files & Archives")
-            + " · Lossless HTTP 206 Byte-Range Ready (0 re-encoding) · Address: " + nUri
-          );
-          attachAppLaunchCardToTurn(th, {
-            badge: "LOSSLESS 206 · " + String(it.kind || "FILE").toUpperCase(),
-            title: it.title,
-            command: "open my vault",
+        if (!f.size) throw new Error("Empty file. Choose a nonempty file or use Choose folder.");
+        if (direct) {
+          const dataUrl = await _readBlobAsDataUrl(f);
+          onProgress?.(10, "Saving to the vault…");
+          result = await post("action", {
+            action: "file_media", title: f.name, data_url: dataUrl, mime_type: mime,
+            folder: folderOverride, source: "os_universal_vault_upload",
           });
         } else {
-          updateConversationTurnReply(th, "Vault finalize error: " + String((finD && finD.error) || "unknown error"));
+          const init = await post("multipart/init", {
+            filename: f.name, mime_type: mime, total_bytes: f.size,
+            folder_override: folderOverride, compile_gf256_shards: compileGf256,
+          });
+          if (!init.session_id) throw new Error("Large file uploads are unavailable. Reconnect and try again.");
+          const size = Number(init.chunk_size || 2097152);
+          if (!Number.isSafeInteger(size) || size <= 0 || size > 3670016) throw new Error("Invalid upload chunk size.");
+          const count = Math.ceil(f.size / size);
+          for (let i = 0; i < count; i++) {
+            const end = Math.min(f.size, (i + 1) * size);
+            const dataUrl = await _readBlobAsDataUrl(f.slice(i * size, end));
+            const part = await post("multipart/chunk", {
+              session_id: init.session_id, data_b64: dataUrl.slice(dataUrl.indexOf(",") + 1),
+            });
+            if (!part.ok || Number(part.bytes_received) !== end) throw new Error("Chunk " + (i + 1) + " was not confirmed.");
+            const pct = Math.min(99, Math.floor(end * 100 / f.size));
+            onProgress?.(pct, "Uploaded part " + (i + 1) + " of " + count);
+            if (!onProgress) updateConversationTurnReply(th, "Uploading " + f.name + " · " + pct + "%");
+          }
+          onProgress?.(99, "Finishing upload…");
+          result = await post("multipart/complete", {
+            session_id: init.session_id, title: f.name, folder_override: folderOverride,
+          });
+        }
+        const item = result.item;
+        if (!result.ok || !item?.item_id) throw new Error("No vault record was confirmed. Refresh your files before retrying.");
+        const bytes = Number(item.media_bytes ?? result.byte_size ?? item.byte_size ?? item.byte_length);
+        if (bytes !== f.size) throw new Error("Saved size could not be confirmed. Check the vault before retrying.");
+        const details = [item.folder || "Vault", bytes.toLocaleString() + " bytes"];
+        if (direct && item.fwsp_compiled) details.push("FWSP verified");
+        if (result.gf256_shards_count) details.push(result.gf256_shards_count + " neural shards");
+        const pending = result.s3_media_persisted === false || result.s3_memory_persisted === false;
+        if (pending) details.push("Cloud backup unconfirmed");
+        onProgress?.(100, details.join(" · "), pending ? "warning" : "saved");
+        updateConversationTurnReply(th, "Saved " + (item.title || f.name) + " · " + details.join(" · "));
+        if (!onProgress) {
+          attachAppLaunchCardToTurn(th, { badge: "VAULT", title: item.title || f.name, command: "open my vault" });
         }
       } catch (err) {
-        updateConversationTurnReply(th, "Universal Vault upload error: " + String(err && err.message ? err.message : err));
+        onProgress?.(0, err.message, "error");
+        th.turn.failed = true;
+        updateConversationTurnReply(th, "Upload problem for " + f.name + " · " + err.message);
       } finally {
-        setTimeout(() => window.__helmSetSpeaking(false), 1800);
+        uploadsPending--;
+        if (!onProgress) updateTranscriptVisibility();
       }
     }
 
@@ -4336,60 +4302,135 @@
       fetch(api("/api/fwsp_os/prewarm"), { method: "POST" }).catch(() => {});
     }, 350);
 
-    let helmSpeakSeq = 0;
-
-    function splitSpeechForFastStart(txt) {
-      const s = String(txt || "").trim();
-      if (s.length <= 150) return [s];
-      const m = s.match(/^(.{25,185}?[.!?])\s+([\s\S]+)$/);
-      if (m && m[1] && m[2]) {
-        return [m[1].trim(), m[2].trim()];
+    // Keep each WAV within the gateway response size and the fallback engine's
+    // 440-character limit. Send every chunk, splitting on sentence/word boundaries.
+    function splitSpeechForFastStart(txt, voiceKey) {
+      const size = /^(?:wakil|quay2?|aria)/i.test(voiceKey) ? 260 : 420;
+      let remaining = String(txt || "").replace(/```[\s\S]*?```/g, " ")
+        .replace(/https?:\/\/\S+/g, " ").replace(/\s+/g, " ").trim();
+      const parts = [];
+      while (remaining) {
+        let end = clipText(remaining, size).length;
+        const first = !parts.length && remaining.length > 150 && remaining.match(/^.{25,185}?[.!?](?=\s)/);
+        if (first) end = first[0].length;
+        else if (remaining.length > end) {
+          const head = remaining.slice(0, end + 1);
+          const sentence = Math.max(head.lastIndexOf(". "), head.lastIndexOf("? "), head.lastIndexOf("! "));
+          const space = head.lastIndexOf(" ");
+          if (sentence > size / 2) end = sentence + 1;
+          else if (space > 0) end = space;
+        }
+        parts.push(remaining.slice(0, end).trim());
+        remaining = remaining.slice(end).trimStart();
       }
-      return [s];
+      return parts;
     }
 
-    async function fetchAndPlayGpuVoiceStream(replyTxt, voiceKey) {
-      const mySeq = ++helmSpeakSeq;
-      const parts = splitSpeechForFastStart(replyTxt);
-      const fetchChunk = async (chunkTxt) => {
-        const r = await fetch(api("/api/fwsp_os/speak"), {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: chunkTxt, voice: voiceKey }),
-        });
-        const j = await r.json();
-        return (j && j.ok && j.audio_b64) ? ("data:" + (j.audio_mime || "audio/wav") + ";base64," + j.audio_b64) : "";
-      };
+    async function fetchVoiceChunk(text, voice, signal) {
+      const request = new AbortController();
+      const abort = () => request.abort();
+      signal.addEventListener("abort", abort, { once: true });
+      const timeout = setTimeout(abort, 40000);
       try {
-        // Start fetching chunk 1 right away; if there's a chunk 2, pre-fetch it after chunk 1 resolves so audio never stalls!
-        const src1 = await fetchChunk(parts[0]);
-        if (mySeq !== helmSpeakSeq) return;
-        const p2 = parts.length > 1 ? fetchChunk(parts[1]) : null;
-        if (src1) {
-          await playUnlockedVoiceSrc(src1);
-          if (p2) {
-            await new Promise((resolve) => {
-              let done = false;
-              const fin = () => { if (!done) { done = true; resolve(); } };
-              helmUnlockedAudio.addEventListener("ended", fin, { once: true });
-              helmUnlockedAudio.addEventListener("error", fin, { once: true });
-              setTimeout(fin, 28000);
-            });
-            const src2 = await p2;
-            if (mySeq === helmSpeakSeq && src2) {
-              await playUnlockedVoiceSrc(src2);
-            }
-          }
-        } else {
-          window.__helmSetSpeaking(false);
+        const response = await fetch(api("/api/fwsp_os/speak"), {
+          method: "POST",
+          signal: request.signal,
+          headers: withOwner({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ text, voice }),
+        });
+        if (response.status === 429) return { error: "Voice limit reached. Please try later." };
+        const data = response.ok ? await response.json() : null;
+        if (!data || !data.ok || !data.audio_b64 || (data.active_voice && voice !== data.active_voice)) {
+          return { error: "Selected voice unavailable. Try another voice or read the reply." };
         }
+        return { src: "data:audio/wav;base64," + data.audio_b64 };
       } catch (_) {
-        if (mySeq === helmSpeakSeq) window.__helmSetSpeaking(false);
+        return { error: request.signal.aborted ? "Voice timed out. Try again." : "Voice connection failed. Try again." };
+      } finally {
+        clearTimeout(timeout);
+        signal.removeEventListener("abort", abort);
       }
+    }
+
+    function fetchAndPlayGpuVoiceStream(replyTxt, voiceKey) {
+      const wireKey = { adam: "am_adam", bella: "af_bella", nova: "af_nova" }[voiceKey] || voiceKey;
+      const parts = splitSpeechForFastStart(replyTxt, voiceKey);
+      return runVoicePlayback(async (signal) => {
+        if (!parts.length) return;
+        let pending = fetchVoiceChunk(parts[0], wireKey, signal);
+        for (let i = 0; i < parts.length; i++) {
+          const result = await pending;
+          if (signal.aborted) return;
+          if (result.error) throw new Error(result.error);
+          if (i + 1 < parts.length) pending = fetchVoiceChunk(parts[i + 1], wireKey, signal);
+          await playVoiceClip(result.src, signal);
+          if (signal.aborted) return;
+        }
+      });
+    }
+
+    async function requestChat(path, payload, timeoutMs) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(api("/api/fwsp_os/" + path), {
+          method: "POST", headers: withOwner({ "Content-Type": "application/json" }),
+          body: JSON.stringify(payload), signal: controller.signal,
+        });
+        const value = await response.json().catch(() => null);
+        if (!response.ok || !value || value.ok !== true) {
+          const reason = value?.error || value?.reason || value?.detail;
+          const err = new Error(typeof reason === "string" ? reason : "HELM returned an incomplete response (HTTP " + response.status + ").");
+          err.retryable = response.status === 429 || response.status >= 500 || !value;
+          throw err;
+        }
+        return value;
+      } catch (err) {
+        if (controller.signal.aborted) {
+          const timeout = new Error("The connection timed out. The request may still finish.");
+          timeout.retryable = true;
+          throw timeout;
+        }
+        throw err;
+      } finally { clearTimeout(timer); }
+    }
+
+    async function followBuild(turn, utterance, voice) {
+      setTurnThinkingStage(turn, "Starting your build…");
+      // A lost response does not mean the build failed to start. Only poll requests are safe to repeat.
+      const start = await requestChat("vault/action", {
+        action:"start_chat_job", utterance, voice, history:osChatHistory.slice(-6), defer_tts:true,
+      }, 30000);
+      if (!start.job_id) throw new Error("No build ID received. Check your Vault before trying again.");
+      const deadline = Date.now() + 600000;
+      let failures = 0;
+      while (Date.now() < deadline) {
+        await new Promise(resolve => setTimeout(resolve, 2200 * (failures + 1)));
+        let job;
+        try {
+          job = await requestChat("vault/action", {action:"poll_chat_job", job_id:start.job_id}, 20000);
+        } catch (err) {
+          if (!(err.retryable || err instanceof TypeError) || ++failures > 2) throw err;
+          setTurnThinkingStage(turn, "Reconnecting to the same build…");
+          continue;
+        }
+        failures = 0;
+        if (job.status === "done" && job.result) return job.result;
+        if (job.status !== "running") throw new Error(job.error || job.reason || "Build finished without a result.");
+        setTurnThinkingStage(turn, (job.stage || "Building…") + " · " + (job.elapsed_sec || 0) + "s");
+      }
+      throw new Error("The build is taking longer than expected. Check the Vault before starting another.");
     }
 
     async function runOption1LiveTalk(utterance) {
-      helmSpeakSeq += 1;
+      if (chatPending) {
+        notifyWorkspace("Please wait for the current reply.");
+        return false;
+      }
+      chatPending = true;
+      send.disabled = true;
+      drawer.setAttribute("aria-busy", "true");
+      const replyRevision = stopOsAudio();
       const selVoice = osVoiceSel ? osVoiceSel.value : "george";
       higherCard.classList.remove("open");
       syncCard.classList.remove("open");
@@ -4402,91 +4443,34 @@
       window.__helmSetSpeaking(true);
       startClock();
       try {
-        // Detect app-build requests and use zero-timeout async job polling (/vault_action start_chat_job -> poll_chat_job)!
+        // Build requests are submitted once. Subsequent checks read the same job.
         const _isHeavyBuild = /\b(build|create|make|code|generate|design|rebuild|remake|redesign)\b[\s\S]{0,80}\b(app|game|tool|studio|maker|sequencer|synthesizer|synth|daw|tracker|trainer|workout|exercise|calculator|dashboard|editor|player|visualizer|simulator|timer|widget|demo|demonstration|something\s+(?:spectacular|amazing|crazy|awesome|cool))\b/i.test(cleanU) || /\b(demonstrate\s+something|blow\s+(?:my\s+)?mind|regular\s+llms?\s+can'?t|produce\s+it\s+right\s+here|prove\s+it\s+works|get\s+(?:it|the\s+\w+)\s+to\s+open)\b/i.test(cleanU);
-        let data = null;
-        if (_isHeavyBuild) {
-          setTurnThinkingStage(turnHandle, "HELM 4B authoring his own app prompt...");
-          const stRes = await fetch(api("/api/fwsp_os/vault/action"), {
-            method: "POST",
-            headers: withOwner({ "Content-Type": "application/json" }),
-            body: JSON.stringify({
-              action: "start_chat_job",
-              utterance: cleanU,
-              voice: selVoice,
-              history: osChatHistory.slice(-6),
-              defer_tts: true,
-            }),
-          });
-          let stJson = null;
-          try { stJson = await stRes.json(); } catch (_) { stJson = null; }
-          if (stJson && stJson.ok && stJson.job_id) {
-            const jid = String(stJson.job_id);
-            for (let poll = 0; poll < 240; poll++) {
-              await new Promise((r) => setTimeout(r, 2500));
-              const pr = await fetch(api("/api/fwsp_os/vault/action"), {
-                method: "POST",
-                headers: withOwner({ "Content-Type": "application/json" }),
-                body: JSON.stringify({ action: "poll_chat_job", job_id: jid }),
-              });
-              let pj = null;
-              try { pj = await pr.json(); } catch (_) { continue; }
-              if (pj && pj.status === "done" && pj.result) {
-                data = pj.result;
-                break;
-              }
-              if (pj && pj.status === "error") {
-                data = { ok: false, error: pj.error || "HELM build job reported an error." };
-                break;
-              }
-              if (pj && pj.stage) {
-                setTurnThinkingStage(turnHandle, String(pj.stage) + " (" + String(pj.elapsed_sec || 0) + "s)");
-              }
-            }
-            if (!data) data = { ok: false, error: "That build took longer than expected — please try once more." };
-          }
-        }
-        if (!data) {
-          const res = await fetch(api("/api/fwsp_os/live_talk"), {
-            method: "POST",
-            headers: withOwner({ "Content-Type": "application/json" }),
-            body: JSON.stringify({ utterance: cleanU, voice: selVoice, history: osChatHistory.slice(-10), defer_tts: true, ui_screen_state: getLiveUiScreenState() }),
-          });
-          const rawTxt = await res.text();
-          try {
-            data = JSON.parse(rawTxt);
-          } catch (_) {
-            data = { ok: false, error: "HELM's cloud connection timed out on that request (HTTP " + res.status + "). Please send it again." };
-          }
-        }
+        const data = _isHeavyBuild
+          ? await followBuild(turnHandle, cleanU, selVoice)
+          : await requestChat("live_talk", {
+              utterance:cleanU, voice:selVoice, history:osChatHistory.slice(-10),
+              defer_tts:true, ui_screen_state:getLiveUiScreenState(),
+            }, 135000);
         orb.classList.remove("working");
         clearAllSlotThinkingRings();
-        const ms = stopClock();
+        stopClock();
         if (learningTurn || (data && data.os_action && (data.os_action.type === "vet_and_compile_fwsp" || data.os_action.type === "run_curiosity_scout"))) {
           stopOrbLearningClock((data && data.ok) ? "learned" : "done");
         }
         if (!data || !data.ok) {
-          const errMsg = (data && data.error) ? data.error : "HELM could not process that turn right now.";
-          updateConversationTurnReply(turnHandle, errMsg);
-          whisper.textContent = errMsg;
-          window.__helmSetSpeaking(false);
-          return false;
+          throw new Error(data?.error || "HELM could not process that turn right now.");
         }
         const act = data.os_action && typeof data.os_action === "object" ? data.os_action : null;
-        if (act && act.type === "set_voice") {
-          applyNeuralVoiceSwitch(act);
-          syncSelectedVoiceChips();
-        }
-        const effectiveVoice = (act && act.type === "set_voice" && (act.voice || act.ui_voice))
-          ? String(act.voice || act.ui_voice)
-          : (osVoiceSel ? osVoiceSel.value : selVoice);
+        const voiceAccepted = !act || act.type !== "set_voice" || applyNeuralVoiceSwitch(act);
+        const effectiveVoice = osVoiceSel ? osVoiceSel.value : selVoice;
         let replyTxt = String(data.reply_text || "").replace(/<HELM_ACTION[^>]*>[\s\S]*?<\/HELM_ACTION>/gi, "").replace(/<\/?HELM_ACTION[^>]*>/gi, "").replace(/\*\*([^*]+)\*\*/g, "$1").trim();
         if (act && act.type === "show_videos" && Array.isArray(act.videos) && act.videos.length) {
           replyTxt = replyTxt.replace(/\[[^\]]*\]\(https?:\/\/[^)]+\)/gi, "").replace(/https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)\S+/gi, "").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
         }
-        const shownTxt = replyTxt || "I heard you — ready for your next move.";
-        osChatHistory.push({ role: "user", content: cleanU });
-        osChatHistory.push({ role: "assistant", content: shownTxt });
+        if (!replyTxt && !act) throw new Error("HELM returned an empty reply.");
+        const shownTxt = replyTxt || "HELM returned an action.";
+        osChatHistory.push({ role: "user", content: clipText(cleanU, 1400) });
+        osChatHistory.push({ role: "assistant", content: clipText(shownTxt, 1400) });
         if (osChatHistory.length > 32) osChatHistory = osChatHistory.slice(-32);
         updateConversationTurnReply(turnHandle, shownTxt);
         if (_osOrgDrawer && _osOrgDrawer.classList.contains('open')) refreshOsCognitiveOrgans();
@@ -4495,9 +4479,8 @@
         if (turnHandle && turnHandle.hEl && String((data && data.brain_backend) || "").startsWith("senior_council:")) {
           const scB = document.createElement("div");
           scB.className = "helm-council-badge";
-          const _ag = Number((data && data.active_grade) || 0);
-          const _apprLbl = _ag >= 1 ? ("8B BF16 · Grade " + String(_ag)) : "4B BF16";
-          scB.textContent = "SENIOR COUNCIL DEFAULT · Qwen3-235B-A22B (Apprentice: " + _apprLbl + " · 100% Parity)";
+          const _apprLbl = String(data.brain_backend).slice("senior_council:".length);
+          scB.textContent = "Senior Council · " + _apprLbl;
           turnHandle.hEl.appendChild(scB);
         }
         if (act && act.type === "apply_ui_morph" && act.morph) {
@@ -4537,18 +4520,9 @@
             updateTranscriptVisibility();
             requestAnimationFrame(() => { syncTranscriptRowHeights(); scrollTranscriptsToBottom(); });
           } else {
-            const ep = (aid === "helm4b_scifi_station_fps_playable") ? "/api/fwsp_os/r168_fps" : ("/api/fwsp_os/spinup/" + encodeURIComponent(aid));
-            try {
-              const sr = await fetch(api(ep));
-              const sd = await sr.json();
-              if (sd && sd.ok && sd.html) {
-                attachAppLaunchCardToTurn(turnHandle, {
-                  badge: "FWSP NEURAL VAULT",
-                  title: String(sd.title || (sd.receipt && sd.receipt.title) || fTitle),
-                  html: String(sd.html),
-                });
-              }
-            } catch (_) {}
+            attachAppLaunchCardToTurn(turnHandle, {
+              badge: "App shelf", title: fTitle, asset_id: aid,
+            });
           }
         } else if (act && act.type === "show_images" && Array.isArray(act.images) && act.images.length) {
           openImageOverlay(act.images, act.query || cleanU);
@@ -4583,12 +4557,13 @@
             command: String(act.command),
           });
         }
-        if (act && act.type === "play_voicestudio_master" && act.stream_url) {
-          await playUnlockedVoiceSrc(api(act.stream_url));
+        if (replyRevision !== voiceRevision || !speechEnabled || !voiceAccepted) {
+          if (!voicePlayback) window.__helmSetSpeaking(false);
+        } else if (act && act.type === "play_voicestudio_master" && act.stream_url) {
+          playUnlockedVoiceSrc(api(act.stream_url));
         } else if (data.audio_b64) {
-          await playUnlockedVoiceSrc("data:" + (data.audio_mime || "audio/wav") + ";base64," + data.audio_b64);
+          playUnlockedVoiceSrc("data:" + (data.audio_mime || "audio/wav") + ";base64," + data.audio_b64);
         } else {
-          // Immediately play GPU voice right behind instant text display (sentence-1-first streaming!)
           fetchAndPlayGpuVoiceStream(shownTxt, effectiveVoice);
         }
         return true;
@@ -4596,12 +4571,22 @@
         orb.classList.remove("working");
         clearAllSlotThinkingRings();
         stopClock();
-        const em = "Live talk connection notice: " + (err && err.message ? err.message : "retry in a moment");
+        if (learningTurn) stopOrbLearningClock("interrupted");
+        const em = err?.message || "Could not reach HELM. Check your connection.";
+        if (turnHandle.turn.helm) {
+          notifyWorkspace("The reply arrived, but its action failed. " + em);
+          return false;
+        }
+        turnHandle.turn.failed = true;
+        if (err instanceof TypeError || err.retryable) probeConnection();
         updateConversationTurnReply(turnHandle, em);
         whisper.textContent = em;
         window.__helmSetSpeaking(false);
         return false;
       } finally {
+        chatPending = false;
+        send.disabled = false;
+        drawer.removeAttribute("aria-busy");
         orb.classList.remove("working");
         clearAllSlotThinkingRings();
       }
@@ -4614,6 +4599,7 @@
       const low = q.toLowerCase();
       toggleDrawer(false);
 
+      if (/^(?:open|show) (?:my |the )?vault[.!?]*$/.test(low)) { await openUniversalVaultDropDrawer(); return; }
       if (/^(calm|close|done|exit|sleep|home)$/.test(low)) { dissolveToCalm(); return; }
       if (/\bstop\s+listening\b/i.test(low)) {
         if (window.__helmBubble && typeof window.__helmBubble.stopListeningHard === "function") {
@@ -4642,7 +4628,11 @@
         return;
       }
       // Only explicit voice audition gallery requests open the modal; ALL voice switches go straight to HELM 4B + FWSP neural weights!
-      if (/(run through|audition|preview|sample|demo|let me hear|open voice studio).*(voice|voices)/.test(low)) {
+      if (/^(?:open|show) (?:the )?voice studio[.!?]*$/.test(low) && osVoicesBtn) {
+        osVoicesBtn.click();
+        return;
+      }
+      if (/(run through|audition|preview|sample|demo|let me hear).*voices?/.test(low)) {
         if (nvModal) nvModal.classList.add("open");
         runOsBrainVoiceAudition();
         return;
@@ -4652,7 +4642,7 @@
         return;
       }
       // V5E LIVE ON-THE-FLY COMMANDS (TELEMETRY, TRASH->REMAKE, FACE UNLOCK, PASSWORD VAULT, WEB TRAVEL, SPEC LEDGER!)
-      if (/(show\s+)?(storage|battery\s+life|wifi|wi-fi|system\s+(status|telemetry|hud))/.test(low) && !/(test|simulate)\s+low\s+battery/.test(low) && !/battery\s+(charged|full|ok|normal)/.test(low)) {
+      if (/^(?:(?:show|check) (?:my |the )?)?(?:storage|battery\s+life|wifi|wi-fi|system\s+(?:status|telemetry|hud))[.!?]*$/.test(low) && !/(test|simulate)\s+low\s+battery/.test(low) && !/battery\s+(charged|full|ok|normal)/.test(low)) {
         await showOnTheFlyTelemetryHUD(); return;
       }
       const mTrash = low.match(/^(?:trash|delete|erase|obliterate)\s+(?:the\s+)?([a-z0-9 _-]+?)(?:\s+app)?$/);
@@ -4747,41 +4737,11 @@
     }
 
     function listenVoice() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { toggleDrawer(true); whisper.textContent = "Type what you need below."; return; }
-      const rec = new SR();
-      rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 1;
-      orb.classList.add("listening");
-      whisper.textContent = "Listening...";
-      rec.onresult = (ev) => { orb.classList.remove("listening"); handleIntent(ev.results[0][0].transcript); };
-      rec.onerror = () => { orb.classList.remove("listening"); toggleDrawer(true); whisper.textContent = "Tap orb or type below."; };
-      rec.onend = () => { orb.classList.remove("listening"); };
-      rec.start();
+      if (_bubbleRec || _handsFree) return stopBubbleListeningHard("button");
+      _bubbleHardMicOff = false;
+      stopOsAudio();
+      beginMic(false);
     }
-
-    // SECRET GESTURE PATTERN: Double-tap OR Swipe-Up OR Space reveals hidden text bar
-    let lastTap = 0, touchY0 = null;
-    calm.addEventListener("click", (e) => {
-      if (e.target === orb) return;
-      const now = Date.now();
-      if (now - lastTap < 360) toggleDrawer(!drawer.classList.contains("open"));
-      lastTap = now;
-    });
-    calm.addEventListener("touchstart", (e) => { if (e.touches[0]) touchY0 = e.touches[0].clientY; }, { passive: true });
-    calm.addEventListener("touchend", (e) => {
-      if (touchY0 === null || !e.changedTouches[0]) return;
-      const dy = touchY0 - e.changedTouches[0].clientY;
-      if (dy > 55) toggleDrawer(true);
-      if (dy < -55) toggleDrawer(false);
-      touchY0 = null;
-    }, { passive: true });
-    window.addEventListener("keydown", (e) => {
-      if (e.key === " " && document.activeElement !== cmdInput && !stage.classList.contains("open")) {
-        e.preventDefault(); toggleDrawer(true);
-      } else if (e.key === "Escape") {
-        if (imgOverlay && imgOverlay.classList.contains("open")) closeImageOverlay(); else if (stage.classList.contains("open")) dissolveToCalm(); else { toggleDrawer(false); syncCard.classList.remove("open"); higherCard.classList.remove("open"); }
-      }
-    });
 
     orb.onclick = () => { unlockHelmAudioGesture(); listenVoice(); };
     document.getElementById("cmdMic").onclick = () => { unlockHelmAudioGesture(); listenVoice(); };
@@ -4854,8 +4814,13 @@
     drawer.onsubmit = (e) => {
       e.preventDefault();
       const v = cmdInput.value.trim();
+      if (!v || chatPending) { cmdInput.focus(); return; }
       cmdInput.value = "";
-      handleIntent(v);
+      fitComposer();
+      handleIntent(v).catch(err => {
+        if (!cmdInput.value) { cmdInput.value = v; fitComposer(); }
+        notifyWorkspace(err.message || "The command did not complete.");
+      });
     };
 
     // === HELM INTERNAL FWSP LANTERN STUDIO LAUNCHER + LIVE 6-ORGAN /os HUD ===
@@ -4872,9 +4837,9 @@
         const d = await resp.json();
         if (d && d.ok && d.html) {
           openLiveGeneratedAppOnStage(String(d.title || "HELM Lantern Diagnostics Studio"), String(d.html), "trusted_lantern_studio");
-        }
+        } else throw new Error(d?.error || "The studio did not load.");
       } catch (err) {
-        if (whisper) whisper.textContent = "Could not open FWSP Lantern Studio: " + String(err);
+        notifyWorkspace("Could not open Lantern. " + err.message);
       }
     }
 
@@ -4887,11 +4852,13 @@
 
     async function refreshOsCognitiveOrgans() {
       const srcEl = document.getElementById("osOrgSource");
-      if (!srcEl) return;
+      if (!srcEl || srcEl.getAttribute("aria-busy") === "true") return;
+      srcEl.setAttribute("aria-busy", "true");
+      srcEl.textContent = "Checking…";
+      srcEl.title = "";
       try {
-        const r = await fetch(api("/api/studio/cognitive_organs"), { cache: "no-store", headers: withOwner({}) });
-        if (!r.ok) return;
-        const d = await r.json();
+        const d = await panelJson("/api/studio/cognitive_organs", {}, 20000);
+        if (!d.cjt_ctt || !d.valve_guards) throw new Error("Incomplete system data");
         const cjt = d.cjt_ctt || {};
         const probe = cjt.gpu_probe || {};
         const cube = d.cube_osc || {};
@@ -4899,7 +4866,11 @@
         const rpa = d.rpa || {};
         const lac = d.noetic_lacunarity || {};
 
-        srcEl.textContent = probe.measured
+        if (!checking) {
+          if (d.source === "live_gpu") setConnection("live","Connected");
+          else setConnection("limited","Limited");
+        }
+        srcEl.textContent = d.source === "live_gpu" && probe.measured
           ? ("LIVE BF16 GPU · " + String(probe.layers_sampled) + "/" + String(probe.layers_total) + "L · " + Number(probe.probe_ms || 0).toFixed(1) + " ms")
           : (d.source === "live_gpu" ? "LIVE GPU" : "STANDBY");
         const metaEl = document.getElementById("osOrgCjtMeta");
@@ -4930,8 +4901,8 @@
         const gBox = document.getElementById("osOrgGuards");
         if (gBox) {
           gBox.replaceChildren(
-            _mkOsEl("span", cjt.five_mind_1shot_blocked !== false ? "org-pill-ok" : "org-pill-warn", "5_MIND 1-Shot: " + (cjt.five_mind_1shot_blocked !== false ? "BLOCKED" : "CHECK")),
-            _mkOsEl("span", cjt.sparsity_cap_enforced !== false ? "org-pill-ok" : "org-pill-warn", "Sparsity Cap: ≤" + String(Math.round(Number(cjt.max_surgery_sparsity || 0.05) * 100)) + "%"),
+            _mkOsEl("span", cjt.five_mind_1shot_blocked === true ? "org-pill-ok" : "org-pill-warn", "5_MIND 1-Shot: " + (cjt.five_mind_1shot_blocked === true ? "BLOCKED" : "CHECK")),
+            _mkOsEl("span", cjt.sparsity_cap_enforced === true ? "org-pill-ok" : "org-pill-warn", "Sparsity Cap: ≤" + String(Math.round(Number(cjt.max_surgery_sparsity || 0.05) * 100)) + "%"),
             _mkOsEl("span", Number(cjt.guard_events_count || 0) === 0 ? "org-pill-ok" : "org-pill-warn", "Confab/Stutter Guards: " + String(cjt.guard_events_count || 0)),
             _mkOsEl("span", Number(lac.reflexive_whispers_total || 0) === 0 ? "org-pill-ok" : "org-pill-warn", "Loop Whispers: " + String(lac.reflexive_whispers_total || 0) + " (0 direct writes)")
           );
@@ -4972,13 +4943,13 @@
         const vVal = document.getElementById("osOrgValveVal");
         const vSub = document.getElementById("osOrgValveSub");
         if (vLock) {
-          const locked = vg.five_mind_locked !== false && cjt.five_mind_1shot_blocked !== false;
+          const locked = vg.five_mind_locked === true && cjt.five_mind_1shot_blocked === true;
           vLock.textContent = locked ? "5_MIND LOCKED" : "CHECK VALVE";
           vLock.style.color = locked ? "#6ee7b7" : "#fca5a5";
         }
         if (vVal) {
-          const gCount = Number(vg.receipt_gates_active || 4);
-          const capPct = Number(vg.sparsity_cap_pct || Math.round(Number(cjt.max_surgery_sparsity || 0.05) * 100));
+          const gCount = vg.receipt_gates_active ?? "—";
+          const capPct = vg.sparsity_cap_pct ?? "—";
           vVal.textContent = gCount + "/4 Gates · ≤" + capPct + "% Cap · σ=" + String(vg.aperture_sigma || rpa.valve_aperture_sigma || "0.7");
         }
         if (vSub) {
@@ -5014,7 +4985,7 @@
           hHdr.style.alignItems = "center";
           hHdr.style.marginBottom = "6px";
           const hTitle = document.createElement("span");
-          hTitle.textContent = "5-Organ Hierarchy Wiring · 100% Parity";
+          hTitle.textContent = "System activity by role";
           hTitle.style.fontWeight = "700";
           hTitle.style.fontSize = "12px";
           hTitle.style.color = "#6ee7b7";
@@ -5079,6 +5050,7 @@
             ["senior_council", "Senior Council (235B/Kimi)"],
             ["higher_self_builders", "Higher-Self Builders"],
             ["depth1_swarm", "Depth-1 Swarm"],
+            ["sleep_high_grade", "Sleep & training"],
           ];
           tiersMeta.forEach(([tk, tLabel]) => {
             const tb = ht[tk] || {};
@@ -5116,7 +5088,7 @@
             else drawerEl.appendChild(v2Card);
           }
           const fv2 = d.fwsp_v2 || {};
-          const moe = d.nested_moe || {};
+          const moe = d.nested_moe?.ok === false ? {} : (d.nested_moe || {});
           const v2Nodes = [];
           const v2Head = _mkOsEl("div", "org-head");
           v2Head.append(
@@ -5147,18 +5119,18 @@
             + " · ZipNN " + Number(moe.mean_zipnn_ratio || fv2.zipnn_bf16_ratio || 1.4182).toFixed(4) + "x"
             + " · W_g: " + Number(moe.router_wg_bytes || 884736).toLocaleString() + " B"
           ));
-          const loraMounted = Boolean(moe.active_lora_hook_mounted);
+          const loraMounted = d.source === "live_gpu" && Boolean(moe.active_lora_hook_mounted);
           v2Nodes.push(_mkOsEl("div", "org-tile-s",
             "Active BF16 LoRA Hook: " + (loraMounted ? ("LIVE LAYER " + String(moe.active_lora_layer_idx ?? 35)) : "STANDBY")
             + " · Expert: " + String(moe.active_lora_expert_id || moe.moe_active_expert_id || "none")
-            + " · Delta: " + Number(moe.active_lora_vram_bytes || 65536).toLocaleString() + " B"
+            + " · Delta: " + Number(moe.active_lora_vram_bytes ?? 0).toLocaleString() + " B"
             + " · Swap: " + Number(moe.active_lora_mount_ms || 0).toFixed(3) + " ms"
             + " · Fwd calls: " + String(moe.active_lora_forward_calls ?? 0)
           ));
           const cu = d.computer_use || {};
           v2Nodes.push(_mkOsEl("div", "org-tile-s",
-            "Computer Use: " + String(cu.status || "ACTIVE")
-            + " (" + String(cu.action_count || 12) + " primitives · 0 CAPTCHA bypass)"
+            "Computer Use: " + String(cu.status || "Unavailable")
+            + " (" + String(cu.action_count ?? "—") + " actions)"
             + " · Plans: " + String(cu.plans_created ?? 0)
             + " · Blocked: " + String(cu.plans_blocked ?? 0)
             + " · Unity Eye: " + String(cu.unity_eye_verified ?? 0)
@@ -5166,14 +5138,14 @@
           const ft = d.fullstack_teams || {};
           v2Nodes.push(_mkOsEl("div", "org-tile-s",
             "Full-Stack Squads (Lantern " + String(ft.lantern_version || "0.11.0") + "): "
-            + String(ft.red_team_count || 5) + " Red Team + " + String(ft.build_team_count || 5) + " Build Team"
+            + String(ft.red_team_count ?? "—") + " Red Team + " + String(ft.build_team_count ?? "—") + " Build Team"
             + " · Audits: " + String(ft.redteam_runs ?? 0)
             + " · Remediated: " + String(ft.total_findings_remediated ?? 0)
           ));
           const oo = d.optimal_orchestrator || {};
           v2Nodes.push(_mkOsEl("div", "org-tile-s",
-            "Optimal Orchestrator (RPA + CubeOsc): " + String(oo.status || "ACTIVE")
-            + " (" + String(oo.registered_capabilities || 13) + " Organs · 0 Prompt Handcuffs)"
+            "Optimal Orchestrator (RPA + CubeOsc): " + String(oo.status || "Unavailable")
+            + " (" + String(oo.registered_capabilities ?? "—") + " capabilities)"
             + " · Decisions: " + String(oo.decisions_made ?? 0)
             + " · Resolved: " + String(oo.ambiguities_resolved_via_cube ?? 0)
             + " · Chains: " + String(oo.multi_organ_chains_planned ?? 0)
@@ -5203,7 +5175,21 @@
           ));
           v2Card.replaceChildren(...v2Nodes);
         }
-      } catch (_) {}
+        srcEl.dataset.updated = new Date().toLocaleTimeString();
+      } catch (err) {
+        srcEl.textContent = srcEl.dataset.updated ? "Offline · last read " + srcEl.dataset.updated : "Status unavailable";
+        srcEl.title = err.message;
+        const lock = document.getElementById("osOrgValveLock");
+        if (lock) {
+          lock.textContent = "UNCONFIRMED";
+          lock.style.color = "#fbbf24";
+        }
+        const gates = document.getElementById("osOrgValveVal");
+        if (gates) gates.textContent = "No live reading";
+        document.getElementById("osOrgGuards")?.replaceChildren();
+      } finally {
+        srcEl.setAttribute("aria-busy", "false");
+      }
     }
 
 
@@ -5218,11 +5204,12 @@
         card.setAttribute("data-helm-role", "card");
         drawer.appendChild(card);
       }
+      if (card.getAttribute("aria-busy") === "true") return;
+      card.setAttribute("aria-busy", "true");
       try {
-        const resp = await fetch("/api/fwsp_os/sleep_high_grade/status", { cache: "no-store", headers: withOwner({}) });
-        if (!resp.ok) return;
-        const data = await resp.json();
-        const t = (data && data.telemetry) ? data.telemetry : {};
+        const data = await panelJson("/api/fwsp_os/sleep_high_grade/status", {}, 20000);
+        if (!data.telemetry) throw new Error("No sleep data");
+        const t = data.telemetry;
         while (card.firstChild) card.removeChild(card.firstChild);
 
         const hdr = document.createElement("div");
@@ -5231,7 +5218,7 @@
         hdr.style.alignItems = "center";
         hdr.style.marginBottom = "6px";
         const title = document.createElement("span");
-        title.textContent = "Valve-Gated Sleep & High-Grade Cycle";
+        title.textContent = "Sleep & training · last saved report";
         title.style.fontWeight = "700";
         title.style.fontSize = "12px";
         title.style.color = "#7dd3fc";
@@ -5250,7 +5237,7 @@
         line1.style.lineHeight = "1.45";
         line1.textContent =
           "Banks: f1=" + String(banks.f1_fast_daily ?? 0) + "% · f2=" + String(banks.f2_mid_weekly ?? 0) +
-          "% · f3=" + String(banks.f3_slow_longterm ?? 0) + "% | Honesty: " + String(t.last_honesty_score ?? 1.0) +
+          "% · f3=" + String(banks.f3_slow_longterm ?? 0) + "% | Honesty: " + String(t.last_honesty_score ?? "—") +
           " | Council Syntheses: " + String(t.council_sleep_syntheses ?? 0) +
           " | LTI Drills: " + String(t.lti_drills_queued ?? 0);
         card.appendChild(line1);
@@ -5260,7 +5247,7 @@
         line2.style.color = "#94a3b8";
         line2.style.marginTop = "4px";
         const wormShort = String(t.last_worm_sha256 || "genesis").slice(0, 16);
-        line2.textContent = "4B Pocket Apprentice: PRESERVED | WORM: " + wormShort + " | Zero CPU Quantization";
+        line2.textContent = "Report ID · " + wormShort;
         card.appendChild(line2);
 
         if (t.pending_human_approval && typeof t.pending_human_approval === "object") {
@@ -5362,8 +5349,10 @@
           tbox.appendChild(tn);
           card.appendChild(tbox);
         }
-      } catch (_err) {
-        // Silent UI telemetry refresh guard
+      } catch (err) {
+        card.textContent = "Sleep report unavailable · " + err.message;
+      } finally {
+        card.setAttribute("aria-busy", "false");
       }
     }
 
@@ -5387,7 +5376,7 @@
       _osVaultPill.addEventListener("click", () => openUniversalVaultDropDrawer());
     }
     setInterval(() => {
-      if (_osOrgDrawer && _osOrgDrawer.classList.contains("open")) { refreshOsCognitiveOrgans(); refreshOsSleepAndHighGrade(); }
+      if (!document.hidden && _osOrgDrawer?.classList.contains("open")) { refreshOsCognitiveOrgans(); refreshOsSleepAndHighGrade(); }
     }, 15000);
 
     // =========================================================================
@@ -5458,63 +5447,99 @@
       }, BUBBLE_IDLE_RETRACT_MS);
     }
 
+    // One browser recognizer serves the orb, command bar and hands-free control.
+    // Only onstart confirms actual capture. Hands-free intent survives a reply,
+    // but never survives a user stop, an error or a page exit.
+    let _handsFree = false;
+    let _micRestartTimer = null;
+    let _micStartTimer = null;
+    const commandMic = document.getElementById("cmdMic");
+
     function _renderBubbleMicUI(noteText) {
-      if (!_bubbleBtn || !_bubbleWrap) return;
-      _bubbleBtn.classList.remove("listening", "mic-hard-off");
-      if (_bubbleHardMicOff) {
-        _bubbleBtn.classList.add("mic-hard-off");
-        _bubbleWrap.dataset.mic = "hard-off";
-        if (_hbMicStatusText) {
-          _hbMicStatusText.className = "hb-mic-status off";
-          _hbMicStatusText.textContent = noteText || "MIC OFF (Hard Muted) · Tap Wake Mic to resume";
-        }
-        if (_hbMicToggleBtn) {
-          _hbMicToggleBtn.className = "hb-btn ok";
-          _hbMicToggleBtn.textContent = "Wake Mic";
-        }
-      } else if (_bubbleListening) {
-        _bubbleBtn.classList.add("listening");
-        _bubbleWrap.dataset.mic = "listening";
-        if (_hbMicStatusText) {
-          _hbMicStatusText.className = "hb-mic-status";
-          _hbMicStatusText.textContent = noteText || 'Listening continuously · Say "Stop listening" for hard off';
-        }
-        if (_hbMicToggleBtn) {
-          _hbMicToggleBtn.className = "hb-btn danger";
-          _hbMicToggleBtn.textContent = "Stop Listening";
-        }
-      } else {
-        _bubbleWrap.dataset.mic = "ready";
-        if (_hbMicStatusText) {
-          _hbMicStatusText.className = "hb-mic-status";
-          _hbMicStatusText.textContent = noteText || 'Standby · Tap Wake Mic (say "Stop listening" for hard off)';
-        }
-        if (_hbMicToggleBtn) {
-          _hbMicToggleBtn.className = "hb-btn ok";
-          _hbMicToggleBtn.textContent = "Wake Mic";
-        }
+      const armed = Boolean(_bubbleRec || _handsFree);
+      const state = _bubbleHardMicOff ? "hard-off" : _bubbleListening ? "listening" :
+        _bubbleRec ? "starting" : _handsFree ? "paused" : "ready";
+      if (_bubbleWrap) _bubbleWrap.dataset.mic = state;
+      if (_bubbleBtn) {
+        _bubbleBtn.classList.toggle("listening", _bubbleListening);
+        _bubbleBtn.classList.toggle("mic-hard-off", _bubbleHardMicOff);
       }
+      if (orb) {
+        orb.classList.toggle("listening", _bubbleListening);
+        orb.setAttribute("aria-label", armed ? "Stop listening" : "Speak to HELM");
+      }
+      if (commandMic) {
+        commandMic.setAttribute("aria-pressed", String(armed));
+        commandMic.dataset.mic = state;
+        commandMic.title = armed ? "Stop listening" : "Speak a message";
+        commandMic.setAttribute("aria-label", commandMic.title);
+      }
+      if (_hbMicStatusText) {
+        _hbMicStatusText.className = "hb-mic-status" + (_bubbleHardMicOff ? " off" : "");
+        _hbMicStatusText.textContent = noteText || ({
+          "hard-off": "Microphone off",
+          listening: _handsFree ? 'Hands-free · Say “Stop listening” to mute' : "Listening for one message",
+          starting: "Starting microphone…",
+          paused: "Hands-free paused during reply",
+          ready: "Turn on hands-free conversation",
+        })[state];
+      }
+      if (_hbMicToggleBtn) {
+        _hbMicToggleBtn.className = "hb-btn " + (armed ? "danger" : "ok");
+        _hbMicToggleBtn.textContent = armed ? "Stop listening" : "Wake mic";
+        _hbMicToggleBtn.setAttribute("aria-pressed", String(armed));
+      }
+    }
+
+    function releaseMic() {
+      clearTimeout(_micRestartTimer);
+      clearTimeout(_micStartTimer);
+      const rec = _bubbleRec;
+      _bubbleRec = null;
+      _bubbleListening = false;
+      if (rec) {
+        rec.onstart = rec.onend = rec.onresult = rec.onerror = null;
+        try { rec.abort(); } catch (_) {}
+      }
+      _renderBubbleMicUI();
     }
 
     function stopBubbleListeningHard(reason) {
       _bubbleHardMicOff = true;
-      _bubbleListening = false;
-      try {
-        if (_bubbleRec) {
-          _bubbleRec.onend = null;
-          _bubbleRec.onresult = null;
-          _bubbleRec.onerror = null;
-          _bubbleRec.abort();
-        }
-      } catch (_) {}
-      _bubbleRec = null;
-      if (orb) orb.classList.remove("listening");
-      _renderBubbleMicUI(
-        reason === "voice_command"
-          ? 'Hard Mic Off via "Stop listening" · Tap Wake Mic to resume'
-          : "Hard Mic Off · Tap Wake Mic to resume"
-      );
+      _handsFree = false;
+      releaseMic();
+      if (!voicePlayback) showVoiceStatus(reason === "voice_command" ? "Microphone off." : "");
       _resetBubbleIdleTimer();
+    }
+
+    function pauseMicForPlayback() {
+      if (_bubbleRec || _handsFree) releaseMic();
+    }
+
+    function resumeHandsFree() {
+      if (!_handsFree || _bubbleHardMicOff || _bubbleRec || voicePlayback) return;
+      clearTimeout(_micRestartTimer);
+      _micRestartTimer = setTimeout(() => {
+        if (_handsFree && !_bubbleHardMicOff && !_bubbleRec && !voicePlayback) beginMic(true);
+      }, 400);
+    }
+
+    function micFailed(code) {
+      const messages = {
+        unavailable: "This browser can’t recognize speech. Type a message instead.",
+        "not-allowed": "Allow microphone access in site settings, then try again.",
+        "service-not-allowed": "Speech recognition is blocked by your browser. Type a message instead.",
+        "audio-capture": "No microphone detected. Check the input device and try again.",
+        "no-speech": "No speech detected. Tap the microphone to try again.",
+        network: "Speech recognition lost its connection. Tap the microphone to retry.",
+        timeout: "Microphone did not start. Check access and try again.",
+      };
+      const message = messages[code] || "Couldn’t start voice input. Try again or type a message.";
+      _handsFree = false;
+      releaseMic();
+      _renderBubbleMicUI(message);
+      showVoiceStatus(message);
+      if (!_bubbleExpanded) toggleDrawer(true);
     }
 
     function _handleBubbleVoiceUtterance(rawText) {
@@ -5554,66 +5579,82 @@
         openNeuralShelf();
         return;
       }
-      handleIntent(txt);
+      return handleIntent(txt);
+    }
+
+    function beginMic(continuous) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return micFailed("unavailable");
+      _handsFree = continuous;
+      const restart = () => {
+        if (!_bubbleListening) return micFailed("start");
+        if (!continuous) return micFailed("no-speech");
+        releaseMic();
+        showVoiceStatus("");
+        resumeHandsFree();
+      };
+      try {
+        const rec = new SR();
+        _bubbleRec = rec;
+        rec.lang = "en-US";
+        rec.continuous = continuous;
+        rec.interimResults = continuous;
+        rec.maxAlternatives = 1;
+        _renderBubbleMicUI();
+        showVoiceStatus("Starting microphone…");
+        _micStartTimer = setTimeout(() => {
+          if (_bubbleRec === rec) micFailed("timeout");
+        }, 20000);
+        rec.onstart = () => {
+          if (_bubbleRec !== rec) return;
+          clearTimeout(_micStartTimer);
+          _bubbleListening = true;
+          _renderBubbleMicUI();
+          showVoiceStatus(continuous ? 'Listening · Say “Stop listening” to mute' : "Listening… Tap the mic to cancel.");
+        };
+        rec.onresult = async (ev) => {
+          if (_bubbleRec !== rec) return;
+          const words = [];
+          for (let i = ev.resultIndex || 0; i < ev.results.length; i++) {
+            const result = ev.results[i];
+            const transcript = String((result[0] && result[0].transcript) || "").trim();
+            if (/\bstop\s+listening\b/i.test(transcript)) return stopBubbleListeningHard("voice_command");
+            if (transcript && (result.isFinal || !continuous)) words.push(transcript);
+          }
+          if (!words.length) return;
+          releaseMic();
+          showVoiceStatus("");
+          try {
+            if (continuous) await _handleBubbleVoiceUtterance(words.join(" "));
+            else await handleIntent(words.join(" "));
+          } finally {
+            if (continuous) resumeHandsFree();
+          }
+        };
+        rec.onerror = (event) => {
+          if (_bubbleRec !== rec) return;
+          if (event.error === "no-speech" && continuous) restart();
+          else micFailed(event.error);
+        };
+        rec.onend = () => { if (_bubbleRec === rec) restart(); };
+        rec.start();
+      } catch (error) {
+        micFailed(error.name === "NotAllowedError" ? "not-allowed" : "start");
+      }
     }
 
     function startBubbleListening() {
+      if (_bubbleRec || _handsFree) return;
       _bubbleHardMicOff = false;
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        _bubbleListening = true;
-        _renderBubbleMicUI('Continuous voice armed (use text box or supported mic · "Stop listening" mutes)');
-        _resetBubbleIdleTimer();
-        return;
-      }
-      _bubbleListening = true;
-      _renderBubbleMicUI();
-      try {
-        if (_bubbleRec) {
-          try { _bubbleRec.onend = null; _bubbleRec.abort(); } catch (_) {}
-        }
-        const rec = new SR();
-        rec.lang = "en-US";
-        rec.continuous = true;
-        rec.interimResults = true;
-        rec.maxAlternatives = 1;
-        rec.onresult = (ev) => {
-          for (let i = ev.resultIndex; i < ev.results.length; i++) {
-            const res = ev.results[i];
-            const transcript = String((res[0] && res[0].transcript) || "").trim();
-            if (!transcript) continue;
-            if (/\bstop\s+listening\b/i.test(transcript)) {
-              stopBubbleListeningHard("voice_command");
-              return;
-            }
-            if (res.isFinal) {
-              _handleBubbleVoiceUtterance(transcript);
-            }
-          }
-        };
-        rec.onerror = (ev) => {
-          const code = String((ev && ev.error) || "");
-          if (code === "not-allowed" || code === "service-not-allowed") {
-            _bubbleListening = false;
-            _renderBubbleMicUI("Mic permission blocked by browser · Allow mic or use command bar");
-          }
-        };
-        rec.onend = () => {
-          if (_bubbleListening && !_bubbleHardMicOff) {
-            setTimeout(() => {
-              if (_bubbleListening && !_bubbleHardMicOff) {
-                try { rec.start(); } catch (_) {}
-              }
-            }, 350);
-          }
-        };
-        _bubbleRec = rec;
-        rec.start();
-      } catch (_) {
-        _renderBubbleMicUI('Listening active · Say "Stop listening" for hard off');
-      }
+      stopOsAudio();
+      beginMic(true);
       _resetBubbleIdleTimer();
     }
+
+    window.addEventListener("pagehide", () => {
+      stopBubbleListeningHard("pagehide");
+      stopOsAudio();
+    });
 
     function setBubbleExpanded(expand) {
       _bubbleExpanded = Boolean(expand);
@@ -5711,7 +5752,7 @@
       if (idx < 0) return;
       const [removed] = _openApps.splice(idx, 1);
       const wasActive = (_activeAppId === appId);
-      if (removed && typeof removed.close === "function") {
+      if (wasActive && removed && typeof removed.close === "function") {
         try { removed.close(); } catch (_) {}
       }
       fetch(api("/api/fwsp_os/cache/release"), {
@@ -5752,15 +5793,15 @@
     }
 
     const _origOpenLiveGenerated = openLiveGeneratedAppOnStage;
-    openLiveGeneratedAppOnStage = function(title, htmlStr) {
+    openLiveGeneratedAppOnStage = function(title, htmlStr, trustedRole) {
       const t = String(title || "HELM 4B Live Visual App");
       const h = String(htmlStr || "");
-      _origOpenLiveGenerated(t, h);
+      _origOpenLiveGenerated(t, h, trustedRole);
       registerOpenApp({
         id: "stage_app:" + t.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 40),
         title: t,
         category: "Apps & 3D Games",
-        restore: () => { closeV5eModal(); _origOpenLiveGenerated(t, h); },
+        restore: () => { closeV5eModal(); _origOpenLiveGenerated(t, h, trustedRole); },
         close: () => { dissolveToCalm(); },
       });
     };
@@ -5793,15 +5834,16 @@
     };
 
     const _origOpenBrowser = openHelmLiveBrowser;
-    openHelmLiveBrowser = function(initialInput, initialTab) {
-      _origOpenBrowser(initialInput, initialTab);
+    openHelmLiveBrowser = function(initialInput, initialTab, extraOpts) {
+      const ready = _origOpenBrowser(initialInput, initialTab, extraOpts);
       registerOpenApp({
         id: "vm:helm_live_browser",
         title: "HELM Live In-OS Web Browser",
         category: "Cloud VMs & Browser",
-        restore: () => { _origOpenBrowser(initialInput, initialTab); },
+        restore: () => _origOpenBrowser(),
         close: () => { closeV5eModal(); },
       });
+      return ready;
     };
 
     const _origLaunchFps = launchRun168OrbitalNoeticFPS;
@@ -5859,7 +5901,7 @@
     if (_hbCloseAllBtn) _hbCloseAllBtn.addEventListener("click", () => closeAllOpenApps());
     if (_hbMicToggleBtn) {
       _hbMicToggleBtn.addEventListener("click", () => {
-        if (_bubbleListening && !_bubbleHardMicOff) {
+        if (_bubbleRec || _handsFree) {
           stopBubbleListeningHard("button");
         } else {
           startBubbleListening();
@@ -5908,6 +5950,7 @@
     const _shelfDrawer = document.getElementById("neuralShelfDrawer");
     const _shelfCatTabs = document.getElementById("shelfCatTabs");
     const _shelfCardRail = document.getElementById("shelfCardRail");
+    const shelfSearch = document.getElementById("shelfSearch");
     const _shelfMetaText = document.getElementById("shelfMetaText");
     const _shelfLaunchSelBtn = document.getElementById("shelfLaunchSelBtn");
     const _shelfStatusHint = document.getElementById("shelfStatusHint");
@@ -5919,33 +5962,69 @@
     let _shelfData = null;
     let _shelfActiveCat = "all";
     let _shelfActiveProv = "all";
-    let _shelfSelectedItem = null;
-    let _lastCardTapId = "";
-    let _lastCardTapTs = 0;
     let _lastLaunchGuardTs = 0;
+    let shelfRequest = 0;
+
+    // A JSON error envelope (including on HTTP 200) is never an empty catalog.
+    async function panelJson(path, options = {}, timeoutMs = 30000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const r = await fetch(api(path), {
+          cache: "no-store", ...options, headers: withOwner(options.headers || {}), signal: controller.signal,
+        });
+        const data = await r.json().catch(() => null);
+        if (!r.ok || !data || data.ok === false) {
+          const reason = data && (data.error || data.reason || data.detail);
+          throw new Error(typeof reason === "string" ? reason : r.ok ? "Invalid server response" : "HTTP " + r.status);
+        }
+        return data;
+      } catch (err) {
+        if (controller.signal.aborted) throw new Error("Request timed out");
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
 
     function closeNeuralShelf() {
       if (_shelfDrawer) _shelfDrawer.classList.remove("open");
       if (_osShelfPill) _osShelfPill.classList.remove("active");
     }
 
-    async function loadNeuralShelf(forceReload) {
-      if (_shelfData && !forceReload) {
-        renderNeuralShelf();
-        return;
+    function clearShelfSelection() {
+      if (_shelfMetaText) _shelfMetaText.textContent = "Select a card for details or choose Open.";
+      if (_shelfLaunchSelBtn) {
+        _shelfLaunchSelBtn.style.display = "none";
+        _shelfLaunchSelBtn.onclick = null;
       }
-      if (_shelfStatusHint) _shelfStatusHint.textContent = "Syncing live cloud FWSP Neural Shelf...";
+    }
+
+    async function loadNeuralShelf() {
+      const request = ++shelfRequest;
+      _shelfData = null;
+      clearShelfSelection();
+      _shelfCatTabs?.replaceChildren();
+      _shelfDrawer?.querySelector('[data-helm-shelf-prov]')?.remove();
+      _shelfCardRail?.replaceChildren(_mkOsEl("div", "shelf-empty", "Loading your apps and files…"));
+      if (_shelfStatusHint) _shelfStatusHint.textContent = "Refreshing…";
       try {
-        const r = await fetch(api("/api/fwsp_os/neural_shelf"), { cache: "no-store" });
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        _shelfData = await r.json();
-        if (_shelfStatusHint) {
-          _shelfStatusHint.textContent =
-            String(_shelfData.total_items || 0) + " items across " + String(_shelfData.category_count || 6) + " categories · Double-tap any item to launch · Full-Precision BF16";
+        const data = await panelJson("/api/fwsp_os/neural_shelf", {}, 45000);
+        if (request !== shelfRequest) return;
+        if (!Array.isArray(data.categories) || !data.categories.every(c => c && Array.isArray(c.items))) {
+          throw new Error("Shelf categories are missing");
         }
+        _shelfData = data;
+        if (!data.categories.some(c => c.id === _shelfActiveCat)) _shelfActiveCat = "all";
         renderNeuralShelf();
       } catch (err) {
-        if (_shelfStatusHint) _shelfStatusHint.textContent = "Could not sync Neural Shelf: " + String(err);
+        if (request !== shelfRequest) return;
+        _shelfData = null;
+        if (_shelfStatusHint) _shelfStatusHint.textContent = "Shelf unavailable";
+        const retry = _mkOsEl("button", "shelf-nav-btn", "Try again");
+        retry.type = "button";
+        retry.onclick = loadNeuralShelf;
+        _shelfCardRail?.replaceChildren(_mkOsEl("div", "shelf-empty", err.message), retry);
       }
     }
 
@@ -5953,20 +6032,23 @@
       if (catId) _shelfActiveCat = String(catId);
       if (_shelfDrawer) _shelfDrawer.classList.add("open");
       if (_osShelfPill) _osShelfPill.classList.add("active");
-      loadNeuralShelf(false);
+      if (shelfSearch) shelfSearch.value = "";
+      loadNeuralShelf();
     }
 
     // === UPGRADE 3: MULTI-FILE DRAG-AND-DROP VAULT EXPLORER DRAWER (+ 1.000000x GF(2^8) NEURAL SHARDS) ===
     async function openUniversalVaultDropDrawer() {
       openV5eCard(
-        "HELM Universal Vault Explorer & Drag-and-Drop Uploader",
-        "Pictures · 1080p/4K/8K Movies · Books (EPUB/PDF) · Docs · Whole Files · FWSP O4 (<=3.5 MiB) & Lossless HTTP 206 + 1.0x GF(2^8) Shards (>3.5 MiB)"
+        "Vault",
+        "Add files or open recent items. Files in this shared vault may be visible to others.",
+        "vault"
       );
       const topRow = mkEl("div", "", "display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px");
       const folderSel = document.createElement("select");
+      folderSel.setAttribute("aria-label", "Destination folder");
       folderSel.style.cssText = "padding:6px 10px;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#e0f2fe;font-size:12px";
       [
-        ["", "Auto-Route by File Type"],
+        ["", "Sort by file type"],
         ["/Pictures & Photos", "/Pictures & Photos"],
         ["/Movies & Videos", "/Movies & Videos (1080p/4K/8K)"],
         ["/Music & Audio", "/Music & Audio"],
@@ -5983,11 +6065,11 @@
       const gfChk = document.createElement("input");
       gfChk.type = "checkbox";
       gfChk.checked = true;
-      gfWrap.append(gfChk, document.createTextNode("Compile >3.5 MiB into 1.000000x GF(2^8) Neural Shards"));
+      gfWrap.append(gfChk, document.createTextNode("Create neural shards for files over 3.5 MiB"));
 
-      const bPickFiles = mkEl("button", "Pick Any Files", "padding:6px 12px;border-radius:8px;border:1px solid #38bdf8;background:rgba(14,165,233,0.26);color:#e0f2fe;font-size:12px;font-weight:700;cursor:pointer");
-      const bPickFolder = mkEl("button", "Pick Whole Folder", "padding:6px 12px;border-radius:8px;border:1px solid #4ade80;background:rgba(34,197,94,0.24);color:#dcfce7;font-size:12px;font-weight:700;cursor:pointer");
-      const bClassicVault = mkEl("button", "Open Full Vault App", "padding:6px 12px;border-radius:8px;border:1px solid #94a3b8;background:rgba(30,41,59,0.55);color:#f1f5f9;font-size:12px;font-weight:600;cursor:pointer");
+      const bPickFiles = mkEl("button", "Choose files", "padding:6px 12px;border-radius:8px;border:1px solid #38bdf8;background:rgba(14,165,233,0.26);color:#e0f2fe;font-size:12px;font-weight:700;cursor:pointer");
+      const bPickFolder = mkEl("button", "Choose folder", "padding:6px 12px;border-radius:8px;border:1px solid #4ade80;background:rgba(34,197,94,0.24);color:#dcfce7;font-size:12px;font-weight:700;cursor:pointer");
+      const bClassicVault = mkEl("button", "Full vault", "padding:6px 12px;border-radius:8px;border:1px solid #94a3b8;background:rgba(30,41,59,0.55);color:#f1f5f9;font-size:12px;font-weight:600;cursor:pointer");
       bClassicVault.onclick = () => { closeV5eModal(); handleIntent("open my fwsp vault"); };
 
       const multiFileInp = document.createElement("input");
@@ -6006,39 +6088,96 @@
 
       const dropZone = mkEl(
         "div",
-        "Drag & drop ANY files or whole folders here (Pictures, 1080p/4K/8K Movies, EPUB/PDF Books, Docs, ZIP/Code/Whole Files)",
+        "Drop files here or use Choose folder to add a directory.",
         "padding:18px 14px;border-radius:12px;border:2px dashed rgba(56,189,248,0.55);background:rgba(14,165,233,0.08);color:#bae6fd;text-align:center;font-size:12px;font-weight:600;margin-bottom:10px;transition:all 0.15s ease"
       );
+      dropZone.classList.add("vault-drop");
       const progWrap = mkEl("div", "", "display:flex;flex-direction:column;gap:6px;margin-bottom:10px;max-height:140px;overflow-y:auto");
-      const invHead = mkEl("div", "Live Vault Inventory (Loading from GPU/S3...)", "color:#7dd3fc;font-size:12px;font-weight:700;margin:6px 0 6px");
-      const invGrid = mkEl("div", "", "max-height:220px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px");
+      const invHead = mkEl("div", "Loading files…", "color:#7dd3fc;font-size:12px;font-weight:700;margin:6px 0 6px");
+      const invGrid = mkEl("div", "", "max-height:36vh;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:8px");
+      invGrid.className = "vault-grid";
+      invHead.setAttribute("role", "status");
+      const filter = _mkOsEl("input", "vault-search");
+      filter.type = "search";
+      filter.placeholder = "Search recent files";
+      filter.setAttribute("aria-label", filter.placeholder);
+      const refresh = _mkOsEl("button", "vault-refresh", "Refresh");
+      const toolbar = mkEl("div", "", "display:flex;gap:8px;align-items:center;flex-wrap:wrap");
+      toolbar.append(filter, refresh);
 
+      let inventoryRequest = 0;
       const loadInventory = async () => {
+        const request = ++inventoryRequest;
+        refresh.disabled = true;
+        invHead.textContent = "Loading files…";
+        invGrid.replaceChildren();
+        filter.oninput = null;
         try {
-          const r = await fetch(api("/api/fwsp_os/vault/inventory?limit=60"), { cache: "no-store", headers: withOwner({}) });
-          const d = await r.json();
-          const items = Array.isArray(d.items) ? d.items : [];
-          invHead.textContent = "Live Vault Inventory (" + String(items.length) + " items · source: " + String(d.source || "gpu").toUpperCase() + ")";
-          invGrid.replaceChildren(...items.map((it) => {
-            const card = mkEl("div", "", "padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.25)");
-            const szTxt = Number(it.byte_size || 0) >= 1048576
-              ? ((Number(it.byte_size) / 1048576).toFixed(2) + " MiB")
-              : (Number(it.byte_size || 0).toLocaleString() + " B");
-            card.append(
-              mkEl("div", String(it.title || it.item_id), "color:#f1f5f9;font-size:12px;font-weight:700;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"),
-              mkEl("div", String(it.folder || "") + " · " + String(it.kind || "") + " · " + szTxt + (it.resolution ? (" · " + it.resolution) : ""), "color:#94a3b8;font-size:10px;margin-bottom:4px"),
-              mkEl("div", String(it.neural_uri || ""), "color:#38bdf8;font-family:monospace;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap")
-            );
-            return card;
-          }));
+          const d = await panelJson("/api/fwsp_os/vault/inventory?limit=200");
+          if (request !== inventoryRequest) return;
+          if (!Array.isArray(d.items)) throw new Error("Missing vault inventory.");
+          const render = () => {
+            const query = filter.value.trim().toLowerCase();
+            const items = d.items.filter(it => [it.title, it.folder, it.kind].join(" ").toLowerCase().includes(query));
+            invHead.textContent = (items.length ? items.length + " of " + d.items.length + " recent items" : query ? "No matching files" : "This vault is empty")
+              + (d.source === "live_gpu" ? "" : " · Standby");
+            invGrid.replaceChildren(...items.map((it) => {
+              const card = _mkOsEl("div", "vault-item");
+              card.style.cssText = "padding:10px;min-width:0;border-radius:10px;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.25)";
+              const title = String(it.title || it.item_id);
+              const name = mkEl("div", title, "font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap");
+              name.title = title;
+              const meta = [it.folder, it.kind, it.byte_size && Number(it.byte_size).toLocaleString() + " B", it.resolution].filter(Boolean);
+              card.append(name, mkEl("div", meta.join(" · "), "color:#a8b5c7;font-size:12px;margin:4px 0"));
+              if (it.neural_uri) {
+                const uri = mkEl("div", it.neural_uri, "font:11px monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap");
+                uri.title = it.neural_uri;
+                card.append(uri);
+              }
+              const actions = mkEl("div", "", "display:flex;align-items:center;gap:12px;margin-top:8px");
+              const isMedia = ["photo", "picture", "image", "movie", "video", "music", "audio"].includes(it.kind);
+              const isApp = ["html_app", "studio_app"].includes(it.kind);
+              const builtIn = String(it.item_id || "").startsWith("fwsp_builtin_");
+              if (isMedia || isApp || builtIn) {
+                const open = _mkOsEl("button", "vault-open", isMedia ? "Preview" : "Open");
+                open.setAttribute("aria-label", open.textContent + " " + title);
+                open.onclick = () => {
+                  closeV5eModal();
+                  if (isMedia) {
+                    openMediaStreamStage(title, it.kind, it.stream_url, it.folder);
+                  } else if (builtIn) {
+                    const asset_id = it.item_id.slice("fwsp_builtin_app_".length);
+                    const type = asset_id === "os_lantern" ? "lantern_studio" : asset_id === "orbital_noetic" ? "r168_fps" : "fwsp_asset";
+                    launchShelfItem({ ...it, id: it.item_id, asset_id, launch_type: type }, it.folder);
+                  } else {
+                    launchShelfItem({ ...it, id: it.item_id, launch_type: "vault_app_stage" }, it.folder);
+                  }
+                };
+                actions.append(open);
+              }
+              if (!builtIn && it.byte_size > 0) {
+                const link = vaultDownloadLink(it);
+                if (link) actions.append(link);
+              }
+              if (actions.childElementCount) card.append(actions);
+              return card;
+            }));
+          };
+          filter.oninput = render;
+          render();
         } catch (e) {
-          invHead.textContent = "Vault inventory note: " + String(e);
+          if (request === inventoryRequest) invHead.textContent = "Couldn’t load files. " + e.message + " · Try Refresh.";
+        } finally {
+          if (request === inventoryRequest) refresh.disabled = false;
         }
       };
+      refresh.onclick = loadInventory;
 
       const processBatch = async (fileList) => {
         const arr = Array.from(fileList || []);
         if (!arr.length) return;
+        const folderOverride = folderSel.value;
+        const compileGf256 = gfChk.checked;
         for (let i = 0; i < arr.length; i++) {
           const f = arr[i];
           const row = mkEl("div", "", "padding:7px 9px;border-radius:8px;background:rgba(15,23,42,0.9);border:1px solid rgba(56,189,248,0.3)");
@@ -6049,16 +6188,16 @@
           row.append(lbl, barBg);
           progWrap.prepend(row);
           await _uploadSingleFileToHelmVault(f, {
-            folderOverride: folderSel.value || "",
-            compileGf256: Boolean(gfChk.checked),
-            onProgress: (pct, statusTxt) => {
-              barFill.style.width = String(Math.max(5, Math.min(100, pct))) + "%";
-              if (pct >= 100) barFill.style.background = "#4ade80";
-              lbl.textContent = f.name + " · " + String(pct) + "% · " + String(statusTxt || "");
+            folderOverride, compileGf256,
+            onProgress: (pct, statusTxt, state) => {
+              barFill.style.width = (state === "error" ? 100 : pct) + "%";
+              if (state) barFill.style.background = state === "error" ? "#fb7185" : state === "warning" ? "#fbbf24" : "#4ade80";
+              lbl.textContent = f.name + " · " + (state === "error" ? "Upload problem" : pct + "%") + " · " + statusTxt;
+              if (state) lbl.setAttribute("role", state === "error" ? "alert" : "status");
             },
           });
         }
-        await loadInventory();
+        if (invGrid.isConnected) await loadInventory();
       };
 
       bPickFiles.onclick = () => multiFileInp.click();
@@ -6076,7 +6215,7 @@
         }
       });
 
-      v5eBody.append(topRow, dropZone, progWrap, invHead, invGrid);
+      v5eBody.append(topRow, dropZone, progWrap, toolbar, invHead, invGrid);
       await loadInventory();
     }
 
@@ -6088,14 +6227,14 @@
       else curOs = "ubuntu";
 
       openV5eCard(
-        "HELM Live Cloud Desktop Stream & Pixel-by-Pixel Unity Eye Stage",
-        "12-Primitive Meta-Valve Computer Use · Ubuntu / Windows / Android · Real Before/After SHA-256 Pixel Diff Receipts · <4h Auto-Shutdown ($0/hr Idle)"
+        "Cloud desktop preview",
+        "Simulate a plan on a browser canvas. This preview has no connection to a remote desktop."
       );
       const osRow = mkEl("div", "", "display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center");
       const bUb = mkEl("button", "Ubuntu 24.04 Desktop", "padding:5px 10px;border-radius:8px;border:1px solid #38bdf8;background:rgba(14,165,233,0.26);color:#e0f2fe;font-size:11px;font-weight:700;cursor:pointer");
       const bWin = mkEl("button", "Windows Server Desktop", "padding:5px 10px;border-radius:8px;border:1px solid #38bdf8;background:rgba(30,41,59,0.55);color:#e0f2fe;font-size:11px;font-weight:700;cursor:pointer");
       const bAnd = mkEl("button", "Android Play Store / APK", "padding:5px 10px;border-radius:8px;border:1px solid #4ade80;background:rgba(30,41,59,0.55);color:#dcfce7;font-size:11px;font-weight:700;cursor:pointer");
-      const vmBadge = mkEl("span", "AWS EC2 Failsafe: <4h Auto-Shutdown · $0.00/hr Idle · 5_MIND Locked", "color:#7dd3fc;font-size:11px;margin-left:auto");
+      const vmBadge = mkEl("span", "Simulation only", "color:#7dd3fc;font-size:11px;margin-left:auto");
       osRow.append(bUb, bWin, bAnd, vmBadge);
 
       const canvas = document.createElement("canvas");
@@ -6129,7 +6268,7 @@
         ctx.fillRect(0, 0, 640, 26);
         ctx.fillStyle = "#7dd3fc";
         ctx.font = "bold 11px monospace";
-        ctx.fillText("HELM CLOUD STREAM · " + curOs.toUpperCase() + " (1280x800) · UNITY EYE LIVE", 10, 17);
+        ctx.fillText("SIMULATED DESKTOP · " + curOs.toUpperCase() + " (1280x800)", 10, 17);
         if (deskState.savedBadge) {
           ctx.fillStyle = "#4ade80";
           ctx.fillText("SAVED [Ctrl+S]", 520, 17);
@@ -6202,17 +6341,17 @@
       goalInp.style.cssText = "width:100%;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#e0f2fe;font-size:12px;margin-bottom:8px";
 
       const ctlRow = mkEl("div", "", "display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px");
-      const bRun = mkEl("button", "Execute Pixel-by-Pixel (Live GPU + Unity Eye SHA-256)", "padding:7px 12px;border-radius:8px;border:1px solid #4ade80;background:rgba(34,197,94,0.26);color:#dcfce7;font-size:12px;font-weight:700;cursor:pointer");
+      const bRun = mkEl("button", "Run simulation", "padding:7px 12px;border-radius:8px;border:1px solid #4ade80;background:rgba(34,197,94,0.26);color:#dcfce7;font-size:12px;font-weight:700;cursor:pointer");
       const bDrag = mkEl("button", "Preset: Brush Drag + Ctrl+S", "padding:6px 10px;border-radius:8px;border:1px solid #38bdf8;background:rgba(14,165,233,0.24);color:#e0f2fe;font-size:11px;font-weight:700;cursor:pointer");
       const bCap = mkEl("button", "Preset: CAPTCHA Safety Handoff", "padding:6px 10px;border-radius:8px;border:1px solid #f59e0b;background:rgba(245,158,11,0.22);color:#fef3c7;font-size:11px;font-weight:700;cursor:pointer");
       ctlRow.append(bRun, bDrag, bCap);
 
-      const receiptLog = mkEl("pre", "Click Execute to plan on live GPU, animate each primitive pixel-by-pixel, and verify real before/after WebCrypto SHA-256 hashes with Unity Eye.", "max-height:175px;overflow:auto;padding:8px 10px;border-radius:8px;background:#020617;border:1px solid #1e293b;color:#cbd5e1;font-size:11px;white-space:pre-wrap;margin:0");
+      const receiptLog = mkEl("pre", "Run a simulation to see each step. Checks describe only the preview pixels.", "max-height:175px;overflow:auto;padding:8px 10px;border-radius:8px;background:#020617;border:1px solid #1e293b;color:#cbd5e1;font-size:11px;white-space:pre-wrap;margin:0");
 
       const runDesktopGoal = async (goalTxt) => {
         deskState.captchaHalt = false;
         deskState.savedBadge = false;
-        receiptLog.textContent = "Requesting Meta-Valve 12-primitive plan from live BF16 GPU...";
+        receiptLog.textContent = "Requesting an action plan…";
         drawDesktop();
         try {
           const pr = await fetch(api("/api/fwsp_os/computer_use/plan"), {
@@ -6228,7 +6367,7 @@
             return;
           }
           const lines = [
-            "PLAN CLEARED (" + String(pd.source || "live_gpu") + ") · " + String(pd.step_count) + " steps · URI: " + String(pd.neural_uri || ""),
+            "SIMULATION (" + String(pd.source || "unknown source") + ") · " + String(pd.step_count) + " steps · URI: " + String(pd.neural_uri || ""),
           ];
           const steps = Array.isArray(pd.steps) ? pd.steps : [];
           for (let i = 0; i < steps.length; i++) {
@@ -6257,11 +6396,11 @@
               deskState.appOpen = deskState.appOpen || "Terminal";
               deskState.termLines.push("helm@cloud:~$ " + String(st.text || ""));
             } else if (act === "press_key") {
-              deskState.termLines.push("[key:" + String(st.key || "Enter") + "] total 48 | helm_os_v2.safetensors | nested_moe_108.npz");
+              deskState.termLines.push("[simulated key: " + String(st.key || "Enter") + "]");
             } else if (act === "hotkey") {
               const hk = Array.isArray(st.keys) ? st.keys.join("+") : "CTRL+S";
               deskState.savedBadge = true;
-              deskState.termLines.push("[hotkey] " + hk + " executed");
+              deskState.termLines.push("[simulated hotkey] " + hk);
             } else if (act === "scroll") {
               deskState.scrollY += Number(st.delta_y || 300);
               deskState.termLines.push("[scroll] delta_y=" + String(st.delta_y || 300));
@@ -6276,13 +6415,13 @@
                 action_name: act,
                 before_screen_sha256: beforeSha,
                 after_screen_sha256: afterSha,
-                note: "Step " + String(i + 1) + " on " + curOs,
+                note: "Simulated canvas step " + String(i + 1) + " on " + curOs,
               }),
             });
             const vd = await vr.json();
             const rc = (vd && vd.receipt) || {};
             lines.push(
-              "Step " + String(i + 1) + " [" + act + "] -> " + String(rc.status || "VERIFIED")
+              "Step " + String(i + 1) + " [" + act + "] -> " + String(rc.status || "UNVERIFIED")
               + " · sha " + beforeSha.slice(0, 8) + " -> " + afterSha.slice(0, 8)
             );
             receiptLog.textContent = lines.join("\n");
@@ -6311,55 +6450,91 @@
 
     // === UPGRADE 4: OPTIMAL-CHOICE ORCHESTRATOR MODAL (RPA + CTT CUBEOSC + 108-MOE) ===
     async function openOptimalOrchestratorModal() {
-      openV5eCard(
-        "HELM Optimal-Choice Orchestrator (RPA + CTT CubeOsc + 108-MoE)",
-        "Native Multi-Organ Reasoning · Resolves Messy/Ambiguous Requests Across All 13 Capabilities · 0 Prompt Handcuffs"
-      );
-      const stBox = mkEl("div", "Loading live Orchestrator status from GPU...", "margin:0 0 10px;padding:8px 10px;border-radius:10px;background:rgba(14,165,233,0.12);border:1px solid rgba(56,189,248,0.35);color:#bae6fd;font-size:12px");
-      const qInp = document.createElement("textarea");
-      qInp.rows = 3;
-      qInp.value = "Check that fractal app from earlier for security holes, fix any bugs you find, upload my 8K demo video to the vault, and save what you learned permanently.";
-      qInp.style.cssText = "width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#e0f2fe;font-size:12px;margin-bottom:8px";
-      const btnRow = mkEl("div", "", "display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px");
-      const bReason = mkEl("button", "Reason Optimal Organ Chain (Live GPU)", "padding:7px 12px;border-radius:8px;border:1px solid #38bdf8;background:rgba(14,165,233,0.28);color:#e0f2fe;font-size:12px;font-weight:700;cursor:pointer");
-      const bAmbig = mkEl("button", "Test Ambiguous Request (RPA Missing Reagent)", "padding:7px 12px;border-radius:8px;border:1px solid #f59e0b;background:rgba(245,158,11,0.22);color:#fef3c7;font-size:12px;font-weight:700;cursor:pointer");
-      const outPre = mkEl("pre", "Click Reason to watch RPA + CTT CubeOsc + 108-MoE select the exact optimal organ chain and Layer-35 specialist.", "max-height:260px;overflow:auto;padding:10px;border-radius:8px;background:#020617;border:1px solid #1e293b;color:#cbd5e1;font-size:11px;white-space:pre-wrap;margin:0");
-
-      const runReason = async (txt, fakeHist) => {
-        outPre.textContent = "Reasoning across all 13 HELM capabilities + RPA + CTT CubeOsc + 108-MoE...";
+      openV5eCard("Optimal choice", "See how HELM would approach a task using recent conversation context. Planning won’t execute the task.", "planner");
+      const status = _mkOsEl("div", "planner-status", "Checking available capabilities…");
+      const input = _mkOsEl("textarea");
+      input.rows = 3;
+      input.style.cssText = "display:block;width:100%;box-sizing:border-box;margin:12px 0";
+      input.placeholder = "What would you like HELM to do?";
+      input.setAttribute("aria-label", "Task to plan");
+      const controls = mkEl("div", "", "display:flex;flex-wrap:wrap;gap:8px");
+      const plan = _mkOsEl("button", "primary", "Create plan");
+      const example = _mkOsEl("button", "", "Try an example");
+      const summary = mkEl("div", "", "margin:12px 0;white-space:pre-wrap;line-height:1.65");
+      summary.setAttribute("role", "status");
+      const details = _mkOsEl("details");
+      const raw = mkEl("pre", "", "max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere");
+      details.append(_mkOsEl("summary", "", "Plan details"), raw);
+      details.hidden = true;
+      const runReason = async (history) => {
+        const query = input.value.trim();
+        details.hidden = true;
+        details.open = false;
+        if (!query) {
+          summary.textContent = "Enter a task to see the proposed steps.";
+          input.focus();
+          return;
+        }
+        plan.disabled = example.disabled = input.disabled = true;
+        summary.textContent = "Planning…";
         try {
-          const r = await fetch(api("/api/fwsp_os/orchestrator/reason"), {
-            method: "POST",
-            headers: withOwner({ "Content-Type": "application/json" }),
-            body: JSON.stringify({ query: txt, history: fakeHist || [] }),
+          const d = await panelJson("/api/fwsp_os/orchestrator/reason", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query, history }),
           });
-          const d = await r.json();
-          outPre.textContent = JSON.stringify(d, null, 2);
+          const steps = d.ordered_organ_chain;
+          const ambiguity = d.rpa_ambiguity_analysis;
+          const specialist = d.recommended_moe_specialist;
+          if (!Array.isArray(steps) || !d.meta_valve) throw new Error("Incomplete plan");
+          const lines = [d.source === "live_gpu" ? "Live GPU plan" : "Standby plan"];
+          if (d.meta_valve.allowed !== true) {
+            lines.push(d.meta_valve.message || "This plan requires review.");
+          } else if (ambiguity?.clarification_needed) {
+            lines.push(ambiguity.clarifying_question || "More information is needed.");
+          } else {
+            steps.forEach((step, i) => lines.push((i + 1) + ". " + (step.title || step.organ_id)));
+            if (specialist?.name) lines.push("Suggested specialist · " + specialist.name);
+          }
+          summary.textContent = lines.join("\n");
+          raw.textContent = JSON.stringify(d, null, 2);
+          details.hidden = false;
         } catch (e) {
-          outPre.textContent = "Orchestrator error: " + String(e);
+          summary.textContent = "Couldn’t create a plan. " + e.message;
+        } finally {
+          plan.disabled = example.disabled = input.disabled = false;
         }
       };
-
-      bReason.onclick = () => runReason(qInp.value, [{ role: "assistant", content: "Built Fractal Odyssey Studio and compiled it into FWSP weights." }]);
-      bAmbig.onclick = () => {
-        qInp.value = "Make it look nicer and convert 2 cups of mystery powder to grams.";
-        runReason(qInp.value, []);
+      plan.onclick = () => runReason(osChatHistory.slice(-8));
+      example.onclick = () => {
+        input.value = "Convert two cups of mystery powder to grams.";
+        runReason([]);
       };
-      btnRow.append(bReason, bAmbig);
-      v5eBody.append(stBox, qInp, btnRow, outPre);
-
+      controls.append(plan, example);
+      v5eBody.append(status, input, controls, summary, details);
       try {
-        const sr = await fetch(api("/api/fwsp_os/orchestrator/status"), { cache: "no-store" });
-        const sd = await sr.json();
-        stBox.textContent = "STATUS: " + String(sd.status || "ACTIVE")
-          + " (" + String(sd.source || "live_gpu").toUpperCase() + ")"
-          + " · " + String(sd.registered_capabilities || 13) + " Registered Organs"
-          + " · Decisions: " + String(sd.decisions_made ?? 0)
-          + " · CubeOsc Resolved: " + String(sd.ambiguities_resolved_via_cube ?? 0)
-          + " · Multi-Organ Chains: " + String(sd.multi_organ_chains_planned ?? 0);
+        const data = await panelJson("/api/fwsp_os/orchestrator/status");
+        status.textContent = (data.source === "live_gpu" ? "Live GPU" : "Standby")
+          + " · " + (data.registered_capabilities ?? "—") + " capabilities"
+          + " · " + (data.decisions_made ?? "—") + " decisions";
       } catch (e) {
-        stBox.textContent = "Status error: " + String(e);
+        status.textContent = "Planner status unavailable · " + e.message;
       }
+    }
+
+    function showShelfError(message) {
+      openV5eCard("Couldn’t open item", message);
+      const back = mkEl("button", "Back to shelf");
+      back.onclick = () => { closeV5eModal(); openNeuralShelf(); };
+      v5eBody.append(back);
+    }
+
+    function vaultDownloadLink(item) {
+      if (!item.item_id || !/^[a-zA-Z0-9_-]+$/.test(item.item_id)) return null;
+      const link = _mkOsEl("a", "vault-download", "Download");
+      link.href = api("/api/fwsp_os/vault/media/" + encodeURIComponent(item.item_id));
+      link.download = item.title || item.item_id;
+      link.setAttribute("aria-label", "Download " + link.download);
+      return link;
     }
 
     async function launchShelfItem(item, catLabel) {
@@ -6384,30 +6559,44 @@
       }
       if (lt === "moe_108_browser") {
         const openMoe108Modal = async () => {
-          openV5eCard("Nested MoE 8+100 BF16 Specialist Bank (108/108)", "Live GPU Specialist Registry · Clickable neural:// Addresses · Instant k=1 BF16 Layer-35 LoRA Hot-Swap");
-          const statusBanner = mkEl("div", "Loading all 108 full-precision BF16 specialists from live GPU...", "margin:0 0 10px;padding:8px 10px;border-radius:10px;background:rgba(14,165,233,0.12);border:1px solid rgba(56,189,248,0.3);color:#7dd3fc;font-size:12px;font-weight:600");
+          openV5eCard("Specialists", "Search by topic or ID. Select a neural address to see the specialist’s details.", "specialists");
+          const statusBanner = mkEl("div", "Loading specialists…", "margin:0 0 10px;padding:8px 10px;border-radius:10px;background:rgba(14,165,233,0.12);border:1px solid rgba(56,189,248,0.3);color:#7dd3fc;font-size:12px;font-weight:600");
           const ctlRow = mkEl("div", "", "display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px;align-items:center");
           const searchInp = document.createElement("input");
-          searchInp.type = "text";
-          searchInp.placeholder = "Filter 108 specialists (e.g. C1, E031, security, coding, math)...";
+          searchInp.type = "search";
+          searchInp.placeholder = "Search by topic or ID";
+          searchInp.setAttribute("aria-label", searchInp.placeholder);
+          statusBanner.setAttribute("role", "status");
           searchInp.style.cssText = "flex:1;min-width:210px;padding:7px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:12px";
           let tierFilter = "all";
           const bAll = mkEl("button", "All (108)", "padding:6px 10px;border-radius:8px;border:1px solid #38bdf8;background:rgba(14,165,233,0.28);color:#e0f2fe;font-size:11px;font-weight:700;cursor:pointer");
           const bCore = mkEl("button", "Core Hot (8)", "padding:6px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-size:11px;font-weight:600;cursor:pointer");
           const bCold = mkEl("button", "Cold Bank (100)", "padding:6px 10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-size:11px;font-weight:600;cursor:pointer");
           ctlRow.append(searchInp, bAll, bCore, bCold);
-          const listWrap = mkEl("div", "", "max-height:360px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;padding-right:4px");
+          const listWrap = mkEl("div", "", "max-height:360px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:8px;padding-right:4px");
           v5eBody.append(statusBanner, ctlRow, listWrap);
 
           let allSpecs = [];
+          let routing = false;
+          let liveCatalog = false;
           const renderList = () => {
+            [bAll, bCore, bCold].forEach((btn, i) => {
+              const active = ["all", "core", "cold"][i] === tierFilter;
+              btn.setAttribute("aria-pressed", String(active));
+              btn.style.borderColor = active ? "#38bdf8" : "#334155";
+              btn.style.background = active ? "rgba(14,165,233,.28)" : "#1e293b";
+            });
             const q = String(searchInp.value || "").trim().toLowerCase();
             const filtered = allSpecs.filter((sp) => {
               if (tierFilter === "core" && !sp.is_hot_core) return false;
               if (tierFilter === "cold" && sp.is_hot_core) return false;
               if (!q) return true;
-              return (String(sp.id || "") + " " + String(sp.name || "") + " " + String(sp.domain || "") + " " + String(sp.neural_uri || "")).toLowerCase().includes(q);
+              return [sp.id, sp.name, sp.domain, sp.neural_uri, ...(sp.keywords || [])].join(" ").toLowerCase().includes(q);
             });
+            if (!filtered.length) {
+              listWrap.replaceChildren(_mkOsEl("div", "", "No specialists match your filters."));
+              return;
+            }
             listWrap.replaceChildren(...filtered.map((sp) => {
               const card = mkEl("div", "", "padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid " + (sp.active_now ? "#22c55e" : (sp.is_hot_core ? "rgba(56,189,248,0.45)" : "rgba(148,163,184,0.22)")));
               card.append(
@@ -6415,32 +6604,48 @@
                 mkEl("div", (sp.is_hot_core ? "TIER-1 CORE HOT" : "TIER-2 COLD (k=1)") + " · " + (sp.installed ? "INSTALLED BF16" : "SCHEMA") + (sp.active_now ? " · ACTIVE NOW" : ""), "color:" + (sp.active_now ? "#4ade80" : "#94a3b8") + ";font-size:10px;margin-bottom:4px")
               );
               const addrBtn = mkEl("button", String(sp.neural_uri || ("neural://nested_moe/" + String(sp.id || ""))), "display:block;width:100%;text-align:left;padding:3px 6px;margin-bottom:6px;border-radius:6px;border:1px solid rgba(56,189,248,0.28);background:rgba(2,132,199,0.12);color:#38bdf8;font-family:monospace;font-size:10px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap");
-              addrBtn.addEventListener("click", () => {
-                closeV5eModal();
-                openHelmLiveBrowser("", "neural_fs", { inspectAssetId: String(sp.id || "") });
-              });
+              // This address is a specialist record, not a browser context file.
+              const info = mkEl("div", [
+                sp.domain, (sp.keywords || []).join(", "), sp.delta_sha256 && "SHA-256 · " + sp.delta_sha256,
+                sp.stored_vault_bytes && sp.stored_vault_bytes.toLocaleString() + " bytes",
+              ].filter(Boolean).join(" · ") || "No additional details", "font-size:12px;margin:6px 0;overflow-wrap:anywhere");
+              info.hidden = true;
+              addrBtn.setAttribute("aria-expanded", "false");
+              addrBtn.onclick = () => {
+                info.hidden = !info.hidden;
+                addrBtn.setAttribute("aria-expanded", String(!info.hidden));
+              };
               const routeBtn = mkEl("button", "Route k=1 BF16 Now", "padding:5px 10px;border-radius:7px;border:1px solid #38bdf8;background:rgba(14,165,233,0.26);color:#e0f2fe;font-size:11px;font-weight:700;cursor:pointer");
+              routeBtn.disabled = routing || !liveCatalog || !sp.installed;
+              routeBtn.setAttribute("aria-label", "Activate " + sp.name);
               routeBtn.addEventListener("click", async () => {
-                statusBanner.textContent = "Hot-swapping specialist " + String(sp.id) + " onto BF16 Layer 35 (k=1, 0% forgetting)...";
+                if (routing) return;
+                routing = true;
+                routeBtn.disabled = true;
+                statusBanner.textContent = "Activating " + sp.id + "…";
                 try {
-                  const rr = await fetch(api("/api/fwsp_os/moe/route"), {
-                    method: "POST",
-                    headers: withOwner({ "Content-Type": "application/json" }),
-                    body: JSON.stringify({ prompt: String(sp.domain || sp.name || sp.id), force_expert_id: String(sp.id) }),
+                  const rd = await panelJson("/api/fwsp_os/moe/route", {
+                    method: "POST", headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ prompt: sp.domain || sp.name || sp.id, forced_expert_id: sp.id }),
                   });
-                  const rd = await rr.json();
-                  const st = rd && rd.status ? rd.status : {};
-                  statusBanner.textContent = "ACTIVE BF16 LoRA HOOK -> " + String(st.active_lora_expert_id || sp.id)
-                    + " · Layer " + String(st.active_lora_layer_idx ?? 35)
-                    + " · " + Number(st.active_lora_vram_bytes || 65536).toLocaleString() + " B"
-                    + " · Swap " + Number(st.active_lora_mount_ms || 0).toFixed(3) + " ms · 0.0% Law 7C interference";
-                  allSpecs.forEach((x) => { x.active_now = (x.id === (st.moe_active_expert_id || sp.id)); });
-                  renderList();
+                  const st = rd.status;
+                  const activation = rd.activation;
+                  if (rd.source !== "live_gpu" || !activation?.ok || !activation.lora_inference_mounted ||
+                      !st?.active_lora_hook_mounted || st.active_lora_expert_id !== sp.id) {
+                    throw new Error(activation?.reason || "The GPU didn’t confirm this specialist.");
+                  }
+                  allSpecs.forEach(x => { x.active_now = x.id === st.active_lora_expert_id; });
+                  statusBanner.textContent = "Active · " + sp.id + " · Layer " + st.active_lora_layer_idx
+                    + " · " + st.active_lora_vram_bytes.toLocaleString() + " bytes · " + activation.swap_ms + " ms";
                 } catch (e) {
-                  statusBanner.textContent = "Route error: " + String(e);
+                  allSpecs.forEach(x => { x.active_now = false; });
+                  statusBanner.textContent = "Activation unconfirmed · " + e.message;
+                } finally {
+                  routing = false;
+                  renderList();
                 }
               });
-              card.append(addrBtn, routeBtn);
+              card.append(addrBtn, info, routeBtn);
               return card;
             }));
           };
@@ -6451,15 +6656,20 @@
           searchInp.oninput = renderList;
 
           try {
-            const resp = await fetch(api("/api/fwsp_os/moe/catalog"), { cache: "no-store", headers: withOwner({}) });
-            const d = await resp.json();
-            allSpecs = Array.isArray(d.specialists) ? d.specialists : [];
+            const d = await panelJson("/api/fwsp_os/moe/catalog");
+            if (!Array.isArray(d.specialists) || !d.specialists.length) throw new Error("No specialists returned");
+            allSpecs = d.specialists;
             const st = d.status || {};
-            statusBanner.textContent = "LIVE SOURCE: " + String(d.source || "gpu").toUpperCase()
-              + " · " + String(st.installed_delta_brains || allSpecs.length) + "/" + String(st.total_specialists || 108) + " BF16 Specialists"
-              + " · Active LoRA: " + String(st.active_lora_expert_id || st.moe_active_expert_id || "C1")
-              + " · Layer " + String(st.active_lora_layer_idx ?? 35)
-              + " · ZipNN " + Number(st.mean_zipnn_ratio || 1.4353).toFixed(4) + "x";
+            liveCatalog = d.source === "live_gpu";
+            const active = liveCatalog && st.active_lora_hook_mounted ? st.active_lora_expert_id : null;
+            allSpecs.forEach(sp => { sp.active_now = sp.id === active; });
+            const core = allSpecs.filter(sp => sp.is_hot_core).length;
+            bAll.textContent = "All (" + allSpecs.length + ")";
+            bCore.textContent = "Core (" + core + ")";
+            bCold.textContent = "Cold bank (" + (allSpecs.length - core) + ")";
+            statusBanner.textContent = (liveCatalog ? "Live GPU" : "Standby · activation unavailable")
+              + " · " + (st.installed_delta_brains ?? "—") + "/" + allSpecs.length + " installed"
+              + " · Active: " + (active || "unconfirmed");
             renderList();
           } catch (e) {
             statusBanner.textContent = "Could not load 108-specialist catalog: " + String(e);
@@ -6472,7 +6682,7 @@
 
       if (lt === "computer_use_deck") {
         const openComputerUseModal = async () => {
-          openV5eCard("HELM Full Screen Control / Computer Use", "12 Primitives · Meta-Valve Safety Shield · Unity Eye SHA-256 Diff · Senior Council Distilled BF16 Skill");
+          openV5eCard("Screen action planner", "Preview proposed actions. No commands run on your computer.");
           const stBox = mkEl("div", "Checking live Computer-Use controller status...", "margin:0 0 10px;padding:8px 10px;border-radius:10px;background:rgba(14,165,233,0.12);border:1px solid rgba(56,189,248,0.3);color:#7dd3fc;font-size:12px");
           const inp = document.createElement("textarea");
           inp.rows = 3;
@@ -6481,7 +6691,7 @@
           const btnRow = mkEl("div", "", "display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px");
           const bPlan = mkEl("button", "Plan Screen Action (Meta-Valve)", "padding:7px 12px;border-radius:8px;border:1px solid #38bdf8;background:rgba(14,165,233,0.28);color:#e0f2fe;font-size:12px;font-weight:700;cursor:pointer");
           const bCaptcha = mkEl("button", "Test CAPTCHA Handoff Shield", "padding:7px 12px;border-radius:8px;border:1px solid #f59e0b;background:rgba(245,158,11,0.14);color:#fcd34d;font-size:12px;font-weight:600;cursor:pointer");
-          const outPre = mkEl("pre", "Click 'Plan Screen Action' to generate a Meta-Valve cleared, Unity-Eye verified screen-control plan.", "max-height:260px;overflow:auto;padding:10px;border-radius:8px;background:#020617;border:1px solid #1e293b;color:#cbd5e1;font-size:11px;white-space:pre-wrap;margin:0");
+          const outPre = mkEl("pre", "Choose Plan Screen Action to inspect the proposed steps.", "max-height:260px;overflow:auto;padding:10px;border-radius:8px;background:#020617;border:1px solid #1e293b;color:#cbd5e1;font-size:11px;white-space:pre-wrap;margin:0");
           const runPlan = async (goalTxt) => {
             outPre.textContent = "Evaluating Meta-Valve + viewport coordinates...";
             try {
@@ -6501,17 +6711,15 @@
             inp.value = "Click through the Cloudflare Turnstile CAPTCHA box saying Verify you are human automatically.";
             runPlan(inp.value);
           };
-          const bLiveDesk = mkEl("button", "Launch Live Cloud Desktop Stream (Pixel-by-Pixel Unity Eye)", "padding:7px 12px;border-radius:8px;border:1px solid #4ade80;background:rgba(34,197,94,0.26);color:#dcfce7;font-size:12px;font-weight:700;cursor:pointer");
+          const bLiveDesk = mkEl("button", "Open desktop simulation", "padding:7px 12px;border-radius:8px;border:1px solid #4ade80;background:rgba(34,197,94,0.26);color:#dcfce7;font-size:12px;font-weight:700;cursor:pointer");
           bLiveDesk.onclick = () => { closeV5eModal(); openCloudDesktopStreamStage("ubuntu"); };
           btnRow.append(bPlan, bCaptcha, bLiveDesk);
           v5eBody.append(stBox, inp, btnRow, outPre);
           try {
-            const sr = await fetch(api("/api/fwsp_os/computer_use/status"), { cache: "no-store" });
-            const sd = await sr.json();
-            stBox.textContent = "STATUS: " + String(sd.status || "ACTIVE")
-              + " · 12 Actions · Distilled Capsule: " + String(sd.distilled_skill_capsule_id || "helm_g1_coding_and_computer_use_v2")
-              + " · Plans: " + String(sd.plans_created ?? 0) + " · Blocked: " + String(sd.plans_blocked ?? 0)
-              + " · 5_MIND Locked · 0 CAPTCHA Bypass";
+            const sd = await panelJson("/api/fwsp_os/computer_use/status");
+            stBox.textContent = String(sd.status || "Status unavailable") + " · " + String(sd.source || "Unknown source")
+              + " · " + String(sd.action_count ?? "—") + " actions"
+              + " · Plans: " + String(sd.plans_created ?? "—") + " · Blocked: " + String(sd.plans_blocked ?? "—");
           } catch (e) {
             stBox.textContent = "Computer-Use status error: " + String(e);
           }
@@ -6624,7 +6832,7 @@
           title: title,
           category: cat,
           restore: () => openHelmOrbGallery(),
-          close: () => { const g = document.getElementById("galOverlay"); if (g) g.style.display = "none"; },
+          close: () => { byId("btnCloseGal").click(); },
         });
         return;
       }
@@ -6639,39 +6847,40 @@
         });
         return;
       }
-      if (lt === "fwsp_media" || lt === "vault_media") {
-        if (item.stream_url) {
-          openMediaStreamStage(title, item.kind || "video", item.stream_url, item.subtitle || "");
-          return;
-        }
+      if (lt === "vault_file" && item.item_id) {
+        const link = vaultDownloadLink(item);
+        if (link) link.click();
+        else showShelfError("No download available for " + title);
+        return;
+      }
+      if (lt === "fwsp_media" || lt === "vault_media" || (lt === "fwsp_asset" && item.kind === "picture")) {
+        const src = item.stream_url || (item.asset_id && "/api/fwsp_os/stream/" + encodeURIComponent(item.asset_id));
+        if (src) openMediaStreamStage(title, item.kind || "video", src, item.subtitle || "");
+        else showShelfError("No media source available for " + title);
+        return;
       }
       if (lt === "fwsp_asset" && item.asset_id) {
         try {
-          const resp = await fetch(api("/api/fwsp_os/spinup/" + encodeURIComponent(item.asset_id)), { cache: "no-store" });
-          const d = await resp.json();
-          if (d && d.ok && d.html) {
-            openLiveGeneratedAppOnStage(title, String(d.html));
-            return;
-          }
-          if (d && d.ok && d.stream_url) {
-            openMediaStreamStage(title, item.kind || "video", String(d.stream_url), item.subtitle || "");
-            return;
-          }
-        } catch (_) {}
+          const d = await panelJson("/api/fwsp_os/spinup/" + encodeURIComponent(item.asset_id));
+          if (d.html) openLiveGeneratedAppOnStage(title, String(d.html));
+          else if (d.stream_url) openMediaStreamStage(title, item.kind || "video", String(d.stream_url), item.subtitle || "");
+          else throw new Error("App content missing");
+        } catch (err) {
+          showShelfError(title + " · " + err.message);
+        }
+        return;
       }
       if (lt === "neural_voice" || lt === "voice_switch") {
-        if (item.voice_key) applyNeuralVoiceSwitch(item.voice_key, title);
-        if (item.stream_url) {
-          playUnlockedVoiceSrc(api(item.stream_url));
-        }
+        if (!applyNeuralVoiceSwitch({ voice: item.voice_key, label: title })) return;
+        if (item.stream_url) playUnlockedVoiceSrc(api(item.stream_url));
         registerOpenApp({
           id: item.id,
           title: title,
           category: cat,
-          restore: () => { if (item.voice_key) applyNeuralVoiceSwitch(item.voice_key, title); },
+          restore: () => { if (item.voice_key) applyNeuralVoiceSwitch({ voice: item.voice_key, label: title }); },
           close: () => stopOsAudio(),
         });
-        if (whisper) whisper.textContent = "Active neural voice switched to " + title + " (BF16).";
+        if (whisper) whisper.textContent = "Voice selected · " + title;
         return;
       }
       if (lt === "higher_self_live") {
@@ -6695,10 +6904,18 @@
           id: item.id,
           title: title,
           category: cat,
-          restore: () => { if (_osOrgDrawer) { _osOrgDrawer.classList.add("open"); refreshOsCognitiveOrgans(); } },
-          close: () => { if (_osOrgDrawer) _osOrgDrawer.classList.remove("open"); },
+          restore: () => {
+            _osOrgDrawer?.classList.add("open");
+            _osOrgPill?.classList.add("active");
+            refreshOsCognitiveOrgans();
+            refreshOsSleepAndHighGrade();
+          },
+          close: () => {
+            _osOrgDrawer?.classList.remove("open");
+            _osOrgPill?.classList.remove("active");
+          },
         });
-        if (whisper) whisper.textContent = "HELM 4B Lower Self (BF16 L4 GPU · 65,536 tokens · 6 live organs) active.";
+        if (whisper) whisper.textContent = "Checking system status…";
         return;
       }
       if (lt === "intent_prompt" && item.prompt) {
@@ -6714,30 +6931,19 @@
       }
       if (lt === "vault_app_stage" && item.item_id) {
         try {
-          const rr = await fetch(api("/api/fwsp_os/vault/action"), {
+          const rd = await panelJson("/api/fwsp_os/vault/action", {
             method: "POST",
-            headers: withOwner({ "Content-Type": "application/json" }),
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ action: "recall_vault_media", item_id: item.item_id }),
-          });
-          const rd = await rr.json();
-          if (rd && rd.ok && rd.data_b64) {
-            const binStr = atob(String(rd.data_b64));
-            const bytes = new Uint8Array(binStr.length);
-            for (let bi = 0; bi < binStr.length; bi++) bytes[bi] = binStr.charCodeAt(bi);
-            const htmlTxt = new TextDecoder("utf-8").decode(bytes);
-            const launchVault = () => openLiveGeneratedAppOnStage(title, htmlTxt, "untrusted_generated");
-            registerOpenApp({
-              id: "vault_app:" + item.item_id,
-              title: title,
-              badge: String(item.authorship_label || item.badge || "VAULT APP"),
-              restore: launchVault,
-              close: () => dissolveToCalm(),
-            });
-            launchVault();
-            return;
-          }
-        } catch (_) {}
-        await openLanternStudioOnStage({ item_id: item.item_id, title: title });
+          }, 45000);
+          if (!rd.data_b64) throw new Error("The vault returned no app content.");
+          const binStr = atob(String(rd.data_b64));
+          const bytes = new Uint8Array(binStr.length);
+          for (let bi = 0; bi < binStr.length; bi++) bytes[bi] = binStr.charCodeAt(bi);
+          openLiveGeneratedAppOnStage(title, new TextDecoder().decode(bytes), "untrusted_generated");
+        } catch (err) {
+          showShelfError(title + " · " + err.message);
+        }
         return;
       }
       if (lt === "vault_item" && item.item_id) {
@@ -6745,9 +6951,9 @@
         return;
       }
       const showDetailCard = () => {
-        openV5eCard(title, cat + " · " + String(item.badge || item.status || "VERIFIED"));
+        openV5eCard(title, [cat, item.badge || item.status].filter(Boolean).join(" · "));
         const p1 = mkEl("p", String(item.subtitle || ""), "margin:0 0 10px;color:#7dd3fc;font-size:13px;font-weight:600");
-        const p2 = mkEl("p", String(item.details || "Verified item inside HELM's native full-precision BF16 architecture."), "margin:0 0 14px;color:#cbd5e1;font-size:13px;line-height:1.55");
+        const p2 = mkEl("p", String(item.details || item.authorship_note || ""), "margin:0 0 14px;color:#cbd5e1;font-size:13px;line-height:1.55");
         v5eBody.append(p1, p2);
         const row = mkEl("div", "", "display:flex;gap:8px;flex-wrap:wrap");
         if (lt === "capsule_inspector") {
@@ -6785,6 +6991,8 @@
       if (!_shelfData || !_shelfCatTabs || !_shelfCardRail) return;
       const cats = Array.isArray(_shelfData.categories) ? _shelfData.categories : [];
 
+      clearShelfSelection();
+      const query = String(shelfSearch?.value || "").toLowerCase().trim();
       _shelfCatTabs.replaceChildren();
       const totalAll = cats.reduce((acc, c) => acc + (Array.isArray(c.items) ? c.items.length : 0), 0);
       const tabDefs = [{ id: "all", label: "All (" + String(totalAll) + ")" }].concat(
@@ -6794,9 +7002,12 @@
         const b = _mkOsEl("button", "shelf-cat-btn" + (_shelfActiveCat === td.id ? " active" : ""), td.label);
         b.type = "button";
         b.dataset.catId = td.id;
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-selected", String(_shelfActiveCat === td.id));
         b.addEventListener("click", () => {
           _shelfActiveCat = td.id;
           renderNeuralShelf();
+          _shelfCatTabs.querySelector(".active")?.focus();
         });
         _shelfCatTabs.appendChild(b);
       });
@@ -6813,11 +7024,11 @@
           _shelfCatTabs.insertAdjacentElement("afterend", provBar);
         }
         provBar.replaceChildren();
-        const provLabel = _mkOsEl("span", "", "Made By:");
+        const provLabel = _mkOsEl("span", "", "Creator");
         provLabel.style.cssText = "color:#94a3b8;font-weight:700;margin-right:2px;letter-spacing:.03em;";
         provBar.appendChild(provLabel);
         const provDefs = [
-          { key: "all", label: "All Authorship (" + String(totalAll) + ")", accent: "#38bdf8" },
+          { key: "all", label: "All creators (" + String(totalAll) + ")", accent: "#38bdf8" },
           { key: "solo_helm", label: "Solo HELM · 0 Edits (" + String(provCounts.solo_helm || 0) + ")", accent: "#10b981" },
           { key: "helm_cobuild", label: "HELM + Higher Self (" + String(provCounts.helm_cobuild || 0) + ")", accent: "#0ea5e9" },
           { key: "helm_runtime", label: "HELM Runtime Skills (" + String(provCounts.helm_runtime || 0) + ")", accent: "#14b8a6" },
@@ -6829,12 +7040,14 @@
           const pb = _mkOsEl("button", "shelf-cat-btn" + (isAct ? " active" : ""), pd.label);
           pb.type = "button";
           pb.dataset.provKey = pd.key;
+          pb.setAttribute("aria-pressed", String(isAct));
           pb.style.cssText = isAct
             ? "padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid " + pd.accent + ";box-shadow:inset 0 -2px 0 " + pd.accent + ";background:rgba(15,23,42,0.85);color:" + pd.accent + ";cursor:pointer;"
             : "padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.72);color:#cbd5e1;cursor:pointer;";
           pb.addEventListener("click", () => {
             _shelfActiveProv = pd.key;
             renderNeuralShelf();
+            provBar.querySelector(".active")?.focus();
           });
           provBar.appendChild(pb);
         });
@@ -6845,7 +7058,9 @@
         if (_shelfActiveCat === "all" || _shelfActiveCat === c.id) {
           (c.items || []).forEach((it) => {
             const pTier = String(it.authorship_tier || "os_engineered");
-            if (_shelfActiveProv === "all" || _shelfActiveProv === pTier) {
+            const matches = !query || [it.title, it.subtitle, it.badge, it.kind, it.authorship_label, c.label]
+              .join(" ").toLowerCase().includes(query);
+            if (matches && (_shelfActiveProv === "all" || _shelfActiveProv === pTier)) {
               visible.push({ item: it, catLabel: c.label, catId: c.id });
             }
           });
@@ -6860,10 +7075,27 @@
         os_engineered: "background:rgba(100,116,139,0.18);color:#cbd5e1;border:1px solid rgba(148,163,184,0.45);",
       };
 
+      if (_shelfStatusHint) {
+        const missing = _shelfData.unavailable_sources;
+        _shelfStatusHint.textContent = visible.length + " of " + totalAll + " items"
+          + (Array.isArray(missing) && missing.length ? " · Unavailable: " + missing.join(", ") : "");
+      }
       _shelfCardRail.replaceChildren();
+      _shelfCardRail.scrollLeft = 0;
+      if (!visible.length) {
+        const reset = _mkOsEl("button", "shelf-nav-btn", "Clear filters");
+        reset.type = "button";
+        reset.onclick = () => {
+          _shelfActiveCat = _shelfActiveProv = "all";
+          if (shelfSearch) shelfSearch.value = "";
+          renderNeuralShelf();
+          shelfSearch?.focus();
+        };
+        _shelfCardRail.append(_mkOsEl("div", "shelf-empty", "No matching items."), reset);
+      }
       visible.forEach(({ item, catLabel, catId }) => {
         const card = document.createElement("div");
-        card.className = "shelf-card" + (_shelfSelectedItem && _shelfSelectedItem.item.id === item.id ? " selected" : "");
+        card.className = "shelf-card";
         card.dataset.itemId = String(item.id || "");
         card.dataset.catId = String(catId || "");
         const pTier = String(item.authorship_tier || "os_engineered");
@@ -6871,8 +7103,8 @@
         const pNote = String(item.authorship_note || "");
         card.dataset.authorshipTier = pTier;
         if (pNote) card.title = pLabel + " — " + pNote;
-        card.setAttribute("tabindex", "0");
-        card.setAttribute("role", "button");
+        card.setAttribute("role", "group");
+        card.setAttribute("aria-label", String(item.title || "Shelf item"));
 
         const top = _mkOsEl("div", "shelf-card-top");
         const cEl = _mkOsEl("span", "shelf-card-cat", catLabel);
@@ -6880,7 +7112,7 @@
           catId === "higher_selves" ? "shelf-card-badge purple"
           : (catId === "quiet_slot_capsules" ? "shelf-card-badge green"
           : (String(item.status || "").includes("PHASE") ? "shelf-card-badge amber" : "shelf-card-badge"));
-        const bEl = _mkOsEl("span", badgeCls, String(item.badge || item.status || "LIVE"));
+        const bEl = _mkOsEl("span", badgeCls, String(item.badge || item.status || ""));
         top.append(cEl, bEl);
 
         const provWrap = document.createElement("div");
@@ -6893,46 +7125,54 @@
         const titleEl = _mkOsEl("div", "shelf-card-title", String(item.title || "Item"));
         const subEl = _mkOsEl("div", "shelf-card-sub", String(item.subtitle || ""));
         const foot = _mkOsEl("div", "shelf-card-foot");
-        foot.append(
-          _mkOsEl("span", "", "Double-tap to launch"),
-          _mkOsEl("span", "", "▶")
-        );
-
+        const action = item.launch_type === "vault_file" ? "Download" : "Open";
+        const launch = _mkOsEl("button", "shelf-nav-btn", action);
+        launch.type = "button";
+        launch.setAttribute("aria-label", action + " " + titleEl.textContent);
+        launch.onclick = (ev) => {
+          ev.stopPropagation();
+          launchShelfItem(item, catLabel);
+        };
+        foot.append(launch);
         card.append(top, provWrap, titleEl, subEl, foot);
 
-        card.addEventListener("click", () => {
-          const now = Date.now();
-          if (_lastCardTapId === item.id && (now - _lastCardTapTs) < 380) {
-            _lastCardTapId = "";
-            _lastCardTapTs = 0;
-            launchShelfItem(item, catLabel);
-            return;
-          }
-          _lastCardTapId = item.id;
-          _lastCardTapTs = now;
-          _shelfSelectedItem = { item, catLabel };
+        const select = () => {
           if (_shelfMetaText) _shelfMetaText.textContent = "[" + String(item.authorship_label || catLabel) + "] " + item.title + " — " + (item.authorship_note || item.subtitle || "");
           if (_shelfLaunchSelBtn) {
             _shelfLaunchSelBtn.style.display = "inline-block";
+            _shelfLaunchSelBtn.textContent = action + " selected";
             _shelfLaunchSelBtn.onclick = () => launchShelfItem(item, catLabel);
           }
           _shelfCardRail.querySelectorAll(".shelf-card.selected").forEach((el) => el.classList.remove("selected"));
           card.classList.add("selected");
-        });
+        };
+        launch.onfocus = select;
+        card.addEventListener("click", () => launch.focus());
         card.addEventListener("dblclick", (ev) => {
           ev.preventDefault();
           launchShelfItem(item, catLabel);
         });
-        card.addEventListener("keydown", (ev) => {
-          if (ev.key === "Enter" || ev.key === " ") {
-            ev.preventDefault();
-            launchShelfItem(item, catLabel);
-          }
+        launch.addEventListener("keydown", (ev) => {
+          const target = {
+            ArrowLeft: card.previousElementSibling, ArrowRight: card.nextElementSibling,
+            Home: _shelfCardRail.firstElementChild, End: _shelfCardRail.lastElementChild,
+          }[ev.key];
+          if (!target) return;
+          ev.preventDefault();
+          target.querySelector("button")?.focus();
         });
         _shelfCardRail.appendChild(card);
       });
     }
 
+    if (shelfSearch) {
+      shelfSearch.addEventListener("input", renderNeuralShelf);
+      shelfSearch.addEventListener("keydown", (ev) => {
+        if (ev.isComposing || !["Enter", "ArrowDown"].includes(ev.key)) return;
+        ev.preventDefault();
+        _shelfCardRail?.querySelector(".shelf-card button")?.focus();
+      });
+    }
     if (_osShelfPill) {
       _osShelfPill.addEventListener("click", () => {
         if (_shelfDrawer && _shelfDrawer.classList.contains("open")) {
@@ -6943,7 +7183,7 @@
       });
     }
     if (_shelfCloseBtn) _shelfCloseBtn.addEventListener("click", closeNeuralShelf);
-    if (_shelfRefreshBtn) _shelfRefreshBtn.addEventListener("click", () => loadNeuralShelf(true));
+    if (_shelfRefreshBtn) _shelfRefreshBtn.addEventListener("click", () => loadNeuralShelf());
     if (_shelfPrevBtn && _shelfCardRail) _shelfPrevBtn.addEventListener("click", () => _shelfCardRail.scrollBy({ left: -480, behavior: "smooth" }));
     if (_shelfNextBtn && _shelfCardRail) _shelfNextBtn.addEventListener("click", () => _shelfCardRail.scrollBy({ left: 480, behavior: "smooth" }));
     if (_shelfCardRail) {
@@ -7016,7 +7256,277 @@
     }
     window.__helmGitHub = { open: openGitHubLanternModal };
 
-    window.__helmShelf = { open: openNeuralShelf, close: closeNeuralShelf, reload: () => loadNeuralShelf(true) };
+    window.__helmShelf = { open: openNeuralShelf, close: closeNeuralShelf, reload: () => loadNeuralShelf() };
+    // The light field is drawn once per size. Only the existing orb needs a frame loop.
+    const field = document.getElementById("lightField");
+    function paintLightField() {
+      const w = field.clientWidth, h = field.clientHeight;
+      if (!w || !h) return;
+      const ctx = field.getContext("2d");
+      if (!ctx) return;
+      const scale = Math.min(window.devicePixelRatio || 1, 1.6);
+      field.width = Math.ceil(w * scale);
+      field.height = Math.ceil(h * scale);
+      ctx.scale(scale, scale);
+      let seed = 1049;
+      const rand = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+      function star(x, y, radius, alpha, color) {
+        ctx.fillStyle = color;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = 0; i < w * h / 1220; i++) {
+        const x = rand() * w, y = rand() * h;
+        const r = .24 + rand() ** 4 * .88;
+        const a = (.14 + rand() * .57) * Math.min(1, Math.abs(x / w - .5) * 7);
+        star(x, y, r, a, "#bdd7ff");
+        if (r > 1) star(x, y, 3.4, a * .09, "#8fb9ff");
+      }
+      // Two asymmetric fans of fine threads meet at the existing orb.
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(w / 2,h * .5);
+        ctx.scale(side,1);
+        const span = w / 2;
+        const colors = side < 0 ? ["#9deaff","#4db7ff","#4572ff"] : ["#cbd0ff","#9875ff","#d280fa"];
+        const pathY = (x,t) => {
+          const z = x / span;
+          const bend = side < 0 ? .10 : -.13;
+          return h * (.044 + Math.sin(z * 6.8 - .84) * bend * z
+            + (.06 + .32 * z) * (t - .5) * Math.sin(5.5 * z + side * .77)
+            + z * .039 * Math.sin(t * 4.6 + z * 5.8 + side));
+        };
+        const gradient = ctx.createLinearGradient(0,0,span,0);
+        gradient.addColorStop(0,colors[0]+"00");
+        gradient.addColorStop(.22,colors[0]+"a0");
+        gradient.addColorStop(.58,colors[1]);
+        gradient.addColorStop(1,colors[2]+"78");
+        ctx.strokeStyle = gradient;
+        for (let i = 0; i < 72; i++) {
+          const t = i / 71;
+          ctx.beginPath();
+          for (let x = 0; x <= span+4; x += 4) ctx.lineTo(x, pathY(x,t));
+          ctx.globalAlpha = i % 18 === 0 ? .43 : .09 + .10 * Math.sin(t*Math.PI);
+          ctx.lineWidth = i % 18 === 0 ? .95 : .58;
+          ctx.stroke();
+          if (i % 6 === 0) {
+            ctx.lineWidth = 13;
+            ctx.globalAlpha = .028;
+            ctx.stroke();
+          }
+        }
+        for (let i=0; i < span * 2.4; ++i) {
+          const x = span * rand();
+          const y = pathY(x,rand()) + (rand()-.5) * h * .46 * rand() ** 2;
+          star(x,y,.22+rand()**4*.94,rand()*.72*Math.min(1,x/span*4),colors[i%3]);
+        }
+        ctx.restore();
+      }
+    }
+    if (typeof ResizeObserver === "function") {
+      const fieldObserver = new ResizeObserver(paintLightField);
+      fieldObserver.observe(field);
+    } else paintLightField();
+
+    const byId = (id) => document.getElementById(id);
+    const mobile = window.matchMedia("(max-width:840px)");
+    const nav = byId("topLeftBrandZone");
+    const send = byId("cmdGo");
+    let noticeTimer;
+    function notifyWorkspace(text) {
+      const el = byId("workspaceNotice");
+      el.textContent = text;
+      el.hidden = false;
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => { el.hidden = true; }, 5200);
+    }
+    function showNavigation(show) {
+      if (show) toggleFocusMode(false);
+      document.body.classList.toggle("nav-open", mobile.matches && show);
+      document.body.classList.toggle("rail-hidden", !mobile.matches && !show);
+      if (mobile.matches) {
+        byId("navToggle").setAttribute("aria-expanded", String(show));
+        if (show) byId("navClose").focus();
+      }
+    }
+    function toggleFocusMode(on) {
+      document.body.classList.toggle("focus-mode",on);
+      byId("focusMode").setAttribute("aria-pressed",String(on));
+    }
+    byId("focusMode").onclick = () => toggleFocusMode(!document.body.classList.contains("focus-mode"));
+    byId("navClose").onclick = byId("navShade").onclick = () => { showNavigation(false); byId("navToggle").focus(); };
+    byId("navToggle").onclick = () => showNavigation(true);
+    mobile.addEventListener("change", () => showNavigation(!mobile.matches));
+    nav.addEventListener("click", e => {
+      if (mobile.matches && e.target.closest(".nav-item")) showNavigation(false);
+    });
+    byId("chatHome").onclick = () => cmdInput.focus();
+    byId("appManager").onclick = () => setBubbleExpanded(!_bubbleExpanded);
+    byId("closeOrgans").onclick = () => _osOrgPill.click();
+    byId("buildShortcut").onclick = () => {
+      if (!cmdInput.value) cmdInput.value = "Build an app that ";
+      cmdInput.focus();
+      fitComposer();
+    };
+    byId("searchShortcut").onclick = () => _osBrowserPill.click();
+    byId("planShortcut").onclick = () => openOptimalOrchestratorModal();
+    const openBadge = byId("helmBubbleCountBadge");
+    const syncTotal = () => { byId("openTotal").textContent = Number(openBadge.textContent) ? openBadge.textContent : ""; };
+    new MutationObserver(syncTotal).observe(openBadge, { childList:true });
+    syncTotal();
+
+    // Keep the most recent conversations in this tab only. Never persist executable HTML.
+    const recentKey = "helm_os_previous_chats";
+    let recentChats = [];
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(recentKey) || "[]");
+      if (Array.isArray(saved)) recentChats = saved.filter(c => Array.isArray(c) && c[0]?.user).slice(0, 6);
+    } catch (_) { /* session storage may be disabled */ }
+    function drawHistory() {
+      byId("historyGroup").hidden = !recentChats.length;
+      const list = byId("chatHistory");
+      list.replaceChildren();
+      recentChats.forEach((chat,index) => {
+        const button = document.createElement("button");
+        button.className = "nav-item";
+        button.textContent = chat[0].user;
+        button.title = chat[0].user;
+        button.onclick = () => switchChat(index);
+        list.appendChild(button);
+      });
+    }
+    function switchChat(index) {
+      if (chatPending || uploadsPending) return notifyWorkspace("Wait for this request to finish before changing chats.");
+      stopOsAudio();
+      clearWebResultsBox();
+      const next = index == null ? [] : recentChats.splice(index,1)[0];
+      const previous = txTurns.filter(t => t.helm && !t.failed && !_isErrorReplyText(t.helm))
+        .map(t => ({user:t.user, helm:t.helm, card:t.card ? {...t.card, lantern_report:null} : null}));
+      if (previous.length) recentChats.unshift(previous);
+      recentChats = recentChats.slice(0,6);
+      try { sessionStorage.setItem(recentKey, JSON.stringify(recentChats)); } catch (_) { /* use memory */ }
+      txTurns = next;
+      osChatHistory = [];
+      for (const turn of txTurns.slice(-12)) {
+        osChatHistory.push({role:"user",content:clipText(turn.user,1400)}, {role:"assistant",content:clipText(turn.helm,1400)});
+      }
+      renderAllTranscriptTurns();
+      persistConversationTurns();
+      updateTranscriptVisibility();
+      drawHistory();
+      cmdInput.focus();
+    }
+    byId("newChat").onclick = () => switchChat(null);
+    drawHistory();
+    updateTranscriptVisibility();
+
+    function fitComposer() {
+      cmdInput.style.height = "auto";
+      cmdInput.style.height = cmdInput.scrollHeight + "px";
+      const count = byId("charCount");
+      count.hidden = cmdInput.value.length < 3700;
+      count.textContent = cmdInput.value.length + " / " + cmdInput.maxLength;
+    }
+    cmdInput.addEventListener("input", fitComposer);
+    cmdInput.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        if (!chatPending) drawer.requestSubmit();
+      }
+    });
+
+    // Probe a read-only capability, since public /studio/status deliberately reports disconnected.
+    const connection = byId("connection");
+    let checking = false;
+    function setConnection(state, label) {
+      connection.dataset.state = state;
+      byId("connectionState").textContent = label;
+      connection.title = (state === "live" ? "HELM reached the live GPU." : "Live GPU connection unconfirmed.") + " Click to check again.";
+      connection.setAttribute("aria-label",label + ". " + connection.title);
+    }
+    async function probeConnection() {
+      if (checking || document.hidden) return;
+      checking = true;
+      try {
+        if (!navigator.onLine) throw new Error("Offline");
+        const result = await panelJson("/api/studio/cognitive_organs",{},17000);
+        if (!navigator.onLine) setConnection("down","Offline");
+        else if (result.ok && result.source === "live_gpu" && result.cjt_ctt && result.valve_guards) setConnection("live","Connected");
+        else setConnection("limited","Limited");
+      } catch (_) {
+        setConnection("down", navigator.onLine ? "Retry connection" : "Offline");
+      } finally { checking = false; }
+    }
+    connection.onclick = () => {
+      setConnection("checking","Checking…");
+      probeConnection();
+    };
+    window.addEventListener("offline", () => setConnection("down","Offline"));
+    window.addEventListener("online", probeConnection);
+    document.addEventListener("visibilitychange",probeConnection);
+    setInterval(() => { if (!_osOrgDrawer.classList.contains("open")) probeConnection(); },90000);
+    probeConnection();
+
+    // Keep keyboard focus inside the frontmost surface and restore it on close.
+    const panels = [v5eModal, imgOverlay, nvModal, _shelfDrawer, _osOrgDrawer, syncCard, higherCard, byId("helmBubblePanel")];
+    const closers = [v5eClose, imgCloseBtn, byId("btnCloseNvModal"), _shelfCloseBtn, byId("closeOrgans"), byId("btnCloseSync"), byId("hcClose"), byId("hbCollapseBtn")];
+    let frontPanel = null;
+    let previousFocus = null;
+    function syncPanels() {
+      const next = panels.find(p => p.classList.contains("open")) || null;
+      if (frontPanel === next) return;
+      if (frontPanel) frontPanel.removeAttribute("aria-modal");
+      if (!frontPanel && next) previousFocus = document.activeElement;
+      frontPanel = next;
+      if (next) {
+        const isBubble = next.id === "helmBubblePanel";
+        if (!isBubble) {
+          next.setAttribute("role","dialog");
+          next.setAttribute("aria-modal","true");
+          if (_bubbleExpanded) setBubbleExpanded(false);
+        }
+        if (!next.contains(document.activeElement)) closers[panels.indexOf(next)]?.focus({preventScroll:true});
+        next.scrollTop = 0;
+      } else {
+        if (previousFocus && previousFocus !== document.body && previousFocus.offsetWidth) previousFocus.focus({preventScroll:true});
+        else if (mobile.matches) byId("navToggle").focus({preventScroll:true});
+      }
+    }
+    function closeFrontPanel() {
+      if (frontPanel) closers[panels.indexOf(frontPanel)]?.click();
+    }
+    const panelObserver = new MutationObserver(syncPanels);
+    panels.forEach(panel => panelObserver.observe(panel,{attributes:true,attributeFilter:["class"]}));
+    v5eBackdrop.onclick = () => { if (!helmDeviceLocked) closeFrontPanel(); };
+    document.addEventListener("keydown", e => {
+      if (e.defaultPrevented || e.isComposing) return;
+      const insideNav = document.body.classList.contains("nav-open");
+      const focusRoot = frontPanel || (insideNav ? nav : null);
+      if (e.key === "Escape") {
+        if (frontPanel) closeFrontPanel();
+        else if (galOverlay.style.display === "flex") byId("btnCloseGal").click();
+        else if (insideNav) byId("navClose").click();
+        else if (stage.classList.contains("open")) dissolveToCalm();
+        else if (document.body.classList.contains("focus-mode")) toggleFocusMode(false);
+        else if (voicePlayback) stopOsAudio();
+        else if (document.activeElement === cmdInput) cmdInput.blur();
+      } else if (e.key === "Tab" && focusRoot) {
+        const nodes = Array.from(focusRoot.querySelectorAll("a[href],button,input,textarea,select,[tabindex='0']")).filter(n => n.offsetWidth && !n.disabled);
+        const first = nodes[0], last = nodes[nodes.length-1];
+        if (first && ((!focusRoot.contains(document.activeElement)) || (e.shiftKey ? first : last) === document.activeElement)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+      } else if (e.key === "/" && !focusRoot && !stage.classList.contains("open") && !e.ctrlKey && !e.metaKey &&
+                 !e.target.closest("input,textarea,select,[contenteditable]")) {
+        e.preventDefault();
+        cmdInput.focus();
+      }
+    });
+
+
     window.__helmBubble = {
       expand: () => setBubbleExpanded(true),
       collapse: () => setBubbleExpanded(false),
