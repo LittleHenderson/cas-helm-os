@@ -1282,7 +1282,7 @@ def create_app(
         if request.method.upper() not in ("POST", "PUT", "DELETE", "PATCH"):
             return
         cl = request.headers.get("content-length")
-        max_b = 6_291_456 if ((request.url.path or "") == "/api/fwsp_os/vault/action" and _is_owner_request(request)) else 131_072
+        max_b = 6_291_456 if ((request.url.path or "") in ("/api/fwsp_os/vault/action", "/api/fwsp_os/vault/multipart/chunk") and (_is_owner_request(request) or _unfettered_access_enabled())) else 131_072
         if cl and cl.isdigit() and int(cl) > max_b:
             raise HTTPException(status_code=413, detail=f"Payload exceeds {max_b // 1024} KB public sandbox limit.")
 
@@ -5783,7 +5783,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         "total_bytes": total_bytes,
                         "resolution": str(body.get("resolution") or ""),
                     },
-                    25.0,
+                    timeout=25.0,
                 )
                 if isinstance(gw_mpu, dict) and gw_mpu.get("ok"):
                     return JSONResponse(gw_mpu, headers={"Cache-Control": "no-store"})
@@ -5847,7 +5847,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 "session_id": str(body.get("session_id") or body.get("upload_id") or ""),
                 "data_b64": str(body.get("data_b64") or ""),
             },
-            45.0,
+            timeout=45.0,
         )
         return JSONResponse(res if isinstance(res, dict) else {"ok": False, "error": "GPU chunk proxy failed"}, headers={"Cache-Control": "no-store"})
 
@@ -5871,7 +5871,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 "sha256": str(body.get("sha256") or ""),
                 "caption": str(body.get("caption") or ""),
             },
-            60.0,
+            timeout=60.0,
         )
         return JSONResponse(res if isinstance(res, dict) else {"ok": False, "error": "GPU complete proxy failed"}, headers={"Cache-Control": "no-store"})
 
@@ -5885,7 +5885,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         if gw_url and gw_tok:
             try:
                 gw_r = await _aio_cu.to_thread(
-                    _coalesced_owner_gateway_status, "computer_use_status", "computer_use_status", 8.0, 10.0
+                    _coalesced_owner_gateway_status, "computer_use_status", "computer_use_status", timeout=8.0, ttl=10.0
                 )
                 if isinstance(gw_r, dict) and isinstance(gw_r.get("status"), dict):
                     return JSONResponse({"ok": True, "source": "live_gpu", **gw_r["status"]}, headers={"Cache-Control": "no-store"})
@@ -5913,7 +5913,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         "viewport_h": int(body.get("viewport_h") or 800),
                         "steps": body.get("steps") if isinstance(body.get("steps"), list) else None,
                     },
-                    15.0,
+                    timeout=15.0,
                 )
                 if isinstance(gw_r, dict) and "meta_valve" in gw_r:
                     return JSONResponse({"source": "live_gpu", **gw_r}, headers={"Cache-Control": "no-store"})
@@ -5950,7 +5950,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         if gw_url and gw_tok:
             try:
                 gw_r = await _aio_tm.to_thread(
-                    _coalesced_owner_gateway_status, "teams_status", "teams_status", 8.0, 10.0
+                    _coalesced_owner_gateway_status, "teams_status", "teams_status", timeout=8.0, ttl=10.0
                 )
                 if isinstance(gw_r, dict) and isinstance(gw_r.get("status"), dict):
                     return JSONResponse({"ok": True, "source": "live_gpu", **gw_r["status"]}, headers={"Cache-Control": "no-store"})
@@ -5978,7 +5978,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         "language": str(body.get("language") or "html"),
                         "target_scope": str(body.get("target_scope") or "authorized_helm_artifact"),
                     },
-                    25.0,
+                    timeout=25.0,
                 )
                 if isinstance(gw_r, dict) and "grade" in gw_r:
                     return JSONResponse({"source": "live_gpu", **gw_r}, headers={"Cache-Control": "no-store"})
@@ -6012,7 +6012,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         "language": str(body.get("language") or "html"),
                         "target_scope": str(body.get("target_scope") or "authorized_helm_artifact"),
                     },
-                    30.0,
+                    timeout=30.0,
                 )
                 if isinstance(gw_r, dict) and "closed_loop_passed" in gw_r:
                     return JSONResponse({"source": "live_gpu", **gw_r}, headers={"Cache-Control": "no-store"})
@@ -6083,6 +6083,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         body = await request.json()
         prompt = str(body.get("prompt") or "")[:2000]
         top_k = max(1, min(5, int(body.get("top_k") or 1)))
+        forced_id = str(body.get("forced_expert_id") or body.get("force_expert_id") or "").strip()[:16] or None
         gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
         gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
 
@@ -6092,7 +6093,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                     gr = _get_opt1_orch()._post_json(
                         f"{gw_url}/vault_action",
                         gw_tok,
-                        {"action": "moe_route", "prompt": prompt, "top_k": top_k},
+                        {"action": "moe_route", "prompt": prompt, "top_k": top_k, "forced_expert_id": forced_id},
                         timeout=12.0,
                     )
                     if isinstance(gr, dict) and gr.get("ok") and isinstance(gr.get("route"), dict):
