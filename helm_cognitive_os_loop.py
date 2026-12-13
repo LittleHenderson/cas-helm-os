@@ -2561,6 +2561,12 @@ class HelmCognitiveOSLoop:
                 "vault_npz_bytes": int(st.get("vault_npz_bytes", 0)),
                 "bank_hydrated_from_s3": bool(st.get("bank_hydrated_from_s3", False)),
                 "permanent_on_reboot": bool(st.get("permanent_on_reboot", False)),
+                "active_lora_hook_mounted": bool(st.get("active_lora_hook_mounted", False)),
+                "active_lora_expert_id": str(st.get("active_lora_expert_id") or "none"),
+                "active_lora_layer_idx": int(st.get("active_lora_layer_idx", -1)),
+                "active_lora_vram_bytes": int(st.get("active_lora_vram_bytes", 0)),
+                "active_lora_mount_ms": float(st.get("active_lora_mount_ms", 0.0)),
+                "active_lora_forward_calls": int(st.get("active_lora_forward_calls", 0)),
                 "law7c_interference": 0.0,
             }
         except Exception:

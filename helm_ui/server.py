@@ -5638,8 +5638,31 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
         gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
 
+        range_hdr_pre = (request.headers.get("range") or request.headers.get("Range") or "").strip()
+
         def _recall() -> Dict[str, Any]:
             if gw_url and gw_tok:
+                # Try S3 lossless HTTP 206 range first for large multi-GB movies/books/whole files
+                if clean_id.startswith("vault_s3_"):
+                    try:
+                        _r_start = 0
+                        _r_end = None
+                        if range_hdr_pre.lower().startswith("bytes="):
+                            _rp = range_hdr_pre[6:].split(",", 1)[0].strip().split("-", 1)
+                            if len(_rp) == 2 and _rp[0]:
+                                _r_start = max(0, int(_rp[0]))
+                                _r_end = int(_rp[1]) if _rp[1] else None
+                        gw_s3 = _get_opt1_orch()._post_json(
+                            f"{gw_url}/vault_action",
+                            gw_tok,
+                            {"action": "vault_stream_s3_range", "item_id": clean_id, "start": _r_start, "end": _r_end},
+                            timeout=45.0,
+                            max_bytes=8_388_608,
+                        )
+                        if isinstance(gw_s3, dict) and gw_s3.get("ok") and gw_s3.get("data_b64"):
+                            return {**gw_s3, "_s3_pre_sliced": True}
+                    except Exception as _s3_exc:
+                        _ = type(_s3_exc).__name__
                 try:
                     gw_res = _get_opt1_orch()._post_json(
                         f"{gw_url}/vault_action",
@@ -5685,6 +5708,14 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         from fastapi.responses import Response as _FastAPIResponse
         total_len = len(raw_bytes)
         hdrs["Accept-Ranges"] = "bytes"
+        if res.get("_s3_pre_sliced"):
+            _s_start = int(res.get("start") or 0)
+            _s_end = int(res.get("end") or (len(raw_bytes) - 1))
+            _s_tot = max(len(raw_bytes), int(res.get("total_bytes") or len(raw_bytes)))
+            hdrs["X-HELM-Storage"] = "s3_lossless_206"
+            hdrs["Content-Range"] = f"bytes {_s_start}-{_s_end}/{_s_tot}"
+            hdrs["Content-Length"] = str(len(raw_bytes))
+            return _FastAPIResponse(content=raw_bytes, status_code=206, media_type=mime, headers=hdrs)
         range_hdr = (request.headers.get("range") or request.headers.get("Range") or "").strip()
         if range_hdr.lower().startswith("bytes="):
             spec = range_hdr[6:].split(",", 1)[0].strip()
@@ -5735,6 +5766,30 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         part_count = max(1, (total_bytes + part_size - 1) // part_size)
         if part_count > 10000:
             return JSONResponse({"ok": False, "error": "Exceeds S3 10,000-part limit."}, status_code=400)
+        # Proxy live GPU S3 multipart session FIRST (GPU holds live S3 IAM credentials for multi-GB 1080p/4K/8K/books/whole files!)
+        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
+        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+        if gw_url and gw_tok:
+            try:
+                import asyncio as _aio_m
+                gw_mpu = await _aio_m.to_thread(
+                    _get_opt1_orch()._post_json,
+                    f"{gw_url}/vault_action",
+                    gw_tok,
+                    {
+                        "action": "vault_multipart_init",
+                        "filename": filename,
+                        "mime_type": mime_type,
+                        "total_bytes": total_bytes,
+                        "resolution": str(body.get("resolution") or ""),
+                    },
+                    25.0,
+                )
+                if isinstance(gw_mpu, dict) and gw_mpu.get("ok"):
+                    return JSONResponse(gw_mpu, headers={"Cache-Control": "no-store"})
+            except Exception as _gwm_exc:
+                _ = type(_gwm_exc).__name__
+
         bucket = os.environ.get("HELM_VAULT_S3_BUCKET", "helm-opt1-autowake-assets-807562639912-usw2").strip()
         s3_key = f"vault_4k_masters/{_sec.token_hex(8)}_{safe_fn}"
         # Generate presigned part URLs if boto3 & AWS creds exist; otherwise return deterministic dry-run plan
@@ -5774,19 +5829,283 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 "lossless_policy": "HTTP_206_BYTE_RANGE_ZERO_DIFFUSION",
             }, headers={"Cache-Control": "no-store"})
 
+    @app.post("/api/fwsp_os/vault/multipart/chunk", dependencies=[Depends(_require_owner_auth)])
+    async def api_fwsp_os_vault_multipart_chunk(request: Request):
+        """Stream a <= 2 MiB chunk of any picture, 1080p/4K/8K movie, book, doc, or whole file through live GPU to S3."""
+        import asyncio as _aio_c
+        body = await request.json()
+        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
+        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+        if not (gw_url and gw_tok):
+            return JSONResponse({"ok": False, "error": "Live GPU S3 upload bridge unavailable in standby mode."}, status_code=503)
+        res = await _aio_c.to_thread(
+            _get_opt1_orch()._post_json,
+            f"{gw_url}/vault_action",
+            gw_tok,
+            {
+                "action": "vault_multipart_chunk",
+                "session_id": str(body.get("session_id") or body.get("upload_id") or ""),
+                "data_b64": str(body.get("data_b64") or ""),
+            },
+            45.0,
+        )
+        return JSONResponse(res if isinstance(res, dict) else {"ok": False, "error": "GPU chunk proxy failed"}, headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/fwsp_os/vault/multipart/complete", dependencies=[Depends(_require_owner_auth)])
+    async def api_fwsp_os_vault_multipart_complete(request: Request):
+        """Finalize lossless S3 upload and register permanent Vault Explorer item with clickable neural:// address."""
+        import asyncio as _aio_f
+        body = await request.json()
+        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
+        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+        if not (gw_url and gw_tok):
+            return JSONResponse({"ok": False, "error": "Live GPU S3 upload bridge unavailable in standby mode."}, status_code=503)
+        res = await _aio_f.to_thread(
+            _get_opt1_orch()._post_json,
+            f"{gw_url}/vault_action",
+            gw_tok,
+            {
+                "action": "vault_multipart_complete",
+                "session_id": str(body.get("session_id") or body.get("upload_id") or ""),
+                "title": str(body.get("title") or ""),
+                "sha256": str(body.get("sha256") or ""),
+                "caption": str(body.get("caption") or ""),
+            },
+            60.0,
+        )
+        return JSONResponse(res if isinstance(res, dict) else {"ok": False, "error": "GPU complete proxy failed"}, headers={"Cache-Control": "no-store"})
+
+    # --- Part 4: Full Screen Control / Computer Use Endpoints ---
+    @app.get("/api/fwsp_os/computer_use/status")
+    async def api_fwsp_os_computer_use_status():
+        import asyncio as _aio_cu
+        import helm_computer_use_agent as _CU_SRV
+        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
+        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+        if gw_url and gw_tok:
+            try:
+                gw_r = await _aio_cu.to_thread(
+                    _coalesced_owner_gateway_status, "computer_use_status", "computer_use_status", 8.0, 10.0
+                )
+                if isinstance(gw_r, dict) and isinstance(gw_r.get("status"), dict):
+                    return JSONResponse({"ok": True, "source": "live_gpu", **gw_r["status"]}, headers={"Cache-Control": "no-store"})
+            except Exception as _cue:
+                _ = type(_cue).__name__
+        return JSONResponse({"ok": True, "source": "local_app_runner", **_CU_SRV.get_computer_use_controller().status()}, headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/fwsp_os/computer_use/plan")
+    async def api_fwsp_os_computer_use_plan(request: Request):
+        import asyncio as _aio_cu
+        import helm_computer_use_agent as _CU_SRV
+        body = await request.json()
+        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
+        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+        if gw_url and gw_tok:
+            try:
+                gw_r = await _aio_cu.to_thread(
+                    _get_opt1_orch()._post_json,
+                    f"{gw_url}/vault_action",
+                    gw_tok,
+                    {
+                        "action": "computer_use_plan",
+                        "goal": str(body.get("goal") or ""),
+                        "viewport_w": int(body.get("viewport_w") or 1280),
+                        "viewport_h": int(body.get("viewport_h") or 800),
+                        "steps": body.get("steps") if isinstance(body.get("steps"), list) else None,
+                    },
+                    15.0,
+                )
+                if isinstance(gw_r, dict) and "meta_valve" in gw_r:
+                    return JSONResponse({"source": "live_gpu", **gw_r}, headers={"Cache-Control": "no-store"})
+            except Exception as _cue:
+                _ = type(_cue).__name__
+        res = _CU_SRV.get_computer_use_controller().plan_goal(
+            goal=str(body.get("goal") or ""),
+            viewport_w=int(body.get("viewport_w") or 1280),
+            viewport_h=int(body.get("viewport_h") or 800),
+            llm_steps=body.get("steps") if isinstance(body.get("steps"), list) else None,
+        )
+        return JSONResponse({"source": "local_app_runner", **res}, headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/fwsp_os/computer_use/verify")
+    async def api_fwsp_os_computer_use_verify(request: Request):
+        import helm_computer_use_agent as _CU_SRV
+        body = await request.json()
+        rcpt = _CU_SRV.get_computer_use_controller().verify_execution_receipt(
+            action=str(body.get("action_name") or body.get("action") or ""),
+            before_screen_sha256=str(body.get("before_screen_sha256") or ""),
+            after_screen_sha256=str(body.get("after_screen_sha256") or ""),
+            changed_pixel_ratio=body.get("changed_pixel_ratio"),
+            note=str(body.get("note") or ""),
+        )
+        return JSONResponse({"ok": True, "receipt": rcpt}, headers={"Cache-Control": "no-store"})
+
+    # --- Part 5: Full-Stack Red Team + Full-Stack Build/Execution Team + Lantern 0.11.0 ---
+    @app.get("/api/fwsp_os/teams/status")
+    async def api_fwsp_os_teams_status():
+        import asyncio as _aio_tm
+        import helm_redteam_and_build_teams as _RTB_SRV
+        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
+        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+        if gw_url and gw_tok:
+            try:
+                gw_r = await _aio_tm.to_thread(
+                    _coalesced_owner_gateway_status, "teams_status", "teams_status", 8.0, 10.0
+                )
+                if isinstance(gw_r, dict) and isinstance(gw_r.get("status"), dict):
+                    return JSONResponse({"ok": True, "source": "live_gpu", **gw_r["status"]}, headers={"Cache-Control": "no-store"})
+            except Exception as _tme:
+                _ = type(_tme).__name__
+        return JSONResponse({"ok": True, "source": "local_app_runner", **_RTB_SRV.get_redteam_and_build_orchestrator().status()}, headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/fwsp_os/teams/redteam")
+    async def api_fwsp_os_teams_redteam(request: Request):
+        import asyncio as _aio_tm
+        import helm_redteam_and_build_teams as _RTB_SRV
+        body = await request.json()
+        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
+        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+        if gw_url and gw_tok:
+            try:
+                gw_r = await _aio_tm.to_thread(
+                    _get_opt1_orch()._post_json,
+                    f"{gw_url}/vault_action",
+                    gw_tok,
+                    {
+                        "action": "teams_redteam",
+                        "code": str(body.get("code") or ""),
+                        "title": str(body.get("title") or "HELM Artifact"),
+                        "language": str(body.get("language") or "html"),
+                        "target_scope": str(body.get("target_scope") or "authorized_helm_artifact"),
+                    },
+                    25.0,
+                )
+                if isinstance(gw_r, dict) and "grade" in gw_r:
+                    return JSONResponse({"source": "live_gpu", **gw_r}, headers={"Cache-Control": "no-store"})
+            except Exception as _tme:
+                _ = type(_tme).__name__
+        res = _RTB_SRV.get_redteam_and_build_orchestrator().run_fullstack_redteam(
+            code=str(body.get("code") or ""),
+            title=str(body.get("title") or "HELM Artifact"),
+            language=str(body.get("language") or "html"),
+            target_scope=str(body.get("target_scope") or "authorized_helm_artifact"),
+        )
+        return JSONResponse({"source": "local_app_runner", **res}, headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/fwsp_os/teams/build_and_audit")
+    async def api_fwsp_os_teams_build_and_audit(request: Request):
+        import asyncio as _aio_tm
+        import helm_redteam_and_build_teams as _RTB_SRV
+        body = await request.json()
+        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
+        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+        if gw_url and gw_tok:
+            try:
+                gw_r = await _aio_tm.to_thread(
+                    _get_opt1_orch()._post_json,
+                    f"{gw_url}/vault_action",
+                    gw_tok,
+                    {
+                        "action": "teams_build_and_audit",
+                        "code": str(body.get("code") or ""),
+                        "title": str(body.get("title") or "HELM Artifact"),
+                        "language": str(body.get("language") or "html"),
+                        "target_scope": str(body.get("target_scope") or "authorized_helm_artifact"),
+                    },
+                    30.0,
+                )
+                if isinstance(gw_r, dict) and "closed_loop_passed" in gw_r:
+                    return JSONResponse({"source": "live_gpu", **gw_r}, headers={"Cache-Control": "no-store"})
+            except Exception as _tme:
+                _ = type(_tme).__name__
+        res = _RTB_SRV.get_redteam_and_build_orchestrator().remediate_code_with_build_team(
+            code=str(body.get("code") or ""),
+            title=str(body.get("title") or "HELM Artifact"),
+            language=str(body.get("language") or "html"),
+            target_scope=str(body.get("target_scope") or "authorized_helm_artifact"),
+        )
+        return JSONResponse({"source": "local_app_runner", **res}, headers={"Cache-Control": "no-store"})
+
     @app.get("/api/fwsp_os/moe/status")
-    async def api_fwsp_os_moe_status():
-        """Read-only telemetry for the Nested Neural OS 8 + 100 = 108 k=1 Cosine-Prototype LoRA-MoE Router."""
+    async def api_fwsp_os_moe_status(request: Request):
+        """Read-only telemetry for the Nested Neural OS 8 + 100 = 108 k=1 BF16 LoRA-MoE Router (proxied live from 24/7 GPU when active)."""
+        import asyncio
         import helm_nested_moe_router as _MOE
-        return JSONResponse(_MOE.get_global_moe_router().telemetry(), headers={"Cache-Control": "no-store"})
+        _can_gpu = _unfettered_access_enabled() or (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
+
+        def _get_live_moe() -> Dict[str, Any]:
+            if _can_gpu:
+                gw_r = _coalesced_owner_gateway_status("moe_status", "moe_status", timeout=8.0, ttl=10.0)
+                if isinstance(gw_r, dict) and isinstance(gw_r.get("status"), dict):
+                    return {**gw_r["status"], "source": "live_gpu"}
+                # Fallback: check coalesced cognitive_organs live_gpu nested_moe payload
+                xr = _coalesced_owner_gateway_status("cognitive_organs", "get_cognitive_xray", timeout=8.0, ttl=15.0)
+                if isinstance(xr, dict) and isinstance((xr.get("telemetry") or {}).get("nested_moe"), dict):
+                    nm = dict(xr["telemetry"]["nested_moe"])
+                    base = _MOE.get_global_moe_router().telemetry()
+                    base.update(nm)
+                    base["source"] = "live_gpu_xray"
+                    return base
+            return {**_MOE.get_global_moe_router().telemetry(), "source": "local_edge"}
+
+        res = await asyncio.to_thread(_get_live_moe)
+        return JSONResponse(res, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/fwsp_os/moe/catalog")
+    async def api_fwsp_os_moe_catalog(request: Request):
+        """Browse all 108 Nested MoE BF16 specialists (8 Tier-1 Core + 100 Tier-2 Cold) with clickable neural:// addresses."""
+        import asyncio
+        import helm_nested_moe_router as _MOE
+        _can_gpu = _unfettered_access_enabled() or (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
+
+        def _get_cat() -> Dict[str, Any]:
+            if _can_gpu:
+                gw_r = _coalesced_owner_gateway_status("moe_catalog", "moe_catalog", timeout=10.0, ttl=15.0)
+                if isinstance(gw_r, dict) and isinstance(gw_r.get("specialists"), list):
+                    return {
+                        "ok": True,
+                        "source": "live_gpu",
+                        "status": gw_r.get("status") or {},
+                        "total": len(gw_r["specialists"]),
+                        "specialists": gw_r["specialists"],
+                    }
+            mr = _MOE.get_global_moe_router()
+            specs = mr.catalog_108()
+            return {"ok": True, "source": "local_edge", "status": mr.telemetry(), "total": len(specs), "specialists": specs}
+
+        res = await asyncio.to_thread(_get_cat)
+        return JSONResponse(res, headers={"Cache-Control": "no-store"})
 
     @app.post("/api/fwsp_os/moe/route", dependencies=[Depends(_require_owner_auth)])
     async def api_fwsp_os_moe_route(request: Request):
+        import asyncio
         import helm_nested_moe_router as _MOE
         body = await request.json()
         prompt = str(body.get("prompt") or "")[:2000]
         top_k = max(1, min(5, int(body.get("top_k") or 1)))
-        res = _MOE.get_global_moe_router().route_query(prompt, top_k=top_k)
+        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
+        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+
+        def _do_route() -> Dict[str, Any]:
+            if gw_url and gw_tok:
+                try:
+                    gr = _get_opt1_orch()._post_json(
+                        f"{gw_url}/vault_action",
+                        gw_tok,
+                        {"action": "moe_route", "prompt": prompt, "top_k": top_k},
+                        timeout=12.0,
+                    )
+                    if isinstance(gr, dict) and gr.get("ok") and isinstance(gr.get("route"), dict):
+                        out = dict(gr["route"])
+                        out["activation"] = gr.get("activation")
+                        out["status"] = gr.get("status")
+                        out["source"] = "live_gpu"
+                        return out
+                except Exception as _rexc:
+                    _ = type(_rexc).__name__
+            return _MOE.get_global_moe_router().route_query(prompt, top_k=top_k)
+
+        res = await asyncio.to_thread(_do_route)
         return JSONResponse(res, headers={"Cache-Control": "no-store"})
 
     @app.post("/api/fwsp_os/moe/relay", dependencies=[Depends(_require_owner_auth)])
@@ -6238,6 +6557,14 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                     try:
                         import helm_nested_moe_router as _MOE_SH
                         _m_st = _MOE_SH.get_global_moe_router().telemetry()
+                        if gw_url and gw_tok:
+                            _gw_ms = _coalesced_owner_gateway_status("moe_status", "moe_status", timeout=6.0, ttl=15.0)
+                            if isinstance(_gw_ms, dict) and isinstance(_gw_ms.get("status"), dict):
+                                _m_st = _gw_ms["status"]
+                            else:
+                                _gw_xr = _coalesced_owner_gateway_status("cognitive_organs", "get_cognitive_xray", timeout=6.0, ttl=15.0)
+                                if isinstance(_gw_xr, dict) and isinstance((_gw_xr.get("telemetry") or {}).get("nested_moe"), dict):
+                                    _m_st = {**_m_st, **_gw_xr["telemetry"]["nested_moe"]}
                         _m_inst = int(_m_st.get("installed_delta_brains") or 0)
                         if _m_inst > 0:
                             quiet_slot_capsules.insert(0, {
@@ -6251,7 +6578,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                                 "badge": "MOE 108 BF16 · PERMANENT",
                                 "status": "LIVE",
                                 "kind": "quiet_slot",
-                                "launch_type": "capsule_inspector",
+                                "launch_type": "moe_108_browser",
                                 "neural_uri": "neural://nested_moe/108_bf16_bank",
                                 "provenance_tier": "helm_runtime",
                                 "details": (
@@ -6285,6 +6612,39 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         })
                 except Exception as _exc:
                     _ = type(_exc).__name__
+
+            # Part 5: Full-Stack Red Team + Full-Stack Build/Execution Team wired with Lantern 0.11.0
+            apps_games.insert(0, {
+                "id": "squad:fullstack_redteam_lantern",
+                "title": "Full-Stack Red Team + Lantern 0.11.0 (5 Specialists)",
+                "subtitle": "RT-1..RT-5 mapped to live BF16 MoE (E031/E032/E041/E018/E007) · Authorized HELM Audits",
+                "badge": "RED TEAM · LANTERN",
+                "status": "LIVE",
+                "kind": "security_squad",
+                "launch_type": "fullstack_redteam_deck",
+                "neural_uri": "neural://nested_moe/E031",
+            })
+            apps_games.insert(1, {
+                "id": "squad:fullstack_build_execution",
+                "title": "Full-Stack Build & Execution Team (5 Specialists)",
+                "subtitle": "BT-1..BT-5 (E025/E019/E021/E033/E088) · Closed-Loop Remediation -> Permanent Apprentice Skill",
+                "badge": "BUILD TEAM · BF16",
+                "status": "LIVE",
+                "kind": "build_squad",
+                "launch_type": "fullstack_build_deck",
+                "neural_uri": "neural://nested_moe/E033",
+            })
+            # Part 4: Full Screen Control / Computer Use (Meta-Valve + Unity Eye + Distilled BF16 Capsule)
+            cloud_vms.insert(0, {
+                "id": "cu:full_screen_control",
+                "title": "Full Screen Control / Computer Use (12 Primitives)",
+                "subtitle": "Meta-Valve + Unity Eye SHA-256 Diff · Senior Council Distilled BF16 Skill · 0 CAPTCHA Bypass",
+                "badge": "COMPUTER USE · BF16",
+                "status": "LIVE",
+                "kind": "computer_use",
+                "launch_type": "computer_use_deck",
+                "neural_uri": "neural://quiet_slot/helm_g1_coding_and_computer_use_v2",
+            })
 
             # Phase 4 GitHub -> Lantern -> FWSP O4 Cartridge Explorer launcher + compiled repos
             fwsp_cartridges.insert(1, {

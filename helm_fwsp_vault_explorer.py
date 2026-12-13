@@ -41,6 +41,7 @@ DEFAULT_FOLDERS: Tuple[str, ...] = (
     "/Movies & Videos",
     "/Pictures & Photos",
     "/Documents",
+    "/Whole Files & Archives",
     "/Directives",
     "/Memories",
     "/Rule Capsules",
@@ -71,7 +72,126 @@ _ALLOWED_MEDIA_MIMES: Dict[str, Tuple[str, str, str]] = {
     "text/markdown": ("md", "/Documents", "document"),
     "text/csv": ("csv", "/Documents", "document"),
     "application/json": ("json", "/Documents", "document"),
+    "image/gif": ("gif", "/Pictures & Photos", "photo"),
+    "image/bmp": ("bmp", "/Pictures & Photos", "photo"),
+    "image/svg+xml": ("svg", "/Pictures & Photos", "photo"),
+    "image/avif": ("avif", "/Pictures & Photos", "photo"),
+    "image/heic": ("heic", "/Pictures & Photos", "photo"),
+    "image/tiff": ("tiff", "/Pictures & Photos", "photo"),
+    "video/quicktime": ("mov", "/Movies & Videos", "movie"),
+    "video/x-matroska": ("mkv", "/Movies & Videos", "movie"),
+    "video/x-msvideo": ("avi", "/Movies & Videos", "movie"),
+    "video/mp2t": ("ts", "/Movies & Videos", "movie"),
+    "audio/flac": ("flac", "/Music & Audio", "music"),
+    "audio/aac": ("aac", "/Music & Audio", "music"),
+    "audio/opus": ("opus", "/Music & Audio", "music"),
+    "application/epub+zip": ("epub", "/Documents", "book"),
+    "application/x-mobipocket-ebook": ("mobi", "/Documents", "book"),
+    "application/msword": ("doc", "/Documents", "document"),
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ("docx", "/Documents", "document"),
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ("xlsx", "/Documents", "document"),
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": ("pptx", "/Documents", "document"),
+    "application/rtf": ("rtf", "/Documents", "document"),
+    "text/html": ("html", "/Documents", "document"),
+    "application/xml": ("xml", "/Documents", "document"),
+    "application/zip": ("zip", "/Whole Files & Archives", "whole_file"),
+    "application/gzip": ("gz", "/Whole Files & Archives", "whole_file"),
+    "application/x-tar": ("tar", "/Whole Files & Archives", "whole_file"),
+    "application/x-7z-compressed": ("7z", "/Whole Files & Archives", "whole_file"),
+    "application/octet-stream": ("bin", "/Whole Files & Archives", "whole_file"),
 }
+
+_EXT_UNIVERSAL_MAP: Dict[str, Tuple[str, str, str]] = {
+    "jpg": ("jpg", "/Pictures & Photos", "photo"),
+    "jpeg": ("jpg", "/Pictures & Photos", "photo"),
+    "png": ("png", "/Pictures & Photos", "photo"),
+    "webp": ("webp", "/Pictures & Photos", "photo"),
+    "gif": ("gif", "/Pictures & Photos", "photo"),
+    "bmp": ("bmp", "/Pictures & Photos", "photo"),
+    "svg": ("svg", "/Pictures & Photos", "photo"),
+    "avif": ("avif", "/Pictures & Photos", "photo"),
+    "heic": ("heic", "/Pictures & Photos", "photo"),
+    "tif": ("tiff", "/Pictures & Photos", "photo"),
+    "tiff": ("tiff", "/Pictures & Photos", "photo"),
+    "mp4": ("mp4", "/Movies & Videos", "movie"),
+    "m4v": ("m4v", "/Movies & Videos", "movie"),
+    "webm": ("webm", "/Movies & Videos", "movie"),
+    "mov": ("mov", "/Movies & Videos", "movie"),
+    "mkv": ("mkv", "/Movies & Videos", "movie"),
+    "avi": ("avi", "/Movies & Videos", "movie"),
+    "ts": ("ts", "/Movies & Videos", "movie"),
+    "mp3": ("mp3", "/Music & Audio", "music"),
+    "wav": ("wav", "/Music & Audio", "music"),
+    "flac": ("flac", "/Music & Audio", "music"),
+    "ogg": ("ogg", "/Music & Audio", "music"),
+    "m4a": ("m4a", "/Music & Audio", "music"),
+    "aac": ("aac", "/Music & Audio", "music"),
+    "opus": ("opus", "/Music & Audio", "music"),
+    "epub": ("epub", "/Documents", "book"),
+    "mobi": ("mobi", "/Documents", "book"),
+    "azw3": ("azw3", "/Documents", "book"),
+    "djvu": ("djvu", "/Documents", "book"),
+    "pdf": ("pdf", "/Documents", "document"),
+    "doc": ("doc", "/Documents", "document"),
+    "docx": ("docx", "/Documents", "document"),
+    "rtf": ("rtf", "/Documents", "document"),
+    "txt": ("txt", "/Documents", "document"),
+    "md": ("md", "/Documents", "document"),
+    "csv": ("csv", "/Documents", "document"),
+    "tsv": ("tsv", "/Documents", "document"),
+    "json": ("json", "/Documents", "document"),
+    "yaml": ("yaml", "/Documents", "document"),
+    "yml": ("yml", "/Documents", "document"),
+    "xml": ("xml", "/Documents", "document"),
+    "xlsx": ("xlsx", "/Documents", "document"),
+    "xls": ("xls", "/Documents", "document"),
+    "pptx": ("pptx", "/Documents", "document"),
+    "html": ("html", "/Documents", "document"),
+    "htm": ("htm", "/Documents", "document"),
+    "zip": ("zip", "/Whole Files & Archives", "whole_file"),
+    "tar": ("tar", "/Whole Files & Archives", "whole_file"),
+    "gz": ("gz", "/Whole Files & Archives", "whole_file"),
+    "7z": ("7z", "/Whole Files & Archives", "whole_file"),
+    "rar": ("rar", "/Whole Files & Archives", "whole_file"),
+    "py": ("py", "/Whole Files & Archives", "whole_file"),
+    "js": ("js", "/Whole Files & Archives", "whole_file"),
+    "safetensors": ("safetensors", "/Whole Files & Archives", "whole_file"),
+    "npz": ("npz", "/Whole Files & Archives", "whole_file"),
+}
+
+
+def classify_universal_file(filename: str, mime_type: str = "") -> Tuple[str, str, str, str]:
+    """Classify ANY file (Picture, 1080p/4K/8K Movie, Audio, Book, Document, Whole File) -> (ext, folder, kind, res_hint)."""
+    fn = str(filename or "").strip()
+    mime = str(mime_type or "").strip().lower()
+    low_fn = fn.lower()
+    res_hint = ""
+    if "8k" in low_fn or "4320p" in low_fn or "7680x4320" in low_fn:
+        res_hint = "7680x4320 (8K)"
+    elif "4k" in low_fn or "2160p" in low_fn or "3840x2160" in low_fn or "uhd" in low_fn:
+        res_hint = "3840x2160 (4K)"
+    elif "1080p" in low_fn or "1920x1080" in low_fn or "fhd" in low_fn:
+        res_hint = "1920x1080 (1080p)"
+
+    ext_raw = Path(fn).suffix.lstrip(".").lower() if "." in fn else ""
+    if ext_raw and ext_raw in _EXT_UNIVERSAL_MAP:
+        e, fld, k = _EXT_UNIVERSAL_MAP[ext_raw]
+        if k == "document" and ("book" in low_fn or "manual" in low_fn or "novel" in low_fn):
+            k = "book"
+        return e, fld, k, res_hint
+    if mime in _ALLOWED_MEDIA_MIMES:
+        e, fld, k = _ALLOWED_MEDIA_MIMES[mime]
+        return e, fld, k, res_hint
+    if mime.startswith("image/"):
+        return (ext_raw or "png"), "/Pictures & Photos", "photo", res_hint
+    if mime.startswith("video/"):
+        return (ext_raw or "mp4"), "/Movies & Videos", "movie", res_hint
+    if mime.startswith("audio/"):
+        return (ext_raw or "mp3"), "/Music & Audio", "music", res_hint
+    if mime.startswith("text/"):
+        return (ext_raw or "txt"), "/Documents", "document", res_hint
+    clean_ext = re.sub(r"[^a-z0-9]", "", ext_raw)[:12] or "bin"
+    return clean_ext, "/Whole Files & Archives", "whole_file", res_hint
 
 _BUILTIN_FWSP_CATALOG: Tuple[Dict[str, Any], ...] = (
     # Higher-Self FWSP 720p Movies & Pictures (Run #158 — live streaming from /api/fwsp_os/stream/{asset_id}!)
@@ -547,14 +667,8 @@ class HelmLivingVaultExplorer:
         m = re.match(r"^data:([a-z0-9.+_-]+/[a-z0-9.+_-]+)(?:;[^,]*)?;base64,([A-Za-z0-9+/=\s]+)$", raw_url, flags=re.IGNORECASE)
         if not m:
             return {"ok": False, "status": "INVALID_DATA_URL", "reason": "Expected a base64 data URL (audio, video, image, or document)."}
-        mime = str(mime_type or m.group(1)).strip().lower()
-        if mime not in _ALLOWED_MEDIA_MIMES:
-            return {
-                "ok": False,
-                "status": "UNSUPPORTED_MEDIA_TYPE",
-                "reason": f"Unsupported file type '{mime}'. Supported: MP3, WAV, OGG, M4A, MP4, WebM, PNG, JPG, WebP, PDF, TXT, MD, CSV, JSON.",
-            }
-        ext, default_folder, kind = _ALLOWED_MEDIA_MIMES[mime]
+        mime = str(mime_type or m.group(1) or "application/octet-stream").strip().lower()
+        ext, default_folder, kind, _res_hint = classify_universal_file(title, mime)
         target_folder = _normalize_folder(folder_override) if folder_override else default_folder
 
         try:
@@ -661,6 +775,19 @@ class HelmLivingVaultExplorer:
         rec = self.records.get(item_id)
         if not rec:
             return {"ok": False, "reason": f"Item {item_id!r} not found in FWSP Living Vault."}
+        if rec.get("storage_mode") == "s3_lossless_206" or (rec.get("s3_bucket") and rec.get("s3_key")):
+            return {
+                "ok": True,
+                "storage_mode": "s3_lossless_206",
+                "item_id": rec.get("item_id", item_id),
+                "title": rec.get("title", item_id),
+                "mime_type": rec.get("mime_type", "application/octet-stream"),
+                "s3_bucket": str(rec.get("s3_bucket") or ""),
+                "s3_key": str(rec.get("s3_key") or ""),
+                "byte_size": int(rec.get("byte_size") or rec.get("byte_length") or 0),
+                "sha256": str(rec.get("sha256") or ""),
+                "neural_uri": str(rec.get("neural_uri") or f"neural://vault_s3_206/{item_id}"),
+            }
         aid = str(rec.get("fwsp_asset_id") or item_id)
         if fwsp_bank is not None and aid in getattr(fwsp_bank, "assets", {}):
             try:
@@ -1337,9 +1464,11 @@ renderAll();
     ) -> Dict[str, Any]:
         """Register a multi-GB lossless 4K/media S3 master (> 50 MB) + Sovereign Layer-2 Visual Index (~4,236 B)."""
         import helm_fwsp_neural_os as _FNOS
-        clean_title = str(title or Path(s3_key).name or "4K Master").strip()[:100]
-        mime = str(mime_type or "video/mp4").strip().lower()
-        ext, default_folder, kind = _ALLOWED_MEDIA_MIMES.get(mime, ("mp4", "/Movies & Videos", "video"))
+        clean_title = str(title or Path(s3_key).name or "Vault Master").strip()[:100]
+        mime = str(mime_type or "application/octet-stream").strip().lower()
+        ext, default_folder, kind, _auto_res = classify_universal_file(clean_title, mime)
+        if _auto_res and (not resolution or resolution == "3840x2160"):
+            resolution = _auto_res
         item_id = f"vault_s3_{_slug(default_folder)}_{_slug(clean_title)}_{str(sha256)[:8]}"
         vis_idx = _FNOS.SovereignVisualIndex()
         thumb_b = bytes(keyframe_rgb_sample or (f"THUMB:{item_id}:{resolution}".encode("utf-8") * 32))[:2048]
