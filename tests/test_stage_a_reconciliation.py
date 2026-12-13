@@ -99,8 +99,13 @@ def test_stage_a_helm_os_zero_innerhtml_and_click_isolation_html():
     assert ".innerHTML" not in js_txt
     assert "Owner sign-in" not in js_txt
     assert "HELM TILLER · PRISM BROWSER" in js_txt
-    # Both the header and activity drawer must read the same, uncached owner-aware endpoint.
-    assert js_txt.count('panelJson("/api/studio/cognitive_organs"') == 2
+    # Diagnostics cannot confirm chat. Both paths still use the owner-aware, uncached helper.
+    assert js_txt.count('panelJson("/api/studio/cognitive_organs"') == 1
+    probe = js_txt.split("async function probeConnection(", 1)[1].split("connection.onclick", 1)[0]
+    assert 'panelJson("/api/fwsp_os/opt1_status"' in probe
+    assert "cognitive_organs" not in probe
+    assert "result.worker_ready === true" in probe and "result.chat_ready === true" in probe
+    assert "lastVerifiedReply && result.chat_verified === true" in probe
     helper = js_txt.split("async function panelJson(", 1)[1].split("function closeNeuralShelf", 1)[0]
     assert 'fetch(api(path)' in helper
     assert 'cache: "no-store"' in helper
