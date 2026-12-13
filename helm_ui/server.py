@@ -37,6 +37,7 @@ import tempfile
 import urllib.parse
 from fastapi import Body, Depends, FastAPI, HTTPException, Request
 from helm_safe_http import safe_http_json
+from concurrent.futures import Future
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -5176,12 +5177,15 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     # === HELM OS OPTION 1 ALWAYS-ON 24/7 LIVE VOICE & AUTO-WAKE ROUTES START ===
     _opt1_orch_holder: Dict[str, Any] = {"inst": None}
+    _opt1_init_lock = threading.Lock()
 
     def _get_opt1_orch():
-        if _opt1_orch_holder["inst"] is None:
-            import helm_always_on_option1 as OPT1
-            _opt1_orch_holder["inst"] = OPT1.Option1AlwaysOnOrchestrator(Path(__file__).resolve().parents[1])
-        return _opt1_orch_holder["inst"]
+        # Concurrent first visits must share one visitor guard and spend ledger.
+        with _opt1_init_lock:
+            if _opt1_orch_holder["inst"] is None:
+                import helm_always_on_option1 as OPT1
+                _opt1_orch_holder["inst"] = OPT1.Option1AlwaysOnOrchestrator(Path(__file__).resolve().parents[1])
+            return _opt1_orch_holder["inst"]
 
     def _opt1_client_ip(request: Request) -> str:
         verified = getattr(request.state, "verified_client_ip", None)
@@ -5252,6 +5256,30 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             else:
                 _voice_inflight_by_ip[cip] = nxt
 
+    def _live_voice_name(voice: str) -> str:
+        # These UI names are accepted by the synth but only their canonical
+        # IDs pass the public gateway's voice allowlist.
+        return {"adam": "am_adam", "bella": "af_bella", "nova": "af_nova"}.get(voice.lower(), voice)
+
+    async def _run_voice_work(cip: str, timeout: float, work: Any, *args: Any, **kwargs: Any) -> Any:
+        """A request timeout cannot stop a running thread. Hold its slot until the work finishes."""
+        import asyncio
+        from functools import partial
+
+        try:
+            future = asyncio.get_running_loop().run_in_executor(None, partial(work, *args, **kwargs))
+        except Exception:
+            _release_voice_slot(cip)
+            raise
+
+        def _finished(task: Any) -> None:
+            _release_voice_slot(cip)
+            if not task.cancelled():
+                task.exception()  # Observe a late exception after the HTTP caller disconnected.
+
+        future.add_done_callback(_finished)
+        return await asyncio.wait_for(asyncio.shield(future), timeout=timeout)
+
     @app.post("/api/fwsp_os/live_voice/speak", dependencies=[Depends(_require_sandbox_session)])
     async def api_fwsp_os_live_voice_speak(request: Request):
         """Layer 1 (24/7 Always-On CPU, $0.00/hr GPU): Kokoro-82M INT8 ONNX live custom-sentence speech with in-flight & deadline caps."""
@@ -5275,11 +5303,9 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         if not _acquire_voice_slot(cip):
             return JSONResponse({"ok": False, "error": "Voice synthesis busy; please retry shortly."}, status_code=429, headers={"Cache-Control": "no-store", "Retry-After": "3"})
         try:
-            res = await asyncio.wait_for(asyncio.to_thread(orch.kokoro.synthesize, text, voice=voice), timeout=15.0)
+            res = await _run_voice_work(cip, 15.0, orch.kokoro.synthesize, text, voice=voice)
         except asyncio.TimeoutError:
             return JSONResponse({"ok": False, "error": "Voice synthesis timed out safely."}, status_code=504, headers={"Cache-Control": "no-store"})
-        finally:
-            _release_voice_slot(cip)
         if not res.get("ok"):
             return JSONResponse(
                 {"ok": False, "fallback_to_vault": True, "error": str(res.get("error") or "Kokoro CPU unavailable"), **meta},
@@ -5377,24 +5403,20 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         if not _acquire_voice_slot(cip):
             return JSONResponse({"ok": False, "error": "Voice/talk capacity busy; please retry shortly."}, status_code=429, headers={"Cache-Control": "no-store", "Retry-After": "3"})
         try:
-            res = await asyncio.wait_for(
-                asyncio.to_thread(
-                    orch.talk_turn,
-                    utterance=utt,
-                    voice=voice,
-                    client_ip=cip,
-                    history=hist if isinstance(hist, list) else None,
-                    defer_tts=defer_tts,
-                    allow_gpu_gateway=allow_gw,
-                    ui_screen_state=ui_screen_state,
-                    speaker_is_owner=(os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request),
-                ),
-                timeout=45.0,
+            # Match the gateway's longest build/UI turn (115 s) plus a bounded response margin.
+            res = await _run_voice_work(
+                cip, 120.0, orch.talk_turn,
+                utterance=utt,
+                voice=_live_voice_name(voice),
+                client_ip=cip,
+                history=[m for m in hist if isinstance(m, dict)] if isinstance(hist, list) else None,
+                defer_tts=defer_tts,
+                allow_gpu_gateway=allow_gw,
+                ui_screen_state=ui_screen_state,
+                speaker_is_owner=(os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request),
             )
         except asyncio.TimeoutError:
             return JSONResponse({"ok": False, "error": "Talk request timed out safely."}, status_code=504, headers={"Cache-Control": "no-store"})
-        finally:
-            _release_voice_slot(cip)
         return JSONResponse(res, status_code=int(res.get("http_status", 200)), headers={"Cache-Control": "no-store"})
 
 
@@ -5416,20 +5438,12 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         if not _acquire_voice_slot(cip):
             return JSONResponse({"ok": False, "error": "Speech capacity busy; please retry shortly."}, status_code=429, headers={"Cache-Control": "no-store", "Retry-After": "3"})
         try:
-            res = await asyncio.wait_for(
-                asyncio.to_thread(
-                    orch.speak_text,
-                    text=text_in,
-                    voice=voice_in,
-                    client_ip=cip,
-                    allow_gpu_gateway=allow_gw,
-                ),
-                timeout=35.0,
+            res = await _run_voice_work(
+                cip, 35.0, orch.speak_text,
+                text=text_in, voice=_live_voice_name(voice_in), client_ip=cip, allow_gpu_gateway=allow_gw,
             )
         except asyncio.TimeoutError:
             return JSONResponse({"ok": False, "error": "Speech synthesis timed out safely."}, status_code=504, headers={"Cache-Control": "no-store"})
-        finally:
-            _release_voice_slot(cip)
         return JSONResponse(res, status_code=int(res.get("http_status", 200)), headers={"Cache-Control": "no-store"})
 
     # === HELM FWSP LIVING VAULT EXPLORER ACTION ROUTE ===
@@ -5534,17 +5548,30 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
         safe_gw_payload = _build_allowlisted_gw_payload()
 
+        if act == "start_chat_job" and not safe_gw_payload["utterance"]:
+            return JSONResponse({"ok": False, "action": act, "error": "Enter a request to start a job."}, status_code=400)
+        if act == "poll_chat_job" and (not safe_gw_payload["job_id"] or safe_gw_payload["job_id"] != payload.get("job_id")):
+            return JSONResponse({"ok": False, "action": act, "error": "A valid job ID is required."}, status_code=400)
+        if not (gw_url and gw_tok) and (gw_url or gw_tok or act in ("start_chat_job", "poll_chat_job")):
+            return JSONResponse(
+                {"ok": False, "action": act, "error": "HELM's live worker is not connected."},
+                status_code=503, headers={"Cache-Control": "no-store"},
+            )
+
         def _exec_vault_action() -> Dict[str, Any]:
             if gw_url and gw_tok:
                 try:
                     _va_to = 115.0 if act in ("lantern_autofix_item", "lantern_load_repo") else 45.0
                     gw_res = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, safe_gw_payload, timeout=_va_to, max_bytes=8_388_608)
-                    if isinstance(gw_res, dict) and gw_res.get("ok") is not False and not gw_res.get("http_status"):
-                        return gw_res
-                    if isinstance(gw_res, dict) and ("action" in gw_res or "status" in gw_res):
+                    if isinstance(gw_res, dict) and not gw_res.get("http_status") and (
+                        gw_res.get("ok") is True or gw_res.get("action") == act or "status" in gw_res
+                    ):
                         return gw_res
                 except Exception as exc:
                     _ = type(exc).__name__
+                # Replaying an unacknowledged mutation against the web container can
+                # report a false save or carry out a second, unrelated operation.
+                return {"ok": False, "action": act, "error": "Could not confirm the operation with HELM's live worker.", "_gateway_failed": True}
             cog = _get_local_cog_loop()
             if act == "lantern_list_targets":
                 return {"action": "lantern_list_targets", **cog.lantern_list_targets()}
@@ -5625,7 +5652,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
         import asyncio
         res = await asyncio.to_thread(_exec_vault_action)
-        return JSONResponse(res, headers={"Cache-Control": "no-store"})
+        return JSONResponse(res, status_code=502 if res.pop("_gateway_failed", False) else 200, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/fwsp_os/vault/media/{item_id}", dependencies=[Depends(_require_owner_auth)])
     async def api_fwsp_os_vault_media(item_id: str, request: Request):
@@ -5638,65 +5665,80 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
         gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
 
-        range_hdr_pre = (request.headers.get("range") or request.headers.get("Range") or "").strip()
+        import asyncio
+        from fastapi.responses import Response as _FastAPIResponse, StreamingResponse
+
+        range_header = (request.headers.get("range") or "").strip().lower()
+        partial = range_header.startswith("bytes=")
+        match = _re.fullmatch(r"bytes=(\d{0,20})-(\d{0,20})", range_header)
+        start = int(match[1]) if match and match[1] else 0
+        end = int(match[2]) if match and match[2] else None
+        suffix = bool(match and not match[1])
+        invalid = partial and (
+            not match or (suffix and not end) or (not suffix and end is not None and end < start)
+        )
+        is_s3 = bool(gw_url and gw_tok and clean_id.startswith("vault_s3_"))
+
+        def _s3_read(offset: int, last: Optional[int]) -> Dict[str, Any]:
+            return _get_opt1_orch()._post_json(
+                f"{gw_url}/vault_action", gw_tok,
+                {"action": "vault_stream_s3_range", "item_id": clean_id, "start": offset, "end": last},
+                timeout=45.0, max_bytes=8_388_608,
+            )
 
         def _recall() -> Dict[str, Any]:
+            if is_s3:
+                # The worker caps each read at 2 MiB. A one-byte probe gives
+                # suffix requests the total length without loading the file.
+                if suffix or invalid:
+                    return _s3_read(0, 0)
+                response = _s3_read(start, end)
+                if start > 0 and response.get("http_status") in (416, 503):
+                    # Some gateway deployments wrap an upstream 416 as 503.
+                    # Confirm the length before distinguishing a bad seek from an outage.
+                    probe = _s3_read(0, 0)
+                    size = probe.get("total_bytes")
+                    if probe.get("ok") and isinstance(size, int) and 0 < size <= start:
+                        return probe
+                return response
             if gw_url and gw_tok:
-                # Try S3 lossless HTTP 206 range first for large multi-GB movies/books/whole files
-                if clean_id.startswith("vault_s3_"):
-                    try:
-                        _r_start = 0
-                        _r_end = None
-                        if range_hdr_pre.lower().startswith("bytes="):
-                            _rp = range_hdr_pre[6:].split(",", 1)[0].strip().split("-", 1)
-                            if len(_rp) == 2 and _rp[0]:
-                                _r_start = max(0, int(_rp[0]))
-                                _r_end = int(_rp[1]) if _rp[1] else None
-                        gw_s3 = _get_opt1_orch()._post_json(
-                            f"{gw_url}/vault_action",
-                            gw_tok,
-                            {"action": "vault_stream_s3_range", "item_id": clean_id, "start": _r_start, "end": _r_end},
-                            timeout=45.0,
-                            max_bytes=8_388_608,
-                        )
-                        if isinstance(gw_s3, dict) and gw_s3.get("ok") and gw_s3.get("data_b64"):
-                            return {**gw_s3, "_s3_pre_sliced": True}
-                    except Exception as _s3_exc:
-                        _ = type(_s3_exc).__name__
-                try:
-                    gw_res = _get_opt1_orch()._post_json(
-                        f"{gw_url}/vault_action",
-                        gw_tok,
-                        {"action": "recall_vault_media", "item_id": clean_id},
-                        timeout=30.0,
-                        max_bytes=8_388_608,
-                    )
-                    if isinstance(gw_res, dict) and gw_res.get("ok") and gw_res.get("data_b64"):
-                        return gw_res
-                except Exception as _exc:
-                    _ = type(_exc).__name__
+                return _get_opt1_orch()._post_json(
+                    f"{gw_url}/vault_action", gw_tok,
+                    {"action": "recall_vault_media", "item_id": clean_id},
+                    timeout=30.0, max_bytes=8_388_608,
+                )
             return _get_local_cog_loop().recall_vault_media(clean_id)
 
-        import asyncio
         res = await asyncio.to_thread(_recall)
         if not isinstance(res, dict) or not res.get("ok") or not res.get("data_b64"):
-            return JSONResponse({"ok": False, "error": str((res or {}).get("reason") or "FWSP vault item not found.")}, status_code=404)
+            if isinstance(res, dict) and res.get("error") and res.get("http_status") != 404:
+                return JSONResponse({"ok": False, "error": "Could not read from the live vault."}, status_code=502)
+            return JSONResponse({"ok": False, "error": "FWSP vault item not found."}, status_code=404)
         try:
-            raw_bytes = _b64.b64decode(str(res.get("data_b64") or ""), validate=False)
-        except Exception:
-            return JSONResponse({"ok": False, "error": "Corrupt base64 recall payload."}, status_code=500)
+            raw_bytes = _b64.b64decode(res["data_b64"], validate=True)
+            total_len = int(res["total_bytes"]) if is_s3 else len(raw_bytes)
+        except (KeyError, ValueError, TypeError):
+            return JSONResponse({"ok": False, "error": "Corrupt vault response."}, status_code=502)
+        if suffix and not invalid:
+            start, end = max(0, total_len - end), total_len - 1
+        if invalid or start >= total_len:
+            return _FastAPIResponse(
+                status_code=416,
+                headers={"Cache-Control": "no-store", "Accept-Ranges": "bytes", "Content-Range": f"bytes */{total_len}"},
+            )
+        end = min(end, total_len - 1) if end is not None else total_len - 1
         _SAFE_INLINE_MIMES = {
             "image/png", "image/jpeg", "image/webp", "image/gif",
             "audio/wav", "audio/mpeg", "audio/ogg", "audio/webm",
             "video/mp4", "video/webm", "application/pdf",
-            "text/plain", "application/json",
+            "text/plain",  # JSON files are attachments, not scrubbed API responses.
         }
         raw_mime = str(res.get("mime_type") or "application/octet-stream").split(";")[0].strip().lower()
         hdrs = {
             "Cache-Control": "no-store",
             "Content-Security-Policy": "default-src 'none'; sandbox; frame-ancestors 'none'",
             "X-Content-Type-Options": "nosniff",
-            "X-HELM-FWSP-Bit-Exact": "true" if res.get("bit_exact") else "false",
+            "X-HELM-FWSP-Bit-Exact": "true" if res.get("bit_exact_match", res.get("bit_exact")) else "false",
             "X-HELM-FWSP-SHA256": str(res.get("sha256") or "")[:64],
             "X-HELM-FWSP-Recall-Ms": str(res.get("fwsp_recall_ms") or "0.0"),
         }
@@ -5705,52 +5747,49 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         else:
             mime = "application/octet-stream"
             hdrs["Content-Disposition"] = f'attachment; filename="{clean_id}.bin"'
-        from fastapi.responses import Response as _FastAPIResponse
-        total_len = len(raw_bytes)
         hdrs["Accept-Ranges"] = "bytes"
-        if res.get("_s3_pre_sliced"):
-            _s_start = int(res.get("start") or 0)
-            _s_end = int(res.get("end") or (len(raw_bytes) - 1))
-            _s_tot = max(len(raw_bytes), int(res.get("total_bytes") or len(raw_bytes)))
-            hdrs["X-HELM-Storage"] = "s3_lossless_206"
-            hdrs["Content-Range"] = f"bytes {_s_start}-{_s_end}/{_s_tot}"
-            hdrs["Content-Length"] = str(len(raw_bytes))
-            return _FastAPIResponse(content=raw_bytes, status_code=206, media_type=mime, headers=hdrs)
-        range_hdr = (request.headers.get("range") or request.headers.get("Range") or "").strip()
-        if range_hdr.lower().startswith("bytes="):
-            spec = range_hdr[6:].split(",", 1)[0].strip()
-            parts = spec.split("-", 1)
-            try:
-                if len(parts) != 2:
-                    raise ValueError("bad_range")
-                if parts[0] == "" and parts[1] != "":
-                    suffix = int(parts[1])
-                    if suffix <= 0:
-                        raise ValueError("bad_suffix")
-                    start = max(0, total_len - suffix)
-                    end = total_len - 1
-                else:
-                    start = int(parts[0])
-                    end = int(parts[1]) if parts[1] != "" else (total_len - 1)
-                if start < 0 or end < start or start >= total_len:
-                    return _FastAPIResponse(
-                        content=b"",
-                        status_code=416,
-                        headers={**hdrs, "Content-Range": f"bytes */{total_len}"},
-                    )
-                end = min(end, total_len - 1)
-                chunk = raw_bytes[start : end + 1]
-                hdrs["Content-Range"] = f"bytes {start}-{end}/{total_len}"
-                hdrs["Content-Length"] = str(len(chunk))
-                return _FastAPIResponse(content=chunk, status_code=206, media_type=mime, headers=hdrs)
-            except Exception:
-                return _FastAPIResponse(
-                    content=b"",
-                    status_code=416,
-                    headers={**hdrs, "Content-Range": f"bytes */{total_len}"},
-                )
-        hdrs["Content-Length"] = str(total_len)
-        return _FastAPIResponse(content=raw_bytes, media_type=mime, headers=hdrs)
+        hdrs["Content-Length"] = str(end - start + 1)
+        if partial:
+            hdrs["Content-Range"] = f"bytes {start}-{end}/{total_len}"
+        status = 206 if partial else 200
+        if not is_s3:
+            return _FastAPIResponse(content=raw_bytes[start:end + 1], status_code=status, media_type=mime, headers=hdrs)
+
+        hdrs["X-HELM-Storage"] = "s3_lossless_206"
+
+        def _checked_slice(row: Dict[str, Any], offset: int, chunk: bytes) -> bytes:
+            if (
+                not row.get("ok") or not chunk
+                or row.get("start") != offset or row.get("end") != offset + len(chunk) - 1
+                or row.get("total_bytes") != total_len or row.get("end") > end
+                or row.get("sha256") != res.get("sha256") or row.get("item_id", clean_id) != clean_id
+            ):
+                raise ValueError("Incomplete or changed vault file.")
+            return chunk
+
+        def _next_slice(offset: int) -> bytes:
+            row = _s3_read(offset, end)
+            return _checked_slice(row, offset, _b64.b64decode(row.get("data_b64", ""), validate=True))
+
+        try:
+            first = await asyncio.to_thread(_next_slice, start) if suffix else _checked_slice(res, start, raw_bytes)
+        except (ValueError, TypeError):
+            return JSONResponse({"ok": False, "error": "Invalid vault file range."}, status_code=502)
+
+        if len(first) == end - start + 1:
+            return _FastAPIResponse(content=first, status_code=status, media_type=mime, headers=hdrs)
+
+        async def _stream_windows():
+            # Pull each window only when the browser is ready. A failed or changed
+            # window interrupts the transfer rather than producing a corrupt file.
+            yield first
+            offset = start + len(first)
+            while offset <= end:
+                window = await asyncio.to_thread(_next_slice, offset)
+                yield window
+                offset += len(window)
+
+        return StreamingResponse(_stream_windows(), status_code=status, media_type=mime, headers=hdrs)
 
     @app.post("/api/fwsp_os/vault/multipart/init", dependencies=[Depends(_require_owner_auth)])
     async def api_fwsp_os_vault_multipart_init(request: Request):
@@ -5791,6 +5830,10 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                     return JSONResponse(gw_mpu, headers={"Cache-Control": "no-store"})
             except Exception as _gwm_exc:
                 _ = type(_gwm_exc).__name__
+            return JSONResponse(
+                {"ok": False, "error": "The live vault could not start this upload."},
+                status_code=502, headers={"Cache-Control": "no-store"},
+            )
 
         bucket = os.environ.get("HELM_VAULT_S3_BUCKET", "helm-opt1-autowake-assets-807562639912-usw2").strip()
         s3_key = f"vault_4k_masters/{_sec.token_hex(8)}_{safe_fn}"
@@ -6073,27 +6116,30 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         return JSONResponse({"source": "local_app_runner", **res}, headers={"Cache-Control": "no-store"})
 
     # --- Upgrade 3: Universal Vault Explorer Live Inventory Route ---
-    @app.get("/api/fwsp_os/vault/inventory")
+    @app.get("/api/fwsp_os/vault/inventory", dependencies=[Depends(_require_owner_auth)])
     async def api_fwsp_os_vault_inventory(limit: int = 80):
-        import asyncio as _aio_vi
-        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
-        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
-        if gw_url and gw_tok:
-            try:
-                gw_r = await _aio_vi.to_thread(
-                    _get_opt1_orch()._post_json,
-                    f"{gw_url}/vault_action",
-                    gw_tok,
-                    {"action": "vault_list_all", "limit": int(limit or 80)},
-                    timeout=12.0,
+        import asyncio
+        limit = min(200, max(1, limit or 80))
+        if os.environ.get("HELM_OPT1_GPU_GATEWAY_URL") or os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN"):
+            response = await asyncio.to_thread(
+                _coalesced_owner_gateway_status, f"vault:{limit}", "vault_list_all",
+                limit=limit, timeout=12.0, ttl=0.0,
+            )
+            if response is None or not isinstance(response.get("items"), list):
+                return JSONResponse(
+                    {"ok": False, "error": "Could not load the live vault. Try refreshing."},
+                    status_code=502, headers={"Cache-Control": "no-store"},
                 )
-                if isinstance(gw_r, dict) and gw_r.get("ok") and isinstance(gw_r.get("items"), list):
-                    return JSONResponse({"ok": True, "source": "live_gpu", "count": len(gw_r["items"]), "items": gw_r["items"]}, headers={"Cache-Control": "no-store"})
-            except Exception as _vie:
-                _ = type(_vie).__name__
-        ve = getattr(_get_local_cog_loop(), "_vault_explorer", None)
-        items = ve.list_all_items(limit=int(limit or 80)) if (ve is not None and hasattr(ve, "list_all_items")) else []
-        return JSONResponse({"ok": True, "source": "local_app_runner", "count": len(items), "items": items}, headers={"Cache-Control": "no-store"})
+            items = response["items"]
+            source = "live_gpu"
+        else:
+            def _local_inventory():
+                ve = getattr(_get_local_cog_loop(), "_vault_explorer", None)
+                return ve.list_all_items(limit=limit) if ve is not None else []
+
+            items = await asyncio.to_thread(_local_inventory)
+            source = "local_app_runner"
+        return JSONResponse({"ok": True, "source": source, "count": len(items), "items": items}, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/fwsp_os/moe/status")
     async def api_fwsp_os_moe_status(request: Request):
@@ -6251,6 +6297,31 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         import asyncio
         _repo_p = Path(__file__).resolve().parents[1]
 
+        _include_owner_vault = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
+        live_sources: Dict[str, Dict[str, Any]] = {}
+        unavailable: List[str] = []
+        if _include_owner_vault and (os.environ.get("HELM_OPT1_GPU_GATEWAY_URL") or os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN")):
+            # Fetch independent panels concurrently instead of making a slow service
+            # delay every other request. Lantern only lists code and omits media.
+            sources = (
+                ("vault", "vault:80", "vault_list_all", "items", list, 0.0),
+                ("app_details", "lantern_list_targets", "lantern_list_targets", "targets", list, 0.0),
+                ("apprentice", "apprentice_list", "apprentice_list", "skills", list, 0.0),
+                ("specialists", "moe_status", "moe_status", "status", dict, 10.0),
+            )
+            results = await asyncio.gather(*(
+                asyncio.to_thread(
+                    _coalesced_owner_gateway_status, key, action, timeout=8.0, ttl=ttl,
+                    limit=80 if name == "vault" else None,
+                )
+                for name, key, action, _, _, ttl in sources
+            ))
+            for (name, _, _, field, expected, _), response in zip(sources, results):
+                if response is not None and isinstance(response.get(field), expected):
+                    live_sources[name] = response
+                else:
+                    unavailable.append(name)
+
         def _build_shelf() -> Dict[str, Any]:
             apps_games: List[Dict[str, Any]] = []
             movies_music_voices: List[Dict[str, Any]] = []
@@ -6266,6 +6337,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                     for aid in bank.asset_order:
                         rec = bank.assets[aid]
                         kind_l = str(rec.kind or "").lower()
+                        is_media = kind_l in ("video", "movie", "audio", "music", "image", "picture", "photo")
                         entry = {
                             "id": f"fwsp:{rec.asset_id}",
                             "asset_id": str(rec.asset_id),
@@ -6274,16 +6346,17 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                             "badge": "100% FWSP",
                             "status": "LIVE",
                             "kind": kind_l or "app",
-                            "launch_type": "fwsp_media" if kind_l in ("video", "movie", "audio", "music", "image") else "fwsp_asset",
-                            "stream_url": f"/api/fwsp_os/stream/{rec.asset_id}" if kind_l in ("video", "movie", "audio", "music", "image") else "",
+                            "launch_type": "fwsp_media" if is_media else "fwsp_asset",
+                            "stream_url": f"/api/fwsp_os/stream/{rec.asset_id}" if is_media else "",
                             "sha256": str(rec.sha256),
                             "bytes": int(rec.byte_length),
                         }
-                        if kind_l in ("video", "movie", "audio", "music"):
+                        if is_media:
                             movies_music_voices.append(entry)
                         else:
                             apps_games.append(entry)
             except Exception as _cat_exc:
+                unavailable.append("catalog")
                 _ = type(_cat_exc).__name__
 
             # Ensure Orbital Noetic 3D FPS + 3D Engines + Self-Designed Orbs are always surfaced cleanly
@@ -6312,22 +6385,27 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 m_dir = _repo_p / "docs" / "working" / "helm_voicestudio_masters_fwsp"
                 for vc in _VSM.load_voicestudio_masters_catalog(m_dir)[:8]:
                     cid = str(vc.get("clip_id") or "")
-                    spk = str(vc.get("speaker") or "HELM")
-                    hz = vc.get("pitch_hz") or vc.get("f0_hz")
+                    spk = str(vc.get("voice") or vc.get("speaker") or "").strip()
+                    voice_key = {"wakil": "wakil_master", "quay2": "quay2_master", "quay": "quay_master", "aria": "aria"}.get(spk.lower())
+                    if not voice_key or not cid or cid in _QUARANTINED_MISMATCHED_R159:
+                        continue
+                    hz = vc.get("median_f0_hz") or vc.get("pitch_hz") or vc.get("f0_hz")
                     hz_s = f" · {hz} Hz" if hz else ""
+                    variant = "SNAC preview" if vc.get("tier") == "snac_neural_codec_verified" else "Voice Master"
                     movies_music_voices.append({
                         "id": f"voice:{cid}",
                         "clip_id": cid,
-                        "voice_key": "wakil_master" if "wakil" in spk.lower() else ("quay2_master" if "quay2" in spk.lower() else ("quay_master" if "quay" in spk.lower() else "aria")),
-                        "title": str(vc.get("title") or f"{spk} Neural Voice Master"),
-                        "subtitle": f"VoxCPM2 BF16 Master{hz_s} · FWSP Verified",
-                        "badge": "BF16 VOICE",
+                        "voice_key": voice_key,
+                        "title": str(vc.get("title") or f"{spk} {variant}"),
+                        "subtitle": str(vc.get("tier_label") or f"VoiceStudio{hz_s}"),
+                        "badge": "VOICE",
                         "status": "LIVE",
                         "kind": "voice",
                         "launch_type": "neural_voice",
                         "stream_url": f"/api/fwsp_os/neural_voices/{cid}" if cid else "",
                     })
             except Exception as _v_exc:
+                unavailable.append("voices")
                 _ = type(_v_exc).__name__
 
             # Ensure live GPU cloned voice masters are always one double-tap away
@@ -6350,35 +6428,27 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         "launch_type": "voice_switch",
                     })
 
-            # Live GPU Vault items (Apps, Movies, Music, Directives) ONLY for owner-authenticated sessions in public mode
-            gpu_vault_items: List[Dict[str, Any]] = []
-            _include_owner_vault = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
-            gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/") if _include_owner_vault else ""
-            gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip() if _include_owner_vault else ""
-            if _include_owner_vault and gw_url and gw_tok:
-                try:
-                    vr = _get_opt1_orch()._post_json(
-                        f"{gw_url}/vault_action",
-                        gw_tok,
-                        {"action": "lantern_list_targets"},
-                        timeout=8.0,
-                    )
-                    if isinstance(vr, dict):
-                        _raw_vt = vr.get("targets") if isinstance(vr.get("targets"), list) else vr.get("items")
-                        if isinstance(_raw_vt, list):
-                            gpu_vault_items = _raw_vt
-                except Exception as _gve:
-                    _ = type(_gve).__name__
+            # Keep inventory order, enriching apps with their author and grade. A
+            # partial response still gives access to the other service's records.
+            gpu_vault_items: Dict[str, Dict[str, Any]] = {}
+            for row in (*live_sources.get("vault", {}).get("items", []),
+                        *live_sources.get("app_details", {}).get("targets", [])):
+                if not isinstance(row, dict):
+                    continue
+                iid = str(row.get("item_id") or row.get("id") or "")
+                if not re.fullmatch(r"[a-zA-Z0-9_-]{3,120}", iid) or iid.startswith("fwsp_builtin_"):
+                    continue
+                gpu_vault_items.setdefault(iid, {}).update(row)
 
-            _seen_vault_ids: set = set()
-            for it in gpu_vault_items[:64]:
-                iid = str(it.get("item_id") or it.get("id") or "")
+            media_folders = {
+                "/Movies & Videos": "movie", "/Movies": "movie", "/Videos": "movie",
+                "/Music & Audio": "music", "/Music": "music", "/Audio": "music",
+                "/Pictures & Photos": "picture", "/Pictures": "picture", "/Photos": "picture",
+            }
+            for iid, it in gpu_vault_items.items():
                 folder = str(it.get("folder") or "").strip()
                 title = str(it.get("title") or iid or "FWSP Vault Item")
                 sha_s = str(it.get("sha256") or it.get("updated_at_utc") or "")[:10]
-                if not iid or iid in _seen_vault_ids or iid.startswith("fwsp_builtin_app_"):
-                    continue
-                _seen_vault_ids.add(iid)
                 if folder in ("/Apps", "/Apps & 3D Games", "Apps & 3D Games", "/Games"):
                     _lg = str(it.get("lantern_grade") or "").strip()
                     _ls = it.get("lantern_score")
@@ -6395,7 +6465,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         "launch_type": "vault_app_stage",
                         "updated_at_utc": str(it.get("updated_at_utc") or ""),
                     })
-                elif folder in ("/Movies", "/Music", "/Videos", "/Audio"):
+                elif folder in media_folders:
                     movies_music_voices.append({
                         "id": f"vault_media:{iid}",
                         "item_id": iid,
@@ -6403,11 +6473,12 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         "subtitle": f"GPU FWSP Vault {folder} · {sha_s}",
                         "badge": "VAULT MEDIA",
                         "status": "LIVE",
-                        "kind": "vault_media",
+                        "kind": media_folders[folder],
                         "launch_type": "vault_media",
                         "stream_url": f"/api/fwsp_os/vault/media/{iid}",
                     })
-                elif folder in ("/Directives", "/Documents", "/Memories"):
+                elif folder in ("/Directives", "/Documents", "/Memories", "/Whole Files & Archives"):
+                    downloadable = folder in ("/Documents", "/Whole Files & Archives") and bool(it.get("byte_size"))
                     fwsp_cartridges.append({
                         "id": f"vault_doc:{iid}",
                         "item_id": iid,
@@ -6415,8 +6486,9 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         "subtitle": f"FWSP Living Vault {folder} · {sha_s}",
                         "badge": "VAULT DOC",
                         "status": "LIVE",
-                        "kind": "directive",
-                        "launch_type": "vault_explorer",
+                        "kind": str(it.get("kind") or "directive"),
+                        "launch_type": "vault_file" if downloadable else "vault_explorer",
+                        "stream_url": f"/api/fwsp_os/vault/media/{iid}" if downloadable else "",
                     })
 
             # 3) HELMitized Higher Selves (Real Live AWS Bedrock + BF16 GPU + Honest Phase 2 Slot)
@@ -6545,7 +6617,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 },
             ])
 
-            # 6) Cloud VMs (Live In-OS Browser + Lantern Sandbox + Honest Phase 4 Auto-Shutdown Cloud VMs)
+            # 6) In-OS browser, Lantern sandbox and desktop previews
             cloud_vms.extend([
                 {
                     "id": "vm:helm_live_browser",
@@ -6565,37 +6637,23 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                     "kind": "sandbox",
                     "launch_type": "lantern_studio",
                 },
-                {
-                    "id": "vm:aws_cloud_android",
-                    "title": "AWS Cloud Android VM (Play Store / APK)",
-                    "subtitle": "Phase 4 On-Demand Stream · Auto-Shutdown · $0/hr Idle",
-                    "badge": "PHASE 4 VM",
-                    "status": "PHASE_4_BLUEPRINT",
-                    "kind": "cloud_vm",
-                    "launch_type": "vm_blueprint",
-                    "details": "On-demand AWS Cloud Android instance streamed inside HELM's stage with automatic idle shutdown ($0/hr when idle) and Floating HELM Bubble overlay.",
-                },
-                {
-                    "id": "vm:aws_cloud_desktop",
-                    "title": "AWS Cloud Ubuntu / Windows Desktop VM",
-                    "subtitle": "Phase 4 On-Demand Stream · Auto-Shutdown · $0/hr Idle",
-                    "badge": "PHASE 4 VM",
-                    "status": "PHASE_4_BLUEPRINT",
-                    "kind": "cloud_vm",
-                    "launch_type": "vm_blueprint",
-                    "details": "On-demand AWS Ubuntu or Windows workstation streamed directly inside HELM OS with automatic shutdown and Floating Bubble control.",
-                },
-                {
-                    "id": "vm:apple_native_fwsp",
-                    "title": "Apple EC2 Mac / Native FWSP Rebuild Path",
-                    "subtitle": "Phase 4 Apple-Compliant Path · Or Instant Senior-Council Rebuild",
-                    "badge": "APPLE-SAFE",
-                    "status": "PHASE_4_BLUEPRINT",
-                    "kind": "cloud_vm",
-                    "launch_type": "vm_blueprint",
-                    "details": "Strictly honors Apple licensing & DRM via genuine AWS EC2 Mac hosts, or lets HELM's Senior Council build a native full-precision FWSP web app right now.",
-                },
             ])
+            for item_id, title, vm_id in (
+                ("vm:aws_cloud_android", "Android", "aws_android_vm"),
+                ("vm:aws_cloud_desktop", "Ubuntu / Windows", "aws_ubuntu_windows_vm"),
+                ("vm:apple_native_fwsp", "Mac", "apple_mac_or_fwsp_rebuild"),
+            ):
+                cloud_vms.append({
+                    "id": item_id,
+                    "vm_id": vm_id,
+                    "title": f"{title} desktop preview",
+                    "subtitle": "Practice on a simulated desktop",
+                    "badge": "PREVIEW",
+                    "status": "PREVIEW",
+                    "kind": "cloud_vm",
+                    "launch_type": "cloud_desktop_live_stage",
+                    "details": "This interactive preview runs in your browser. It does not connect to a remote machine.",
+                })
 
             # Phase 2 Apprentice On-the-Job Skill Capsules (merged from live GPU + S3 permanent registry; owner-scoped in strict public mode)
             if _include_owner_vault:
@@ -6606,35 +6664,18 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         _cid = str(_sk.get("capsule_id") or "")
                         if _cid:
                             _appr_merged[_cid] = _sk
-                    if gw_url and gw_tok:
-                        try:
-                            _gr_ap = _get_opt1_orch()._post_json(
-                                f"{gw_url}/vault_action",
-                                gw_tok,
-                                {"action": "apprentice_list"},
-                                timeout=6.0,
-                            )
-                            if isinstance(_gr_ap, dict) and isinstance(_gr_ap.get("skills"), list):
-                                for _sk in _gr_ap["skills"][:24]:
-                                    if isinstance(_sk, dict) and _sk.get("capsule_id"):
-                                        _appr_merged[str(_sk["capsule_id"])] = _sk
-                        except Exception as _gape:
-                            _ = type(_gape).__name__
+                    for _sk in live_sources.get("apprentice", {}).get("skills", [])[:24]:
+                        if isinstance(_sk, dict) and _sk.get("capsule_id"):
+                            _appr_merged[str(_sk["capsule_id"])] = _sk
                     _ordered_ap = sorted(
                         _appr_merged.values(),
                         key=lambda x: str(x.get("created_at_utc") or ""),
                     )
                     try:
                         import helm_nested_moe_router as _MOE_SH
-                        _m_st = _MOE_SH.get_global_moe_router().telemetry()
-                        if gw_url and gw_tok:
-                            _gw_ms = _coalesced_owner_gateway_status("moe_status", "moe_status", timeout=6.0, ttl=15.0)
-                            if isinstance(_gw_ms, dict) and isinstance(_gw_ms.get("status"), dict):
-                                _m_st = _gw_ms["status"]
-                            else:
-                                _gw_xr = _coalesced_owner_gateway_status("cognitive_organs", "get_cognitive_xray", timeout=6.0, ttl=15.0)
-                                if isinstance(_gw_xr, dict) and isinstance((_gw_xr.get("telemetry") or {}).get("nested_moe"), dict):
-                                    _m_st = {**_m_st, **_gw_xr["telemetry"]["nested_moe"]}
+                        _m_st = live_sources.get("specialists", {}).get("status")
+                        if _m_st is None:
+                            _m_st = _MOE_SH.get_global_moe_router().telemetry()
                         _m_inst = int(_m_st.get("installed_delta_brains") or 0)
                         if _m_inst > 0:
                             quiet_slot_capsules.insert(0, {
@@ -6753,16 +6794,6 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             except Exception as _exc:
                 _ = type(_exc).__name__
 
-            # Wire Phase 4 Cloud VMs cards to live interactive Cloud VM Control Deck Stage
-            for vm_item in cloud_vms:
-                if vm_item.get("launch_type") == "vm_blueprint":
-                    vm_item["launch_type"] = "cloud_desktop_live_stage"
-                    vm_item["badge"] = "PHASE 4 READY"
-                    vm_item["vm_id"] = (
-                        "aws_android_vm" if "android" in str(vm_item.get("id","")).lower()
-                        else ("apple_mac_or_fwsp_rebuild" if "apple" in str(vm_item.get("id","")).lower() else "aws_ubuntu_windows_vm")
-                    )
-
             def _annotate_shelf_provenance(item: Dict[str, Any], cat_id: str) -> None:
                 iid = str(item.get("id") or "")
                 aid = str(item.get("asset_id") or "")
@@ -6853,6 +6884,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             return {
                 "ok": True,
                 "phase": "phase1_neural_scroll_shelf",
+                "unavailable_sources": unavailable,
                 "precision_policy": "BF16_GPU_ONLY_ZERO_CPU_QUANTIZATION",
                 "category_count": len(categories),
                 "total_items": total,
@@ -6995,26 +7027,49 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     _owner_gw_status_cache_lock = threading.Lock()
     _owner_gw_status_cache: Dict[str, Tuple[float, Dict[str, Any]]] = {}
+    _owner_gw_pending: Dict[str, Future] = {}
 
-    def _coalesced_owner_gateway_status(cache_key: str, action: str, *, timeout: float = 8.0, ttl: float = 15.0) -> Optional[Dict[str, Any]]:
-        now = time.monotonic()
-        with _owner_gw_status_cache_lock:
-            hit = _owner_gw_status_cache.get(cache_key)
-            if hit is not None and (now - hit[0]) < ttl:
-                return dict(hit[1])
+    def _coalesced_owner_gateway_status(
+        cache_key: str, action: str, *, timeout: float = 8.0, ttl: float = 15.0,
+        limit: Optional[int] = None,
+    ) -> Optional[Dict[str, Any]]:
+        """Share in-flight reads across panels. A zero TTL skips caching finished reads."""
         gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
         gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
         if not (gw_url and gw_tok):
             return None
+        with _owner_gw_status_cache_lock:
+            hit = _owner_gw_status_cache.get(cache_key)
+            if hit is not None and (time.monotonic() - hit[0]) < ttl:
+                return dict(hit[1])
+            pending = _owner_gw_pending.get(cache_key)
+            leader = pending is None
+            if leader:
+                pending = _owner_gw_pending[cache_key] = Future()
+        if not leader:
+            try:
+                shared = pending.result(timeout=timeout)
+                return dict(shared) if shared is not None else None
+            except TimeoutError:
+                return None
+
+        result = None
         try:
-            gr = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, {"action": action}, timeout=timeout)
-            if isinstance(gr, dict) and (gr.get("ok") or isinstance(gr.get("telemetry"), dict)):
-                with _owner_gw_status_cache_lock:
-                    _owner_gw_status_cache[cache_key] = (time.monotonic(), dict(gr))
-                return gr
+            payload: Dict[str, Any] = {"action": action}
+            if limit is not None:
+                payload["limit"] = limit
+            gr = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, payload, timeout=timeout)
+            if isinstance(gr, dict) and gr.get("ok") is not False and (gr.get("ok") or isinstance(gr.get("telemetry"), dict)):
+                result = gr
         except Exception as _exc:
             _ = type(_exc).__name__
-        return None
+        finally:
+            with _owner_gw_status_cache_lock:
+                if result is not None and ttl > 0:
+                    _owner_gw_status_cache[cache_key] = (time.monotonic(), dict(result))
+                _owner_gw_pending.pop(cache_key, None)
+            pending.set_result(result)
+        return result
 
     @app.get("/api/fwsp_os/cache/status")
     async def api_fwsp_os_cache_status(request: Request):
