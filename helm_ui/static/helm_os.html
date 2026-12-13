@@ -429,7 +429,8 @@
 
 </style>
   <style id="helmSelfUiMorphStyle"></style>
-  <link rel="stylesheet" href="/static/helm_os.css?v=20261213b">
+  <link rel="stylesheet" href="/static/helm_os.css?v=20261213c">
+  <link rel="stylesheet" href="/static/helm_apps.css?v=20261213c">
 </head>
 <body>
   <!-- BLINKING LOW-BATTERY ALERT (INVISIBLE UNLESS BATTERY <= 20% AND UNPLUGGED!) -->
@@ -683,14 +684,15 @@
         <span id="hudProof" style="color:#94a3b8">Ready</span>
       </div>
       <div class="hud-right">
-        <select id="hudSkin" class="hud-sel" title="Swap Live App UI Skin">
-          <option value="calm-dark">Skin: Calm Dark</option>
-          <option value="paper-light">Skin: Paper Light</option>
-          <option value="kids-bright">Skin: Kids Bright</option>
-          <option value="terminal-green">Skin: Terminal Green</option>
+        <select id="hudSkin" class="hud-sel" title="Change app theme" aria-label="App theme">
+          <option value="calm-dark">Calm Dark</option>
+          <option value="paper-light">Paper Light</option>
+          <option value="kids-bright">Kids Bright</option>
+          <option value="terminal-green">Terminal Green</option>
         </select>
         <button type="button" class="hud-btn" id="hudCodeBtn" style="display:none">&lt;/&gt; Code</button>
         <button type="button" class="hud-btn" id="hudVoiceCmd">Voice command</button>
+        <button type="button" class="hud-btn" id="hudShelf">App shelf</button>
         <button type="button" class="hud-btn calm" id="hudDissolve">Back to chat</button>
       </div>
     </div>
@@ -700,16 +702,16 @@
   </section>
 
   <!-- PHASE 1: CATEGORIZED NEURAL SCROLL SHELF (DOUBLE-TAP TO LAUNCH) -->
-  <section id="neuralShelfDrawer" role="region" aria-label="HELM Categorized Neural Scroll Shelf">
+  <section id="neuralShelfDrawer" role="region" aria-label="App shelf">
     <div class="shelf-top">
       <div class="shelf-title-wrap">
         <span class="shelf-title">App shelf</span>
-        <span class="shelf-hint" id="shelfStatusHint">Double-tap any item to launch &middot; Full-Precision BF16 Only</span>
+        <span class="shelf-hint" id="shelfStatusHint">Browse apps, games and files</span>
       </div>
       <input id="shelfSearch" type="search" aria-label="Search shelf" placeholder="Search shelf…" autocomplete="off">
       <div class="shelf-controls">
-        <button type="button" class="shelf-nav-btn" id="shelfPrevBtn" title="Scroll shelf left">&larr;</button>
-        <button type="button" class="shelf-nav-btn" id="shelfNextBtn" title="Scroll shelf right">&rarr;</button>
+        <button type="button" class="shelf-nav-btn" id="shelfPrevBtn" title="Scroll up">↑</button>
+        <button type="button" class="shelf-nav-btn" id="shelfNextBtn" title="Scroll down">↓</button>
         <button type="button" class="shelf-nav-btn" id="shelfRefreshBtn" title="Refresh live cloud shelf">&#x21BB;</button>
         <button type="button" class="shelf-nav-btn" id="shelfCloseBtn" title="Close Neural Scroll Shelf">&times;</button>
       </div>
@@ -717,7 +719,7 @@
     <div class="shelf-cats" id="shelfCatTabs" role="tablist" aria-label="Neural Shelf Categories"></div>
     <div class="shelf-rail" id="shelfCardRail" aria-label="Scrollable Neural Items"></div>
     <div class="shelf-meta-bar">
-      <span id="shelfMetaText">Select any card to inspect &middot; Double-tap to open immediately</span>
+      <span id="shelfMetaText">Choose Open to launch an app.</span>
       <button type="button" class="hb-btn primary" id="shelfLaunchSelBtn" style="display:none">Open Selected</button>
     </div>
   </section>
@@ -766,6 +768,12 @@
   </div>
 
 
-  <script src="/static/helm_os.js?v=20261213b"></script>
+  <script src="/static/helm_apps.js?v=20261213c"></script>
+  <script src="/static/app_design/studios.js?v=20261213c"></script>
+  <script src="/static/app_design/essentials.js?v=20261213c"></script>
+  <script src="/static/app_design/utilities.js?v=20261213c"></script>
+  <script src="/static/app_design/flagship.js?v=20261213c"></script>
+  <script src="/static/app_design/explorer.js?v=20261213c"></script>
+  <script src="/static/helm_os.js?v=20261213c"></script>
 </body>
 </html>

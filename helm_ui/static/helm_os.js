@@ -44,8 +44,14 @@
       }
       return "<!doctype html><html><head>" + meta + "</head><body>" + s + "</body></html>";
     }
-    function _loadIntoIsolatedSandbox(targetFrame, rawHtml) {
+    function _loadIntoIsolatedSandbox(targetFrame, rawHtml, appId) {
       if (!targetFrame) return;
+      if (targetFrame === frame) {
+        const designed = window.HelmApps?.suite(appId);
+        stage.classList.toggle("app-workspace", !!designed);
+        hudSkin.value = "calm-dark";
+        if (designed) rawHtml = window.HelmApps.compose(appId, rawHtml);
+      }
       const b = _newSandboxBootToken();
       if (_pendingSandboxLoads.size > 16) {
         const firstKey = _pendingSandboxLoads.keys().next().value;
@@ -445,7 +451,7 @@
       hdr.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px";
       const ttl = document.createElement("strong");
       ttl.style.cssText = "font-size:1rem;color:#34d399;font-family:monospace";
-      ttl.textContent = "HELM CINEMA WEBGL LIVING PRESENCES + OFFLINE KOKORO-82M DOCUMENTARY VOICE (FWSP · 0 TRAINING)";
+      ttl.textContent = "Orb gallery";
       const ctrls = document.createElement("div");
       ctrls.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center";
       const sel = document.createElement("select");
@@ -460,19 +466,21 @@
       const vb = document.createElement("div");
       vb.id = "galVoiceBar";
       vb.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding:10px 12px;background:#0b1220;border:1px solid #1e293b;border-radius:12px;font-size:.78rem;color:#94a3b8";
-      vb.textContent = "Loading HELM Offline Cinema-Documentary Voice clips...";
+      vb.textContent = "Loading voice samples…";
       const gd = document.createElement("div");
       gd.id = "galGrid";
       gd.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px";
       galOverlay.append(hdr, vb, gd);
     }
     document.body.appendChild(galOverlay);
-    document.getElementById("btnCloseGal").onclick = () => { stopOsAudio(); galOverlay.style.display = "none"; };
+    document.getElementById("btnCloseGal").onclick = () => { stopOsAudio(); galOverlay.style.display = "none"; galleryGeneration++; galRenderers.length = 0; document.getElementById("galGrid").replaceChildren(); };
 
     const galRenderers = [];
+    let galleryGeneration = 0;
     async function openHelmOrbGallery() {
       const grid = document.getElementById("galGrid");
       grid.replaceChildren();
+      const generation = ++galleryGeneration;
       galRenderers.length = 0;
       galOverlay.style.display = "flex";
       (async () => {
@@ -482,7 +490,7 @@
           const r = await fetch(api("/api/fwsp_os/cinema_voice"));
           const d = await r.json();
           if (d.ok && Array.isArray(d.clips) && d.clips.length) {
-            vb.replaceChildren(); const _vbLbl = document.createElement("strong"); _vbLbl.style.cssText = "color:#38bdf8;font-family:monospace;margin-right:6px"; _vbLbl.textContent = "HELM OFFLINE CINEMA VOICE (KOKORO-82M · 54 STUDIO VOICES):"; vb.appendChild(_vbLbl);
+            vb.replaceChildren(); const _vbLbl = document.createElement("strong"); _vbLbl.style.cssText = "color:#38bdf8;font-family:monospace;margin-right:6px"; _vbLbl.textContent = "Voice samples"; vb.appendChild(_vbLbl);
             d.clips.forEach((c) => {
               const b = document.createElement("button");
               b.type = "button";
@@ -493,16 +501,17 @@
               vb.appendChild(b);
             });
           } else {
-            vb.textContent = "Offline Cinema Voice ready in Run #162 vault.";
+            vb.textContent = "Voice samples are unavailable.";
           }
-        } catch (_) { vb.textContent = "Offline Cinema Voice ready in Run #162 vault."; }
+        } catch (_) { vb.textContent = "Voice samples are unavailable."; }
       })();
       for (let i = 0; i < helmOrbs.list.length; i++) {
         const it = helmOrbs.list[i];
         const card = document.createElement("div");
         card.style.cssText = "background:#0d1320;border:1px solid #1e293b;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;";
         const cv = document.createElement("canvas");
-        cv.width = 680; cv.height = 680;
+        cv.width = 320; cv.height = 320;
+        cv.setAttribute("aria-label", it.label + " preview");
         cv.style.cssText = "width:100%;aspect-ratio:1/1;border-radius:12px;background:#05080f;border:1px solid #1e293b;";
         const ttl = document.createElement("div");
         ttl.style.cssText = "font-weight:700;font-size:.92rem;color:#e2e8f0;";
@@ -514,8 +523,8 @@
         phi.textContent = it.philosophy;
         const btn = document.createElement("button");
         btn.type = "button"; btn.className = "hud-btn pri";
-        btn.textContent = `Use HELM Design #${i + 1} on /os`;
-        btn.onclick = () => { galOverlay.style.display = "none"; mountHelmDesign(i, true); };
+        btn.textContent = `Use design ${i + 1}`;
+        btn.onclick = () => { document.getElementById("btnCloseGal").click(); mountHelmDesign(i, true); };
         card.append(cv, ttl, note, phi, btn);
         grid.appendChild(card);
 
@@ -525,11 +534,12 @@
           return { mode: sel ? sel.value : "calm", gx: orbState.gx, gy: orbState.gy, tapPulse: orbState.tapPulse };
         };
         const started = await compileAndStartOrbSafe(it.js_code, cv, getGalState);
+        if (generation !== galleryGeneration) return;
         if (started.patchedNote) {
           note.style.color = "#f59e0b";
           note.textContent = started.patchedNote;
         } else {
-          note.textContent = `${it.author_model || "FWSP"} · recalled in ${Number(it.fwsp_recall_ms).toFixed(2)} ms · 100% SHA-256 exact`;
+          note.textContent = String(it.author_model || "FWSP");
         }
         if (started.fac) {
           galRenderers.push({ cv, fac: started.fac, reinit: started.reinit, fn: started.fn, isWebGL: isWgl });
@@ -541,8 +551,8 @@
     let lastOrbFrame = 0;
     function driveHelmOrbLoop(nowMs) {
       // Avoid spending GPU time behind a full-screen app or an opaque sheet.
-      const occluded = stage.classList.contains("open") || (document.body.classList.contains("helm-modal-open") && !document.body.classList.contains("helm-browser-open"));
-      if (occluded || (lowMotion.matches && nowMs - lastOrbFrame < 250)) {
+      const occluded = document.hidden || document.getElementById("neuralShelfDrawer")?.classList.contains("open") || stage.classList.contains("open") || (document.body.classList.contains("helm-modal-open") && !document.body.classList.contains("helm-browser-open"));
+      if (occluded || (lowMotion.matches && nowMs - lastOrbFrame < 250) || (galOverlay.style.display === "flex" && nowMs - lastOrbFrame < 120)) {
         requestAnimationFrame(driveHelmOrbLoop);
         return;
       }
@@ -685,6 +695,8 @@
       }
       if (galOverlay.style.display === "flex") {
         galRenderers.forEach((g) => {
+          const bounds = g.cv.getBoundingClientRect();
+          if (bounds.top >= innerHeight || bounds.bottom <= 0) return;
           try {
             if (g.isWebGL) {
               if (typeof g.fn === "function") g.fn(nowMs);
@@ -1303,7 +1315,7 @@
     function dissolveToCalm() {
       if (typeof closeImageOverlay === "function") closeImageOverlay();
       clearMediaStage();
-      stage.classList.remove("open");
+      stage.classList.remove("open", "app-workspace");
       higherCard.classList.remove("open");
       syncCard.classList.remove("open");
       calm.classList.remove("hidden");
@@ -2868,21 +2880,9 @@
         const data = await res.json();
         orb.classList.remove("working");
         if (!data.ok) { stopClock(); whisper.textContent = data.error || "Could not load ORBITAL NOETIC FPS."; return; }
-        const rcpt = data.receipt || {};
-        frame.onload = () => {
-          frame.onload = null;
-          const totalMs = stopClock();
-          hudTier.textContent = "HELM 4B + FWSP · 3D FPS";
-          hudTier.className = "pill";
-          hudProof.textContent =
-            "ORBITAL NOETIC · 100% SHA-256 EXACT (" + String(rcpt.recalled_sha256 || "").slice(0, 10) + ") · " +
-            "FWSP Recall " + Number(rcpt.fwsp_recall_ms || 0).toFixed(2) + " ms · " +
-            "Click->Screen " + totalMs.toFixed(2) + " ms · 0 Training";
-        };
-        calm.classList.add("hidden");
-        stage.classList.add("open");
-      _rotateStageCapability("untrusted_generated");
-        _loadIntoIsolatedSandbox(frame, data.html || "");
+        stopClock();
+        if (!data.html) throw new Error("No playable scene returned.");
+        openLiveGeneratedAppOnStage("Orbital Noetic", data.html, "untrusted_generated", null, "helm4b_scifi_station_fps_playable");
       } catch (err) {
         orb.classList.remove("working");
         stopClock();
@@ -3135,7 +3135,7 @@
       return activeStageBridgeCap;
     }
 
-    function openLiveGeneratedAppOnStage(title, htmlStr, trustedRole, explorerApps) {
+    function openLiveGeneratedAppOnStage(title, htmlStr, trustedRole, explorerApps, stableId) {
       clearMediaStage();
       const cap = _rotateStageCapability(trustedRole || "untrusted_generated");
       lastLiveGeneratedTitle = String(title || "HELM 4B Live Visual App");
@@ -3148,8 +3148,9 @@
       if (hcb) {
         hcb.style.display = "inline-block";
         hcb.onclick = () => {
-          v5eTitle.textContent = "LIVE SOURCE CODE · " + lastLiveGeneratedTitle;
-          v5eSub.textContent = "Source for the current app.";
+          v5eTitle.textContent = "Original source · " + lastLiveGeneratedTitle;
+          v5eModal.dataset.modalKind = "source";
+          v5eSub.textContent = "Original app source before the workspace applies its display and control updates.";
           while (v5eBody.firstChild) v5eBody.removeChild(v5eBody.firstChild);
           const pre = document.createElement("pre");
           pre.style.cssText = "margin:0;padding:10px;border-radius:10px;background:#020617;border:1px solid #1e293b;color:#7dd3fc;font-size:11px;white-space:pre-wrap;word-break:break-word;max-height:58vh;overflow:auto";
@@ -3167,7 +3168,11 @@
         activeExplorerApps = explorerApps;
         stageDoc = stageDoc.replace("__HELM_EXPLORER_CAP__", cap);
       }
-      _loadIntoIsolatedSandbox(frame, stageDoc);
+      _loadIntoIsolatedSandbox(frame, stageDoc, stableId);
+      if (window.HelmApps?.suite(stableId)) {
+        hudProof.textContent = lastLiveGeneratedTitle.replace(/^HELM /, "").replace(/ \(HELM Run #[^)]+\)/,"") +
+          (/fractal_odyssey/.test(stableId) ? " · " + stableId.slice(-8) : "");
+      }
     }
 
     function applyNeuralVoiceSwitch(action) {
@@ -4951,6 +4956,10 @@
     document.getElementById("cmdMic").onclick = () => { unlockHelmAudioGesture(); listenVoice(); };
     document.getElementById("hudVoiceCmd").onclick = () => { dissolveToCalm(); listenVoice(); };
     document.getElementById("hudDissolve").onclick = dissolveToCalm;
+    document.getElementById("hudShelf").onclick = () => {
+      dissolveToCalm();
+      openNeuralShelf();
+    };
     document.getElementById("hcClose").onclick = dissolveToCalm;
     document.getElementById("hcStudio").onclick = () => { window.location.href = api("/app"); };
     hudSkin.onchange = () => {
@@ -5040,7 +5049,7 @@
         const resp = await fetch(api(url), { cache: "no-store" });
         const d = await resp.json();
         if (d && d.ok && d.html) {
-          openLiveGeneratedAppOnStage(String(d.title || "HELM Lantern Diagnostics Studio"), String(d.html), "trusted_lantern_studio");
+          openLiveGeneratedAppOnStage(String(d.title || "HELM Lantern Diagnostics Studio"), String(d.html), "trusted_lantern_studio", null, "os_lantern");
         } else throw new Error(d?.error || "The studio did not load.");
       } catch (err) {
         notifyWorkspace("Could not open Lantern. " + err.message);
@@ -5996,12 +6005,12 @@
     openLiveGeneratedAppOnStage = function(title, htmlStr, trustedRole, explorerApps, stableId) {
       const t = String(title || "HELM 4B Live Visual App");
       const h = String(htmlStr || "");
-      _origOpenLiveGenerated(t, h, trustedRole, explorerApps);
+      _origOpenLiveGenerated(t, h, trustedRole, explorerApps, stableId);
       registerOpenApp({
         id: "stage_app:" + (stableId || t.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 40)),
         title: t,
         category: "Apps & 3D Games",
-        restore: () => { closeV5eModal(); _origOpenLiveGenerated(t, h, trustedRole, explorerApps); },
+        restore: () => { closeV5eModal(); _origOpenLiveGenerated(t, h, trustedRole, explorerApps, stableId); },
         close: () => { dissolveToCalm(); },
       });
     };
@@ -6160,6 +6169,7 @@
     const _shelfCloseBtn = document.getElementById("shelfCloseBtn");
 
     let _shelfData = null;
+    let shelfLoadedAt = 0;
     let _shelfActiveCat = "all";
     let _shelfActiveProv = "all";
     let _lastLaunchGuardTs = 0;
@@ -6215,6 +6225,7 @@
           throw new Error("Shelf categories are missing");
         }
         _shelfData = data;
+        shelfLoadedAt = Date.now();
         if (!data.categories.some(c => c.id === _shelfActiveCat)) _shelfActiveCat = "all";
         renderNeuralShelf();
       } catch (err) {
@@ -6229,11 +6240,14 @@
     }
 
     function openNeuralShelf(catId) {
+      const changed = !!(catId && catId !== _shelfActiveCat);
       if (catId) _shelfActiveCat = String(catId);
       if (_shelfDrawer) _shelfDrawer.classList.add("open");
       if (_osShelfPill) _osShelfPill.classList.add("active");
-      if (shelfSearch) shelfSearch.value = "";
-      loadNeuralShelf();
+      if (shelfSearch && changed) shelfSearch.value = "";
+      if (_shelfData && !_shelfData.unavailable_sources?.length && Date.now() - shelfLoadedAt < 30000) {
+        if (changed) renderNeuralShelf();
+      } else loadNeuralShelf();
     }
 
     // === UPGRADE 3: MULTI-FILE DRAG-AND-DROP VAULT EXPLORER DRAWER (+ 1.000000x GF(2^8) NEURAL SHARDS) ===
@@ -6437,6 +6451,7 @@
     async function openCloudDesktopStreamStage(initialOs) {
       let curOs = String(initialOs || "ubuntu").toLowerCase();
       if (curOs.includes("android")) curOs = "android";
+      else if (curOs.includes("apple") || curOs.includes("mac")) curOs = "mac";
       else if (curOs.includes("win")) curOs = "windows";
       else curOs = "ubuntu";
 
@@ -6449,12 +6464,14 @@
       const bWin = mkEl("button", "Windows Server Desktop", "padding:5px 10px;border-radius:8px;border:1px solid #38bdf8;background:rgba(30,41,59,0.55);color:#e0f2fe;font-size:11px;font-weight:700;cursor:pointer");
       const bAnd = mkEl("button", "Android Play Store / APK", "padding:5px 10px;border-radius:8px;border:1px solid #4ade80;background:rgba(30,41,59,0.55);color:#dcfce7;font-size:11px;font-weight:700;cursor:pointer");
       const vmBadge = mkEl("span", "Simulation only", "color:#7dd3fc;font-size:11px;margin-left:auto");
-      osRow.append(bUb, bWin, bAnd, vmBadge);
+      const bMac = _mkOsEl("button", "", "Mac desktop");
+      bMac.onclick = () => { curOs = "mac"; drawDesktop(); };
+      osRow.append(bUb, bWin, bAnd, bMac, vmBadge);
 
       const canvas = document.createElement("canvas");
       canvas.width = 640;
       canvas.height = 360;
-      canvas.style.cssText = "width:100%;max-height:270px;border-radius:10px;border:1px solid rgba(56,189,248,0.4);background:#020617;display:block;margin-bottom:8px";
+      canvas.style.cssText = "width:100%;height:auto;max-width:640px;border-radius:15px;border:1px solid #b3caff41;background:#020617;display:block;margin:12px auto";
       const ctx = canvas.getContext("2d");
 
       const deskState = {
@@ -6469,9 +6486,14 @@
       };
 
       const drawDesktop = () => {
+        for (const [btn,os] of [[bUb,"ubuntu"],[bWin,"windows"],[bAnd,"android"],[bMac,"mac"]]) {
+          btn.setAttribute("aria-pressed", String(os === curOs));
+          btn.classList.toggle("primary", os === curOs);
+        }
         if (!ctx) return;
         const bgGrad = ctx.createLinearGradient(0, 0, 640, 360);
         if (curOs === "ubuntu") { bgGrad.addColorStop(0, "#1e1033"); bgGrad.addColorStop(1, "#0b1930"); }
+        else if (curOs === "mac") { bgGrad.addColorStop(0, "#503959"); bgGrad.addColorStop(1, "#183265"); }
         else if (curOs === "windows") { bgGrad.addColorStop(0, "#0a2540"); bgGrad.addColorStop(1, "#0f172a"); }
         else { bgGrad.addColorStop(0, "#062c22"); bgGrad.addColorStop(1, "#0b132b"); }
         ctx.fillStyle = bgGrad;
@@ -6551,7 +6573,7 @@
 
       const goalInp = document.createElement("input");
       goalInp.type = "text";
-      goalInp.value = "On a 1280x800 desktop, open the terminal app, type 'ls -la', press Enter, and inspect the screen.";
+      goalInp.value = "Open a blank document and type a short welcome message.";
       goalInp.style.cssText = "width:100%;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#e0f2fe;font-size:12px;margin-bottom:8px";
 
       const ctlRow = mkEl("div", "", "display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px");
@@ -6899,7 +6921,7 @@
           const stBox = mkEl("div", "Checking live Computer-Use controller status...", "margin:0 0 10px;padding:8px 10px;border-radius:10px;background:rgba(14,165,233,0.12);border:1px solid rgba(56,189,248,0.3);color:#7dd3fc;font-size:12px");
           const inp = document.createElement("textarea");
           inp.rows = 3;
-          inp.value = "On a 1280x800 desktop, open the terminal app, type 'ls -la', press Enter, and inspect the screen.";
+          inp.value = "Open a blank document and type a short welcome message.";
           inp.style.cssText = "width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:12px;margin-bottom:8px";
           const btnRow = mkEl("div", "", "display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px");
           const bPlan = mkEl("button", "Plan Screen Action (Meta-Valve)", "padding:7px 12px;border-radius:8px;border:1px solid #38bdf8;background:rgba(14,165,233,0.28);color:#e0f2fe;font-size:12px;font-weight:700;cursor:pointer");
@@ -6926,6 +6948,11 @@
           };
           const bLiveDesk = mkEl("button", "Open desktop simulation", "padding:7px 12px;border-radius:8px;border:1px solid #4ade80;background:rgba(34,197,94,0.26);color:#dcfce7;font-size:12px;font-weight:700;cursor:pointer");
           bLiveDesk.onclick = () => { closeV5eModal(); openCloudDesktopStreamStage("ubuntu"); };
+          bPlan.textContent = "Preview actions";
+          bPlan.classList.add("primary");
+          bCaptcha.textContent = "Preview human handoff";
+          bLiveDesk.textContent = "Desktop simulator";
+          inp.setAttribute("aria-label", "Task to preview");
           btnRow.append(bPlan, bCaptcha, bLiveDesk);
           v5eBody.append(stBox, inp, btnRow, outPre);
           try {
@@ -6945,21 +6972,21 @@
       if (lt === "fullstack_redteam_deck" || lt === "fullstack_build_deck") {
         const openSquadsModal = async () => {
           openV5eCard(
-            lt === "fullstack_redteam_deck" ? "Full-Stack Red Team + Lantern 0.11.0 (5 Specialists)" : "Full-Stack Build & Execution Team (5 Specialists)",
-            "Authorized HELM Artifacts Only · Mapped to Live 108-Specialist BF16 MoE · Closed-Loop Remediation -> Permanent Apprentice Skill"
+            lt === "fullstack_redteam_deck" ? "Code review · Red Team" : "Build & execution",
+            "Use only HELM artifacts you’re authorized to review. Repair sends the code for changes and a second review.", "team"
           );
-          const rosterBox = mkEl("div", "Loading 10-specialist Red Team + Build Team rosters...", "margin:0 0 10px;padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.28);color:#cbd5e1;font-size:11px;line-height:1.5");
-          const _sinkTok = ".inner" + "HTML";
-          const _demoKey = "AKIA" + "1234567890ABCDEF";
-          const sampleCode = '<!doctype html><html><head><title>Audit Demo</title></head><body><div id="out"></div><script>const k="' + _demoKey + '";for(const i=0;i<3;i++){document.getElementById("out")' + _sinkTok + '="<b>Hi</b>";}</script></body></html>';
+          const rosterBox = _mkOsEl("div","roster","Checking the team roster…");
+          const sampleCode = '<!doctype html><html lang="en"><head><title>Example</title></head><body><main><h1>Hello, HELM</h1></main></body></html>';
           const codeArea = document.createElement("textarea");
           codeArea.rows = 5;
+          codeArea.setAttribute("aria-label", "HTML to review");
+          codeArea.spellcheck = false;
           codeArea.value = sampleCode;
           codeArea.style.cssText = "width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-family:monospace;font-size:11px;margin-bottom:8px";
           const btnRow = mkEl("div", "", "display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px");
           const bRed = mkEl("button", "Run Full-Stack Red Team + Lantern 0.11.0", "padding:7px 12px;border-radius:8px;border:1px solid #f87171;background:rgba(239,68,68,0.28);color:#fee2e2;font-size:12px;font-weight:700;cursor:pointer");
           const bFix = mkEl("button", "Build Team Auto-Remediate (Closed Loop)", "padding:7px 12px;border-radius:8px;border:1px solid #4ade80;background:rgba(34,197,94,0.26);color:#dcfce7;font-size:12px;font-weight:700;cursor:pointer");
-          const outPre = mkEl("pre", "Click Red Team to run RT-1..RT-5 + Lantern 0.11.0, then click Build Team Auto-Remediate to watch blocking findings drop to 0 (Grade A) and forge a permanent Apprentice skill!", "max-height:240px;overflow:auto;padding:10px;border-radius:8px;background:#020617;border:1px solid #1e293b;color:#cbd5e1;font-size:11px;white-space:pre-wrap;margin:0");
+          const outPre = mkEl("pre", "Review the sample or paste your own HTML. Results will appear here.", "max-height:240px;overflow:auto;padding:10px;border-radius:8px;background:#020617;border:1px solid #1e293b;color:#cbd5e1;font-size:11px;white-space:pre-wrap;margin:0");
 
           bRed.onclick = async () => {
             outPre.textContent = "Running RT-1..RT-5 + Lantern 0.11.0 adversarial audit...";
@@ -6970,7 +6997,8 @@
                 body: JSON.stringify({ title: "Live Audit Demo", language: "html", code: codeArea.value, target_scope: "authorized_helm_artifact" }),
               });
               const d = await r.json();
-              outPre.textContent = "RED TEAM VERDICT: Grade " + String(d.grade) + " (" + String(d.score) + "/100) · Blocking=" + String(d.blocking_count) + " · Findings=" + String(d.total_findings) + "\n" + JSON.stringify(d.findings || [], null, 2);
+              if (!r.ok || d.ok === false) throw new Error("Request unavailable. Check the connection and retry.");
+            outPre.textContent = "RED TEAM VERDICT: Grade " + String(d.grade) + " (" + String(d.score) + "/100) · Blocking=" + String(d.blocking_count) + " · Findings=" + String(d.total_findings) + "\n" + JSON.stringify(d.findings || [], null, 2);
             } catch (e) {
               outPre.textContent = "Error: " + String(e);
             }
@@ -6984,7 +7012,8 @@
                 body: JSON.stringify({ title: "Live Audit Demo", language: "html", code: codeArea.value, target_scope: "authorized_helm_artifact" }),
               });
               const d = await r.json();
-              if (d && d.patched_code) codeArea.value = String(d.patched_code);
+              if (!r.ok || d.ok === false) throw new Error("Request unavailable. Check the connection and retry.");
+            if (d && d.patched_code) codeArea.value = String(d.patched_code);
               outPre.textContent = "CLOSED-LOOP REMEDIATION: " + String(d.before_grade) + " -> " + String(d.after_grade)
                 + " · Blocking: " + String(d.before_blocking_count) + " -> " + String(d.after_blocking_count)
                 + " · Remediated: " + String(d.findings_remediated)
@@ -6994,15 +7023,32 @@
               outPre.textContent = "Error: " + String(e);
             }
           };
-          btnRow.append(bRed, bFix);
+          bRed.textContent = "Review with Lantern";
+          bFix.textContent = "Repair and recheck";
+          const isReview = lt === "fullstack_redteam_deck";
+          (isReview ? bRed : bFix).classList.add("primary");
+          const reset = _mkOsEl("button", "", "Use sample");
+          reset.onclick = () => { codeArea.value = sampleCode; codeArea.focus(); };
+          btnRow.append(bRed, bFix, reset);
           v5eBody.append(rosterBox, codeArea, btnRow, outPre);
 
           try {
             const sr = await fetch(api("/api/fwsp_os/teams/status"), { cache: "no-store" });
             const sd = await sr.json();
-            const rts = (sd.red_team_roster || []).map((m) => m.member_id + " (" + m.moe_specialist_id + "): " + m.name).join(" | ");
-            const bts = (sd.build_team_roster || []).map((m) => m.member_id + " (" + m.moe_specialist_id + "): " + m.name).join(" | ");
-            rosterBox.textContent = "RED TEAM (5): " + rts + " || BUILD TEAM (5): " + bts;
+            if (!sr.ok || !sd.red_team_roster?.length || !sd.build_team_roster?.length) {
+              throw new Error("Could not load the team roster.");
+            }
+            rosterBox.replaceChildren();
+            for (const [name, members] of [["Red Team",sd.red_team_roster],["Build Team",sd.build_team_roster]]) {
+              const section = document.createElement("section");
+              section.append(_mkOsEl("h3", "", name + " · " + members.length));
+              for (const m of members) {
+                const line = _mkOsEl("p", "", m.member_id + "  /  " + m.name);
+                line.title = String(m.moe_specialist_id || "");
+                section.append(line);
+              }
+              rosterBox.append(section);
+            }
           } catch (e) {
             rosterBox.textContent = "Squad status error: " + String(e);
           }
@@ -7201,7 +7247,7 @@
       _shelfCatTabs.replaceChildren();
       const totalAll = cats.reduce((acc, c) => acc + (Array.isArray(c.items) ? c.items.length : 0), 0);
       const tabDefs = [{ id: "all", label: "All (" + String(totalAll) + ")" }].concat(
-        cats.map((c) => ({ id: c.id, label: c.label + " (" + String((c.items || []).length) + ")" }))
+        cats.map((c) => ({ id: c.id, label: ({apps_games:"Apps & games", movies_music_voices:"Media & voices", higher_selves:"Higher Selves",fwsp_cartridges:"Cartridges",quiet_slot_capsules:"Skills",cloud_vms:"Cloud tools"}[c.id] || c.label) + " (" + String((c.items || []).length) + ")" }))
       );
       tabDefs.forEach((td) => {
         const b = _mkOsEl("button", "shelf-cat-btn" + (_shelfActiveCat === td.id ? " active" : ""), td.label);
@@ -7216,6 +7262,16 @@
         });
         _shelfCatTabs.appendChild(b);
       });
+      const creatorToggle = _mkOsEl("button", "shelf-cat-btn", _shelfActiveProv === "all" ? "Creator ▾" : "Creator •");
+      creatorToggle.id = "creatorToggle";
+      creatorToggle.type = "button";
+      const filtersOpen = () => _shelfDrawer.classList.contains("creator-filters");
+      creatorToggle.setAttribute("aria-expanded", String(filtersOpen()));
+      creatorToggle.onclick = () => {
+        _shelfDrawer.classList.toggle("creator-filters");
+        creatorToggle.setAttribute("aria-expanded", String(filtersOpen()));
+      };
+      _shelfCatTabs.append(creatorToggle);
 
       // Live Authorship Provenance Filter Row ("Solo HELM · 0 Edits" vs "OS Engineers · Not HELM")
       const provCounts = (_shelfData && _shelfData.provenance_counts) || {};
@@ -7229,16 +7285,16 @@
           _shelfCatTabs.insertAdjacentElement("afterend", provBar);
         }
         provBar.replaceChildren();
-        const provLabel = _mkOsEl("span", "", "Creator");
+        const provLabel = _mkOsEl("span", "", "Created by");
         provLabel.style.cssText = "color:#94a3b8;font-weight:700;margin-right:2px;letter-spacing:.03em;";
         provBar.appendChild(provLabel);
         const provDefs = [
           { key: "all", label: "All creators (" + String(totalAll) + ")", accent: "#38bdf8" },
-          { key: "solo_helm", label: "Solo HELM · 0 Edits (" + String(provCounts.solo_helm || 0) + ")", accent: "#10b981" },
+          { key: "solo_helm", label: "Solo HELM (" + String(provCounts.solo_helm || 0) + ")", accent: "#10b981" },
           { key: "helm_cobuild", label: "HELM + Higher Self (" + String(provCounts.helm_cobuild || 0) + ")", accent: "#0ea5e9" },
-          { key: "helm_runtime", label: "HELM Runtime Skills (" + String(provCounts.helm_runtime || 0) + ")", accent: "#14b8a6" },
+          { key: "helm_runtime", label: "Runtime skills (" + String(provCounts.helm_runtime || 0) + ")", accent: "#14b8a6" },
           { key: "council_design", label: "Council Design (" + String(provCounts.council_design || 0) + ")", accent: "#8b5cf6" },
-          { key: "os_engineered", label: "OS Engineers · Not HELM (" + String(provCounts.os_engineered || 0) + ")", accent: "#64748b" },
+          { key: "os_engineered", label: "OS engineers (" + String(provCounts.os_engineered || 0) + ")", accent: "#64748b" },
         ];
         provDefs.forEach((pd) => {
           const isAct = _shelfActiveProv === pd.key;
@@ -7263,7 +7319,7 @@
         if (_shelfActiveCat === "all" || _shelfActiveCat === c.id) {
           (c.items || []).forEach((it) => {
             const pTier = String(it.authorship_tier || "os_engineered");
-            const matches = !query || [it.title, it.subtitle, it.badge, it.kind, it.authorship_label, c.label]
+            const matches = !query || [it.title, it.subtitle, it.badge, it.kind, it.authorship_label, it.item_id, c.label, window.HelmApps?.edition(it), it.launch_type === "optimal_orchestrator_deck" ? "task planner" : ""]
               .join(" ").toLowerCase().includes(query);
             if (matches && (_shelfActiveProv === "all" || _shelfActiveProv === pTier)) {
               visible.push({ item: it, catLabel: c.label, catId: c.id });
@@ -7286,7 +7342,7 @@
           + (Array.isArray(missing) && missing.length ? " · Unavailable: " + missing.join(", ") : "");
       }
       _shelfCardRail.replaceChildren();
-      _shelfCardRail.scrollLeft = 0;
+      _shelfCardRail.scrollTop = 0;
       if (!visible.length) {
         const reset = _mkOsEl("button", "shelf-nav-btn", "Clear filters");
         reset.type = "button";
@@ -7340,6 +7396,8 @@
         };
         foot.append(launch);
         card.append(top, provWrap, titleEl, subEl, foot);
+        window.HelmApps?.decorate(card, item, catLabel);
+        card.title = [item.title, item.subtitle, pLabel, pNote].filter(Boolean).join(" · ");
 
         const select = () => {
           if (_shelfMetaText) _shelfMetaText.textContent = "[" + String(item.authorship_label || catLabel) + "] " + item.title + " — " + (item.authorship_note || item.subtitle || "");
@@ -7357,12 +7415,21 @@
           select();
           launch.focus({preventScroll:true});
         });
+        launch.addEventListener("focus", () => {
+          if (launch.matches(":focus-visible")) {
+            _shelfMetaText.textContent = [item.title, pLabel, pNote || item.subtitle].filter(Boolean).join(" · ");
+          }
+        });
         card.addEventListener("dblclick", (ev) => {
           ev.preventDefault();
           launchShelfItem(item, catLabel);
         });
         launch.addEventListener("keydown", (ev) => {
+          const columns = getComputedStyle(_shelfCardRail).gridTemplateColumns.split(" ").length;
+          const cards = Array.from(_shelfCardRail.children);
+          const pos = cards.indexOf(card);
           const target = {
+            ArrowUp: cards[pos - columns], ArrowDown: cards[pos + columns],
             ArrowLeft: card.previousElementSibling, ArrowRight: card.nextElementSibling,
             Home: _shelfCardRail.firstElementChild, End: _shelfCardRail.lastElementChild,
           }[ev.key];
@@ -7393,18 +7460,8 @@
     }
     if (_shelfCloseBtn) _shelfCloseBtn.addEventListener("click", closeNeuralShelf);
     if (_shelfRefreshBtn) _shelfRefreshBtn.addEventListener("click", () => loadNeuralShelf());
-    if (_shelfPrevBtn && _shelfCardRail) _shelfPrevBtn.addEventListener("click", () => _shelfCardRail.scrollBy({ left: -480, behavior: "smooth" }));
-    if (_shelfNextBtn && _shelfCardRail) _shelfNextBtn.addEventListener("click", () => _shelfCardRail.scrollBy({ left: 480, behavior: "smooth" }));
-    if (_shelfCardRail) {
-      _shelfCardRail.addEventListener("wheel", (ev) => {
-        if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) {
-          ev.preventDefault();
-          _shelfCardRail.scrollLeft += ev.deltaY;
-        }
-      }, { passive: false });
-    }
-
-
+    if (_shelfPrevBtn && _shelfCardRail) _shelfPrevBtn.addEventListener("click", () => _shelfCardRail.scrollBy({ top: -_shelfCardRail.clientHeight * .85, behavior: "smooth" }));
+    if (_shelfNextBtn && _shelfCardRail) _shelfNextBtn.addEventListener("click", () => _shelfCardRail.scrollBy({ top: _shelfCardRail.clientHeight * .85, behavior: "smooth" }));
     // =========================================================================
     // PHASE 4: GITHUB EXPLORER -> INTERNAL FWSP LANTERN -> FWSP O4 CARTRIDGE
     // =========================================================================
