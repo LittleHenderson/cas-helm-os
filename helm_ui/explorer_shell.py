@@ -20,6 +20,38 @@ MEDIA_IDS = {
     for item in _BUILTIN_FWSP_CATALOG if item.get("stream_url")
 }
 
+# Classify the served workspace separately from an unverified stored byline.
+# This module owns the public Vault aliases. Never trust record-supplied launch targets.
+def app_credit(release_id, author, assisted_ids):
+    claimed = str(author or "").strip().casefold().partition(":")[0]
+    original = {
+        "lower_self": "HELM (unverified)",
+        "helm_4b": "HELM (unverified)",
+        "higher_self": "Higher Self (unverified)",
+        "senior_council": "Senior Council (unverified)",
+    }.get(claimed, "Unverified")
+    return {
+        "original_author_claim": original,
+        "served_version_author": "Astra / OS Engineering" if release_id in assisted_ids else "Unverified",
+        "runtime_intelligence": "Unknown",
+        "execution_receipt": None,
+    }
+
+
+def vault_credit(row, assisted_ids):
+    item_id = str(row.get("item_id") or "")
+    if item_id in APP_IDS:
+        asset = APP_IDS[item_id]
+        release_id = {
+            "os_lantern": "app:lantern_studio",
+            "helm4b_scifi_station_fps_playable": "game:orbital_noetic_fps",
+        }.get(asset, "fwsp:" + asset)
+        return app_credit(release_id, None, assisted_ids)
+    if not item_id.startswith("fwsp_builtin_") and row.get("kind") in ("html_app", "studio_app"):
+        return app_credit("vault_app:" + item_id, row.get("author"), assisted_ids)
+    return None
+
+
 TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -139,7 +171,7 @@ function finish(message, cancel) {
 }
 function details(row) {
   if (!row) return "";
-  const lines = [row.author, row.status].filter(Boolean);
+  const lines = [row.appCreditText || row.author, row.status].filter(Boolean);
   const size = Number(row.byte_size || row.media_bytes || row.byte_length);
   if (size > 0) lines.push(size.toLocaleString() + " bytes");
   if (row.fwsp_compiled === true) lines.push("Compiled in FWSP");

@@ -6125,10 +6125,16 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         return JSONResponse({"source": "local_app_runner", **res}, headers={"Cache-Control": "no-store"})
 
     # --- Upgrade 3: Universal Vault Explorer Live Inventory Route ---
+    def _assisted_app_ids():
+        ledger = json.loads(Path(__file__).with_name("release_attribution.json").read_bytes())
+        return frozenset(ledger["assisted_ids"])
+
     @app.get("/api/fwsp_os/vault/explorer-ui")
     def api_fwsp_os_explorer_ui():
         """Static launch shell only. Never include a user's Vault or worker-provided markup."""
-        from helm_ui.explorer_shell import APP_IDS, BUILTINS, DEFAULT_FOLDERS, MEDIA_IDS, TEMPLATE
+        from helm_ui.explorer_shell import APP_IDS, BUILTINS, DEFAULT_FOLDERS, MEDIA_IDS, TEMPLATE, vault_credit
+
+        assisted_ids = _assisted_app_ids()
 
         return JSONResponse({
             "ok": True,
@@ -6137,6 +6143,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             "apps": APP_IDS,
             "media": MEDIA_IDS,
             "builtins": BUILTINS,
+            "builtin_credits": {key: vault_credit({"item_id": key}, assisted_ids) for key in APP_IDS},
         }, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/fwsp_os/vault/inventory", dependencies=[Depends(_require_owner_auth)])
@@ -6162,9 +6169,11 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
             items = await asyncio.to_thread(_local_inventory)
             source = "local_app_runner"
-        from helm_ui.explorer_shell import APP_IDS
+        from helm_ui.explorer_shell import APP_IDS, vault_credit
+        assisted_ids = _assisted_app_ids()
         items = [
-            {**item, "fwsp_catalog_asset_id": APP_IDS.get(str(item.get("item_id") or ""), "")}
+            {**item, "fwsp_catalog_asset_id": APP_IDS.get(str(item.get("item_id") or ""), ""),
+             "app_credit": vault_credit(item, assisted_ids)}
             for item in items if isinstance(item, dict)
         ]
         return JSONResponse({"ok": True, "source": source, "count": len(items), "items": items}, headers={"Cache-Control": "no-store"})
@@ -6904,13 +6913,15 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             prov_counts: Dict[str, int] = {"solo_helm": 0, "helm_cobuild": 0, "helm_runtime": 0, "council_design": 0, "os_engineered": 0}
             # Release metadata belongs to the served workspace, independently of stored asset claims.
             from helm_ui.release_attribution import classify_workspace_release
-            ledger = json.loads(Path(__file__).with_name("release_attribution.json").read_bytes())
-            assisted_ids = frozenset(ledger["assisted_ids"])
+            from helm_ui.explorer_shell import app_credit
+            assisted_ids = _assisted_app_ids()
             for cat_obj in categories:
                 cid = str(cat_obj["id"])
                 for it_obj in cat_obj["items"]:
                     _annotate_shelf_provenance(it_obj, cid)
                     classify_workspace_release(it_obj, cid, assisted_ids)
+                    if cid == "apps_games" or it_obj.get("id") in assisted_ids:
+                        it_obj["app_credit"] = app_credit(it_obj.get("id"), it_obj.get("author"), assisted_ids)
                     t_key = str(it_obj.get("authorship_tier") or "os_engineered")
                     prov_counts[t_key] = prov_counts.get(t_key, 0) + 1
             total = sum(len(c["items"]) for c in categories)

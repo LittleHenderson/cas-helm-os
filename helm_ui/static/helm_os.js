@@ -2891,12 +2891,12 @@
     }
 
     async function openSpecAuthorshipModal() {
-      openV5eCard("HELM HIERARCHY AUTHORSHIP SPEC LEDGER (RUN #164)", "Strictly HELMitized HELM 4B Unified Brain (r146) — 0 human code edits, exact SHA-256 receipts.");
+      openV5eCard("HELM HIERARCHY AUTHORSHIP SPEC LEDGER (RUN #164)", "Historical records. Select an app on the shelf for its current credits and runtime evidence.");
       const pre = mkEl("pre", "Loading cryptographic spec ledger...", "background:#060a12;border:1px solid #1e293b;border-radius:10px;padding:10px;font-size:11.5px;color:#34d399;white-space:pre-wrap;max-height:56vh;overflow:auto");
       v5eBody.appendChild(pre);
       try {
         const d = await (await fetch(api("/api/fwsp_os/spec_authorship"))).json();
-        const lines = ["HELMitized Author: " + (d.helmitized_hierarchy_author ? d.helmitized_hierarchy_author.name : "HELM 4B (r146)"), ""];
+        const lines = ["Recorded author · " + (d.helmitized_hierarchy_author?.name || "Unverified"), ""];
         for (const it of (d.helm_4b_solo_authored_deliverables || [])) {
           lines.push("• [" + (it.passed ? "PASS" : "FAIL") + "] " + it.title + " | Attempt " + it.winning_attempt + " | " + it.byte_length + " B | SHA " + String(it.sha256).slice(0, 12));
         }
@@ -3112,6 +3112,24 @@
       } else showPlayer();
     }
 
+    // Host evidence only. Worker snapshots, launch events and app text cannot assert a runtime.
+    function appCreditText(credit) {
+      const original = ["HELM (unverified)", "Higher Self (unverified)", "Senior Council (unverified)"].includes(credit?.original_author_claim)
+        ? credit.original_author_claim : "Unverified";
+      const served = credit?.served_version_author === "Astra / OS Engineering" ? credit.served_version_author : "Unverified";
+      return ["Original author · " + original, "Served version · " + served, "Runtime · Unknown (no execution receipt)"].join("\n");
+    }
+
+    let _shelfData = null;
+    function shelfCredit(asset, vaultId) {
+      if (!asset && !vaultId) return null;
+      const key = asset === "os_lantern" ? "app:lantern_studio" :
+        asset === "helm4b_scifi_station_fps_playable" ? "game:orbital_noetic_fps" :
+        asset === "living_vault_explorer" ? "cart:living_vault_explorer" :
+        asset ? "fwsp:" + asset : "vault_app:" + vaultId;
+      return _shelfData?.categories.flatMap(c => c.items).find(it => it.id === key)?.app_credit;
+    }
+
     let activeStageRole = "untrusted_generated";
     let activeStageBridgeCap = "";
     let activeExplorerApps = null;
@@ -3135,7 +3153,8 @@
       return activeStageBridgeCap;
     }
 
-    function openLiveGeneratedAppOnStage(title, htmlStr, trustedRole, explorerApps, stableId) {
+    function openLiveGeneratedAppOnStage(title, htmlStr, trustedRole, explorerApps, stableId, credit) {
+      const sourceCredit = appCreditText(credit || (["os_lantern","helm4b_scifi_station_fps_playable","living_vault_explorer"].includes(stableId) ? shelfCredit(stableId) : null));
       clearMediaStage();
       const cap = _rotateStageCapability(trustedRole || "untrusted_generated");
       lastLiveGeneratedTitle = String(title || "HELM 4B Live Visual App");
@@ -3154,6 +3173,8 @@
           while (v5eBody.firstChild) v5eBody.removeChild(v5eBody.firstChild);
           const pre = document.createElement("pre");
           pre.style.cssText = "margin:0;padding:10px;border-radius:10px;background:#020617;border:1px solid #1e293b;color:#7dd3fc;font-size:11px;white-space:pre-wrap;word-break:break-word;max-height:58vh;overflow:auto";
+          const credits = mkEl("div", sourceCredit, "white-space:pre-line;line-height:1.6;font-size:13px;margin:0 0 12px");
+          v5eBody.appendChild(credits);
           pre.textContent = lastLiveGeneratedHtml;
           v5eBody.appendChild(pre);
           v5eModal.classList.add("open");
@@ -3673,6 +3694,7 @@
         try { snapshot = JSON.parse(embedded[1]); } catch (_) { /* use the live index below */ }
       }
       let scope = "";
+      const credits = new Map(Object.entries(ui.builtin_credits || {}));
       if (!Array.isArray(snapshot?.records)) {
         const builtins = Array.isArray(ui.builtins) ? ui.builtins : [];
         let items = [];
@@ -3680,6 +3702,7 @@
           const inventory = await panelJson("/api/fwsp_os/vault/inventory?limit=200");
           if (!Array.isArray(inventory.items)) throw new Error("Missing Vault inventory.");
           items = inventory.items;
+          for (const it of items) if (it?.app_credit && !credits.has(it.item_id)) credits.set(it.item_id, it.app_credit);
           scope = "Built-ins and up to 200 recent records. For older items, ask HELM to open your FWSP vault.";
         } catch (err) {
           if (!builtins.length) throw err;
@@ -3701,13 +3724,16 @@
       for (const row of snapshot.records) {
         const id = row.item_id;
         row.actionLabel = "";
+        row.appCreditText = "";
         if (!/^[a-zA-Z0-9_-]{3,120}$/.test(id)) continue;
         const asset = Object.hasOwn(ui.apps, id) ? ui.apps[id] : "";
         const media = Object.hasOwn(ui.media, id) ? ui.media[id] : "";
         const saved = !id.startsWith("fwsp_builtin_");
         const title = String(row.title || id);
         if (asset || (saved && ["html_app","studio_app"].includes(row.kind))) {
-          apps.set(id, {asset, title});
+          const credit = credits.get(id) || shelfCredit(asset, id);
+          row.appCreditText = appCreditText(credit);
+          apps.set(id, {asset, title, credit});
           row.actionLabel = "Open Live App ↗";
         } else if ((media || saved) && ["audio","music","movie","video","image","photo","picture"].includes(row.kind)) {
           const url = media ? "/api/fwsp_os/stream/" + media : "/api/fwsp_os/vault/media/" + id;
@@ -3771,7 +3797,7 @@
           return;
         }
         const result = selected.asset ? await readCatalogApp(selected.asset) : await readSavedApp(d.item_id);
-        if (current()) openLiveGeneratedAppOnStage(selected.title, result.html, result.role, null, selected.asset || d.item_id);
+        if (current()) openLiveGeneratedAppOnStage(selected.title, result.html, result.role, null, selected.asset || d.item_id, selected.credit);
       } catch (_) {
         if (current()) frame.contentWindow.postMessage({
           type:"helm-explorer-error", reqId:d.reqId,
@@ -3814,6 +3840,8 @@
       titleEl.className = "helm-launch-title";
       titleEl.textContent = appTitle;
       card.appendChild(titleEl);
+      const credit = htmlStr ? null : shelfCredit(assetId, vaultItemId);
+      card.appendChild(mkEl("div", appCreditText(credit), "white-space:pre-line;font-size:12px;line-height:1.5"));
 
       const actions = document.createElement("div");
       actions.className = "helm-launch-actions";
@@ -3833,7 +3861,7 @@
               openLiveGeneratedAppOnStage(appTitle, htmlStr);
             } else {
               const result = assetId ? await readCatalogApp(assetId) : await readSavedApp(vaultItemId);
-              openLiveGeneratedAppOnStage(appTitle, result.html, result.role, null, assetId || vaultItemId);
+              openLiveGeneratedAppOnStage(appTitle, result.html, result.role, null, assetId || vaultItemId, credit);
             }
           } catch (err) {
             notifyWorkspace("Could not open this app. " + err.message);
@@ -6168,7 +6196,6 @@
     const _shelfRefreshBtn = document.getElementById("shelfRefreshBtn");
     const _shelfCloseBtn = document.getElementById("shelfCloseBtn");
 
-    let _shelfData = null;
     let shelfLoadedAt = 0;
     let _shelfActiveCat = "all";
     let _shelfActiveProv = "all";
@@ -6203,7 +6230,7 @@
     }
 
     function clearShelfSelection() {
-      if (_shelfMetaText) _shelfMetaText.textContent = "Select a card for details or choose Open.";
+      if (_shelfMetaText) _shelfMetaText.textContent = "Select a card for credits and runtime, or choose Open.";
       if (_shelfLaunchSelBtn) {
         _shelfLaunchSelBtn.style.display = "none";
         _shelfLaunchSelBtn.onclick = null;
@@ -6366,6 +6393,9 @@
               const isMedia = ["photo", "picture", "image", "movie", "video", "music", "audio"].includes(it.kind);
               const isApp = ["html_app", "studio_app"].includes(it.kind);
               const builtIn = String(it.item_id || "").startsWith("fwsp_builtin_");
+              if (isApp || (builtIn && it.fwsp_catalog_asset_id)) {
+                card.append(mkEl("div", appCreditText(it.app_credit), "color:#cbd5e1;font-size:12px;white-space:pre-line;overflow-wrap:anywhere;margin-top:6px"));
+              }
               if (isMedia || isApp || (builtIn && it.fwsp_catalog_asset_id)) {
                 const open = _mkOsEl("button", "vault-open", isMedia ? "Preview" : "Open");
                 open.setAttribute("aria-label", open.textContent + " " + title);
@@ -7121,7 +7151,7 @@
       if (lt === "fwsp_asset" && item.asset_id) {
         try {
           const d = await panelJson("/api/fwsp_os/spinup/" + encodeURIComponent(item.asset_id));
-          if (d.html) openLiveGeneratedAppOnStage(title, String(d.html), "untrusted_generated", null, item.asset_id);
+          if (d.html) openLiveGeneratedAppOnStage(title, String(d.html), "untrusted_generated", null, item.asset_id, item.app_credit);
           else if (d.stream_url) openMediaStreamStage(title, item.kind || "video", String(d.stream_url), item.subtitle || "");
           else throw new Error("App content missing");
         } catch (err) {
@@ -7191,7 +7221,7 @@
       if (lt === "vault_app_stage" && item.item_id) {
         try {
           const app = await readSavedApp(item.item_id, 45000);
-          openLiveGeneratedAppOnStage(title, app.html, app.role, null, item.item_id);
+          openLiveGeneratedAppOnStage(title, app.html, app.role, null, item.item_id, item.app_credit);
         } catch (err) {
           showShelfError(title + " · " + err.message);
         }
@@ -7397,10 +7427,12 @@
         foot.append(launch);
         card.append(top, provWrap, titleEl, subEl, foot);
         window.HelmApps?.decorate(card, item, catLabel);
-        card.title = [item.title, item.subtitle, pLabel, pNote].filter(Boolean).join(" · ");
+        const details = item.app_credit ? appCreditText(item.app_credit) : [pLabel, pNote || item.subtitle].filter(Boolean).join(" · ");
+        card.title = [item.title, item.subtitle, details].filter(Boolean).join("\n");
+        if (item.app_credit) launch.setAttribute("aria-description", details);
 
         const select = () => {
-          if (_shelfMetaText) _shelfMetaText.textContent = "[" + String(item.authorship_label || catLabel) + "] " + item.title + " — " + (item.authorship_note || item.subtitle || "");
+          if (_shelfMetaText) _shelfMetaText.textContent = card.title.replaceAll("\n", "  /  ");
           if (_shelfLaunchSelBtn) {
             _shelfLaunchSelBtn.style.display = "inline-block";
             _shelfLaunchSelBtn.textContent = action + " selected";
@@ -7417,7 +7449,7 @@
         });
         launch.addEventListener("focus", () => {
           if (launch.matches(":focus-visible")) {
-            _shelfMetaText.textContent = [item.title, pLabel, pNote || item.subtitle].filter(Boolean).join(" · ");
+            if (_shelfMetaText) _shelfMetaText.textContent = card.title.replaceAll("\n", "  /  ");
           }
         });
         card.addEventListener("dblclick", (ev) => {
