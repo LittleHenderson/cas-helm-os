@@ -965,7 +965,7 @@ class _StreamingBodyLimitASGI:
                 await _send_json_err(403, msg, extra_body={"blocked_public_sandbox": True})
                 return
 
-            if (method == "POST" and path == "/api/fwsp_os/vault/action") or path.startswith("/api/fwsp_os/vault/media/"):
+            if (method == "POST" and path in ("/api/fwsp_os/vault/action", "/api/fwsp_os/vault/multipart/chunk")) or path.startswith("/api/fwsp_os/vault/media/"):
                 if not _is_owner_headers(hdrs_map):
                     await _send_json_err(403, "OWNER_AUTH_REQUIRED", extra_body={"blocked_public_sandbox": True})
                     return
@@ -977,7 +977,7 @@ class _StreamingBodyLimitASGI:
             # 4. Early Content-Length ceiling check
             body_limit = (
                 MAX_VAULT_ACTION_BODY_BYTES
-                if (method == "POST" and path == "/api/fwsp_os/vault/action" and _is_owner_headers(hdrs_map))
+                if (method == "POST" and path in ("/api/fwsp_os/vault/action", "/api/fwsp_os/vault/multipart/chunk") and _is_owner_headers(hdrs_map))
                 else MAX_BODY_BYTES
             )
             cl = hdrs_map.get("content-length")
@@ -1124,7 +1124,7 @@ def build_public_app() -> FastAPI:
             return r
 
         # 4b. Defense-in-depth owner gate on Living Vault action/media routes in public mode
-        if (method == "POST" and path == "/api/fwsp_os/vault/action") or path.startswith("/api/fwsp_os/vault/media/"):
+        if (method == "POST" and path in ("/api/fwsp_os/vault/action", "/api/fwsp_os/vault/multipart/chunk")) or path.startswith("/api/fwsp_os/vault/media/"):
             req_hdrs = {k.lower(): v for k, v in request.headers.items()}
             if not _is_owner_headers(req_hdrs):
                 r = JSONResponse(
