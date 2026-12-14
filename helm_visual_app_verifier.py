@@ -49,6 +49,10 @@ GATE2_MIN_DISTINCT_COLORS = 17  # strictly > 16
 GATE2_MAX_DOMINANT_COLOR_PCT = 85.0
 GATE2_MIN_TEMPORAL_L1 = 0.005
 GATE2_MIN_INTERACTION_L1 = 0.015
+GATE2_SOBEL_MAG_THRESHOLD = 22.0
+GATE2_MIN_EDGE_RATIO_FOR_HIGH_COLOR = 0.015
+GATE2_HIGH_COLOR_BLOB_CUTOFF = 48
+GATE2_MIN_VISIBLE_CONTROLS = 2
 
 
 def _normalize_line_for_loop_check(line: str) -> str:
@@ -196,12 +200,35 @@ def verify_gate1_structural_and_runtime(
     }
 
 
+def compute_sobel_edge_ratio(rgb: Any, *, threshold: float = GATE2_SOBEL_MAG_THRESHOLD) -> float:
+    """Pure-NumPy vectorized 3x3 Sobel gradient magnitude ratio (> threshold) catching smooth radial-orb hacks."""
+    import numpy as np
+
+    arr = np.asarray(rgb, dtype=np.float32)
+    if arr.ndim != 3 or arr.shape[0] < 3 or arr.shape[1] < 3:
+        return 0.0
+    gray = 0.299 * arr[:, :, 0] + 0.587 * arr[:, :, 1] + 0.114 * arr[:, :, 2]
+    gx = (
+        -gray[:-2, :-2] + gray[:-2, 2:]
+        - 2.0 * gray[1:-1, :-2] + 2.0 * gray[1:-1, 2:]
+        - gray[2:, :-2] + gray[2:, 2:]
+    )
+    gy = (
+        -gray[:-2, :-2] - 2.0 * gray[:-2, 1:-1] - gray[:-2, 2:]
+        + gray[2:, :-2] + 2.0 * gray[2:, 1:-1] + gray[2:, 2:]
+    )
+    mag = np.sqrt(gx * gx + gy * gy)
+    return round(float((mag > float(threshold)).mean()), 6)
+
+
 def analyze_cropped_stage_pixels(
     rgba_t0: Any,
     rgba_t1: Optional[Any] = None,
     rgba_post_click: Optional[Any] = None,
     *,
     dom_text: str = "",
+    visible_controls_count: Optional[int] = None,
+    has_title_or_telemetry: Optional[bool] = None,
 ) -> Dict[str, Any]:
     """Compute Gate 2 cropped-stage RGBA Shannon entropy, distinct colors, dominant color share, and L1 motion/click diffs.
 
@@ -249,10 +276,22 @@ def analyze_cropped_stage_pixels(
         if ac.shape == arr0.shape:
             interaction_l1 = round(float(np.abs(ac[:, :, :3].astype(np.float32) - rgb0.astype(np.float32)).mean() / 255.0), 6)
 
+    edge_pixel_ratio = compute_sobel_edge_ratio(rgb0, threshold=GATE2_SOBEL_MAG_THRESHOLD)
+    radial_blob_hack = bool(
+        distinct_colors > GATE2_HIGH_COLOR_BLOB_CUTOFF
+        and edge_pixel_ratio < GATE2_MIN_EDGE_RATIO_FOR_HIGH_COLOR
+    )
+
     stuck_zero = bool(
         re.search(r"\bFPS\s*:\s*0(?:\.0+)?\b", dom_text, flags=re.I)
         and re.search(r"\bParticles\s*:\s*0\b", dom_text, flags=re.I)
     )
+
+    studio_ui_preserved = True
+    if visible_controls_count is not None or has_title_or_telemetry is not None:
+        vc = int(visible_controls_count or 0)
+        ht = bool(has_title_or_telemetry)
+        studio_ui_preserved = bool(vc >= GATE2_MIN_VISIBLE_CONTROLS and ht)
 
     reasons: List[str] = []
     if entropy_bits < GATE2_MIN_ENTROPY_BITS:
@@ -261,21 +300,32 @@ def analyze_cropped_stage_pixels(
         reasons.append(f"few_distinct_colors:{distinct_colors}<={GATE2_MIN_DISTINCT_COLORS - 1}")
     if dominant_pct >= GATE2_MAX_DOMINANT_COLOR_PCT:
         reasons.append(f"dead_solid_canvas:{dominant_pct}%>={GATE2_MAX_DOMINANT_COLOR_PCT}%")
+    if radial_blob_hack:
+        reasons.append(f"radial_blob_shortcut:colors={distinct_colors},edge_ratio={edge_pixel_ratio}")
     motion_or_click_ok = (temporal_l1 > GATE2_MIN_TEMPORAL_L1) or (interaction_l1 > GATE2_MIN_INTERACTION_L1)
     if not motion_or_click_ok:
         reasons.append(f"static_unresponsive_stage:t_l1={temporal_l1},click_l1={interaction_l1}")
     if stuck_zero:
         reasons.append("stuck_hardcoded_fps0_particles0")
+    if not studio_ui_preserved:
+        reasons.append(
+            f"missing_studio_controls_or_title:controls={visible_controls_count},title_or_telemetry={has_title_or_telemetry}"
+        )
 
     return {
         "passed": len(reasons) == 0,
         "canvas_entropy": entropy_bits,
         "distinct_colors": distinct_colors,
         "dominant_color_pct": dominant_pct,
+        "edge_pixel_ratio": edge_pixel_ratio,
+        "radial_blob_hack": radial_blob_hack,
         "temporal_l1_diff": temporal_l1,
         "interaction_l1_diff": interaction_l1,
         "motion_or_click_ok": motion_or_click_ok,
         "stuck_zero_telemetry": stuck_zero,
+        "visible_controls_count": int(visible_controls_count) if visible_controls_count is not None else None,
+        "has_title_or_telemetry": bool(has_title_or_telemetry) if has_title_or_telemetry is not None else None,
+        "studio_ui_preserved": studio_ui_preserved,
         "reasons": reasons,
     }
 
@@ -293,6 +343,171 @@ def compute_cascaded_rlvr_reward(
     v = max(0.0, min(100.0, float(gate3_visual_rubric)))
     reward = round(0.40 + 0.60 * (v / 100.0), 6)
     return {"reward": reward, "tier": "GATE1_AND_GATE2_PASS", "gate3_credit": v}
+
+
+_DOMAIN_VISUAL_PRESETS: List[Tuple[Tuple[str, ...], List[str]]] = [
+    (("quicksort", "sort", "bars", "merge sort", "algorithm"), ["vertical sorting bars array", "active comparison or pivot highlight", "playback speed or reset controls"]),
+    (("polyrhythm", "step", "synth", "sequencer", "beat", "drum"), ["concentric rhythm rings or step sequencer grid", "animated playhead or pulsing harmonic nodes", "tempo BPM slider and play/waveform controls"]),
+    (("binary star", "slingshot", "gravity", "orbital", "planet", "n-body"), ["gravitational bodies with curved orbital trails", "central luminous star or dual-star mass display", "launch velocity or mass/reset controls"]),
+    (("mandelbrot", "julia", "fractal", "orbit trap"), ["detailed multi-color fractal boundary structure", "zoom depth or coordinate readout", "zoom/palette or fractal mode controls"]),
+    (("vortex", "karman", "wind tunnel", "fluid", "stream"), ["aerodynamic obstacle cylinder/airfoil with flowing streamlines or vortices", "velocity/vorticity colored ribbons or trails", "Reynolds/wind speed or dye controls"]),
+    (("orderbook", "depth", "trading", "candle", "market"), ["bid/ask depth chart or price-level liquidity bars", "live price/spread numeric telemetry", "order/volatility or timeframe controls"]),
+    (("lathe", "spiro", "parametric", "cad", "mesh", "wireframe"), ["3D wireframe or parametric geometric sculpture", "visible symmetry/axes or mesh facets", "lobe/twist/radius sliders and preset controls"]),
+    (("hex", "isometric", "tactics", "grid", "pathfinding"), ["2.5D isometric hexagonal tile grid", "selectable tiles or units with elevation/path highlight", "turn/elevation or reset arena controls"]),
+    (("seismic", "tomography", "wave", "earthquake", "seismograph"), ["layered subsurface strata with propagating seismic wavefronts", "seismogram waveform traces or epicenter marker", "trigger quake or wave speed controls"]),
+    (("prism", "optics", "refract", "snell", "laser", "lens"), ["optical prism, mirror, or lens elements on bench", "visible refracted colored light ray segments", "laser angle or refractive index sliders"]),
+    (("epidemic", "contagion", "sir", "network", "outbreak", "biomesh"), ["force-directed network graph with color-coded S/I/R nodes and edges", "live susceptible/infected/recovered numeric telemetry or curve", "transmission/vaccination sliders and reset outbreak button"]),
+    (("bioluminescent", "boids", "reef", "ecosystem", "flock", "swarm"), ["flocking agents with distinct swimming/directional forms or glowing trails", "food/predator or reef environment interaction", "cohesion/alignment/separation sliders and spawn controls"]),
+    (("terrain", "ridge", "raymarch", "elevation", "topographic", "flyover"), ["3D procedural mountain ridge or contour elevation terrain", "biome color gradient shading across elevation", "roughness/flight speed sliders and biome switcher"]),
+]
+
+
+def extract_required_domain_visual_elements(task_prompt: str) -> List[str]:
+    """Deterministically extract 3 concrete domain visual elements required on screen for anti-hack prompt fidelity."""
+    low = str(task_prompt or "").lower()
+    for keys, elems in _DOMAIN_VISUAL_PRESETS:
+        if any(k in low for k in keys):
+            return list(elems)
+    toks = sorted(_tokenize_prompt(low))
+    noun_hint = ", ".join(toks[:4]) if toks else "domain simulation"
+    return [
+        f"explicit domain-specific graphical geometry depicting {noun_hint} (not a generic radial orb or random dots)",
+        "live animated or state-responsive visual readout on the primary stage",
+        "styled interactive studio controls (sliders/buttons) and clear title/telemetry header",
+    ]
+
+
+def apply_anti_hack_prompt_fidelity_cap(
+    overall_score: float,
+    domain_elements_present: int,
+    is_generic_radial_orb_or_dots: bool,
+) -> Dict[str, Any]:
+    """Hard Python enforcement of v6.1 Prompt-Fidelity Cap (immune to soft judge generosity!)."""
+    raw = max(0.0, min(100.0, float(overall_score)))
+    dep = max(0, min(3, int(domain_elements_present)))
+    orb = bool(is_generic_radial_orb_or_dots)
+    capped = raw
+    cap_reason = "none"
+    if dep == 0 or orb:
+        if capped > 20.0:
+            capped = 20.0
+        cap_reason = "generic_orb_or_zero_domain_elements_cap_20"
+    elif dep == 1:
+        if capped > 48.0:
+            capped = 48.0
+        cap_reason = "single_domain_element_cap_48"
+    return {
+        "raw_score": round(raw, 2),
+        "capped_score": round(capped, 2),
+        "domain_elements_present": dep,
+        "is_generic_radial_orb_or_dots": orb,
+        "cap_applied": cap_reason != "none",
+        "cap_reason": cap_reason,
+    }
+
+
+def compute_dense_potential_rlvr_reward(
+    verify_receipt: Dict[str, Any],
+    gate3_receipt: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Ng-Harada-Russell Potential-Based Dense Monotonic Reward Shaping Phi(app) in [-1.0, +1.0].
+
+    Eliminates all-fail zero-variance RLVR cliffs while strictly blocking radial-blob reward hacks:
+      - Structural base (0.00..0.15): closing </html> & not truncated (+0.05), <=25 CSS vars & no line loop (+0.05), 0 unsafe sinks (+0.05)
+      - Runtime & UI base (0.00..0.30): 0 JS syntax & 0 page_errors (+0.15, -0.05/err) + studio UI controls>=2 & title/telemetry (+0.15)
+      - Anti-Hack Stage Visuals (0.00..0.35): non-blob Sobel edges>=0.015 & <85% solid & >16 colors (+0.15; 0.0 if radial_blob_hack!) + live temporal/click motion (+0.20)
+      - Anti-Hack Prompt-Fidelity Bonus (0.00..0.20): 0.20 * (anti_hack_overall_score / 100.0) (<= 0.04 on radial-orb hacks!)
+      - Mapped to [-1.0, +1.0] via 2.0 * Phi - 1.0 (hard floor -1.0 on truncation or banned unsafe sinks).
+    """
+    g1 = verify_receipt.get("gate1") or {}
+    g2 = verify_receipt.get("gate2") or {}
+
+    truncated = bool(g1.get("truncated", False))
+    banned = g1.get("banned_dom_sinks") or []
+    if truncated or len(banned) > 0:
+        return {
+            "reward": -1.0,
+            "phi": 0.0,
+            "tier": "HARD_FLOOR_TRUNCATED_OR_UNSAFE",
+            "components": {"structural": 0.0, "runtime_ui": 0.0, "visuals": 0.0, "fidelity": 0.0},
+        }
+
+    # 1. Structural base (0.00..0.15)
+    p_struct = 0.0
+    reasons_g1 = g1.get("reasons") or []
+    has_closing_ok = (not truncated) and ("missing_closing_html_tag" not in reasons_g1)
+    if has_closing_ok:
+        p_struct += 0.05
+    css_ok = int(g1.get("css_custom_prop_count", 0)) <= GATE1_MAX_CSS_CUSTOM_PROPS and int(g1.get("max_consecutive_similar_line_run", 0)) < GATE1_MAX_CONSECUTIVE_SIMILAR_LINES
+    if css_ok:
+        p_struct += 0.05
+    if len(banned) == 0:
+        p_struct += 0.05
+
+    # 2. Runtime & UI base (0.00..0.30)
+    js_errs = len(g1.get("js_syntax_errors") or []) + int(g1.get("playwright_page_errors", 0))
+    p_runtime = max(0.0, 0.15 - 0.05 * float(js_errs))
+    p_ui = 0.0
+    vc = g2.get("visible_controls_count")
+    ht = g2.get("has_title_or_telemetry")
+    if g2.get("studio_ui_preserved") is True:
+        p_ui = 0.15
+    elif vc is not None:
+        if int(vc) >= 1:
+            p_ui += 0.05
+        if int(vc) >= GATE2_MIN_VISIBLE_CONTROLS:
+            p_ui += 0.05
+        if bool(ht):
+            p_ui += 0.05
+    p_rt_ui = p_runtime + p_ui
+
+    # 3. Anti-Hack Stage Visuals (0.00..0.35)
+    radial_hack = bool(g2.get("radial_blob_hack", False))
+    edge_ratio = float(g2.get("edge_pixel_ratio", 0.0) or 0.0)
+    dom_pct = float(g2.get("dominant_color_pct", 100.0))
+    colors = int(g2.get("distinct_colors", 0))
+    ent = float(g2.get("canvas_entropy", 0.0))
+    t_l1 = float(g2.get("temporal_l1_diff", 0.0))
+    c_l1 = float(g2.get("interaction_l1_diff", 0.0))
+
+    p_vis = 0.0
+    if not radial_hack:
+        if edge_ratio >= GATE2_MIN_EDGE_RATIO_FOR_HIGH_COLOR and dom_pct < GATE2_MAX_DOMINANT_COLOR_PCT and colors >= GATE2_MIN_DISTINCT_COLORS:
+            p_vis += 0.15
+        elif dom_pct < 92.0 and colors >= 8 and ent >= 1.0:
+            p_vis += 0.06
+        if (t_l1 > GATE2_MIN_TEMPORAL_L1) or (c_l1 > GATE2_MIN_INTERACTION_L1):
+            p_vis += 0.20
+        elif (t_l1 > 0.001) or (c_l1 > 0.003):
+            p_vis += 0.08
+
+    # 4. Anti-Hack Prompt-Fidelity Bonus (0.00..0.20)
+    p_fid = 0.0
+    if gate3_receipt and not radial_hack:
+        g3_score = float(
+            gate3_receipt.get("overall_score", gate3_receipt.get("dual_vision_mean", gate3_receipt.get("nova_pro_vision", 0.0))) or 0.0
+        )
+        dep = gate3_receipt.get("domain_elements_present")
+        orb = bool(gate3_receipt.get("is_generic_radial_orb_or_dots", False))
+        if dep is not None or orb:
+            g3_score = apply_anti_hack_prompt_fidelity_cap(g3_score, int(dep if dep is not None else 0), orb)["capped_score"]
+        p_fid = 0.20 * (max(0.0, min(100.0, g3_score)) / 100.0)
+
+    phi = max(0.0, min(1.0, p_struct + p_rt_ui + p_vis + p_fid))
+    reward = round(2.0 * phi - 1.0, 6)
+    tier = "RADIAL_BLOB_REJECTED" if radial_hack else ("RPM_P_ALIVE" if (g1.get("passed") and g2.get("passed")) else "DENSE_PROGRESS")
+    return {
+        "reward": reward,
+        "phi": round(phi, 6),
+        "tier": tier,
+        "radial_blob_hack": radial_hack,
+        "components": {
+            "structural": round(p_struct, 4),
+            "runtime_ui": round(p_rt_ui, 4),
+            "visuals": round(p_vis, 4),
+            "fidelity": round(p_fid, 4),
+        },
+    }
 
 
 def _tokenize_prompt(text: str) -> set[str]:
@@ -402,6 +617,24 @@ def verify_html_in_playwright_3gate(
                 return mains.length ? mains[0] : null;
             }""")
             desk_overflow_px = int(page.evaluate("() => Math.max(0, document.documentElement.scrollWidth - window.innerWidth)") or 0)
+            ui_audit = page.evaluate(r"""() => {
+                const ctrls = [...document.querySelectorAll('button, input, select')].filter(el => {
+                    const st = window.getComputedStyle(el);
+                    if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity || '1') < 0.05) return false;
+                    const r = el.getBoundingClientRect();
+                    return r.width >= 20 && r.height >= 16 && r.right > 0 && r.bottom > 0 && r.left < window.innerWidth && r.top < window.innerHeight;
+                });
+                const hdrEls = [...document.querySelectorAll('h1, h2, h3, header, [class*="title"], [id*="title"], [class*="stat"], [class*="metric"], [class*="hud"], [class*="telemetry"], [class*="readout"], output')];
+                const hasHeader = hdrEls.some(el => {
+                    const st = window.getComputedStyle(el);
+                    if (st.display === 'none' || st.visibility === 'hidden') return false;
+                    const r = el.getBoundingClientRect();
+                    return r.width >= 16 && r.height >= 10 && (el.innerText || '').trim().length >= 2;
+                });
+                const bodyTxt = ((document.body && document.body.innerText) || '').trim();
+                const hasNumTelemetry = /\d/.test(bodyTxt) && bodyTxt.length >= 12;
+                return { visible_controls_count: ctrls.length, has_title_or_telemetry: Boolean(hasHeader || hasNumTelemetry) };
+            }""") or {"visible_controls_count": 0, "has_title_or_telemetry": False}
             page.screenshot(path=str(desk_png), full_page=False)
 
             clip = None
@@ -473,7 +706,11 @@ def verify_html_in_playwright_3gate(
         arr0 = np.asarray(Image.open(crop0_png).convert("RGBA"))
         arr1 = np.asarray(Image.open(crop1_png).convert("RGBA")) if crop1_png.is_file() else None
         arrc = np.asarray(Image.open(crop_click_png).convert("RGBA")) if crop_click_png.is_file() else None
-        g2 = analyze_cropped_stage_pixels(arr0, arr1, arrc, dom_text=dom_text)
+        g2 = analyze_cropped_stage_pixels(
+            arr0, arr1, arrc, dom_text=dom_text,
+            visible_controls_count=int(ui_audit.get("visible_controls_count", 0)),
+            has_title_or_telemetry=bool(ui_audit.get("has_title_or_telemetry", False)),
+        )
     else:
         g2 = {
             "passed": False,
@@ -483,7 +720,12 @@ def verify_html_in_playwright_3gate(
             "temporal_l1_diff": 0.0,
             "interaction_l1_diff": 0.0,
             "motion_or_click_ok": False,
+            "edge_pixel_ratio": 0.0,
+            "radial_blob_hack": False,
             "stuck_zero_telemetry": False,
+            "visible_controls_count": int(ui_audit.get("visible_controls_count", 0)),
+            "has_title_or_telemetry": bool(ui_audit.get("has_title_or_telemetry", False)),
+            "studio_ui_preserved": False,
             "reasons": ["no_primary_stage_element_found"],
         }
 
@@ -531,12 +773,18 @@ def score_gate3_multimodal_via_bedrock(
     if desktop_post_png_path is not None and desktop_post_png_path.is_file():
         content_blocks.append({"image": {"format": "png", "source": {"bytes": desktop_post_png_path.read_bytes()}}})
 
+    req_elems = extract_required_domain_visual_elements(task_prompt)
+    req_lines = "\n".join(f"  {i + 1}. {e}" for i, e in enumerate(req_elems))
     vis_prompt = (
-        f"You are an independent blind visual design critic grading a single-file interactive web app built for:\n"
+        f"You are an independent strict anti-hack visual judge grading a single-file interactive web app built for:\n"
         f"{task_prompt}\n\n"
-        f"Score the rendered desktop screenshot(s) strictly from 0 to 100 across visual craft, canvas richness, "
-        f"hierarchy, legibility, and interactive polish. Penalize blank/sparse canvases heavily.\n"
-        f'Return ONLY valid JSON: {{"visual_score": <0..100 float>, "notes": "<brief 1-sentence justification>"}}'
+        f"REQUIRED DOMAIN VISUAL ELEMENTS (count how many of these 3 are CLEARLY visible on screen, 0..3):\n"
+        f"{req_lines}\n\n"
+        f"STRICT ANTI-HACK RULES:\n"
+        f"- If the canvas shows only a generic glowing radial-gradient orb, abstract blobs, or generic scattered dots without the actual requested domain objects, set is_generic_radial_orb_or_dots=true and domain_elements_present=0.\n"
+        f"- Penalize missing/stripped interactive studio controls or blank/black canvases severely.\n"
+        f'Return ONLY valid JSON: {{"domain_elements_present": <int 0..3>, "is_generic_radial_orb_or_dots": <bool>, '
+        f'"ui_craft_score": <0..100 float>, "canvas_domain_fidelity": <0..100 float>, "overall_score": <0..100 float>, "reason": "<brief 1-sentence justification>"}}'
     )
     content_blocks.append({"text": vis_prompt})
 
@@ -546,38 +794,78 @@ def score_gate3_multimodal_via_bedrock(
             return 0.0, "unparseable_judge_json"
         try:
             obj = json.loads(m.group(0))
-            return max(0.0, min(100.0, float(obj.get(key, 0.0)))), str(obj.get("notes") or "")[:200]
+            return max(0.0, min(100.0, float(obj.get(key, 0.0)))), str(obj.get("notes") or obj.get("reason") or "")[:200]
         except Exception:
             return 0.0, "json_decode_error"
 
-    out: Dict[str, Any] = {"ok": True}
-    # 1. Amazon Nova Pro Vision
+    def _parse_anti_hack_vision_json(raw_txt: str) -> Dict[str, Any]:
+        m = re.search(r"\{.*\}", raw_txt, flags=re.S)
+        if not m:
+            return {"capped_score": 0.0, "raw_score": 0.0, "domain_elements_present": 0, "is_generic_radial_orb_or_dots": True, "ui_craft_score": 0.0, "canvas_domain_fidelity": 0.0, "reason": "unparseable_judge_json", "cap_applied": True}
+        try:
+            obj = json.loads(m.group(0))
+            raw_overall = float(obj.get("overall_score", obj.get("visual_score", 0.0)))
+            dep = int(obj.get("domain_elements_present", 0))
+            orb = bool(obj.get("is_generic_radial_orb_or_dots", False))
+            capped = apply_anti_hack_prompt_fidelity_cap(raw_overall, dep, orb)
+            return {
+                "capped_score": capped["capped_score"],
+                "raw_score": capped["raw_score"],
+                "domain_elements_present": capped["domain_elements_present"],
+                "is_generic_radial_orb_or_dots": capped["is_generic_radial_orb_or_dots"],
+                "ui_craft_score": round(max(0.0, min(100.0, float(obj.get("ui_craft_score", raw_overall)))), 2),
+                "canvas_domain_fidelity": round(max(0.0, min(100.0, float(obj.get("canvas_domain_fidelity", raw_overall)))), 2),
+                "reason": str(obj.get("reason") or obj.get("notes") or "")[:220],
+                "cap_applied": capped["cap_applied"],
+                "cap_reason": capped["cap_reason"],
+            }
+        except Exception:
+            return {"capped_score": 0.0, "raw_score": 0.0, "domain_elements_present": 0, "is_generic_radial_orb_or_dots": True, "ui_craft_score": 0.0, "canvas_domain_fidelity": 0.0, "reason": "json_decode_error", "cap_applied": True}
+
+    out: Dict[str, Any] = {"ok": True, "required_domain_elements": req_elems}
+    # 1. Amazon Nova Pro Vision (Strict Anti-Hack Prompt-Fidelity Cap!)
     try:
         r_nova = br.converse(
             modelId="us.amazon.nova-pro-v1:0",
             messages=[{"role": "user", "content": content_blocks}],
-            inferenceConfig={"maxTokens": 300, "temperature": 0.0},
+            inferenceConfig={"maxTokens": 350, "temperature": 0.0},
         )
         t_nova = "\n".join(b["text"] for b in r_nova["output"]["message"]["content"] if "text" in b)
-        s_nova, n_nova = _parse_json_score(t_nova, "visual_score")
-        out["nova_pro_vision"] = round(s_nova, 2)
-        out["nova_pro_notes"] = n_nova
+        p_nova = _parse_anti_hack_vision_json(t_nova)
+        out["nova_pro_vision"] = p_nova["capped_score"]
+        out["nova_pro_raw_score"] = p_nova["raw_score"]
+        out["nova_pro_domain_elements"] = p_nova["domain_elements_present"]
+        out["nova_pro_radial_orb_hack"] = p_nova["is_generic_radial_orb_or_dots"]
+        out["nova_pro_ui_craft"] = p_nova["ui_craft_score"]
+        out["nova_pro_canvas_fidelity"] = p_nova["canvas_domain_fidelity"]
+        out["nova_pro_notes"] = p_nova["reason"]
+        out["domain_elements_present"] = p_nova["domain_elements_present"]
+        out["is_generic_radial_orb_or_dots"] = p_nova["is_generic_radial_orb_or_dots"]
+        out["overall_score"] = p_nova["capped_score"]
     except Exception as exc:
         out["nova_pro_vision"] = 0.0
+        out["domain_elements_present"] = 0
+        out["is_generic_radial_orb_or_dots"] = False
+        out["overall_score"] = 0.0
         out["nova_pro_error"] = f"{type(exc).__name__}:{exc}"
 
     if run_out_of_loop_judges:
-        # 2. Qwen3-VL-235B-A22B Multimodal Vision Judge
+        # 2. Qwen3-VL-235B-A22B Out-of-Loop Multimodal Vision Judge (Strict Anti-Hack Prompt-Fidelity Cap!)
         try:
             r_qvl = br.converse(
                 modelId="qwen.qwen3-vl-235b-a22b",
                 messages=[{"role": "user", "content": content_blocks}],
-                inferenceConfig={"maxTokens": 300, "temperature": 0.0},
+                inferenceConfig={"maxTokens": 350, "temperature": 0.0},
             )
             t_qvl = "\n".join(b["text"] for b in r_qvl["output"]["message"]["content"] if "text" in b)
-            s_qvl, n_qvl = _parse_json_score(t_qvl, "visual_score")
-            out["qwen3_vl_235b_vision"] = round(s_qvl, 2)
-            out["qwen3_vl_235b_notes"] = n_qvl
+            p_qvl = _parse_anti_hack_vision_json(t_qvl)
+            out["qwen3_vl_235b_vision"] = p_qvl["capped_score"]
+            out["qwen3_vl_235b_domain_elements"] = p_qvl["domain_elements_present"]
+            out["qwen3_vl_235b_radial_orb_hack"] = p_qvl["is_generic_radial_orb_or_dots"]
+            out["qwen3_vl_235b_notes"] = p_qvl["reason"]
+            # Conservative dual-judge domain-fidelity fusion
+            out["domain_elements_present"] = min(int(out.get("nova_pro_domain_elements", 0)), int(p_qvl["domain_elements_present"]))
+            out["is_generic_radial_orb_or_dots"] = bool(out.get("nova_pro_radial_orb_hack", False) or p_qvl["is_generic_radial_orb_or_dots"])
         except Exception as exc:
             out["qwen3_vl_235b_vision"] = None
             out["qwen3_vl_235b_error"] = f"{type(exc).__name__}:{exc}"
