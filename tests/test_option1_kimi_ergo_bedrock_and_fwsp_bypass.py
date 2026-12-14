@@ -218,7 +218,7 @@ def test_fold7_mobile_stage_loading_guard_cache_bust_and_top_shelf_order():
     assert ".innerHTML" not in js_txt
 
     html_txt = (REPO / "helm_ui" / "static" / "helm_os.html").read_text(encoding="utf-8")
-    assert "?v=20261214a" in html_txt
+    assert "?v=20261214b" in html_txt
     assert "?v=20261213c" not in html_txt
 
     sw_txt = (REPO / "helm_ui" / "static" / "sw.js").read_text(encoding="utf-8")

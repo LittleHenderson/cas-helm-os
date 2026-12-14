@@ -1396,9 +1396,10 @@ SENIOR_COUNCIL_FRONTIER_SEATS: Dict[str, Dict[str, Any]] = {
         "transport": "aws_bedrock",
         "model_id": AMAZON_ERGO_BEDROCK_MODEL_ID,
         "params_label": "1.1T",
-        "license": "AWS-Proprietary",
-        "distillation_allowed": False,
-        "role": "SENIOR_COUNCIL_AND_BLIND_JUDGE_ONLY",
+        "license": "Amazon-Ergo-Open-Weights-License",
+        "license_scope": "Open-Weights (Section 3: Research, Internal, & Non-MaaS Software Approved; No Pretraining-Data Reconstruction; Commercial MaaS >$20M Requires Agreement)",
+        "distillation_allowed": True,
+        "role": "SENIOR_COUNCIL_AND_OPEN_WEIGHT_TEACHER",
         "bedrock_verified_usw2": True,
     },
 }

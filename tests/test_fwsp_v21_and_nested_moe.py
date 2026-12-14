@@ -275,8 +275,9 @@ def test_gate_v9_http206_and_gate_v10_nested_moe_router_and_forge(monkeypatch):
     blk_sp = router.store_delta_brain("C2", dummy_bf16, teacher_seat_id="qwen3_235b", sparsity_pct=8.5)
     assert blk_sp["ok"] is False
 
-    # FWSP v2.1 Rule 5: Kimi K3 / Amazon Ergo / Qwen 3.8-Max MUST be blocked from Delta Brain distillation!
-    for restricted in ("us.moonshotai.kimi-k3", "amazon.ergo-1.0", "qwen3.8-max"):
+    # FWSP v2.1 Rule 5: Restrictive commercial weights (Kimi K3 / Qwen 3.8-Max) MUST be blocked;
+    # Amazon Ergo 1.0 is cleared under the official Amazon Ergo Open-Weights License (Section 3 non-MaaS / research).
+    for restricted in ("us.moonshotai.kimi-k3", "qwen3.8-max"):
         blk_lic = AF.forge_apprentice_skill(
             title="Restricted Teacher Attempt",
             summary="Should fail closed by Rule 5",

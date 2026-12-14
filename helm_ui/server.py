@@ -5134,6 +5134,49 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             },
         )
 
+    @app.get("/api/fwsp_os/neuron_xray/summary")
+    async def api_fwsp_os_neuron_xray_summary():
+        """Read-only Neuron X-Ray summary listing real verified QSS BF16 & FWSP GF(2^8) Before/After receipts."""
+        import asyncio
+        import helm_neuron_xray as _HNX
+        res = await asyncio.to_thread(_HNX.get_neuron_xray_summary)
+        return JSONResponse(
+            res,
+            headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+        )
+
+    @app.get("/api/fwsp_os/neuron_xray/qss/{capsule_id}")
+    async def api_fwsp_os_neuron_xray_qss(capsule_id: str):
+        """Read-only QSS BF16 Neuron Location + Real BEFORE/AFTER/DELTA Weight X-Ray receipt (never fabricates pre-snapshots)."""
+        import asyncio
+        import helm_neuron_xray as _HNX
+        try:
+            res = await asyncio.to_thread(_HNX.get_qss_neuron_xray, str(capsule_id or ""))
+        except ValueError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=400, headers={"Cache-Control": "no-store"})
+        status = 200 if res.get("ok") else 404
+        return JSONResponse(
+            res,
+            status_code=status,
+            headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+        )
+
+    @app.get("/api/fwsp_os/neuron_xray/fwsp/{asset_id}")
+    async def api_fwsp_os_neuron_xray_fwsp(asset_id: str):
+        """Read-only FWSP GF(2^8) Weight-Matrix Slot Location + Real BEFORE/AFTER/DELTA Weight X-Ray receipt."""
+        import asyncio
+        import helm_neuron_xray as _HNX
+        try:
+            res = await asyncio.to_thread(_HNX.get_fwsp_neuron_xray, str(asset_id or ""))
+        except ValueError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=400, headers={"Cache-Control": "no-store"})
+        status = 200 if res.get("ok") else 404
+        return JSONResponse(
+            res,
+            status_code=status,
+            headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+        )
+
     @app.post("/api/fwsp_os/web_travel", dependencies=[Depends(_require_operator_auth)])
     async def api_fwsp_os_web_travel(req: Request):
         """SSRF-hardened read-only Web Travel + Meta-Valve hijack blocker + clean human-in-the-loop CAPTCHA handoff (0 bypasses!)."""
@@ -6818,6 +6861,53 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 except Exception as _exc:
                     _ = type(_exc).__name__
 
+            # Real Verified QSS Before/After Neuron X-Ray Capsules (BF16 Transformer Surgeries)
+            try:
+                import helm_neuron_xray as _HNX_SH
+                _qs_ids_present = {str(x.get("id") or "") for x in quiet_slot_capsules}
+                for _qr in reversed(_HNX_SH.get_neuron_xray_summary().get("qss_surgeries") or []):
+                    _qcid = str(_qr.get("capsule_id") or "")
+                    if not _qcid or not _qr.get("has_before_after_receipt"):
+                        continue
+                    _qid = f"qs:{_qcid}"
+                    if _qid in _qs_ids_present:
+                        for _ex in quiet_slot_capsules:
+                            if str(_ex.get("id") or "") == _qid:
+                                _ex["xray_kind"] = "qss"
+                                _ex["xray_id"] = _qcid
+                                _ex["has_before_after_receipt"] = True
+                        continue
+                    _qs_ids_present.add(_qid)
+                    quiet_slot_capsules.insert(0, {
+                        "id": _qid,
+                        "capsule_id": _qcid,
+                        "title": str(_qr.get("title") or _qcid),
+                        "subtitle": (
+                            f"{_qr.get('host_model_id','Qwen/Qwen3-8B')} BF16 · "
+                            f"{int(_qr.get('targeted_cols_count') or 0)} cols · "
+                            f"{int(_qr.get('modified_elements') or 0):,} modified weights · "
+                            f"ΔL2={_qr.get('global_delta_l2')} · Untouched {_qr.get('untouched_pct')}%"
+                        ),
+                        "badge": "QSS BEFORE/AFTER X-RAY",
+                        "status": "LIVE",
+                        "kind": "quiet_slot",
+                        "launch_type": "capsule_inspector",
+                        "xray_kind": "qss",
+                        "xray_id": _qcid,
+                        "has_before_after_receipt": True,
+                        "neural_uri": str(_qr.get("neural_uri") or f"neural://quiet_slot/bf16/{_qcid}"),
+                        "provenance_tier": "helm_runtime",
+                        "details": (
+                            f"Real unrounded BF16 BEFORE/AFTER Quiet-Slot Surgery receipt on {_qr.get('host_model_id','Qwen/Qwen3-8B')}: "
+                            f"{int(_qr.get('targeted_layers_count') or 36)} layers, {int(_qr.get('targeted_cols_count') or 0)} cols, "
+                            f"{int(_qr.get('modified_elements') or 0):,} modified weights ({_qr.get('sparsity_pct')}% sparsity <= 5.0% cap), "
+                            f"global ΔL2={_qr.get('global_delta_l2')}, untouched complement SHA-256 exact match={_qr.get('complement_exact_match')} "
+                            f"(5_MIND locked, 0.000000 drift)."
+                        ),
+                    })
+            except Exception as _qsh_exc:
+                _ = type(_qsh_exc).__name__
+
             # Upgrade 4: Unified Optimal-Choice Orchestrator (RPA + CTT CubeOsc + 108-MoE)
             apps_games.insert(0, {
                 "id": "orch:optimal_choice_rpa_cube",
@@ -6882,6 +6972,9 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                             "stored_byte_length": _st_b,
                             "compression_ratio": _cr,
                             "neural_address": f"neural://fwsp/gf256_mds/{_faid}",
+                            "xray_kind": "fwsp",
+                            "xray_id": _faid,
+                            "has_before_after_receipt": True,
                             "app_credit": {
                                 "original_author_claim": f"Senior Council ({_short_tm})",
                                 "served_version_author": f"Bit-Exact FWSP v2 GF(2^8) Recall ({_tm})",

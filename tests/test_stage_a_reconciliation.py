@@ -85,8 +85,9 @@ def test_stage_a_frontier_council_seats_and_license_gate():
     assert HSB.check_teacher_distillation_license("glm_5")["allowed"] is True
     assert HSB.check_teacher_distillation_license("qwen3_235b")["allowed"] is True
     assert HSB.check_teacher_distillation_license("deepseek_v4")["allowed"] is True
+    assert HSB.check_teacher_distillation_license("amazon_ergo")["allowed"] is True
 
-    for restricted in ("kimi_k3", "amazon_ergo", "qwen38_max"):
+    for restricted in ("kimi_k3", "qwen38_max"):
         assert HSB.check_teacher_distillation_license(restricted)["allowed"] is False
         assert HSB.check_teacher_distillation_license(restricted, explicit_owner_license_clearance=True)["allowed"] is True
     assert HSB.check_teacher_distillation_license("unknown_model_xyz")["allowed"] is False

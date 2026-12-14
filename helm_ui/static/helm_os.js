@@ -1479,6 +1479,7 @@
       if (v5eModal) {
         v5eModal.classList.remove("open");
         v5eModal.classList.remove("helm-browser-modal");
+        v5eModal.classList.remove("helm-xray-modal");
       }
       syncV5eModalState();
     }
@@ -1504,6 +1505,7 @@
       while (v5eBody.firstChild) v5eBody.removeChild(v5eBody.firstChild);
       const mk = String(modalKind || (String(title || "").toUpperCase().includes("BROWSER") ? "browser" : "card"));
       v5eModal.dataset.modalKind = mk;
+      v5eModal.classList.remove("helm-xray-modal");
       v5eModal.classList.toggle("helm-browser-modal", mk === "browser");
       v5eModal.classList.add("open");
       syncV5eModalState();
@@ -2353,9 +2355,15 @@
               const inspB = mkEl("button", "Inspect Neural Weights & Recall Live →", "background:#10b981;color:#022c22;border:none;border-radius:8px;padding:5px 11px;font-size:11px;font-weight:700;cursor:pointer");
               inspB.type = "button";
               inspB.onclick = () => openNeuralFileInspector(String(f.asset_id));
+              const xFwspB = mkEl("button", "Before/After Neuron Microscope →", "background:rgba(167,139,250,.18);color:#e9d5ff;border:1px solid rgba(167,139,250,.45);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer");
+              xFwspB.type = "button";
+              xFwspB.onclick = () => {
+                if (window.HelmNeuronXray) window.HelmNeuronXray.openModal("fwsp", String(f.asset_id));
+                else openNeuralFileInspector(String(f.asset_id));
+              };
               const dlA = mkEl("a", "Download Raw .npz ↓", "background:#0f172a;color:#7dd3fc;border:1px solid rgba(56,189,248,.35);border-radius:8px;padding:5px 10px;font-size:11px;text-decoration:none");
               dlA.href = api(String(f.download_url || ""));
-              actRow.append(inspB, dlA);
+              actRow.append(inspB, xFwspB, dlA);
               card.append(top, addrBtn, diskEl, actRow);
               s1.appendChild(card);
             }
@@ -2388,9 +2396,17 @@
             qAddrBtn.onclick = () => {
               qDetail.style.display = qDetail.style.display === "none" ? "block" : "none";
             };
+            const qActRow = mkEl("div", "", "display:flex;gap:8px;margin-top:4px;flex-wrap:wrap");
+            const qXrayBtn = mkEl("button", "Inspect Neurons (Before/After) →", "background:rgba(56,189,248,.18);color:#bae6fd;border:1px solid rgba(56,189,248,.45);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer");
+            qXrayBtn.type = "button";
+            qXrayBtn.onclick = () => {
+              if (window.HelmNeuronXray && q.capsule_id) window.HelmNeuronXray.openModal("qss", String(q.capsule_id));
+            };
+            qActRow.appendChild(qXrayBtn);
             card.append(
               qAddrBtn,
               mkEl("div", "Projection: " + String(q.target_projection || "") + " · Budget: " + Number(q.exact_weight_budget || 798720).toLocaleString() + " BF16 weights · Click neural:// address to inspect neuron coordinates", "font-size:10.5px;color:#94a3b8"),
+              qActRow,
               qDetail
             );
             s2.appendChild(card);
@@ -2514,11 +2530,17 @@
           );
           const bodyPre = document.createElement("pre");
           bodyPre.style.cssText = "margin:6px 0 0;padding:10px;background:#050912;border:1px solid #1e293b;border-radius:10px;color:#e2e8f0;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;font-family:Inter,system-ui,sans-serif";
-          bodyPre.textContent = String(ctx.content_text || "");
+          bodyPre.textContent = String(ctx.content_text || ctx.html_preview || ctx.summary || "");
           rightP.appendChild(bodyPre);
 
           split.append(leftP, rightP);
           wrap.appendChild(split);
+          if (d.fwsp_before_after_xray && window.HelmNeuronXray) {
+            const xrayMount = document.createElement("div");
+            xrayMount.style.marginTop = "6px";
+            window.HelmNeuronXray.renderIntoContainer(xrayMount, d.fwsp_before_after_xray);
+            wrap.appendChild(xrayMount);
+          }
           viewport.replaceChildren(wrap);
         } catch (err) {
           viewport.replaceChildren(mkEl("div", "Neural X-Ray error: " + String(err), "color:#fca5a5;padding:14px"));
@@ -5667,6 +5689,33 @@
       }
     }
 
+    let _osXrayLoadedOnce = false;
+    async function refreshOsNeuronXray(force) {
+      const host = document.getElementById("osNeuronXraySection");
+      if (!host || !window.HelmNeuronXray) return;
+      if (_osXrayLoadedOnce && !force && host.childElementCount > 0) return;
+      _osXrayLoadedOnce = true;
+      host.replaceChildren();
+      const bar = document.createElement("div");
+      bar.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap";
+      const lbl = document.createElement("span");
+      lbl.textContent = "Neuron X-Ray (QSS & FWSP · Before/After)";
+      lbl.style.cssText = "font-size:11px;font-weight:700;color:#7dd3fc;letter-spacing:.04em;text-transform:uppercase";
+      const openFull = document.createElement("button");
+      openFull.type = "button";
+      openFull.textContent = "Open Full Microscope";
+      openFull.style.cssText = "background:rgba(56,189,248,.16);color:#e0f2fe;border:1px solid rgba(56,189,248,.45);border-radius:8px;padding:4px 9px;font-size:10.5px;font-weight:700;cursor:pointer";
+      openFull.addEventListener("click", () => window.HelmNeuronXray.openModal("qss", ""));
+      bar.append(lbl, openFull);
+      const body = document.createElement("div");
+      host.append(bar, body);
+      try {
+        await window.HelmNeuronXray.mountSummaryPanel(body);
+      } catch (err) {
+        body.textContent = "Neuron X-Ray unavailable · " + String(err && err.message || err);
+      }
+    }
+
     const _osOrgPill = document.getElementById("osOrgansPill");
     const _osOrgDrawer = document.getElementById("osOrgansDrawer");
     const _osLanPill = document.getElementById("osLanternPill");
@@ -5677,7 +5726,7 @@
       _osOrgPill.addEventListener("click", () => {
         const nowOpen = _osOrgDrawer.classList.toggle("open");
         _osOrgPill.classList.toggle("active", nowOpen);
-        if (nowOpen) { refreshOsCognitiveOrgans(); refreshOsSleepAndHighGrade(); }
+        if (nowOpen) { refreshOsCognitiveOrgans(); refreshOsSleepAndHighGrade(); refreshOsNeuronXray(); }
       });
     }
     if (_osLanPill) {
@@ -7333,6 +7382,14 @@
         v5eBody.append(p1, p2);
         const row = mkEl("div", "", "display:flex;gap:8px;flex-wrap:wrap");
         if (lt === "capsule_inspector") {
+          const _qCid = String(item.xray_id || item.capsule_id || String(item.id || "").replace(/^qs:/, ""));
+          if (_qCid && window.HelmNeuronXray) {
+            const bXray = mkEl("button", "Inspect Neurons (Before/After)", "background:#10b981;color:#022c22;border:none;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer");
+            bXray.addEventListener("click", () => {
+              window.HelmNeuronXray.openModal("qss", _qCid);
+            });
+            row.appendChild(bXray);
+          }
           const bOrg = mkEl("button", "Inspect Live 6 Organs & Valve", "background:#0ea5e9;color:#020617;border:none;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer");
           bOrg.addEventListener("click", () => {
             closeV5eModal();
@@ -7520,6 +7577,23 @@
           launchShelfItem(item, catLabel);
         };
         foot.append(launch);
+        const _xrayKind = item.xray_kind || (item.render_raw_fwsp_verified ? "fwsp" : (item.launch_type === "capsule_inspector" ? "qss" : ""));
+        const _xrayId = item.xray_id || (
+          _xrayKind === "fwsp" ? String(item.asset_id || String(item.id || "").replace(/^fwsp:/, ""))
+          : (_xrayKind === "qss" ? String(item.capsule_id || String(item.id || "").replace(/^qs:/, "")) : "")
+        );
+        if (_xrayKind && _xrayId && window.HelmNeuronXray) {
+          const xBtn = _mkOsEl("button", "shelf-nav-btn", "Inspect Neurons");
+          xBtn.type = "button";
+          xBtn.style.cssText = "background:rgba(56,189,248,.16);color:#bae6fd;border:1px solid rgba(56,189,248,.42);";
+          xBtn.setAttribute("aria-label", "Inspect Neurons Before/After for " + titleEl.textContent);
+          xBtn.onclick = (ev) => {
+            ev.stopPropagation();
+            closeNeuralShelf();
+            window.HelmNeuronXray.openModal(_xrayKind, _xrayId);
+          };
+          foot.append(xBtn);
+        }
         card.append(top, provWrap, titleEl, subEl, foot);
         window.HelmApps?.decorate(card, item, catLabel);
         const details = item.app_credit ? appCreditText(item.app_credit) : [pLabel, pNote || item.subtitle].filter(Boolean).join(" · ");
