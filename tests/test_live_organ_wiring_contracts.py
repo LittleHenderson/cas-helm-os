@@ -446,8 +446,9 @@ def test_upgrade5_hierarchy_parity_council_kimi_builders_swarm_and_telemetry(tmp
     loop = _make_loop(tmp_path)
     HSB.register_active_cog_loop(loop)
 
-    # 1) Kimi K3 contract status when API key unset
+    # 1) Kimi K3 contract status when BOTH API key unset AND Bedrock unavailable
     monkeypatch.delenv("HELM_KIMI_K3_API_KEY", raising=False)
+    monkeypatch.setattr(HSB, "_get_bedrock_client", lambda: None)
     k_no_key = HSB.call_kimi_k3(system_prompt="sys", user_prompt="hello")
     assert k_no_key["ok"] is False
     assert k_no_key["kimi_k3_status"] == "READY_AWAITING_API_KEY"

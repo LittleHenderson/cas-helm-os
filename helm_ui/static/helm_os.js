@@ -44,20 +44,46 @@
       }
       return "<!doctype html><html><head>" + meta + "</head><body>" + s + "</body></html>";
     }
-    function _loadIntoIsolatedSandbox(targetFrame, rawHtml, appId) {
+    function _loadIntoIsolatedSandbox(targetFrame, rawHtml, appId, stageOpts) {
       if (!targetFrame) return;
+      const opts = (stageOpts && typeof stageOpts === "object") ? stageOpts : {};
+      const bypassCompose = Boolean(opts.render_raw_fwsp_verified) || /^fwsp_opt1_/.test(String(appId || ""));
+      let htmlBeforeCsp = String(rawHtml || "");
+      let composeApplied = false;
       if (targetFrame === frame) {
-        const designed = window.HelmApps?.suite(appId);
+        const designed = bypassCompose ? "" : window.HelmApps?.suite(appId);
         stage.classList.toggle("app-workspace", !!designed);
         hudSkin.value = "calm-dark";
-        if (designed) rawHtml = window.HelmApps.compose(appId, rawHtml);
+        if (designed) {
+          htmlBeforeCsp = window.HelmApps.compose(appId, htmlBeforeCsp, opts);
+          composeApplied = true;
+        }
+      }
+      const recalledSha = String(opts.recalled_fwsp_sha256 || "");
+      const bypassProof = {
+        app_id: String(appId || ""),
+        render_raw_fwsp_verified: bypassCompose,
+        helm_apps_override_bypassed: !composeApplied,
+        recalled_fwsp_sha256: recalledSha,
+        iframe_pre_csp_bytes: new TextEncoder().encode(htmlBeforeCsp).length,
+        iframe_pre_csp_sha256: "",
+        sha256_match: null,
+        teacher_model: String(opts.teacher_model || ""),
+      };
+      window.__helmLastFwspBypassProof = bypassProof;
+      if (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === "function") {
+        window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(htmlBeforeCsp)).then((buf) => {
+          const hex = Array.from(new Uint8Array(buf), (x) => x.toString(16).padStart(2, "0")).join("");
+          bypassProof.iframe_pre_csp_sha256 = hex;
+          if (recalledSha) bypassProof.sha256_match = (hex === recalledSha);
+        }).catch(() => {});
       }
       const b = _newSandboxBootToken();
       if (_pendingSandboxLoads.size > 16) {
         const firstKey = _pendingSandboxLoads.keys().next().value;
         if (firstKey) _pendingSandboxLoads.delete(firstKey);
       }
-      _pendingSandboxLoads.set(b, { frame: targetFrame, html: _hardenSrcdocHtml(rawHtml) });
+      _pendingSandboxLoads.set(b, { frame: targetFrame, html: _hardenSrcdocHtml(htmlBeforeCsp) });
       targetFrame.removeAttribute("srcdoc");
       targetFrame.src = "/sandbox/stage?b=" + encodeURIComponent(b);
     }
@@ -3153,7 +3179,7 @@
       return activeStageBridgeCap;
     }
 
-    function openLiveGeneratedAppOnStage(title, htmlStr, trustedRole, explorerApps, stableId, credit) {
+    function openLiveGeneratedAppOnStage(title, htmlStr, trustedRole, explorerApps, stableId, credit, stageOpts) {
       const sourceCredit = appCreditText(credit || (["os_lantern","helm4b_scifi_station_fps_playable","living_vault_explorer"].includes(stableId) ? shelfCredit(stableId) : null));
       clearMediaStage();
       const cap = _rotateStageCapability(trustedRole || "untrusted_generated");
@@ -3189,8 +3215,13 @@
         activeExplorerApps = explorerApps;
         stageDoc = stageDoc.replace("__HELM_EXPLORER_CAP__", cap);
       }
-      _loadIntoIsolatedSandbox(frame, stageDoc, stableId);
-      if (window.HelmApps?.suite(stableId)) {
+      _loadIntoIsolatedSandbox(frame, stageDoc, stableId, stageOpts);
+      const _rawFwsp = Boolean((stageOpts && stageOpts.render_raw_fwsp_verified) || /^fwsp_opt1_/.test(String(stableId || "")));
+      if (_rawFwsp) {
+        const tModel = (stageOpts && stageOpts.teacher_model) ? (" · " + String(stageOpts.teacher_model)) : "";
+        const rMs = (stageOpts && stageOpts.recall_ms != null) ? (" · " + String(stageOpts.recall_ms) + " ms") : "";
+        hudProof.textContent = lastLiveGeneratedTitle + tModel + " · FWSP 1.0x Bit-Exact" + rMs;
+      } else if (window.HelmApps?.suite(stableId)) {
         hudProof.textContent = lastLiveGeneratedTitle.replace(/^HELM /, "").replace(/ \(HELM Run #[^)]+\)/,"") +
           (/fractal_odyssey/.test(stableId) ? " · " + stableId.slice(-8) : "");
       }
@@ -6030,15 +6061,15 @@
     }
 
     const _origOpenLiveGenerated = openLiveGeneratedAppOnStage;
-    openLiveGeneratedAppOnStage = function(title, htmlStr, trustedRole, explorerApps, stableId) {
+    openLiveGeneratedAppOnStage = function(title, htmlStr, trustedRole, explorerApps, stableId, credit, stageOpts) {
       const t = String(title || "HELM 4B Live Visual App");
       const h = String(htmlStr || "");
-      _origOpenLiveGenerated(t, h, trustedRole, explorerApps, stableId);
+      _origOpenLiveGenerated(t, h, trustedRole, explorerApps, stableId, credit, stageOpts);
       registerOpenApp({
         id: "stage_app:" + (stableId || t.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 40)),
         title: t,
         category: "Apps & 3D Games",
-        restore: () => { closeV5eModal(); _origOpenLiveGenerated(t, h, trustedRole, explorerApps, stableId); },
+        restore: () => { closeV5eModal(); _origOpenLiveGenerated(t, h, trustedRole, explorerApps, stableId, credit, stageOpts); },
         close: () => { dissolveToCalm(); },
       });
     };
@@ -7151,7 +7182,13 @@
       if (lt === "fwsp_asset" && item.asset_id) {
         try {
           const d = await panelJson("/api/fwsp_os/spinup/" + encodeURIComponent(item.asset_id));
-          if (d.html) openLiveGeneratedAppOnStage(title, String(d.html), "untrusted_generated", null, item.asset_id, item.app_credit);
+          const fwspOpts = {
+            render_raw_fwsp_verified: Boolean(d.render_raw_fwsp_verified || item.render_raw_fwsp_verified),
+            recalled_fwsp_sha256: String((d.receipt && d.receipt.recalled_sha256) || d.recalled_fwsp_sha256 || item.recalled_fwsp_sha256 || ""),
+            teacher_model: String(d.teacher_model || item.teacher_model || ""),
+            recall_ms: (d.receipt && d.receipt.recall_ms != null) ? d.receipt.recall_ms : null,
+          };
+          if (d.html) openLiveGeneratedAppOnStage(title, String(d.html), "untrusted_generated", null, item.asset_id, item.app_credit, fwspOpts);
           else if (d.stream_url) openMediaStreamStage(title, item.kind || "video", String(d.stream_url), item.subtitle || "");
           else throw new Error("App content missing");
         } catch (err) {
@@ -7221,7 +7258,12 @@
       if (lt === "vault_app_stage" && item.item_id) {
         try {
           const app = await readSavedApp(item.item_id, 45000);
-          openLiveGeneratedAppOnStage(title, app.html, app.role, null, item.item_id, item.app_credit);
+          const vOpts = item.render_raw_fwsp_verified ? {
+            render_raw_fwsp_verified: true,
+            recalled_fwsp_sha256: String(item.recalled_fwsp_sha256 || ""),
+            teacher_model: String(item.teacher_model || ""),
+          } : null;
+          openLiveGeneratedAppOnStage(title, app.html, app.role, null, item.item_id, item.app_credit, vOpts);
         } catch (err) {
           showShelfError(title + " · " + err.message);
         }

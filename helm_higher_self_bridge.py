@@ -705,9 +705,14 @@ def build_studio_app_via_higher_self(
     *,
     swarm_brief: str = "",
     cog_loop: Any = None,
+    provider: str = "auto",
 ) -> Dict[str, Any]:
-    """Engineer, verify, and auto-repair a breathtaking bespoke studio app via Higher Self (Qwen3-235B-A22B)."""
+    """Engineer, verify, and auto-repair a bespoke studio app via live AWS Bedrock Senior Council (Kimi K3.1 / Amazon Ergo 1.0 / Qwen3-235B-A22B — zero external API key required)."""
     t0 = time.perf_counter()
+    prov_req = str(provider or "auto").strip().lower()
+    active_provider_id = "kimi_k3_bedrock" if prov_req in ("auto", "kimi_k3", "kimi_k3_1", "kimi_k3_bedrock") else (
+        "amazon_ergo_bedrock" if prov_req in ("amazon_ergo", "ergo") else "qwen3_235b_bedrock"
+    )
     loop = cog_loop or _ACTIVE_COG_LOOP
     builder_pre: Dict[str, Any] = {}
     if loop is not None and hasattr(loop, "prepare_hierarchy_turn"):
@@ -715,7 +720,7 @@ def build_studio_app_via_higher_self(
             str(user_request),
             history=history,
             tier="higher_self_builders",
-            provider_id="qwen3_235b_bedrock",
+            provider_id=active_provider_id,
             action_mode="build_live_app",
         )
     hist_lines: List[str] = []
@@ -751,13 +756,32 @@ def build_studio_app_via_higher_self(
             "Build the complete self-contained single-file HTML5/CSS3/JS application following HELM 4B's prompt above, with clickable controls (Play/Pause/Start/Reset), live animated visuals, and zero broken element IDs."
             f"{repair_note}"
         )
-        res = call_higher_self(
-            system_prompt=BESPOKE_HIGHER_SELF_APP_SYSTEM,
-            user_prompt=prompt,
-            max_tokens=HIGHER_SELF_MAX_TOKENS,
-            temperature=0.38 if attempt == 1 else (0.20 if attempt == 2 else 0.12),
-            skip_governance=True,
+        req_temp = 0.38 if attempt == 1 else (0.20 if attempt == 2 else 0.12)
+        res = {"ok": False, "error": "uncalled", "text": ""}
+        seat_chain = (
+            ["kimi_k3", "amazon_ergo", "qwen3_235b"] if prov_req == "auto"
+            else (["kimi_k3", "qwen3_235b"] if prov_req in ("kimi_k3", "kimi_k3_1", "kimi_k3_bedrock")
+                  else (["amazon_ergo", "qwen3_235b"] if prov_req in ("amazon_ergo", "ergo") else ["qwen3_235b"]))
         )
+        for _seat in seat_chain:
+            if _seat == "qwen3_235b":
+                res = call_higher_self(
+                    system_prompt=BESPOKE_HIGHER_SELF_APP_SYSTEM,
+                    user_prompt=prompt,
+                    max_tokens=HIGHER_SELF_MAX_TOKENS,
+                    temperature=req_temp,
+                    skip_governance=True,
+                )
+            else:
+                res = call_bedrock_council_seat(
+                    seat_id=_seat,
+                    system_prompt=BESPOKE_HIGHER_SELF_APP_SYSTEM,
+                    messages=[{"role": "user", "content": prompt}],
+                    max_tokens=HIGHER_SELF_MAX_TOKENS,
+                    temperature=req_temp,
+                )
+            if res.get("ok"):
+                break
         hs_tokens_in += int(res.get("input_tokens") or 0)
         hs_tokens_out += int(res.get("output_tokens") or 0)
         if not res.get("ok"):
@@ -793,7 +817,9 @@ def build_studio_app_via_higher_self(
                 "title": title,
                 "html": html_str,
                 "meta": meta,
-                "engine": f"higher_self:{HIGHER_SELF_MODEL_ID}",
+                "engine": f"higher_self:{res.get('model_id') or HIGHER_SELF_MODEL_ID}",
+                "teacher_model": str(res.get("model_id") or HIGHER_SELF_MODEL_ID),
+                "provider": str(res.get("provider") or active_provider_id),
                 "helm_self_authored_prompt": swarm_brief,
                 "attempts": attempt,
                 "input_tokens": hs_tokens_in,
@@ -870,9 +896,9 @@ def code_ui_morph_via_higher_self(
     elif _HLOG is not None:
         dom_inv = _HLOG.load_helm_os_dom_inventory()
     prov_req = str(provider or "auto").strip().lower()
-    kimi_ready = bool(os.environ.get("HELM_KIMI_K3_API_KEY", "").strip())
-    kimi_status = "CONFIGURED_LIVE" if kimi_ready else "READY_AWAITING_API_KEY"
-    init_prov = "kimi_k3" if (prov_req == "kimi_k3" and kimi_ready) else "qwen3_235b_bedrock"
+    kimi_ready = bool(os.environ.get("HELM_KIMI_K3_API_KEY", "").strip()) or (_get_bedrock_client() is not None)
+    kimi_status = "LIVE_AWS_BEDROCK" if _get_bedrock_client() is not None else ("CONFIGURED_LIVE" if kimi_ready else "READY_AWAITING_API_KEY")
+    init_prov = "kimi_k3" if (prov_req in ("kimi_k3", "kimi_k3_1") and kimi_ready) else ("amazon_ergo" if prov_req in ("amazon_ergo", "ergo") else "qwen3_235b_bedrock")
 
     pre_ui: Dict[str, Any] = {}
     if loop is not None and hasattr(loop, "prepare_hierarchy_turn"):
@@ -921,7 +947,17 @@ def code_ui_morph_via_higher_self(
     seat_used = init_prov
 
     def _invoke_council_seat(seat: str, prompt_text: str, temp: float) -> Tuple[Dict[str, Any], str]:
-        if seat == "kimi_k3" and bool(os.environ.get("HELM_KIMI_K3_API_KEY", "").strip()):
+        if seat == "amazon_ergo":
+            er = call_bedrock_council_seat(
+                seat_id="amazon_ergo",
+                system_prompt=eff_sys,
+                messages=[{"role": "user", "content": prompt_text}],
+                max_tokens=HIGHER_SELF_MAX_TOKENS,
+                temperature=temp,
+            )
+            if er.get("ok"):
+                return er, "amazon_ergo"
+        if seat == "kimi_k3" and (bool(os.environ.get("HELM_KIMI_K3_API_KEY", "").strip()) or _get_bedrock_client() is not None):
             kr = call_kimi_k3(
                 system_prompt=eff_sys,
                 user_prompt=prompt_text,
@@ -1440,11 +1476,25 @@ def call_bedrock_council_seat(
     top_p: float = 0.92,
 ) -> Dict[str, Any]:
     """Invoke any verified AWS Bedrock Senior Council seat (Kimi K3/K3.1, Amazon Ergo 1.0, GLM-5.4, DeepSeek V3.2, Qwen3)."""
-    key = str(seat_id or "qwen3_235b").strip().lower()
+    raw_key = str(seat_id or "qwen3_235b").strip().lower()
+    key = "kimi_k3" if raw_key in ("kimi_k3_1", "kimi_k3_bedrock") else ("amazon_ergo" if raw_key == "ergo" else raw_key)
     meta = SENIOR_COUNCIL_FRONTIER_SEATS.get(key)
     if meta is None:
         return {"ok": False, "error": f"unknown_council_seat:{key}", "text": ""}
-    model_id = str(meta.get("bedrock_model_id") or meta.get("fallback_bedrock_model_id") or meta.get("model_id") or HIGHER_SELF_MODEL_ID)
+    # Prefer Kimi K3.1 (~3T) on AWS Bedrock with automatic fallback to Kimi K3 (zero external API key!)
+    model_candidates: List[str] = []
+    for cand_id in (
+        meta.get("bedrock_pro_model_id"),
+        meta.get("bedrock_model_id"),
+        meta.get("fallback_bedrock_model_id"),
+        meta.get("model_id"),
+    ):
+        s_cid = str(cand_id or "").strip()
+        if s_cid and s_cid not in model_candidates:
+            model_candidates.append(s_cid)
+    if not model_candidates:
+        model_candidates = [HIGHER_SELF_MODEL_ID]
+    model_id = model_candidates[0]
     client = _get_bedrock_client()
     if client is None:
         return {"ok": False, "error": "boto3_bedrock_unavailable", "text": "", "model_id": model_id}
@@ -1463,49 +1513,62 @@ def call_bedrock_council_seat(
     if not converse_msgs:
         return {"ok": False, "error": "empty_messages", "text": "", "model_id": model_id}
     t0 = time.perf_counter()
-    try:
-        resp = client.converse(
-            modelId=model_id,
-            system=[{"text": str(system_prompt)}],
-            messages=converse_msgs,
-            inferenceConfig=(
+    last_exc = ""
+    for mid in model_candidates:
+        try:
+            # AWS Bedrock rejects temperature/topP on BOTH Kimi K3/K3.1 AND Amazon Ergo 1.0!
+            omit_sampling = ("kimi" in mid.lower()) or ("ergo" in mid.lower())
+            inf_cfg = (
                 {"maxTokens": int(min(max_tokens, HIGHER_SELF_MAX_TOKENS))}
-                if "kimi" in model_id.lower()
+                if omit_sampling
                 else {
                     "maxTokens": int(min(max_tokens, HIGHER_SELF_MAX_TOKENS)),
                     "temperature": float(temperature),
                     "topP": float(top_p),
                 }
-            ),
-        )
-        blocks = (((resp.get("output") or {}).get("message") or {}).get("content") or [])
-        parts = [str(b.get("text") or "") for b in blocks if isinstance(b, dict) and b.get("text")]
-        raw = "\n".join(parts).strip()
-        raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL | re.IGNORECASE).strip()
-        usage = resp.get("usage") or {}
-        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-        stop_reason = str(resp.get("stopReason") or "")
-        return {
-            "ok": bool(raw),
-            "text": raw,
-            "seat_id": key,
-            "model_id": model_id,
-            "provider": f"{key}_bedrock",
-            "license": str(meta.get("license") or ""),
-            "distillation_allowed": bool(meta.get("distillation_allowed")),
-            "input_tokens": int(usage.get("inputTokens") or 0),
-            "output_tokens": int(usage.get("outputTokens") or 0),
-            "elapsed_ms": elapsed_ms,
-            "stop_reason": stop_reason,
-            "sensor_receipt": _api_proxy_sensor(
-                raw,
-                stop_reason=stop_reason,
-                elapsed_ms=elapsed_ms,
-                provider_id=f"{key}_bedrock",
-            ),
-        }
-    except Exception as exc:
-        return {"ok": False, "error": f"bedrock_seat_error:{type(exc).__name__}", "text": "", "seat_id": key, "model_id": model_id}
+            )
+            conv_kw: Dict[str, Any] = {
+                "modelId": mid,
+                "system": [{"text": str(system_prompt)}],
+                "messages": converse_msgs,
+                "inferenceConfig": inf_cfg,
+            }
+            if "ergo" in mid.lower() or "kimi" in mid.lower():
+                conv_kw["inferenceConfig"] = {"maxTokens": int(min(max(max_tokens, 32768), HIGHER_SELF_MAX_TOKENS))}
+            resp = client.converse(**conv_kw)
+            blocks = (((resp.get("output") or {}).get("message") or {}).get("content") or [])
+            parts = [str(b.get("text") or "") for b in blocks if isinstance(b, dict) and b.get("text")]
+            raw = "\n".join(parts).strip()
+            raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL | re.IGNORECASE).strip()
+            usage = resp.get("usage") or {}
+            elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            stop_reason = str(resp.get("stopReason") or "")
+            if raw:
+                return {
+                    "ok": True,
+                    "text": raw,
+                    "seat_id": key,
+                    "model_id": mid,
+                    "provider": f"{key}_bedrock",
+                    "transport": "aws_bedrock",
+                    "zero_api_key_required": True,
+                    "license": str(meta.get("license") or ""),
+                    "distillation_allowed": bool(meta.get("distillation_allowed")),
+                    "input_tokens": int(usage.get("inputTokens") or 0),
+                    "output_tokens": int(usage.get("outputTokens") or 0),
+                    "elapsed_ms": elapsed_ms,
+                    "stop_reason": stop_reason,
+                    "sensor_receipt": _api_proxy_sensor(
+                        raw,
+                        stop_reason=stop_reason,
+                        elapsed_ms=elapsed_ms,
+                        provider_id=f"{key}_bedrock",
+                    ),
+                }
+            last_exc = f"empty_text:{mid}"
+        except Exception as exc:
+            last_exc = f"bedrock_seat_error:{type(exc).__name__}:{str(exc)[:140]}"
+    return {"ok": False, "error": last_exc or "bedrock_seat_failed", "text": "", "seat_id": key, "model_id": model_id}
 
 
 
@@ -1538,12 +1601,16 @@ def get_senior_council_status() -> Dict[str, Any]:
             },
             {
                 "id": "kimi_k3",
-                "name": "Kimi K3 (Hosted Multi-GPU Cloud API)",
-                "model_id": KIMI_K3_MODEL_ID,
+                "name": "Moonshot AI Kimi K3.1 (~3T, AWS Bedrock — Zero API Key)",
+                "model_id": KIMI_K3_1_BEDROCK_MODEL_ID,
+                "fallback_model_id": KIMI_K3_BEDROCK_MODEL_ID,
+                "transport": "aws_bedrock",
+                "zero_api_key_required": True,
                 "role": "SENIOR_COUNCIL_SEAT_2",
                 "max_tokens": HIGHER_SELF_MAX_TOKENS,
                 "idle_cost_usd_hr": 0.0,
-                "status": "LIVE" if kimi_key_set else "READY_AWAITING_API_KEY",
+                "status": "LIVE_AWS_BEDROCK",
+                "external_api_key_configured": kimi_key_set,
             },
             {
                 "id": "amazon_ergo",
@@ -1619,6 +1686,53 @@ def call_kimi_k3(
     """Call hosted Kimi K3 cloud API ($0.00/hr idle) strictly via scheme/host-allowlisted helm_safe_http with 100% HELM organ parity."""
     api_key = os.environ.get("HELM_KIMI_K3_API_KEY", "").strip()
     if not api_key:
+        # Zero-API-key path: route directly through live AWS Bedrock us.moonshotai.kimi-k3.1 (fallback us.moonshotai.kimi-k3)!
+        if _get_bedrock_client() is not None:
+            loop_b = None if skip_governance else (cog_loop or _ACTIVE_COG_LOOP)
+            pre_b: Optional[Dict[str, Any]] = None
+            eff_sys_b = str(system_prompt)
+            eff_usr_b = str(user_prompt or "")
+            if not eff_usr_b and messages:
+                for _m in reversed(messages):
+                    if str(_m.get("role") or "").lower() == "user" and _m.get("content"):
+                        eff_usr_b = str(_m["content"])
+                        break
+            if loop_b is not None and hasattr(loop_b, "prepare_hierarchy_turn") and eff_usr_b:
+                pre_b = loop_b.prepare_hierarchy_turn(eff_usr_b, tier=tier, provider_id="kimi_k3_bedrock", action_mode="chat")
+                inj_b = list(pre_b.get("injected_context_lines") or [])
+                if inj_b:
+                    eff_sys_b = eff_sys_b + "\n" + "\n".join(inj_b)
+            b_msgs = list(messages) if messages else [{"role": "user", "content": str(user_prompt)}]
+            b_res = call_bedrock_council_seat(
+                seat_id="kimi_k3",
+                system_prompt=eff_sys_b,
+                messages=b_msgs,
+                max_tokens=max_tokens,
+                temperature=temperature,
+                top_p=top_p,
+            )
+            if b_res.get("ok"):
+                if loop_b is not None and pre_b is not None and hasattr(loop_b, "finalize_hierarchy_turn"):
+                    fin_b = loop_b.finalize_hierarchy_turn(
+                        user_text=eff_usr_b,
+                        draft_reply=str(b_res.get("text") or ""),
+                        pre_ctx=pre_b,
+                        tier=tier,
+                        provider_id="kimi_k3_bedrock",
+                        web_grounded=web_grounded,
+                        verified_urls=verified_urls,
+                        stop_reason=str(b_res.get("stop_reason") or ""),
+                        elapsed_ms=float(b_res.get("elapsed_ms") or 0.0),
+                        enqueue_cube_osc=True,
+                        intent="kimi_k3_bedrock_chat",
+                    )
+                    b_res["text"] = str(fin_b.get("final_reply") or b_res.get("text") or "")
+                    b_res["sensor_receipt"] = fin_b.get("sensor_receipt") or b_res.get("sensor_receipt") or {}
+                    b_res["cjt_guard"] = fin_b.get("cjt_guard") or {}
+                    b_res["governance_applied"] = True
+                b_res["kimi_k3_status"] = "LIVE_AWS_BEDROCK"
+                b_res["sensor_kind"] = "api_proxy_cjt_sensor"
+                return b_res
         return {
             "ok": False,
             "error": "kimi_k3_api_key_not_configured",
@@ -1771,8 +1885,8 @@ def call_senior_council(
         if inj:
             eff_sys = eff_sys + "\n" + "\n".join(inj)
 
-    if prov in ("amazon_ergo", "glm_5", "deepseek_v4", "kimi_k3_bedrock", "qwen3_coder_480b"):
-        seat_key = "kimi_k3" if prov == "kimi_k3_bedrock" else prov
+    if prov in ("amazon_ergo", "ergo", "glm_5", "deepseek_v4", "kimi_k3", "kimi_k3_1", "kimi_k3_bedrock", "qwen3_coder_480b"):
+        seat_key = "kimi_k3" if prov in ("kimi_k3", "kimi_k3_1", "kimi_k3_bedrock") else ("amazon_ergo" if prov == "ergo" else prov)
         b_res = call_bedrock_council_seat(
             seat_id=seat_key,
             system_prompt=eff_sys,

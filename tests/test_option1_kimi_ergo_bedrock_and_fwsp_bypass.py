@@ -1,0 +1,147 @@
+"""Contract tests for Option 1:
+  1. Live AWS Bedrock Kimi K3.1 (~3T) + Amazon Ergo 1.0 (1.1T) bridge fixes (omit temperature/topP, zero external API key).
+  2. All 5 Frontier Flagship Studio Apps sealed in 1.000000x GF(2^8) FWSP (helm.fwsp.neural_os_vault/2) with 100.000000% bit-exact cold recall.
+  3. helm_apps.js + helm_os.js raw FWSP bypass (zero <body> wipe, zero <script> stripping) + browser SHA-256 parity proof.
+  4. FastAPI /api/fwsp_os/spinup/fwsp_opt1_* and /api/fwsp_os/neural_shelf contracts.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any, Dict, List
+
+from fastapi.testclient import TestClient
+
+import helm_fwsp_neural_os as FNOS
+import helm_higher_self_bridge as HSB
+import helm_tool_os_stage1 as tos
+from helm_ui.server import create_app
+
+REPO = Path(__file__).resolve().parents[1]
+VAULT_DIR = REPO / "docs" / "working" / "option1_frontier_fwsp_vault_20261213"
+MANIFEST_PATH = VAULT_DIR / "helm_frontier_fwsp_v2_manifest.json"
+EXPECTED_IDS = [
+    "fwsp_opt1_beatforge_studio",
+    "fwsp_opt1_fractal_odyssey",
+    "fwsp_opt1_gravity_lab",
+    "fwsp_opt1_creative_sketchpad",
+    "fwsp_opt1_celestial_orrery",
+]
+
+
+def test_kimi_k31_and_amazon_ergo_omit_temperature_and_need_zero_api_key(monkeypatch):
+    monkeypatch.delenv("HELM_KIMI_K3_API_KEY", raising=False)
+    seen_calls: List[Dict[str, Any]] = []
+
+    class _FakeBedrock:
+        def converse(self, **kwargs):
+            seen_calls.append(kwargs)
+            return {
+                "output": {"message": {"content": [{"text": "BEDROCK_ZERO_KEY_OK"}]}},
+                "usage": {"inputTokens": 12, "outputTokens": 8},
+                "stopReason": "end_turn",
+            }
+
+    monkeypatch.setattr(HSB, "_get_bedrock_client", lambda: _FakeBedrock())
+
+    r_kimi = HSB.call_bedrock_council_seat(
+        seat_id="kimi_k3",
+        system_prompt="sys",
+        messages=[{"role": "user", "content": "ping"}],
+        max_tokens=1024,
+        temperature=0.5,
+        top_p=0.9,
+    )
+    assert r_kimi["ok"] is True
+    assert r_kimi["model_id"] == HSB.KIMI_K3_1_BEDROCK_MODEL_ID
+    assert r_kimi["zero_api_key_required"] is True
+
+    r_ergo = HSB.call_bedrock_council_seat(
+        seat_id="amazon_ergo",
+        system_prompt="sys",
+        messages=[{"role": "user", "content": "ping"}],
+        max_tokens=1024,
+        temperature=0.5,
+        top_p=0.9,
+    )
+    assert r_ergo["ok"] is True
+    assert r_ergo["model_id"] == HSB.AMAZON_ERGO_BEDROCK_MODEL_ID
+    assert r_ergo["zero_api_key_required"] is True
+
+    # Both Kimi K3.1 AND Amazon Ergo 1.0 MUST omit temperature and topP!
+    assert len(seen_calls) == 2
+    for call in seen_calls:
+        ic = call["inferenceConfig"]
+        assert "temperature" not in ic
+        assert "topP" not in ic
+        assert ic["maxTokens"] >= 32768
+
+    # call_kimi_k3 with NO external API key routes straight to AWS Bedrock!
+    r_k_direct = HSB.call_kimi_k3(system_prompt="sys", user_prompt="hello", skip_governance=True)
+    assert r_k_direct["ok"] is True
+    assert r_k_direct["kimi_k3_status"] == "LIVE_AWS_BEDROCK"
+
+    # Senior Council status surfaces BOTH Kimi K3.1 and Amazon Ergo 1.0 as LIVE_AWS_BEDROCK!
+    st = HSB.get_senior_council_status()
+    seats_by_id = {s["id"]: s for s in st["seats"]}
+    assert seats_by_id["kimi_k3"]["status"] == "LIVE_AWS_BEDROCK"
+    assert seats_by_id["amazon_ergo"]["status"] == "LIVE_AWS_BEDROCK"
+
+
+def test_five_frontier_apps_sealed_bit_exact_in_gf256_fwsp_v2():
+    assert MANIFEST_PATH.is_file(), f"Missing Option 1 manifest at {MANIFEST_PATH}"
+    man = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    assert man["schema"] == "helm.fwsp.neural_os_vault/2"
+    assert man["codec_mode"] == "gf256_mds"
+    assert man.get("seed_uint64_hex")
+
+    bank = FNOS.FWSPNeuralAssetBank.load_cartridge(MANIFEST_PATH)
+    for aid in EXPECTED_IDS:
+        assert aid in bank.assets
+        meta = bank.assets[aid]
+        recalled_bytes, rcpt = bank.recall_asset_fwsp(aid, run_valve_audit=True, use_torch_cuda=False)
+        got_sha = hashlib.sha256(recalled_bytes).hexdigest()
+        assert rcpt.bit_exact_match is True
+        assert got_sha == meta.raw_sha256 == rcpt.recalled_sha256
+        html = recalled_bytes.decode("utf-8")
+        assert ".innerhtml" not in html.lower()
+        assert ".outerhtml" not in html.lower()
+        assert "localstorage" not in html.lower()
+        assert not tos.scan_untrusted_hijack_traps(html)["is_hijack"]
+        assert tos.audit_widget_sandbox(html).passed is True
+
+
+def test_helm_apps_js_and_helm_os_js_bypass_override_for_verified_fwsp():
+    apps_js = (REPO / "helm_ui" / "static" / "helm_apps.js").read_text(encoding="utf-8")
+    os_js = (REPO / "helm_ui" / "static" / "helm_os.js").read_text(encoding="utf-8")
+    assert "render_raw_fwsp_verified" in apps_js
+    assert "/^fwsp_opt1_/" in apps_js
+    assert "render_raw_fwsp_verified" in os_js
+    assert "__helmLastFwspBypassProof" in os_js
+    assert "iframe_pre_csp_sha256" in os_js
+
+
+def test_spinup_and_neural_shelf_serve_verified_fwsp_bit_exact(tmp_path: Path):
+    app = create_app(state_dir=tmp_path)
+    client = TestClient(app)
+
+    sh = client.get("/api/fwsp_os/neural_shelf")
+    assert sh.status_code == 200
+    sh_data = sh.json()
+    cats = {c["id"]: c["items"] for c in sh_data["categories"]}
+    app_items = {it.get("asset_id"): it for it in cats["apps_games"] if it.get("asset_id")}
+    for aid in EXPECTED_IDS:
+        assert aid in app_items
+        assert app_items[aid]["render_raw_fwsp_verified"] is True
+
+    # Verify spinup returns 100.000000% bit-exact HTML matching recalled_fwsp_sha256
+    for aid in EXPECTED_IDS:
+        sp = client.get(f"/api/fwsp_os/spinup/{aid}")
+        assert sp.status_code == 200
+        d = sp.json()
+        assert d["ok"] is True
+        assert d["render_raw_fwsp_verified"] is True
+        assert d["helm_apps_override_bypassed"] is True
+        assert d["sha256_match"] is True
+        assert hashlib.sha256(d["html"].encode("utf-8")).hexdigest() == d["recalled_fwsp_sha256"] == d["expected_sha256"]

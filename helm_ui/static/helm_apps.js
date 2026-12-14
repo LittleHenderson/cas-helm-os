@@ -52,7 +52,11 @@
       if (["calm-dark","paper-light","kids-bright","terminal-green"].includes(skin)) document.documentElement.dataset.skin = skin;
     });
   }
-  function compose(id, html) {
+  function compose(id, html, opts) {
+    // Option 1 Bit-Exact FWSP Guarantee: NEVER wipe <body> or strip <script> on verified FWSP vault apps!
+    if ((opts && opts.render_raw_fwsp_verified) || /^fwsp_opt1_/.test(String(id || ""))) {
+      return html;
+    }
     const key = suite(id);
     const boot = modules.get(key);
     if (!boot) return html;

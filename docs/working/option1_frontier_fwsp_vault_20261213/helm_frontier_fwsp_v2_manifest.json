@@ -1,0 +1,340 @@
+{
+  "schema": "helm.fwsp.neural_os_vault/2",
+  "codec_mode": "gf256_mds",
+  "pre_codec": "auto",
+  "tier": "lower_self",
+  "block_keys": 64,
+  "chunk_width": 2048,
+  "seed": 20261205,
+  "seed_uint64_hex": "0000000001352955",
+  "delta": 64,
+  "parity_rows": 0,
+  "basis_omitted_from_npz": true,
+  "col_used": [
+    33
+  ],
+  "free_slots": [],
+  "free_slots_reclaimed_total": 0,
+  "subchunk_pages": {},
+  "asset_order": [
+    "fwsp_opt1_beatforge_studio",
+    "fwsp_opt1_fractal_odyssey",
+    "fwsp_opt1_gravity_lab",
+    "fwsp_opt1_creative_sketchpad",
+    "fwsp_opt1_celestial_orrery"
+  ],
+  "assets": {
+    "fwsp_opt1_beatforge_studio": {
+      "asset_id": "fwsp_opt1_beatforge_studio",
+      "title": "BeatForge Studio",
+      "kind": "app",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 34996,
+      "sha256": "f517fa688974be46a7a02cb57890262817f6e8c7a05d6b8e6d961039667636c2",
+      "num_chunks": 6,
+      "slots": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "compile_ms": 259.5916,
+      "provenance": "OPTION1_FRONTIER_BEDROCK:us.moonshotai.kimi-k3.1",
+      "created_at_utc": "2026-12-14T02:00:30Z",
+      "backprop_steps": 0,
+      "valve_audited": true,
+      "raw_byte_length": 34996,
+      "raw_sha256": "f517fa688974be46a7a02cb57890262817f6e8c7a05d6b8e6d961039667636c2",
+      "stored_byte_length": 11676,
+      "stored_sha256": "6bfb82c416fca9f5b95c2eab1633081940d0e01448a0ec4253b7c3fe9b571559",
+      "pre_codec": "zlib",
+      "codec_mode": "gf256_mds",
+      "fidelity_mode": "bit_exact_lossless",
+      "encrypted": false,
+      "subchunk_slot": null,
+      "subchunk_offset": 0,
+      "subchunk_length": 0,
+      "compression_ratio": 2.997259,
+      "storage_multiplier_vs_raw": 0.351126
+    },
+    "fwsp_opt1_fractal_odyssey": {
+      "asset_id": "fwsp_opt1_fractal_odyssey",
+      "title": "Fractal Odyssey Studio",
+      "kind": "app",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 33116,
+      "sha256": "5bb8051c14285955bd4a7415c364f890d93b3b851338ac8200d6e0ce1a38a891",
+      "num_chunks": 6,
+      "slots": [
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          0,
+          11
+        ]
+      ],
+      "compile_ms": 218.3445,
+      "provenance": "OPTION1_FRONTIER_BEDROCK:us.amazon.ergo-1.0",
+      "created_at_utc": "2026-12-14T02:00:30Z",
+      "backprop_steps": 0,
+      "valve_audited": true,
+      "raw_byte_length": 33116,
+      "raw_sha256": "5bb8051c14285955bd4a7415c364f890d93b3b851338ac8200d6e0ce1a38a891",
+      "stored_byte_length": 10888,
+      "stored_sha256": "81b4ead365965de46792bce880dd279b364ed97280a954e3a175a8a33a4ee56f",
+      "pre_codec": "zlib",
+      "codec_mode": "gf256_mds",
+      "fidelity_mode": "bit_exact_lossless",
+      "encrypted": false,
+      "subchunk_slot": null,
+      "subchunk_offset": 0,
+      "subchunk_length": 0,
+      "compression_ratio": 3.041514,
+      "storage_multiplier_vs_raw": 0.371059
+    },
+    "fwsp_opt1_gravity_lab": {
+      "asset_id": "fwsp_opt1_gravity_lab",
+      "title": "Gravity Lab",
+      "kind": "app",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 42603,
+      "sha256": "ff2efc37ec9b6ad137e08754e3a470ecec81483fba0ee402bbde383dc2276286",
+      "num_chunks": 7,
+      "slots": [
+        [
+          0,
+          12
+        ],
+        [
+          0,
+          13
+        ],
+        [
+          0,
+          14
+        ],
+        [
+          0,
+          15
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          0,
+          17
+        ],
+        [
+          0,
+          18
+        ]
+      ],
+      "compile_ms": 353.8158,
+      "provenance": "OPTION1_FRONTIER_BEDROCK:us.amazon.ergo-1.0",
+      "created_at_utc": "2026-12-14T02:00:31Z",
+      "backprop_steps": 0,
+      "valve_audited": true,
+      "raw_byte_length": 42603,
+      "raw_sha256": "ff2efc37ec9b6ad137e08754e3a470ecec81483fba0ee402bbde383dc2276286",
+      "stored_byte_length": 12799,
+      "stored_sha256": "73b2b1add243a891ad3ccc51a894857a03b34ba878163ea9ebb7b281ad327472",
+      "pre_codec": "zlib",
+      "codec_mode": "gf256_mds",
+      "fidelity_mode": "bit_exact_lossless",
+      "encrypted": false,
+      "subchunk_slot": null,
+      "subchunk_offset": 0,
+      "subchunk_length": 0,
+      "compression_ratio": 3.328619,
+      "storage_multiplier_vs_raw": 0.336502
+    },
+    "fwsp_opt1_creative_sketchpad": {
+      "asset_id": "fwsp_opt1_creative_sketchpad",
+      "title": "Creative Sketchpad",
+      "kind": "app",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 43068,
+      "sha256": "3ede41e9583b967e19e1870af7f9501bc79635adfee2ab40eb03e1b7c87a2d00",
+      "num_chunks": 7,
+      "slots": [
+        [
+          0,
+          19
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          21
+        ],
+        [
+          0,
+          22
+        ],
+        [
+          0,
+          23
+        ],
+        [
+          0,
+          24
+        ],
+        [
+          0,
+          25
+        ]
+      ],
+      "compile_ms": 299.2782,
+      "provenance": "OPTION1_FRONTIER_BEDROCK:us.moonshotai.kimi-k3.1",
+      "created_at_utc": "2026-12-14T02:00:32Z",
+      "backprop_steps": 0,
+      "valve_audited": true,
+      "raw_byte_length": 43068,
+      "raw_sha256": "3ede41e9583b967e19e1870af7f9501bc79635adfee2ab40eb03e1b7c87a2d00",
+      "stored_byte_length": 13524,
+      "stored_sha256": "c86103ed4a2b1a53bcea87bb90f3e31aed2607b7696349fb5045d8cf725d60c0",
+      "pre_codec": "zlib",
+      "codec_mode": "gf256_mds",
+      "fidelity_mode": "bit_exact_lossless",
+      "encrypted": false,
+      "subchunk_slot": null,
+      "subchunk_offset": 0,
+      "subchunk_length": 0,
+      "compression_ratio": 3.184561,
+      "storage_multiplier_vs_raw": 0.332869
+    },
+    "fwsp_opt1_celestial_orrery": {
+      "asset_id": "fwsp_opt1_celestial_orrery",
+      "title": "Celestial Orrery & Epoch Clock",
+      "kind": "app",
+      "mime_type": "text/html",
+      "tier": "lower_self",
+      "byte_length": 37225,
+      "sha256": "a6951a4ea95f50007562bd8d004f105d2b635e909ecc26a627936c0cad3a3d78",
+      "num_chunks": 7,
+      "slots": [
+        [
+          0,
+          26
+        ],
+        [
+          0,
+          27
+        ],
+        [
+          0,
+          28
+        ],
+        [
+          0,
+          29
+        ],
+        [
+          0,
+          30
+        ],
+        [
+          0,
+          31
+        ],
+        [
+          0,
+          32
+        ]
+      ],
+      "compile_ms": 259.5535,
+      "provenance": "OPTION1_FRONTIER_BEDROCK:us.moonshotai.kimi-k3.1",
+      "created_at_utc": "2026-12-14T02:00:32Z",
+      "backprop_steps": 0,
+      "valve_audited": true,
+      "raw_byte_length": 37225,
+      "raw_sha256": "a6951a4ea95f50007562bd8d004f105d2b635e909ecc26a627936c0cad3a3d78",
+      "stored_byte_length": 13217,
+      "stored_sha256": "aa8ee128d085462c3e6bc37845dacc8953c31e3cddc991fa104c887a929212ff",
+      "pre_codec": "zlib",
+      "codec_mode": "gf256_mds",
+      "fidelity_mode": "bit_exact_lossless",
+      "encrypted": false,
+      "subchunk_slot": null,
+      "subchunk_offset": 0,
+      "subchunk_length": 0,
+      "compression_ratio": 2.816449,
+      "storage_multiplier_vs_raw": 0.385118
+    }
+  },
+  "stats": {
+    "schema": "helm.fwsp.neural_os_vault/2",
+    "fwsp_v2_backend": "gf256_mds",
+    "pre_codec": "auto",
+    "tier": "lower_self",
+    "block_keys_k": 64,
+    "chunk_width_d": 2048,
+    "parity_rows": 0,
+    "columns_allocated": 1,
+    "free_slots_available": 0,
+    "free_slots_reclaimed_total": 0,
+    "total_neural_parameters": 131072,
+    "total_neural_weight_bytes": 131072,
+    "total_neural_weight_mb": 0.125,
+    "total_stored_payload_bytes": 191008,
+    "total_compressed_payload_bytes": 62104,
+    "total_stored_payload_mb": 0.1822,
+    "weight_to_payload_ratio": 0.686212,
+    "storage_multiplier_vs_raw": 0.686212,
+    "weight_multiplier_vs_compressed": 2.110524,
+    "asset_count": 5,
+    "counts_by_kind": {
+      "app": 5,
+      "picture": 0,
+      "movie": 0
+    }
+  },
+  "npz_file": "helm_frontier_fwsp_v2.npz",
+  "pt_file": null,
+  "saved_at_utc": "2026-12-14T02:00:32Z"
+}
