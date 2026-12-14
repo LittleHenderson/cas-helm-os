@@ -160,16 +160,29 @@ def collect_layer_input_covariances_fp32(
     counts: Dict[Tuple[int, str], int] = {}
     hooks = []
 
+    active_mask_box: List[Optional[torch.Tensor]] = [None]
+
     def _acc_hook(key: Tuple[int, str]):
         def _fn(_mod, inp, _out):
-            x = inp[0].detach().to(dtype=torch.float32)
+            x = inp[0].detach()
             x2d = x.reshape(-1, x.shape[-1])
+            m = active_mask_box[0]
+            if m is not None and int(m.shape[0]) == int(x2d.shape[0]):
+                x2d = x2d[m]
+            x2d = x2d.to(dtype=torch.float32)
+            if int(x2d.shape[0]) == 0:
+                return
             c = torch.matmul(x2d.t(), x2d)
+            # Keep 4096x4096 spaces on GPU (0 PCIe traffic); transfer 12288x12288 down_in once per 32-prompt batch!
+            keep_on_gpu = (key[1] != "down_in") and (dev.type == "cuda")
             if key not in covs:
-                covs[key] = c.cpu()
+                covs[key] = c if keep_on_gpu else c.cpu()
                 counts[key] = int(x2d.shape[0])
             else:
-                covs[key].add_(c.cpu())
+                if keep_on_gpu:
+                    covs[key].add_(c)
+                else:
+                    covs[key].add_(c.cpu())
                 counts[key] += int(x2d.shape[0])
         return _fn
 
@@ -180,12 +193,26 @@ def collect_layer_input_covariances_fp32(
         hooks.append(layer.mlp.down_proj.register_forward_hook(_acc_hook((li, "down_in"))))
 
     base.eval()
+    batch_size = 32 if dev.type == "cuda" else 8
+    orig_pad_side = getattr(tokenizer, "padding_side", "right")
+    prompt_list = [str(p) for p in prompts]
     try:
+        tokenizer.padding_side = "right"
+        if getattr(tokenizer, "pad_token_id", None) is None and getattr(tokenizer, "eos_token_id", None) is not None:
+            tokenizer.pad_token = tokenizer.eos_token
         with torch.no_grad():
-            for p_txt in prompts:
-                enc = tokenizer(str(p_txt), return_tensors="pt", truncation=True, max_length=int(max_len)).to(dev)
+            n_batches = (len(prompt_list) + batch_size - 1) // batch_size
+            for b_idx in range(n_batches):
+                chunk = prompt_list[b_idx * batch_size : (b_idx + 1) * batch_size]
+                enc = tokenizer(chunk, return_tensors="pt", padding=True, truncation=True, max_length=int(max_len)).to(dev)
+                active_mask_box[0] = enc["attention_mask"].reshape(-1).bool()
                 base(**enc, use_cache=False)
+                active_mask_box[0] = None
+                if dev.type == "cuda" and ((b_idx + 1) % 4 == 0 or (b_idx + 1) == n_batches):
+                    print(f"  [P_null cov] batch {b_idx + 1}/{n_batches} done", flush=True)
     finally:
+        tokenizer.padding_side = orig_pad_side
+        active_mask_box[0] = None
         for h in hooks:
             h.remove()
 
@@ -619,8 +646,14 @@ class CoupledSwiGLUGQASurgeon:
                     idx_t = self.idx_tensors[(li, proj_name)].to(u_r.device)
                     u_sub = u_r.index_select(0, idx_t).to(device=p_d.device, dtype=torch.float32)
                     if u_sub.numel() > 0:
-                        q_sub, _ = torch.linalg.qr(u_sub, mode="reduced")
-                        HQS.project_post_step_nullspace(p_d.data, q_sub)
+                        # Avoid rank-inflating QR on tiny quiet-column rows (which would create Q@Q^T = I_k and wipe down_proj!).
+                        # Only project out genuine calibration-overlap directions (singular value >= 0.50), capped at k // 4.
+                        u_l, s_vals, _ = torch.linalg.svd(u_sub, full_matrices=False)
+                        keep = int((s_vals >= 0.50).sum().item())
+                        max_keep = max(0, int(u_sub.shape[0]) // 4)
+                        keep = min(keep, max_keep)
+                        if keep > 0:
+                            HQS.project_post_step_nullspace(p_d.data, u_l[:, :keep].contiguous())
 
     def attach_training_hooks(self) -> None:
         """Attach lightweight forward delta hooks during shadow/OPD/RLVR optimization before final atomic L0 merge."""
