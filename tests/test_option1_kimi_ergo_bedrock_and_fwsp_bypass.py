@@ -194,6 +194,19 @@ def test_fold7_mobile_sandbox_uses_domparser_zero_blob_null_and_zero_location_re
     assert "location.replace" not in body
     assert "document.write" not in body
     assert ".innerHTML" not in body
+    import re as _re, shutil as _shutil, subprocess as _sp, tempfile as _tf
+    sm = _re.search(r"<script>(.*)</script>", body, _re.S)
+    assert sm is not None
+    assert 'meta[name="viewport"]' not in sm.group(1)
+    if _shutil.which("node"):
+        with _tf.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as _f:
+            _f.write(sm.group(1))
+            _tp = _f.name
+        try:
+            _cp = _sp.run(["node", "--check", _tp], capture_output=True, text=True, check=False)
+            assert _cp.returncode == 0, f"/sandbox/stage inline JS syntax error: {_cp.stderr}"
+        finally:
+            Path(_tp).unlink(missing_ok=True)
 
 
 def test_fold7_mobile_stage_loading_guard_cache_bust_and_top_shelf_order():

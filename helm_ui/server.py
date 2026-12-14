@@ -7522,7 +7522,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         'var osStyle=document.createElement("style");'
         'osStyle.textContent="html,body{overscroll-behavior:none}";'
         'document.head.appendChild(osStyle);'
-        'var hasVp=Boolean(doc.head&&doc.head.querySelector("meta[name=\"viewport\"]"));'
+        'var hasVp=Boolean(doc.head&&doc.head.querySelector("meta[name=viewport]"));'
         'if(!hasVp){'
         'var vp=document.createElement("meta");vp.name="viewport";vp.content="width=device-width,initial-scale=1,viewport-fit=cover";'
         'document.head.appendChild(vp);'
