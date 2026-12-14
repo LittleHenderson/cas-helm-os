@@ -10,6 +10,8 @@ Strict truthfulness invariant:
 """
 from __future__ import annotations
 
+import logging
+
 import hashlib
 import json
 import os
@@ -66,8 +68,8 @@ def _s3_cached_get_json(key: str) -> Optional[Dict[str, Any]]:
         if isinstance(obj, dict):
             _S3_CACHE[key] = (now, obj)
             return obj
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("handled exception: %s", type(_exc).__name__)
     return None
 
 
@@ -286,8 +288,8 @@ def _load_local_qss_receipts() -> Dict[str, Dict[str, Any]]:
                 cid = str(obj.get("capsule_id") or "")
                 if cid:
                     out[cid] = obj
-            except Exception:
-                pass
+            except Exception as _exc:
+                logging.getLogger(__name__).debug("handled exception: %s", type(_exc).__name__)
     return out
 
 
@@ -309,8 +311,8 @@ def _load_all_fwsp_receipts() -> Dict[str, Dict[str, Any]]:
             for aid, rec in (doc.get("assets") or {}).items():
                 if isinstance(rec, dict):
                     out[str(aid)] = rec
-        except Exception:
-            pass
+        except Exception as _exc:
+            logging.getLogger(__name__).debug("handled exception: %s", type(_exc).__name__)
     # 2. Live compute directly from helm_frontier_fwsp_v2.npz if present & not yet loaded
     f_man = FRONTIER_DIR / "helm_frontier_fwsp_v2_manifest.json"
     f_npz = FRONTIER_DIR / "helm_frontier_fwsp_v2.npz"
@@ -320,8 +322,8 @@ def _load_all_fwsp_receipts() -> Dict[str, Dict[str, Any]]:
             bank = _FNOS.FWSPNeuralAssetBank.load_cartridge(f_man)
             for aid in list(getattr(bank, "asset_order", []) or list(bank.assets.keys())):
                 out[str(aid)] = compute_fwsp_before_after_receipt_from_bank(bank, str(aid), npz_path=f_npz)
-        except Exception:
-            pass
+        except Exception as _exc:
+            logging.getLogger(__name__).debug("handled exception: %s", type(_exc).__name__)
     # 3. Also merge any newly compiled S3 FWSP X-Ray receipts
     for key in _s3_cached_list_keys(S3_XRAY_PREFIX + "fwsp/"):
         obj = _s3_cached_get_json(key)
@@ -385,8 +387,8 @@ def get_neuron_xray_summary() -> Dict[str, Any]:
                 "status": "HISTORICAL_NO_PRE_SNAPSHOT",
                 "created_at_utc": str(sk.get("created_at_utc") or ""),
             })
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("handled exception: %s", type(_exc).__name__)
 
     fwsp_rows: List[Dict[str, Any]] = []
     for aid, rec in fwsp_map.items():
@@ -467,8 +469,8 @@ def get_qss_neuron_xray(capsule_id: str) -> Dict[str, Any]:
                     "precision": str(sk.get("precision") or "BF16"),
                     "neural_uri": f"neural://quiet_slot/bf16/{cid}",
                 }
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("handled exception: %s", type(_exc).__name__)
     if cid in _KNOWN_HISTORICAL_QSS_CAPSULES:
         hm = _KNOWN_HISTORICAL_QSS_CAPSULES[cid]
         return {
@@ -502,6 +504,6 @@ def get_fwsp_neuron_xray(asset_id: str) -> Dict[str, Any]:
                 bank = _FNOS.FWSPNeuralAssetBank.load_cartridge(man_p)
                 if aid in bank.assets:
                     return {"ok": True, **compute_fwsp_before_after_receipt_from_bank(bank, aid, npz_path=npz_p)}
-    except Exception:
-        pass
+    except Exception as _exc:
+        logging.getLogger(__name__).debug("handled exception: %s", type(_exc).__name__)
     return {"ok": False, "error": f"FWSP asset '{aid}' not found."}

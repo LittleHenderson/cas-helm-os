@@ -11,6 +11,8 @@ DeepSeek V3.2 MIT) & HELM OS architecture:
 """
 from __future__ import annotations
 
+import logging
+
 import base64
 from datetime import datetime, timezone
 import hashlib
@@ -895,8 +897,8 @@ def inspect_neural_context_file(asset_id: str) -> Dict[str, Any]:
                 try:
                     m_doc = json.loads(manifest_path.read_text(encoding="utf-8"))
                     seed_bytes_hex = str(m_doc.get("seed_uint64_hex") or "")
-                except Exception:
-                    pass
+                except Exception as _exc:
+                    logging.getLogger(__name__).debug("handled exception: %s", type(_exc).__name__)
                 if _NP is not None:
                     with _NP.load(npz_path, allow_pickle=False) as zf:
                         h_matrix_omitted = "H" not in zf.files
