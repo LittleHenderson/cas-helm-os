@@ -123,7 +123,7 @@ def test_helm_apps_js_and_helm_os_js_bypass_override_for_verified_fwsp():
 
 
 def test_spinup_and_neural_shelf_serve_verified_fwsp_bit_exact(tmp_path: Path):
-    app = create_app(state_dir=tmp_path)
+    app = create_app()
     client = TestClient(app)
 
     sh = client.get("/api/fwsp_os/neural_shelf")
