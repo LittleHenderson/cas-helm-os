@@ -28,7 +28,7 @@ import logging
 import math
 import re
 import shutil
-import subprocess
+import subprocess  # nosec B404
 import tempfile
 from collections import Counter
 from pathlib import Path
@@ -135,13 +135,14 @@ def verify_gate1_structural_and_runtime(
         reasons.append("missing_script_block")
 
     js_syntax_errors: List[str] = []
-    if run_node_check and scripts and shutil.which("node"):
+    node_bin = shutil.which("node") if (run_node_check and scripts) else None
+    if node_bin:
         for idx, sc_body in enumerate(scripts):
             with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
                 tf.write(sc_body)
                 tmp_path = Path(tf.name)
             try:
-                cp = subprocess.run(["node", "--check", str(tmp_path)], capture_output=True, text=True, timeout=15)
+                cp = subprocess.run([node_bin, "--check", str(tmp_path)], shell=False, capture_output=True, text=True, timeout=15)  # nosec B603
                 if cp.returncode != 0:
                     err_lines = [ln.strip() for ln in (cp.stderr or "").splitlines() if ln.strip()]
                     js_syntax_errors.append(f"script#{idx}:{(err_lines[-1] if err_lines else 'syntax_error')[:140]}")
