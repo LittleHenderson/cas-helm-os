@@ -212,6 +212,7 @@ def compute_fwsp_before_after_receipt_from_bank(
     other_rows_col0 = sorted({r for c, r in other_occupied if c == 0})
 
     return {
+        "ok": True,
         "schema": "helm.neuron_xray.fwsp_before_after/1",
         "kind": "fwsp_gf256_weight_matrix_cartridge",
         "has_before_after_receipt": True,
