@@ -222,7 +222,7 @@ def test_fold7_mobile_stage_loading_guard_cache_bust_and_top_shelf_order():
     assert "?v=20261213c" not in html_txt
 
     sw_txt = (REPO / "helm_ui" / "static" / "sw.js").read_text(encoding="utf-8")
-    assert "cas-helm-static-v11" in sw_txt
+    assert "cas-helm-static-v12" in sw_txt
 
     ocss_txt = (REPO / "helm_ui" / "static" / "helm_os.css").read_text(encoding="utf-8")
     assert "overscroll-behavior-y:contain" in ocss_txt

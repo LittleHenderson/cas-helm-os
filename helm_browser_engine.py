@@ -1055,10 +1055,8 @@ def inspect_neural_context_file(asset_id: str) -> Dict[str, Any]:
         "fwsp_before_after_xray": (
             bank.build_fwsp_before_after_xray_receipt(
                 aid,
-                title=str(decoded_obj.get("title") or aid),
+                npz_path=npz_path,
                 teacher_model="HELM Live Browser Context",
-                npz_filename=npz_path.name,
-                neural_uri=entry_meta.get("neural_file_address") or f"neural://fwsp/gf256_mds/{aid}",
             )
             if hasattr(bank, "build_fwsp_before_after_xray_receipt")
             else None

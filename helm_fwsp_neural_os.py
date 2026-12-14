@@ -676,22 +676,16 @@ class FWSPNeuralAssetBank:
         self,
         asset_id: str,
         *,
-        title: str = "",
+        npz_path: Optional[Path] = None,
         teacher_model: str = "",
-        npz_filename: str = "",
-        neural_uri: str = "",
-        created_at_utc: str = "",
     ) -> Dict[str, Any]:
         """Compute an exact, unrounded FWSP BEFORE vs. AFTER matrix-slot X-Ray receipt for asset_id."""
         import helm_neuron_xray as _HNX
         return _HNX.compute_fwsp_before_after_receipt_from_bank(
             self,
             asset_id,
-            title=title,
+            npz_path=npz_path,
             teacher_model=teacher_model,
-            npz_filename=npz_filename,
-            neural_uri=neural_uri,
-            created_at_utc=created_at_utc,
         )
 
     def compile_asset_fwsp_o4(

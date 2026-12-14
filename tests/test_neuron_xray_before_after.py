@@ -39,14 +39,26 @@ def test_fwsp_before_after_receipt_from_real_bank():
     bank = FNOS.FWSPNeuralAssetBank(codec_mode="gf256_mds")
     p1 = b"<html><body><h1>Asset One</h1></body></html>" * 40
     p2 = b"<html><body><h1>Asset Two</h1></body></html>" * 40
-    bank.compile_asset_fwsp_o4("unit_asset_1", "Unit Asset 1", "app", p1, tier="lower")
-    bank.compile_asset_fwsp_o4("unit_asset_2", "Unit Asset 2", "app", p2, tier="lower")
+    bank.compile_asset_fwsp_o4(
+        asset_id="unit_asset_1",
+        title="Unit Asset 1",
+        kind="app",
+        mime_type="text/html",
+        raw_bytes=p1,
+        enforce_widget_valve=False,
+    )
+    bank.compile_asset_fwsp_o4(
+        asset_id="unit_asset_2",
+        title="Unit Asset 2",
+        kind="app",
+        mime_type="text/html",
+        raw_bytes=p2,
+        enforce_widget_valve=False,
+    )
 
     rcpt = bank.build_fwsp_before_after_xray_receipt(
         "unit_asset_2",
-        title="Unit Asset 2",
         teacher_model="unit-test",
-        npz_filename="unit_test.npz",
     )
     assert rcpt["ok"] is True
     assert rcpt["has_before_after_receipt"] is True
