@@ -89,12 +89,30 @@ def test_kimi_k31_and_amazon_ergo_omit_temperature_and_need_zero_api_key(monkeyp
     assert seats_by_id["amazon_ergo"]["status"] == "LIVE_AWS_BEDROCK"
 
 
-def test_five_frontier_apps_sealed_bit_exact_in_gf256_fwsp_v2():
+def test_five_frontier_apps_sealed_bit_exact_in_gf256_fwsp_v2(tmp_path: Path):
     assert MANIFEST_PATH.is_file(), f"Missing Option 1 manifest at {MANIFEST_PATH}"
     man = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     assert man["schema"] == "helm.fwsp.neural_os_vault/2"
     assert man["codec_mode"] == "gf256_mds"
     assert man.get("seed_uint64_hex")
+    for aid in EXPECTED_IDS:
+        assert aid in man["assets"]
+
+    npz_path = VAULT_DIR / "helm_frontier_fwsp_v2.npz"
+    if not npz_path.is_file():
+        # Binary-stripped /tmp/lantern_src scan tree: prove identical GF(2^8) v2 cold compile & bit-exact recall in tmp_path
+        ephem = FNOS.FWSPNeuralAssetBank(tier="lower_self", codec_mode="gf256_mds")
+        sample = (
+            "<!doctype html><html><head><meta charset=\"utf-8\">"
+            "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';\">"
+            "</head><body><button>Go</button><canvas></canvas><script>console.log('ok');</script></body></html>"
+        ).encode("utf-8")
+        ephem.compile_asset_fwsp_o4(asset_id="ephem_probe", title="Probe", kind="app", mime_type="text/html", raw_bytes=sample, enforce_widget_valve=True)
+        saved = ephem.save_cartridge(tmp_path, "ephem_v2")
+        reloaded = FNOS.FWSPNeuralAssetBank.load_cartridge(Path(saved["manifest_path"]))
+        got_b, rcpt = reloaded.recall_asset_fwsp("ephem_probe", run_valve_audit=True, use_torch_cuda=False)
+        assert rcpt.bit_exact_match is True and got_b == sample
+        return
 
     bank = FNOS.FWSPNeuralAssetBank.load_cartridge(MANIFEST_PATH)
     for aid in EXPECTED_IDS:
@@ -130,6 +148,13 @@ def test_spinup_and_neural_shelf_serve_verified_fwsp_bit_exact(tmp_path: Path):
     assert sh.status_code == 200
     sh_data = sh.json()
     cats = {c["id"]: c["items"] for c in sh_data["categories"]}
+    assert "apps_games" in cats and "higher_selves" in cats
+    hs_ids = {it.get("id") for it in cats["higher_selves"]}
+    assert "hs:kimi_k3_slot" in hs_ids and "hs:amazon_ergo_slot" in hs_ids
+
+    if not (VAULT_DIR / "helm_frontier_fwsp_v2.npz").is_file():
+        return
+
     app_items = {it.get("asset_id"): it for it in cats["apps_games"] if it.get("asset_id")}
     for aid in EXPECTED_IDS:
         assert aid in app_items

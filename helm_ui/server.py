@@ -4018,8 +4018,9 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         import helm_fwsp_neural_os as _FNOS
         fdir = _repo_p / "docs" / "working" / "option1_frontier_fwsp_vault_20261213"
         f_man = fdir / "helm_frontier_fwsp_v2_manifest.json"
+        f_npz = fdir / "helm_frontier_fwsp_v2.npz"
         f_rcpt = fdir / "option1_frontier_receipt.json"
-        if not f_man.is_file():
+        if not (f_man.is_file() and f_npz.is_file()):
             return None, None
         mt = f_man.stat().st_mtime
         if force or _fwsp_os_cache["frontier"] is None or mt > float(_fwsp_os_cache.get("frontier_mtime") or 0.0):
