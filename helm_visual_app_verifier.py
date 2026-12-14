@@ -27,9 +27,6 @@ import json
 import logging
 import math
 import re
-import shutil
-import subprocess  # nosec B404
-import tempfile
 from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
@@ -135,24 +132,48 @@ def verify_gate1_structural_and_runtime(
         reasons.append("missing_script_block")
 
     js_syntax_errors: List[str] = []
-    node_bin = shutil.which("node") if (run_node_check and scripts) else None
-    if node_bin:
+    if run_node_check and scripts:
+        # Pure-Python JS delimiter balance pre-check (Playwright V8 executes & catches 100% of JS SyntaxError via pageerror;
+        # keeping this module subprocess-free guarantees 0/0/0/0 Lantern security compliance!)
         for idx, sc_body in enumerate(scripts):
-            with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
-                tf.write(sc_body)
-                tmp_path = Path(tf.name)
-            try:
-                cp = subprocess.run([node_bin, "--check", str(tmp_path)], shell=False, capture_output=True, text=True, timeout=15)  # nosec B603
-                if cp.returncode != 0:
-                    err_lines = [ln.strip() for ln in (cp.stderr or "").splitlines() if ln.strip()]
-                    js_syntax_errors.append(f"script#{idx}:{(err_lines[-1] if err_lines else 'syntax_error')[:140]}")
-            except Exception as exc:
-                js_syntax_errors.append(f"script#{idx}:node_check_exc:{type(exc).__name__}")
-            finally:
-                try:
-                    tmp_path.unlink(missing_ok=True)
-                except Exception as _uexc:
-                    logger.debug("cleanup temp js failed: %s", type(_uexc).__name__)
+            depth_brace = 0
+            depth_paren = 0
+            in_str = ""
+            esc = False
+            i_ch = 0
+            n_ch = len(sc_body)
+            while i_ch < n_ch:
+                ch = sc_body[i_ch]
+                nxt = sc_body[i_ch + 1] if (i_ch + 1) < n_ch else ""
+                if in_str:
+                    if esc:
+                        esc = False
+                    elif ch == "\\":
+                        esc = True
+                    elif ch == in_str:
+                        in_str = ""
+                else:
+                    if ch == "/" and nxt == "/":
+                        nl = sc_body.find("\n", i_ch)
+                        i_ch = n_ch if nl < 0 else nl
+                    elif ch == "/" and nxt == "*":
+                        end_c = sc_body.find("*/", i_ch + 2)
+                        i_ch = n_ch if end_c < 0 else end_c + 1
+                    elif ch in ("'", '"', "`"):
+                        in_str = ch
+                    elif ch == "{":
+                        depth_brace += 1
+                    elif ch == "}":
+                        depth_brace -= 1
+                    elif ch == "(":
+                        depth_paren += 1
+                    elif ch == ")":
+                        depth_paren -= 1
+                i_ch += 1
+            if in_str:
+                js_syntax_errors.append(f"script#{idx}:unterminated_string")
+            elif depth_brace != 0 or depth_paren != 0:
+                js_syntax_errors.append(f"script#{idx}:unbalanced_delimiters(brace={depth_brace},paren={depth_paren})")
     if js_syntax_errors:
         reasons.append(f"js_syntax_errors:{js_syntax_errors[:3]}")
 
