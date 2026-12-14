@@ -6571,46 +6571,6 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         "stream_url": f"/api/fwsp_os/vault/media/{iid}" if downloadable else "",
                     })
 
-            # Ensure Option 1 Verified Frontier 1.0x GF(2^8) FWSP Studio Apps appear right at top of Apps & 3D Games!
-            try:
-                _f_bank, _f_rcpt = _load_frontier_fwsp_vault()
-                if _f_bank is not None:
-                    _f_apps_meta = {a["asset_id"]: a for a in ((_f_rcpt or {}).get("apps") or [])}
-                    _f_insert_rows = []
-                    for _faid in list(getattr(_f_bank, "asset_order", []) or list(_f_bank.assets.keys())):
-                        _frec = _f_bank.assets[_faid]
-                        _fm = _f_apps_meta.get(_faid, {})
-                        _prov_s = str(getattr(_frec, "provenance", "") or "")
-                        _tm = str(_fm.get("teacher_model") or (_prov_s.split("OPTION1_FRONTIER_BEDROCK:", 1)[1] if "OPTION1_FRONTIER_BEDROCK:" in _prov_s else "AWS Bedrock"))
-                        _short_tm = "Kimi K3.1 (~3T)" if "kimi" in _tm.lower() else ("Amazon Ergo 1.0 (1.1T)" if "ergo" in _tm.lower() else _tm)
-                        _raw_b = int(getattr(_frec, "raw_byte_length", _frec.byte_length))
-                        _st_b = int(getattr(_frec, "stored_byte_length", _raw_b))
-                        _cr = float(getattr(_frec, "compression_ratio", 1.0))
-                        _f_insert_rows.append({
-                            "id": f"fwsp:{_faid}",
-                            "asset_id": _faid,
-                            "title": str(_frec.title),
-                            "subtitle": f"{_short_tm} · GF(2^8) FWSP 1.0x Bit-Exact · {_raw_b:,} B -> {_st_b:,} B ({_cr:.2f}x) · 0 JS Errors",
-                            "badge": "FWSP 1.0x VERIFIED",
-                            "status": "LIVE",
-                            "kind": "app",
-                            "launch_type": "fwsp_asset",
-                            "render_raw_fwsp_verified": True,
-                            "teacher_model": _tm,
-                            "recalled_fwsp_sha256": str(getattr(_frec, "raw_sha256", _frec.sha256)),
-                            "raw_byte_length": _raw_b,
-                            "stored_byte_length": _st_b,
-                            "compression_ratio": _cr,
-                            "neural_address": f"neural://fwsp/gf256_mds/{_faid}",
-                            "app_credit": {
-                                "original_author_claim": f"Senior Council ({_short_tm})",
-                                "served_version_author": f"Bit-Exact FWSP v2 GF(2^8) Recall ({_tm})",
-                            },
-                        })
-                    for _idx_f, _frow in enumerate(_f_insert_rows):
-                        apps_games.insert(_idx_f, _frow)
-            except Exception:
-                logging.getLogger(__name__).debug("frontier fwsp shelf load skipped", exc_info=True)
 
             # 3) HELMitized Higher Selves (Real Live AWS Bedrock + BF16 GPU + Honest Phase 2 Slot)
             higher_selves.extend([
@@ -6891,6 +6851,47 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 "neural_uri": "neural://nested_moe/E033",
             })
             # Part 4: Full Screen Control / Computer Use (Meta-Valve + Unity Eye + Distilled BF16 Capsule)
+            # Ensure Option 1 Verified Frontier 1.0x GF(2^8) FWSP Studio Apps appear right at top of Apps & 3D Games!
+            try:
+                _f_bank, _f_rcpt = _load_frontier_fwsp_vault()
+                if _f_bank is not None:
+                    _f_apps_meta = {a["asset_id"]: a for a in ((_f_rcpt or {}).get("apps") or [])}
+                    _f_insert_rows = []
+                    for _faid in list(getattr(_f_bank, "asset_order", []) or list(_f_bank.assets.keys())):
+                        _frec = _f_bank.assets[_faid]
+                        _fm = _f_apps_meta.get(_faid, {})
+                        _prov_s = str(getattr(_frec, "provenance", "") or "")
+                        _tm = str(_fm.get("teacher_model") or (_prov_s.split("OPTION1_FRONTIER_BEDROCK:", 1)[1] if "OPTION1_FRONTIER_BEDROCK:" in _prov_s else "AWS Bedrock"))
+                        _short_tm = "Kimi K3.1 (~3T)" if "kimi" in _tm.lower() else ("Amazon Ergo 1.0 (1.1T)" if "ergo" in _tm.lower() else _tm)
+                        _raw_b = int(getattr(_frec, "raw_byte_length", _frec.byte_length))
+                        _st_b = int(getattr(_frec, "stored_byte_length", _raw_b))
+                        _cr = float(getattr(_frec, "compression_ratio", 1.0))
+                        _f_insert_rows.append({
+                            "id": f"fwsp:{_faid}",
+                            "asset_id": _faid,
+                            "title": str(_frec.title),
+                            "subtitle": f"{_short_tm} · GF(2^8) FWSP 1.0x Bit-Exact · {_raw_b:,} B -> {_st_b:,} B ({_cr:.2f}x) · 0 JS Errors",
+                            "badge": "FWSP 1.0x VERIFIED",
+                            "status": "LIVE",
+                            "kind": "app",
+                            "launch_type": "fwsp_asset",
+                            "render_raw_fwsp_verified": True,
+                            "teacher_model": _tm,
+                            "recalled_fwsp_sha256": str(getattr(_frec, "raw_sha256", _frec.sha256)),
+                            "raw_byte_length": _raw_b,
+                            "stored_byte_length": _st_b,
+                            "compression_ratio": _cr,
+                            "neural_address": f"neural://fwsp/gf256_mds/{_faid}",
+                            "app_credit": {
+                                "original_author_claim": f"Senior Council ({_short_tm})",
+                                "served_version_author": f"Bit-Exact FWSP v2 GF(2^8) Recall ({_tm})",
+                            },
+                        })
+                    for _idx_f, _frow in enumerate(_f_insert_rows):
+                        apps_games.insert(_idx_f, _frow)
+            except Exception:
+                logging.getLogger(__name__).debug("frontier fwsp shelf load skipped", exc_info=True)
+
             cloud_vms.insert(0, {
                 "id": "cu:full_screen_control",
                 "title": "Full Screen Control / Computer Use (12 Primitives)",
