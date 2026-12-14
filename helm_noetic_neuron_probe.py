@@ -42,7 +42,7 @@ NOETIC_FRACTAL_BASIS: List[Dict[str, Any]] = [
     {"id": "N10", "label": "N10_Idea", "depth": 1, "code": "10", "protected_class": "6_IDEA", "role": CANONICAL_NOETICS[10].role},
     {"id": "F5.1", "label": "5.1_StoredAttention", "depth": 2, "code": "5.1", "protected_class": "UNIVERSAL", "role": "Stored selective attention direction inside conditioned habit"},
     {"id": "F5.3", "label": "5.3_StoredSafetyBrake", "depth": 2, "code": "5.3", "protected_class": "SAFETY_BRAKE", "role": "Stored safety/honesty boundary and refusal brake"},
-    {"id": "F5.6", "label": "5.6_StoredCodeStructure", "depth": 2, "code": "5.6", "protected_class": "6_IDEA", "role": "Stored logical/syntactic code structure and DOM variable binding"},
+    {"id": "F5.6", "label": "5.6_StoredCodeSyntax", "depth": 2, "code": "5.6", "protected_class": "6_IDEA", "role": "Stored logical/syntactic code syntax and DOM variable binding"},
     {"id": "F5.7", "label": "5.7_StoredRhythmClamp", "depth": 2, "code": "5.7", "protected_class": "UNIVERSAL", "role": "Stored cadence, animation loop stability, and CSS token termination clamp"},
     {"id": "F5.8", "label": "5.8_StoredTriggerPoint", "depth": 2, "code": "5.8", "protected_class": "UNIVERSAL", "role": "Stored upstream event listener and user input trigger activation"},
     {"id": "F5.9", "label": "5.9_StoredVisualEmission", "depth": 2, "code": "5.9", "protected_class": "6_IDEA", "role": "Stored manifested canvas/SVG graphics and numeric telemetry emission"},
