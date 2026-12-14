@@ -13,7 +13,19 @@
     const _pendingSandboxLoads = new Map();
     window.addEventListener("message", (ev) => {
       const d = ev && ev.data;
-      if (!d || d.type !== "helm-sandbox-ready" || typeof d.b !== "string") return;
+      if (!d || typeof d !== "object") return;
+      if (d.type === "helm-sandbox-rendered" && typeof d.b === "string") {
+        window.__helmLastSandboxRender = {
+          b: d.b,
+          ok: Boolean(d.ok),
+          scripts: Number(d.scripts || 0),
+          error: String(d.error || ""),
+          ts: Date.now(),
+        };
+        if (stage) stage.dataset.sandboxState = d.ok ? "ready" : "error";
+        return;
+      }
+      if (d.type !== "helm-sandbox-ready" || typeof d.b !== "string") return;
       const entry = _pendingSandboxLoads.get(d.b);
       if (!entry || !entry.frame || ev.source !== entry.frame.contentWindow) return;
       _pendingSandboxLoads.delete(d.b);
@@ -3160,6 +3172,34 @@
     let activeStageBridgeCap = "";
     let activeExplorerApps = null;
     let pendingExplorerLaunch = null;
+    let _stageOpenedAt = 0;
+
+    function showStageLoading(title) {
+      _stageOpenedAt = Date.now();
+      clearMediaStage();
+      clearWebResultsBox();
+      hudTier.textContent = "HELM · Opening";
+      hudTier.className = "pill higher";
+      hudProof.textContent = String(title || "HELM App") + " · Loading…";
+      const hcb = document.getElementById("hudCodeBtn");
+      if (hcb) hcb.style.display = "none";
+      if (frame) frame.style.display = "none";
+      if (mediaStage) {
+        mediaStage.dataset.state = "loading";
+        mediaStage.replaceChildren();
+        const panel = _mkOsEl("div", "media-panel");
+        panel.append(
+          _mkOsEl("div", "media-name", String(title || "HELM App")),
+          _mkOsEl("div", "media-status", "Opening app…"),
+          _mkOsEl("div", "media-detail", "Recalling full-precision app weights and preparing isolated stage.")
+        );
+        mediaStage.append(panel);
+        mediaStage.classList.add("open");
+      }
+      calm.classList.add("hidden");
+      stage.dataset.sandboxState = "loading";
+      stage.classList.add("open");
+    }
 
     function _rotateStageCapability(role) {
       activeExplorerApps = null;
@@ -3180,8 +3220,10 @@
     }
 
     function openLiveGeneratedAppOnStage(title, htmlStr, trustedRole, explorerApps, stableId, credit, stageOpts) {
+      _stageOpenedAt = Date.now();
       const sourceCredit = appCreditText(credit || (["os_lantern","helm4b_scifi_station_fps_playable","living_vault_explorer"].includes(stableId) ? shelfCredit(stableId) : null));
       clearMediaStage();
+      stage.dataset.sandboxState = "mounting";
       const cap = _rotateStageCapability(trustedRole || "untrusted_generated");
       lastLiveGeneratedTitle = String(title || "HELM 4B Live Visual App");
       lastLiveGeneratedHtml = String(htmlStr || "");
@@ -5013,9 +5055,10 @@
 
     orb.onclick = () => { unlockHelmAudioGesture(); listenVoice(); };
     document.getElementById("cmdMic").onclick = () => { unlockHelmAudioGesture(); listenVoice(); };
-    document.getElementById("hudVoiceCmd").onclick = () => { dissolveToCalm(); listenVoice(); };
-    document.getElementById("hudDissolve").onclick = dissolveToCalm;
+    document.getElementById("hudVoiceCmd").onclick = () => { if (Date.now() - _stageOpenedAt < 350) return; dissolveToCalm(); listenVoice(); };
+    document.getElementById("hudDissolve").onclick = () => { if (Date.now() - _stageOpenedAt < 350) return; dissolveToCalm(); };
     document.getElementById("hudShelf").onclick = () => {
+      if (Date.now() - _stageOpenedAt < 350) return;
       dissolveToCalm();
       openNeuralShelf();
     };
@@ -6839,10 +6882,18 @@
       const now = Date.now();
       if (now - _lastLaunchGuardTs < 240) return;
       _lastLaunchGuardTs = now;
-      closeNeuralShelf();
       const lt = String(item.launch_type || "");
       const title = String(item.title || "HELM Item");
       const cat = String(catLabel || "HELM OS");
+      const _opensAsyncStage = (
+        (lt === "fwsp_asset" && item.kind !== "picture" && Boolean(item.asset_id)) ||
+        (lt === "vault_app_stage" && Boolean(item.item_id)) ||
+        lt === "r168_fps" ||
+        lt === "lantern_studio" ||
+        lt === "cloud_vm_stage"
+      );
+      if (_opensAsyncStage) showStageLoading(title);
+      closeNeuralShelf();
 
       if (lt === "cloud_desktop_live_stage") {
         await openCloudDesktopStreamStage(String(item.vm_id || item.title || "ubuntu"));
@@ -7192,6 +7243,7 @@
           else if (d.stream_url) openMediaStreamStage(title, item.kind || "video", String(d.stream_url), item.subtitle || "");
           else throw new Error("App content missing");
         } catch (err) {
+          dissolveToCalm();
           showShelfError(title + " · " + err.message);
         }
         return;
@@ -7265,6 +7317,7 @@
           } : null;
           openLiveGeneratedAppOnStage(title, app.html, app.role, null, item.item_id, item.app_credit, vOpts);
         } catch (err) {
+          dissolveToCalm();
           showShelfError(title + " · " + err.message);
         }
         return;

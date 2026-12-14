@@ -22,8 +22,9 @@
   --field: #131724;
   --max-chat: 734px;
 }
-html, body { background:var(--bg); font-family:Manrope, "Segoe UI",sans-serif; font-weight:500; }
+html, body { background:var(--bg); font-family:Manrope, "Segoe UI",sans-serif; font-weight:500; overscroll-behavior-y:contain; }
 body { height:100dvh; }
+body:has(#stageShell.open) { overscroll-behavior:none; }
 [hidden] { display:none !important }
 button, input, textarea, select { font:inherit; color:inherit; min-width:0 }
 button, a, select { touch-action:manipulation }

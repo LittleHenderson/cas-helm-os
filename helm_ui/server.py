@@ -6438,46 +6438,6 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 unavailable.append("catalog")
                 _ = type(_cat_exc).__name__
 
-            # Ensure Option 1 Verified Frontier 1.0x GF(2^8) FWSP Studio Apps appear right at top of Apps & 3D Games!
-            try:
-                _f_bank, _f_rcpt = _load_frontier_fwsp_vault()
-                if _f_bank is not None:
-                    _f_apps_meta = {a["asset_id"]: a for a in ((_f_rcpt or {}).get("apps") or [])}
-                    _f_insert_rows = []
-                    for _faid in list(getattr(_f_bank, "asset_order", []) or list(_f_bank.assets.keys())):
-                        _frec = _f_bank.assets[_faid]
-                        _fm = _f_apps_meta.get(_faid, {})
-                        _prov_s = str(getattr(_frec, "provenance", "") or "")
-                        _tm = str(_fm.get("teacher_model") or (_prov_s.split("OPTION1_FRONTIER_BEDROCK:", 1)[1] if "OPTION1_FRONTIER_BEDROCK:" in _prov_s else "AWS Bedrock"))
-                        _short_tm = "Kimi K3.1 (~3T)" if "kimi" in _tm.lower() else ("Amazon Ergo 1.0 (1.1T)" if "ergo" in _tm.lower() else _tm)
-                        _raw_b = int(getattr(_frec, "raw_byte_length", _frec.byte_length))
-                        _st_b = int(getattr(_frec, "stored_byte_length", _raw_b))
-                        _cr = float(getattr(_frec, "compression_ratio", 1.0))
-                        _f_insert_rows.append({
-                            "id": f"fwsp:{_faid}",
-                            "asset_id": _faid,
-                            "title": str(_frec.title),
-                            "subtitle": f"{_short_tm} · GF(2^8) FWSP 1.0x Bit-Exact · {_raw_b:,} B -> {_st_b:,} B ({_cr:.2f}x) · 0 JS Errors",
-                            "badge": "FWSP 1.0x VERIFIED",
-                            "status": "LIVE",
-                            "kind": "app",
-                            "launch_type": "fwsp_asset",
-                            "render_raw_fwsp_verified": True,
-                            "teacher_model": _tm,
-                            "recalled_fwsp_sha256": str(getattr(_frec, "raw_sha256", _frec.sha256)),
-                            "raw_byte_length": _raw_b,
-                            "stored_byte_length": _st_b,
-                            "compression_ratio": _cr,
-                            "neural_address": f"neural://fwsp/gf256_mds/{_faid}",
-                            "app_credit": {
-                                "original_author_claim": f"Senior Council ({_short_tm})",
-                                "served_version_author": f"Bit-Exact FWSP v2 GF(2^8) Recall ({_tm})",
-                            },
-                        })
-                    for _idx_f, _frow in enumerate(_f_insert_rows):
-                        apps_games.insert(_idx_f, _frow)
-            except Exception:
-                logging.getLogger(__name__).debug("frontier fwsp shelf load skipped", exc_info=True)
 
             # Ensure Orbital Noetic 3D FPS + 3D Engines + Self-Designed Orbs are always surfaced cleanly
             apps_games.insert(5 if len(apps_games) >= 5 else 0, {
@@ -6610,6 +6570,47 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         "launch_type": "vault_file" if downloadable else "vault_explorer",
                         "stream_url": f"/api/fwsp_os/vault/media/{iid}" if downloadable else "",
                     })
+
+            # Ensure Option 1 Verified Frontier 1.0x GF(2^8) FWSP Studio Apps appear right at top of Apps & 3D Games!
+            try:
+                _f_bank, _f_rcpt = _load_frontier_fwsp_vault()
+                if _f_bank is not None:
+                    _f_apps_meta = {a["asset_id"]: a for a in ((_f_rcpt or {}).get("apps") or [])}
+                    _f_insert_rows = []
+                    for _faid in list(getattr(_f_bank, "asset_order", []) or list(_f_bank.assets.keys())):
+                        _frec = _f_bank.assets[_faid]
+                        _fm = _f_apps_meta.get(_faid, {})
+                        _prov_s = str(getattr(_frec, "provenance", "") or "")
+                        _tm = str(_fm.get("teacher_model") or (_prov_s.split("OPTION1_FRONTIER_BEDROCK:", 1)[1] if "OPTION1_FRONTIER_BEDROCK:" in _prov_s else "AWS Bedrock"))
+                        _short_tm = "Kimi K3.1 (~3T)" if "kimi" in _tm.lower() else ("Amazon Ergo 1.0 (1.1T)" if "ergo" in _tm.lower() else _tm)
+                        _raw_b = int(getattr(_frec, "raw_byte_length", _frec.byte_length))
+                        _st_b = int(getattr(_frec, "stored_byte_length", _raw_b))
+                        _cr = float(getattr(_frec, "compression_ratio", 1.0))
+                        _f_insert_rows.append({
+                            "id": f"fwsp:{_faid}",
+                            "asset_id": _faid,
+                            "title": str(_frec.title),
+                            "subtitle": f"{_short_tm} · GF(2^8) FWSP 1.0x Bit-Exact · {_raw_b:,} B -> {_st_b:,} B ({_cr:.2f}x) · 0 JS Errors",
+                            "badge": "FWSP 1.0x VERIFIED",
+                            "status": "LIVE",
+                            "kind": "app",
+                            "launch_type": "fwsp_asset",
+                            "render_raw_fwsp_verified": True,
+                            "teacher_model": _tm,
+                            "recalled_fwsp_sha256": str(getattr(_frec, "raw_sha256", _frec.sha256)),
+                            "raw_byte_length": _raw_b,
+                            "stored_byte_length": _st_b,
+                            "compression_ratio": _cr,
+                            "neural_address": f"neural://fwsp/gf256_mds/{_faid}",
+                            "app_credit": {
+                                "original_author_claim": f"Senior Council ({_short_tm})",
+                                "served_version_author": f"Bit-Exact FWSP v2 GF(2^8) Recall ({_tm})",
+                            },
+                        })
+                    for _idx_f, _frow in enumerate(_f_insert_rows):
+                        apps_games.insert(_idx_f, _frow)
+            except Exception:
+                logging.getLogger(__name__).debug("frontier fwsp shelf load skipped", exc_info=True)
 
             # 3) HELMitized Higher Selves (Real Live AWS Bedrock + BF16 GPU + Honest Phase 2 Slot)
             higher_selves.extend([
@@ -7487,18 +7488,82 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         return JSONResponse(res, headers={"Cache-Control": "no-store"})
 
     _SANDBOX_STAGE_HTML = (
-        '<!doctype html><html><head><meta charset="utf-8"><title>HELM Isolated Stage</title>'
-        '<style>html,body{margin:0;height:100%;background:#05080f}</style></head><body>'
+        '<!doctype html><html><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+        '<title>HELM Isolated Stage</title>'
+        '<style>html,body{margin:0;height:100%;background:#05080f;overscroll-behavior:none}</style></head><body>'
         '<script>(function(){'
         'var b=new URLSearchParams(window.location.search).get("b")||"";'
         'if(!b||!window.parent||window.parent===window)return;'
         'var done=false;'
+        'function copyAttrs(src,dst){'
+        'while(dst.attributes.length){dst.removeAttribute(dst.attributes[0].name);}'
+        'for(var i=0;i<src.attributes.length;i++){var a=src.attributes[i];try{dst.setAttribute(a.name,a.value);}catch(_){}}'
+        '}'
+        'function mountHtml(raw){'
+        'var doc=new DOMParser().parseFromString(raw,"text/html");'
+        'var queue=[];'
+        'var origScripts=Array.prototype.slice.call(doc.querySelectorAll("script"));'
+        'for(var i=0;i<origScripts.length;i++){'
+        'var sc=origScripts[i];'
+        'var attrs=[];'
+        'for(var j=0;j<sc.attributes.length;j++){'
+        'var sa=sc.attributes[j];'
+        'if(sa.name.toLowerCase()==="src"&&!/^blob:/i.test(sa.value||""))continue;'
+        'attrs.push([sa.name,sa.value]);'
+        '}'
+        'var ph=doc.createComment("helm-s-"+i);'
+        'queue.push({id:"helm-s-"+i,attrs:attrs,code:sc.textContent||""});'
+        'if(sc.parentNode)sc.parentNode.replaceChild(ph,sc);'
+        '}'
+        'if(doc.documentElement)copyAttrs(doc.documentElement,document.documentElement);'
+        'while(document.head.firstChild)document.head.removeChild(document.head.firstChild);'
+        'var osStyle=document.createElement("style");'
+        'osStyle.textContent="html,body{overscroll-behavior:none}";'
+        'document.head.appendChild(osStyle);'
+        'var hasVp=Boolean(doc.head&&doc.head.querySelector("meta[name=\"viewport\"]"));'
+        'if(!hasVp){'
+        'var vp=document.createElement("meta");vp.name="viewport";vp.content="width=device-width,initial-scale=1,viewport-fit=cover";'
+        'document.head.appendChild(vp);'
+        '}'
+        'if(doc.head){'
+        'for(var h=0;h<doc.head.childNodes.length;h++){'
+        'document.head.appendChild(document.importNode(doc.head.childNodes[h],true));'
+        '}'
+        '}'
+        'if(doc.body)copyAttrs(doc.body,document.body);'
+        'while(document.body.firstChild)document.body.removeChild(document.body.firstChild);'
+        'if(doc.body){'
+        'for(var k=0;k<doc.body.childNodes.length;k++){'
+        'document.body.appendChild(document.importNode(doc.body.childNodes[k],true));'
+        '}'
+        '}'
+        'var slots={};'
+        'var tw=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_COMMENT,null);'
+        'var cn;'
+        'while((cn=tw.nextNode())){if(cn.nodeValue&&cn.nodeValue.indexOf("helm-s-")===0)slots[cn.nodeValue]=cn;}'
+        'for(var q=0;q<queue.length;q++){'
+        'var item=queue[q];'
+        'var slot=slots[item.id];'
+        'var ns=document.createElement("script");'
+        'for(var m=0;m<item.attrs.length;m++){try{ns.setAttribute(item.attrs[m][0],item.attrs[m][1]);}catch(_){}}'
+        'ns.textContent=item.code;'
+        'if(slot&&slot.parentNode)slot.parentNode.replaceChild(ns,slot);'
+        'else document.body.appendChild(ns);'
+        '}'
+        'try{document.dispatchEvent(new Event("DOMContentLoaded",{bubbles:true}));}catch(_){}'
+        'try{window.dispatchEvent(new Event("load"));}catch(_){}'
+        'try{window.dispatchEvent(new Event("resize"));}catch(_){}'
+        'setTimeout(function(){try{window.dispatchEvent(new Event("resize"));}catch(_){}},120);'
+        'try{window.parent.postMessage({type:"helm-sandbox-rendered",b:b,ok:true,scripts:queue.length},"*");}catch(_){}'
+        '}'
         'window.addEventListener("message",function(ev){'
         'if(done||ev.source!==window.parent||!ev.data||ev.data.type!=="helm-sandbox-load"||ev.data.b!==b)return;'
         'done=true;'
-        'var html=String(ev.data.html||"");'
-        'var u=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));'
-        'window.location.replace(u);'
+        'try{mountHtml(String(ev.data.html||""));}'
+        'catch(err){'
+        'try{window.parent.postMessage({type:"helm-sandbox-rendered",b:b,ok:false,error:String(err)},"*");}catch(_){}'
+        '}'
         '});'
         'window.parent.postMessage({type:"helm-sandbox-ready",b:b},"*");'
         '})();</script></body></html>'

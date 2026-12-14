@@ -170,3 +170,67 @@ def test_spinup_and_neural_shelf_serve_verified_fwsp_bit_exact(tmp_path: Path):
         assert d["helm_apps_override_bypassed"] is True
         assert d["sha256_match"] is True
         assert hashlib.sha256(d["html"].encode("utf-8")).hexdigest() == d["recalled_fwsp_sha256"] == d["expected_sha256"]
+
+
+def test_fold7_mobile_sandbox_uses_domparser_zero_blob_null_and_zero_location_replace():
+    """Samsung Fold 7 / Android Chrome fix: /sandbox/stage must mount HTML in-document via DOMParser+importNode with zero blob:null or location.replace."""
+    from fastapi.testclient import TestClient
+    import helm_ui.server as srv
+
+    app = srv.create_app()
+    client = TestClient(app)
+    r = client.get("/sandbox/stage")
+    assert r.status_code == 200
+    csp = r.headers.get("content-security-policy", "")
+    assert "sandbox allow-scripts" in csp
+    assert "connect-src 'none'" in csp
+    assert "form-action 'none'" in csp
+    assert "frame-ancestors 'self'" in csp
+    body = r.text
+    assert "DOMParser" in body
+    assert "importNode" in body
+    assert "helm-sandbox-rendered" in body
+    assert "URL.createObjectURL" not in body
+    assert "location.replace" not in body
+    assert "document.write" not in body
+    assert ".innerHTML" not in body
+
+
+def test_fold7_mobile_stage_loading_guard_cache_bust_and_top_shelf_order():
+    """Verify immediate stage loading state, 350ms ghost-tap guard, pull-to-refresh lock, cache busting, and top-5 Option 1 shelf ordering."""
+    js_txt = (REPO / "helm_ui" / "static" / "helm_os.js").read_text(encoding="utf-8")
+    assert "function showStageLoading(" in js_txt
+    assert "Date.now() - _stageOpenedAt < 350" in js_txt
+    assert '"helm-sandbox-rendered"' in js_txt
+    assert ".innerHTML" not in js_txt
+
+    html_txt = (REPO / "helm_ui" / "static" / "helm_os.html").read_text(encoding="utf-8")
+    assert "?v=20261214a" in html_txt
+    assert "?v=20261213c" not in html_txt
+
+    sw_txt = (REPO / "helm_ui" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert "cas-helm-static-v11" in sw_txt
+
+    ocss_txt = (REPO / "helm_ui" / "static" / "helm_os.css").read_text(encoding="utf-8")
+    assert "overscroll-behavior-y:contain" in ocss_txt
+    assert "overscroll-behavior:none" in ocss_txt
+
+    acss_txt = (REPO / "helm_ui" / "static" / "helm_apps.css").read_text(encoding="utf-8")
+    assert "#stageShell:not(.app-workspace) #hudShelf { display:none }" not in acss_txt
+
+    f_npz = REPO / "docs" / "working" / "option1_frontier_fwsp_vault_20261213" / "helm_frontier_fwsp_v2.npz"
+    if f_npz.is_file():
+        from fastapi.testclient import TestClient
+        import helm_ui.server as srv
+        client = TestClient(srv.create_app())
+        r = client.get("/api/fwsp_os/neural_shelf")
+        assert r.status_code == 200
+        cats = {c["id"]: c["items"] for c in r.json().get("categories", [])}
+        top5 = [it.get("asset_id") for it in cats.get("apps_games", [])[:5]]
+        assert top5 == [
+            "fwsp_opt1_beatforge_studio",
+            "fwsp_opt1_fractal_odyssey",
+            "fwsp_opt1_gravity_lab",
+            "fwsp_opt1_creative_sketchpad",
+            "fwsp_opt1_celestial_orrery",
+        ], f"Expected Option 1 apps at slots 0..4, got {top5}"

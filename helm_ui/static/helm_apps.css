@@ -74,7 +74,8 @@ body #neuralShelfDrawer #shelfCardRail .shelf-card-foot button:is(:hover,:focus-
 }
 #stageShell #hudDissolve { color:#131628!important; font-weight:750; background:linear-gradient(125deg,#bbdfff,#b7afff)!important }
 #stageShell #hudShelf { color:#d4caff!important }
-#stageShell:not(.app-workspace) #hudShelf { display:none }
+#stageShell:has(#mediaStage.open) #hudShelf { display:inline-flex }
+#stageShell.open, #stageShell #appFrame { overscroll-behavior:none }
 #stageShell #appFrame { min-height:0; background:#090b15 }
 body:has(#stageShell.open) #helmFloatBubbleWrap { visibility:hidden }
 body #v5eModal[data-modal-kind=team] { width:min(850px,95vw); padding:clamp(16px,3vw,30px) }
