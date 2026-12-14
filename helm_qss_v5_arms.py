@@ -193,13 +193,18 @@ def collect_layer_input_covariances_fp32(
     ranks_summary: Dict[str, List[int]] = {"attn_in": [], "o_in": [], "mlp_in": [], "down_in": []}
     for key, cov in covs.items():
         n_tok = max(1, counts.get(key, 1))
+        cov_dev = (cov / float(n_tok)).to(device=dev, dtype=torch.float32)
         u_r, info = HQS.compute_activation_nullspace_projector(
-            cov / float(n_tok),
+            cov_dev,
             variance_threshold=variance_threshold,
             max_rank=max_rank,
         )
-        u_bases[key] = u_r
+        u_bases[key] = u_r.detach().cpu().contiguous()
+        del cov_dev, u_r
         ranks_summary[key[1]].append(int(info["kept_rank"]))
+    covs.clear()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
 
     stats = {
         "prompts_profiled": len(prompts),
