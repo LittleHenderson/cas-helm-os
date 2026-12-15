@@ -732,9 +732,11 @@ def select_cas_sdg_arm_b_mask(
         else:
             noetic_score = 0.40 * score_d2 + 0.60 * score_d3
 
-        # Combine with task-vs-busy quiet-slot salience
-        t_sal = np.asarray(task_salience_by_layer[li], dtype=np.float32)
-        b_sal = np.asarray(busy_salience_by_layer[li], dtype=np.float32)
+        # Combine with task-vs-busy quiet-slot salience (supports both CUDA torch.Tensor and numpy arrays!)
+        t_raw = task_salience_by_layer[li]
+        b_raw = busy_salience_by_layer[li]
+        t_sal = np.asarray(t_raw.detach().cpu().numpy() if hasattr(t_raw, "detach") else t_raw, dtype=np.float32)
+        b_sal = np.asarray(b_raw.detach().cpu().numpy() if hasattr(b_raw, "detach") else b_raw, dtype=np.float32)
         if t_sal.shape[0] == D and b_sal.shape[0] == D:
             q_ratio = t_sal / (b_sal + 1e-6)
             q_norm = (q_ratio - q_ratio.mean()) / (q_ratio.std() + 1e-6)
