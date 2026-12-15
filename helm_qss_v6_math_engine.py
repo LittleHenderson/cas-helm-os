@@ -522,3 +522,157 @@ class ArmBv6CoupledSurgeon(ARMS.CoupledSwiGLUGQASurgeon):
             tensors[f"L{li}_{ln_name}_n4_delta"] = HQS.stochastic_round_fp32_to_bf16(p_n4.data, generator=self._gen).cpu().contiguous()
         save_file(tensors, str(out_path))
         return hashlib.sha256(out_path.read_bytes()).hexdigest()
+
+
+# ==============================================================================
+# HELM Arm B v6.2 Extensions: White-Box Qwen3-32B -> Qwen3-8B Brain-Wave (Q_m)
+# Procrustes Semi-Orthogonal Alignment + Sparse Top-64 Soft-Logit KL (Zero-Lag!)
+# ==============================================================================
+
+BRAINWAVE_ANCHOR_PAIRS_8B_32B: Tuple[Tuple[int, int], ...] = (
+    (4, 7),
+    (10, 18),
+    (16, 28),
+    (22, 39),
+    (26, 46),
+    (29, 52),
+    (32, 57),
+    (35, 63),
+)
+
+# 2.0x weight on the F5.6 code-writing highway (L26, L29, L32) and N9 fine-output floor (L35)!
+BRAINWAVE_ANCHOR_WEIGHTS_8B: Dict[int, float] = {
+    4: 1.0,
+    10: 1.0,
+    16: 1.0,
+    22: 1.0,
+    26: 2.0,
+    29: 2.0,
+    32: 2.0,
+    35: 2.0,
+}
+
+
+def fit_procrustes_brainwave_bridges(
+    h_32b_by_anchor: Dict[Tuple[int, int], Any],
+    h_8b_by_anchor: Dict[Tuple[int, int], Any],
+    *,
+    ridge_lambda: float = 1e-2,
+) -> Tuple[Dict[Tuple[int, int], Any], Dict[str, Any]]:
+    """Fit training-time-only semi-orthogonal Procrustes bridges Q_m in R^{d_s x d_t} (Q_m Q_m^T = I_{d_s})
+    mapping frozen Qwen3-32B (d_t=5120) residual waves into Qwen3-8B (d_s=4096) coordinates.
+    Discarded before atomic BF16 merge -> 0 permanent parameters, 0.00 ms runtime lag!"""
+    import numpy as np
+    import torch
+
+    bridges: Dict[Tuple[int, int], torch.Tensor] = {}
+    per_pair_stats: Dict[str, Dict[str, float]] = {}
+    cos_list: List[float] = []
+    cka_list: List[float] = []
+    orth_err_list: List[float] = []
+
+    for pair, h_t_raw in h_32b_by_anchor.items():
+        h_s_raw = h_8b_by_anchor[pair]
+        Ht = h_t_raw.detach().float().cpu() if hasattr(h_t_raw, "detach") else torch.as_tensor(h_t_raw, dtype=torch.float32)
+        Hs = h_s_raw.detach().float().cpu() if hasattr(h_s_raw, "detach") else torch.as_tensor(h_s_raw, dtype=torch.float32)
+        # L2-normalize token rows so Procrustes aligns pure directional geometry without outlier domination
+        Ht_n = Ht / Ht.norm(dim=-1, keepdim=True).clamp_min(1e-6)
+        Hs_n = Hs / Hs.norm(dim=-1, keepdim=True).clamp_min(1e-6)
+
+        # Regularized cross-covariance M = Hs_n^T Ht_n in R^{d_s x d_t}; SVD -> Q_m = U @ V^T (exact semi-orthogonal!)
+        M = (Hs_n.t() @ Ht_n) / float(max(1, Ht_n.shape[0]))
+        if ridge_lambda > 0.0:
+            # Tiny deterministic diagonal stabilization in shared prefix dims
+            d_min = min(M.shape[0], M.shape[1])
+            M[:d_min, :d_min] += float(ridge_lambda) * 1e-4 * torch.eye(d_min, dtype=torch.float32)
+        U, _S, Vh = torch.linalg.svd(M, full_matrices=False)
+        Qm = (U @ Vh).contiguous()  # [d_s, d_t] with Qm @ Qm^T == I_{d_s}
+
+        ds = int(Qm.shape[0])
+        orth_err = float(torch.linalg.norm(Qm @ Qm.t() - torch.eye(ds, dtype=torch.float32), ord="fro").item()) / math.sqrt(float(ds))
+        proj = Ht_n @ Qm.t()
+        proj_n = proj / proj.norm(dim=-1, keepdim=True).clamp_min(1e-6)
+        mean_cos = float((proj_n * Hs_n).sum(dim=-1).mean().item())
+
+        # Linear CKA between projected teacher waves and student waves
+        Pc = (proj_n - proj_n.mean(dim=0, keepdim=True)).numpy().astype(np.float64)
+        Sc = (Hs_n - Hs_n.mean(dim=0, keepdim=True)).numpy().astype(np.float64)
+        hsic_ps = float(np.linalg.norm(Pc.T @ Sc, ord="fro") ** 2)
+        hsic_pp = float(np.linalg.norm(Pc.T @ Pc, ord="fro") ** 2)
+        hsic_ss = float(np.linalg.norm(Sc.T @ Sc, ord="fro") ** 2)
+        cka = float(max(0.0, min(1.0, hsic_ps / math.sqrt(max(hsic_pp * hsic_ss, 1e-24)))))
+
+        bridges[pair] = Qm
+        cos_list.append(mean_cos)
+        cka_list.append(cka)
+        orth_err_list.append(orth_err)
+        per_pair_stats[f"8B_L{pair[0]}_32B_L{pair[1]}"] = {
+            "tokens_fitted": int(Ht.shape[0]),
+            "semi_orthogonality_err": round(orth_err, 8),
+            "pre_alignment_cosine": round(mean_cos, 6),
+            "pre_alignment_cka": round(cka, 6),
+        }
+
+    stats = {
+        "schema": "helm.qss_v6_2.procrustes_brainwave_bridges/1",
+        "anchor_pairs_count": len(bridges),
+        "permanent_params_added": 0,
+        "runtime_inference_lag_ms": 0.0,
+        "mean_semi_orthogonality_err": round(sum(orth_err_list) / max(1, len(orth_err_list)), 8),
+        "mean_pre_alignment_cosine": round(sum(cos_list) / max(1, len(cos_list)), 6),
+        "mean_pre_alignment_cka": round(sum(cka_list) / max(1, len(cka_list)), 6),
+        "per_anchor_pair": per_pair_stats,
+    }
+    return bridges, stats
+
+
+def compute_brainwave_alignment_loss(
+    h_8b_by_layer: Dict[int, Any],
+    h_32b_proj_by_layer: Dict[int, Any],
+    layer_weights: Optional[Dict[int, float]] = None,
+) -> Optional[Any]:
+    """Differentiable Cosine + Normalized MSE alignment between live Qwen3-8B hidden states and frozen Q_m @ h_32B."""
+    import torch
+
+    w_map = layer_weights or BRAINWAVE_ANCHOR_WEIGHTS_8B
+    losses = []
+    w_sum = 0.0
+    for li, hs in h_8b_by_layer.items():
+        if li not in h_32b_proj_by_layer:
+            continue
+        ht = h_32b_proj_by_layer[li].to(device=hs.device, dtype=torch.float32).detach()
+        hs_f = hs.float()
+        if hs_f.shape != ht.shape or hs_f.numel() == 0:
+            continue
+        hs_n = hs_f / hs_f.norm(dim=-1, keepdim=True).clamp_min(1e-6)
+        ht_n = ht / ht.norm(dim=-1, keepdim=True).clamp_min(1e-6)
+        cos_loss = (1.0 - (hs_n * ht_n).sum(dim=-1)).mean()
+        mse_loss = (hs_n - ht_n).pow(2).sum(dim=-1).mean()
+        w = float(w_map.get(li, 1.0))
+        losses.append((0.5 * cos_loss + 0.5 * mse_loss) * w)
+        w_sum += w
+    if not losses or w_sum <= 0.0:
+        return None
+    return torch.stack(losses).sum() / float(w_sum)
+
+
+def compute_sparse_topk_logit_kl(
+    student_logits: Any,
+    teacher_topk_idx: Any,
+    teacher_topk_logits: Any,
+    *,
+    temperature: float = 2.0,
+) -> Any:
+    """Memory-efficient exact sparse top-k soft-logit KL (T=2.0) over shared Qwen3 151,936-token vocab.
+    student_logits: [N, V], teacher_topk_idx: [N, K], teacher_topk_logits: [N, K]."""
+    import torch
+    import torch.nn.functional as F
+
+    T = max(0.1, float(temperature))
+    s_sub = student_logits.float().gather(-1, teacher_topk_idx.to(student_logits.device)) / T
+    t_sub = teacher_topk_logits.float().to(student_logits.device) / T
+    log_ps = F.log_softmax(s_sub, dim=-1)
+    pt = F.softmax(t_sub, dim=-1)
+    log_pt = F.log_softmax(t_sub, dim=-1)
+    kl = (pt * (log_pt - log_ps)).sum(dim=-1).mean() * (T * T)
+    return kl
