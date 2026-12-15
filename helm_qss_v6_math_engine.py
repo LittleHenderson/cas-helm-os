@@ -529,7 +529,8 @@ class ArmBv6CoupledSurgeon(ARMS.CoupledSwiGLUGQASurgeon):
 
         tensors: Dict[str, Any] = {}
         for (li, proj_name), p_d in self.deltas_fp32.items():
-            tensors[f"L{li}_{proj_name}_delta"] = HQS.stochastic_round_fp32_to_bf16(p_d.data, generator=self._gen).cpu().contiguous()
+            gen_use = self._gen if (self._gen is not None and self._gen.device == p_d.data.device) else None
+            tensors[f"L{li}_{proj_name}_delta"] = HQS.stochastic_round_fp32_to_bf16(p_d.data, generator=gen_use).cpu().contiguous()
             tensors[f"L{li}_{proj_name}_idx"] = self.idx_tensors[(li, proj_name)].detach().cpu().contiguous()
         for (li, ln_name), p_n4 in self.n4_deltas_fp32.items():
             tensors[f"L{li}_{ln_name}_n4_delta"] = HQS.stochastic_round_fp32_to_bf16(p_n4.data, generator=self._gen).cpu().contiguous()
