@@ -64,6 +64,7 @@ class MuonCoupledOptimizer:
         nesterov: bool = True,
         ns_steps: int = 5,
         weight_decay: float = 0.0,
+        offload_state_to_cpu: bool = False,
     ) -> None:
         import torch
 
@@ -75,6 +76,7 @@ class MuonCoupledOptimizer:
         self.nesterov = bool(nesterov)
         self.ns_steps = int(ns_steps)
         self.weight_decay = float(weight_decay)
+        self.offload_state_to_cpu = bool(offload_state_to_cpu)
         self._buf: Dict[int, torch.Tensor] = {}
         self._adam_1d = (
             torch.optim.AdamW(self.params_1d, lr=self.lr_1d, weight_decay=0.0)
@@ -117,11 +119,21 @@ class MuonCoupledOptimizer:
                     continue
                 g = p.grad.detach().float()
                 pid = id(p)
-                buf = self._buf.get(pid)
-                if buf is None or buf.shape != g.shape or buf.device != g.device:
-                    buf = torch.zeros_like(g)
-                    self._buf[pid] = buf
-                buf.mul_(self.momentum).add_(g)
+                buf_stored = self._buf.get(pid)
+                if self.offload_state_to_cpu:
+                    if buf_stored is None or buf_stored.shape != g.shape:
+                        buf = torch.zeros_like(g)
+                    else:
+                        buf = buf_stored.to(device=g.device, dtype=torch.float32)
+                    buf.mul_(self.momentum).add_(g)
+                    self._buf[pid] = buf.detach().cpu()
+                else:
+                    if buf_stored is None or buf_stored.shape != g.shape or buf_stored.device != g.device:
+                        buf = torch.zeros_like(g)
+                        self._buf[pid] = buf
+                    else:
+                        buf = buf_stored
+                    buf.mul_(self.momentum).add_(g)
                 u_in = g.add(buf, alpha=self.momentum) if self.nesterov else buf
                 orth = zeropower_via_newtonschulz5(u_in, steps=self.ns_steps)
                 # Modular-duality rectangular RMS scaling sqrt(max(d_out, d_in) / min(d_out, d_in)) * 0.2
@@ -374,17 +386,17 @@ class ArmBv6CoupledSurgeon(ARMS.CoupledSwiGLUGQASurgeon):
 
                 def _mk_hook(k: Tuple[int, str], row_mode: bool, l_idx: int, pname: str):
                     def _fwd(_m, inp, out):
-                        x = inp[0].float()
+                        x_in = inp[0]
                         p_d = self.deltas_fp32[k]
                         idx = self.idx_tensors[k]
                         if row_mode:
-                            d_sub = torch.matmul(x, p_d.t()).to(out.dtype)
-                            out_new = out.clone()
-                            out_new.index_add_(-1, idx, d_sub)
+                            d_sub = torch.matmul(x_in, p_d.to(dtype=x_in.dtype).t()).to(out.dtype)
+                            out_new = out.index_add(-1, idx, d_sub)
                             if pname == "gate_proj" and self.capture_gate_preacts:
                                 self.last_gate_preacts[l_idx] = out_new.index_select(-1, idx)
                             return out_new
-                        d_full = torch.matmul(x.index_select(-1, idx), p_d.t()).to(out.dtype)
+                        x_sub = x_in.index_select(-1, idx)
+                        d_full = torch.matmul(x_sub, p_d.to(dtype=x_sub.dtype).t()).to(out.dtype)
                         return out + d_full
                     return _fwd
 
