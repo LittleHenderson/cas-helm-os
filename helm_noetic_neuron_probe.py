@@ -800,7 +800,8 @@ def run_heldout_noetic_fractal_recipe_probe(
 
     probes = list(probe_items or build_clean_320_noetic_fractal_probe_pack())
     disc_probes, held_probes = stratified_split_probes(probes, b_ids)
-    assert len({p["id"] for p in disc_probes} & {p["id"] for p in held_probes}) == 0, "Discovery/Held-out leak!"
+    if len({p["id"] for p in disc_probes} & {p["id"] for p in held_probes}) != 0:
+        raise ValueError("Discovery/Held-out leak!")
 
     mlp_disc, gqa_disc = _collect_layer_mlp_and_gqa_means(
         model, tokenizer, [p["prompt"] for p in disc_probes], max_len=max_len_probe, batch_size=batch_size
@@ -984,7 +985,8 @@ def compute_cross_model_noetic_universality(
     """Compare depth-normalized 16-direction Noetic functional geography between Model A (e.g., Qwen3-8B 36L)
     and Model B (e.g., Qwen3-32B 64L): Spearman, Pearson, Linear CKA, and honest n_perm=250 permutation p-values!"""
     b_ids = list(receipt_a["basis_ids"])
-    assert list(receipt_b["basis_ids"]) == b_ids, "Basis mismatch between cross-model receipts!"
+    if list(receipt_b["basis_ids"]) != b_ids:
+        raise ValueError("Basis mismatch between cross-model receipts!")
     la = receipt_a["per_layer_recipes"]
     lb = receipt_b["per_layer_recipes"]
     na, nb = len(la), len(lb)
