@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import math
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
@@ -688,3 +689,211 @@ def compute_sparse_topk_logit_kl(
     log_pt = F.log_softmax(t_sub, dim=-1)
     kl = (pt * (log_pt - log_ps)).sum(dim=-1).mean() * (T * T)
     return kl
+# ==============================================================================
+# HELM Arm B v6.3 Split-Spectrum Helpers:
+#   - Zone A (<head><style><body>): 100% Pure Frontier CE (0.00 32B aesthetic pull)
+#   - Zone B (<script>...</script>): 0.50 Frontier CE + 0.30 Qwen3-32B Top-64 Logits + 0.20 Brain-Wave Q_m
+#   - Zone C (</script></body></html><|im_end|>): 100% Pure Frontier Closure & EOS
+# ==============================================================================
+
+_SCRIPT_BLOCK_RE = re.compile(r"<script\b[^>]*>.*?</script>", re.IGNORECASE | re.DOTALL)
+_TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
+_TAG_ATTR_RE = re.compile(
+    r"<(?P<tag>canvas|svg|input|button|select|textarea|output|span|div|section|aside)\b(?P<attrs>[^>]*)>",
+    re.IGNORECASE | re.DOTALL,
+)
+_ID_ATTR_RE = re.compile(r'\bid\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
+_TYPE_ATTR_RE = re.compile(r'\btype\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
+_MIN_ATTR_RE = re.compile(r'\bmin\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
+_MAX_ATTR_RE = re.compile(r'\bmax\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
+_VAL_ATTR_RE = re.compile(r'\bvalue\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
+_DATA_ATTR_RE = re.compile(r'\b(data-[a-z0-9_-]+)\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
+
+
+def build_compact_dom_summary(zone_a_html: str, *, max_chars: int = 700) -> str:
+    """Extract a compact CSS-free DOM ID/control contract from Zone A HTML (<= ~190 tokens)
+    so Qwen3-32B in Pass 2 sees every exact DOM ID referenced by <script> without seeing CSS styling."""
+    html = str(zone_a_html or "")
+    parts: List[str] = []
+    m_title = _TITLE_RE.search(html)
+    if m_title:
+        t_clean = " ".join(m_title.group(1).split())[:80]
+        if t_clean:
+            parts.append(f"TITLE:{t_clean}")
+
+    canvases: List[str] = []
+    controls: List[str] = []
+    readouts: List[str] = []
+    seen_ids = set()
+
+    for m in _TAG_ATTR_RE.finditer(html):
+        tag = m.group("tag").lower()
+        attrs = m.group("attrs") or ""
+        mid = _ID_ATTR_RE.search(attrs)
+        elem_id = mid.group(1).strip() if mid else ""
+        if elem_id and elem_id in seen_ids:
+            continue
+        if elem_id:
+            seen_ids.add(elem_id)
+
+        if tag in ("canvas", "svg"):
+            canvases.append(f"{tag}#{elem_id or 'main'}")
+        elif tag in ("input", "button", "select", "textarea"):
+            desc = f"{tag}#{elem_id}" if elem_id else tag
+            mt = _TYPE_ATTR_RE.search(attrs)
+            if mt:
+                desc += f"[{mt.group(1)}]"
+            mn = _MIN_ATTR_RE.search(attrs)
+            mx = _MAX_ATTR_RE.search(attrs)
+            mv = _VAL_ATTR_RE.search(attrs)
+            if mn and mx:
+                desc += f"({mn.group(1)}..{mx.group(1)})"
+            elif mv and len(mv.group(1)) <= 16:
+                desc += f"={mv.group(1)}"
+            for dm in _DATA_ATTR_RE.finditer(attrs):
+                desc += f" {dm.group(1)}={dm.group(2)[:16]}"
+            controls.append(desc)
+        elif elem_id:
+            readouts.append(f"{tag}#{elem_id}")
+
+    if canvases:
+        parts.append("STAGE:" + ",".join(canvases[:6]))
+    if controls:
+        parts.append("CONTROLS:" + "; ".join(controls[:24]))
+    if readouts:
+        parts.append("IDS:" + ",".join(readouts[:28]))
+
+    summary = " | ".join(parts)
+    if len(summary) > int(max_chars):
+        summary = summary[: max(0, int(max_chars) - 3)] + "..."
+    return summary
+
+
+def find_script_split_boundary(
+    tok: Any,
+    prompt_ids: Sequence[int],
+    full_ids: Sequence[int],
+    completion_text: str,
+) -> Dict[str, Any]:
+    """Deterministically locate the main <script>...</script> token span inside full_ids.
+    If no <script> block exists, marks has_script=False so 100% of completion stays Zone A."""
+    p_len = len(prompt_ids)
+    total_len = len(full_ids)
+    comp_txt = str(completion_text or "")
+
+    matches = list(_SCRIPT_BLOCK_RE.finditer(comp_txt))
+    if not matches:
+        return {
+            "has_script": False,
+            "script_start_tok": total_len,
+            "script_end_tok": total_len,
+            "zone_a_tokens": max(0, total_len - p_len),
+            "zone_b_tokens": 0,
+            "zone_c_tokens": 0,
+            "zone_a_html": comp_txt,
+            "zone_b_script": "",
+            "dom_summary": build_compact_dom_summary(comp_txt),
+        }
+
+    # Choose the primary (longest) inline <script> block
+    main_m = max(matches, key=lambda m: m.end() - m.start())
+    c_start, c_end = main_m.start(), main_m.end()
+    zone_a_html = comp_txt[:c_start]
+    zone_b_script = comp_txt[c_start:c_end]
+
+    pref_a_ids = tok.encode(zone_a_html, add_special_tokens=False)
+    pref_ab_ids = tok.encode(comp_txt[:c_end], add_special_tokens=False)
+
+    s_start = max(p_len, min(total_len, p_len + len(pref_a_ids)))
+    s_end = max(s_start, min(total_len, p_len + len(pref_ab_ids)))
+
+    return {
+        "has_script": bool(s_end > s_start),
+        "script_start_tok": int(s_start),
+        "script_end_tok": int(s_end),
+        "zone_a_tokens": int(max(0, s_start - p_len)),
+        "zone_b_tokens": int(max(0, s_end - s_start)),
+        "zone_c_tokens": int(max(0, total_len - s_end)),
+        "zone_a_html": zone_a_html,
+        "zone_b_script": zone_b_script,
+        "dom_summary": build_compact_dom_summary(zone_a_html),
+    }
+
+
+def build_split_spectrum_ce_weights(
+    seq_len: int,
+    prompt_len: int,
+    script_start_tok: int,
+    script_end_tok: int,
+    *,
+    zone_a_weight: float = 1.0,
+    zone_b_weight: float = 0.5,
+    zone_c_weight: float = 1.0,
+) -> List[float]:
+    """Build exact per-token Frontier CE weights:
+    [0..prompt_len): 0.0 | Zone A [prompt_len..script_start): 1.00 |
+    Zone B [script_start..script_end): 0.50 | Zone C [script_end..seq_len): 1.00."""
+    weights: List[float] = []
+    for t in range(int(seq_len)):
+        if t < int(prompt_len):
+            weights.append(0.0)
+        elif t < int(script_start_tok):
+            weights.append(float(zone_a_weight))
+        elif t < int(script_end_tok):
+            weights.append(float(zone_b_weight))
+        else:
+            weights.append(float(zone_c_weight))
+    return weights
+
+
+def compute_weighted_chunked_causal_lm_backward(
+    base: Any,
+    input_ids: Any,
+    attention_mask: Any,
+    labels: Any,
+    token_weights: Any,
+    *,
+    loss_scale: float = 1.0,
+    chunk_size: int = 768,
+) -> float:
+    """Memory-safe weighted chunked causal LM backward (zero full-sequence vocab logit materialization!).
+    Matches exact unchunked weighted cross-entropy gradients to < 1e-5 even on 8,192-token luxury apps."""
+    import torch
+    import torch.nn.functional as F
+
+    out = base.model(input_ids=input_ids, attention_mask=attention_mask, use_cache=False)
+    hidden = out[0] if isinstance(out, tuple) else out.last_hidden_state
+    shift_lbl = labels[:, 1:]
+    valid_mask = (shift_lbl != -100)
+    shift_w = token_weights[:, 1:].to(device=hidden.device, dtype=torch.float32) * valid_mask.float()
+    denom = shift_w.sum()
+    if float(denom.detach().item()) <= 1e-8:
+        return 0.0
+
+    seq_m1 = int(hidden.shape[1]) - 1
+    h_grad = torch.zeros_like(hidden)
+    total_weighted_loss = 0.0
+
+    for cs in range(0, seq_m1, int(chunk_size)):
+        ce = min(seq_m1, cs + int(chunk_size))
+        w_sl = shift_w[:, cs:ce]
+        if float(w_sl.sum().detach().item()) <= 1e-8:
+            continue
+        h_sl = hidden[:, cs:ce, :].detach().requires_grad_(True)
+        logits_sl = base.lm_head(h_sl).float()
+        lbl_sl = shift_lbl[:, cs:ce]
+        per_tok = F.cross_entropy(
+            logits_sl.reshape(-1, logits_sl.shape[-1]),
+            lbl_sl.reshape(-1),
+            ignore_index=-100,
+            reduction="none",
+        ).reshape_as(w_sl)
+        chunk_loss = (per_tok * w_sl).sum() / denom
+        (chunk_loss * float(loss_scale)).backward()
+        h_grad[:, cs:ce, :] = h_sl.grad
+        total_weighted_loss += float(chunk_loss.detach().item())
+        del h_sl, logits_sl, per_tok, chunk_loss
+
+    hidden.backward(h_grad)
+    del h_grad, hidden
+    return total_weighted_loss

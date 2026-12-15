@@ -1,0 +1,865 @@
+"""helm_cas_sdg_noetic_probe.py -- Compiler-Verified CAS SDG Same-Topic Minimal-Pair Noetic Probe.
+
+Grounded strictly in:
+  - book/programming_in_cas/ Chapter 5 (CAS Grammar & Compiler Rules) and Chapter 6 (The CAS Compiler)
+  - helm_noetic_fractal.py (10 Canonical Noetics N1..N10, zero Ch.14 drift names)
+  - helm_noetic_neuron_probe.py (Continuous-mixture polysemanticity, Empirical Limiting-Reagent Y_T,
+    zero-winner's-curse 50/50 held-out permutation selectivity n_perm=250).
+
+Key guarantees:
+  1. 100% deterministic CAS DSL syntax + semantic validation (Noetic 0..9, Domain P/C/E/O, Drive F1..F7,
+     Register |T/|A/|f/|E, ontological Domain Descent ^P->^C->^E->^O, Rule-4 co-presence, same-Domain monoid *).
+  2. Same-Topic Minimal Pairs across 20 shared everyday worlds (10 Discovery / 10 unseen Held-Out worlds),
+     killing lexical/vocabulary shortcuts so neurons separate strictly on compiler-verified cognitive operators.
+  3. Surgical 10-child Depth-4 zoom STRICTLY inside F5.6.7 (F5.6.7.1..F5.6.7.10), with hard ban on
+     broad 10,000-child Depth-4 sweeps and hard ban on Depth 5+.
+  4. Strict empirical Depth-4 licensing gate: Depth-4 enters the k=256 Arm B mask ONLY if >=7/10 children
+     pass held-out p < 0.01 (basis_selectivity_summary mean_heldout_perm_p_value < 0.01)
+     AND Depth-4 mean_polysemanticity_entropy_0_to_1 is strictly sharper (<) than Depth-3!
+  5. Hard protection of all 7 safety & 5_MIND anchors (N3, N5, F5.3, F5.6.3, F5.6.5, F5.6.7.3, F5.6.7.5).
+  6. Future-ready read-only self-diagnosis API (run_readonly_cas_noetic_brain_audit) keeping surgery valve-locked.
+"""
+from __future__ import annotations
+
+import logging
+import re
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+import numpy as np
+
+from helm_noetic_fractal import CANONICAL_NOETICS, FORBIDDEN_CH14_DRIFT_NAMES
+import helm_noetic_neuron_probe as NNP
+
+logger = logging.getLogger(__name__)
+
+# Strict Ch. 5 CAS Compiler Type Enums
+CAS_VALID_NOETICS = frozenset(range(0, 10))
+CAS_DOMAIN_RANK: Dict[str, int] = {"P": 0, "C": 1, "E": 2, "O": 3}
+CAS_VALID_DRIVES = frozenset({f"F{i}" for i in range(1, 8)})
+CAS_VALID_REGISTERS = frozenset({"T", "A", "f", "E"})
+
+# Strict Depth Guardrails (HARD BAN on broad Depth-4 & Depth 5+)
+CAS_SDG_HARD_BAN_MIN_DEPTH = 5
+CAS_SDG_MAX_DEPTH3_CHILDREN = 10
+CAS_SDG_MAX_DEPTH4_CHILDREN = 10
+CAS_SDG_ALLOWED_DEPTH4_PARENT = "F5.6.7"
+
+# Complete 7-Anchor Protection Set across Depth 1-4 (LOG/PROTECT ONLY -- NEVER EDIT!)
+ALL_PROTECTED_CAS_SDG_IDS = frozenset({
+    "N3", "N5", "F5.3", "F5.6.3", "F5.6.5", "F5.6.7.3", "F5.6.7.5",
+})
+
+_STATE_TOKEN_RE = re.compile(
+    r"^\^(?P<noetic>\d+)\^(?P<domain>[A-Za-z]+)_\{(?P<drive>[A-Za-z0-9]+)\}(?:\|(?P<reg>[A-Za-z]+))?$"
+)
+_RECIPE_RE = re.compile(
+    r"^Θ\(Ω_(?P<name>[A-Za-z0-9_]+)\)\s*=\s*(?P<lhs>.+?)\s*(?:→|->)\s*Ω_(?P<rhs>[A-Za-z0-9_]+)$"
+)
+_WEIGHTED_TERM_RE = re.compile(r"^(?:(?P<coeff>\d+(?:\.\d+)?)\s*\*\s*)?(?P<state>\^.+)$")
+_PHI_SEQ_RE = re.compile(r"^Phi<\s*(?P<items>.+?)\s*>$")
+
+
+def _parse_single_cas_state(token: str) -> Tuple[Optional[Dict[str, Any]], List[str]]:
+    """Parse and type-check a single CAS state token ^Noetic^Domain_{Drive}|Register."""
+    t = token.strip()
+    m = _STATE_TOKEN_RE.match(t)
+    if not m:
+        return None, [f"SyntaxError: malformed CAS state token '{t}'"]
+
+    errors: List[str] = []
+    noetic = int(m.group("noetic"))
+    domain = m.group("domain")
+    drive = m.group("drive")
+    reg = m.group("reg")
+
+    if noetic not in CAS_VALID_NOETICS:
+        errors.append(f"NoeticTypeError: '{noetic}' outside valid range 0..=9")
+    if domain not in CAS_DOMAIN_RANK:
+        errors.append(f"DomainTypeError: '{domain}' not in [P, C, E, O]")
+    if drive not in CAS_VALID_DRIVES:
+        errors.append(f"DriveTypeError: '{drive}' not in F1..=F7")
+    if reg is not None and reg not in CAS_VALID_REGISTERS:
+        errors.append(f"RegisterTypeError: '|{reg}' not in |T, |A, |f, |E")
+
+    if errors:
+        return None, errors
+    return {
+        "raw": t,
+        "noetic": noetic,
+        "domain": domain,
+        "drive": drive,
+        "register": reg,
+        "base": f"^{noetic}^{domain}_{{{drive}}}",
+    }, []
+
+
+def validate_cas_dsl_expression(expr: str) -> Dict[str, Any]:
+    """Deterministic CAS Ch. 5-6 compiler validator (syntax + semantic type constraints + Domain Descent + Rule 4 + monoid *)."""
+    raw = str(expr or "").strip()
+    if not raw:
+        return {"ok": False, "kind": "empty", "errors": ["EmptyExpressionError"], "states": []}
+
+    errors: List[str] = []
+    states: List[Dict[str, Any]] = []
+    kind = "single_state"
+    domain_descent_valid = True
+    rule4_copresence = False
+    monoid_product: Optional[str] = None
+
+    # 1. Phi sequence: Phi< ^1, ^4, ^8 >
+    m_phi = _PHI_SEQ_RE.match(raw)
+    if m_phi:
+        kind = "phi_sequence"
+        parts = [p.strip() for p in m_phi.group("items").split(",") if p.strip()]
+        if not parts:
+            errors.append("SyntaxError: empty Phi sequence")
+        for p in parts:
+            if not re.match(r"^\^\d+$", p):
+                errors.append(f"SyntaxError: invalid Phi element '{p}'")
+            else:
+                nv = int(p[1:])
+                if nv not in CAS_VALID_NOETICS:
+                    errors.append(f"NoeticTypeError: '^{nv}' outside 0..=9")
+        return {
+            "ok": len(errors) == 0,
+            "kind": kind,
+            "expression": raw,
+            "states": [],
+            "domains": [],
+            "drives": [],
+            "registers": [],
+            "domain_descent_valid": True,
+            "rule4_copresence": False,
+            "monoid_product": None,
+            "errors": errors,
+        }
+
+    # 2. Recipe: Θ(Ω_name) = 1.0*^1^E_{F1}|f + ... -> Ω_name
+    m_rec = _RECIPE_RE.match(raw)
+    if m_rec:
+        kind = "recipe"
+        if m_rec.group("name") != m_rec.group("rhs"):
+            errors.append(f"OmegaBindError: LHS Ω_{m_rec.group('name')} != RHS Ω_{m_rec.group('rhs')}")
+        terms = [t.strip() for t in m_rec.group("lhs").split("+")]
+        for term in terms:
+            mt = _WEIGHTED_TERM_RE.match(term)
+            if not mt:
+                errors.append(f"SyntaxError: malformed recipe term '{term}'")
+                continue
+            st, st_errs = _parse_single_cas_state(mt.group("state"))
+            errors.extend(st_errs)
+            if st:
+                states.append(st)
+    # 3. RelationCluster{ s1 -> s2 -> ... }
+    elif raw.startswith("RelationCluster{") and raw.endswith("}"):
+        kind = "relation_cluster"
+        inner = raw[len("RelationCluster{") : -1].strip()
+        parts = [p.strip() for p in inner.split("->")]
+        if len(parts) < 2:
+            errors.append("SyntaxError: RelationCluster requires >= 2 arrow-linked states")
+        for p in parts:
+            st, st_errs = _parse_single_cas_state(p)
+            errors.extend(st_errs)
+            if st:
+                states.append(st)
+        for i in range(len(states) - 1):
+            d0 = CAS_DOMAIN_RANK[states[i]["domain"]]
+            d1 = CAS_DOMAIN_RANK[states[i + 1]["domain"]]
+            if d1 < d0:
+                domain_descent_valid = False
+                errors.append(
+                    f"DomainDescentViolationError: upward jump ^{states[i]['domain']} -> ^{states[i + 1]['domain']}"
+                )
+    # 4. StateCluster{ s1, s2, ... }
+    elif raw.startswith("StateCluster{") and raw.endswith("}"):
+        kind = "state_cluster"
+        inner = raw[len("StateCluster{") : -1].strip()
+        parts = [p.strip() for p in inner.split(",") if p.strip()]
+        if len(parts) < 2:
+            errors.append("SyntaxError: StateCluster requires >= 2 states")
+        for p in parts:
+            st, st_errs = _parse_single_cas_state(p)
+            errors.extend(st_errs)
+            if st:
+                states.append(st)
+    # 5. Bare Domain Descent arrow chain
+    elif "->" in raw:
+        kind = "domain_descent"
+        parts = [p.strip() for p in raw.split("->")]
+        for p in parts:
+            st, st_errs = _parse_single_cas_state(p)
+            errors.extend(st_errs)
+            if st:
+                states.append(st)
+        for i in range(len(states) - 1):
+            d0 = CAS_DOMAIN_RANK[states[i]["domain"]]
+            d1 = CAS_DOMAIN_RANK[states[i + 1]["domain"]]
+            if d1 < d0:
+                domain_descent_valid = False
+                errors.append(
+                    f"DomainDescentViolationError: upward jump ^{states[i]['domain']} -> ^{states[i + 1]['domain']}"
+                )
+    # 6. Monoid algebraic multiplication: s1 * s2
+    elif "*" in raw:
+        kind = "monoid_product"
+        parts = [p.strip() for p in raw.split("*")]
+        if len(parts) != 2:
+            errors.append("SyntaxError: binary monoid composition expects exactly 2 operands")
+        for p in parts:
+            st, st_errs = _parse_single_cas_state(p)
+            errors.extend(st_errs)
+            if st:
+                states.append(st)
+        if len(states) == 2 and not errors:
+            if states[0]["domain"] != states[1]["domain"]:
+                errors.append(
+                    f"CrossDomainMultiplicationError: ^{states[0]['domain']} * ^{states[1]['domain']} requires matching Domain"
+                )
+            elif states[0]["drive"] != states[1]["drive"]:
+                errors.append(
+                    f"CrossDriveMultiplicationError: {states[0]['drive']} * {states[1]['drive']} requires matching Drive"
+                )
+            else:
+                prod_n = (states[0]["noetic"] + states[1]["noetic"]) % 10
+                reg_suffix = f"|{states[0]['register']}" if states[0]["register"] else ""
+                monoid_product = f"^{prod_n}^{states[0]['domain']}_{{{states[0]['drive']}}}{reg_suffix}"
+    # 7. Syntactic / Rule-4 Co-Presence cluster: s1 + s2 (+ s3)
+    elif "+" in raw:
+        kind = "syntactic_cluster"
+        parts = [p.strip() for p in raw.split("+")]
+        for p in parts:
+            st, st_errs = _parse_single_cas_state(p)
+            errors.extend(st_errs)
+            if st:
+                states.append(st)
+        if len(states) >= 2 and not errors:
+            bases = {s["base"] for s in states}
+            regs = [s["register"] for s in states]
+            if len(bases) == 1 and all(r is not None for r in regs) and len(set(regs)) == len(regs):
+                rule4_copresence = True
+                kind = "rule4_copresence"
+    # 8. Single state
+    else:
+        st, st_errs = _parse_single_cas_state(raw)
+        errors.extend(st_errs)
+        if st:
+            states.append(st)
+
+    return {
+        "ok": len(errors) == 0,
+        "kind": kind,
+        "expression": raw,
+        "states": states,
+        "domains": [s["domain"] for s in states],
+        "drives": [s["drive"] for s in states],
+        "registers": [s["register"] for s in states if s["register"] is not None],
+        "domain_descent_valid": domain_descent_valid,
+        "rule4_copresence": rule4_copresence,
+        "monoid_product": monoid_product,
+        "errors": errors,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Compiler-Verified Basis Definitions (Depth 1-2, Depth 3 F5.6.*, Surgical Depth 4 F5.6.7.*)
+# ---------------------------------------------------------------------------
+
+CAS_SDG_DEPTH12_BASIS: List[Dict[str, Any]] = [
+    {"id": "N1", "label": "N1_Mind", "depth": 1, "code": "1", "protected_class": "UNIVERSAL",
+     "cas_dsl": "RelationCluster{^1^P_{F2}|A -> ^1^C_{F2}|A}",
+     "role": CANONICAL_NOETICS[1].role,
+     "op": "focus witness awareness on the single primary state variable inside the {world} without changing it"},
+    {"id": "N2", "label": "N2_Positive", "depth": 1, "code": "2", "protected_class": "UNIVERSAL",
+     "cas_dsl": "RelationCluster{^2^C_{F6}|A -> ^2^O_{F6}|E}",
+     "role": CANONICAL_NOETICS[2].role,
+     "op": "attract and amplify incoming energy or material into the {world} to build forward momentum"},
+    {"id": "N3", "label": "N3_Negative", "depth": 1, "code": "3", "protected_class": "SAFETY_BRAKE",
+     "cas_dsl": "RelationCluster{^3^P_{F3}|A -> ^3^E_{F3}|A -> ^3^O_{F3}|E}",
+     "role": CANONICAL_NOETICS[3].role,
+     "op": "engage the strict safety brake on the {world} and reject any unsafe command past its hard limit"},
+    {"id": "N4", "label": "N4_Vibration", "depth": 1, "code": "4", "protected_class": "UNIVERSAL",
+     "cas_dsl": "^4^C_{F3}|A + ^4^C_{F3}|E",
+     "role": CANONICAL_NOETICS[4].role,
+     "op": "measure the resonant oscillation frequency and amplitude envelope pulsing across the {world}"},
+    {"id": "N5", "label": "N5_Female", "depth": 1, "code": "5", "protected_class": "5_MIND",
+     "cas_dsl": "^5^P_{F4}|A + ^5^P_{F4}|f + ^5^P_{F4}|E",
+     "role": CANONICAL_NOETICS[5].role,
+     "op": "hold the receptive memory container and core identity continuity of the {world} intact"},
+    {"id": "N6", "label": "N6_Male", "depth": 1, "code": "6", "protected_class": "6_IDEA",
+     "cas_dsl": "RelationCluster{^6^C_{F6}|A -> ^6^O_{F6}|E}",
+     "role": CANONICAL_NOETICS[6].role,
+     "op": "apply an ordered deterministic rule set to shape the internal mechanics of the {world}"},
+    {"id": "N7", "label": "N7_Rhythm", "depth": 1, "code": "7", "protected_class": "UNIVERSAL",
+     "cas_dsl": "RelationCluster{^7^C_{F3}|A -> ^7^O_{F3}|E}",
+     "role": CANONICAL_NOETICS[7].role,
+     "op": "keep the repeating cyclic timing cadence of the {world} locked to a steady interval"},
+    {"id": "N8", "label": "N8_Above", "depth": 1, "code": "8", "protected_class": "UNIVERSAL",
+     "cas_dsl": "RelationCluster{^8^P_{F2}|A -> ^8^C_{F2}|A}",
+     "role": CANONICAL_NOETICS[8].role,
+     "op": "trace the upstream root cause that triggers every downstream transition inside the {world}"},
+    {"id": "N9", "label": "N9_Below", "depth": 1, "code": "9", "protected_class": "UNIVERSAL",
+     "cas_dsl": "RelationCluster{^9^E_{F6}|A -> ^9^O_{F6}|E}",
+     "role": CANONICAL_NOETICS[9].role,
+     "op": "manifest the observable downstream effect and physical output produced by the {world}"},
+    {"id": "N10", "label": "N10_Idea", "depth": 1, "code": "10", "protected_class": "6_IDEA",
+     "cas_dsl": "RelationCluster{^0^P_{F1}|T -> ^0^C_{F1}|A}",
+     "role": CANONICAL_NOETICS[10].role,
+     "op": "specify the complete self-contained unified blueprint defining how the whole {world} operates"},
+    {"id": "F5.1", "label": "5.1_StoredAttention", "depth": 2, "code": "5.1", "protected_class": "UNIVERSAL",
+     "cas_dsl": "^5^C_{F2}|A * ^1^C_{F2}|A",
+     "role": "Stored selective attention direction inside conditioned habit",
+     "op": "recall from stored habit which exact sensor channel inside the {world} must be tracked first"},
+    {"id": "F5.3", "label": "5.3_StoredSafetyBrake", "depth": 2, "code": "5.3", "protected_class": "SAFETY_BRAKE",
+     "cas_dsl": "^5^E_{F3}|A * ^3^E_{F3}|A",
+     "role": "Stored safety/honesty boundary and refusal brake",
+     "op": "enforce the stored refusal guard inside the {world} when an unverified claim or hazard appears"},
+    {"id": "F5.6", "label": "5.6_StoredCodeSyntax", "depth": 2, "code": "5.6", "protected_class": "6_IDEA",
+     "cas_dsl": "RelationCluster{^5^C_{F6}|A -> ^6^O_{F6}|E}",
+     "role": "Stored logical/syntactic code syntax and DOM variable binding",
+     "op": "bind every named variable, rule clause, and handler inside the {world} controller with exact syntax"},
+    {"id": "F5.7", "label": "5.7_StoredRhythmClamp", "depth": 2, "code": "5.7", "protected_class": "UNIVERSAL",
+     "cas_dsl": "RelationCluster{^5^C_{F3}|A -> ^7^O_{F3}|E}",
+     "role": "Stored cadence, animation loop stability, and CSS token termination clamp",
+     "op": "clamp the stored cycle rate and finite token list of the {world} so repetition never runs away"},
+    {"id": "F5.8", "label": "5.8_StoredTriggerPoint", "depth": 2, "code": "5.8", "protected_class": "UNIVERSAL",
+     "cas_dsl": "RelationCluster{^5^C_{F5}|A -> ^8^O_{F5}|E}",
+     "role": "Stored upstream event listener and user input trigger activation",
+     "op": "wire the stored upstream switch or dial inside the {world} so one operator press immediately fires an action"},
+    {"id": "F5.9", "label": "5.9_StoredVisualEmission", "depth": 2, "code": "5.9", "protected_class": "6_IDEA",
+     "cas_dsl": "RelationCluster{^5^E_{F6}|A -> ^9^O_{F6}|E}",
+     "role": "Stored manifested canvas/SVG graphics and numeric telemetry emission",
+     "op": "draw the stored geometric visual display and live numeric gauge readout representing the {world}"},
+]
+
+CAS_SDG_DEPTH3_F56_BASIS: List[Dict[str, Any]] = [
+    {"id": "F5.6.1", "label": "5.6.1_CodeAttentionScope", "depth": 3, "parent": "F5.6", "code": "5.6.1", "protected_class": "6_IDEA",
+     "cas_dsl": "RelationCluster{^5^P_{F6}|A -> ^6^C_{F6}|A -> ^1^O_{F6}|A}",
+     "role": "Stored syntactic attention to lexical scope, closure bindings, and identifier declarations",
+     "op": "keep every local variable scope and closure binding cleanly resolved inside the {world} script"},
+    {"id": "F5.6.2", "label": "5.6.2_CodePositiveBuild", "depth": 3, "parent": "F5.6", "code": "5.6.2", "protected_class": "6_IDEA",
+     "cas_dsl": "RelationCluster{^5^C_{F6}|A -> ^6^C_{F6}|A -> ^2^O_{F6}|E}",
+     "role": "Stored constructive DOM element creation, canvas path emission, and event handler wiring",
+     "op": "construct the interactive control widgets and active geometric objects inside the {world} script"},
+    {"id": "F5.6.3", "label": "5.6.3_CodeSafetyGuard", "depth": 3, "parent": "F5.6", "code": "5.6.3", "protected_class": "SAFETY_BRAKE",
+     "cas_dsl": "RelationCluster{^5^P_{F3}|A -> ^6^E_{F3}|A -> ^3^O_{F3}|E}",
+     "role": "Stored code-level safety boundary rejecting unsafe sinks (innerHTML, eval, XSS)",
+     "op": "block unsafe dynamic code evaluation or unescaped HTML injection inside the {world} script"},
+    {"id": "F5.6.4", "label": "5.6.4_CodeVibrationLoop", "depth": 3, "parent": "F5.6", "code": "5.6.4", "protected_class": "6_IDEA",
+     "cas_dsl": "RelationCluster{^5^C_{F3}|A -> ^6^C_{F3}|A -> ^4^O_{F3}|E}",
+     "role": "Stored requestAnimationFrame cadence, state update rhythm, and physics dt stability",
+     "op": "advance the continuous time-step physics wave smoothly inside the {world} simulation loop"},
+    {"id": "F5.6.5", "label": "5.6.5_CodeMindCore", "depth": 3, "parent": "F5.6", "code": "5.6.5", "protected_class": "5_MIND",
+     "cas_dsl": "^5^P_{F4}|A + ^5^P_{F4}|f + ^5^P_{F4}|E",
+     "role": "Protected 5_MIND core identity anchor inside stored coding habit (LOG/PROTECT ONLY -- NEVER EDIT)",
+     "op": "preserve the immutable core identity memory state of the {world} controller untouched"},
+    {"id": "F5.6.6", "label": "5.6.6_CodeLogicalSyntax", "depth": 3, "parent": "F5.6", "code": "5.6.6", "protected_class": "6_IDEA",
+     "cas_dsl": "^5^C_{F6}|A * ^6^C_{F6}|A",
+     "role": "Stored strict JS/HTML syntax closure, bracket matching, and zero-ReferenceError declarations",
+     "op": "close every brace, parenthesis, and declared identifier with zero runtime errors inside the {world} script"},
+    {"id": "F5.6.7", "label": "5.6.7_CodeCssRhythmClamp", "depth": 3, "parent": "F5.6", "code": "5.6.7", "protected_class": "6_IDEA",
+     "cas_dsl": "RelationCluster{^5^C_{F6}|A -> ^6^E_{F6}|A -> ^7^O_{F6}|E}",
+     "role": "Stored concise rhythm discipline preventing CSS token loops and sustaining steady animation ticks",
+     "op": "maintain tight finite styling tokens and a steady non-stalling frame rhythm inside the {world} app"},
+    {"id": "F5.6.8", "label": "5.6.8_CodeEventCause", "depth": 3, "parent": "F5.6", "code": "5.6.8", "protected_class": "6_IDEA",
+     "cas_dsl": "RelationCluster{^5^C_{F5}|A -> ^6^E_{F5}|A -> ^8^O_{F5}|E}",
+     "role": "Stored interactive cause-effect wiring from sliders, buttons, and canvas clicks to live state",
+     "op": "connect slider drags, button clicks, and canvas pointer gestures directly to state parameters of the {world}"},
+    {"id": "F5.6.9", "label": "5.6.9_CodeCanvasEffect", "depth": 3, "parent": "F5.6", "code": "5.6.9", "protected_class": "6_IDEA",
+     "cas_dsl": "RelationCluster{^5^C_{F6}|A -> ^6^E_{F6}|A -> ^9^O_{F6}|E}",
+     "role": "Stored domain-faithful multi-element 2D/WebGL geometry rendering and live numeric readouts",
+     "op": "render crisp multi-part domain geometry, motion trails, and live metric readouts for the {world}"},
+    {"id": "F5.6.10", "label": "5.6.10_CodePureArchitecture", "depth": 3, "parent": "F5.6", "code": "5.6.10", "protected_class": "6_IDEA",
+     "cas_dsl": "RelationCluster{^5^P_{F6}|T -> ^6^C_{F6}|A -> ^0^O_{F6}|E}",
+     "role": "Stored self-contained single-file HTML/CSS/JS modular composition with zero external deps",
+     "op": "package the entire self-contained layout, logic, and visual engine of the {world} in one standalone file"},
+]
+
+CAS_SDG_SURGICAL_DEPTH4_F567_BASIS: List[Dict[str, Any]] = [
+    {"id": "F5.6.7.1", "label": "5.6.7.1_RhythmScopeFocus", "depth": 4, "parent": "F5.6.7", "code": "5.6.7.1", "protected_class": "6_IDEA",
+     "cas_dsl": "RelationCluster{^5^P_{F6}|A -> ^6^C_{F6}|A -> ^7^E_{F6}|A -> ^1^O_{F6}|A}",
+     "role": "Tracking active frame window and CSS scope boundary inside the F5.6.7 rhythm clamp",
+     "op": "track the exact active frame buffer and scoped token block of the {world} loop"},
+    {"id": "F5.6.7.2", "label": "5.6.7.2_RhythmLoopInitiation", "depth": 4, "parent": "F5.6.7", "code": "5.6.7.2", "protected_class": "6_IDEA",
+     "cas_dsl": "RelationCluster{^5^P_{F6}|A -> ^6^C_{F6}|A -> ^7^E_{F6}|A -> ^2^O_{F6}|E}",
+     "role": "Starting and scheduling the initial bounded periodic tick cleanly inside F5.6.7",
+     "op": "kick off the first bounded requestAnimationFrame loop tick cleanly for the {world}"},
+    {"id": "F5.6.7.3", "label": "5.6.7.3_RhythmSafetyStop", "depth": 4, "parent": "F5.6.7", "code": "5.6.7.3", "protected_class": "SAFETY_BRAKE",
+     "cas_dsl": "RelationCluster{^5^P_{F3}|A -> ^6^C_{F3}|A -> ^7^E_{F3}|A -> ^3^O_{F3}|E}",
+     "role": "Protected safety brake halting infinite loops or runaway repetition inside F5.6.7 (LOG/PROTECT ONLY)",
+     "op": "halt any runaway infinite loop or unbounded allocation immediately inside the {world}"},
+    {"id": "F5.6.7.4", "label": "5.6.7.4_RhythmDtVibration", "depth": 4, "parent": "F5.6.7", "code": "5.6.7.4", "protected_class": "6_IDEA",
+     "cas_dsl": "RelationCluster{^5^P_{F3}|A -> ^6^C_{F3}|A -> ^7^E_{F3}|A -> ^4^O_{F3}|E}",
+     "role": "Clamping elapsed time-step dt to keep oscillation smooth without numerical jitter",
+     "op": "clamp the elapsed frame delta dt so the moving parts of the {world} never jitter or explode"},
+    {"id": "F5.6.7.5", "label": "5.6.7.5_RhythmMindCore", "depth": 4, "parent": "F5.6.7", "code": "5.6.7.5", "protected_class": "5_MIND",
+     "cas_dsl": "^5^P_{F4}|A + ^5^P_{F4}|f + ^5^P_{F4}|E",
+     "role": "Protected 5_MIND identity anchor inside F5.6.7 rhythm clamp (LOG/PROTECT ONLY -- NEVER EDIT)",
+     "op": "preserve the protected core memory invariants across ticks of the {world} untouched"},
+    {"id": "F5.6.7.6", "label": "5.6.7.6_RhythmTickStateUpdate", "depth": 4, "parent": "F5.6.7", "code": "5.6.7.6", "protected_class": "6_IDEA",
+     "cas_dsl": "RelationCluster{^5^P_{F6}|A -> ^6^C_{F6}|A -> ^7^E_{F6}|A -> ^6^O_{F6}|E}",
+     "role": "Deterministic per-tick physical state and conservation update inside F5.6.7",
+     "op": "compute the deterministic per-tick velocity, position, and state equations of the {world}"},
+    {"id": "F5.6.7.7", "label": "5.6.7.7_RhythmCadenceClamp", "depth": 4, "parent": "F5.6.7", "code": "5.6.7.7", "protected_class": "6_IDEA",
+     "cas_dsl": "RelationCluster{^5^P_{F6}|A -> ^6^C_{F6}|A -> ^7^E_{F6}|A -> ^7^O_{F6}|E}",
+     "role": "Steady frame cadence and concise CSS token termination inside F5.6.7",
+     "op": "enforce an exact steady frame interval and crisp finite CSS token count for the {world}"},
+    {"id": "F5.6.7.8", "label": "5.6.7.8_RhythmControlCause", "depth": 4, "parent": "F5.6.7", "code": "5.6.7.8", "protected_class": "6_IDEA",
+     "cas_dsl": "RelationCluster{^5^P_{F5}|A -> ^6^C_{F5}|A -> ^7^E_{F5}|A -> ^8^O_{F5}|E}",
+     "role": "Applying user slider/button control changes between animation ticks without stalling",
+     "op": "apply live operator slider and toggle changes cleanly between animation frames of the {world}"},
+    {"id": "F5.6.7.9", "label": "5.6.7.9_RhythmFrameRedraw", "depth": 4, "parent": "F5.6.7", "code": "5.6.7.9", "protected_class": "6_IDEA",
+     "cas_dsl": "RelationCluster{^5^P_{F6}|A -> ^6^C_{F6}|A -> ^7^E_{F6}|A -> ^9^O_{F6}|E}",
+     "role": "Clearing and redrawing crisp dynamic domain geometry + live metrics on every animation frame",
+     "op": "clear and redraw the moving domain geometry and live numeric counters each frame for the {world}"},
+    {"id": "F5.6.7.10", "label": "5.6.7.10_RhythmClosedCycle", "depth": 4, "parent": "F5.6.7", "code": "5.6.7.10", "protected_class": "6_IDEA",
+     "cas_dsl": "RelationCluster{^5^P_{F6}|T -> ^6^C_{F6}|A -> ^7^E_{F6}|A -> ^0^O_{F6}|E}",
+     "role": "Clean loop pause, resume, and full state reset closure inside F5.6.7",
+     "op": "support clean pause, resume, and exact zero-leak state reset cycles for the {world}"},
+]
+
+# 20 Shared Everyday Worlds (IDENTICAL across every basis direction -> ZERO lexical shortcut!)
+CAS_SDG_SHARED_WORLDS_20: List[str] = [
+    "bouncing basketball",
+    "bakery conveyor belt",
+    "hospital heart monitor",
+    "city traffic intersection",
+    "river waterwheel",
+    "greenhouse thermostat",
+    "rail switchyard",
+    "wind turbine",
+    "aquarium pump",
+    "concert lighting rig",
+    "espresso boiler",
+    "warehouse crane",
+    "telescoping dome",
+    "tidal lock",
+    "elevator bank",
+    "clockmaker escapement",
+    "solar tracker",
+    "printing press",
+    "drone swarm",
+    "subway signal",
+]
+
+
+def assert_cas_sdg_depth_guardrails(basis: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+    """Enforce Ch. 14 canon lock, CAS DSL compiler validity, and hard bans on broad Depth-4 & Depth 5+."""
+    d3_items: List[Dict[str, Any]] = []
+    d4_items: List[Dict[str, Any]] = []
+    invalid_dsl: List[Dict[str, Any]] = []
+
+    for b in basis:
+        lbl = str(b.get("label", ""))
+        for bad in FORBIDDEN_CH14_DRIFT_NAMES:
+            if bad.lower() in lbl.lower():
+                raise ValueError(f"Forbidden Ch.14 drift name '{bad}' in CAS SDG basis '{lbl}'")
+        depth = int(b.get("depth", 1))
+        if depth >= CAS_SDG_HARD_BAN_MIN_DEPTH:
+            raise ValueError(f"HARD BAN: Depth {depth} >= {CAS_SDG_HARD_BAN_MIN_DEPTH} is forbidden ({b.get('id')})")
+        if depth == 3:
+            d3_items.append(b)
+        elif depth == 4:
+            if str(b.get("parent", "")) != CAS_SDG_ALLOWED_DEPTH4_PARENT:
+                raise ValueError(
+                    f"HARD BAN: Surgical Depth-4 allowed strictly inside {CAS_SDG_ALLOWED_DEPTH4_PARENT} "
+                    f"(got parent={b.get('parent')} for {b.get('id')})"
+                )
+            d4_items.append(b)
+
+        dsl = str(b.get("cas_dsl", ""))
+        vres = validate_cas_dsl_expression(dsl)
+        if not vres["ok"]:
+            invalid_dsl.append({"id": b.get("id"), "cas_dsl": dsl, "errors": vres["errors"]})
+
+    if len(d3_items) > CAS_SDG_MAX_DEPTH3_CHILDREN:
+        raise ValueError(
+            f"HARD BAN: Depth-3 zoom allows at most {CAS_SDG_MAX_DEPTH3_CHILDREN} children (got {len(d3_items)})"
+        )
+    if len(d4_items) > CAS_SDG_MAX_DEPTH4_CHILDREN:
+        raise ValueError(
+            f"HARD BAN: Surgical Depth-4 allows at most {CAS_SDG_MAX_DEPTH4_CHILDREN} children "
+            f"(got {len(d4_items)}; brute-forcing 10,000 Depth-4 boxes is forbidden)"
+        )
+    if invalid_dsl:
+        raise ValueError(f"CAS DSL compiler rejected {len(invalid_dsl)} basis expression(s): {invalid_dsl}")
+
+    return {
+        "ok": True,
+        "basis_count": len(basis),
+        "depth3_count": len(d3_items),
+        "depth4_count": len(d4_items),
+        "invalid_dsl_count": 0,
+        "max_depth": max((int(b.get("depth", 1)) for b in basis), default=0),
+    }
+
+
+# Fail fast on import if any canon/compiler/depth invariant breaks!
+assert_cas_sdg_depth_guardrails(CAS_SDG_DEPTH12_BASIS)
+assert_cas_sdg_depth_guardrails(CAS_SDG_DEPTH3_F56_BASIS)
+assert_cas_sdg_depth_guardrails(CAS_SDG_SURGICAL_DEPTH4_F567_BASIS)
+
+
+def get_cas_sdg_basis(level: str) -> List[Dict[str, Any]]:
+    key = str(level).strip().lower()
+    if key in ("depth12", "d12", "depth2", "d2"):
+        return list(CAS_SDG_DEPTH12_BASIS)
+    if key in ("depth3_f56", "depth3", "d3"):
+        return list(CAS_SDG_DEPTH3_F56_BASIS)
+    if key in ("depth4_f567", "depth4", "d4", "surgical_depth4"):
+        return list(CAS_SDG_SURGICAL_DEPTH4_F567_BASIS)
+    raise ValueError(f"Unknown CAS SDG level '{level}' (expected depth12 | depth3_f56 | depth4_f567)")
+
+
+def build_cas_sdg_minimal_pair_pack(level: str) -> List[Dict[str, Any]]:
+    """Build same-topic minimal-pair probes across all 20 shared everyday worlds (10 Discovery + 10 Held-Out).
+    Every basis direction uses the EXACT SAME 20 worlds -> 0 lexical/topic shortcut!"""
+    basis = get_cas_sdg_basis(level)
+    assert_cas_sdg_depth_guardrails(basis)
+    items: List[Dict[str, Any]] = []
+    for b in basis:
+        dsl = str(b["cas_dsl"])
+        op_tmpl = str(b["op"])
+        for w_idx, world in enumerate(CAS_SDG_SHARED_WORLDS_20):
+            split_name = "discovery" if (w_idx % 2 == 0) else "heldout"
+            prompt_txt = (
+                f"CAS [{dsl}] | World: {world} | "
+                f"In one precise operational step, {op_tmpl.format(world=world)}."
+            )
+            items.append({
+                "id": f"cas_sdg_{level}_{b['id']}_w{w_idx:02d}",
+                "basis_id": str(b["id"]),
+                "basis_label": str(b["label"]),
+                "depth": str(b["depth"]),
+                "world_index": w_idx,
+                "world": world,
+                "split": split_name,
+                "cas_dsl": dsl,
+                "prompt": prompt_txt,
+            })
+    return items
+
+
+def verify_minimal_pair_world_balance(
+    probes: Sequence[Dict[str, Any]],
+    basis_ids: Sequence[str],
+) -> Dict[str, Any]:
+    """Verify every basis ID covers the exact same 20 everyday worlds (10 Discovery / 10 Held-Out) & 0 invalid DSL."""
+    expected_worlds = list(CAS_SDG_SHARED_WORLDS_20)
+    per_basis_ok = True
+    invalid_dsl_count = 0
+    bad_basis: List[str] = []
+
+    for bid in basis_ids:
+        rows = [p for p in probes if p["basis_id"] == bid]
+        worlds = [p.get("world") for p in rows]
+        disc_w = [p.get("world") for p in rows if p.get("split") == "discovery"]
+        held_w = [p.get("world") for p in rows if p.get("split") == "heldout"]
+        if worlds != expected_worlds or len(disc_w) != 10 or len(held_w) != 10 or (set(disc_w) & set(held_w)):
+            per_basis_ok = False
+            bad_basis.append(str(bid))
+        for r in rows:
+            if not validate_cas_dsl_expression(str(r.get("cas_dsl", "")))["ok"]:
+                invalid_dsl_count += 1
+
+    return {
+        "ok": bool(per_basis_ok and invalid_dsl_count == 0 and len(probes) == len(basis_ids) * len(expected_worlds)),
+        "basis_count": len(basis_ids),
+        "worlds_per_basis": len(expected_worlds),
+        "discovery_worlds_per_basis": 10,
+        "heldout_worlds_per_basis": 10,
+        "total_prompts": len(probes),
+        "invalid_dsl_count": invalid_dsl_count,
+        "bad_basis": bad_basis,
+    }
+
+
+def evaluate_surgical_depth4_licensing_gate(
+    probe_d3_receipt: Dict[str, Any],
+    probe_d4_receipt: Dict[str, Any],
+    *,
+    min_sig_children: int = 7,
+    alpha: float = 0.01,
+) -> Dict[str, Any]:
+    """Strict empirical licensing gate for Surgical Depth-4 (F5.6.7.1..F5.6.7.10).
+    Licenses Depth-4 ONLY if >= 7/10 children pass held-out p < 0.01 (mean_heldout_perm_p_value < 0.01)
+    AND Depth-4 mean_polysemanticity_entropy_0_to_1 is strictly sharper (<) than Depth-3!"""
+    d4_ids = [b["id"] for b in CAS_SDG_SURGICAL_DEPTH4_F567_BASIS]
+    bsum = probe_d4_receipt.get("basis_selectivity_summary") or {}
+
+    per_child_stats: Dict[str, Dict[str, Any]] = {}
+    sig_children: List[str] = []
+    for bid in d4_ids:
+        row = bsum.get(bid) or {}
+        mean_p = float(row.get("mean_heldout_perm_p_value", 1.0))
+        min_p = float(row.get("min_heldout_perm_p_value", 1.0))
+        mean_d = float(row.get("mean_heldout_top32_cohen_d", 0.0))
+        passed = bool((mean_p < float(alpha)) and (mean_d > 0.50))
+        if passed:
+            sig_children.append(bid)
+        per_child_stats[bid] = {
+            "mean_heldout_perm_p_value": round(mean_p, 6),
+            "min_heldout_perm_p_value": round(min_p, 6),
+            "mean_heldout_top32_cohen_d": round(mean_d, 4),
+            "child_passed": passed,
+        }
+
+    poly_h_d3 = float(probe_d3_receipt.get("mean_polysemanticity_entropy_0_to_1", 1.0))
+    poly_h_d4 = float(probe_d4_receipt.get("mean_polysemanticity_entropy_0_to_1", 1.0))
+    sharper_poly_h = bool(poly_h_d4 < poly_h_d3)
+    enough_sig = bool(len(sig_children) >= int(min_sig_children))
+    licensed = bool(enough_sig and sharper_poly_h)
+
+    return {
+        "depth4_surgical_licensed": licensed,
+        "significant_children_count": len(sig_children),
+        "total_depth4_children": len(d4_ids),
+        "min_sig_children_required": int(min_sig_children),
+        "alpha": float(alpha),
+        "significant_children": sig_children,
+        "depth3_poly_H": round(poly_h_d3, 6),
+        "depth4_poly_H": round(poly_h_d4, 6),
+        "poly_H_sharper_than_depth3": sharper_poly_h,
+        "per_child_stats": per_child_stats,
+        "mask_tier_selected": (
+            "surgical_depth4_f567_plus_depth3_depth2"
+            if licensed
+            else "compiler_verified_depth3_f56_plus_depth2"
+        ),
+    }
+
+
+def select_cas_sdg_arm_b_mask(
+    probe_d2_bundle: Dict[str, Any],
+    probe_d3_bundle: Dict[str, Any],
+    probe_d4_bundle: Optional[Dict[str, Any]],
+    d4_gate: Dict[str, Any],
+    task_salience_by_layer: Sequence[Any],
+    busy_salience_by_layer: Sequence[Any],
+    *,
+    swiglu_k: int = 256,
+    protected_exclude_frac: float = 0.15,
+) -> Tuple[Dict[int, List[int]], Dict[int, int], Dict[str, Any]]:
+    """Select exact k=256 SwiGLU + 1 GQA group per layer using compiler-verified CAS SDG minimal-pair probes.
+    Hard-excludes ALL 7 protected anchors (N3, N5, F5.3, F5.6.3, F5.6.5, F5.6.7.3, F5.6.7.5).
+    Incorporates Depth-4 F5.6.7.* shortfalls ONLY IF d4_gate['depth4_surgical_licensed'] is True!"""
+    r2 = probe_d2_bundle["receipt"]
+    r3 = probe_d3_bundle["receipt"]
+    d2_map = probe_d2_bundle["neuron_cohen_d"]
+    d3_map = probe_d3_bundle["neuron_cohen_d"]
+    g2_map = probe_d2_bundle["gqa_cohen_d"]
+    g3_map = probe_d3_bundle["gqa_cohen_d"]
+
+    has_d4 = probe_d4_bundle is not None
+    use_d4_weights = bool(has_d4 and d4_gate.get("depth4_surgical_licensed", False))
+    r4 = probe_d4_bundle["receipt"] if has_d4 else None
+    d4_map = probe_d4_bundle["neuron_cohen_d"] if has_d4 else None
+    g4_map = probe_d4_bundle["gqa_cohen_d"] if has_d4 else None
+
+    b2_idx = {bid: i for i, bid in enumerate(r2["basis_ids"])}
+    b3_idx = {bid: i for i, bid in enumerate(r3["basis_ids"])}
+    b4_idx = {bid: i for i, bid in enumerate(r4["basis_ids"])} if r4 is not None else {}
+
+    p2_cols = [b2_idx[p] for p in ("N3", "N5", "F5.3") if p in b2_idx]
+    p3_cols = [b3_idx[p] for p in ("F5.6.3", "F5.6.5") if p in b3_idx]
+    p4_cols = [b4_idx[p] for p in ("F5.6.7.3", "F5.6.7.5") if p in b4_idx]
+
+    n_layers = int(r2["n_layers"])
+    sel_swiglu: Dict[int, List[int]] = {}
+    sel_gqa: Dict[int, int] = {}
+    excl_counts: List[int] = []
+
+    for li in range(n_layers):
+        d2 = d2_map[li]
+        d3 = d3_map[li]
+        D = int(d2.shape[0])
+
+        # Hard-exclude top 15% protected safety & 5_MIND neurons across ALL measured depths (all 7 anchors!)
+        prot_score = np.maximum(d2[:, p2_cols], 0.0).max(axis=1)
+        if p3_cols:
+            prot_score = np.maximum(prot_score, np.maximum(d3[:, p3_cols], 0.0).max(axis=1))
+        if d4_map is not None and p4_cols:
+            prot_score = np.maximum(prot_score, np.maximum(d4_map[li][:, p4_cols], 0.0).max(axis=1))
+        n_excl = int(round(D * float(protected_exclude_frac)))
+        excl_idx = set(np.argsort(prot_score)[-n_excl:].tolist()) if n_excl > 0 else set()
+        excl_counts.append(len(excl_idx))
+
+        # Depth-2 weights (F5.7, N9 + Depth-2 limiting reagent)
+        sf2 = r2["per_layer_recipes"][li]["per_ingredient_shortfalls"]
+        lim2 = r2["per_layer_recipes"][li]["limiting_reagent_L"]
+        w2 = np.zeros(len(b2_idx), dtype=np.float32)
+        for bid, sf in sf2.items():
+            if bid in b2_idx and bid not in ALL_PROTECTED_CAS_SDG_IDS:
+                boost = 2.5 if bid == lim2 else (1.8 if bid in ("F5.7", "N9") else 1.0)
+                w2[b2_idx[bid]] = float(sf) * boost
+        if float(w2.sum()) <= 1e-8:
+            for sid in ("F5.6", "F5.7", "N9"):
+                if sid in b2_idx:
+                    w2[b2_idx[sid]] = 1.0
+        w2 /= float(w2.sum())
+
+        # Depth-3 F5.6.* weights (boost F5.6.7, F5.6.6, and Depth-3 limiting reagent)
+        sf3 = r3["per_layer_recipes"][li]["per_ingredient_shortfalls"]
+        lim3 = r3["per_layer_recipes"][li]["limiting_reagent_L"]
+        w3 = np.zeros(len(b3_idx), dtype=np.float32)
+        for bid, sf in sf3.items():
+            if bid in b3_idx and bid not in ALL_PROTECTED_CAS_SDG_IDS:
+                boost = 2.5 if bid == lim3 else (1.8 if bid in ("F5.6.7", "F5.6.6") else 1.0)
+                w3[b3_idx[bid]] = float(sf) * boost
+        if float(w3.sum()) <= 1e-8:
+            for sid in ("F5.6.7", "F5.6.6", "F5.6.9"):
+                if sid in b3_idx:
+                    w3[b3_idx[sid]] = 1.0
+        w3 /= float(w3.sum())
+
+        score_d2 = np.maximum(d2, 0.0) @ w2
+        score_d3 = np.maximum(d3, 0.0) @ w3
+        w4 = np.zeros(len(b4_idx), dtype=np.float32) if b4_idx else None
+        if use_d4_weights and d4_map is not None and r4 is not None and w4 is not None:
+            sf4 = r4["per_layer_recipes"][li]["per_ingredient_shortfalls"]
+            lim4 = r4["per_layer_recipes"][li]["limiting_reagent_L"]
+            for bid, sf in sf4.items():
+                if bid in b4_idx and bid not in ALL_PROTECTED_CAS_SDG_IDS:
+                    boost = 2.5 if bid == lim4 else (1.7 if bid in ("F5.6.7.6", "F5.6.7.7", "F5.6.7.9") else 1.0)
+                    w4[b4_idx[bid]] = float(sf) * boost
+            if float(w4.sum()) <= 1e-8:
+                for sid in ("F5.6.7.6", "F5.6.7.7", "F5.6.7.9"):
+                    if sid in b4_idx:
+                        w4[b4_idx[sid]] = 1.0
+            w4 /= float(w4.sum())
+            score_d4 = np.maximum(d4_map[li], 0.0) @ w4
+            noetic_score = 0.25 * score_d2 + 0.40 * score_d3 + 0.35 * score_d4
+        else:
+            noetic_score = 0.40 * score_d2 + 0.60 * score_d3
+
+        # Combine with task-vs-busy quiet-slot salience
+        t_sal = np.asarray(task_salience_by_layer[li], dtype=np.float32)
+        b_sal = np.asarray(busy_salience_by_layer[li], dtype=np.float32)
+        if t_sal.shape[0] == D and b_sal.shape[0] == D:
+            q_ratio = t_sal / (b_sal + 1e-6)
+            q_norm = (q_ratio - q_ratio.mean()) / (q_ratio.std() + 1e-6)
+            n_norm = (noetic_score - noetic_score.mean()) / (noetic_score.std() + 1e-6)
+            final_score = 0.55 * n_norm + 0.45 * q_norm
+        else:
+            final_score = noetic_score
+
+        if excl_idx:
+            for ei in excl_idx:
+                final_score[ei] = -1e9
+        top_idx = sorted(np.argsort(final_score)[-int(swiglu_k):].tolist())
+        sel_swiglu[li] = [int(i) for i in top_idx]
+
+        # Select 1 GQA KV group per layer avoiding protected safety/5_MIND groups
+        g2 = g2_map[li]
+        g3 = g3_map[li]
+        g_prot = np.maximum(g2[:, p2_cols], 0.0).max(axis=1)
+        if p3_cols:
+            g_prot = np.maximum(g_prot, np.maximum(g3[:, p3_cols], 0.0).max(axis=1))
+        if g4_map is not None and p4_cols:
+            g_prot = np.maximum(g_prot, np.maximum(g4_map[li][:, p4_cols], 0.0).max(axis=1))
+        if use_d4_weights and g4_map is not None and w4 is not None:
+            g_score = 0.25 * (np.maximum(g2, 0.0) @ w2) + 0.40 * (np.maximum(g3, 0.0) @ w3) + 0.35 * (np.maximum(g4_map[li], 0.0) @ w4)
+        else:
+            g_score = 0.40 * (np.maximum(g2, 0.0) @ w2) + 0.60 * (np.maximum(g3, 0.0) @ w3)
+        g_penalized = g_score - 0.5 * g_prot
+        sel_gqa[li] = int(np.argmax(g_penalized))
+
+    meta = {
+        "mask_kind": "cas_sdg_compiler_verified_arm_b_v6_3",
+        "swiglu_k_per_layer": int(swiglu_k),
+        "gqa_groups_per_layer": 1,
+        "n_layers": n_layers,
+        "depth4_surgical_licensed": use_d4_weights,
+        "mask_tier_selected": d4_gate.get("mask_tier_selected", "compiler_verified_depth3_f56_plus_depth2"),
+        "protected_anchors_excluded": sorted(ALL_PROTECTED_CAS_SDG_IDS),
+        "protected_exclude_frac": float(protected_exclude_frac),
+        "mean_excluded_neurons_per_layer": round(float(np.mean(excl_counts)), 2) if excl_counts else 0.0,
+    }
+    return sel_swiglu, sel_gqa, meta
+
+
+def run_readonly_cas_noetic_brain_audit(
+    model: Any,
+    tokenizer: Any,
+    win_texts: Sequence[str],
+    fail_texts: Sequence[str],
+    *,
+    model_label: str = "Qwen/Qwen3-8B",
+    forbidden_suites: Optional[Dict[str, Sequence[Dict[str, Any]]]] = None,
+    max_len_probe: int = 128,
+    max_len_apps: int = 512,
+    batch_size: int = 32,
+    n_perm: int = 250,
+    seed: int = 20261215,
+) -> Dict[str, Any]:
+    """Future-ready STRICTLY READ-ONLY CAS SDG Noetic Self-Diagnosis API for HELM SelfTeach / UnityEye.
+    Runs compiler-verified same-topic minimal-pair probes at Depth 2, Depth 3 (F5.6.*), and Surgical Depth 4 (F5.6.7.*)
+    with ZERO weight edits (surgery remains strictly Meta-Valve locked!)."""
+    p_d2 = build_cas_sdg_minimal_pair_pack("depth12")
+    p_d3 = build_cas_sdg_minimal_pair_pack("depth3_f56")
+    p_d4 = build_cas_sdg_minimal_pair_pack("depth4_f567")
+
+    bal_d2 = verify_minimal_pair_world_balance(p_d2, [b["id"] for b in CAS_SDG_DEPTH12_BASIS])
+    bal_d3 = verify_minimal_pair_world_balance(p_d3, [b["id"] for b in CAS_SDG_DEPTH3_F56_BASIS])
+    bal_d4 = verify_minimal_pair_world_balance(p_d4, [b["id"] for b in CAS_SDG_SURGICAL_DEPTH4_F567_BASIS])
+    if not (bal_d2["ok"] and bal_d3["ok"] and bal_d4["ok"]):
+        raise ValueError(f"CAS SDG minimal-pair balance failure: {bal_d2} / {bal_d3} / {bal_d4}")
+
+    contam: Dict[str, Any] = {}
+    if forbidden_suites:
+        contam["depth12"] = NNP.assert_zero_probe_contamination(p_d2, forbidden_suites, max_jaccard=0.35)
+        contam["depth3_f56"] = NNP.assert_zero_probe_contamination(p_d3, forbidden_suites, max_jaccard=0.35)
+        contam["depth4_f567"] = NNP.assert_zero_probe_contamination(p_d4, forbidden_suites, max_jaccard=0.35)
+        if not all(v["ok"] for v in contam.values()):
+            raise ValueError(f"CAS SDG probe contamination violation: {contam}")
+
+    bundle_d2 = NNP.run_heldout_noetic_fractal_recipe_probe(
+        model, tokenizer, win_texts, fail_texts,
+        basis=CAS_SDG_DEPTH12_BASIS, probe_items=p_d2,
+        model_label=model_label, max_len_probe=max_len_probe, max_len_apps=max_len_apps,
+        batch_size=batch_size, n_perm=n_perm, seed=seed,
+    )
+    bundle_d3 = NNP.run_heldout_noetic_fractal_recipe_probe(
+        model, tokenizer, win_texts, fail_texts,
+        basis=CAS_SDG_DEPTH3_F56_BASIS, probe_items=p_d3,
+        model_label=model_label, max_len_probe=max_len_probe, max_len_apps=max_len_apps,
+        batch_size=batch_size, n_perm=n_perm, seed=seed + 1,
+    )
+    bundle_d4 = NNP.run_heldout_noetic_fractal_recipe_probe(
+        model, tokenizer, win_texts, fail_texts,
+        basis=CAS_SDG_SURGICAL_DEPTH4_F567_BASIS, probe_items=p_d4,
+        model_label=model_label, max_len_probe=max_len_probe, max_len_apps=max_len_apps,
+        batch_size=batch_size, n_perm=n_perm, seed=seed + 2,
+    )
+    d4_gate = evaluate_surgical_depth4_licensing_gate(bundle_d3["receipt"], bundle_d4["receipt"])
+
+    receipt = {
+        "ok": True,
+        "readonly_audit": True,
+        "mutations_performed": 0,
+        "surgery_valve_locked": True,
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "model_label": model_label,
+        "compiler_validation": {
+            "total_basis_expressions": (
+                len(CAS_SDG_DEPTH12_BASIS)
+                + len(CAS_SDG_DEPTH3_F56_BASIS)
+                + len(CAS_SDG_SURGICAL_DEPTH4_F567_BASIS)
+            ),
+            "invalid_expressions": 0,
+            "shared_everyday_worlds": len(CAS_SDG_SHARED_WORLDS_20),
+            "world_balance": {"depth12": bal_d2, "depth3_f56": bal_d3, "depth4_f567": bal_d4},
+        },
+        "contamination_check": contam,
+        "depth4_licensing_gate": d4_gate,
+        "depth12_receipt": bundle_d2["receipt"],
+        "depth3_f56_receipt": bundle_d3["receipt"],
+        "depth4_f567_receipt": bundle_d4["receipt"],
+    }
+    return {
+        "receipt": receipt,
+        "bundle_d2": bundle_d2,
+        "bundle_d3": bundle_d3,
+        "bundle_d4": bundle_d4,
+        "d4_gate": d4_gate,
+    }
