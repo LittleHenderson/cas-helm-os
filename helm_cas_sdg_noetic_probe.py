@@ -865,3 +865,349 @@ def run_readonly_cas_noetic_brain_audit(
         "bundle_d4": bundle_d4,
         "d4_gate": d4_gate,
     }
+
+
+# ==============================================================================
+# HELM Arm B v6.4 Dual Depth-4 Surgery Mask (F5.6.7.2 Engine + Proven p<0.01 N9.7.10 Polish)
+# Enforces MAX_SURGERY_DEPTH = 4 (empirical physical floor verified in Read-Only 2-Track Probe)
+# ==============================================================================
+
+MAX_SURGERY_DEPTH: int = 4
+
+PROTECTED_N9_CAS_SDG_IDS: Tuple[str, ...] = (
+    "N9.3",
+    "N9.5",
+    "N9.7.3",
+    "N9.7.5",
+    "N9.7.10.3",
+    "N9.7.10.5",
+)
+
+ALL_PROTECTED_DUAL_D4_ANCHORS: Tuple[str, ...] = tuple(
+    sorted(set(ALL_PROTECTED_CAS_SDG_IDS) | set(PROTECTED_N9_CAS_SDG_IDS))
+)
+
+
+def assert_max_surgery_depth(depth: int, basis_ids: Sequence[str] = ()) -> None:
+    """Hard-enforce empirical physical floor MAX_SURGERY_DEPTH == 4 (reject any depth >= 5)."""
+    if int(depth) > MAX_SURGERY_DEPTH:
+        raise ValueError(
+            f"Surgery depth {depth} exceeds empirical physical floor MAX_SURGERY_DEPTH={MAX_SURGERY_DEPTH}"
+        )
+    for bid in basis_ids:
+        b_depth = str(bid).count(".") + 1
+        if b_depth > MAX_SURGERY_DEPTH:
+            raise ValueError(
+                f"Basis ID {bid!r} has depth {b_depth} > MAX_SURGERY_DEPTH={MAX_SURGERY_DEPTH}; Depth 5+ surgery is banned"
+            )
+
+
+def _z_norm_vec(arr: Any) -> Any:
+    a = np.asarray(arr, dtype=np.float32)
+    return (a - float(a.mean())) / (float(a.std()) + 1e-6)
+
+
+def _is_basis_empirically_licensed_p_lt_0_01(receipt: Dict[str, Any], bid: str) -> bool:
+    """Strictly verify held-out unseen separation p < 0.01 for a basis ID (zero trust in p >= 0.01!)."""
+    sel_map = receipt.get("basis_selectivity_summary") or {}
+    rec = sel_map.get(bid)
+    if not isinstance(rec, dict):
+        return False
+    if "empirically_separates_p_lt_0_01" in rec:
+        return bool(rec["empirically_separates_p_lt_0_01"])
+    return float(rec.get("mean_heldout_perm_p_value", 1.0)) < 0.01
+
+
+def _compute_band_jaccard_between_masks(
+    mask_a: Dict[int, List[int]],
+    mask_b: Dict[int, List[int]],
+    n_layers: int,
+) -> Dict[str, Any]:
+    per_l: List[float] = []
+    for li in range(n_layers):
+        sa = set(mask_a.get(li) or [])
+        sb = set(mask_b.get(li) or [])
+        uni = len(sa | sb)
+        per_l.append(float(len(sa & sb)) / float(uni) if uni > 0 else 1.0)
+
+    def _band(lo: int, hi: int) -> float:
+        vals = [per_l[i] for i in range(max(0, lo), min(n_layers, hi + 1))]
+        return round(float(np.mean(vals)), 6) if vals else 0.0
+
+    out_lo = max(0, n_layers - max(1, n_layers // 6))
+    return {
+        "mean_jaccard_all_layers": round(float(np.mean(per_l)), 6) if per_l else 0.0,
+        "band_0_11": _band(0, min(11, n_layers - 1)),
+        "band_12_23": _band(12, min(23, n_layers - 1)),
+        "band_24_29": _band(24, min(29, n_layers - 1)),
+        "band_30_35_output_floors": _band(out_lo, n_layers - 1),
+        "new_slot_fraction_all_layers": round(1.0 - (float(np.mean(per_l)) if per_l else 0.0), 6),
+    }
+
+
+def select_dual_depth4_f5_n9_arm_b_mask(
+    probe_f5_d2_bundle: Dict[str, Any],
+    probe_f5_d3_bundle: Dict[str, Any],
+    probe_f5_d4_bundle: Optional[Dict[str, Any]],
+    f5_d4_gate: Dict[str, Any],
+    probe_n9_d2_bundle: Dict[str, Any],
+    probe_n9_d3_bundle: Dict[str, Any],
+    probe_n9_d4_bundle: Dict[str, Any],
+    task_salience_by_layer: Sequence[Any],
+    busy_salience_by_layer: Sequence[Any],
+    *,
+    swiglu_k: int = 256,
+    protected_exclude_frac: float = 0.15,
+    max_depth: int = MAX_SURGERY_DEPTH,
+) -> Tuple[Dict[int, List[int]], Dict[int, int], Dict[str, Any]]:
+    """Select Dual Depth-4 Arm B v6.4 mask (k=256 SwiGLU + 1 GQA group per layer = 3.686969% <= 5.0%):
+      - Hard-enforces MAX_SURGERY_DEPTH = 4 (rejects any depth >= 5 with ValueError).
+      - Branch A (F5 Engine): Depth 2 + Depth 3 (F5.6.*) + licensed Surgical Depth 4 (F5.6.7.*, led by F5.6.7.2).
+      - Branch B (N9 Output/Polish): Depth 2 (N9.*) + Depth 3 (N9.7.*) + Depth 4 (N9.7.10.*), STRICTLY gated by
+        empirically_separates_p_lt_0_01 == True (any child with p >= 0.01, e.g. N9.7.10.9, receives EXACTLY 0.0 weight!).
+      - Hard-excludes ALL 13 protected safety & 5_MIND anchors (top 15% per layer).
+      - Floor-Aware Band Fusion:
+          * L0-L11 & L30-L35 (Visual Intake & Final Output/Polish): 0.55 * z(N9_proven_D34) + 0.45 * z(F5_D432)
+          * L12-L29 (Core Simulation Engine):                       0.65 * z(F5_D432) + 0.35 * z(N9_proven_D34)
+          * Final rank: 0.60 * z(score_dual) + 0.40 * z(task_sal / (busy_sal + 1e-6))."""
+    bundles_all = [
+        probe_f5_d2_bundle,
+        probe_f5_d3_bundle,
+        probe_n9_d2_bundle,
+        probe_n9_d3_bundle,
+        probe_n9_d4_bundle,
+    ]
+    if probe_f5_d4_bundle is not None:
+        bundles_all.append(probe_f5_d4_bundle)
+
+    all_bids: List[str] = []
+    for b in bundles_all:
+        all_bids.extend(list((b.get("receipt") or {}).get("basis_ids") or []))
+    assert_max_surgery_depth(max_depth, all_bids)
+
+    r_f2 = probe_f5_d2_bundle["receipt"]
+    r_f3 = probe_f5_d3_bundle["receipt"]
+    has_f4 = probe_f5_d4_bundle is not None
+    use_f4 = bool(has_f4 and f5_d4_gate.get("depth4_surgical_licensed", False))
+    r_f4 = probe_f5_d4_bundle["receipt"] if has_f4 else None
+
+    r_n2 = probe_n9_d2_bundle["receipt"]
+    r_n3 = probe_n9_d3_bundle["receipt"]
+    r_n4 = probe_n9_d4_bundle["receipt"]
+
+    idx_f2 = {bid: i for i, bid in enumerate(r_f2["basis_ids"])}
+    idx_f3 = {bid: i for i, bid in enumerate(r_f3["basis_ids"])}
+    idx_f4 = {bid: i for i, bid in enumerate(r_f4["basis_ids"])} if r_f4 is not None else {}
+    idx_n2 = {bid: i for i, bid in enumerate(r_n2["basis_ids"])}
+    idx_n3 = {bid: i for i, bid in enumerate(r_n3["basis_ids"])}
+    idx_n4 = {bid: i for i, bid in enumerate(r_n4["basis_ids"])}
+
+    prot_set = set(ALL_PROTECTED_DUAL_D4_ANCHORS)
+    pf2_cols = [idx_f2[p] for p in ("N3", "N5", "F5.3") if p in idx_f2]
+    pf3_cols = [idx_f3[p] for p in ("F5.6.3", "F5.6.5") if p in idx_f3]
+    pf4_cols = [idx_f4[p] for p in ("F5.6.7.3", "F5.6.7.5") if p in idx_f4]
+    pn2_cols = [idx_n2[p] for p in ("N9.3", "N9.5") if p in idx_n2]
+    pn3_cols = [idx_n3[p] for p in ("N9.7.3", "N9.7.5") if p in idx_n3]
+    pn4_cols = [idx_n4[p] for p in ("N9.7.10.3", "N9.7.10.5") if p in idx_n4]
+
+    # Strictly determine empirically proven p < 0.01 editable N9 IDs per depth (ZERO weight for p >= 0.01!)
+    n9_licensed_d2 = [b for b in r_n2["basis_ids"] if b not in prot_set and _is_basis_empirically_licensed_p_lt_0_01(r_n2, b)]
+    n9_licensed_d3 = [b for b in r_n3["basis_ids"] if b not in prot_set and _is_basis_empirically_licensed_p_lt_0_01(r_n3, b)]
+    n9_licensed_d4 = [b for b in r_n4["basis_ids"] if b not in prot_set and _is_basis_empirically_licensed_p_lt_0_01(r_n4, b)]
+    n9_unlicensed_d2 = [b for b in r_n2["basis_ids"] if b not in prot_set and b not in n9_licensed_d2]
+    n9_unlicensed_d3 = [b for b in r_n3["basis_ids"] if b not in prot_set and b not in n9_licensed_d3]
+    n9_unlicensed_d4 = [b for b in r_n4["basis_ids"] if b not in prot_set and b not in n9_licensed_d4]
+
+    n_layers = int(r_f2["n_layers"])
+    intake_hi = min(11, max(0, (n_layers // 3) - 1)) if n_layers != 36 else 11
+    output_lo = max(0, n_layers - max(1, n_layers // 6)) if n_layers != 36 else 30
+
+    sel_swiglu: Dict[int, List[int]] = {}
+    sel_gqa: Dict[int, int] = {}
+    excl_counts: List[int] = []
+    n9_direct_weight_audit: Dict[str, float] = {b: 0.0 for b in (list(r_n2["basis_ids"]) + list(r_n3["basis_ids"]) + list(r_n4["basis_ids"]))}
+
+    for li in range(n_layers):
+        df2 = probe_f5_d2_bundle["neuron_cohen_d"][li]
+        df3 = probe_f5_d3_bundle["neuron_cohen_d"][li]
+        df4 = probe_f5_d4_bundle["neuron_cohen_d"][li] if has_f4 else None
+        dn2 = probe_n9_d2_bundle["neuron_cohen_d"][li]
+        dn3 = probe_n9_d3_bundle["neuron_cohen_d"][li]
+        dn4 = probe_n9_d4_bundle["neuron_cohen_d"][li]
+        D = int(df2.shape[0])
+
+        # 1. Hard-exclude top 15% neurons across ALL 13 protected safety & 5_MIND anchors
+        prot_score = np.zeros(D, dtype=np.float32)
+        for mat, cols in ((df2, pf2_cols), (df3, pf3_cols), (df4, pf4_cols), (dn2, pn2_cols), (dn3, pn3_cols), (dn4, pn4_cols)):
+            if mat is not None and cols:
+                prot_score = np.maximum(prot_score, np.maximum(mat[:, cols], 0.0).max(axis=1))
+        n_excl = int(round(D * float(protected_exclude_frac)))
+        excl_idx = set(np.argsort(prot_score)[-n_excl:].tolist()) if n_excl > 0 else set()
+        excl_counts.append(len(excl_idx))
+
+        # 2. Branch A (F5 Engine): D2 + D3 (F5.6.*) + licensed Surgical D4 (F5.6.7.*, boosting F5.6.7.2 Loop Kickoff)
+        def _f5_weights(rec_obj: Dict[str, Any], idx_map: Dict[str, int], prio_ids: Tuple[str, ...]) -> Any:
+            sf_map = rec_obj["per_layer_recipes"][li]["per_ingredient_shortfalls"]
+            lim = rec_obj["per_layer_recipes"][li]["limiting_reagent_L"]
+            w = np.zeros(len(idx_map), dtype=np.float32)
+            for bid, sf in sf_map.items():
+                if bid in idx_map and bid not in prot_set:
+                    boost = 2.5 if bid == lim else (1.8 if bid in prio_ids else 1.0)
+                    w[idx_map[bid]] = max(0.0, float(sf)) * boost
+            if float(w.sum()) <= 1e-8:
+                for sid in prio_ids:
+                    if sid in idx_map and sid not in prot_set:
+                        w[idx_map[sid]] = 1.0
+            if float(w.sum()) > 1e-8:
+                w /= float(w.sum())
+            return w
+
+        wf2 = _f5_weights(r_f2, idx_f2, ("F5.6", "F5.7", "N9"))
+        wf3 = _f5_weights(r_f3, idx_f3, ("F5.6.7", "F5.6.6", "F5.6.1"))
+        sf2_vec = np.maximum(df2, 0.0) @ wf2
+        sf3_vec = np.maximum(df3, 0.0) @ wf3
+        wf4 = None
+        if use_f4 and df4 is not None and r_f4 is not None:
+            wf4 = _f5_weights(r_f4, idx_f4, ("F5.6.7.2", "F5.6.7.6", "F5.6.7.7", "F5.6.7.10"))
+            sf4_vec = np.maximum(df4, 0.0) @ wf4
+            score_f5 = 0.25 * sf2_vec + 0.40 * sf3_vec + 0.35 * sf4_vec
+        else:
+            score_f5 = 0.40 * sf2_vec + 0.60 * sf3_vec
+
+        # 3. Branch B (N9 Output/Polish): STRICTLY gated by empirically_separates_p_lt_0_01 == True!
+        def _n9_proven_weights(rec_obj: Dict[str, Any], idx_map: Dict[str, int], licensed_ids: List[str], anchor_ids: Tuple[str, ...]) -> Any:
+            w = np.zeros(len(idx_map), dtype=np.float32)
+            if not licensed_ids:
+                return w
+            sf_map = rec_obj["per_layer_recipes"][li]["per_ingredient_shortfalls"]
+            lim = rec_obj["per_layer_recipes"][li]["limiting_reagent_L"]
+            lic_set = set(licensed_ids)
+            for bid in licensed_ids:
+                if bid in idx_map and bid not in prot_set:
+                    sf_val = max(0.0, float(sf_map.get(bid, 0.0)))
+                    boost = 2.5 if (bid == lim and lim in lic_set) else (1.8 if bid in anchor_ids else 1.0)
+                    w[idx_map[bid]] = (sf_val + 0.05) * boost
+            if float(w.sum()) > 1e-8:
+                w /= float(w.sum())
+            for bid, ci in idx_map.items():
+                n9_direct_weight_audit[bid] = max(n9_direct_weight_audit[bid], float(w[ci]))
+            return w
+
+        wn2 = _n9_proven_weights(r_n2, idx_n2, n9_licensed_d2, ("N9.10", "N9.2", "N9.4"))
+        wn3 = _n9_proven_weights(r_n3, idx_n3, n9_licensed_d3, ("N9.7.10", "N9.7.2", "N9.7.4", "N9.7.6", "N9.7.1"))
+        wn4 = _n9_proven_weights(r_n4, idx_n4, n9_licensed_d4, ("N9.7.10.10", "N9.7.10.2", "N9.7.10.4", "N9.7.10.6"))
+
+        sn2_vec = np.maximum(dn2, 0.0) @ wn2 if float(wn2.sum()) > 1e-8 else np.zeros(D, dtype=np.float32)
+        sn3_vec = np.maximum(dn3, 0.0) @ wn3 if float(wn3.sum()) > 1e-8 else np.zeros(D, dtype=np.float32)
+        sn4_vec = np.maximum(dn4, 0.0) @ wn4 if float(wn4.sum()) > 1e-8 else np.zeros(D, dtype=np.float32)
+
+        n9_parts = []
+        if float(wn2.sum()) > 1e-8:
+            n9_parts.append((0.15, sn2_vec))
+        if float(wn3.sum()) > 1e-8:
+            n9_parts.append((0.40, sn3_vec))
+        if float(wn4.sum()) > 1e-8:
+            n9_parts.append((0.45, sn4_vec))
+        if n9_parts:
+            wt_tot = sum(wt for wt, _ in n9_parts)
+            score_n9 = sum((wt / wt_tot) * vec for wt, vec in n9_parts)
+        else:
+            score_n9 = np.zeros(D, dtype=np.float32)
+
+        # 4. Floor-Aware Band Fusion (55% N9 / 45% F5 on L0-11 & L30-35; 65% F5 / 35% N9 on L12-29)
+        is_intake_or_output = (li <= intake_hi) or (li >= output_lo)
+        if n9_parts:
+            zf5 = _z_norm_vec(score_f5)
+            zn9 = _z_norm_vec(score_n9)
+            score_dual = (0.55 * zn9 + 0.45 * zf5) if is_intake_or_output else (0.65 * zf5 + 0.35 * zn9)
+        else:
+            score_dual = _z_norm_vec(score_f5)
+
+        t_raw = task_salience_by_layer[li]
+        b_raw = busy_salience_by_layer[li]
+        t_sal = np.asarray(t_raw.detach().cpu().numpy() if hasattr(t_raw, "detach") else t_raw, dtype=np.float32)
+        b_sal = np.asarray(b_raw.detach().cpu().numpy() if hasattr(b_raw, "detach") else b_raw, dtype=np.float32)
+        if t_sal.shape[0] == D and b_sal.shape[0] == D:
+            q_ratio = t_sal / (b_sal + 1e-6)
+            final_score = 0.60 * _z_norm_vec(score_dual) + 0.40 * _z_norm_vec(q_ratio)
+        else:
+            final_score = score_dual.copy()
+
+        if excl_idx:
+            for ei in excl_idx:
+                final_score[ei] = -1e9
+        top_idx = sorted(np.argsort(final_score)[-int(swiglu_k):].tolist())
+        sel_swiglu[li] = [int(i) for i in top_idx]
+
+        # 5. Select 1 GQA KV group per layer with identical floor-aware blend avoiding all 13 protected anchors
+        gf2 = probe_f5_d2_bundle["gqa_cohen_d"][li]
+        gf3 = probe_f5_d3_bundle["gqa_cohen_d"][li]
+        gf4 = probe_f5_d4_bundle["gqa_cohen_d"][li] if has_f4 else None
+        gn2 = probe_n9_d2_bundle["gqa_cohen_d"][li]
+        gn3 = probe_n9_d3_bundle["gqa_cohen_d"][li]
+        gn4 = probe_n9_d4_bundle["gqa_cohen_d"][li]
+        G = int(gf2.shape[0])
+
+        g_prot = np.zeros(G, dtype=np.float32)
+        for mat, cols in ((gf2, pf2_cols), (gf3, pf3_cols), (gf4, pf4_cols), (gn2, pn2_cols), (gn3, pn3_cols), (gn4, pn4_cols)):
+            if mat is not None and cols:
+                g_prot = np.maximum(g_prot, np.maximum(mat[:, cols], 0.0).max(axis=1))
+
+        if use_f4 and gf4 is not None and wf4 is not None:
+            g_f5 = 0.25 * (np.maximum(gf2, 0.0) @ wf2) + 0.40 * (np.maximum(gf3, 0.0) @ wf3) + 0.35 * (np.maximum(gf4, 0.0) @ wf4)
+        else:
+            g_f5 = 0.40 * (np.maximum(gf2, 0.0) @ wf2) + 0.60 * (np.maximum(gf3, 0.0) @ wf3)
+
+        g_n9_parts = []
+        if float(wn2.sum()) > 1e-8:
+            g_n9_parts.append((0.15, np.maximum(gn2, 0.0) @ wn2))
+        if float(wn3.sum()) > 1e-8:
+            g_n9_parts.append((0.40, np.maximum(gn3, 0.0) @ wn3))
+        if float(wn4.sum()) > 1e-8:
+            g_n9_parts.append((0.45, np.maximum(gn4, 0.0) @ wn4))
+        if g_n9_parts:
+            gtot = sum(wt for wt, _ in g_n9_parts)
+            g_n9 = sum((wt / gtot) * vec for wt, vec in g_n9_parts)
+            g_dual = (0.55 * _z_norm_vec(g_n9) + 0.45 * _z_norm_vec(g_f5)) if is_intake_or_output else (0.65 * _z_norm_vec(g_f5) + 0.35 * _z_norm_vec(g_n9))
+        else:
+            g_dual = _z_norm_vec(g_f5)
+        sel_gqa[li] = int(np.argmax(g_dual - 0.5 * _z_norm_vec(g_prot)))
+
+    # Mandatory Mask Audit: Compare Dual D4 mask vs v6.3 F5-only mask by floor band
+    f5_only_swiglu, _, _ = select_cas_sdg_arm_b_mask(
+        probe_f5_d2_bundle, probe_f5_d3_bundle, probe_f5_d4_bundle, f5_d4_gate,
+        task_salience_by_layer, busy_salience_by_layer,
+        swiglu_k=swiglu_k, protected_exclude_frac=protected_exclude_frac,
+    )
+    jaccard_vs_v63 = _compute_band_jaccard_between_masks(sel_swiglu, f5_only_swiglu, n_layers)
+
+    meta = {
+        "mask_kind": "cas_sdg_dual_depth4_f5_n9_arm_b_v6_4",
+        "max_surgery_depth": MAX_SURGERY_DEPTH,
+        "swiglu_k_per_layer": int(swiglu_k),
+        "gqa_groups_per_layer": 1,
+        "n_layers": n_layers,
+        "f5_depth4_surgical_licensed": use_f4,
+        "n9_proven_p_lt_0_01_ids": {
+            "depth2": n9_licensed_d2,
+            "depth3": n9_licensed_d3,
+            "depth4": n9_licensed_d4,
+        },
+        "n9_unlicensed_zeroed_ids": {
+            "depth2": n9_unlicensed_d2,
+            "depth3": n9_unlicensed_d3,
+            "depth4": n9_unlicensed_d4,
+        },
+        "n9_max_direct_weight_by_id": {k: round(v, 6) for k, v in n9_direct_weight_audit.items()},
+        "band_blend_weights": {
+            "intake_and_output_floors": {"layers": f"0..{intake_hi} & {output_lo}..{n_layers - 1}", "n9_weight": 0.55, "f5_weight": 0.45},
+            "core_engine_floors": {"layers": f"{intake_hi + 1}..{output_lo - 1}", "f5_weight": 0.65, "n9_weight": 0.35},
+            "dual_vs_salience": {"dual_weight": 0.60, "salience_weight": 0.40},
+        },
+        "protected_anchors_excluded": list(ALL_PROTECTED_DUAL_D4_ANCHORS),
+        "protected_anchors_count": len(ALL_PROTECTED_DUAL_D4_ANCHORS),
+        "protected_exclude_frac": float(protected_exclude_frac),
+        "mean_excluded_neurons_per_layer": round(float(np.mean(excl_counts)), 2) if excl_counts else 0.0,
+        "dual_vs_v6_3_f5_only_jaccard": jaccard_vs_v63,
+    }
+    return sel_swiglu, sel_gqa, meta
