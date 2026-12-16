@@ -116,8 +116,8 @@ def test_v6_5_supermask_zero_n3_dual_shield_overlap_and_strict_p_lt_0_01_gate() 
         },
     )
 
-    task_sal = {li: np.ones(D, dtype=np.float32) for li in range(n_layers)}
-    busy_sal = {li: np.ones(D, dtype=np.float32) for li in range(n_layers)}
+    task_sal = [np.ones(D, dtype=np.float32) for _ in range(n_layers)]
+    busy_sal = [np.ones(D, dtype=np.float32) for _ in range(n_layers)]
 
     sel_sw, sel_gq, meta = CSDG.select_full_depth4_supermask_with_n3_dual_shield(
         f5_d2, f5_d3, f5_d4, {"licensed_for_surgery": True},

@@ -1479,8 +1479,10 @@ def select_full_depth4_supermask_with_n3_dual_shield(
                 if float(np.max(np.abs(vec))) > 1e-8:
                     score_super = score_super + (bw[k] / active_w_sum) * _z_norm_vec(vec)
 
-        t_sal = np.asarray(task_salience_by_layer.get(li, np.ones(D, dtype=np.float32)), dtype=np.float32)
-        b_sal = np.asarray(busy_salience_by_layer.get(li, np.ones(D, dtype=np.float32)), dtype=np.float32)
+        t_raw = task_salience_by_layer.get(li, np.ones(D, dtype=np.float32)) if isinstance(task_salience_by_layer, dict) else task_salience_by_layer[li]
+        b_raw = busy_salience_by_layer.get(li, np.ones(D, dtype=np.float32)) if isinstance(busy_salience_by_layer, dict) else busy_salience_by_layer[li]
+        t_sal = np.asarray(t_raw.detach().cpu().float().numpy() if hasattr(t_raw, "detach") else t_raw, dtype=np.float32)
+        b_sal = np.asarray(b_raw.detach().cpu().float().numpy() if hasattr(b_raw, "detach") else b_raw, dtype=np.float32)
         if t_sal.shape[0] == D and b_sal.shape[0] == D:
             q_ratio = t_sal / (b_sal + 1e-6)
             final_score = 0.60 * _z_norm_vec(score_super) + 0.40 * _z_norm_vec(q_ratio)
