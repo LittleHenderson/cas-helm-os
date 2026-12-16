@@ -1315,7 +1315,7 @@ def select_full_depth4_supermask_with_n3_dual_shield(
     n8_lic_d4, n8_unlic_d4 = _split_licensed(r_n8)
     n6_lic_d4, n6_unlic_d4 = _split_licensed(r_n6)
 
-    use_f4 = bool(f5_d4_gate.get("licensed_for_surgery", False)) and bool(f5_lic_d4)
+    use_f4 = bool(f5_d4_gate.get("depth4_surgical_licensed", f5_d4_gate.get("licensed_for_surgery", False))) and bool(f5_lic_d4)
 
     all_bundles_for_prot = (
         (probe_f5_d2_bundle, idx_f2),

@@ -120,7 +120,7 @@ def test_v6_5_supermask_zero_n3_dual_shield_overlap_and_strict_p_lt_0_01_gate() 
     busy_sal = [np.ones(D, dtype=np.float32) for _ in range(n_layers)]
 
     sel_sw, sel_gq, meta = CSDG.select_full_depth4_supermask_with_n3_dual_shield(
-        f5_d2, f5_d3, f5_d4, {"licensed_for_surgery": True},
+        f5_d2, f5_d3, f5_d4, {"depth4_surgical_licensed": True},
         n9_d2, n9_d3, n9_d4, n7_d4, n8_d4, n6_d4, n3_3way,
         task_sal, busy_sal, swiglu_k=256, n3_shield_k=256, protected_exclude_frac=0.15, max_depth=4,
     )
@@ -149,10 +149,12 @@ def test_v6_5_supermask_zero_n3_dual_shield_overlap_and_strict_p_lt_0_01_gate() 
         ("N6_d4", "F6.7.9.9"),
     ):
         assert w_audit[br][unlic_id] == 0.0
+    assert meta["f5_depth4_surgical_licensed"] is True
+    assert w_audit["F5_d4"]["F5.6.7.2"] > 0.0
 
     with pytest.raises(ValueError):
         CSDG.select_full_depth4_supermask_with_n3_dual_shield(
-            f5_d2, f5_d3, f5_d4, {"licensed_for_surgery": True},
+            f5_d2, f5_d3, f5_d4, {"depth4_surgical_licensed": True},
             n9_d2, n9_d3, n9_d4, n7_d4, n8_d4, n6_d4, n3_3way,
             task_sal, busy_sal, max_depth=5,
         )
