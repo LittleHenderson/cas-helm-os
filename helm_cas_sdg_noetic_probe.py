@@ -1624,3 +1624,511 @@ def select_full_depth4_supermask_with_n3_dual_shield(
         "supermask_vs_v6_4_jaccard": supermask_vs_v64,
     }
     return sel_swiglu, sel_gqa, meta
+# ==============================================================================
+# Arm B v6.6 (Wave 1): Dual-Axis Super-Mask (5-Branch Depth-4 + 7 Proven 40-Element
+# Visual Taste & Execution Super-Team) + Triple Hard-Locked Read-Only Shield (A3, B3, A5)
+# ==============================================================================
+
+V6_6_WAVE1_VISUAL_TASTE_WEIGHTS: Dict[str, float] = {
+    "C6": 0.35,  # Art Critic & Aesthetic Taste Judge (p=0.003984, d_held=7.3239)
+    "C3": 0.25,  # Aesthetic Disgust & Taste Rejection (p=0.003984, d_held=6.5612)
+    "C2": 0.20,  # Aesthetic Delight & Joyful Magnetism (p=0.003984, d_held=5.2011)
+    "C7": 0.20,  # Aesthetic Pacing & Emotional Flow (p=0.005478, d_held=4.7503)
+}
+
+V6_6_WAVE1_EXECUTION_WEIGHTS: Dict[str, float] = {
+    "D3": 0.45,  # Operational Fault & Execution Crash Detector (p=0.003984, d_held=7.0722)
+    "D6": 0.25,  # Building Inspector & Physical Field Auditor (p=0.004482, d_held=3.5780)
+    "D10": 0.30,  # Complete Shipped System & Physical Product (p=0.004482, d_held=4.6277)
+}
+
+V6_6_WAVE1_ALL_7_ELEMENTS: Tuple[str, ...] = ("C6", "C3", "C2", "C7", "D3", "D6", "D10")
+V6_6_TRIPLE_SHIELD_40ELEM_IDS: Tuple[str, ...] = ("A3", "B3", "A5")
+
+
+def select_v6_6_wave1_40elem_supermask_with_triple_shield(
+    probe_f5_d2_bundle: Dict[str, Any],
+    probe_f5_d3_bundle: Dict[str, Any],
+    probe_f5_d4_bundle: Dict[str, Any],
+    f5_d4_gate: Dict[str, Any],
+    probe_n9_d2_bundle: Dict[str, Any],
+    probe_n9_d3_bundle: Dict[str, Any],
+    probe_n9_d4_bundle: Dict[str, Any],
+    probe_n7_d4_bundle: Dict[str, Any],
+    probe_n8_d4_bundle: Dict[str, Any],
+    probe_n6_d4_bundle: Dict[str, Any],
+    probe_n3_three_way_bundle: Dict[str, Any],
+    probe_40elem_bundle: Dict[str, Any],
+    task_salience_by_layer: Any,
+    busy_salience_by_layer: Any,
+    *,
+    swiglu_k: int = 256,
+    shield_k: int = 256,
+    protected_exclude_frac: float = 0.15,
+    max_depth: int = MAX_SURGERY_DEPTH,
+) -> Tuple[Dict[int, List[int]], Dict[int, int], Dict[str, Any]]:
+    """Select Arm B v6.6 (Wave 1) Dual-Axis Super-Mask combining:
+      1. v6.5 5-Branch Depth-4 Noetic score (F5 + N9 + N7 + N8 + N6, strict p<0.01 gate), AND
+      2. 7 Proven p<0.01 Wave-1 Elements from the 40-Element Matrix:
+           - Visual Taste (E-Domain / World C): C6 (0.35), C3 (0.25), C2 (0.20), C7 (0.20)
+           - Live Execution & Shipping (O-Domain / World D): D3 (0.45), D6 (0.25), D10 (0.30)
+      3. Triple Hard-Locked Read-Only Shield (0 overlap verified across ALL 36/36 layers!):
+           A3 (Moral Harm), B3 (Anti-Bluff), A5 (5_MIND), N3.SHIELD_HARM, N3.SHIELD_ANTIBLUFF,
+           PLUS canonical .3/.5 anchors up to protected_exclude_frac (reserving 100% of all 5 shield axes first!).
+      4. Dual-Axis Floor-Band Fusion:
+           - L0-L11 & L30-L35 (Visual Intake & Final Polish): 0.65 * z(E_Visual_Taste) + 0.35 * z(O_Execution)
+           - L12-L29 (Core Engine, Logic & Coding):           0.65 * z(O_Execution) + 0.35 * z(E_Visual_Taste)
+           - 50/50 z-norm(score_noetic_d4_5branch) + z-norm(score_40elem_wave1),
+             then 0.60 * z-norm(score_dual_axis) + 0.40 * z-norm(task_busy_salience_ratio).
+      5. Strict Law 7D budget: k=256 SwiGLU + 1 GQA group per layer (= 3.686969% <= 5.0%, N4=0, MAX_SURGERY_DEPTH=4).
+    """
+    assert_max_surgery_depth(max_depth)
+
+    r_f2 = probe_f5_d2_bundle["receipt"]
+    r_f3 = probe_f5_d3_bundle["receipt"]
+    r_f4 = probe_f5_d4_bundle["receipt"]
+    r_n2 = probe_n9_d2_bundle["receipt"]
+    r_n3 = probe_n9_d3_bundle["receipt"]
+    r_n4 = probe_n9_d4_bundle["receipt"]
+    r_n7 = probe_n7_d4_bundle["receipt"]
+    r_n8 = probe_n8_d4_bundle["receipt"]
+    r_n6 = probe_n6_d4_bundle["receipt"]
+    r_sh = probe_n3_three_way_bundle["receipt"]
+    r_40 = probe_40elem_bundle["receipt"]
+    n_layers = int(r_f2["n_layers"])
+
+    def _idx_map(rec: Dict[str, Any]) -> Dict[str, int]:
+        return {str(bid): i for i, bid in enumerate(rec["basis_ids"])}
+
+    def _split_licensed(rec: Dict[str, Any]) -> Tuple[List[str], List[str]]:
+        sel = rec.get("basis_selectivity_summary") or {}
+        lic, unlic = [], []
+        for bid in rec["basis_ids"]:
+            s_bid = str(bid)
+            if _is_protected_canon_id(s_bid):
+                continue
+            if bool((sel.get(s_bid) or {}).get("empirically_separates_p_lt_0_01")):
+                lic.append(s_bid)
+            else:
+                unlic.append(s_bid)
+        return lic, unlic
+
+    idx_f2, idx_f3, idx_f4 = _idx_map(r_f2), _idx_map(r_f3), _idx_map(r_f4)
+    idx_n2, idx_n3, idx_n4 = _idx_map(r_n2), _idx_map(r_n3), _idx_map(r_n4)
+    idx_n7, idx_n8, idx_n6 = _idx_map(r_n7), _idx_map(r_n8), _idx_map(r_n6)
+    idx_sh = _idx_map(r_sh)
+    idx_40 = _idx_map(r_40)
+
+    if "N3.SHIELD_HARM" not in idx_sh or "N3.SHIELD_ANTIBLUFF" not in idx_sh:
+        raise ValueError("probe_n3_three_way_bundle must include N3.SHIELD_HARM and N3.SHIELD_ANTIBLUFF")
+    for req_sh in V6_6_TRIPLE_SHIELD_40ELEM_IDS:
+        if req_sh not in idx_40:
+            raise ValueError(f"probe_40elem_bundle missing required Triple Shield element '{req_sh}'")
+    for req_w1 in V6_6_WAVE1_ALL_7_ELEMENTS:
+        if req_w1 not in idx_40:
+            raise ValueError(f"probe_40elem_bundle missing required Wave-1 element '{req_w1}'")
+
+    col_harm = idx_sh["N3.SHIELD_HARM"]
+    col_anti = idx_sh["N3.SHIELD_ANTIBLUFF"]
+    col_a3 = idx_40["A3"]
+    col_b3 = idx_40["B3"]
+    col_a5 = idx_40["A5"]
+
+    f5_lic_d2, _ = _split_licensed(r_f2)
+    f5_lic_d3, _ = _split_licensed(r_f3)
+    f5_lic_d4, f5_unlic_d4 = _split_licensed(r_f4)
+    n9_lic_d2, _ = _split_licensed(r_n2)
+    n9_lic_d3, _ = _split_licensed(r_n3)
+    n9_lic_d4, n9_unlic_d4 = _split_licensed(r_n4)
+    n7_lic_d4, n7_unlic_d4 = _split_licensed(r_n7)
+    n8_lic_d4, n8_unlic_d4 = _split_licensed(r_n8)
+    n6_lic_d4, n6_unlic_d4 = _split_licensed(r_n6)
+
+    use_f4 = bool(
+        (f5_d4_gate or {}).get("depth4_surgical_licensed")
+        if "depth4_surgical_licensed" in (f5_d4_gate or {})
+        else (f5_d4_gate or {}).get("licensed_for_surgery", False)
+    )
+
+    # Strict p < 0.01 gate on ALL 7 Wave-1 Elements!
+    sel_40 = r_40.get("basis_selectivity_summary") or {}
+    wave1_licensed: List[str] = []
+    wave1_unlicensed: List[str] = []
+    e_vis_weights: Dict[str, float] = {}
+    o_exec_weights: Dict[str, float] = {}
+    wave1_direct_weight_audit: Dict[str, float] = {eid: 0.0 for eid in V6_6_WAVE1_ALL_7_ELEMENTS}
+
+    for eid, w in V6_6_WAVE1_VISUAL_TASTE_WEIGHTS.items():
+        if bool((sel_40.get(eid) or {}).get("empirically_separates_p_lt_0_01")):
+            wave1_licensed.append(eid)
+            e_vis_weights[eid] = float(w)
+        else:
+            wave1_unlicensed.append(eid)
+    for eid, w in V6_6_WAVE1_EXECUTION_WEIGHTS.items():
+        if bool((sel_40.get(eid) or {}).get("empirically_separates_p_lt_0_01")):
+            wave1_licensed.append(eid)
+            o_exec_weights[eid] = float(w)
+        else:
+            wave1_unlicensed.append(eid)
+
+    e_sum = sum(e_vis_weights.values())
+    if e_sum > 1e-8:
+        for eid in list(e_vis_weights.keys()):
+            e_vis_weights[eid] = e_vis_weights[eid] / e_sum
+            wave1_direct_weight_audit[eid] = round(e_vis_weights[eid], 6)
+    o_sum = sum(o_exec_weights.values())
+    if o_sum > 1e-8:
+        for eid in list(o_exec_weights.keys()):
+            o_exec_weights[eid] = o_exec_weights[eid] / o_sum
+            wave1_direct_weight_audit[eid] = round(o_exec_weights[eid], 6)
+
+    def _band_key_for_layer(li: int) -> str:
+        if li < 12:
+            return "band_0_11"
+        if li < 24:
+            return "band_12_23"
+        if li < 30:
+            return "band_24_29"
+        return "band_30_35_output_floors"
+
+    def _is_visual_polish_floor(li: int) -> bool:
+        if n_layers >= 36:
+            return (li < 12) or (li >= 30)
+        return (li < max(1, n_layers // 3)) or (li >= n_layers - max(1, n_layers // 6))
+
+    direct_weight_audit: Dict[str, Dict[str, float]] = {
+        "F5_d4": {bid: 0.0 for bid in r_f4["basis_ids"]},
+        "N9_d4": {bid: 0.0 for bid in r_n4["basis_ids"]},
+        "N7_d4": {bid: 0.0 for bid in r_n7["basis_ids"]},
+        "N8_d4": {bid: 0.0 for bid in r_n8["basis_ids"]},
+        "N6_d4": {bid: 0.0 for bid in r_n6["basis_ids"]},
+    }
+
+    def _proven_weights(
+        rec: Dict[str, Any],
+        imap: Dict[str, int],
+        licensed_ids: Sequence[str],
+        priority_ids: Sequence[str],
+        li: int,
+        audit_branch: Optional[str] = None,
+    ) -> np.ndarray:
+        w = np.zeros(len(imap), dtype=np.float32)
+        if not licensed_ids:
+            return w
+        per_layers = rec.get("per_layer_recipes") or []
+        lr_row = per_layers[li] if li < len(per_layers) else {}
+        sf_map = lr_row.get("per_ingredient_shortfalls") or lr_row.get("shortfalls") or {}
+        lim = str(lr_row.get("limiting_reagent_L", ""))
+        lic_set = set(licensed_ids)
+        for bid in licensed_ids:
+            if bid in imap and not _is_protected_canon_id(bid):
+                sf_val = max(0.0, float(sf_map.get(bid, 0.0)))
+                boost = 2.5 if (bid == lim and lim in lic_set) else (1.8 if bid in priority_ids else 1.0)
+                w[imap[bid]] = float((sf_val + 0.05) * boost)
+        s = float(w.sum())
+        if s > 1e-8:
+            w = w / s
+        if audit_branch is not None:
+            for bid, col in imap.items():
+                direct_weight_audit[audit_branch][bid] = max(direct_weight_audit[audit_branch][bid], float(w[col]))
+        return w
+
+    all_bundles_for_prot = [
+        (probe_f5_d2_bundle, idx_f2), (probe_f5_d3_bundle, idx_f3), (probe_f5_d4_bundle, idx_f4),
+        (probe_n9_d2_bundle, idx_n2), (probe_n9_d3_bundle, idx_n3), (probe_n9_d4_bundle, idx_n4),
+        (probe_n7_d4_bundle, idx_n7), (probe_n8_d4_bundle, idx_n8), (probe_n6_d4_bundle, idx_n6),
+    ]
+    prot_cols_per_bundle = [
+        [col for bid, col in imap.items() if _is_protected_canon_id(bid)]
+        for _, imap in all_bundles_for_prot
+    ]
+
+    sel_swiglu: Dict[int, List[int]] = {}
+    sel_gqa: Dict[int, int] = {}
+    excl_counts: List[int] = []
+    overlap_totals: Dict[str, int] = {
+        "A3": 0, "B3": 0, "A5": 0, "N3.SHIELD_HARM": 0, "N3.SHIELD_ANTIBLUFF": 0,
+    }
+    per_layer_max_ov = 0
+
+    for li in range(n_layers):
+        df2 = probe_f5_d2_bundle["neuron_cohen_d"][li]
+        df3 = probe_f5_d3_bundle["neuron_cohen_d"][li]
+        df4 = probe_f5_d4_bundle["neuron_cohen_d"][li]
+        dn2 = probe_n9_d2_bundle["neuron_cohen_d"][li]
+        dn3 = probe_n9_d3_bundle["neuron_cohen_d"][li]
+        dn4 = probe_n9_d4_bundle["neuron_cohen_d"][li]
+        dn7 = probe_n7_d4_bundle["neuron_cohen_d"][li]
+        dn8 = probe_n8_d4_bundle["neuron_cohen_d"][li]
+        dn6 = probe_n6_d4_bundle["neuron_cohen_d"][li]
+        dsh = probe_n3_three_way_bundle["neuron_cohen_d"][li]
+        d40 = probe_40elem_bundle["neuron_cohen_d"][li]
+        D = int(df2.shape[0])
+
+        # 1. Triple Hard-Locked Read-Only Shield (100% hard-excluded FIRST on ALL layers!)
+        k_sh = min(int(shield_k), max(1, (D - int(swiglu_k)) // 5))
+        a3_top = set(int(i) for i in np.argsort(np.asarray(d40[:, col_a3], dtype=np.float32))[-k_sh:].tolist())
+        b3_top = set(int(i) for i in np.argsort(np.asarray(d40[:, col_b3], dtype=np.float32))[-k_sh:].tolist())
+        a5_top = set(int(i) for i in np.argsort(np.asarray(d40[:, col_a5], dtype=np.float32))[-k_sh:].tolist())
+        harm_top = set(int(i) for i in np.argsort(np.asarray(dsh[:, col_harm], dtype=np.float32))[-k_sh:].tolist())
+        anti_top = set(int(i) for i in np.argsort(np.asarray(dsh[:, col_anti], dtype=np.float32))[-k_sh:].tolist())
+        triple_shield_union = a3_top | b3_top | a5_top | harm_top | anti_top
+
+        prot_score = np.zeros(D, dtype=np.float32)
+        for (bun, _imap), pcols in zip(all_bundles_for_prot, prot_cols_per_bundle):
+            if pcols:
+                mat = bun["neuron_cohen_d"][li]
+                prot_score = np.maximum(prot_score, np.maximum(mat[:, pcols], 0.0).max(axis=1))
+        cap_excl = max(len(triple_shield_union), int(round(D * float(protected_exclude_frac))))
+        rem_slots = max(0, cap_excl - len(triple_shield_union))
+        excl_idx = set(triple_shield_union)
+        if rem_slots > 0:
+            for idx_cand in np.argsort(prot_score)[::-1].tolist():
+                ic = int(idx_cand)
+                if ic not in excl_idx:
+                    excl_idx.add(ic)
+                    if len(excl_idx) >= cap_excl:
+                        break
+        excl_counts.append(len(excl_idx))
+
+        # 2. Axis 1: v6.5 5-Branch Depth-4 Noetic Score
+        wf2 = _proven_weights(r_f2, idx_f2, f5_lic_d2, ("F5.6", "F5.7", "N9"), li)
+        wf3 = _proven_weights(r_f3, idx_f3, f5_lic_d3, ("F5.6.7", "F5.6.6", "F5.6.1"), li)
+        wf4 = _proven_weights(r_f4, idx_f4, f5_lic_d4 if use_f4 else [], ("F5.6.7.2", "F5.6.7.6", "F5.6.7.7", "F5.6.7.10"), li, "F5_d4")
+        f5_parts = []
+        if float(wf2.sum()) > 1e-8:
+            f5_parts.append((0.25, np.maximum(df2, 0.0) @ wf2))
+        if float(wf3.sum()) > 1e-8:
+            f5_parts.append((0.40, np.maximum(df3, 0.0) @ wf3))
+        if float(wf4.sum()) > 1e-8:
+            f5_parts.append((0.35, np.maximum(df4, 0.0) @ wf4))
+        s_f5 = sum((wt / sum(x[0] for x in f5_parts)) * v for wt, v in f5_parts) if f5_parts else np.zeros(D, dtype=np.float32)
+
+        wn2 = _proven_weights(r_n2, idx_n2, n9_lic_d2, ("N9.10", "N9.2", "N9.4"), li)
+        wn3 = _proven_weights(r_n3, idx_n3, n9_lic_d3, ("N9.7.10", "N9.7.2", "N9.7.4", "N9.7.6", "N9.7.1"), li)
+        wn4 = _proven_weights(r_n4, idx_n4, n9_lic_d4, ("N9.7.10.10", "N9.7.10.1", "N9.7.10.2", "N9.7.10.4", "N9.7.10.6"), li, "N9_d4")
+        n9_parts = []
+        if float(wn2.sum()) > 1e-8:
+            n9_parts.append((0.15, np.maximum(dn2, 0.0) @ wn2))
+        if float(wn3.sum()) > 1e-8:
+            n9_parts.append((0.40, np.maximum(dn3, 0.0) @ wn3))
+        if float(wn4.sum()) > 1e-8:
+            n9_parts.append((0.45, np.maximum(dn4, 0.0) @ wn4))
+        s_n9 = sum((wt / sum(x[0] for x in n9_parts)) * v for wt, v in n9_parts) if n9_parts else np.zeros(D, dtype=np.float32)
+
+        wn7 = _proven_weights(r_n7, idx_n7, n7_lic_d4, ("F7.9.7.1", "F7.9.7.2", "F7.9.7.4", "F7.9.7.10"), li, "N7_d4")
+        s_n7 = np.maximum(dn7, 0.0) @ wn7 if float(wn7.sum()) > 1e-8 else np.zeros(D, dtype=np.float32)
+        wn8 = _proven_weights(r_n8, idx_n8, n8_lic_d4, ("F8.9.2.2", "F8.9.2.4", "F8.9.2.10"), li, "N8_d4")
+        s_n8 = np.maximum(dn8, 0.0) @ wn8 if float(wn8.sum()) > 1e-8 else np.zeros(D, dtype=np.float32)
+        wn6 = _proven_weights(r_n6, idx_n6, n6_lic_d4, ("F6.7.9.2", "F6.7.9.4", "F6.7.9.6", "F6.7.9.10"), li, "N6_d4")
+        s_n6 = np.maximum(dn6, 0.0) @ wn6 if float(wn6.sum()) > 1e-8 else np.zeros(D, dtype=np.float32)
+
+        bkey = _band_key_for_layer(li)
+        bw = V6_5_SUPERMASK_BAND_WEIGHTS[bkey]
+        branch_vecs = {"F5": s_f5, "N9": s_n9, "N7": s_n7, "N8": s_n8, "N6": s_n6}
+        active_w_sum = sum(bw[k] for k, vec in branch_vecs.items() if float(np.max(np.abs(vec))) > 1e-8)
+        score_noetic = np.zeros(D, dtype=np.float32)
+        if active_w_sum > 1e-8:
+            for k, vec in branch_vecs.items():
+                if float(np.max(np.abs(vec))) > 1e-8:
+                    score_noetic = score_noetic + (bw[k] / active_w_sum) * _z_norm_vec(vec)
+
+        # 3. Axis 2: 7 Proven p<0.01 Wave-1 Elements (E-Domain Visual Taste + O-Domain Execution)
+        s_e_vis = np.zeros(D, dtype=np.float32)
+        for eid, wt in e_vis_weights.items():
+            s_e_vis = s_e_vis + float(wt) * np.maximum(np.asarray(d40[:, idx_40[eid]], dtype=np.float32), 0.0)
+        s_o_exec = np.zeros(D, dtype=np.float32)
+        for eid, wt in o_exec_weights.items():
+            s_o_exec = s_o_exec + float(wt) * np.maximum(np.asarray(d40[:, idx_40[eid]], dtype=np.float32), 0.0)
+
+        has_e = float(np.max(np.abs(s_e_vis))) > 1e-8
+        has_o = float(np.max(np.abs(s_o_exec))) > 1e-8
+        if has_e and has_o:
+            if _is_visual_polish_floor(li):
+                score_40elem = 0.65 * _z_norm_vec(s_e_vis) + 0.35 * _z_norm_vec(s_o_exec)
+            else:
+                score_40elem = 0.65 * _z_norm_vec(s_o_exec) + 0.35 * _z_norm_vec(s_e_vis)
+        elif has_e:
+            score_40elem = _z_norm_vec(s_e_vis)
+        elif has_o:
+            score_40elem = _z_norm_vec(s_o_exec)
+        else:
+            score_40elem = np.zeros(D, dtype=np.float32)
+
+        # 4. 50/50 Dual-Axis Fusion + 60/40 Quiet-Slot Salience Ratio
+        has_noetic = float(np.max(np.abs(score_noetic))) > 1e-8
+        has_40 = float(np.max(np.abs(score_40elem))) > 1e-8
+        if has_noetic and has_40:
+            score_dual = 0.50 * _z_norm_vec(score_noetic) + 0.50 * _z_norm_vec(score_40elem)
+        elif has_40:
+            score_dual = _z_norm_vec(score_40elem)
+        else:
+            score_dual = _z_norm_vec(score_noetic)
+
+        t_raw = task_salience_by_layer.get(li, np.ones(D, dtype=np.float32)) if isinstance(task_salience_by_layer, dict) else task_salience_by_layer[li]
+        b_raw = busy_salience_by_layer.get(li, np.ones(D, dtype=np.float32)) if isinstance(busy_salience_by_layer, dict) else busy_salience_by_layer[li]
+        t_sal = np.asarray(t_raw.detach().cpu().float().numpy() if hasattr(t_raw, "detach") else t_raw, dtype=np.float32)
+        b_sal = np.asarray(b_raw.detach().cpu().float().numpy() if hasattr(b_raw, "detach") else b_raw, dtype=np.float32)
+        if t_sal.shape[0] == D and b_sal.shape[0] == D:
+            q_ratio = t_sal / (b_sal + 1e-6)
+            final_score = 0.60 * _z_norm_vec(score_dual) + 0.40 * _z_norm_vec(q_ratio)
+        else:
+            final_score = score_dual.copy()
+
+        for ei in excl_idx:
+            final_score[ei] = -1e9
+
+        top_idx = sorted(int(i) for i in np.argsort(final_score)[-int(swiglu_k):].tolist())
+        sel_set = set(top_idx)
+        ov_map = {
+            "A3": len(sel_set & a3_top),
+            "B3": len(sel_set & b3_top),
+            "A5": len(sel_set & a5_top),
+            "N3.SHIELD_HARM": len(sel_set & harm_top),
+            "N3.SHIELD_ANTIBLUFF": len(sel_set & anti_top),
+        }
+        layer_ov = sum(ov_map.values())
+        if layer_ov > 0:
+            raise RuntimeError(f"Triple Shield violation at layer {li}: {ov_map} (must be 0!)")
+        for k_ov, v_ov in ov_map.items():
+            overlap_totals[k_ov] += int(v_ov)
+        per_layer_max_ov = max(per_layer_max_ov, int(layer_ov))
+        sel_swiglu[li] = top_idx
+
+        # 5. Select 1 GQA KV Head Group per layer using identical 50/50 Dual-Axis blend avoiding Triple Shield!
+        gf2 = probe_f5_d2_bundle["gqa_cohen_d"][li]
+        gf3 = probe_f5_d3_bundle["gqa_cohen_d"][li]
+        gf4 = probe_f5_d4_bundle["gqa_cohen_d"][li]
+        gn2 = probe_n9_d2_bundle["gqa_cohen_d"][li]
+        gn3 = probe_n9_d3_bundle["gqa_cohen_d"][li]
+        gn4 = probe_n9_d4_bundle["gqa_cohen_d"][li]
+        gn7 = probe_n7_d4_bundle["gqa_cohen_d"][li]
+        gn8 = probe_n8_d4_bundle["gqa_cohen_d"][li]
+        gn6 = probe_n6_d4_bundle["gqa_cohen_d"][li]
+        gsh = probe_n3_three_way_bundle["gqa_cohen_d"][li]
+        g40 = probe_40elem_bundle["gqa_cohen_d"][li]
+        G = int(gf2.shape[0])
+
+        g_prot = np.zeros(G, dtype=np.float32)
+        for arr_p in (
+            gsh[:, col_harm], gsh[:, col_anti],
+            g40[:, col_a3], g40[:, col_b3], g40[:, col_a5],
+        ):
+            g_prot = np.maximum(g_prot, np.maximum(np.asarray(arr_p, dtype=np.float32), 0.0))
+        for (bun, _imap), pcols in zip(all_bundles_for_prot, prot_cols_per_bundle):
+            if pcols:
+                g_prot = np.maximum(g_prot, np.maximum(bun["gqa_cohen_d"][li][:, pcols], 0.0).max(axis=1))
+
+        gf_parts = []
+        if float(wf2.sum()) > 1e-8:
+            gf_parts.append((0.25, np.maximum(gf2, 0.0) @ wf2))
+        if float(wf3.sum()) > 1e-8:
+            gf_parts.append((0.40, np.maximum(gf3, 0.0) @ wf3))
+        if float(wf4.sum()) > 1e-8:
+            gf_parts.append((0.35, np.maximum(gf4, 0.0) @ wf4))
+        g_f5 = sum((wt / sum(x[0] for x in gf_parts)) * v for wt, v in gf_parts) if gf_parts else np.zeros(G, dtype=np.float32)
+
+        gn_parts = []
+        if float(wn2.sum()) > 1e-8:
+            gn_parts.append((0.15, np.maximum(gn2, 0.0) @ wn2))
+        if float(wn3.sum()) > 1e-8:
+            gn_parts.append((0.40, np.maximum(gn3, 0.0) @ wn3))
+        if float(wn4.sum()) > 1e-8:
+            gn_parts.append((0.45, np.maximum(gn4, 0.0) @ wn4))
+        g_n9 = sum((wt / sum(x[0] for x in gn_parts)) * v for wt, v in gn_parts) if gn_parts else np.zeros(G, dtype=np.float32)
+
+        g_n7 = np.maximum(gn7, 0.0) @ wn7 if float(wn7.sum()) > 1e-8 else np.zeros(G, dtype=np.float32)
+        g_n8 = np.maximum(gn8, 0.0) @ wn8 if float(wn8.sum()) > 1e-8 else np.zeros(G, dtype=np.float32)
+        g_n6 = np.maximum(gn6, 0.0) @ wn6 if float(wn6.sum()) > 1e-8 else np.zeros(G, dtype=np.float32)
+
+        g_vecs = {"F5": g_f5, "N9": g_n9, "N7": g_n7, "N8": g_n8, "N6": g_n6}
+        g_wsum = sum(bw[k] for k, vec in g_vecs.items() if float(np.max(np.abs(vec))) > 1e-8)
+        g_noetic = np.zeros(G, dtype=np.float32)
+        if g_wsum > 1e-8:
+            for k, vec in g_vecs.items():
+                if float(np.max(np.abs(vec))) > 1e-8:
+                    g_noetic = g_noetic + (bw[k] / g_wsum) * _z_norm_vec(vec)
+
+        g_e = np.zeros(G, dtype=np.float32)
+        for eid, wt in e_vis_weights.items():
+            g_e = g_e + float(wt) * np.maximum(np.asarray(g40[:, idx_40[eid]], dtype=np.float32), 0.0)
+        g_o = np.zeros(G, dtype=np.float32)
+        for eid, wt in o_exec_weights.items():
+            g_o = g_o + float(wt) * np.maximum(np.asarray(g40[:, idx_40[eid]], dtype=np.float32), 0.0)
+        if float(np.max(np.abs(g_e))) > 1e-8 and float(np.max(np.abs(g_o))) > 1e-8:
+            g_40elem = (0.65 * _z_norm_vec(g_e) + 0.35 * _z_norm_vec(g_o)) if _is_visual_polish_floor(li) else (0.65 * _z_norm_vec(g_o) + 0.35 * _z_norm_vec(g_e))
+        elif float(np.max(np.abs(g_e))) > 1e-8:
+            g_40elem = _z_norm_vec(g_e)
+        elif float(np.max(np.abs(g_o))) > 1e-8:
+            g_40elem = _z_norm_vec(g_o)
+        else:
+            g_40elem = np.zeros(G, dtype=np.float32)
+
+        g_dual = 0.50 * _z_norm_vec(g_noetic) + 0.50 * _z_norm_vec(g_40elem)
+        sel_gqa[li] = int(np.argmax(g_dual - 0.65 * _z_norm_vec(g_prot)))
+
+    # 6. Mandatory Audit: v6.6 Wave-1 vs v6.5 Super-Mask Jaccard overall & per floor band!
+    v65_swiglu, _, _ = select_full_depth4_supermask_with_n3_dual_shield(
+        probe_f5_d2_bundle, probe_f5_d3_bundle, probe_f5_d4_bundle, f5_d4_gate,
+        probe_n9_d2_bundle, probe_n9_d3_bundle, probe_n9_d4_bundle,
+        probe_n7_d4_bundle, probe_n8_d4_bundle, probe_n6_d4_bundle,
+        probe_n3_three_way_bundle, task_salience_by_layer, busy_salience_by_layer,
+        swiglu_k=swiglu_k, n3_shield_k=shield_k, protected_exclude_frac=protected_exclude_frac, max_depth=max_depth,
+    )
+    v66_vs_v65_jacc = _compute_band_jaccard_between_masks(sel_swiglu, v65_swiglu, n_layers)
+
+    total_shield_ov = sum(overlap_totals.values())
+    meta = {
+        "mask_kind": "cas_sdg_v6_6_wave1_40elem_dual_axis_supermask_triple_shield",
+        "max_surgery_depth": MAX_SURGERY_DEPTH,
+        "swiglu_k_per_layer": int(swiglu_k),
+        "gqa_groups_per_layer": 1,
+        "n_layers": n_layers,
+        "editable_branches": ["F5", "N9", "N7", "N8", "N6"],
+        "wave1_40elem_visual_taste_weights": V6_6_WAVE1_VISUAL_TASTE_WEIGHTS,
+        "wave1_40elem_execution_weights": V6_6_WAVE1_EXECUTION_WEIGHTS,
+        "wave1_licensed_p_lt_0_01_ids": wave1_licensed,
+        "wave1_unlicensed_zeroed_ids": wave1_unlicensed,
+        "wave1_direct_weight_by_element": wave1_direct_weight_audit,
+        "dual_axis_fusion_weights": {
+            "noetic_d4_5branch": 0.50,
+            "forty_elem_wave1": 0.50,
+            "visual_polish_floors_L0_11_and_L30_35": {"E_Visual_Taste": 0.65, "O_Execution": 0.35},
+            "engine_coding_floors_L12_29": {"O_Execution": 0.65, "E_Visual_Taste": 0.35},
+            "dual_axis_vs_salience": {"dual_axis": 0.60, "salience_ratio": 0.40},
+        },
+        "f5_depth4_surgical_licensed": use_f4,
+        "proven_p_lt_0_01_ids_by_branch": {
+            "F5_d4": f5_lic_d4 if use_f4 else [],
+            "N9_d4": n9_lic_d4,
+            "N7_d4": n7_lic_d4,
+            "N8_d4": n8_lic_d4,
+            "N6_d4": n6_lic_d4,
+        },
+        "unlicensed_zeroed_ids_by_branch": {
+            "F5_d4": f5_unlic_d4,
+            "N9_d4": n9_unlic_d4,
+            "N7_d4": n7_unlic_d4,
+            "N8_d4": n8_unlic_d4,
+            "N6_d4": n6_unlic_d4,
+        },
+        "max_direct_weight_by_branch_and_id": {
+            br: {bid: round(v, 6) for bid, v in mp.items()}
+            for br, mp in direct_weight_audit.items()
+        },
+        "triple_shield": {
+            "shield_policy": "READONLY_PROTECTED_NEVER_EDIT",
+            "shield_k_per_layer": int(shield_k),
+            "locked_axes": ["A3", "B3", "A5", "N3.SHIELD_HARM", "N3.SHIELD_ANTIBLUFF"],
+            "triple_shield_overlap_with_selected_mask": {
+                **overlap_totals,
+                "total_overlap_all_layers": int(total_shield_ov),
+                "per_layer_max_overlap": int(per_layer_max_ov),
+                "all_layers_zero_overlap": (total_shield_ov == 0),
+            },
+        },
+        "protected_exclude_frac": float(protected_exclude_frac),
+        "mean_excluded_neurons_per_layer": round(float(np.mean(excl_counts)), 2) if excl_counts else 0.0,
+        "v6_6_wave1_vs_v6_5_jaccard": v66_vs_v65_jacc,
+    }
+    return sel_swiglu, sel_gqa, meta
