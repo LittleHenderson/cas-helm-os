@@ -325,3 +325,165 @@ def build_v6_6_devtools_repair_prompt(
         "Return ONLY the repaired complete HTML document starting with <!DOCTYPE html> and ending with </html>:\n\n"
         + html_snip
     )
+
+
+# ==============================================================================
+# v6.7 Smart Two-Mode Step-3 Self-Repair (Eliminates 11/11 Broken-HTML Echo Loops!)
+# ==============================================================================
+
+V6_7_MODE1_CLEAN_REBUILD_TEMP_P1: float = 0.40
+V6_7_MODE1_CLEAN_REBUILD_TEMP_P2: float = 0.45
+V6_7_MODE2_COMPACT_FIX_TEMP_P1: float = 0.30
+V6_7_REPAIR_TOP_P: float = 0.92
+V6_7_REPAIR_BASE_SEED: int = 20261216
+V6_7_COMPACT_NEAR_MISS_MAX_TOKENS: int = 4800
+V6_7_COMPACT_NEAR_MISS_MAX_CHARS: int = 19200
+
+
+def build_v6_7_smart_step3_repair(
+    user_prompt: str,
+    failed_html: str,
+    verify_res: Dict[str, Any],
+    round_idx: int = 1,
+    *,
+    prev_same_html: bool = False,
+    prev_completion_tokens: int = 0,
+) -> Dict[str, Any]:
+    """Select between Mode 1 (Clean Fresh-Rebuild — ZERO broken-HTML copy-paste!) and
+    Mode 2 (Compact Targeted Fix — ONLY for complete <4,800-token near-misses on Pass 1).
+
+    Fixes the v6.6 Step-3 echo root cause (11/11 same_html & 119.19 min wall time when pasting
+    4,000-8,192 tokens of broken HTML verbatim back into a build-from-scratch 8B model).
+    """
+    diag = build_compact_visual_repair_receipt(verify_res)
+    g1 = verify_res.get("gate1") or {}
+    g2 = verify_res.get("gate2") or {}
+    css_cnt = int(g1.get("css_custom_prop_count") or 0)
+    rep_run = int(g1.get("max_consecutive_similar_line_run") or 0)
+    banned_sinks = list(g1.get("banned_dom_sinks") or [])
+    dom_pct = float(g2.get("dominant_color_pct") or 100.0)
+    ent = float(g2.get("canvas_entropy") or 0.0)
+    motion_ok = bool(g2.get("motion_or_click_ok"))
+    vis_ctrl = int(g2.get("visible_controls_count") or 0)
+    studio_ok = bool(g2.get("studio_ui_preserved"))
+    failed_reasons = [str(x) for x in (diag.get("failed_reasons") or [])]
+    html_low = (failed_html or "").lower()
+
+    is_truncated = bool(
+        bool(g1.get("truncated"))
+        or ("</html>" not in html_low)
+        or any("truncat" in fr.lower() for fr in failed_reasons)
+    )
+    missing_script = bool(
+        ("<script" not in html_low)
+        or ("</script>" not in html_low)
+        or any("missing_script" in fr.lower() for fr in failed_reasons)
+    )
+    css_loop = bool(css_cnt > V6_5_CSS_VAR_LOOP_LIMIT)
+    rep_loop = bool(rep_run > V6_5_REPEATED_LINE_RUN_LIMIT)
+    too_large = bool(
+        (int(prev_completion_tokens) > V6_7_COMPACT_NEAR_MISS_MAX_TOKENS)
+        or (len(failed_html or "") > V6_7_COMPACT_NEAR_MISS_MAX_CHARS)
+    )
+
+    mode1_reasons: List[str] = []
+    if is_truncated:
+        mode1_reasons.append("truncated_output")
+    if missing_script:
+        mode1_reasons.append("missing_script_block")
+    if css_loop:
+        mode1_reasons.append(f"css_var_loop_gt_{V6_5_CSS_VAR_LOOP_LIMIT}")
+    if rep_loop:
+        mode1_reasons.append(f"repeated_line_loop_gt_{V6_5_REPEATED_LINE_RUN_LIMIT}")
+    if prev_same_html:
+        mode1_reasons.append("prior_pass_same_html_echo")
+    if int(round_idx) >= 2:
+        mode1_reasons.append("pass2_clean_rebuild_escalation")
+    if too_large:
+        mode1_reasons.append("exceeds_compact_near_miss_4800_tokens")
+
+    use_mode1 = bool(len(mode1_reasons) > 0)
+
+    # Build crisp 3-5 bullet DevTools Avoidance Brief grounded strictly in prior failures!
+    bullets: List[str] = []
+    if css_loop or rep_loop:
+        bullets.append(
+            f"- Define <= 18 concise CSS custom properties inside :root (prior draft hit {css_cnt} vars / {rep_run} repeated lines) with zero repetitive rule chains."
+        )
+    if banned_sinks:
+        bullets.append(
+            f"- Never use {banned_sinks} or .innerHTML / outerHTML / insertAdjacentHTML; build every DOM label and metric using textContent or document.createElement() + appendChild()."
+        )
+    if diag["page_errors"] or diag["js_syntax_errors"] or diag["console_errors"]:
+        err_bits = (diag["js_syntax_errors"][:2] + diag["page_errors"][:2] + diag["console_errors"][:1])[:2]
+        bullets.append(
+            f"- Eliminate runtime/syntax errors caught by Chromium DevTools ({json.dumps(err_bits)}); verify every DOM ID exists before calling getElementById or getContext('2d')."
+        )
+    if vis_ctrl < 3 or not studio_ok:
+        bullets.append(
+            f"- Keep the title header, primary canvas stage, and >= 3 interactive controls/sliders visibly rendered above the fold in 1280x800 (use height: 100vh; overflow: hidden flex/grid layout; prior visible_controls={vis_ctrl})."
+        )
+    if (not motion_ok) or dom_pct >= 85.0 or ent < 1.8 or is_truncated or missing_script:
+        bullets.append(
+            "- Include a complete, self-starting requestAnimationFrame simulation loop that draws vivid domain-specific geometry immediately on load AND updates visually on click/control changes, finishing cleanly before </html> within <= 4,500 total tokens."
+        )
+    if bool(g2.get("radial_blob_hack")):
+        bullets.append(
+            "- Draw authentic domain-specific structures, plots, meshes, or instruments rather than generic radial glow circles or random dots."
+        )
+    # Guarantee 3 to 5 crisp bullets (compact, zero bloat!)
+    defaults = [
+        "- Define <= 18 concise CSS custom properties in :root and keep the entire self-contained HTML5 document compact (<= 4,500 tokens) ending cleanly with </html>.",
+        "- Never use .innerHTML; update live readouts strictly via textContent or document.createElement().",
+        "- Fit the dark-studio header, live animated canvas, and >= 3 interactive controls cleanly above the fold inside 1280x800 (height: 100vh; overflow: hidden).",
+    ]
+    for d_b in defaults:
+        if len(bullets) >= 3:
+            break
+        if d_b not in bullets:
+            bullets.append(d_b)
+    bullets = bullets[:5]
+
+    seed_val = int(V6_7_REPAIR_BASE_SEED) + max(0, int(round_idx) - 1) * 101
+    if use_mode1:
+        temp_val = V6_7_MODE1_CLEAN_REBUILD_TEMP_P2 if int(round_idx) >= 2 else V6_7_MODE1_CLEAN_REBUILD_TEMP_P1
+        prompt_txt = (
+            f"{user_prompt}\n\n"
+            f"DevTools Avoidance Brief (Fresh Clean Rebuild Pass {round_idx}/2 — do NOT repeat prior defects):\n"
+            + "\n".join(bullets)
+            + "\n\nBuild a clean, complete, self-contained HTML5 dark-studio application from scratch starting with <!DOCTYPE html> and ending with </html>."
+        )
+        return {
+            "mode": "clean_fresh_rebuild",
+            "mode_code": 1,
+            "trigger_reasons": mode1_reasons,
+            "includes_broken_html": False,
+            "avoidance_bullets": bullets,
+            "do_sample": True,
+            "temperature": float(temp_val),
+            "top_p": float(V6_7_REPAIR_TOP_P),
+            "seed": seed_val,
+            "prompt": prompt_txt,
+        }
+
+    # Mode 2: Compact Targeted Fix (Pass 1 ONLY, complete <4,800-token near-miss!)
+    prompt_txt = (
+        f"Original app request:\n{user_prompt}\n\n"
+        f"Chromium DevTools Targeted Fix (Pass {round_idx}/2):\n"
+        + "\n".join(bullets)
+        + "\n\nApply the minimal surgical fix to this compact HTML5 app while preserving its full dark-studio UI and controls. "
+        "Return ONLY the complete repaired HTML document from <!DOCTYPE html> to </html>:\n\n"
+        + (failed_html or "")
+    )
+    return {
+        "mode": "compact_targeted_fix",
+        "mode_code": 2,
+        "trigger_reasons": ["compact_complete_near_miss_pass1"],
+        "includes_broken_html": True,
+        "avoidance_bullets": bullets,
+        "do_sample": True,
+        "temperature": float(V6_7_MODE2_COMPACT_FIX_TEMP_P1),
+        "top_p": float(V6_7_REPAIR_TOP_P),
+        "seed": seed_val,
+        "prompt": prompt_txt,
+    }
