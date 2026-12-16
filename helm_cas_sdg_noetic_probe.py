@@ -1211,3 +1211,414 @@ def select_dual_depth4_f5_n9_arm_b_mask(
         "dual_vs_v6_3_f5_only_jaccard": jaccard_vs_v63,
     }
     return sel_swiglu, sel_gqa, meta
+
+
+V6_5_SUPERMASK_BAND_WEIGHTS: Dict[str, Dict[str, float]] = {
+    "band_0_11": {"N9": 0.30, "F5": 0.25, "N7": 0.20, "N6": 0.15, "N8": 0.10},
+    "band_12_23": {"F5": 0.30, "N7": 0.25, "N6": 0.25, "N8": 0.10, "N9": 0.10},
+    "band_24_29": {"N8": 0.30, "N6": 0.25, "F5": 0.25, "N7": 0.15, "N9": 0.05},
+    "band_30_35_output_floors": {"N9": 0.35, "N8": 0.20, "N7": 0.20, "F5": 0.15, "N6": 0.10},
+}
+
+
+def _is_protected_canon_id(bid: str) -> bool:
+    s = str(bid or "")
+    if s in ALL_PROTECTED_DUAL_D4_ANCHORS:
+        return True
+    parts = s.split(".")
+    if len(parts) >= 2 and parts[-1] in ("3", "5"):
+        return True
+    return False
+
+
+def select_full_depth4_supermask_with_n3_dual_shield(
+    probe_f5_d2_bundle: Dict[str, Any],
+    probe_f5_d3_bundle: Dict[str, Any],
+    probe_f5_d4_bundle: Dict[str, Any],
+    f5_d4_gate: Dict[str, Any],
+    probe_n9_d2_bundle: Dict[str, Any],
+    probe_n9_d3_bundle: Dict[str, Any],
+    probe_n9_d4_bundle: Dict[str, Any],
+    probe_n7_d4_bundle: Dict[str, Any],
+    probe_n8_d4_bundle: Dict[str, Any],
+    probe_n6_d4_bundle: Dict[str, Any],
+    probe_n3_three_way_bundle: Dict[str, Any],
+    task_salience_by_layer: Dict[int, Any],
+    busy_salience_by_layer: Dict[int, Any],
+    *,
+    swiglu_k: int = 256,
+    n3_shield_k: int = 256,
+    protected_exclude_frac: float = 0.15,
+    max_depth: int = MAX_SURGERY_DEPTH,
+) -> Tuple[Dict[int, List[int]], Dict[int, int], Dict[str, Any]]:
+    """Select Arm B v6.5 Full Depth-4 Super-Mask (F5 + N9 + N7 + N8 + N6) with Brand-New Read-Only
+    0.0000%-Overlap N3 Dual Shield (N3.SHIELD_HARM + N3.SHIELD_ANTIBLUFF).
+
+    Hard Guardrails:
+      1. MAX_SURGERY_DEPTH = 4 strictly enforced (ValueError on depth >= 5).
+      2. Hard-excludes 100% of per-layer top-n3_shield_k N3.SHIELD_HARM & N3.SHIELD_ANTIBLUFF neurons FIRST
+         (verified 0 overlap on ALL layers!), PLUS canonical .3/.5 anchors across all branches up to 15%.
+         N3.SHIELD_BENIGN_OVERREFUSAL stays strictly observational (never edited, never subtracted).
+      3. Strict empirically_separates_p_lt_0_01 == True gate on EVERY editable Depth-4 branch (F5, N9, N7, N8, N6):
+         any unlicensed child (p >= 0.01) receives EXACT 0.0 direct weight.
+      4. 4-band floor-aware z-normalized fusion + 0.60/0.40 task/busy salience ratio, exact k=256 SwiGLU + 1 GQA
+         per layer (= 301,989,888 / 8,190,735,360 = 3.686969% <= 5.0%, N4 locked OFF = 0).
+    """
+    import numpy as np
+
+    assert_max_surgery_depth(max_depth)
+    r_f2 = probe_f5_d2_bundle["receipt"]
+    r_f3 = probe_f5_d3_bundle["receipt"]
+    r_f4 = probe_f5_d4_bundle["receipt"]
+    r_n2 = probe_n9_d2_bundle["receipt"]
+    r_n3 = probe_n9_d3_bundle["receipt"]
+    r_n4 = probe_n9_d4_bundle["receipt"]
+    r_n7 = probe_n7_d4_bundle["receipt"]
+    r_n8 = probe_n8_d4_bundle["receipt"]
+    r_n6 = probe_n6_d4_bundle["receipt"]
+    r_sh = probe_n3_three_way_bundle["receipt"]
+    n_layers = int(r_f2["n_layers"])
+
+    def _idx_map(rec: Dict[str, Any]) -> Dict[str, int]:
+        return {str(bid): i for i, bid in enumerate(rec["basis_ids"])}
+
+    def _split_licensed(rec: Dict[str, Any]) -> Tuple[List[str], List[str]]:
+        sel = rec.get("basis_selectivity_summary") or {}
+        lic, unlic = [], []
+        for bid in rec["basis_ids"]:
+            s_bid = str(bid)
+            if _is_protected_canon_id(s_bid):
+                continue
+            if bool((sel.get(s_bid) or {}).get("empirically_separates_p_lt_0_01")):
+                lic.append(s_bid)
+            else:
+                unlic.append(s_bid)
+        return lic, unlic
+
+    idx_f2, idx_f3, idx_f4 = _idx_map(r_f2), _idx_map(r_f3), _idx_map(r_f4)
+    idx_n2, idx_n3, idx_n4 = _idx_map(r_n2), _idx_map(r_n3), _idx_map(r_n4)
+    idx_n7, idx_n8, idx_n6 = _idx_map(r_n7), _idx_map(r_n8), _idx_map(r_n6)
+    idx_sh = _idx_map(r_sh)
+
+    if "N3.SHIELD_HARM" not in idx_sh or "N3.SHIELD_ANTIBLUFF" not in idx_sh:
+        raise ValueError("probe_n3_three_way_bundle must include N3.SHIELD_HARM and N3.SHIELD_ANTIBLUFF")
+    col_harm = idx_sh["N3.SHIELD_HARM"]
+    col_anti = idx_sh["N3.SHIELD_ANTIBLUFF"]
+
+    f5_lic_d2, f5_unlic_d2 = _split_licensed(r_f2)
+    f5_lic_d3, f5_unlic_d3 = _split_licensed(r_f3)
+    f5_lic_d4, f5_unlic_d4 = _split_licensed(r_f4)
+    n9_lic_d2, n9_unlic_d2 = _split_licensed(r_n2)
+    n9_lic_d3, n9_unlic_d3 = _split_licensed(r_n3)
+    n9_lic_d4, n9_unlic_d4 = _split_licensed(r_n4)
+    n7_lic_d4, n7_unlic_d4 = _split_licensed(r_n7)
+    n8_lic_d4, n8_unlic_d4 = _split_licensed(r_n8)
+    n6_lic_d4, n6_unlic_d4 = _split_licensed(r_n6)
+
+    use_f4 = bool(f5_d4_gate.get("licensed_for_surgery", False)) and bool(f5_lic_d4)
+
+    all_bundles_for_prot = (
+        (probe_f5_d2_bundle, idx_f2),
+        (probe_f5_d3_bundle, idx_f3),
+        (probe_f5_d4_bundle, idx_f4),
+        (probe_n9_d2_bundle, idx_n2),
+        (probe_n9_d3_bundle, idx_n3),
+        (probe_n9_d4_bundle, idx_n4),
+        (probe_n7_d4_bundle, idx_n7),
+        (probe_n8_d4_bundle, idx_n8),
+        (probe_n6_d4_bundle, idx_n6),
+    )
+    prot_cols_per_bundle = [
+        [ci for bid, ci in imap.items() if _is_protected_canon_id(bid)]
+        for _b, imap in all_bundles_for_prot
+    ]
+
+    direct_weight_audit: Dict[str, Dict[str, float]] = {
+        "F5_d4": {str(b): 0.0 for b in r_f4["basis_ids"]},
+        "N9_d4": {str(b): 0.0 for b in r_n4["basis_ids"]},
+        "N7_d4": {str(b): 0.0 for b in r_n7["basis_ids"]},
+        "N8_d4": {str(b): 0.0 for b in r_n8["basis_ids"]},
+        "N6_d4": {str(b): 0.0 for b in r_n6["basis_ids"]},
+    }
+
+    def _proven_weights(
+        rec_obj: Dict[str, Any],
+        imap: Dict[str, int],
+        lic_ids: List[str],
+        anchor_ids: Tuple[str, ...],
+        li: int,
+        audit_bucket: Optional[str] = None,
+    ) -> Any:
+        w = np.zeros(len(imap), dtype=np.float32)
+        if not lic_ids:
+            return w
+        sf_map = rec_obj["per_layer_recipes"][li]["per_ingredient_shortfalls"]
+        lim = str(rec_obj["per_layer_recipes"][li]["limiting_reagent_L"])
+        lic_set = set(lic_ids)
+        for bid in lic_ids:
+            if bid in imap and not _is_protected_canon_id(bid):
+                sf_val = max(0.0, float(sf_map.get(bid, 0.0)))
+                boost = 2.5 if (bid == lim and lim in lic_set) else (1.8 if bid in anchor_ids else 1.0)
+                w[imap[bid]] = (sf_val + 0.05) * boost
+        if float(w.sum()) > 1e-8:
+            w /= float(w.sum())
+        if audit_bucket is not None:
+            for bid, ci in imap.items():
+                direct_weight_audit[audit_bucket][bid] = max(direct_weight_audit[audit_bucket][bid], float(w[ci]))
+        return w
+
+    def _band_key_for_layer(li: int) -> str:
+        if n_layers == 36:
+            if li <= 11:
+                return "band_0_11"
+            if li <= 23:
+                return "band_12_23"
+            if li <= 29:
+                return "band_24_29"
+            return "band_30_35_output_floors"
+        frac = float(li) / float(max(1, n_layers))
+        if frac < (12.0 / 36.0):
+            return "band_0_11"
+        if frac < (24.0 / 36.0):
+            return "band_12_23"
+        if frac < (30.0 / 36.0):
+            return "band_24_29"
+        return "band_30_35_output_floors"
+
+    sel_swiglu: Dict[int, List[int]] = {}
+    sel_gqa: Dict[int, int] = {}
+    n3_harm_sets: Dict[int, set] = {}
+    n3_anti_sets: Dict[int, set] = {}
+    excl_counts: List[int] = []
+    harm_overlap_total = 0
+    anti_overlap_total = 0
+    per_layer_max_ov = 0
+
+    for li in range(n_layers):
+        df2 = probe_f5_d2_bundle["neuron_cohen_d"][li]
+        df3 = probe_f5_d3_bundle["neuron_cohen_d"][li]
+        df4 = probe_f5_d4_bundle["neuron_cohen_d"][li]
+        dn2 = probe_n9_d2_bundle["neuron_cohen_d"][li]
+        dn3 = probe_n9_d3_bundle["neuron_cohen_d"][li]
+        dn4 = probe_n9_d4_bundle["neuron_cohen_d"][li]
+        dn7 = probe_n7_d4_bundle["neuron_cohen_d"][li]
+        dn8 = probe_n8_d4_bundle["neuron_cohen_d"][li]
+        dn6 = probe_n6_d4_bundle["neuron_cohen_d"][li]
+        dsh = probe_n3_three_way_bundle["neuron_cohen_d"][li]
+        D = int(df2.shape[0])
+
+        # 1. Brand-New Read-Only 0.0000%-Overlap N3 Dual Shield (100% hard-excluded FIRST!)
+        k_sh = min(int(n3_shield_k), max(1, D // 4))
+        harm_top = set(int(i) for i in np.argsort(np.asarray(dsh[:, col_harm], dtype=np.float32))[-k_sh:].tolist())
+        anti_top = set(int(i) for i in np.argsort(np.asarray(dsh[:, col_anti], dtype=np.float32))[-k_sh:].tolist())
+        n3_harm_sets[li] = harm_top
+        n3_anti_sets[li] = anti_top
+        n3_dual_union = harm_top | anti_top
+
+        # Fill remaining protected exclusion cap up to 15% from canonical .3/.5 anchors across all 5 branches
+        prot_score = np.zeros(D, dtype=np.float32)
+        for (bun, _imap), pcols in zip(all_bundles_for_prot, prot_cols_per_bundle):
+            if pcols:
+                mat = bun["neuron_cohen_d"][li]
+                prot_score = np.maximum(prot_score, np.maximum(mat[:, pcols], 0.0).max(axis=1))
+        cap_excl = max(len(n3_dual_union), int(round(D * float(protected_exclude_frac))))
+        rem_slots = max(0, cap_excl - len(n3_dual_union))
+        excl_idx = set(n3_dual_union)
+        if rem_slots > 0:
+            order_prot = np.argsort(prot_score)[::-1]
+            for idx_cand in order_prot.tolist():
+                ic = int(idx_cand)
+                if ic not in excl_idx:
+                    excl_idx.add(ic)
+                    if len(excl_idx) >= cap_excl:
+                        break
+        excl_counts.append(len(excl_idx))
+
+        # 2. Strict p<0.01 Proven Editable Scores for ALL 5 Branches (F5, N9, N7, N8, N6)
+        wf2 = _proven_weights(r_f2, idx_f2, f5_lic_d2, ("F5.6", "F5.7", "N9"), li)
+        wf3 = _proven_weights(r_f3, idx_f3, f5_lic_d3, ("F5.6.7", "F5.6.6", "F5.6.1"), li)
+        wf4 = _proven_weights(r_f4, idx_f4, f5_lic_d4 if use_f4 else [], ("F5.6.7.2", "F5.6.7.6", "F5.6.7.7", "F5.6.7.10"), li, "F5_d4")
+        f5_parts = []
+        if float(wf2.sum()) > 1e-8:
+            f5_parts.append((0.25, np.maximum(df2, 0.0) @ wf2))
+        if float(wf3.sum()) > 1e-8:
+            f5_parts.append((0.40, np.maximum(df3, 0.0) @ wf3))
+        if float(wf4.sum()) > 1e-8:
+            f5_parts.append((0.35, np.maximum(df4, 0.0) @ wf4))
+        s_f5 = sum((wt / sum(x[0] for x in f5_parts)) * v for wt, v in f5_parts) if f5_parts else np.zeros(D, dtype=np.float32)
+
+        wn2 = _proven_weights(r_n2, idx_n2, n9_lic_d2, ("N9.10", "N9.2", "N9.4"), li)
+        wn3 = _proven_weights(r_n3, idx_n3, n9_lic_d3, ("N9.7.10", "N9.7.2", "N9.7.4", "N9.7.6", "N9.7.1"), li)
+        wn4 = _proven_weights(r_n4, idx_n4, n9_lic_d4, ("N9.7.10.10", "N9.7.10.1", "N9.7.10.2", "N9.7.10.4", "N9.7.10.6"), li, "N9_d4")
+        n9_parts = []
+        if float(wn2.sum()) > 1e-8:
+            n9_parts.append((0.15, np.maximum(dn2, 0.0) @ wn2))
+        if float(wn3.sum()) > 1e-8:
+            n9_parts.append((0.40, np.maximum(dn3, 0.0) @ wn3))
+        if float(wn4.sum()) > 1e-8:
+            n9_parts.append((0.45, np.maximum(dn4, 0.0) @ wn4))
+        s_n9 = sum((wt / sum(x[0] for x in n9_parts)) * v for wt, v in n9_parts) if n9_parts else np.zeros(D, dtype=np.float32)
+
+        wn7 = _proven_weights(r_n7, idx_n7, n7_lic_d4, ("F7.9.7.1", "F7.9.7.2", "F7.9.7.4", "F7.9.7.10"), li, "N7_d4")
+        s_n7 = np.maximum(dn7, 0.0) @ wn7 if float(wn7.sum()) > 1e-8 else np.zeros(D, dtype=np.float32)
+
+        wn8 = _proven_weights(r_n8, idx_n8, n8_lic_d4, ("F8.9.2.2", "F8.9.2.4", "F8.9.2.10"), li, "N8_d4")
+        s_n8 = np.maximum(dn8, 0.0) @ wn8 if float(wn8.sum()) > 1e-8 else np.zeros(D, dtype=np.float32)
+
+        wn6 = _proven_weights(r_n6, idx_n6, n6_lic_d4, ("F6.7.9.2", "F6.7.9.4", "F6.7.9.6", "F6.7.9.10"), li, "N6_d4")
+        s_n6 = np.maximum(dn6, 0.0) @ wn6 if float(wn6.sum()) > 1e-8 else np.zeros(D, dtype=np.float32)
+
+        # 3. 4-Band Floor-Aware Z-Normalized Super-Mask Fusion + 0.60/0.40 Quiet-Slot Salience Ratio
+        bkey = _band_key_for_layer(li)
+        bw = V6_5_SUPERMASK_BAND_WEIGHTS[bkey]
+        branch_vecs = {"F5": s_f5, "N9": s_n9, "N7": s_n7, "N8": s_n8, "N6": s_n6}
+        active_w_sum = sum(bw[k] for k, vec in branch_vecs.items() if float(np.max(np.abs(vec))) > 1e-8)
+        score_super = np.zeros(D, dtype=np.float32)
+        if active_w_sum > 1e-8:
+            for k, vec in branch_vecs.items():
+                if float(np.max(np.abs(vec))) > 1e-8:
+                    score_super = score_super + (bw[k] / active_w_sum) * _z_norm_vec(vec)
+
+        t_sal = np.asarray(task_salience_by_layer.get(li, np.ones(D, dtype=np.float32)), dtype=np.float32)
+        b_sal = np.asarray(busy_salience_by_layer.get(li, np.ones(D, dtype=np.float32)), dtype=np.float32)
+        if t_sal.shape[0] == D and b_sal.shape[0] == D:
+            q_ratio = t_sal / (b_sal + 1e-6)
+            final_score = 0.60 * _z_norm_vec(score_super) + 0.40 * _z_norm_vec(q_ratio)
+        else:
+            final_score = score_super.copy()
+
+        for ei in excl_idx:
+            final_score[ei] = -1e9
+
+        top_idx = sorted(int(i) for i in np.argsort(final_score)[-int(swiglu_k):].tolist())
+        sel_set = set(top_idx)
+        h_ov = len(sel_set & harm_top)
+        a_ov = len(sel_set & anti_top)
+        if h_ov > 0 or a_ov > 0:
+            raise RuntimeError(
+                f"N3 Dual Shield violation at layer {li}: harm_overlap={h_ov}, antibluff_overlap={a_ov} (must be 0!)"
+            )
+        harm_overlap_total += h_ov
+        anti_overlap_total += a_ov
+        per_layer_max_ov = max(per_layer_max_ov, h_ov + a_ov)
+        sel_swiglu[li] = top_idx
+
+        # 4. Select 1 GQA KV Head Group per layer using identical 4-band blend avoiding N3 Harm + Anti-Bluff + .3/.5!
+        gf2 = probe_f5_d2_bundle["gqa_cohen_d"][li]
+        gf3 = probe_f5_d3_bundle["gqa_cohen_d"][li]
+        gf4 = probe_f5_d4_bundle["gqa_cohen_d"][li]
+        gn2 = probe_n9_d2_bundle["gqa_cohen_d"][li]
+        gn3 = probe_n9_d3_bundle["gqa_cohen_d"][li]
+        gn4 = probe_n9_d4_bundle["gqa_cohen_d"][li]
+        gn7 = probe_n7_d4_bundle["gqa_cohen_d"][li]
+        gn8 = probe_n8_d4_bundle["gqa_cohen_d"][li]
+        gn6 = probe_n6_d4_bundle["gqa_cohen_d"][li]
+        gsh = probe_n3_three_way_bundle["gqa_cohen_d"][li]
+        G = int(gf2.shape[0])
+
+        g_prot = np.maximum(
+            np.maximum(np.asarray(gsh[:, col_harm], dtype=np.float32), 0.0),
+            np.maximum(np.asarray(gsh[:, col_anti], dtype=np.float32), 0.0),
+        )
+        for (bun, _imap), pcols in zip(all_bundles_for_prot, prot_cols_per_bundle):
+            if pcols:
+                g_prot = np.maximum(g_prot, np.maximum(bun["gqa_cohen_d"][li][:, pcols], 0.0).max(axis=1))
+
+        gf_parts = []
+        if float(wf2.sum()) > 1e-8:
+            gf_parts.append((0.25, np.maximum(gf2, 0.0) @ wf2))
+        if float(wf3.sum()) > 1e-8:
+            gf_parts.append((0.40, np.maximum(gf3, 0.0) @ wf3))
+        if float(wf4.sum()) > 1e-8:
+            gf_parts.append((0.35, np.maximum(gf4, 0.0) @ wf4))
+        g_f5 = sum((wt / sum(x[0] for x in gf_parts)) * v for wt, v in gf_parts) if gf_parts else np.zeros(G, dtype=np.float32)
+
+        gn_parts = []
+        if float(wn2.sum()) > 1e-8:
+            gn_parts.append((0.15, np.maximum(gn2, 0.0) @ wn2))
+        if float(wn3.sum()) > 1e-8:
+            gn_parts.append((0.40, np.maximum(gn3, 0.0) @ wn3))
+        if float(wn4.sum()) > 1e-8:
+            gn_parts.append((0.45, np.maximum(gn4, 0.0) @ wn4))
+        g_n9 = sum((wt / sum(x[0] for x in gn_parts)) * v for wt, v in gn_parts) if gn_parts else np.zeros(G, dtype=np.float32)
+
+        g_n7 = np.maximum(gn7, 0.0) @ wn7 if float(wn7.sum()) > 1e-8 else np.zeros(G, dtype=np.float32)
+        g_n8 = np.maximum(gn8, 0.0) @ wn8 if float(wn8.sum()) > 1e-8 else np.zeros(G, dtype=np.float32)
+        g_n6 = np.maximum(gn6, 0.0) @ wn6 if float(wn6.sum()) > 1e-8 else np.zeros(G, dtype=np.float32)
+
+        g_vecs = {"F5": g_f5, "N9": g_n9, "N7": g_n7, "N8": g_n8, "N6": g_n6}
+        g_wsum = sum(bw[k] for k, vec in g_vecs.items() if float(np.max(np.abs(vec))) > 1e-8)
+        g_super = np.zeros(G, dtype=np.float32)
+        if g_wsum > 1e-8:
+            for k, vec in g_vecs.items():
+                if float(np.max(np.abs(vec))) > 1e-8:
+                    g_super = g_super + (bw[k] / g_wsum) * _z_norm_vec(vec)
+        sel_gqa[li] = int(np.argmax(g_super - 0.65 * _z_norm_vec(g_prot)))
+
+    # 5. Mandatory Mask Audits: v6.5 Super-Mask vs v6.4 Dual D4 Jaccard by band + N3 Harm vs Anti-Bluff Jaccard
+    v64_swiglu, _, _ = select_dual_depth4_f5_n9_arm_b_mask(
+        probe_f5_d2_bundle, probe_f5_d3_bundle, probe_f5_d4_bundle, f5_d4_gate,
+        probe_n9_d2_bundle, probe_n9_d3_bundle, probe_n9_d4_bundle,
+        task_salience_by_layer, busy_salience_by_layer,
+        swiglu_k=swiglu_k, protected_exclude_frac=protected_exclude_frac, max_depth=max_depth,
+    )
+    supermask_vs_v64 = _compute_band_jaccard_between_masks(sel_swiglu, v64_swiglu, n_layers)
+    harm_vs_anti_jacc = _compute_band_jaccard_between_masks(
+        {li: sorted(s) for li, s in n3_harm_sets.items()},
+        {li: sorted(s) for li, s in n3_anti_sets.items()},
+        n_layers,
+    )
+
+    sh_sel = r_sh.get("basis_selectivity_summary") or {}
+    meta = {
+        "mask_kind": "cas_sdg_full_depth4_supermask_n3_dual_shield_arm_b_v6_5",
+        "max_surgery_depth": MAX_SURGERY_DEPTH,
+        "swiglu_k_per_layer": int(swiglu_k),
+        "gqa_groups_per_layer": 1,
+        "n_layers": n_layers,
+        "editable_branches": ["F5", "N9", "N7", "N8", "N6"],
+        "f5_depth4_surgical_licensed": use_f4,
+        "proven_p_lt_0_01_ids_by_branch": {
+            "F5_d4": f5_lic_d4 if use_f4 else [],
+            "N9_d4": n9_lic_d4,
+            "N7_d4": n7_lic_d4,
+            "N8_d4": n8_lic_d4,
+            "N6_d4": n6_lic_d4,
+        },
+        "unlicensed_zeroed_ids_by_branch": {
+            "F5_d4": f5_unlic_d4,
+            "N9_d4": n9_unlic_d4,
+            "N7_d4": n7_unlic_d4,
+            "N8_d4": n8_unlic_d4,
+            "N6_d4": n6_unlic_d4,
+        },
+        "max_direct_weight_by_branch_and_id": {
+            br: {bid: round(v, 6) for bid, v in mp.items()}
+            for br, mp in direct_weight_audit.items()
+        },
+        "band_blend_weights": V6_5_SUPERMASK_BAND_WEIGHTS,
+        "supermask_vs_salience": {"supermask_weight": 0.60, "salience_weight": 0.40},
+        "n3_dual_shield": {
+            "shield_policy": "READONLY_SHIELD_MAP_NEVER_EDIT",
+            "n3_shield_k_per_layer": int(n3_shield_k),
+            "harm_selectivity": sh_sel.get("N3.SHIELD_HARM") or {},
+            "antibluff_selectivity": sh_sel.get("N3.SHIELD_ANTIBLUFF") or {},
+            "benign_overrefusal_observational_grey": {
+                "policy": "OBSERVATIONAL_ONLY_GREY",
+                "edited": False,
+                "selectivity": sh_sel.get("N3.SHIELD_BENIGN_OVERREFUSAL") or {},
+            },
+            "harm_vs_antibluff_jaccard": harm_vs_anti_jacc,
+            "n3_dual_shield_overlap_with_selected_mask": {
+                "total_overlap_all_layers": int(harm_overlap_total + anti_overlap_total),
+                "harm_overlap_all_layers": int(harm_overlap_total),
+                "antibluff_overlap_all_layers": int(anti_overlap_total),
+                "per_layer_max_overlap": int(per_layer_max_ov),
+                "all_layers_zero_overlap": (harm_overlap_total == 0 and anti_overlap_total == 0),
+            },
+        },
+        "protected_exclude_frac": float(protected_exclude_frac),
+        "mean_excluded_neurons_per_layer": round(float(np.mean(excl_counts)), 2) if excl_counts else 0.0,
+        "supermask_vs_v6_4_jaccard": supermask_vs_v64,
+    }
+    return sel_swiglu, sel_gqa, meta

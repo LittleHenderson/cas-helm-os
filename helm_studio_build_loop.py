@@ -15,7 +15,7 @@ import json
 import logging
 import re
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import helm_visual_app_verifier as VAV
 
@@ -138,3 +138,102 @@ def run_native_3step_studio_build(
         "history": history,
         "html": current_html,
     }
+
+
+V6_5_EVAL_MAX_NEW_TOKENS = 8192
+V6_5_CSS_VAR_LOOP_LIMIT = 25
+V6_5_REPEATED_LINE_RUN_LIMIT = 4
+
+
+def build_v6_5_devtools_repair_prompt(
+    user_prompt: str,
+    failed_html: str,
+    vr: Dict[str, Any],
+    round_idx: int,
+) -> str:
+    """Build crisp, factual Chromium DevTools repair prompt for Arm B v6.5 Step-3 Self-Repair.
+
+    Fixes all 3 exact forensic bugs caught in v6.4:
+      1. Exact CSS custom property threshold (> 25, NOT > 60!) matching Gate 1 verbatim.
+      2. Explicit reporting of repeated-line loops (max_consecutive_similar_line_run > 4).
+      3. Accurate interactivity/motion check keyed directly on `not bool(g2.get("motion_or_click_ok"))`.
+    """
+    g1 = vr.get("gate1") or {}
+    g2 = vr.get("gate2") or {}
+    diag = build_compact_visual_repair_receipt(vr)
+    css_cnt = int(g1.get("css_custom_prop_count") or 0)
+    rep_run = int(g1.get("max_consecutive_similar_line_run") or 0)
+    dom_pct = float(g2.get("dominant_color_pct") or 100.0)
+    ent = float(g2.get("canvas_entropy") or 0.0)
+    tdiff = float(g2.get("temporal_l1_diff") or 0.0)
+    cdiff = float(g2.get("interaction_l1_diff") or 0.0)
+    motion_ok = bool(g2.get("motion_or_click_ok"))
+    vis_ctrl = int(g2.get("visible_controls_count") or 0)
+
+    obs_lines: List[str] = []
+    if diag["page_errors"]:
+        obs_lines.append(f"- Uncaught pageerror(s): {json.dumps(diag['page_errors'][:4])}")
+    if diag["console_errors"]:
+        obs_lines.append(f"- Console error(s): {json.dumps(diag['console_errors'][:4])}")
+    if diag["js_syntax_errors"]:
+        obs_lines.append(f"- JS syntax error(s) (with line numbers): {json.dumps(diag['js_syntax_errors'][:4])}")
+    if bool(g1.get("truncated")):
+        obs_lines.append("- Output was truncated before </html>; write a clean complete self-contained HTML5 document ending with </html>.")
+    if css_cnt > V6_5_CSS_VAR_LOOP_LIMIT:
+        obs_lines.append(
+            f"- Gate 1 CSS variable count ({css_cnt}) exceeded limit {V6_5_CSS_VAR_LOOP_LIMIT}; "
+            "consolidate :root custom properties cleanly to <= 20 variables."
+        )
+    if rep_run > V6_5_REPEATED_LINE_RUN_LIMIT:
+        obs_lines.append(
+            f"- Gate 1 detected repeated-line loop (run={rep_run} > {V6_5_REPEATED_LINE_RUN_LIMIT}); "
+            "remove duplicated CSS/JS lines and keep code compact."
+        )
+    if not motion_ok:
+        obs_lines.append(
+            f"- Interactivity/motion check: canvas did not animate or respond to click "
+            f"(temporal_diff={tdiff:.4f}, click_diff={cdiff:.4f}); ensure requestAnimationFrame animates visibly on load "
+            "AND clicking/dragging/controls visibly update canvas state immediately."
+        )
+    if dom_pct >= 85.0 or ent < 1.8:
+        obs_lines.append(
+            f"- Visual richness check: canvas is {dom_pct:.1f}% dominant color (entropy={ent:.3f}); "
+            "draw vivid, high-contrast domain-specific geometry, labels, and active motion immediately on load."
+        )
+    if not bool(g2.get("studio_ui_preserved")) or vis_ctrl < 2:
+        obs_lines.append(
+            f"- Studio UI check: visible_controls={vis_ctrl}, studio_ui_preserved={bool(g2.get('studio_ui_preserved'))}; "
+            "preserve a rich dark-studio control panel with styled interactive controls, title header, and live telemetry."
+        )
+    if bool(g2.get("radial_blob_hack")):
+        obs_lines.append("- Visual check flagged generic radial glow/dots; draw authentic domain-specific shapes, axes, curves, or structures.")
+    if not obs_lines:
+        obs_lines.append(f"- Failed checks: {json.dumps(diag['failed_reasons'][:6])}")
+
+    html_snip = failed_html if len(failed_html) <= 24000 else (failed_html[:15000] + "\n<!-- ... -->\n" + failed_html[-8500:])
+    return (
+        f"Original app request:\n{user_prompt}\n\n"
+        f"Chromium DevTools & Visual Diagnostic (Repair Pass {round_idx}/2):\n"
+        + "\n".join(obs_lines)
+        + "\n\nFix every error above in the complete self-contained HTML5 app below while keeping its full dark-studio design and interactive features. "
+        "Return ONLY the repaired complete HTML document starting with <!DOCTYPE html> and ending with </html>:\n\n"
+        + html_snip
+    )
+
+
+def rank_v6_5_step3_candidate_row(r: Dict[str, Any]) -> Tuple[int, int, int, int, int, int, int, float]:
+    """Strict v6.5 Step-3 draft acceptance ranking prioritizing alive_clean, Gate 1 pass,
+    CSS<=25 & non-truncated, live motion/click response, studio UI preservation, fewer page errors,
+    smaller CSS excess, and canvas entropy."""
+    g1 = r.get("gate1") or {}
+    g2 = r.get("gate2") or {}
+    alive_clean = int(bool(r.get("gate1_and_2_passed")) and (not bool(g2.get("radial_blob_hack"))))
+    g1_ok = int(bool(g1.get("passed")))
+    css_cnt = int(g1.get("css_custom_prop_count") or 0)
+    css_le_25_and_not_trunc = int((css_cnt <= V6_5_CSS_VAR_LOOP_LIMIT) and (not bool(g1.get("truncated"))))
+    motion_ok = int(bool(g2.get("motion_or_click_ok")))
+    studio_ok = int(bool(g2.get("studio_ui_preserved")))
+    neg_page_err = -int(g1.get("playwright_page_errors", 99))
+    neg_css_excess = -max(0, css_cnt - V6_5_CSS_VAR_LOOP_LIMIT)
+    ent = float(g2.get("canvas_entropy") or 0.0)
+    return (alive_clean, g1_ok, css_le_25_and_not_trunc, motion_ok, studio_ok, neg_page_err, neg_css_excess, ent)
