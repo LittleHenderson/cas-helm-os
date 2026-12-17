@@ -46,6 +46,7 @@ _ALLOWED_TOPICS = (
 
 _LOCK = threading.Lock()
 _VALVE = TKSMetaValveController(default_aperture="0.7")
+_VALVE_TICK = 0
 _APPROVAL_STATE: Dict[str, Dict[str, Any]] = {}
 _PROVENANCE_LEDGER: Optional[HMC.ProvenanceMemoryLedger] = None
 
@@ -254,8 +255,10 @@ def decide_owner_approval(
         if card is None:
             return {"ok": False, "error": "APPROVAL_NOT_FOUND", "detail": f"Unknown approval_id: {aid}"}
 
+        global _VALVE_TICK
+        _VALVE_TICK += 1
         allowed, telem = _VALVE.evaluate_reagents(
-            tick=max(1, len(_VALVE.history) + 1),
+            tick=_VALVE_TICK,
             proposal_name=aid,
             essential_reagents=card.get("essential_reagents") or [],
             present_reagents=card.get("present_reagents") or [],
