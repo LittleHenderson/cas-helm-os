@@ -71,10 +71,12 @@ def test_finding2_and_3_anonymous_cannot_save_enumerate_or_read_contexts_or_appr
     sk = AF.forge_apprentice_skill(
         title="Private Owner Apprentice Skill R15",
         summary="Must never leak to anonymous visitors.",
-        teacher_brain="senior_council:test",
-        source_code="def demo(): return 1",
+        artifact_payload="def demo(): return 1",
+        teacher_brain="qwen.qwen3-235b-a22b-2507-v1:0",
+        persist_disk=False,
     )
-    priv_cid = str(sk.get("capsule_id") or "")
+    assert sk.get("ok") is True
+    priv_cid = str((sk.get("capsule") or {}).get("capsule_id") or "")
     assert priv_cid
     r_tree = client.get("/api/fwsp_os/neural_fs/tree")
     assert r_tree.status_code == 200

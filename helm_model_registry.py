@@ -400,6 +400,8 @@ class HELMPluggableModelRegistry:
                 "five_mind_locked": True,
             }
             self._switch_history.append(rec)
+            if len(self._switch_history) > MAX_SWITCH_HISTORY:
+                self._switch_history = self._switch_history[-MAX_SWITCH_HISTORY:]
             return {"ok": True, "switch": rec, "active_model": dict(self._models[mid])}
 
 

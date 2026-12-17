@@ -6254,15 +6254,16 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     # --- Part 4: Full Screen Control / Computer Use Endpoints ---
     @app.get("/api/fwsp_os/computer_use/status")
-    async def api_fwsp_os_computer_use_status():
+    async def api_fwsp_os_computer_use_status(request: Request):
         import asyncio as _aio_cu
         import helm_computer_use_agent as _CU_SRV
         gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
         gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
-        if gw_url and gw_tok:
+        _owner_ok = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
+        if gw_url and gw_tok and _owner_ok:
             try:
                 gw_r = await _aio_cu.to_thread(
-                    _coalesced_owner_gateway_status, "computer_use_status", "computer_use_status", timeout=8.0, ttl=10.0
+                    _coalesced_owner_gateway_status, "computer_use_status", "computer_use_status", timeout=8.0, ttl=10.0, owner_authorized=True
                 )
                 if isinstance(gw_r, dict) and isinstance(gw_r.get("status"), dict):
                     return JSONResponse({"ok": True, "source": "live_gpu", **gw_r["status"]}, headers={"Cache-Control": "no-store"})
@@ -6320,15 +6321,16 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     # --- Part 5: Full-Stack Red Team + Full-Stack Build/Execution Team + Lantern 0.11.0 ---
     @app.get("/api/fwsp_os/teams/status")
-    async def api_fwsp_os_teams_status():
+    async def api_fwsp_os_teams_status(request: Request):
         import asyncio as _aio_tm
         import helm_redteam_and_build_teams as _RTB_SRV
         gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
         gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
-        if gw_url and gw_tok:
+        _owner_ok = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
+        if gw_url and gw_tok and _owner_ok:
             try:
                 gw_r = await _aio_tm.to_thread(
-                    _coalesced_owner_gateway_status, "teams_status", "teams_status", timeout=8.0, ttl=10.0
+                    _coalesced_owner_gateway_status, "teams_status", "teams_status", timeout=8.0, ttl=10.0, owner_authorized=True
                 )
                 if isinstance(gw_r, dict) and isinstance(gw_r.get("status"), dict):
                     return JSONResponse({"ok": True, "source": "live_gpu", **gw_r["status"]}, headers={"Cache-Control": "no-store"})
@@ -6408,15 +6410,16 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     # --- Upgrade 4: Unified Optimal-Choice Orchestrator (RPA + CTT CubeOsc + 108-MoE + Meta-Valve) ---
     @app.get("/api/fwsp_os/orchestrator/status")
-    async def api_fwsp_os_orchestrator_status():
+    async def api_fwsp_os_orchestrator_status(request: Request):
         import asyncio as _aio_o
         import helm_optimal_choice_orchestrator as _OCO_SRV
         gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
         gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
-        if gw_url and gw_tok:
+        _owner_ok = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
+        if gw_url and gw_tok and _owner_ok:
             try:
                 gw_r = await _aio_o.to_thread(
-                    _coalesced_owner_gateway_status, "orchestrator_status", "orchestrator_status", timeout=8.0, ttl=10.0
+                    _coalesced_owner_gateway_status, "orchestrator_status", "orchestrator_status", timeout=8.0, ttl=10.0, owner_authorized=True
                 )
                 if isinstance(gw_r, dict) and isinstance(gw_r.get("status"), dict):
                     return JSONResponse({"ok": True, "source": "live_gpu", **gw_r["status"]}, headers={"Cache-Control": "no-store"})
