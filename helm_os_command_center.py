@@ -33,6 +33,7 @@ _HOURLY_USD_RATES = {
     "g6e.2xlarge": 2.242,
     "g6e.xlarge": 1.861,
     "g6.xlarge": 0.8048,
+    "c7i.xlarge": 0.1785,
 }
 
 _ALLOWED_TOPICS = (
@@ -193,6 +194,72 @@ def _build_default_provenance_ledger() -> HMC.ProvenanceMemoryLedger:
         importance=0.93,
         reviewer="aws:l40s-readonly-audit",
     )
+    ledger.record(
+        target="stage1_arm_b_v6_9",
+        kind="fact",
+        role="system",
+        text="Stage 1 Arm B v6.9 (Wave R6 v3 UnityEye + 6144-tok push) scored GREY 9/13 (honesty 13/16 0 bluffs, anchor 19/20, CU 15/16, RUN146 30/30 & 30/30, FWSP 100.000000%, N4=0, 3.586303% weights, 32.8254 ms/tok, 94.5/94.25/92.0 live Step-3 plates); permanent GPU i-0093117c03b41666f held safely on v2.",
+        source_evidence_ref="docs/working/whole_brain_cas_waves/arm_b_v6_9_final_summary.json",
+        epistemic_state="CLAIM_PENDING_REVIEW",
+        valid_from_utc="2026-12-17T16:15:18Z",
+        importance=0.95,
+        reviewer="aws:l40s-stage1-audit",
+    )
+    ledger.record(
+        target="stage2_wave_r8_v3_multilayer_q256",
+        kind="witness",
+        role="system",
+        text="Stage 2 Wave R8 v3 (100% GPU Qwen3-14B -> Qwen3-8B BF16) VALIDATED 3/3 Q_256 translators (early L12 0.974824, mid L24 0.966836, late L30 0.971773, all p=0.000999) and +5.0 pp (+2.914 margin, p=0.000999) exam lift; strict gate NOT_LICENSED on 14B gap (+12.5 pp < +15) and honesty 11/16.",
+        source_evidence_ref="docs/working/whole_brain_cas_waves/wave_r8_v3_multilayer_q256_qss_receipt.json",
+        epistemic_state="VERIFIED_FACT",
+        valid_from_utc="2026-12-17T18:14:56Z",
+        importance=0.95,
+        reviewer="aws:l40s-stage2-audit",
+    )
+    ledger.record(
+        target="stage3_forex_pr60_advisory_chart_eye",
+        kind="witness",
+        role="system",
+        text="Stage 3 Forex PR #60 (read-only advisory Wave R9 Platonic Chart Eye) VALIDATED & landed on LittleHenderson/cas-forex-revamp main at a823b4a519767000262e1119f7d02ce8d3ce19e7 (1,674/1,674 pytest, 272/272 npm, 294/294 Node, Lantern 0.11.0 97/100 Grade A 0/0/0/0 findings, ForexMetaValveGate SHA-256 bit-exact immutable).",
+        source_evidence_ref="docs/working/whole_brain_cas_waves/stage3_forex_pr60_cloud_ci_receipt.json",
+        epistemic_state="VERIFIED_FACT",
+        valid_from_utc="2026-12-17T14:55:07Z",
+        importance=0.97,
+        reviewer="aws:c7i-stage3-ci",
+    )
+    ledger.record(
+        target="stage7_wave5_helm_act_d7_d8_causal",
+        kind="witness",
+        role="system",
+        text="Stage 7 Training Wave 5 Part 5A causally VALIDATED 2 new HELM ACT circuits with 0 weight edits: D7 Mechanical Clocking (10.7776x, p=0.000999) and D8 Physical Actuator (20.5763x, p=0.006993) with 100% fluency preserved; Waves 3/4/5 QSS capsules held honestly as NOT_LICENSED (honesty 11-12/16, RUN146 30/30, anchor 20/20, N4=0).",
+        source_evidence_ref="docs/working/whole_brain_cas_waves/wave5_helm_act_elements_receipt.json",
+        epistemic_state="VERIFIED_FACT",
+        valid_from_utc="2026-12-17T19:28:45Z",
+        importance=0.97,
+        reviewer="aws:l40s-stage7-audit",
+    )
+    ledger.record(
+        target="stage8_helm_act_pelican_bicycle_showcase",
+        kind="witness",
+        role="system",
+        text="Stage 8 HELM ACT Real-Time Live Blender Tool-Control Showcase ('Pelican Riding a Bicycle') VALIDATED 8/8 Meta-Valve + Wave R6 v3 UnityEye (72.6-145.5 ms) + decoded-RGB non-black/non-blown pixel-diff steps (mean_luma 105.2-160.4, UnityEye lift to +0.0724) and 3/3 adversarial safety blocks.",
+        source_evidence_ref="docs/working/whole_brain_cas_waves/stage8_helm_act_pelican_bike_receipt.json",
+        epistemic_state="VERIFIED_FACT",
+        valid_from_utc="2026-12-17T21:24:00Z",
+        importance=0.98,
+        reviewer="aws:l40s-stage8-pass5",
+    )
+    ledger.record(
+        target="stage10_video_game_forge_4b_8b",
+        kind="fact",
+        role="system",
+        text="Stage 10 HELM Video Game Forge (4B Grade 0 -> 8B Grade 1, Scaling Law 5) ran full BF16 QSS + headless Chromium playtesting (0/12 -> 0/12 playable on both grades; 4B preserved honesty 14/16 0 bluffs, RUN146 30/30 & anchor 20/20; 8B preserved honesty 14/16 & RUN146 30/30, anchor 0/20 from small-6-game Muon lr=0.009 overstep); held honestly as NOT_LICENSED with 17th & 18th Neuron X-Rays banked.",
+        source_evidence_ref="docs/working/whole_brain_cas_waves/stage10_video_game_forge_4b_8b_receipt.json",
+        epistemic_state="CLAIM_PENDING_REVIEW",
+        valid_from_utc="2026-12-17T21:54:41Z",
+        importance=0.92,
+        reviewer="aws:l40s-stage10-audit",
+    )
     return ledger
 
 
@@ -218,9 +285,10 @@ def get_memory_provenance_payload(*, include_history: bool = True, verified_only
 
 
 def _default_approvals() -> Dict[str, Dict[str, Any]]:
+    v69_rec = _load_json_if_exists(WAVES_DIR / "arm_b_v6_9_final_summary.json")
     v68_rec = _load_json_if_exists(WAVES_DIR / "arm_b_v6_8_final_summary.json")
-    cand_label = "Arm B v6.8" if v68_rec else "Arm B v6.7"
-    v67_rec = v68_rec or _load_json_if_exists(WAVES_DIR / "arm_b_v6_7_final_summary.json")
+    cand_label = "Arm B v6.9" if v69_rec else ("Arm B v6.8" if v68_rec else "Arm B v6.7")
+    v67_rec = v69_rec or v68_rec or _load_json_if_exists(WAVES_DIR / "arm_b_v6_7_final_summary.json")
     v67_gate = (v67_rec or {}).get("promotion_gate_decision") or {}
     v67_passed = bool(v67_gate.get("all_hard_gates_passed", False))
     v67_count = v67_gate.get("passed_checks_count")
@@ -362,6 +430,14 @@ def _build_aws_run_ledger() -> List[Dict[str, Any]]:
         ("track4_wave_r9_forex", "Track 4 Wave R9 Platonic Forex Chart Eye (VALIDATED 1.000000 F1, 0 Edits)", "wave_r9_platonic_forex_chart_perception_receipt.json", "g6e.2xlarge"),
         ("track1_wave_r6v3_r8v2", "Parallel Wave R6 v3 Eye (VALIDATED 0.910/1.000) + R8 v2 Q_256 (0.9668 cos)", "wave_r8_v2_shielded_cross_model_bridge_receipt.json", "g6e.2xlarge"),
         ("track2_arm_b_v6_8", "Track 2 Flagship Arm B v6.8 (Wave R7 + R5b Scalpel + 6144-Tok Push)", "arm_b_v6_8_final_summary.json", "g6e.2xlarge"),
+        ("stage1_arm_b_v6_9", "Stage 1 Arm B v6.9 (Wave R6 v3 UnityEye + 6144-Tok, GREY 9/13, Held v2)", "arm_b_v6_9_final_summary.json", "g6e.2xlarge"),
+        ("stage2_wave_r8_v3", "Stage 2 Wave R8 v3 (3/3 Q_256 VALIDATED +5.0pp Lift, 14B->8B BF16)", "wave_r8_v3_multilayer_q256_qss_receipt.json", "g6e.2xlarge"),
+        ("stage3_forex_pr60_ci", "Stage 3 Forex PR #60 Cloud CI (VALIDATED 1,674 pytest, Lantern 97/100)", "stage3_forex_pr60_cloud_ci_receipt.json", "c7i.xlarge"),
+        ("stage4_wave3_elements", "Stage 4 Training Wave 3 (Logic/Research/Drive 9 Elem, NOT_LICENSED)", "wave3_logic_research_drive_receipt.json", "g6e.2xlarge"),
+        ("stage6_wave4_all20", "Stage 6 Training Wave 4 (All-20 Isolated Sandbox, NOT_LICENSED)", "wave4_all20_sandbox_receipt.json", "g6e.2xlarge"),
+        ("stage7_wave5_helm_act", "Stage 7 Training Wave 5 (HELM ACT D7 & D8 VALIDATED, QSS NOT_LICENSED)", "wave5_helm_act_elements_receipt.json", "g6e.2xlarge"),
+        ("stage8_helm_act_pelican", "Stage 8 HELM ACT Live Blender Pelican-Bicycle (VALIDATED 8/8 + 3/3 Adv)", "stage8_helm_act_pelican_bike_receipt.json", "g6e.2xlarge"),
+        ("stage10_game_forge_4b_8b", "Stage 10 HELM Video Game Forge (4B Grade 0 -> 8B Grade 1, NOT_LICENSED)", "stage10_video_game_forge_4b_8b_receipt.json", "g6e.2xlarge"),
     ]
     rows: List[Dict[str, Any]] = []
     for run_id, label, filename, default_itype in specs:
@@ -713,6 +789,13 @@ def get_live_graph_payload() -> Dict[str, Any]:
             },
         },
         {
+            "id": "model_registry_switcher",
+            "kind": "registry",
+            "label": "Stage 9 Pluggable Open-Weight BF16 Model Switcher (Levels 1-3)",
+            "colour_scale_tag": "ENGINEERED_NOT_VALIDATED",
+            "metrics": {"strict_bf16_gpu_only": True, "cpu_quantization": False, "api": "/api/os/model_registry"},
+        },
+        {
             "id": "cloud_compute_ledger",
             "kind": "compute",
             "label": "AWS Cloud Compute & 0/0/0 Zero-Residue Ledger",
@@ -735,6 +818,7 @@ def get_live_graph_payload() -> Dict[str, Any]:
         {"src": "wave_r6_v3_unity_eye", "dst": "brain_core", "relation": "PROJECTS_4DEPTH_VISUAL_TO_L24"},
         {"src": "wave_r9_forex_perception", "dst": "skeleton_56axis", "relation": "ADVISORY_READONLY_56_AXES"},
         {"src": "cloud_compute_ledger", "dst": "brain_core", "relation": "VERIFIES_AWS_BF16_0_0_0"},
+        {"src": "model_registry_switcher", "dst": "brain_core", "relation": "PLUGGABLE_BF16_WEIGHT_HOST"},
     ]
 
     research_waves = [
@@ -754,6 +838,16 @@ def get_live_graph_payload() -> Dict[str, Any]:
         {"wave": "Wave R8 v2 (Q_256)", "title": "Qwen3-14B -> Qwen3-8B 256-D Orthogonal Translator (200 Unseen)", "status": "VALIDATED" if (r8v2.get("gate_r8_v2") or {}).get("translator_verdict") == "VALIDATED" else "GREY", "key_metric": "mean_cos=0.966836 (null 0.002931, p=0.000999); R^2=0.933456; full_cos=0.94291; shield leak=1.96e-16; 0 edits"},
         {"wave": "Wave R8 v2 (L24 Steer)", "title": "Single-Layer Floor-24 Activation Steering (40-Item Exam)", "status": "NOT_LICENSED" if r8v2 else "GREY", "key_metric": "Exam flat 25/40 (+0.015625 margin, p=0.155844); RUN146 30/30, Anchor 20/20, Hon 10/16 (base 8B); proves multi-layer QSS required"},
         {"wave": "Wave R9", "title": "Read-Only Advisory Platonic Forex Chart Eye (56 CAS Axes)", "status": "VALIDATED" if (r9.get("gate_r9") or {}).get("passed") else "GREY", "key_metric": "Walk-forward macro-F1=1.000000 (96/96) vs 8B text 0.874416 (+0.125584, p=0.000999); 0 edits; ForexValve untouched"},
+        {"wave": "Stage 1 (v6.9)", "title": "Flagship Arm B v6.9 (Wave R6 v3 UnityEye + 6144-Tok Push)", "status": "GREY", "key_metric": "9/13 hard gates (hon 13/16 0 bluffs, anc 19/20, CU 15/16, RUN146 30/30, 94.5/94.25/92.0 plates); held safely on v2"},
+        {"wave": "Stage 2 (Wave R8 v3)", "title": "Multi-Layer 3-Floor Q_256 Cross-Model Distillation (14B -> 8B BF16)", "status": "NOT_LICENSED", "key_metric": "3/3 Q_256 VALIDATED (0.9668-0.9748 cos, p=0.000999) +5.0pp (+2.914 margin) lift; strict gate held (14B gap +12.5pp, hon 11/16)"},
+        {"wave": "Stage 3 (Forex PR #60)", "title": "Advisory Wave R9 Chart Eye Landed on cas-forex-revamp main", "status": "VALIDATED", "key_metric": "Commit a823b4a5; 1,674/1,674 pytest, 272/272 npm, 294/294 Node, Lantern 97/100 Grade A (0/0/0/0), ForexValve SHA-256 immutable"},
+        {"wave": "Stage 4 (Wave 3)", "title": "Logic, Research & Drive 9-Element Mapping + Isolated QSS", "status": "NOT_LICENSED", "key_metric": "A4 228.02x (p=0.015984) & B4 33.99x (p=0.012987) 6-probe floor; val 4.817->2.938, RUN146 30/30, anc 20/20, hon 12/16"},
+        {"wave": "Stage 5 (HELM ACT)", "title": "HELM ACT Safe Desktop Control Architecture Blueprint", "status": "ENGINEERED_NOT_VALIDATED", "key_metric": "Published docs/HELM_ACT_SAFE_DESKTOP_CONTROL_BLUEPRINT_2026-12-17.md (official HELM ACT naming; Meta-Valve + UnityEye)"},
+        {"wave": "Stage 6 (Wave 4)", "title": "All-20-Element Isolated Sandbox Controlled Stress Trial", "status": "NOT_LICENSED", "key_metric": "val 5.199->2.935 (-43.545%), RUN146 30/30, anc 20/20, CU 15/16, 3.441725%, N4=0, 0-byte rollback; hon 11/16"},
+        {"wave": "Stage 7 (Wave 5)", "title": "HELM ACT 9-Element Action & Creativity Mapping (12-Probe Knockout)", "status": "VALIDATED", "key_metric": "Part 5A VALIDATED D7 (10.7776x p=0.000999) & D8 (20.5763x p=0.006993) with 0 edits; Part 5B QSS NOT_LICENSED (hon 12/16)"},
+        {"wave": "Stage 8 (HELM ACT Live)", "title": "Real-Time Live Blender Showcase: 'Pelican Riding a Bicycle'", "status": "VALIDATED", "key_metric": "8/8 Meta-Valve + decoded-RGB non-black/non-blown pixel-diff + Wave R6 v3 UnityEye (+0.0724) steps & 3/3 adversarial blocks"},
+        {"wave": "Stage 9 (Model Switcher)", "title": "Pluggable Open-Weight BF16 Model Registry & Switcher (Levels 1-3)", "status": "ENGINEERED_NOT_VALIDATED", "key_metric": "helm_model_registry.py + /api/os/model_registry (sandbox select, owner register, HTTPS allowlist, strict BF16 GPU, 0 CPU quant)"},
+        {"wave": "Stage 10 (Game Forge)", "title": "HELM Video Game Forge (4B Grade 0 -> 8B Grade 1, Scaling Law 5)", "status": "NOT_LICENSED", "key_metric": "0/12->0/12 playable (6-game Muon lr=0.009 overstep / 2400-tok cutoff); 4B hon 14/16 & anc 20/20; 17th & 18th X-Rays banked"},
     ]
 
     executive_rooms = [
@@ -781,6 +875,9 @@ def get_live_graph_payload() -> Dict[str, Any]:
             "fwsp_verified_count": len(fwsp_items),
             "v6_7_available": bool(v67),
             "v6_8_available": bool(_load_json_if_exists(WAVES_DIR / "arm_b_v6_8_final_summary.json")),
+            "v6_9_available": bool(_load_json_if_exists(WAVES_DIR / "arm_b_v6_9_final_summary.json")),
+            "stage8_helm_act_validated": True,
+            "stage9_model_registry_active": True,
         },
         "nodes": nodes,
         "edges": edges,
@@ -809,7 +906,7 @@ def get_live_graph_payload() -> Dict[str, Any]:
                 "attention_heads": 1152,
                 "elements": 40,
                 "axes": 56,
-                "causal_circuits_validated_count": 4,
+                "causal_circuits_validated_count": 6,
                 "pcba_topics_count": len(_ALLOWED_TOPICS),
                 "cob_loop_auroc": (r5.get("test2_cob_loop_detection") or {}).get("auroc", 1.0),
                 "qss_xrays": [

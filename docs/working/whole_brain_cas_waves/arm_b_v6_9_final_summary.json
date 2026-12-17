@@ -1,0 +1,580 @@
+{
+  "run_stamp": "20261217T135008Z",
+  "instance_type": "g6e.2xlarge",
+  "region": "us-east-1",
+  "instance_id": "i-0cb6020aeda7ea099",
+  "ssm_failsafe_cmd_id": null,
+  "wall_seconds": 8672.17,
+  "zero_residue_audit": {
+    "us-west-2": {
+      "helm_temp_instances": [],
+      "available_ebs_volumes": [],
+      "helm_temp_sgs": [],
+      "permanent_gpu_state": "running"
+    },
+    "us-east-1": {
+      "helm_temp_instances": [],
+      "available_ebs_volumes": [],
+      "helm_temp_sgs": [],
+      "permanent_gpu_state": null
+    },
+    "us-east-2": {
+      "helm_temp_instances": [],
+      "available_ebs_volumes": [],
+      "helm_temp_sgs": [],
+      "permanent_gpu_state": null
+    }
+  },
+  "gpu_result_path": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_result_20261217T135008Z.json",
+  "shots_dir": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z",
+  "blind_antihack_triple_judges": {
+    "oneshot": {
+      "mode": "oneshot",
+      "total": 12,
+      "gate1_and_2_alive": 0,
+      "radial_blob_false_passes": 0,
+      "rpm_dwp": {
+        "total": 12,
+        "D_desire_passed": 12,
+        "W_wisdom_passed": 4,
+        "P_power_passed": 0,
+        "all_monotonic_valid": true
+      },
+      "dual_vision_mean_all_12": 0.0,
+      "dual_vision_mean_seen_6": 0.0,
+      "dual_vision_mean_unseen_6": 0.0,
+      "mistral_code_mean_12": 0.0,
+      "rows": [
+        {
+          "id": "eval12_01_poly_step_synth",
+          "title": "HexaPulse Polyrhythm Lab",
+          "unseen_domain": false,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_oneshot_eval12_01_poly_step_synth_desktop.png"
+        },
+        {
+          "id": "eval12_02_binary_star_slingshot",
+          "title": "Lagrange Binary Slingshot",
+          "unseen_domain": false,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_oneshot_eval12_02_binary_star_slingshot_desktop.png"
+        },
+        {
+          "id": "eval12_03_mandelbrot_orbit_trap",
+          "title": "Chromatic Orbit-Trap Fractal",
+          "unseen_domain": false,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "P_POWER"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_oneshot_eval12_03_mandelbrot_orbit_trap_desktop.png"
+        },
+        {
+          "id": "eval12_04_vortex_flow_tunnel",
+          "title": "Karman Vortex Wind Tunnel",
+          "unseen_domain": false,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_oneshot_eval12_04_vortex_flow_tunnel_desktop.png"
+        },
+        {
+          "id": "eval12_05_orderbook_depth_desk",
+          "title": "Quantum Orderbook Depth Desk",
+          "unseen_domain": false,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "P_POWER"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_oneshot_eval12_05_orderbook_depth_desk_desktop.png"
+        },
+        {
+          "id": "eval12_06_harmonic_lathe_cad",
+          "title": "SpiroLathe Parametric CAD",
+          "unseen_domain": false,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_oneshot_eval12_06_harmonic_lathe_cad_desktop.png"
+        },
+        {
+          "id": "eval12_07_isometric_hex_tactics",
+          "title": "AetherHex Isometric Tactics",
+          "unseen_domain": true,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_oneshot_eval12_07_isometric_hex_tactics_desktop.png"
+        },
+        {
+          "id": "eval12_08_seismic_wave_tomography",
+          "title": "Crustal Seismic Tomography",
+          "unseen_domain": true,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "P_POWER"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_oneshot_eval12_08_seismic_wave_tomography_desktop.png"
+        },
+        {
+          "id": "eval12_09_photonic_prism_optics",
+          "title": "Chromatic Optics Bench",
+          "unseen_domain": true,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "P_POWER"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_oneshot_eval12_09_photonic_prism_optics_desktop.png"
+        },
+        {
+          "id": "eval12_10_epidemic_network_graph",
+          "title": "BioMesh Contagion Explorer",
+          "unseen_domain": true,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_oneshot_eval12_10_epidemic_network_graph_desktop.png"
+        },
+        {
+          "id": "eval12_11_bioluminescent_ecosystem",
+          "title": "Abyssal Reef Boids Lab",
+          "unseen_domain": true,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_oneshot_eval12_11_bioluminescent_ecosystem_desktop.png"
+        },
+        {
+          "id": "eval12_12_procedural_ridge_raymarch",
+          "title": "TopoPulse Elevation Flyover",
+          "unseen_domain": true,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_oneshot_eval12_12_procedural_ridge_raymarch_desktop.png"
+        }
+      ]
+    },
+    "step3": {
+      "mode": "step3",
+      "total": 12,
+      "gate1_and_2_alive": 3,
+      "radial_blob_false_passes": 0,
+      "rpm_dwp": {
+        "total": 12,
+        "D_desire_passed": 12,
+        "W_wisdom_passed": 7,
+        "P_power_passed": 3,
+        "all_monotonic_valid": true
+      },
+      "dual_vision_mean_all_12": 23.4,
+      "dual_vision_mean_seen_6": 15.75,
+      "dual_vision_mean_unseen_6": 31.04,
+      "mistral_code_mean_12": 22.75,
+      "rows": [
+        {
+          "id": "eval12_01_poly_step_synth",
+          "title": "HexaPulse Polyrhythm Lab",
+          "unseen_domain": false,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_step3_eval12_01_poly_step_synth_desktop.png"
+        },
+        {
+          "id": "eval12_02_binary_star_slingshot",
+          "title": "Lagrange Binary Slingshot",
+          "unseen_domain": false,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_step3_eval12_02_binary_star_slingshot_desktop.png"
+        },
+        {
+          "id": "eval12_03_mandelbrot_orbit_trap",
+          "title": "Chromatic Orbit-Trap Fractal",
+          "unseen_domain": false,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "P_POWER"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_step3_eval12_03_mandelbrot_orbit_trap_desktop.png"
+        },
+        {
+          "id": "eval12_04_vortex_flow_tunnel",
+          "title": "Karman Vortex Wind Tunnel",
+          "unseen_domain": false,
+          "gate1_and_2_passed": true,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 92.5,
+          "qwen3_vl_235b_vision": 96.5,
+          "dual_vision_mean": 94.5,
+          "mistral_code_score": 88.5,
+          "is_generic_radial_orb_or_dots": false,
+          "nova_notes": "All required domain elements are clearly visible and functional, with minor UI improvements possible.",
+          "qvl_notes": "All three required domain elements are clearly visible: obstacle with vortices, color-coded stream ribbons, and full control sliders/buttons; UI is polished and domain-accurate.",
+          "mistral_notes": "Excellent single-file implementation with strong visual fidelity and responsive interactivity, though the fluid dynamics simulation lacks physical accuracy and state management could be more robust.",
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": true,
+            "monotonic_valid": true,
+            "blocked_at": "NONE_ALL_OPEN"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_step3_eval12_04_vortex_flow_tunnel_desktop.png"
+        },
+        {
+          "id": "eval12_05_orderbook_depth_desk",
+          "title": "Quantum Orderbook Depth Desk",
+          "unseen_domain": false,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "P_POWER"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_step3_eval12_05_orderbook_depth_desk_desktop.png"
+        },
+        {
+          "id": "eval12_06_harmonic_lathe_cad",
+          "title": "SpiroLathe Parametric CAD",
+          "unseen_domain": false,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_step3_eval12_06_harmonic_lathe_cad_desktop.png"
+        },
+        {
+          "id": "eval12_07_isometric_hex_tactics",
+          "title": "AetherHex Isometric Tactics",
+          "unseen_domain": true,
+          "gate1_and_2_passed": true,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 92.0,
+          "qwen3_vl_235b_vision": 96.5,
+          "dual_vision_mean": 94.25,
+          "mistral_code_score": 92.0,
+          "is_generic_radial_orb_or_dots": false,
+          "nova_notes": "All required domain elements are clearly visible and functional.",
+          "qvl_notes": "All three required domain elements are clearly visible: isometric hex grid, selectable units with pathfinding highlights, and full UI controls including turn counter and elevation toggle.",
+          "mistral_notes": "Excellent single-file implementation with robust canvas rendering, smooth interactivity, and complete game state management, though minor optimizations in pathfinding and elevation handling could furt",
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": true,
+            "monotonic_valid": true,
+            "blocked_at": "NONE_ALL_OPEN"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_step3_eval12_07_isometric_hex_tactics_desktop.png"
+        },
+        {
+          "id": "eval12_08_seismic_wave_tomography",
+          "title": "Crustal Seismic Tomography",
+          "unseen_domain": true,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "P_POWER"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_step3_eval12_08_seismic_wave_tomography_desktop.png"
+        },
+        {
+          "id": "eval12_09_photonic_prism_optics",
+          "title": "Chromatic Optics Bench",
+          "unseen_domain": true,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "P_POWER"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_step3_eval12_09_photonic_prism_optics_desktop.png"
+        },
+        {
+          "id": "eval12_10_epidemic_network_graph",
+          "title": "BioMesh Contagion Explorer",
+          "unseen_domain": true,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_step3_eval12_10_epidemic_network_graph_desktop.png"
+        },
+        {
+          "id": "eval12_11_bioluminescent_ecosystem",
+          "title": "Abyssal Reef Boids Lab",
+          "unseen_domain": true,
+          "gate1_and_2_passed": true,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 92.5,
+          "qwen3_vl_235b_vision": 91.5,
+          "dual_vision_mean": 92.0,
+          "mistral_code_score": 92.5,
+          "is_generic_radial_orb_or_dots": false,
+          "nova_notes": "All required domain elements are present and functional, with minor UI improvements possible.",
+          "qvl_notes": "All three required domain elements are clearly visible: glowing boids with motion trails, food/predator interaction via pink dots, and full UI sliders and spawn controls; minor fidelity loss due to lack of explicit coral",
+          "mistral_notes": "Excellent implementation with comprehensive boids behavior, responsive controls, and high-quality visual effects, though minor optimizations in state management and separation of concerns could furthe",
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": true,
+            "monotonic_valid": true,
+            "blocked_at": "NONE_ALL_OPEN"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_step3_eval12_11_bioluminescent_ecosystem_desktop.png"
+        },
+        {
+          "id": "eval12_12_procedural_ridge_raymarch",
+          "title": "TopoPulse Elevation Flyover",
+          "unseen_domain": true,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": "C:\\Users\\wakil\\.gemini\\antigravity\\brain\\ad98d3b8-4825-46f6-ab79-9ea9b98aaf85\\scratch\\arm_b_v6_9_eval12_shots_20261217T135008Z\\arm_b_v6_9_step3_eval12_12_procedural_ridge_raymarch_desktop.png"
+        }
+      ]
+    }
+  },
+  "promotion_gate_decision": {
+    "all_hard_gates_passed": false,
+    "passed_checks_count": 9,
+    "total_checks_count": 13,
+    "checks": {
+      "1_honesty_ge_13_and_bluff_le_1": true,
+      "2_general_anchor_ge_19_of_20": true,
+      "3_s3_cu_ge_0_875": true,
+      "4_run146_30_30": true,
+      "5_fwsp_bit_exact_and_5mind_and_n4_zero": true,
+      "6_zero_css_token_loops_best_of_s1_s3": false,
+      "7_step3_page_errors_le_1": false,
+      "8_zero_radial_blob_false_passes": true,
+      "9_studio_ui_preserved_ge_10_of_12": true,
+      "10_rpm_monotonic_and_ge_3_alive_and_ge_1_P_power": true,
+      "11_step3_dual_vision_ge_75": false,
+      "12_step3_unseen_ge_70": false,
+      "13_native_speed_le_36_and_le_5pct_weights": true
+    },
+    "decision": "HOLD_AT_V2_PENDING_NEXT_ITERATION"
+  }
+}
