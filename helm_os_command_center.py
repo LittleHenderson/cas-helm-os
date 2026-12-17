@@ -438,7 +438,7 @@ def get_pcba_ccdl_text(topic_id: str) -> Dict[str, Any]:
 def get_connections_status() -> Dict[str, Any]:
     contract_audit = HOC.audit_all_contract_fixtures()
     has_boto3 = importlib.util.find_spec("boto3") is not None
-    gpu_url = str(os.environ.get("HELM_OPT1_GPU_URL") or os.environ.get("HELM_GPU_URL") or "").strip()
+    gpu_url = str(os.environ.get("HELM_OPT1_GPU_GATEWAY_URL") or os.environ.get("HELM_OPT1_GPU_URL") or os.environ.get("HELM_GPU_URL") or "").strip()
     s3_bucket = str(os.environ.get("HELM_OPT1_S3_BUCKET") or "").strip()
     github_head = (REPO_ROOT / ".git" / "HEAD").is_file()
     xray_dir_ok = (REPO_ROOT / "docs" / "working" / "neuron_xray_receipts").is_dir()

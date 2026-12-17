@@ -19,6 +19,10 @@
     liveGraph: null,
     pcba: null,
     pcbaTopic: 'T1_APP_STUDIO_CLEAN',
+    liveTraceTopic: null,
+    liveTracePrompt: '',
+    liveTraceStatus: '',
+    liveTraceBusy: false,
     ccdlCache: {},
     costLedger: null,
     connections: null,
@@ -556,7 +560,8 @@
       body.appendChild(el('div', 'hcc-card', 'Wave R5 PCBA Schematic receipt is loading or unavailable.'));
       return;
     }
-    const topic = pcba.active_topic || {};
+    const isLiveView = Boolean(state.liveTraceTopic);
+    const topic = isLiveView ? state.liveTraceTopic : (pcba.active_topic || {});
     const gate = pcba.gate_r5 || {};
     const cob = pcba.test2_cob_loop_detection || {};
     const lac = pcba.test3_cmb_lacunarity_vs_chromium || {};
@@ -576,15 +581,78 @@
     const pillRow = el('div', 'hcc-topic-row');
     (pcba.topics || []).forEach(function (t) {
       const lbl = t.topic_id.replace(/^T\d+_/, '') + ' (' + t.knockout_ratio_vs_random + '\u00d7)';
-      const p = el('button', 'hcc-topic-pill' + (t.topic_id === topic.topic_id ? ' active' : ''), lbl);
+      const p = el('button', 'hcc-topic-pill' + (!isLiveView && t.topic_id === topic.topic_id ? ' active' : ''), lbl);
       p.type = 'button';
       p.addEventListener('click', function () {
+        state.liveTraceTopic = null;
+        state.liveTraceStatus = '';
         state.pcbaTopic = t.topic_id;
         loadPcbaTopic(t.topic_id);
       });
       pillRow.appendChild(p);
     });
     headCard.appendChild(pillRow);
+
+    // Track 3: Real-Time Read-Only BF16 Live Prompt Circuit Tracer (0 permanent edits, Wave R7 1.747x basis!)
+    const traceRow = el('div', 'hcc-live-trace-row');
+    const traceInput = el('input', 'hcc-live-trace-input');
+    traceInput.type = 'text';
+    traceInput.maxLength = 600;
+    traceInput.placeholder = 'Trace any prompt live across all 36 BF16 floors (0 weight edits, Wave R7 basis)...';
+    traceInput.value = state.liveTracePrompt || '';
+    traceInput.addEventListener('input', function () { state.liveTracePrompt = traceInput.value; });
+
+    const traceBtn = el('button', 'hcc-btn primary', state.liveTraceBusy ? 'Tracing on BF16 GPU...' : 'Trace Live on BF16 GPU');
+    traceBtn.type = 'button';
+    traceBtn.disabled = Boolean(state.liveTraceBusy);
+
+    async function runLiveTrace() {
+      const pTxt = String(traceInput.value || '').trim();
+      if (!pTxt || state.liveTraceBusy) return;
+      state.liveTraceBusy = true;
+      state.liveTracePrompt = pTxt;
+      state.liveTraceStatus = 'Running strictly read-only single forward pass on permanent 24/7 BF16 GPU (0 weight edits)...';
+      renderRoom();
+      try {
+        const resp = await fetch('/api/os/trace_topic_circuit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: pTxt }),
+        });
+        const data = await resp.json();
+        if (resp.ok && data && data.ok && data.topic) {
+          state.liveTraceTopic = data.topic;
+          state.ccdlCache[data.topic.topic_id] = data.topic.ccdl_text || '';
+          state.selectedPcbaNote = 'Live BF16 trace complete in ' + String(data.topic.trace_elapsed_ms) + ' ms (0 permanent weight edits, Wave R7 basis). Click any transistor, diff-amp, wire, or CMB cell!';
+          state.liveTraceStatus = 'LIVE BF16 TRACE OK (' + String(data.topic.trace_elapsed_ms) + ' ms · 0 edits · Wave R7 40-Element basis)';
+        } else {
+          state.liveTraceStatus = 'Live GPU unavailable: ' + String((data && data.error) || ('HTTP ' + resp.status));
+        }
+      } catch (err) {
+        state.liveTraceStatus = 'Live GPU error: ' + String(err.message || err);
+      } finally {
+        state.liveTraceBusy = false;
+        renderRoom();
+      }
+    }
+    traceBtn.addEventListener('click', runLiveTrace);
+    traceInput.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') runLiveTrace(); });
+    traceRow.appendChild(traceInput);
+    traceRow.appendChild(traceBtn);
+    if (isLiveView) {
+      const backBtn = el('button', 'hcc-btn', 'Back to Saved Wave R5');
+      backBtn.type = 'button';
+      backBtn.addEventListener('click', function () {
+        state.liveTraceTopic = null;
+        state.liveTraceStatus = '';
+        renderRoom();
+      });
+      traceRow.appendChild(backBtn);
+    }
+    headCard.appendChild(traceRow);
+    if (state.liveTraceStatus) {
+      headCard.appendChild(el('div', 'hcc-live-trace-status', state.liveTraceStatus));
+    }
 
     const ko = topic.knockout_proof || {};
     headCard.appendChild(el(
@@ -624,7 +692,7 @@
       ccdlWrap.style.display = 'block';
       ccdlPre.textContent = 'Loading CCDL netlist...';
       try {
-        let txt = state.ccdlCache[topic.topic_id];
+        let txt = topic.ccdl_text || state.ccdlCache[topic.topic_id];
         if (!txt) {
           const res = await fetchJson('/api/os/pcba_schematic/ccdl/' + encodeURIComponent(topic.topic_id));
           txt = res.ccdl_text || 'CCDL unavailable.';

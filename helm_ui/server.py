@@ -5151,6 +5151,56 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         status = 200 if res.get("ok") else 404
         return JSONResponse(res, status_code=status, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
+    @app.post("/api/os/trace_topic_circuit")
+    async def api_os_trace_topic_circuit(request: Request):
+        """Track 3: Live Real-Time Read-Only Topic Circuit Tracer & 40-Cell CMB Lacunarity via Permanent 24/7 BF16 GPU."""
+        import asyncio as _aio_tr
+        try:
+            body = await request.json()
+        except Exception as _exc:
+            _ = type(_exc).__name__
+            body = {}
+        prompt_txt = " ".join(str((body or {}).get("prompt") or "").strip().split())[:600]
+        title_txt = str((body or {}).get("topic_title") or "").strip()[:80]
+        if not prompt_txt:
+            return JSONResponse(
+                {"ok": False, "live_traced": False, "error": "Enter a prompt to trace live on HELM's BF16 GPU."},
+                status_code=400, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+            )
+        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
+        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+        if not (gw_url and gw_tok):
+            return JSONResponse(
+                {
+                    "ok": False, "live_traced": False, "permanent_weight_edits": 0,
+                    "error": "Permanent 24/7 BF16 GPU gateway is not configured in this environment (strictly fail-honest, 0 fabricated traces).",
+                },
+                status_code=503, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+            )
+        try:
+            gw_r = await _aio_tr.to_thread(
+                _get_opt1_orch()._post_json,
+                f"{gw_url}/vault_action",
+                gw_tok,
+                {"action": "trace_topic_circuit", "prompt": prompt_txt, "topic_title": title_txt},
+                timeout=35.0,
+            )
+            if isinstance(gw_r, dict) and gw_r.get("ok") and isinstance(gw_r.get("topic"), dict):
+                return JSONResponse(
+                    {"source": "live_permanent_bf16_gpu", **gw_r},
+                    headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+                )
+            err_msg = str((gw_r or {}).get("error") or "Live BF16 GPU tracer returned an unavailable response.")
+            return JSONResponse(
+                {"ok": False, "live_traced": False, "permanent_weight_edits": 0, "error": err_msg},
+                status_code=503, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+            )
+        except Exception as _exc:
+            return JSONResponse(
+                {"ok": False, "live_traced": False, "permanent_weight_edits": 0, "error": f"Live GPU proxy unreachable: {type(_exc).__name__}"},
+                status_code=503, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+            )
+
     @app.get("/api/os/pcba_schematic/ccdl/{topic_id}")
     async def api_os_pcba_ccdl(topic_id: str):
         """Block 5 + Wave R5: Read-only CCDL circuit netlist for an allow-listed Wave R5 topic."""

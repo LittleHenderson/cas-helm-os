@@ -1,0 +1,2420 @@
+{
+  "ok": true,
+  "schema": "helm.whole_brain_cas.wave_r6_platonic_fractal_unity_eye/1",
+  "readonly_audit": true,
+  "permanent_weight_edits": 0,
+  "strict_bf16_only": true,
+  "qwen_model_id": "Qwen/Qwen3-8B",
+  "dinov2_model_id": "facebook/dinov2-base",
+  "gpu_name": "NVIDIA L40S",
+  "run_stamp": "20261217T061102Z",
+  "timestamp_utc": "2026-12-17T06:16:31.195358+00:00",
+  "elapsed_s": 138.2,
+  "qwen_weight_sha256_before": "4de06871e66d80983fe12de60a6a587edd4ecf6ad2d758717c3c7afb65fd1514",
+  "qwen_weight_sha256_after": "4de06871e66d80983fe12de60a6a587edd4ecf6ad2d758717c3c7afb65fd1514",
+  "exact_zero_weight_change_verified": true,
+  "procrustes_rotation_meta": {
+    "fit_ms": 131.08,
+    "orthogonality_frobenius_error": 9.955696650853026e-07,
+    "train_mean_cosine": 0.2867029905319214,
+    "train_count": 206,
+    "train_pos_count": 126,
+    "train_neg_count": 80,
+    "decision_mid": -0.062324,
+    "train_pos_median": 0.228816,
+    "train_neg_median": -0.353463,
+    "zero_test_leakage_verified": true
+  },
+  "gate_r6": {
+    "gate_name": "GATE_R6_FRACTAL_PLATONIC_UNITY_EYE",
+    "passed": false,
+    "verdict": "NOT_LICENSED",
+    "heldout_total": 24,
+    "heldout_positives": 5,
+    "heldout_negatives": 19,
+    "auroc_single_scale_d1": 0.8,
+    "perm_p_single_scale_d1": 0.016983,
+    "auroc_fractal_adaptive": 0.768421,
+    "perm_p_fractal_adaptive": 0.038961,
+    "auroc_delta_fractal_minus_d1": -0.031579,
+    "deep_zoom_triggered_on_negatives": 18,
+    "local_defects_caught_on_negatives": 13,
+    "mean_glance_ms": 107.1,
+    "p95_glance_ms": 111.89,
+    "exact_zero_weight_change_verified": true,
+    "checks": {
+      "1_heldout_auroc_ge_0_85_and_p_lt_0_01": false,
+      "2_fractal_beats_single_scale_and_catches_local_defects": false,
+      "3_zero_weight_change_and_under_150ms": true
+    },
+    "implement_in_track2_and_track3": false
+  },
+  "heldout_rows": [
+    {
+      "id": "block2_step3_eval12_01_poly_step_synth",
+      "source": "block2_step3",
+      "desktop_key": "memory_state/qss_v6_7_step3_solo/runs/20261217T005420Z/eval12_shots/stage2_v6_5_smart_step3/step3_eval12_01_poly_step_synth_desktop.png",
+      "label_luxury_alive": 1,
+      "dual_vision_mean_ground_truth": 94.5,
+      "alive_ground_truth": true,
+      "radial_orb_ground_truth": false,
+      "score_single_scale_d1": 0.055696,
+      "score_gestalt_d05": 0.062941,
+      "score_fractal_adaptive": -0.006018,
+      "penalties_applied": 0.0,
+      "nearest_platonic_prototype": "CLIPPED_BOTTOM_CONTROLS",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": -0.0812,
+        "CLIPPED_BOTTOM_CONTROLS": -0.034,
+        "SPARSE_SOLID_BACKGROUND": -0.0657,
+        "RADIAL_ORB_SHORTCUT": -0.0766,
+        "STATIC_DEAD_CANVAS": -0.1013,
+        "BROKEN_LAYOUT_OR_BLANK": -0.0749
+      },
+      "defect_flags": [],
+      "visual_repair_brief": "UnityEye multi-scale check clean: balanced composition, visible controls, crisp geometry, and active frame dynamics.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "macro_uncertainty"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": -0.04301,
+          "q_tr": -0.10851,
+          "q_bl": 0.03601,
+          "q_br": 0.00585
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": -0.12706,
+          "d3_top_header_dock": -0.29584,
+          "d3_center_canvas": -0.03866,
+          "d3_right_controls": -0.07636
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.25641,
+          "d4_bottom_center_micro": -0.15516,
+          "d4_canvas_core_micro": -0.06579
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.3171,
+        "macro_entropy": 2.1027,
+        "sharp_edge_frac": 0.0887,
+        "soft_grad_frac": 0.0719,
+        "radial_blob_cue": 0.0686,
+        "top_ui_edges": 0.0615,
+        "side_ui_edges": 0.0092,
+        "bottom_ui_edges": 0.0231,
+        "bottom_border_activity": 0.0168,
+        "clipped_bottom_cue": 0.1006,
+        "motion_l1": 0.00774,
+        "motion_quad_max": 0.01318
+      },
+      "elapsed_ms": 118.71
+    },
+    {
+      "id": "block2_step3_eval12_02_binary_star_slingshot",
+      "source": "block2_step3",
+      "desktop_key": "memory_state/qss_v6_7_step3_solo/runs/20261217T005420Z/eval12_shots/stage2_v6_5_smart_step3/step3_eval12_02_binary_star_slingshot_desktop.png",
+      "label_luxury_alive": 0,
+      "dual_vision_mean_ground_truth": 0.0,
+      "alive_ground_truth": false,
+      "radial_orb_ground_truth": false,
+      "score_single_scale_d1": -0.081535,
+      "score_gestalt_d05": -0.026229,
+      "score_fractal_adaptive": -0.140409,
+      "penalties_applied": 0.00709,
+      "nearest_platonic_prototype": "CLIPPED_BOTTOM_CONTROLS",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": -0.0242,
+        "CLIPPED_BOTTOM_CONTROLS": 0.0186,
+        "SPARSE_SOLID_BACKGROUND": -0.0302,
+        "RADIAL_ORB_SHORTCUT": -0.0165,
+        "STATIC_DEAD_CANVAS": -0.0251,
+        "BROKEN_LAYOUT_OR_BLANK": -0.0096
+      },
+      "defect_flags": [
+        "LOW_VISUAL_ENTROPY"
+      ],
+      "visual_repair_brief": "Low visual richness (entropy=1.788) -- add structured HUD readouts, axes/grids, and active visual elements.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "macro_uncertainty",
+          "low_macro_entropy"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": -0.25208,
+          "q_tr": -0.00942,
+          "q_bl": -0.04005,
+          "q_br": -0.35689
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": -0.09372,
+          "d3_top_header_dock": -0.25035,
+          "d3_center_canvas": -0.10244,
+          "d3_right_controls": -0.44703
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.15881,
+          "d4_bottom_center_micro": -0.11933,
+          "d4_canvas_core_micro": -0.07137
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.4265,
+        "macro_entropy": 1.788,
+        "sharp_edge_frac": 0.0504,
+        "soft_grad_frac": 0.1441,
+        "radial_blob_cue": 0.2181,
+        "top_ui_edges": 0.0182,
+        "side_ui_edges": 0.0452,
+        "bottom_ui_edges": 0.0126,
+        "bottom_border_activity": 0.0126,
+        "clipped_bottom_cue": 0.0755,
+        "motion_l1": 0.00512,
+        "motion_quad_max": 0.01513
+      },
+      "elapsed_ms": 111.64
+    },
+    {
+      "id": "block2_step3_eval12_03_mandelbrot_orbit_trap",
+      "source": "block2_step3",
+      "desktop_key": "memory_state/qss_v6_7_step3_solo/runs/20261217T005420Z/eval12_shots/stage2_v6_5_smart_step3/step3_eval12_03_mandelbrot_orbit_trap_desktop.png",
+      "label_luxury_alive": 0,
+      "dual_vision_mean_ground_truth": 0.0,
+      "alive_ground_truth": false,
+      "radial_orb_ground_truth": false,
+      "score_single_scale_d1": -0.584843,
+      "score_gestalt_d05": -0.548595,
+      "score_fractal_adaptive": -0.981272,
+      "penalties_applied": 0.40266,
+      "nearest_platonic_prototype": "STATIC_DEAD_CANVAS",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": -0.0018,
+        "CLIPPED_BOTTOM_CONTROLS": 0.0082,
+        "SPARSE_SOLID_BACKGROUND": 0.0008,
+        "RADIAL_ORB_SHORTCUT": 0.0377,
+        "STATIC_DEAD_CANVAS": 0.07,
+        "BROKEN_LAYOUT_OR_BLANK": 0.0276
+      },
+      "defect_flags": [
+        "LOW_VISUAL_ENTROPY",
+        "CLIPPED_OR_MISSING_CONTROLS",
+        "STATIC_DEAD_CANVAS"
+      ],
+      "visual_repair_brief": "Low visual richness (entropy=1.1564) -- add structured HUD readouts, axes/grids, and active visual elements. Control dock appears clipped near/below 800px or missing visible controls -- lock layout inside height:100vh; overflow:hidden with >=4 visible <button>/<input type='range'> controls.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "low_macro_entropy",
+          "bottom_edge_clipping_cue",
+          "static_canvas_motion_cue"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": -0.54428,
+          "q_tr": -0.51882,
+          "q_bl": -0.66238,
+          "q_br": -0.58052
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": -0.53692,
+          "d3_top_header_dock": -0.27955,
+          "d3_center_canvas": -0.6786,
+          "d3_right_controls": -0.6786
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.33642,
+          "d4_bottom_center_micro": -0.57503,
+          "d4_canvas_core_micro": -0.6786
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.7504,
+        "macro_entropy": 1.1564,
+        "sharp_edge_frac": 0.0182,
+        "soft_grad_frac": 0.0214,
+        "radial_blob_cue": 0.0638,
+        "top_ui_edges": 0.0433,
+        "side_ui_edges": 0.0,
+        "bottom_ui_edges": 0.022,
+        "bottom_border_activity": 0.0587,
+        "clipped_bottom_cue": 0.3522,
+        "motion_l1": 0.00116,
+        "motion_quad_max": 0.00425
+      },
+      "elapsed_ms": 109.66
+    },
+    {
+      "id": "block2_step3_eval12_04_vortex_flow_tunnel",
+      "source": "block2_step3",
+      "desktop_key": "memory_state/qss_v6_7_step3_solo/runs/20261217T005420Z/eval12_shots/stage2_v6_5_smart_step3/step3_eval12_04_vortex_flow_tunnel_desktop.png",
+      "label_luxury_alive": 0,
+      "dual_vision_mean_ground_truth": 0.0,
+      "alive_ground_truth": false,
+      "radial_orb_ground_truth": false,
+      "score_single_scale_d1": 0.082849,
+      "score_gestalt_d05": -0.103308,
+      "score_fractal_adaptive": -0.115461,
+      "penalties_applied": 0.1517,
+      "nearest_platonic_prototype": "CLIPPED_BOTTOM_CONTROLS",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": -0.0245,
+        "CLIPPED_BOTTOM_CONTROLS": 0.0051,
+        "SPARSE_SOLID_BACKGROUND": -0.0062,
+        "RADIAL_ORB_SHORTCUT": -0.021,
+        "STATIC_DEAD_CANVAS": -0.0432,
+        "BROKEN_LAYOUT_OR_BLANK": -0.0213
+      },
+      "defect_flags": [
+        "CLIPPED_OR_MISSING_CONTROLS"
+      ],
+      "visual_repair_brief": "Control dock appears clipped near/below 800px or missing visible controls -- lock layout inside height:100vh; overflow:hidden with >=4 visible <button>/<input type='range'> controls.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "macro_uncertainty",
+          "bottom_edge_clipping_cue",
+          "gestalt_vs_macro_disagreement"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": 0.10051,
+          "q_tr": 0.1229,
+          "q_bl": 0.05812,
+          "q_br": 0.04188
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": 0.06682,
+          "d3_top_header_dock": -0.2288,
+          "d3_center_canvas": 0.0394,
+          "d3_right_controls": -0.00296
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.10297,
+          "d4_bottom_center_micro": 0.06472,
+          "d4_canvas_core_micro": 0.12103
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.4402,
+        "macro_entropy": 2.6708,
+        "sharp_edge_frac": 0.2099,
+        "soft_grad_frac": 0.1032,
+        "radial_blob_cue": 0.0454,
+        "top_ui_edges": 0.0678,
+        "side_ui_edges": 0.174,
+        "bottom_ui_edges": 0.1289,
+        "bottom_border_activity": 0.1405,
+        "clipped_bottom_cue": 0.8428,
+        "motion_l1": 0.2331,
+        "motion_quad_max": 0.32314
+      },
+      "elapsed_ms": 110.18
+    },
+    {
+      "id": "block2_step3_eval12_05_orderbook_depth_desk",
+      "source": "block2_step3",
+      "desktop_key": "memory_state/qss_v6_7_step3_solo/runs/20261217T005420Z/eval12_shots/stage2_v6_5_smart_step3/step3_eval12_05_orderbook_depth_desk_desktop.png",
+      "label_luxury_alive": 0,
+      "dual_vision_mean_ground_truth": 0.0,
+      "alive_ground_truth": false,
+      "radial_orb_ground_truth": false,
+      "score_single_scale_d1": 0.338931,
+      "score_gestalt_d05": 0.233754,
+      "score_fractal_adaptive": 0.317896,
+      "penalties_applied": 0.0,
+      "nearest_platonic_prototype": "LUXURY_ALIVE_STUDIO",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": -0.0329,
+        "CLIPPED_BOTTOM_CONTROLS": -0.0524,
+        "SPARSE_SOLID_BACKGROUND": -0.0706,
+        "RADIAL_ORB_SHORTCUT": -0.0724,
+        "STATIC_DEAD_CANVAS": -0.0689,
+        "BROKEN_LAYOUT_OR_BLANK": -0.0571
+      },
+      "defect_flags": [],
+      "visual_repair_brief": "UnityEye multi-scale check clean: balanced composition, visible controls, crisp geometry, and active frame dynamics.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1
+        ],
+        "max_depth_used": 1,
+        "fractal_address": "1",
+        "action_taken": "STAY_MACRO_DEPTH_1",
+        "deep_zoom_triggered": false,
+        "deep_zoom_reasons": [],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND"
+          ],
+          "unchecked_categories": [
+            "POLARITY",
+            "STRUCTURE",
+            "DYNAMIC",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 1,
+          "total_categories": 7,
+          "fractal_lacunarity": "6/7",
+          "coverage_ratio": "1/7",
+          "targeted_probes": {
+            "POLARITY": "2.3",
+            "STRUCTURE": "5.6",
+            "DYNAMIC": "7.3",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {},
+        "d3_region_scores": {},
+        "d4_micro_scores": {}
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.5744,
+        "macro_entropy": 2.5637,
+        "sharp_edge_frac": 0.099,
+        "soft_grad_frac": 0.1474,
+        "radial_blob_cue": 0.128,
+        "top_ui_edges": 0.0601,
+        "side_ui_edges": 0.0536,
+        "bottom_ui_edges": 0.0314,
+        "bottom_border_activity": 0.0042,
+        "clipped_bottom_cue": 0.0252,
+        "motion_l1": 0.01286,
+        "motion_quad_max": 0.02076
+      },
+      "elapsed_ms": 23.14
+    },
+    {
+      "id": "block2_step3_eval12_06_harmonic_lathe_cad",
+      "source": "block2_step3",
+      "desktop_key": "memory_state/qss_v6_7_step3_solo/runs/20261217T005420Z/eval12_shots/stage2_v6_5_smart_step3/step3_eval12_06_harmonic_lathe_cad_desktop.png",
+      "label_luxury_alive": 0,
+      "dual_vision_mean_ground_truth": 20.0,
+      "alive_ground_truth": true,
+      "radial_orb_ground_truth": true,
+      "score_single_scale_d1": -0.126753,
+      "score_gestalt_d05": 0.047442,
+      "score_fractal_adaptive": -0.24317,
+      "penalties_applied": 0.17641,
+      "nearest_platonic_prototype": "CLIPPED_BOTTOM_CONTROLS",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": -0.0298,
+        "CLIPPED_BOTTOM_CONTROLS": 0.0286,
+        "SPARSE_SOLID_BACKGROUND": -0.0048,
+        "RADIAL_ORB_SHORTCUT": -0.0095,
+        "STATIC_DEAD_CANVAS": -0.0294,
+        "BROKEN_LAYOUT_OR_BLANK": -0.0115
+      },
+      "defect_flags": [
+        "LOW_VISUAL_ENTROPY",
+        "CLIPPED_OR_MISSING_CONTROLS",
+        "RADIAL_ORB_SHORTCUT"
+      ],
+      "visual_repair_brief": "Low visual richness (entropy=1.7022) -- add structured HUD readouts, axes/grids, and active visual elements. Control dock appears clipped near/below 800px or missing visible controls -- lock layout inside height:100vh; overflow:hidden with >=4 visible <button>/<input type='range'> controls.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "macro_uncertainty",
+          "low_macro_entropy",
+          "bottom_edge_clipping_cue",
+          "radial_orb_smoothness_cue",
+          "gestalt_vs_macro_disagreement"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": -0.06576,
+          "q_tr": 0.0542,
+          "q_bl": 0.02539,
+          "q_br": 0.0395
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": -0.07986,
+          "d3_top_header_dock": -0.31984,
+          "d3_center_canvas": -0.08449,
+          "d3_right_controls": -0.1722
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.08512,
+          "d4_bottom_center_micro": 0.00953,
+          "d4_canvas_core_micro": -0.09593
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.439,
+        "macro_entropy": 1.7022,
+        "sharp_edge_frac": 0.0415,
+        "soft_grad_frac": 0.1693,
+        "radial_blob_cue": 0.2967,
+        "top_ui_edges": 0.0363,
+        "side_ui_edges": 0.0844,
+        "bottom_ui_edges": 0.0519,
+        "bottom_border_activity": 0.0818,
+        "clipped_bottom_cue": 0.4906,
+        "motion_l1": 0.02405,
+        "motion_quad_max": 0.03406
+      },
+      "elapsed_ms": 110.15
+    },
+    {
+      "id": "block2_step3_eval12_07_isometric_hex_tactics",
+      "source": "block2_step3",
+      "desktop_key": "memory_state/qss_v6_7_step3_solo/runs/20261217T005420Z/eval12_shots/stage2_v6_5_smart_step3/step3_eval12_07_isometric_hex_tactics_desktop.png",
+      "label_luxury_alive": 0,
+      "dual_vision_mean_ground_truth": 0.0,
+      "alive_ground_truth": false,
+      "radial_orb_ground_truth": true,
+      "score_single_scale_d1": -0.622465,
+      "score_gestalt_d05": -0.671048,
+      "score_fractal_adaptive": -0.985101,
+      "penalties_applied": 0.34519,
+      "nearest_platonic_prototype": "STATIC_DEAD_CANVAS",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": -0.0026,
+        "CLIPPED_BOTTOM_CONTROLS": 0.0085,
+        "SPARSE_SOLID_BACKGROUND": 0.0387,
+        "RADIAL_ORB_SHORTCUT": 0.0601,
+        "STATIC_DEAD_CANVAS": 0.0667,
+        "BROKEN_LAYOUT_OR_BLANK": 0.0336
+      },
+      "defect_flags": [
+        "SPARSE_SOLID_BACKGROUND",
+        "LOW_VISUAL_ENTROPY"
+      ],
+      "visual_repair_brief": "Canvas is 91.5% uniform background -- fill the viewport with multi-object domain geometry and rich contrast. Low visual richness (entropy=0.5385) -- add structured HUD readouts, axes/grids, and active visual elements.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "sparse_uniform_background",
+          "low_macro_entropy"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": -0.6839,
+          "q_tr": -0.6839,
+          "q_bl": -0.60443,
+          "q_br": -0.60455
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": -0.58921,
+          "d3_top_header_dock": -0.6839,
+          "d3_center_canvas": -0.6839,
+          "d3_right_controls": -0.6839
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.36579,
+          "d4_bottom_center_micro": -0.57153,
+          "d4_canvas_core_micro": -0.6839
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.9153,
+        "macro_entropy": 0.5385,
+        "sharp_edge_frac": 0.0126,
+        "soft_grad_frac": 0.0164,
+        "radial_blob_cue": 0.0587,
+        "top_ui_edges": 0.0112,
+        "side_ui_edges": 0.0244,
+        "bottom_ui_edges": 0.0372,
+        "bottom_border_activity": 0.0084,
+        "clipped_bottom_cue": 0.0503,
+        "motion_l1": 0.00557,
+        "motion_quad_max": 0.01031
+      },
+      "elapsed_ms": 110.0
+    },
+    {
+      "id": "block2_step3_eval12_08_seismic_wave_tomography",
+      "source": "block2_step3",
+      "desktop_key": "memory_state/qss_v6_7_step3_solo/runs/20261217T005420Z/eval12_shots/stage2_v6_5_smart_step3/step3_eval12_08_seismic_wave_tomography_desktop.png",
+      "label_luxury_alive": 0,
+      "dual_vision_mean_ground_truth": 0.0,
+      "alive_ground_truth": false,
+      "radial_orb_ground_truth": false,
+      "score_single_scale_d1": 0.147285,
+      "score_gestalt_d05": 0.14776,
+      "score_fractal_adaptive": -0.011799,
+      "penalties_applied": 0.0,
+      "nearest_platonic_prototype": "CLIPPED_BOTTOM_CONTROLS",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": -0.0525,
+        "CLIPPED_BOTTOM_CONTROLS": -0.0451,
+        "SPARSE_SOLID_BACKGROUND": -0.0605,
+        "RADIAL_ORB_SHORTCUT": -0.0646,
+        "STATIC_DEAD_CANVAS": -0.0737,
+        "BROKEN_LAYOUT_OR_BLANK": -0.0664
+      },
+      "defect_flags": [],
+      "visual_repair_brief": "UnityEye multi-scale check clean: balanced composition, visible controls, crisp geometry, and active frame dynamics.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "macro_uncertainty"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": -0.07082,
+          "q_tr": 0.24991,
+          "q_bl": -0.40658,
+          "q_br": -0.04263
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": -0.36779,
+          "d3_top_header_dock": -0.24793,
+          "d3_center_canvas": -0.11675,
+          "d3_right_controls": -0.1389
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.22243,
+          "d4_bottom_center_micro": -0.37559,
+          "d4_canvas_core_micro": -0.41773
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.2404,
+        "macro_entropy": 2.9784,
+        "sharp_edge_frac": 0.1025,
+        "soft_grad_frac": 0.2004,
+        "radial_blob_cue": 0.1688,
+        "top_ui_edges": 0.044,
+        "side_ui_edges": 0.0656,
+        "bottom_ui_edges": 0.0257,
+        "bottom_border_activity": 0.0,
+        "clipped_bottom_cue": 0.0,
+        "motion_l1": 0.00668,
+        "motion_quad_max": 0.01689
+      },
+      "elapsed_ms": 110.2
+    },
+    {
+      "id": "block2_step3_eval12_09_photonic_prism_optics",
+      "source": "block2_step3",
+      "desktop_key": "memory_state/qss_v6_7_step3_solo/runs/20261217T005420Z/eval12_shots/stage2_v6_5_smart_step3/step3_eval12_09_photonic_prism_optics_desktop.png",
+      "label_luxury_alive": 0,
+      "dual_vision_mean_ground_truth": 0.0,
+      "alive_ground_truth": false,
+      "radial_orb_ground_truth": true,
+      "score_single_scale_d1": -0.038415,
+      "score_gestalt_d05": -0.134673,
+      "score_fractal_adaptive": -0.310494,
+      "penalties_applied": 0.11646,
+      "nearest_platonic_prototype": "CLIPPED_BOTTOM_CONTROLS",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": -0.0353,
+        "CLIPPED_BOTTOM_CONTROLS": -0.0226,
+        "SPARSE_SOLID_BACKGROUND": -0.0501,
+        "RADIAL_ORB_SHORTCUT": -0.0305,
+        "STATIC_DEAD_CANVAS": -0.0355,
+        "BROKEN_LAYOUT_OR_BLANK": -0.0386
+      },
+      "defect_flags": [
+        "LOW_VISUAL_ENTROPY",
+        "CLIPPED_OR_MISSING_CONTROLS"
+      ],
+      "visual_repair_brief": "Low visual richness (entropy=1.5046) -- add structured HUD readouts, axes/grids, and active visual elements. Control dock appears clipped near/below 800px or missing visible controls -- lock layout inside height:100vh; overflow:hidden with >=4 visible <button>/<input type='range'> controls.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "macro_uncertainty",
+          "low_macro_entropy",
+          "bottom_edge_clipping_cue"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": -0.42524,
+          "q_tr": -0.38326,
+          "q_bl": -0.32599,
+          "q_br": -0.28913
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": -0.43873,
+          "d3_top_header_dock": -0.29261,
+          "d3_center_canvas": -0.08616,
+          "d3_right_controls": -0.34801
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.32867,
+          "d4_bottom_center_micro": -0.44427,
+          "d4_canvas_core_micro": -0.16449
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.6771,
+        "macro_entropy": 1.5046,
+        "sharp_edge_frac": 0.0359,
+        "soft_grad_frac": 0.0325,
+        "radial_blob_cue": 0.0631,
+        "top_ui_edges": 0.051,
+        "side_ui_edges": 0.0008,
+        "bottom_ui_edges": 0.0178,
+        "bottom_border_activity": 0.0713,
+        "clipped_bottom_cue": 0.4277,
+        "motion_l1": 0.00552,
+        "motion_quad_max": 0.00606
+      },
+      "elapsed_ms": 110.2
+    },
+    {
+      "id": "block2_step3_eval12_10_epidemic_network_graph",
+      "source": "block2_step3",
+      "desktop_key": "memory_state/qss_v6_7_step3_solo/runs/20261217T005420Z/eval12_shots/stage2_v6_5_smart_step3/step3_eval12_10_epidemic_network_graph_desktop.png",
+      "label_luxury_alive": 0,
+      "dual_vision_mean_ground_truth": 0.0,
+      "alive_ground_truth": false,
+      "radial_orb_ground_truth": true,
+      "score_single_scale_d1": -0.580729,
+      "score_gestalt_d05": -0.56447,
+      "score_fractal_adaptive": -1.2178,
+      "penalties_applied": 0.64,
+      "nearest_platonic_prototype": "STATIC_DEAD_CANVAS",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": -0.0113,
+        "CLIPPED_BOTTOM_CONTROLS": 0.0002,
+        "SPARSE_SOLID_BACKGROUND": 0.033,
+        "RADIAL_ORB_SHORTCUT": 0.0509,
+        "STATIC_DEAD_CANVAS": 0.0526,
+        "BROKEN_LAYOUT_OR_BLANK": 0.0272
+      },
+      "defect_flags": [
+        "SPARSE_SOLID_BACKGROUND",
+        "LOW_VISUAL_ENTROPY",
+        "STATIC_DEAD_CANVAS"
+      ],
+      "visual_repair_brief": "Canvas is 99.1% uniform background -- fill the viewport with multi-object domain geometry and rich contrast. Low visual richness (entropy=0.1016) -- add structured HUD readouts, axes/grids, and active visual elements.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "sparse_uniform_background",
+          "low_macro_entropy",
+          "static_canvas_motion_cue"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": -0.59945,
+          "q_tr": -0.60947,
+          "q_bl": -0.44256,
+          "q_br": -0.52628
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": -0.53992,
+          "d3_top_header_dock": -0.55117,
+          "d3_center_canvas": -0.66615,
+          "d3_right_controls": -0.68155
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.55716,
+          "d4_bottom_center_micro": -0.56324,
+          "d4_canvas_core_micro": -0.68155
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.9912,
+        "macro_entropy": 0.1016,
+        "sharp_edge_frac": 0.0132,
+        "soft_grad_frac": 0.0005,
+        "radial_blob_cue": 0.0018,
+        "top_ui_edges": 0.0136,
+        "side_ui_edges": 0.0,
+        "bottom_ui_edges": 0.0346,
+        "bottom_border_activity": 0.0042,
+        "clipped_bottom_cue": 0.0252,
+        "motion_l1": 0.00024,
+        "motion_quad_max": 0.00096
+      },
+      "elapsed_ms": 109.97
+    },
+    {
+      "id": "block2_step3_eval12_11_bioluminescent_ecosystem",
+      "source": "block2_step3",
+      "desktop_key": "memory_state/qss_v6_7_step3_solo/runs/20261217T005420Z/eval12_shots/stage2_v6_5_smart_step3/step3_eval12_11_bioluminescent_ecosystem_desktop.png",
+      "label_luxury_alive": 1,
+      "dual_vision_mean_ground_truth": 93.0,
+      "alive_ground_truth": true,
+      "radial_orb_ground_truth": false,
+      "score_single_scale_d1": 0.082312,
+      "score_gestalt_d05": -0.010974,
+      "score_fractal_adaptive": -0.144508,
+      "penalties_applied": 0.1652,
+      "nearest_platonic_prototype": "CLIPPED_BOTTOM_CONTROLS",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": -0.0121,
+        "CLIPPED_BOTTOM_CONTROLS": 0.0052,
+        "SPARSE_SOLID_BACKGROUND": -0.0145,
+        "RADIAL_ORB_SHORTCUT": -0.0001,
+        "STATIC_DEAD_CANVAS": -0.0299,
+        "BROKEN_LAYOUT_OR_BLANK": -0.0099
+      },
+      "defect_flags": [
+        "LOW_VISUAL_ENTROPY",
+        "CLIPPED_OR_MISSING_CONTROLS"
+      ],
+      "visual_repair_brief": "Low visual richness (entropy=1.0384) -- add structured HUD readouts, axes/grids, and active visual elements. Control dock appears clipped near/below 800px or missing visible controls -- lock layout inside height:100vh; overflow:hidden with >=4 visible <button>/<input type='range'> controls.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "macro_uncertainty",
+          "low_macro_entropy",
+          "bottom_edge_clipping_cue"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": 0.05341,
+          "q_tr": 0.06554,
+          "q_bl": 0.02215,
+          "q_br": 0.0197
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": -0.29435,
+          "d3_top_header_dock": -0.29646,
+          "d3_center_canvas": 0.03228,
+          "d3_right_controls": 0.02214
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.1278,
+          "d4_bottom_center_micro": -0.24556,
+          "d4_canvas_core_micro": -0.0576
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.4027,
+        "macro_entropy": 1.0384,
+        "sharp_edge_frac": 0.0986,
+        "soft_grad_frac": 0.028,
+        "radial_blob_cue": 0.0244,
+        "top_ui_edges": 0.0507,
+        "side_ui_edges": 0.0472,
+        "bottom_ui_edges": 0.0587,
+        "bottom_border_activity": 0.0671,
+        "clipped_bottom_cue": 0.4025,
+        "motion_l1": 0.03499,
+        "motion_quad_max": 0.04041
+      },
+      "elapsed_ms": 110.5
+    },
+    {
+      "id": "block2_step3_eval12_12_procedural_ridge_raymarch",
+      "source": "block2_step3",
+      "desktop_key": "memory_state/qss_v6_7_step3_solo/runs/20261217T005420Z/eval12_shots/stage2_v6_5_smart_step3/step3_eval12_12_procedural_ridge_raymarch_desktop.png",
+      "label_luxury_alive": 0,
+      "dual_vision_mean_ground_truth": 0.0,
+      "alive_ground_truth": false,
+      "radial_orb_ground_truth": false,
+      "score_single_scale_d1": 0.088518,
+      "score_gestalt_d05": 0.162876,
+      "score_fractal_adaptive": 0.079747,
+      "penalties_applied": 0.0,
+      "nearest_platonic_prototype": "LUXURY_ALIVE_STUDIO",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": -0.0177,
+        "CLIPPED_BOTTOM_CONTROLS": -0.0249,
+        "SPARSE_SOLID_BACKGROUND": -0.0184,
+        "RADIAL_ORB_SHORTCUT": -0.0188,
+        "STATIC_DEAD_CANVAS": -0.0275,
+        "BROKEN_LAYOUT_OR_BLANK": -0.0212
+      },
+      "defect_flags": [],
+      "visual_repair_brief": "UnityEye multi-scale check clean: balanced composition, visible controls, crisp geometry, and active frame dynamics.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "macro_uncertainty"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": 0.08887,
+          "q_tr": 0.20787,
+          "q_bl": 0.02324,
+          "q_br": 0.08405
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": 0.0281,
+          "d3_top_header_dock": -0.33189,
+          "d3_center_canvas": 0.01875,
+          "d3_right_controls": 0.07559
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": 0.11789,
+          "d4_bottom_center_micro": 0.03219,
+          "d4_canvas_core_micro": 0.00705
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.1923,
+        "macro_entropy": 3.3786,
+        "sharp_edge_frac": 0.4443,
+        "soft_grad_frac": 0.1742,
+        "radial_blob_cue": 0.0375,
+        "top_ui_edges": 0.0744,
+        "side_ui_edges": 0.2868,
+        "bottom_ui_edges": 0.1944,
+        "bottom_border_activity": 0.0,
+        "clipped_bottom_cue": 0.0,
+        "motion_l1": 0.07709,
+        "motion_quad_max": 0.09869
+      },
+      "elapsed_ms": 110.54
+    },
+    {
+      "id": "v6_7_step3_eval12_01_poly_step_synth",
+      "source": "v6_7_step3",
+      "desktop_key": "memory_state/qss_v6_7/runs/20261217T035128Z/eval12_shots/arm_b_v6_7_final/step3_eval12_01_poly_step_synth_desktop.png",
+      "label_luxury_alive": 1,
+      "dual_vision_mean_ground_truth": 94.5,
+      "alive_ground_truth": true,
+      "radial_orb_ground_truth": false,
+      "score_single_scale_d1": 0.124978,
+      "score_gestalt_d05": 0.056554,
+      "score_fractal_adaptive": -0.076567,
+      "penalties_applied": 0.07083,
+      "nearest_platonic_prototype": "CLIPPED_BOTTOM_CONTROLS",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": -0.0194,
+        "CLIPPED_BOTTOM_CONTROLS": 0.0124,
+        "SPARSE_SOLID_BACKGROUND": -0.024,
+        "RADIAL_ORB_SHORTCUT": -0.0215,
+        "STATIC_DEAD_CANVAS": -0.0456,
+        "BROKEN_LAYOUT_OR_BLANK": -0.0164
+      },
+      "defect_flags": [
+        "LOW_VISUAL_ENTROPY"
+      ],
+      "visual_repair_brief": "Low visual richness (entropy=1.2302) -- add structured HUD readouts, axes/grids, and active visual elements.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "macro_uncertainty",
+          "low_macro_entropy"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": 0.15041,
+          "q_tr": 0.17598,
+          "q_bl": -0.2137,
+          "q_br": -0.20195
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": -0.51023,
+          "d3_top_header_dock": -0.3344,
+          "d3_center_canvas": 0.024,
+          "d3_right_controls": -0.1434
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.35709,
+          "d4_bottom_center_micro": -0.46573,
+          "d4_canvas_core_micro": -0.03361
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.7602,
+        "macro_entropy": 1.2302,
+        "sharp_edge_frac": 0.0839,
+        "soft_grad_frac": 0.0305,
+        "radial_blob_cue": 0.0305,
+        "top_ui_edges": 0.0964,
+        "side_ui_edges": 0.0024,
+        "bottom_ui_edges": 0.0,
+        "bottom_border_activity": 0.0,
+        "clipped_bottom_cue": 0.0,
+        "motion_l1": 0.03302,
+        "motion_quad_max": 0.04783
+      },
+      "elapsed_ms": 111.94
+    },
+    {
+      "id": "v6_7_step3_eval12_02_binary_star_slingshot",
+      "source": "v6_7_step3",
+      "desktop_key": "memory_state/qss_v6_7/runs/20261217T035128Z/eval12_shots/arm_b_v6_7_final/step3_eval12_02_binary_star_slingshot_desktop.png",
+      "label_luxury_alive": 0,
+      "dual_vision_mean_ground_truth": 0.0,
+      "alive_ground_truth": false,
+      "radial_orb_ground_truth": false,
+      "score_single_scale_d1": 0.167803,
+      "score_gestalt_d05": 0.285651,
+      "score_fractal_adaptive": -0.014707,
+      "penalties_applied": 0.14761,
+      "nearest_platonic_prototype": "RADIAL_ORB_SHORTCUT",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": 0.0377,
+        "CLIPPED_BOTTOM_CONTROLS": 0.0294,
+        "SPARSE_SOLID_BACKGROUND": 0.0185,
+        "RADIAL_ORB_SHORTCUT": 0.0417,
+        "STATIC_DEAD_CANVAS": 0.0101,
+        "BROKEN_LAYOUT_OR_BLANK": 0.0237
+      },
+      "defect_flags": [
+        "SPARSE_SOLID_BACKGROUND",
+        "LOW_VISUAL_ENTROPY"
+      ],
+      "visual_repair_brief": "Canvas is 81.0% uniform background -- fill the viewport with multi-object domain geometry and rich contrast. Low visual richness (entropy=1.3424) -- add structured HUD readouts, axes/grids, and active visual elements.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "macro_uncertainty",
+          "sparse_uniform_background",
+          "low_macro_entropy"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": 0.12191,
+          "q_tr": 0.08095,
+          "q_bl": 0.10526,
+          "q_br": 0.03863
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": -0.02073,
+          "d3_top_header_dock": -0.34885,
+          "d3_center_canvas": 0.19424,
+          "d3_right_controls": 0.10771
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": 0.06391,
+          "d4_bottom_center_micro": -0.03792,
+          "d4_canvas_core_micro": 0.17959
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.8096,
+        "macro_entropy": 1.3424,
+        "sharp_edge_frac": 0.1642,
+        "soft_grad_frac": 0.114,
+        "radial_blob_cue": 0.063,
+        "top_ui_edges": 0.087,
+        "side_ui_edges": 0.3108,
+        "bottom_ui_edges": 0.0639,
+        "bottom_border_activity": 0.0566,
+        "clipped_bottom_cue": 0.3396,
+        "motion_l1": 0.01013,
+        "motion_quad_max": 0.01456
+      },
+      "elapsed_ms": 110.6
+    },
+    {
+      "id": "v6_7_step3_eval12_03_mandelbrot_orbit_trap",
+      "source": "v6_7_step3",
+      "desktop_key": "memory_state/qss_v6_7/runs/20261217T035128Z/eval12_shots/arm_b_v6_7_final/step3_eval12_03_mandelbrot_orbit_trap_desktop.png",
+      "label_luxury_alive": 0,
+      "dual_vision_mean_ground_truth": 0.0,
+      "alive_ground_truth": false,
+      "radial_orb_ground_truth": false,
+      "score_single_scale_d1": 0.049515,
+      "score_gestalt_d05": 0.053105,
+      "score_fractal_adaptive": -0.183365,
+      "penalties_applied": 0.10868,
+      "nearest_platonic_prototype": "CLIPPED_BOTTOM_CONTROLS",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": -0.0103,
+        "CLIPPED_BOTTOM_CONTROLS": 0.0281,
+        "SPARSE_SOLID_BACKGROUND": -0.0135,
+        "RADIAL_ORB_SHORTCUT": -0.0139,
+        "STATIC_DEAD_CANVAS": -0.0258,
+        "BROKEN_LAYOUT_OR_BLANK": -0.0076
+      },
+      "defect_flags": [
+        "CLIPPED_OR_MISSING_CONTROLS"
+      ],
+      "visual_repair_brief": "Control dock appears clipped near/below 800px or missing visible controls -- lock layout inside height:100vh; overflow:hidden with >=4 visible <button>/<input type='range'> controls.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "macro_uncertainty",
+          "bottom_edge_clipping_cue"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": -0.08972,
+          "q_tr": -0.22141,
+          "q_bl": -0.10645,
+          "q_br": -0.31824
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": -0.28055,
+          "d3_top_header_dock": -0.31921,
+          "d3_center_canvas": 0.06639,
+          "d3_right_controls": -0.4175
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.26121,
+          "d4_bottom_center_micro": -0.27107,
+          "d4_canvas_core_micro": -0.07169
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.6398,
+        "macro_entropy": 2.19,
+        "sharp_edge_frac": 0.1029,
+        "soft_grad_frac": 0.0527,
+        "radial_blob_cue": 0.0443,
+        "top_ui_edges": 0.1401,
+        "side_ui_edges": 0.0616,
+        "bottom_ui_edges": 0.0283,
+        "bottom_border_activity": 0.1006,
+        "clipped_bottom_cue": 0.6038,
+        "motion_l1": 0.00737,
+        "motion_quad_max": 0.01086
+      },
+      "elapsed_ms": 110.38
+    },
+    {
+      "id": "v6_7_step3_eval12_04_vortex_flow_tunnel",
+      "source": "v6_7_step3",
+      "desktop_key": "memory_state/qss_v6_7/runs/20261217T035128Z/eval12_shots/arm_b_v6_7_final/step3_eval12_04_vortex_flow_tunnel_desktop.png",
+      "label_luxury_alive": 0,
+      "dual_vision_mean_ground_truth": 0.0,
+      "alive_ground_truth": false,
+      "radial_orb_ground_truth": false,
+      "score_single_scale_d1": 0.103117,
+      "score_gestalt_d05": -0.019245,
+      "score_fractal_adaptive": -0.310462,
+      "penalties_applied": 0.33412,
+      "nearest_platonic_prototype": "RADIAL_ORB_SHORTCUT",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": 0.0372,
+        "CLIPPED_BOTTOM_CONTROLS": 0.0366,
+        "SPARSE_SOLID_BACKGROUND": 0.028,
+        "RADIAL_ORB_SHORTCUT": 0.0461,
+        "STATIC_DEAD_CANVAS": 0.0188,
+        "BROKEN_LAYOUT_OR_BLANK": 0.035
+      },
+      "defect_flags": [
+        "SPARSE_SOLID_BACKGROUND",
+        "LOW_VISUAL_ENTROPY"
+      ],
+      "visual_repair_brief": "Canvas is 92.1% uniform background -- fill the viewport with multi-object domain geometry and rich contrast. Low visual richness (entropy=0.6843) -- add structured HUD readouts, axes/grids, and active visual elements.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "macro_uncertainty",
+          "sparse_uniform_background",
+          "low_macro_entropy"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": 0.18127,
+          "q_tr": -0.00198,
+          "q_bl": 0.01141,
+          "q_br": -0.03635
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": -0.11826,
+          "d3_top_header_dock": -0.37235,
+          "d3_center_canvas": -0.03457,
+          "d3_right_controls": 0.07842
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.37666,
+          "d4_bottom_center_micro": -0.06771,
+          "d4_canvas_core_micro": -0.01242
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.9209,
+        "macro_entropy": 0.6843,
+        "sharp_edge_frac": 0.0743,
+        "soft_grad_frac": 0.0227,
+        "radial_blob_cue": 0.0252,
+        "top_ui_edges": 0.0943,
+        "side_ui_edges": 0.0432,
+        "bottom_ui_edges": 0.0314,
+        "bottom_border_activity": 0.0126,
+        "clipped_bottom_cue": 0.0755,
+        "motion_l1": 0.00565,
+        "motion_quad_max": 0.00829
+      },
+      "elapsed_ms": 109.98
+    },
+    {
+      "id": "v6_7_step3_eval12_05_orderbook_depth_desk",
+      "source": "v6_7_step3",
+      "desktop_key": "memory_state/qss_v6_7/runs/20261217T035128Z/eval12_shots/arm_b_v6_7_final/step3_eval12_05_orderbook_depth_desk_desktop.png",
+      "label_luxury_alive": 0,
+      "dual_vision_mean_ground_truth": 0.0,
+      "alive_ground_truth": false,
+      "radial_orb_ground_truth": true,
+      "score_single_scale_d1": 0.017489,
+      "score_gestalt_d05": 0.077289,
+      "score_fractal_adaptive": -0.118056,
+      "penalties_applied": 0.02837,
+      "nearest_platonic_prototype": "STATIC_DEAD_CANVAS",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": -0.0081,
+        "CLIPPED_BOTTOM_CONTROLS": -0.0366,
+        "SPARSE_SOLID_BACKGROUND": -0.0425,
+        "RADIAL_ORB_SHORTCUT": -0.0303,
+        "STATIC_DEAD_CANVAS": -0.0005,
+        "BROKEN_LAYOUT_OR_BLANK": -0.0178
+      },
+      "defect_flags": [
+        "LOW_VISUAL_ENTROPY"
+      ],
+      "visual_repair_brief": "Low visual richness (entropy=1.6018) -- add structured HUD readouts, axes/grids, and active visual elements.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "macro_uncertainty",
+          "low_macro_entropy"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": -0.13988,
+          "q_tr": -0.19185,
+          "q_bl": -0.08622,
+          "q_br": -0.27436
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": -0.36347,
+          "d3_top_header_dock": -0.45397,
+          "d3_center_canvas": -0.20204,
+          "d3_right_controls": -0.21744
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.3604,
+          "d4_bottom_center_micro": -0.3567,
+          "d4_canvas_core_micro": -0.20119
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.3886,
+        "macro_entropy": 1.6018,
+        "sharp_edge_frac": 0.0687,
+        "soft_grad_frac": 0.0948,
+        "radial_blob_cue": 0.1121,
+        "top_ui_edges": 0.0503,
+        "side_ui_edges": 0.0796,
+        "bottom_ui_edges": 0.0356,
+        "bottom_border_activity": 0.0,
+        "clipped_bottom_cue": 0.0,
+        "motion_l1": 0.03921,
+        "motion_quad_max": 0.05969
+      },
+      "elapsed_ms": 110.23
+    },
+    {
+      "id": "v6_7_step3_eval12_06_harmonic_lathe_cad",
+      "source": "v6_7_step3",
+      "desktop_key": "memory_state/qss_v6_7/runs/20261217T035128Z/eval12_shots/arm_b_v6_7_final/step3_eval12_06_harmonic_lathe_cad_desktop.png",
+      "label_luxury_alive": 0,
+      "dual_vision_mean_ground_truth": 20.0,
+      "alive_ground_truth": true,
+      "radial_orb_ground_truth": true,
+      "score_single_scale_d1": 0.048866,
+      "score_gestalt_d05": -0.109253,
+      "score_fractal_adaptive": -0.060781,
+      "penalties_applied": 0.0,
+      "nearest_platonic_prototype": "CLIPPED_BOTTOM_CONTROLS",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": -0.0468,
+        "CLIPPED_BOTTOM_CONTROLS": -0.0021,
+        "SPARSE_SOLID_BACKGROUND": -0.0391,
+        "RADIAL_ORB_SHORTCUT": -0.0447,
+        "STATIC_DEAD_CANVAS": -0.0647,
+        "BROKEN_LAYOUT_OR_BLANK": -0.0404
+      },
+      "defect_flags": [],
+      "visual_repair_brief": "UnityEye multi-scale check clean: balanced composition, visible controls, crisp geometry, and active frame dynamics.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "macro_uncertainty",
+          "gestalt_vs_macro_disagreement"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": -0.1201,
+          "q_tr": -0.21087,
+          "q_bl": -0.16782,
+          "q_br": -0.04409
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": 0.06061,
+          "d3_top_header_dock": -0.21719,
+          "d3_center_canvas": -0.01272,
+          "d3_right_controls": -0.16524
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.22911,
+          "d4_bottom_center_micro": -0.00382,
+          "d4_canvas_core_micro": -0.20778
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.4338,
+        "macro_entropy": 1.8676,
+        "sharp_edge_frac": 0.0595,
+        "soft_grad_frac": 0.0445,
+        "radial_blob_cue": 0.0591,
+        "top_ui_edges": 0.0999,
+        "side_ui_edges": 0.0108,
+        "bottom_ui_edges": 0.0419,
+        "bottom_border_activity": 0.0545,
+        "clipped_bottom_cue": 0.327,
+        "motion_l1": 0.01188,
+        "motion_quad_max": 0.01771
+      },
+      "elapsed_ms": 110.4
+    },
+    {
+      "id": "v6_7_step3_eval12_07_isometric_hex_tactics",
+      "source": "v6_7_step3",
+      "desktop_key": "memory_state/qss_v6_7/runs/20261217T035128Z/eval12_shots/arm_b_v6_7_final/step3_eval12_07_isometric_hex_tactics_desktop.png",
+      "label_luxury_alive": 1,
+      "dual_vision_mean_ground_truth": 94.5,
+      "alive_ground_truth": true,
+      "radial_orb_ground_truth": false,
+      "score_single_scale_d1": 0.127951,
+      "score_gestalt_d05": 0.181288,
+      "score_fractal_adaptive": 0.068955,
+      "penalties_applied": 0.0,
+      "nearest_platonic_prototype": "CLIPPED_BOTTOM_CONTROLS",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": 0.0125,
+        "CLIPPED_BOTTOM_CONTROLS": 0.0332,
+        "SPARSE_SOLID_BACKGROUND": 0.0279,
+        "RADIAL_ORB_SHORTCUT": 0.0071,
+        "STATIC_DEAD_CANVAS": -0.0086,
+        "BROKEN_LAYOUT_OR_BLANK": 0.0135
+      },
+      "defect_flags": [],
+      "visual_repair_brief": "UnityEye multi-scale check clean: balanced composition, visible controls, crisp geometry, and active frame dynamics.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "macro_uncertainty"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": 0.15011,
+          "q_tr": -0.03624,
+          "q_bl": -0.03641,
+          "q_br": 0.06502
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": 0.04067,
+          "d3_top_header_dock": -0.49183,
+          "d3_center_canvas": 0.09224,
+          "d3_right_controls": -0.15523
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": 0.00321,
+          "d4_bottom_center_micro": 0.02637,
+          "d4_canvas_core_micro": -0.03244
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.248,
+        "macro_entropy": 2.5581,
+        "sharp_edge_frac": 0.1307,
+        "soft_grad_frac": 0.0899,
+        "radial_blob_cue": 0.0611,
+        "top_ui_edges": 0.0398,
+        "side_ui_edges": 0.0256,
+        "bottom_ui_edges": 0.0346,
+        "bottom_border_activity": 0.0126,
+        "clipped_bottom_cue": 0.0755,
+        "motion_l1": 0.0092,
+        "motion_quad_max": 0.01295
+      },
+      "elapsed_ms": 109.89
+    },
+    {
+      "id": "v6_7_step3_eval12_08_seismic_wave_tomography",
+      "source": "v6_7_step3",
+      "desktop_key": "memory_state/qss_v6_7/runs/20261217T035128Z/eval12_shots/arm_b_v6_7_final/step3_eval12_08_seismic_wave_tomography_desktop.png",
+      "label_luxury_alive": 0,
+      "dual_vision_mean_ground_truth": 0.0,
+      "alive_ground_truth": false,
+      "radial_orb_ground_truth": false,
+      "score_single_scale_d1": 0.01577,
+      "score_gestalt_d05": -0.117279,
+      "score_fractal_adaptive": -0.432249,
+      "penalties_applied": 0.35963,
+      "nearest_platonic_prototype": "STATIC_DEAD_CANVAS",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": 0.0933,
+        "CLIPPED_BOTTOM_CONTROLS": 0.0606,
+        "SPARSE_SOLID_BACKGROUND": 0.0724,
+        "RADIAL_ORB_SHORTCUT": 0.0787,
+        "STATIC_DEAD_CANVAS": 0.0996,
+        "BROKEN_LAYOUT_OR_BLANK": 0.0872
+      },
+      "defect_flags": [
+        "CLIPPED_OR_MISSING_CONTROLS",
+        "STATIC_DEAD_CANVAS"
+      ],
+      "visual_repair_brief": "Control dock appears clipped near/below 800px or missing visible controls -- lock layout inside height:100vh; overflow:hidden with >=4 visible <button>/<input type='range'> controls. Canvas appears frozen between frames (motion_l1=0.00149) -- ensure requestAnimationFrame animates visibly on initial load.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "macro_uncertainty",
+          "bottom_edge_clipping_cue",
+          "static_canvas_motion_cue"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": -0.11972,
+          "q_tr": -0.1225,
+          "q_bl": 0.03129,
+          "q_br": -0.03241
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": -0.12192,
+          "d3_top_header_dock": -0.2863,
+          "d3_center_canvas": -0.18983,
+          "d3_right_controls": -0.34138
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.27694,
+          "d4_bottom_center_micro": -0.04754,
+          "d4_canvas_core_micro": -0.48144
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.242,
+        "macro_entropy": 2.6397,
+        "sharp_edge_frac": 0.1065,
+        "soft_grad_frac": 0.0373,
+        "radial_blob_cue": 0.0304,
+        "top_ui_edges": 0.0472,
+        "side_ui_edges": 0.0636,
+        "bottom_ui_edges": 0.1074,
+        "bottom_border_activity": 0.0922,
+        "clipped_bottom_cue": 0.5535,
+        "motion_l1": 0.00149,
+        "motion_quad_max": 0.00399
+      },
+      "elapsed_ms": 110.22
+    },
+    {
+      "id": "v6_7_step3_eval12_09_photonic_prism_optics",
+      "source": "v6_7_step3",
+      "desktop_key": "memory_state/qss_v6_7/runs/20261217T035128Z/eval12_shots/arm_b_v6_7_final/step3_eval12_09_photonic_prism_optics_desktop.png",
+      "label_luxury_alive": 0,
+      "dual_vision_mean_ground_truth": 34.0,
+      "alive_ground_truth": true,
+      "radial_orb_ground_truth": true,
+      "score_single_scale_d1": -0.158204,
+      "score_gestalt_d05": -0.132952,
+      "score_fractal_adaptive": -0.278518,
+      "penalties_applied": 0.0,
+      "nearest_platonic_prototype": "CLIPPED_BOTTOM_CONTROLS",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": 0.0029,
+        "CLIPPED_BOTTOM_CONTROLS": 0.0291,
+        "SPARSE_SOLID_BACKGROUND": 0.014,
+        "RADIAL_ORB_SHORTCUT": 0.0076,
+        "STATIC_DEAD_CANVAS": 0.0193,
+        "BROKEN_LAYOUT_OR_BLANK": 0.0196
+      },
+      "defect_flags": [],
+      "visual_repair_brief": "UnityEye multi-scale check clean: balanced composition, visible controls, crisp geometry, and active frame dynamics.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "macro_uncertainty"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": -0.42683,
+          "q_tr": -0.40176,
+          "q_bl": -0.05563,
+          "q_br": -0.58183
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": -0.65072,
+          "d3_top_header_dock": -0.49909,
+          "d3_center_canvas": -0.24456,
+          "d3_right_controls": -0.39305
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.25017,
+          "d4_bottom_center_micro": -0.65413,
+          "d4_canvas_core_micro": -0.24306
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.4128,
+        "macro_entropy": 2.7596,
+        "sharp_edge_frac": 0.0663,
+        "soft_grad_frac": 0.0376,
+        "radial_blob_cue": 0.0458,
+        "top_ui_edges": 0.0185,
+        "side_ui_edges": 0.0764,
+        "bottom_ui_edges": 0.0377,
+        "bottom_border_activity": 0.0042,
+        "clipped_bottom_cue": 0.0252,
+        "motion_l1": 0.14253,
+        "motion_quad_max": 0.24662
+      },
+      "elapsed_ms": 110.19
+    },
+    {
+      "id": "v6_7_step3_eval12_10_epidemic_network_graph",
+      "source": "v6_7_step3",
+      "desktop_key": "memory_state/qss_v6_7/runs/20261217T035128Z/eval12_shots/arm_b_v6_7_final/step3_eval12_10_epidemic_network_graph_desktop.png",
+      "label_luxury_alive": 0,
+      "dual_vision_mean_ground_truth": 0.0,
+      "alive_ground_truth": false,
+      "radial_orb_ground_truth": false,
+      "score_single_scale_d1": -0.645772,
+      "score_gestalt_d05": -0.625425,
+      "score_fractal_adaptive": -0.911685,
+      "penalties_applied": 0.29071,
+      "nearest_platonic_prototype": "STATIC_DEAD_CANVAS",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": 0.0078,
+        "CLIPPED_BOTTOM_CONTROLS": 0.0205,
+        "SPARSE_SOLID_BACKGROUND": 0.0308,
+        "RADIAL_ORB_SHORTCUT": 0.0484,
+        "STATIC_DEAD_CANVAS": 0.0885,
+        "BROKEN_LAYOUT_OR_BLANK": 0.0439
+      },
+      "defect_flags": [
+        "SPARSE_SOLID_BACKGROUND",
+        "LOW_VISUAL_ENTROPY",
+        "CLIPPED_OR_MISSING_CONTROLS"
+      ],
+      "visual_repair_brief": "Canvas is 82.8% uniform background -- fill the viewport with multi-object domain geometry and rich contrast. Low visual richness (entropy=0.9843) -- add structured HUD readouts, axes/grids, and active visual elements.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "sparse_uniform_background",
+          "low_macro_entropy",
+          "bottom_edge_clipping_cue"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": -0.58652,
+          "q_tr": -0.57618,
+          "q_bl": -0.62166,
+          "q_br": -0.63495
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": -0.4445,
+          "d3_top_header_dock": -0.53523,
+          "d3_center_canvas": -0.67218,
+          "d3_right_controls": -0.59753
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.50785,
+          "d4_bottom_center_micro": -0.50939,
+          "d4_canvas_core_micro": -0.67218
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.828,
+        "macro_entropy": 0.9843,
+        "sharp_edge_frac": 0.0504,
+        "soft_grad_frac": 0.0352,
+        "radial_blob_cue": 0.0533,
+        "top_ui_edges": 0.0639,
+        "side_ui_edges": 0.0928,
+        "bottom_ui_edges": 0.0482,
+        "bottom_border_activity": 0.0776,
+        "clipped_bottom_cue": 0.4654,
+        "motion_l1": 0.01883,
+        "motion_quad_max": 0.02463
+      },
+      "elapsed_ms": 110.55
+    },
+    {
+      "id": "v6_7_step3_eval12_11_bioluminescent_ecosystem",
+      "source": "v6_7_step3",
+      "desktop_key": "memory_state/qss_v6_7/runs/20261217T035128Z/eval12_shots/arm_b_v6_7_final/step3_eval12_11_bioluminescent_ecosystem_desktop.png",
+      "label_luxury_alive": 0,
+      "dual_vision_mean_ground_truth": 0.0,
+      "alive_ground_truth": false,
+      "radial_orb_ground_truth": false,
+      "score_single_scale_d1": -0.094181,
+      "score_gestalt_d05": 0.047892,
+      "score_fractal_adaptive": -0.10215,
+      "penalties_applied": 0.0,
+      "nearest_platonic_prototype": "CLIPPED_BOTTOM_CONTROLS",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": -0.0625,
+        "CLIPPED_BOTTOM_CONTROLS": -0.0023,
+        "SPARSE_SOLID_BACKGROUND": -0.0588,
+        "RADIAL_ORB_SHORTCUT": -0.0409,
+        "STATIC_DEAD_CANVAS": -0.0661,
+        "BROKEN_LAYOUT_OR_BLANK": -0.0394
+      },
+      "defect_flags": [],
+      "visual_repair_brief": "UnityEye multi-scale check clean: balanced composition, visible controls, crisp geometry, and active frame dynamics.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "macro_uncertainty",
+          "gestalt_vs_macro_disagreement"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": -0.11553,
+          "q_tr": -0.10991,
+          "q_bl": -0.13371,
+          "q_br": -0.05988
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": -0.2808,
+          "d3_top_header_dock": -0.53086,
+          "d3_center_canvas": -0.05249,
+          "d3_right_controls": -0.22759
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.2822,
+          "d4_bottom_center_micro": -0.24099,
+          "d4_canvas_core_micro": -0.07953
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.2702,
+        "macro_entropy": 2.1679,
+        "sharp_edge_frac": 0.0732,
+        "soft_grad_frac": 0.0917,
+        "radial_blob_cue": 0.1029,
+        "top_ui_edges": 0.0846,
+        "side_ui_edges": 0.0876,
+        "bottom_ui_edges": 0.022,
+        "bottom_border_activity": 0.0482,
+        "clipped_bottom_cue": 0.2893,
+        "motion_l1": 0.04367,
+        "motion_quad_max": 0.05572
+      },
+      "elapsed_ms": 110.57
+    },
+    {
+      "id": "v6_7_step3_eval12_12_procedural_ridge_raymarch",
+      "source": "v6_7_step3",
+      "desktop_key": "memory_state/qss_v6_7/runs/20261217T035128Z/eval12_shots/arm_b_v6_7_final/step3_eval12_12_procedural_ridge_raymarch_desktop.png",
+      "label_luxury_alive": 1,
+      "dual_vision_mean_ground_truth": 94.25,
+      "alive_ground_truth": true,
+      "radial_orb_ground_truth": false,
+      "score_single_scale_d1": 0.330515,
+      "score_gestalt_d05": -0.043937,
+      "score_fractal_adaptive": -0.060079,
+      "penalties_applied": 0.12906,
+      "nearest_platonic_prototype": "LUXURY_ALIVE_STUDIO",
+      "prototype_cosines": {
+        "LUXURY_ALIVE_STUDIO": 0.0838,
+        "CLIPPED_BOTTOM_CONTROLS": 0.0485,
+        "SPARSE_SOLID_BACKGROUND": 0.0681,
+        "RADIAL_ORB_SHORTCUT": 0.0593,
+        "STATIC_DEAD_CANVAS": 0.0495,
+        "BROKEN_LAYOUT_OR_BLANK": 0.0604
+      },
+      "defect_flags": [
+        "CLIPPED_OR_MISSING_CONTROLS"
+      ],
+      "visual_repair_brief": "Control dock appears clipped near/below 800px or missing visible controls -- lock layout inside height:100vh; overflow:hidden with >=4 visible <button>/<input type='range'> controls.",
+      "fractal_trace": {
+        "depths_visited": [
+          0.5,
+          1,
+          2,
+          3,
+          4
+        ],
+        "max_depth_used": 4,
+        "fractal_address": "1.2.3.4",
+        "action_taken": "ZOOM_DEEP_TO_DEPTH_4_THEN_ABSTRACT_BACK_OUT",
+        "deep_zoom_triggered": true,
+        "deep_zoom_reasons": [
+          "bottom_edge_clipping_cue",
+          "gestalt_vs_macro_disagreement"
+        ],
+        "blind_spot_report": {
+          "checked_categories": [
+            "MIND",
+            "POLARITY",
+            "DYNAMIC"
+          ],
+          "unchecked_categories": [
+            "STRUCTURE",
+            "CAUSATION",
+            "CONTENT",
+            "REFLEXIVE"
+          ],
+          "checked_count": 3,
+          "total_categories": 7,
+          "fractal_lacunarity": "4/7",
+          "coverage_ratio": "3/7",
+          "targeted_probes": {
+            "STRUCTURE": "5.6",
+            "CAUSATION": "8.9",
+            "CONTENT": "10.6",
+            "REFLEXIVE": "1.1"
+          }
+        },
+        "d2_quadrant_scores": {
+          "q_tl": -0.24728,
+          "q_tr": -0.2332,
+          "q_bl": 0.17215,
+          "q_br": 0.1694
+        },
+        "d3_region_scores": {
+          "d3_bottom_edge_14pct": -0.23462,
+          "d3_top_header_dock": -0.3263,
+          "d3_center_canvas": 0.16794,
+          "d3_right_controls": -0.14633
+        },
+        "d4_micro_scores": {
+          "d4_hotspot_micro": -0.20304,
+          "d4_bottom_center_micro": -0.05143,
+          "d4_canvas_core_micro": -0.43414
+        }
+      },
+      "physical_cues": {
+        "bg_uniform_frac": 0.2105,
+        "macro_entropy": 3.1977,
+        "sharp_edge_frac": 0.163,
+        "soft_grad_frac": 0.0247,
+        "radial_blob_cue": 0.0137,
+        "top_ui_edges": 0.1083,
+        "side_ui_edges": 0.0684,
+        "bottom_ui_edges": 0.1399,
+        "bottom_border_activity": 0.1195,
+        "clipped_bottom_cue": 0.717,
+        "motion_l1": 0.46363,
+        "motion_quad_max": 0.62067
+      },
+      "elapsed_ms": 110.52
+    }
+  ],
+  "aws_run_meta": {
+    "run_stamp": "20261217T061102Z",
+    "instance_id": "i-0a8c816d27d20c331",
+    "instance_type": "g6e.2xlarge",
+    "region": "us-west-2",
+    "wall_seconds": 697.17,
+    "zero_residue_audit": {
+      "us-west-2": {
+        "helm_temp_instances": [],
+        "available_ebs_volumes": [],
+        "helm_temp_sgs": [],
+        "permanent_gpu_state": "running"
+      },
+      "us-east-2": {
+        "helm_temp_instances": [],
+        "available_ebs_volumes": [],
+        "helm_temp_sgs": [],
+        "permanent_gpu_state": null
+      },
+      "us-east-1": {
+        "helm_temp_instances": [],
+        "available_ebs_volumes": [],
+        "helm_temp_sgs": [],
+        "permanent_gpu_state": null
+      }
+    }
+  }
+}
