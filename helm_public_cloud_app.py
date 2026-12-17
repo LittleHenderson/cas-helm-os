@@ -1123,8 +1123,22 @@ def build_public_app() -> FastAPI:
             _apply_security_headers(r, path)
             return r
 
-        # 4b. Defense-in-depth owner gate on Living Vault action/media routes in public mode
-        if (method == "POST" and path in ("/api/fwsp_os/vault/action", "/api/fwsp_os/vault/multipart/chunk")) or path.startswith("/api/fwsp_os/vault/media/"):
+        # 4b. Defense-in-depth owner gate on Living Vault, privileged GPU, model registry, neural context & approval routes in public mode
+        _owner_only_routes = {
+            ("POST", "/api/fwsp_os/vault/action"),
+            ("POST", "/api/fwsp_os/vault/multipart/chunk"),
+            ("POST", "/api/fwsp_os/browser_save_context"),
+            ("POST", "/api/os/model_registry/select"),
+            ("POST", "/api/os/model_registry/register"),
+            ("GET", "/api/os/approvals"),
+            ("POST", "/api/os/approvals/decide"),
+            ("GET", "/api/os/trace_topic_circuit"),
+            ("POST", "/api/fwsp_os/computer_use/plan"),
+            ("POST", "/api/fwsp_os/teams/redteam"),
+            ("POST", "/api/fwsp_os/teams/build_and_audit"),
+            ("POST", "/api/fwsp_os/orchestrator/reason"),
+        }
+        if (method, path) in _owner_only_routes or path.startswith("/api/fwsp_os/vault/media/"):
             req_hdrs = {k.lower(): v for k, v in request.headers.items()}
             if not _is_owner_headers(req_hdrs):
                 r = JSONResponse(

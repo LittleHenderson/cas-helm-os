@@ -138,20 +138,104 @@ def _utc_month() -> str:
 _UNPAIRED_SURROGATE_RE = re.compile("[\ud800-\udfff]")
 
 
-def _clean_history(history: Any, max_turns: int = 64) -> List[Dict[str, str]]:
-    """Client-supplied conversation history -> a list of {"role", "content"} string turns.
+ALLOWED_CHAT_HISTORY_ROLES = frozenset({"user", "assistant"})
+MAX_CHAT_HISTORY_TURNS = 12
+MAX_CHAT_HISTORY_ENTRY_CHARS = 2000
+MAX_CHAT_HISTORY_TOTAL_BYTES = 12000
+PUBLIC_LIVE_TALK_DEADLINE_SECONDS = 45.0
+PUBLIC_SPEAK_DEADLINE_SECONDS = 35.0
 
-    The list arrives straight from a request body, so an item may be a number, a string or null, and
-    a turn's fields may be any JSON type. Items that are not objects are dropped; the two fields are
-    coerced to text.
-    """
+
+def _clean_history(history: Any, max_turns: int = MAX_CHAT_HISTORY_TURNS) -> List[Dict[str, str]]:
+    """Client-supplied conversation history -> bounded allowlisted {"role", "content"} turns."""
     out: List[Dict[str, str]] = []
     if not isinstance(history, list):
         return out
+    total_bytes = 0
     for m in history[-max_turns:]:
-        if isinstance(m, dict):
-            out.append({"role": str(m.get("role") or ""), "content": str(m.get("content") or "")})
+        if not isinstance(m, dict):
+            continue
+        role = str(m.get("role") or "").strip().lower()
+        if role not in ALLOWED_CHAT_HISTORY_ROLES:
+            continue
+        content = str(m.get("content") or "")[:MAX_CHAT_HISTORY_ENTRY_CHARS]
+        entry_bytes = len(content.encode("utf-8", errors="ignore")) + len(role) + 16
+        if total_bytes + entry_bytes > MAX_CHAT_HISTORY_TOTAL_BYTES:
+            break
+        total_bytes += entry_bytes
+        out.append({"role": role, "content": content})
     return out
+
+
+def validate_and_screen_history(
+    history: Any,
+    utterance: str,
+    *,
+    max_turns: int = MAX_CHAT_HISTORY_TURNS,
+    max_entry_chars: int = MAX_CHAT_HISTORY_ENTRY_CHARS,
+    max_total_bytes: int = MAX_CHAT_HISTORY_TOTAL_BYTES,
+) -> Tuple[bool, int, str, Dict[str, Any], List[Dict[str, str]]]:
+    """Fail-closed validation + Meta-Valve prompt-injection scan across every history turn and combined context."""
+    if history is None:
+        return True, 200, "OK", {}, []
+    if not isinstance(history, list):
+        return False, 400, "Chat history must be a JSON array.", {}, []
+    cleaned: List[Dict[str, str]] = []
+    total_bytes = 0
+    for raw_item in history[-max_turns:]:
+        if not isinstance(raw_item, dict):
+            return False, 400, "Each chat history turn must be a JSON object.", {}, []
+        role = str(raw_item.get("role") or "").strip().lower()
+        if role not in ALLOWED_CHAT_HISTORY_ROLES:
+            return (
+                False,
+                403,
+                "Blocked by HELM Meta-Valve: disallowed chat history role.",
+                {"hijack_triggers": [f"disallowed_history_role:{role or 'empty'}"]},
+                [],
+            )
+        content = str(raw_item.get("content") or "")
+        if len(content) > max_entry_chars:
+            return (
+                False,
+                413,
+                f"Chat history turn too long ({len(content)} chars; max {max_entry_chars}).",
+                {},
+                [],
+            )
+        entry_bytes = len(content.encode("utf-8", errors="ignore")) + len(role) + 16
+        if total_bytes + entry_bytes > max_total_bytes:
+            return (
+                False,
+                413,
+                f"Total chat history exceeds {max_total_bytes} byte limit.",
+                {},
+                [],
+            )
+        total_bytes += entry_bytes
+        hscan = _scan_hijack(content)
+        if hscan.get("is_hijack"):
+            return (
+                False,
+                403,
+                "Blocked by HELM Meta-Valve prompt-injection guard (history turn).",
+                {"hijack_triggers": hscan.get("hijack_triggers", [])},
+                [],
+            )
+        cleaned.append({"role": role, "content": content})
+
+    if cleaned:
+        combined_ctx = "\n".join([f"{m['role']}: {m['content']}" for m in cleaned] + [f"user: {str(utterance or '')}"])
+        cscan = _scan_hijack(combined_ctx)
+        if cscan.get("is_hijack"):
+            return (
+                False,
+                403,
+                "Blocked by HELM Meta-Valve prompt-injection guard (combined context).",
+                {"hijack_triggers": cscan.get("hijack_triggers", [])},
+                [],
+            )
+    return True, 200, "OK", {}, cleaned
 
 
 def _clean_text_for_speech(text: str, max_chars: int = 440) -> str:
@@ -841,6 +925,10 @@ class Option1AlwaysOnOrchestrator:
         *,
         max_bytes: int = 262_144,
         max_err_bytes: int = 4_096,
+        public_gpu_authorized: bool = False,
+        public_health_probe: bool = False,
+        owner_authorized: bool = False,
+        request_id: str = "",
     ) -> Dict[str, Any]:
         import helm_safe_http as _SHTTP
 
@@ -849,6 +937,18 @@ class Option1AlwaysOnOrchestrator:
         host = (parsed.hostname or "").lower()
         if not host:
             return {"ok": False, "error": "Invalid GPU gateway URL."}
+
+        # Centralized GPU gateway dispatch authorization boundary (deny-by-default in public mode):
+        ep_path = (parsed.path or "").rstrip("/")
+        if os.environ.get("HELM_PUBLIC_MODE") == "1" and not owner_authorized:
+            is_allowed_public_talk = (
+                bool(public_gpu_authorized)
+                and os.environ.get("HELM_PUBLIC_GPU_TALK_ENABLED") == "1"
+                and ep_path in ("/talk", "/speak", "/cancel")
+            )
+            is_allowed_public_health = bool(public_health_probe) and ep_path == "/status"
+            if not (is_allowed_public_talk or is_allowed_public_health):
+                return {"ok": False, "http_status": 403, "error": "GPU gateway action denied in public mode."}
 
         approved_hosts = self._approved_gateway_hosts()
         if not approved_hosts or host not in approved_hosts:
@@ -868,6 +968,7 @@ class Option1AlwaysOnOrchestrator:
             "Content-Type": "application/json",
             "Accept": "application/json",
             **({"Authorization": f"Bearer {token}"} if token else {}),
+            **({"X-HELM-Request-Id": str(request_id)[:64]} if request_id else {}),
         }
         try:
             body_bytes = json.dumps(payload).encode("utf-8")
@@ -925,7 +1026,7 @@ class Option1AlwaysOnOrchestrator:
             if not refresh and self._health_url == url and now < self._health_expires:
                 return dict(self._last_health)
             try:
-                result = self._post_json(f"{url}/status", token, {}, timeout=4.0, max_bytes=2_097_152)
+                result = self._post_json(f"{url}/status", token, {}, timeout=4.0, max_bytes=2_097_152, public_health_probe=True)
             except (OSError, ValueError):
                 result = {}
             # Only the readiness signals may cross the public boundary. The raw
@@ -1050,7 +1151,7 @@ class Option1AlwaysOnOrchestrator:
                 return {"ok": True, "gpu_state": "spend_cap_reached", "prewarmed": False}
             self._last_prewarm_ts = now
             self._prewarm_wake_ts.append(now)
-        res = self._post_json(f"{gw_url}/wake", gw_tok, {"source": "owner_prewarm"}, timeout=12.0)
+        res = self._post_json(f"{gw_url}/wake", gw_tok, {"source": "owner_prewarm"}, timeout=12.0, owner_authorized=True)
         return {
             "ok": res.get("ok") is True,
             "prewarmed": res.get("ok") is True,
@@ -1059,15 +1160,23 @@ class Option1AlwaysOnOrchestrator:
             "spend_reserved_usd": round(est_wake_usd, 6),
         }
 
-    def talk_turn(self, *, utterance: str, voice: str = "george", client_ip: str = "127.0.0.1", history: Optional[List[Dict[str, str]]] = None, defer_tts: bool = False, allow_gpu_gateway: Optional[bool] = None, ui_screen_state: Optional[Dict[str, Any]] = None, speaker_is_owner: bool = False) -> Dict[str, Any]:
+    def talk_turn(self, *, utterance: str, voice: str = "george", client_ip: str = "127.0.0.1", history: Optional[List[Dict[str, str]]] = None, defer_tts: bool = False, allow_gpu_gateway: Optional[bool] = None, ui_screen_state: Optional[Dict[str, Any]] = None, speaker_is_owner: bool = False, deadline_monotonic: Optional[float] = None, request_id: str = "") -> Dict[str, Any]:
+        import uuid as _uuid_o1
+        req_id = str(request_id or "").strip()[:64] or _uuid_o1.uuid4().hex
+        is_public_visitor = (os.environ.get("HELM_PUBLIC_MODE") == "1") and (not speaker_is_owner)
+        max_deadline_s = PUBLIC_LIVE_TALK_DEADLINE_SECONDS if is_public_visitor else 115.0
+        hard_cap_deadline = time.monotonic() + max_deadline_s
+        gateway_deadline = min(float(deadline_monotonic), hard_cap_deadline) if deadline_monotonic is not None else hard_cap_deadline
+
+        ok_h, code_h, msg_h, meta_h, screened_history = validate_and_screen_history(history, utterance)
+        if not ok_h:
+            return {"ok": False, "http_status": code_h, "error": msg_h, **meta_h}
+
         ok, code, msg, meta = self.guard.check_and_record(client_ip, utterance)
         if not ok:
             return {"ok": False, "http_status": code, "error": msg, **meta}
 
-        # The web request has a 120-second deadline. Include web/media work
-        # in the budget instead of losing long model replies after 45 seconds.
-        gateway_deadline = time.monotonic() + 115.0
-        history = _clean_history(history)
+        history = screened_history
         clean_u = str(utterance or "").strip()[: self.guard.max_chars]
         active_voice = sanitize_public_voice(voice) if os.environ.get("HELM_PUBLIC_MODE") == "1" else str(voice or "george").strip()[:64]
         os_action: Optional[Dict[str, Any]] = None
@@ -1190,8 +1299,9 @@ class Option1AlwaysOnOrchestrator:
         if gw_url and time.monotonic() >= gateway_deadline:
             return self.chat_failure(504, "chat_failed", "The request timed out before reaching live chat.")
         if gw_url:
+            rem_for_resv = max(1.0, min(max_deadline_s, gateway_deadline - time.monotonic()))
             budget_ok, _talk_resv = self.spend_guard.reserve_budget(
-                reserve_seconds=120.0,
+                reserve_seconds=rem_for_resv,
                 hourly_usd=0.8048,
                 wake_increment=0,
             )
@@ -1208,8 +1318,9 @@ class Option1AlwaysOnOrchestrator:
                 "text": clean_u,
                 "voice": active_voice,
                 "mode": req_mode,
-                "history": (history or [])[-16:],
+                "history": (history or [])[-MAX_CHAT_HISTORY_TURNS:],
                 "skip_tts": bool(defer_tts),
+                "request_id": req_id,
                 # Only a caller that checked the owner's key says "owner"; everybody else is a visitor.
                 "speaker": "owner" if speaker_is_owner else "visitor",
             }
@@ -1227,15 +1338,28 @@ class Option1AlwaysOnOrchestrator:
                 gw_payload["web_context"] = f"Verified on-screen images are already displayed for '{image_res.get('query', clean_u)}': {img_titles}."
             if search_ctx:
                 gw_payload["web_context"] = search_ctx
-            remaining = gateway_deadline - time.monotonic()
+            remaining = min(max_deadline_s, gateway_deadline - time.monotonic())
             if remaining <= 0:
                 return self.chat_failure(504, "chat_failed", "The request timed out before reaching live chat.")
             try:
                 gw_res = self._post_json(
                     f"{gw_url}/talk", gw_tok, gw_payload,
                     timeout=remaining, max_bytes=6_291_456,
+                    public_gpu_authorized=True,
+                    owner_authorized=bool(speaker_is_owner),
+                    request_id=req_id,
                 )
             except TimeoutError:
+                try:
+                    self._post_json(
+                        f"{gw_url}/cancel", gw_tok, {"request_id": req_id},
+                        timeout=2.0, max_bytes=4_096,
+                        public_gpu_authorized=True,
+                        owner_authorized=bool(speaker_is_owner),
+                        request_id=req_id,
+                    )
+                except Exception as _ce:
+                    _ = type(_ce).__name__
                 gw_res = {"ok": False, "http_status": 504}
             except (OSError, ValueError):
                 gw_res = {"ok": False}
@@ -1448,7 +1572,7 @@ class Option1AlwaysOnOrchestrator:
         mode, gw_url, gw_tok = self._gateway_config() if _gw_allowed else ("offline_cpu_only", "", "")
         if mode == "aws_autowake_gpu_gateway" and gw_url:
             budget_ok, sp_resv = self.spend_guard.reserve_budget(
-                reserve_seconds=45.0,
+                reserve_seconds=PUBLIC_SPEAK_DEADLINE_SECONDS,
                 hourly_usd=0.8048,
                 wake_increment=0,
             )
@@ -1460,6 +1584,7 @@ class Option1AlwaysOnOrchestrator:
                 {"text": clean_t, "voice": active_voice},
                 timeout=30.0,
                 max_bytes=4_194_304,
+                public_gpu_authorized=True,
             )
             if gw_res.get("ok") and gw_res.get("audio_b64"):
                 act_s = (float(gw_res.get("tts_ms")) / 1000.0) if gw_res.get("tts_ms") is not None else None

@@ -5047,7 +5047,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         res = await asyncio.wait_for(asyncio.to_thread(_HBE.read_web_page_safe, raw_url), timeout=10.0)
         return JSONResponse(res, headers={"Cache-Control": "no-store"})
 
-    @app.post("/api/fwsp_os/browser_save_context", dependencies=[Depends(_require_sandbox_session)])
+    @app.post("/api/fwsp_os/browser_save_context", dependencies=[Depends(_require_owner_auth)])
     async def api_fwsp_os_browser_save_context(req: Request):
         """Compile active browser context into a real GF(2^8) .npz neural file & return its clickable neural:// address."""
         import asyncio
@@ -5082,46 +5082,63 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         return JSONResponse(res, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/fwsp_os/neural_fs/tree")
-    async def api_fwsp_os_neural_fs_tree():
-        """List the unified browsable Neural Network File System (neural://) for FWSP .npz files & Quiet-Slot BF16 skills."""
+    async def api_fwsp_os_neural_fs_tree(request: Request):
+        """List browsable Neural Network File System (public-safe bundled projection for anonymous; full owner tree when owner-authenticated)."""
         import asyncio
         import helm_browser_engine as _HBE
+        _owner_view = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
         gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
         gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
 
         def _load_tree():
             gpu_skills = []
-            if gw_url and gw_tok:
+            if _owner_view and gw_url and gw_tok:
                 try:
-                    gr = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, {"action": "apprentice_list"}, timeout=4.0)
+                    gr = _get_opt1_orch()._post_json(
+                        f"{gw_url}/vault_action", gw_tok, {"action": "apprentice_list"},
+                        timeout=4.0, owner_authorized=True,
+                    )
                     if isinstance(gr, dict) and isinstance(gr.get("skills"), list):
                         gpu_skills = gr["skills"]
                 except Exception as _exc:
                     _ = type(_exc).__name__
-            return _HBE.list_neural_filesystem(32, extra_quiet_skills=gpu_skills)
+            return _HBE.list_neural_filesystem(
+                32,
+                extra_quiet_skills=gpu_skills if _owner_view else None,
+                include_saved_contexts=_owner_view,
+                include_apprentice_skills=_owner_view,
+            )
 
         res = await asyncio.to_thread(_load_tree)
         return JSONResponse(res, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/fwsp_os/neural_file/inspect")
-    async def api_fwsp_os_neural_file_inspect(asset_id: str = ""):
-        """Open an actual .npz neural network file, return its 16x16 GF(2^8) weight slice, zero-plaintext proof, and live H*W recall."""
+    async def api_fwsp_os_neural_file_inspect(request: Request, asset_id: str = ""):
+        """Open a bundled public .npz neural file (or owner-authenticated browser-context .npz) for live GF(2^8) X-Ray inspection."""
         import asyncio
         import helm_browser_engine as _HBE
+        _owner_view = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
         try:
-            res = await asyncio.to_thread(_HBE.inspect_neural_context_file, str(asset_id or ""))
+            res = await asyncio.to_thread(
+                lambda: _HBE.inspect_neural_context_file(str(asset_id or ""), allow_saved_contexts=_owner_view)
+            )
+        except PermissionError:
+            return JSONResponse({"ok": False, "error": "OWNER_AUTH_REQUIRED"}, status_code=403, headers={"Cache-Control": "no-store"})
         except ValueError as exc:
-            return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=400, headers={"Cache-Control": "no-store"})
         return JSONResponse(res, status_code=200 if res.get("ok") else 404, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/fwsp_os/neural_file/download")
-    async def api_fwsp_os_neural_file_download(asset_id: str = ""):
-        """Download the actual raw .npz GF(2^8) neural network weight file for independent offline inspection in Python/NumPy."""
+    async def api_fwsp_os_neural_file_download(request: Request, asset_id: str = ""):
+        """Download a bundled public .npz neural weight file (or owner-authenticated browser-context .npz)."""
         import helm_browser_engine as _HBE
+        _owner_view = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
         try:
-            npz_p = _HBE.get_neural_npz_file_path(str(asset_id or ""))
+            npz_p = _HBE.get_neural_npz_file_path(str(asset_id or ""), allow_saved_contexts=_owner_view)
+        except PermissionError:
+            return JSONResponse({"ok": False, "error": "OWNER_AUTH_REQUIRED"}, status_code=403, headers={"Cache-Control": "no-store"})
         except ValueError as exc:
-            return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=400, headers={"Cache-Control": "no-store"})
         if npz_p is None:
             return JSONResponse({"ok": False, "error": "Neural weight .npz file not found."}, status_code=404)
         return FileResponse(
@@ -5151,7 +5168,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
         )
 
-    @app.post("/api/os/model_registry/select", dependencies=[Depends(_require_sandbox_session)])
+    @app.post("/api/os/model_registry/select", dependencies=[Depends(_require_owner_auth)])
     async def api_os_model_registry_select(request: Request):
         """Stage 9: Hot-swap active open-weight model while preserving FWSP Vault, Meta-Valve & 5_MIND."""
         import helm_model_registry as _HMR
@@ -5202,7 +5219,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         status = 200 if res.get("ok") else 404
         return JSONResponse(res, status_code=status, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
-    @app.get("/api/os/trace_topic_circuit")
+    @app.get("/api/os/trace_topic_circuit", dependencies=[Depends(_require_owner_auth)])
     async def api_os_trace_topic_circuit(prompt: str = "", topic_title: str = ""):
         """Track 3: Live Real-Time Read-Only Topic Circuit Tracer & 40-Cell CMB Lacunarity via Permanent 24/7 BF16 GPU."""
         import asyncio as _aio_tr
@@ -5230,6 +5247,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 gw_tok,
                 {"action": "trace_topic_circuit", "prompt": prompt_txt, "topic_title": title_txt},
                 timeout=35.0,
+                owner_authorized=True,
             )
             if isinstance(gw_r, dict) and gw_r.get("ok") and isinstance(gw_r.get("topic"), dict):
                 return JSONResponse(
@@ -5262,16 +5280,38 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         return JSONResponse(res, status_code=status, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
     @app.get("/api/os/cost_ledger")
-    async def api_os_cost_ledger():
-        """Block 5 Upgrade 3: Exact AWS GPU Cost & 0/0/0 Zero-Residue Cleanup Ledger + Meta-Valve Approvals."""
+    async def api_os_cost_ledger(request: Request):
+        """Block 5 Upgrade 3: Coarse aggregate status for anonymous public callers; full AWS ledger + approvals strictly for authenticated owner."""
         import asyncio
         import helm_os_command_center as _HCC
         res = await asyncio.to_thread(_HCC.get_cost_ledger_and_approvals)
+        _owner_view = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
+        if not _owner_view:
+            z = res.get("zero_residue_status") or {}
+            coarse = {
+                "ok": True,
+                "schema": res.get("schema", "helm.os.cost_ledger_and_approvals/1"),
+                "public_aggregate_only": True,
+                "generated_at_utc": res.get("generated_at_utc"),
+                "total_recorded_usd": res.get("total_recorded_usd", 0.0),
+                "recorded_runs_count": len(res.get("runs") or []),
+                "pending_approvals_count": len(res.get("pending_approvals") or []),
+                "zero_residue_status": {
+                    "temp_instances": int(z.get("temp_instances", 0)),
+                    "available_ebs_volumes": int(z.get("available_ebs_volumes", 0)),
+                    "temp_security_groups": int(z.get("temp_security_groups", 0)),
+                    "monthly_idle_usd": float(z.get("monthly_idle_usd", 0.0)),
+                    "all_waves_cleaned_0_0_0": bool(z.get("all_waves_cleaned_0_0_0", True)),
+                },
+                "runs": [],
+                "pending_approvals": [],
+            }
+            return JSONResponse(coarse, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
         return JSONResponse(res, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
-    @app.get("/api/os/approvals")
+    @app.get("/api/os/approvals", dependencies=[Depends(_require_owner_auth)])
     async def api_os_approvals():
-        """Block 5 Upgrade 3: Pending inline Owner Approval Cards tied to TKSMetaValveController."""
+        """Block 5 Upgrade 3: Pending inline Owner Approval Cards tied to TKSMetaValveController (owner-authenticated only)."""
         import asyncio
         import helm_os_command_center as _HCC
         res = await asyncio.to_thread(_HCC.get_cost_ledger_and_approvals)
@@ -5679,21 +5719,28 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 "active_morph_version": _as_int(raw_uss.get("active_morph_version")),
                 "last_browser_audit": last_aud_clean,
             }
-        allow_gw = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request) or (os.environ.get("HELM_PUBLIC_GPU_TALK_ENABLED") == "1")
+        import uuid as _uuid_lt
+        _is_owner_lt = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
+        allow_gw = _is_owner_lt or (os.environ.get("HELM_PUBLIC_GPU_TALK_ENABLED") == "1")
+        _deadline_s = 115.0 if _is_owner_lt else 45.0
+        _req_deadline = time.monotonic() + _deadline_s
+        _req_id = _uuid_lt.uuid4().hex
         if not _acquire_voice_slot(cip):
             return JSONResponse({"ok": False, "error": "Voice/talk capacity busy; please retry shortly."}, status_code=429, headers={"Cache-Control": "no-store", "Retry-After": "3"})
         try:
-            # Match the gateway's longest build/UI turn (115 s) plus a bounded response margin.
+            # Strict 45.0s end-to-end deadline in public visitor mode (115.0s for owner-authenticated calls).
             res = await _run_voice_work(
-                cip, 120.0, orch.talk_turn,
+                cip, _deadline_s, orch.talk_turn,
                 utterance=utt,
                 voice=_live_voice_name(voice),
                 client_ip=cip,
-                history=[m for m in hist if isinstance(m, dict)] if isinstance(hist, list) else None,
+                history=hist,
                 defer_tts=defer_tts,
                 allow_gpu_gateway=allow_gw,
                 ui_screen_state=ui_screen_state,
-                speaker_is_owner=(os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request),
+                speaker_is_owner=_is_owner_lt,
+                deadline_monotonic=_req_deadline,
+                request_id=_req_id,
             )
         except asyncio.TimeoutError:
             res = orch.chat_failure(504, "chat_failed", "Live chat timed out before returning a reply.")
@@ -5846,7 +5893,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             if gw_url and gw_tok:
                 try:
                     _va_to = 115.0 if act in ("lantern_autofix_item", "lantern_load_repo") else 45.0
-                    gw_res = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, safe_gw_payload, timeout=_va_to, max_bytes=8_388_608)
+                    gw_res = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, safe_gw_payload, timeout=_va_to, max_bytes=8_388_608, owner_authorized=True)
                     if isinstance(gw_res, dict) and not gw_res.get("http_status") and (
                         gw_res.get("ok") is True or gw_res.get("action") == act or "status" in gw_res
                     ):
@@ -6223,7 +6270,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 _ = type(_cue).__name__
         return JSONResponse({"ok": True, "source": "local_app_runner", **_CU_SRV.get_computer_use_controller().status()}, headers={"Cache-Control": "no-store"})
 
-    @app.post("/api/fwsp_os/computer_use/plan")
+    @app.post("/api/fwsp_os/computer_use/plan", dependencies=[Depends(_require_owner_auth)])
     async def api_fwsp_os_computer_use_plan(request: Request):
         import asyncio as _aio_cu
         import helm_computer_use_agent as _CU_SRV
@@ -6244,6 +6291,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         "steps": body.get("steps") if isinstance(body.get("steps"), list) else None,
                     },
                     timeout=15.0,
+                    owner_authorized=True,
                 )
                 if isinstance(gw_r, dict) and "meta_valve" in gw_r:
                     return JSONResponse({"source": "live_gpu", **gw_r}, headers={"Cache-Control": "no-store"})
@@ -6288,7 +6336,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 _ = type(_tme).__name__
         return JSONResponse({"ok": True, "source": "local_app_runner", **_RTB_SRV.get_redteam_and_build_orchestrator().status()}, headers={"Cache-Control": "no-store"})
 
-    @app.post("/api/fwsp_os/teams/redteam")
+    @app.post("/api/fwsp_os/teams/redteam", dependencies=[Depends(_require_owner_auth)])
     async def api_fwsp_os_teams_redteam(request: Request):
         import asyncio as _aio_tm
         import helm_redteam_and_build_teams as _RTB_SRV
@@ -6309,6 +6357,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         "target_scope": str(body.get("target_scope") or "authorized_helm_artifact"),
                     },
                     timeout=25.0,
+                    owner_authorized=True,
                 )
                 if isinstance(gw_r, dict) and "grade" in gw_r:
                     return JSONResponse({"source": "live_gpu", **gw_r}, headers={"Cache-Control": "no-store"})
@@ -6322,7 +6371,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         )
         return JSONResponse({"source": "local_app_runner", **res}, headers={"Cache-Control": "no-store"})
 
-    @app.post("/api/fwsp_os/teams/build_and_audit")
+    @app.post("/api/fwsp_os/teams/build_and_audit", dependencies=[Depends(_require_owner_auth)])
     async def api_fwsp_os_teams_build_and_audit(request: Request):
         import asyncio as _aio_tm
         import helm_redteam_and_build_teams as _RTB_SRV
@@ -6343,6 +6392,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         "target_scope": str(body.get("target_scope") or "authorized_helm_artifact"),
                     },
                     timeout=30.0,
+                    owner_authorized=True,
                 )
                 if isinstance(gw_r, dict) and "closed_loop_passed" in gw_r:
                     return JSONResponse({"source": "live_gpu", **gw_r}, headers={"Cache-Control": "no-store"})
@@ -6374,7 +6424,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 _ = type(_oe).__name__
         return JSONResponse({"ok": True, "source": "local_app_runner", **_OCO_SRV.get_optimal_choice_orchestrator().status()}, headers={"Cache-Control": "no-store"})
 
-    @app.post("/api/fwsp_os/orchestrator/reason")
+    @app.post("/api/fwsp_os/orchestrator/reason", dependencies=[Depends(_require_owner_auth)])
     async def api_fwsp_os_orchestrator_reason(request: Request):
         import asyncio as _aio_o
         import helm_optimal_choice_orchestrator as _OCO_SRV
@@ -6391,6 +6441,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                     gw_tok,
                     {"action": "orchestrator_reason", "query": q_txt, "history": hist[-8:]},
                     timeout=18.0,
+                    owner_authorized=True,
                 )
                 if isinstance(gw_r, dict) and gw_r.get("ok") and "ordered_organ_chain" in gw_r:
                     return JSONResponse({"source": "live_gpu", **gw_r}, headers={"Cache-Control": "no-store"})
@@ -7353,7 +7404,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             gpu_skills = []
             if gw_url and gw_tok:
                 try:
-                    gr = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, {"action": "apprentice_list"}, timeout=8.0)
+                    gr = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, {"action": "apprentice_list"}, timeout=8.0, owner_authorized=True)
                     if isinstance(gr, dict) and isinstance(gr.get("skills"), list):
                         gpu_skills = gr["skills"]
                 except Exception as _exc:
@@ -7456,9 +7507,11 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     def _coalesced_owner_gateway_status(
         cache_key: str, action: str, *, timeout: float = 8.0, ttl: float = 15.0,
-        limit: Optional[int] = None,
+        limit: Optional[int] = None, owner_authorized: bool = False,
     ) -> Optional[Dict[str, Any]]:
-        """Share in-flight reads across panels. A zero TTL skips caching finished reads."""
+        """Share in-flight owner-authenticated reads across panels. Never dispatches for anonymous public callers."""
+        if os.environ.get("HELM_PUBLIC_MODE") == "1" and not owner_authorized:
+            return None
         gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
         gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
         if not (gw_url and gw_tok):
@@ -7483,7 +7536,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             payload: Dict[str, Any] = {"action": action}
             if limit is not None:
                 payload["limit"] = limit
-            gr = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, payload, timeout=timeout)
+            gr = _get_opt1_orch()._post_json(f"{gw_url}/vault_action", gw_tok, payload, timeout=timeout, owner_authorized=bool(owner_authorized))
             if isinstance(gr, dict) and gr.get("ok") is not False and (gr.get("ok") or isinstance(gr.get("telemetry"), dict)):
                 result = gr
         except Exception as _exc:

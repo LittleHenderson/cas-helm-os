@@ -595,6 +595,29 @@ def _validate_asset_id(asset_id: str) -> str:
     return aid
 
 
+MAX_SAVED_NEURAL_CONTEXTS = 64
+MAX_TOTAL_NEURAL_CONTEXT_BYTES = 16 * 1024 * 1024
+
+
+def _evict_excess_neural_contexts(root: Path) -> None:
+    """Enforce bounded count and byte quota on neural_context_vault (oldest-first eviction)."""
+    import shutil as _sh
+    dirs = [d for d in root.glob("ctx_*") if d.is_dir()]
+    entries = []
+    for d in dirs:
+        sz = sum(f.stat().st_size for f in d.rglob("*") if f.is_file())
+        entries.append((d.stat().st_mtime, sz, d))
+    entries.sort(key=lambda x: x[0])
+    total_bytes = sum(x[1] for x in entries)
+    while entries and (len(entries) > MAX_SAVED_NEURAL_CONTEXTS or total_bytes > MAX_TOTAL_NEURAL_CONTEXT_BYTES):
+        _mt, sz, d = entries.pop(0)
+        try:
+            _sh.rmtree(d, ignore_errors=True)
+            total_bytes = max(0, total_bytes - sz)
+        except Exception as _exc:
+            _ = type(_exc).__name__
+
+
 def save_browser_context_to_neural_weights(
     *,
     url: str,
@@ -701,6 +724,7 @@ def save_browser_context_to_neural_weights(
         "row_range": [row_start, row_end],
     }
     (out_dir / "context_index_entry.json").write_text(json.dumps(entry_meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    _evict_excess_neural_contexts(_neural_vault_dir())
     return {"ok": True, **entry_meta}
 
 
@@ -749,14 +773,18 @@ def _list_frontier_fwsp_nodes() -> List[Dict[str, Any]]:
 def list_neural_filesystem(
     limit: int = 32,
     extra_quiet_skills: Optional[List[Dict[str, Any]]] = None,
+    *,
+    include_saved_contexts: bool = True,
+    include_apprentice_skills: bool = True,
 ) -> Dict[str, Any]:
     """Return the unified browsable Neural Network File System (`neural://`) covering BOTH:
-      1. FWSP v2.1 GF(2^8) Neural Weight Files (browser contexts & saved cartridges with exact .npz paths)
-      2. Quiet-Slot BF16 Neuron Locations (Apprentice skill capsules & Nested MoE 8+100 specialist addresses)
+      1. FWSP v2.1 GF(2^8) Neural Weight Files (bundled frontier cartridges; saved contexts only for owner)
+      2. Quiet-Slot BF16 Neuron Locations (bundled Verified QSS X-Rays; Apprentice skills only for owner)
     """
-    fwsp_nodes = _list_frontier_fwsp_nodes() + list_saved_neural_contexts(limit=limit)
+    fwsp_nodes = _list_frontier_fwsp_nodes() + (list_saved_neural_contexts(limit=limit) if include_saved_contexts else [])
     quiet_slot_nodes: List[Dict[str, Any]] = []
-    try:
+    if include_apprentice_skills:
+      try:
         import helm_apprentice_forge as _AF
         combined: Dict[str, Dict[str, Any]] = {}
         for sk in list(extra_quiet_skills or []) + list(_AF.list_apprentice_skills()):
@@ -783,7 +811,7 @@ def list_neural_filesystem(
                 "sha256": str(sk.get("sha256") or ""),
                 "created_at_utc": str(sk.get("created_at_utc") or ""),
             })
-    except Exception as _exc:
+      except Exception as _exc:
         _ = type(_exc).__name__
 
     try:
@@ -865,12 +893,14 @@ def list_saved_neural_contexts(limit: int = 24) -> List[Dict[str, Any]]:
     return items[: max(1, int(limit))]
 
 
-def get_neural_npz_file_path(asset_id: str) -> Optional[Path]:
+def get_neural_npz_file_path(asset_id: str, *, allow_saved_contexts: bool = True) -> Optional[Path]:
     aid = _validate_asset_id(asset_id)
     if aid.startswith("fwsp_opt1_"):
         _, f_npz = _frontier_fwsp_vault_paths()
         if f_npz.is_file():
             return f_npz.resolve()
+    if not allow_saved_contexts:
+        raise PermissionError("OWNER_AUTH_REQUIRED")
     root = _neural_vault_dir().resolve()
     cand = (root / aid / f"fwsp_v21_{aid}.npz").resolve()
     if not cand.is_relative_to(root) or not cand.is_file():
@@ -878,10 +908,12 @@ def get_neural_npz_file_path(asset_id: str) -> Optional[Path]:
     return cand
 
 
-def inspect_neural_context_file(asset_id: str) -> Dict[str, Any]:
+def inspect_neural_context_file(asset_id: str, *, allow_saved_contexts: bool = True) -> Dict[str, Any]:
     """Open the ACTUAL .npz neural weight file on disk, extract a real 16x16 GF(2^8) weight matrix slice,
     verify zero plaintext in the .npz bytes, and run LIVE H*W bit-exact recall to display the saved content!"""
     aid = _validate_asset_id(asset_id)
+    if not aid.startswith("fwsp_opt1_") and not allow_saved_contexts:
+        raise PermissionError("OWNER_AUTH_REQUIRED")
     if aid.startswith("fwsp_opt1_"):
         manifest_path, npz_path = _frontier_fwsp_vault_paths()
         if manifest_path.is_file() and npz_path.is_file():

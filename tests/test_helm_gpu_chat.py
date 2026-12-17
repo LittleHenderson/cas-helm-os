@@ -143,7 +143,7 @@ def test_real_turn_after_error_recovers_and_preserves_worker_metadata(chat):
     for field in ("reply_text", "active_grade", "active_model_id", "gen_ms", "brain_backend"):
         assert result[field] == responses["talk"][field]
     assert calls[-1][1]["speaker"] == "visitor"
-    assert 45 < calls[-1][2]["timeout"] < 120
+    assert 0 < calls[-1][2]["timeout"] <= 45.0
     assert calls[-1][2]["max_bytes"] == 6_291_456
     assert client.get(STATUS).json()["chat_verified"] is True
 

@@ -183,13 +183,18 @@ def test_upgrade5_frontend_zero_innerhtml_and_html_wiring() -> None:
         assert required_token in html_txt, f"Missing {required_token} wiring in helm_os.html!"
 
 
-def test_block5_fastapi_routes_live_contract_smoke() -> None:
+def test_block5_fastapi_routes_live_contract_smoke(monkeypatch) -> None:
     from fastapi.testclient import TestClient
     import helm_ui.server as HS
 
+    monkeypatch.setenv("HELM_OWNER_APPROVAL_TOKEN", "block5-test-owner-token")
     app = HS.create_app()
     client = TestClient(app)
 
+    # Unauthenticated /api/os/approvals must be rejected fail-closed!
+    assert client.get("/api/os/approvals").status_code in (401, 403)
+
+    owner_hdr = {"X-HELM-Owner-Token": "block5-test-owner-token"}
     for url in (
         "/api/os/live_graph",
         "/api/os/pcba_schematic",
@@ -200,7 +205,7 @@ def test_block5_fastapi_routes_live_contract_smoke() -> None:
         "/api/os/memory_provenance",
         "/api/os/approvals",
     ):
-        r = client.get(url)
+        r = client.get(url, headers=owner_hdr if url == "/api/os/approvals" else None)
         assert r.status_code == 200, f"GET {url} returned {r.status_code}: {r.text[:200]}"
         assert r.headers.get("cache-control") == "no-store"
         body = r.json()

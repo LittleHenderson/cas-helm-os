@@ -3,10 +3,8 @@ phases:
   pre_build:
     commands:
       - set -e
-      - echo "=== Logging into Amazon ECR ==="
-      - aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
       - ECR_URI="$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO"
-      - echo "Target image $ECR_URI:$IMAGE_TAG"
+      - echo "Target image $ECR_URI:$IMAGE_TAG (ECR auth deferred until post_build after all gates pass)"
   build:
     commands:
       - set -e
@@ -24,7 +22,13 @@ phases:
       - node --check helm_ui/static/guide.js
       - node --check helm_ui/static/spec.js
       - echo "=== Installing Exact Lantern 0.11.0 + Bandit 1.9.4 + Gitleaks 8.30.1 + pip-audit 2.10.1 in AWS Cloud ==="
-      - curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar -xz -C /usr/local/bin gitleaks && gitleaks version
+      - |
+        GITLEAKS_SHA256="551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+        curl -sSfL -o /tmp/gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+        echo "${GITLEAKS_SHA256}  /tmp/gitleaks.tar.gz" | sha256sum -c -
+        tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks
+        rm -f /tmp/gitleaks.tar.gz
+        gitleaks version
       - python3 -m pip install -q --no-cache-dir -r requirements.txt pytest httpx bandit==1.9.4 pip-audit==2.10.1 "lantern[scan] @ git+https://github.com/LittleHenderson/Lantern@46af2d0154f4f9dc9a91b17c896bc0f82c5d1f87"
       - pytest -q tests/
       - rm -rf /tmp/lantern_src && mkdir -p /tmp/lantern_src
@@ -125,7 +129,8 @@ phases:
       - set -e
       - 'if [ "$CODEBUILD_BUILD_SUCCEEDING" = "0" ]; then echo "ABORTING PUSH (BUILD GATE FAILED)"; exit 1; fi'
       - ECR_URI="$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO"
-      - echo "=== Gate PASSED 100% -> Pushing to Amazon ECR ==="
+      - echo "=== Gate PASSED 100% -> Authenticating to Amazon ECR and Pushing ==="
+      - aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
       - docker push "$ECR_URI:$IMAGE_TAG"
       - docker push "$ECR_URI:latest"
       - echo "PUSH_COMPLETE $ECR_URI:$IMAGE_TAG"
