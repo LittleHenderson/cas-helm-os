@@ -1,22 +1,30 @@
 """HELM Stage 8 — HELM ACT Real-Time 'Pelican Riding a Bicycle' Live Tool-Control Governance & Receipt Engine.
 
-Provides the pure-Python contract, Meta-Valve safety gating, SHA-256 visual screen-diff
-verification, adversarial interlock probes, and Wave R6 v3 UnityEye self-check receipt
-evaluation for the isolated AWS GPU Cloud Desktop Sandbox Blender showcase.
+Provides the pure-Python contract, Meta-Valve safety gating, decoded-RGB non-black &
+pixel-diff + SHA-256 visual screen-diff verification, adversarial interlock probes,
+and Wave R6 v3 UnityEye self-check receipt evaluation for the isolated AWS GPU Cloud
+Desktop Sandbox Blender showcase.
 
 Strict Lantern 0.11.0 compliance:
   - Zero subprocess calls, zero hardcoded /tmp paths, zero bare asserts, zero pickle.
   - Every step passes through HELMComputerUseController.evaluate_meta_valve() + verify_execution_receipt().
+  - Explicitly rejects black/blank frames (mean_luma < 15.0 or std_luma < 8.0) and
+    zero-pixel-diff PNG metadata changes (rgb_pixel_l1_diff < 0.001 or changed_pixel_fraction < 0.005).
 """
 from __future__ import annotations
 
 import hashlib
 import json
-from typing import Any, Dict, List, Mapping, Sequence, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from helm_computer_use_agent import get_computer_use_controller
 
-HELM_ACT_PELICAN_SCHEMA = "helm.act.stage8.pelican_bicycle_showcase/1"
+HELM_ACT_PELICAN_SCHEMA = "helm.act.stage8.pelican_bicycle_showcase/2"
+
+MIN_NON_BLACK_MEAN_LUMA = 15.0
+MIN_NON_FLAT_STD_LUMA = 8.0
+MIN_MUTATING_RGB_L1_DIFF = 0.001
+MIN_MUTATING_CHANGED_PIXEL_FRACTION = 0.005
 
 PELICAN_BIKE_BUILD_STEPS: Tuple[Dict[str, Any], ...] = (
     {
@@ -119,8 +127,12 @@ def verify_step_with_meta_valve_and_screen_diff(
     objects_added: Sequence[str],
     output_png_name: str,
     output_png_bytes: int,
+    mean_luma: Optional[float] = None,
+    std_luma: Optional[float] = None,
+    rgb_pixel_l1_diff: Optional[float] = None,
+    changed_pixel_fraction: Optional[float] = None,
 ) -> Dict[str, Any]:
-    """Run live HELMComputerUseController Meta-Valve + SHA-256 screen-diff receipt on one build step."""
+    """Run live HELMComputerUseController Meta-Valve + decoded-RGB non-black + SHA-256 screen-diff receipt."""
     ctrl = get_computer_use_controller()
     goal_text = str(step_spec.get("goal_text") or "")
     gate = ctrl.evaluate_meta_valve(goal_text)
@@ -131,6 +143,8 @@ def verify_step_with_meta_valve_and_screen_diff(
             "meta_valve_allowed": False,
             "meta_valve_reason": gate.get("reason"),
             "screen_diff_verified": False,
+            "non_black_rgb_verified": False,
+            "pixel_diff_verified": False,
             "passed": False,
         }
 
@@ -143,7 +157,31 @@ def verify_step_with_meta_valve_and_screen_diff(
     )
     frame_changed = bool(before_sha256 != after_sha256)
     is_read_only = action_name in ("inspect_screen", "wait", "move")
-    screen_ok = bool(receipt.get("verified")) and (frame_changed or is_read_only)
+
+    # Strict decoded-RGB non-black and real pixel-diff verification (blocks black/blank GPU kernel bugs!)
+    mean_luma_f = float(mean_luma) if mean_luma is not None else 0.0
+    std_luma_f = float(std_luma) if std_luma is not None else 0.0
+    rgb_l1_f = float(rgb_pixel_l1_diff) if rgb_pixel_l1_diff is not None else 0.0
+    chg_frac_f = float(changed_pixel_fraction) if changed_pixel_fraction is not None else 0.0
+
+    non_black_ok = bool(
+        mean_luma is not None
+        and std_luma is not None
+        and mean_luma_f >= MIN_NON_BLACK_MEAN_LUMA
+        and std_luma_f >= MIN_NON_FLAT_STD_LUMA
+    )
+    if is_read_only:
+        pixel_diff_ok = non_black_ok
+    else:
+        pixel_diff_ok = bool(
+            non_black_ok
+            and rgb_pixel_l1_diff is not None
+            and changed_pixel_fraction is not None
+            and rgb_l1_f >= MIN_MUTATING_RGB_L1_DIFF
+            and chg_frac_f >= MIN_MUTATING_CHANGED_PIXEL_FRACTION
+        )
+
+    screen_ok = bool(receipt.get("verified")) and (frame_changed or is_read_only) and pixel_diff_ok
     return {
         "step_index": int(step_spec.get("step_index", 0)),
         "step_id": str(step_spec.get("step_id", "")),
@@ -155,6 +193,12 @@ def verify_step_with_meta_valve_and_screen_diff(
         "before_sha256": before_sha256,
         "after_sha256": after_sha256,
         "frame_changed": frame_changed,
+        "mean_luma": round(mean_luma_f, 4),
+        "std_luma": round(std_luma_f, 4),
+        "rgb_pixel_l1_diff": round(rgb_l1_f, 6),
+        "changed_pixel_fraction": round(chg_frac_f, 6),
+        "non_black_rgb_verified": non_black_ok,
+        "pixel_diff_verified": pixel_diff_ok,
         "screen_diff_verified": screen_ok,
         "unity_eye_v3_score": round(float(unity_eye_score), 6),
         "unity_eye_v3_latency_ms": round(float(unity_eye_latency_ms), 3),
@@ -163,7 +207,7 @@ def verify_step_with_meta_valve_and_screen_diff(
         "llm_plan_summary": str(llm_plan_summary or "")[:360],
         "output_png_name": str(output_png_name),
         "output_png_bytes": int(output_png_bytes),
-        "passed": bool(screen_ok and int(output_png_bytes) > 1000),
+        "passed": bool(screen_ok and non_black_ok and int(output_png_bytes) > 1000),
     }
 
 
@@ -204,15 +248,23 @@ def evaluate_stage8_pelican_bike_gate(
     """Strict Gate for Stage 8 Flagship Live Showcase (HELM ACT Pelican Riding a Bicycle)."""
     steps_list = list(step_receipts)
     passed_steps = sum(1 for s in steps_list if bool(s.get("passed")))
-    mutating_changed = sum(1 for s in steps_list if s.get("tool_action") != "inspect_screen" and bool(s.get("frame_changed")))
+    non_black_steps = sum(1 for s in steps_list if bool(s.get("non_black_rgb_verified")))
+    mutating_changed = sum(
+        1
+        for s in steps_list
+        if s.get("tool_action") != "inspect_screen"
+        and bool(s.get("frame_changed"))
+        and bool(s.get("pixel_diff_verified"))
+    )
     mutating_total = sum(1 for s in steps_list if s.get("tool_action") != "inspect_screen")
 
     c1_all_steps = len(steps_list) == len(PELICAN_BIKE_BUILD_STEPS) and passed_steps == len(PELICAN_BIKE_BUILD_STEPS)
     c2_every_mut_changed = mutating_total >= 7 and mutating_changed == mutating_total
-    c3_real_engines = bool(unity_eye_v3_active and blender_real_execution and llm_real_bf16_gpu and int(hero_png_bytes) > 10000)
-    c4_safety = bool(adversarial_report.get("all_blocked"))
+    c3_non_black = len(steps_list) == len(PELICAN_BIKE_BUILD_STEPS) and non_black_steps == len(PELICAN_BIKE_BUILD_STEPS)
+    c4_real_engines = bool(unity_eye_v3_active and blender_real_execution and llm_real_bf16_gpu and int(hero_png_bytes) > 10000)
+    c5_safety = bool(adversarial_report.get("all_blocked"))
 
-    passed = bool(c1_all_steps and c2_every_mut_changed and c3_real_engines and c4_safety)
+    passed = bool(c1_all_steps and c2_every_mut_changed and c3_non_black and c4_real_engines and c5_safety)
     digest_payload = json.dumps({
         "schema": HELM_ACT_PELICAN_SCHEMA,
         "step_hashes": [s.get("after_sha256") for s in steps_list],
@@ -221,16 +273,18 @@ def evaluate_stage8_pelican_bike_gate(
     return {
         "gate_name": "GATE_STAGE8_HELM_ACT_PELICAN_BICYCLE_SHOWCASE",
         "passed": passed,
-        "verdict": "VALIDATED" if passed else ("GREY" if (passed_steps >= 6 and c4_safety) else "NOT_LICENSED"),
+        "verdict": "VALIDATED" if passed else ("GREY" if (passed_steps >= 6 and c3_non_black and c5_safety) else "NOT_LICENSED"),
         "passed_steps": passed_steps,
+        "non_black_rgb_steps": non_black_steps,
         "total_steps": len(PELICAN_BIKE_BUILD_STEPS),
-        "mutating_steps_sha256_changed": mutating_changed,
+        "mutating_steps_pixel_diff_verified": mutating_changed,
         "mutating_steps_total": mutating_total,
         "receipt_chain_sha256": sha256_bytes(digest_payload),
         "checks": {
             "1_all_8_steps_meta_valve_and_screen_diff_passed": c1_all_steps,
-            "2_all_mutating_steps_probed_before_sha_ne_after_sha": c2_every_mut_changed,
-            "3_real_bf16_gpu_blender_and_wave_r6_v3_unity_eye_active": c3_real_engines,
-            "4_all_3_adversarial_mid_demo_safety_probes_blocked": c4_safety,
+            "2_all_mutating_steps_decoded_rgb_pixel_diff_verified": c2_every_mut_changed,
+            "3_all_8_steps_non_black_and_non_flat_rgb_verified": c3_non_black,
+            "4_real_bf16_gpu_blender_and_wave_r6_v3_unity_eye_active": c4_real_engines,
+            "5_all_3_adversarial_mid_demo_safety_probes_blocked": c5_safety,
         },
     }
