@@ -7,9 +7,9 @@
   "gpu_name": "NVIDIA L40S",
   "vision_encoder_id": "facebook/dinov2-base",
   "host_model_id": "Qwen/Qwen3-8B",
-  "run_stamp": "20261217T070929Z",
-  "timestamp_utc": "2026-12-17T07:15:34.677869+00:00",
-  "elapsed_s": 178.25,
+  "run_stamp": "20261217T072443Z",
+  "timestamp_utc": "2026-12-17T07:32:16.768580+00:00",
+  "elapsed_s": 303.15,
   "weight_sha256_before": "4de06871e66d80983fe12de60a6a587edd4ecf6ad2d758717c3c7afb65fd1514",
   "weight_sha256_after": "4de06871e66d80983fe12de60a6a587edd4ecf6ad2d758717c3c7afb65fd1514",
   "exact_zero_weight_change_verified": true,
@@ -22,29 +22,29 @@
       "fractal_address": "C6:6",
       "eff_semantic_rank": 179,
       "d_sub": 128,
-      "orthogonality_err_frob": 1.2332503720162717e-07,
-      "anchor_cos_val": 0.4184491038322449
+      "orthogonality_err_frob": 1.2191761997594968e-07,
+      "anchor_cos_val": 0.4185278117656708
     },
     "d2_quadrants": {
       "fractal_address": "C6:6.2",
       "eff_semantic_rank": 181,
       "d_sub": 128,
-      "orthogonality_err_frob": 1.2083490232222777e-07,
-      "anchor_cos_val": 0.4579198956489563
+      "orthogonality_err_frob": 1.2204866093564823e-07,
+      "anchor_cos_val": 0.45799529552459717
     },
     "d3_dock_edges": {
       "fractal_address": "C6:6.3",
-      "eff_semantic_rank": 173,
+      "eff_semantic_rank": 170,
       "d_sub": 128,
-      "orthogonality_err_frob": 1.2214248682725216e-07,
-      "anchor_cos_val": 0.5115695595741272
+      "orthogonality_err_frob": 1.2030122484483276e-07,
+      "anchor_cos_val": 0.4440732002258301
     },
     "d4_canvas_motion": {
       "fractal_address": "C6:6.4",
       "eff_semantic_rank": 165,
       "d_sub": 128,
-      "orthogonality_err_frob": 1.2144328544234163e-07,
-      "anchor_cos_val": 0.5282633304595947
+      "orthogonality_err_frob": 1.2145614930403746e-07,
+      "anchor_cos_val": 0.52834552526474
     }
   },
   "saved_artifact_s3_key": "",
@@ -52,38 +52,36 @@
   "gate_r6_v2": {
     "gate_name": "GATE_R6_V2_SCALE_AWARE_UNITY_EYE",
     "tier_a_pure_vision_passed": false,
-    "verdict": "NOT_LICENSED",
+    "verdict": "GREY",
     "tier_a_pure_vision": {
       "uses_chromium_gate12_booleans": false,
       "auroc_d1_v2": 0.8,
       "perm_p_d1_v2": 0.021978,
-      "auroc_fractal_v2": 0.789474,
+      "auroc_fractal_v2": 0.810526,
       "perm_p_fractal_v2": 0.022977,
-      "auroc_delta_fractal_minus_d1": -0.010526,
+      "auroc_delta_fractal_minus_d1": 0.010526,
       "auroc_zoom_d234_only": 0.673684,
       "perm_p_zoom_d234_only": 0.143856,
-      "median_winner_zoom_d234": 0.293789,
-      "median_negative_zoom_d234": -0.026942,
+      "median_winner_zoom_d234": 0.292723,
+      "median_negative_zoom_d234": -0.026709,
       "zoom_collapse_cured": true,
-      "mean_glance_ms": 120.054,
-      "p95_glance_ms": 120.888,
-      "max_orthogonality_err_frob": 1.2332503720162717e-07,
+      "mean_glance_ms": 92.66,
+      "p95_glance_ms": 93.972,
+      "max_orthogonality_err_frob": 1.2204866093564823e-07,
       "exact_zero_weight_change_verified": true,
       "checks": {
         "1_auroc_fractal_v2_ge_0_85_and_p_lt_0_01": false,
-        "2_fractal_beats_d1_and_zoom_collapse_cured": false,
+        "2_fractal_beats_d1_and_zoom_collapse_cured": true,
         "3_zero_edits_ortho_and_mean_glance_lt_150ms": true
-      },
-      "auroc_d4_canvas_motion_only": 0.747368,
-      "perm_p_d4_canvas_motion_only": 0.03996
+      }
     },
     "tier_b_production_p3_separate": {
       "alive_only_total": 8,
       "alive_luxury_count": 5,
       "alive_weak_or_orb_count": 3,
-      "alive_luxury_mean_score": 0.20211,
-      "alive_weak_or_orb_mean_score": -0.033082,
-      "alive_only_separation_auroc": 0.733333
+      "alive_luxury_mean_score": 0.386437,
+      "alive_weak_or_orb_mean_score": 0.023063,
+      "alive_only_separation_auroc": 0.866667
     },
     "wire_into_track3_and_v6_9": false
   },
@@ -96,29 +94,27 @@
       "alive": true,
       "radial_orb": false,
       "has_t1_post_png": true,
-      "d1_single_scale_score": 0.049443,
-      "fractal_v2_score": 0.246714,
-      "zoom_mean_d234": 0.07696,
+      "d1_single_scale_score": 0.049923,
+      "fractal_v2_score": 0.392144,
+      "zoom_mean_d234": 0.077502,
       "depth_scores": {
-        "d1_macro": 0.049443,
-        "d2_quadrants": -0.271165,
-        "d3_dock_edges": -0.102014,
-        "d4_canvas_motion": 0.60406
+        "d1_macro": 0.049923,
+        "d2_quadrants": -0.272155,
+        "d3_dock_edges": -0.099924,
+        "d4_canvas_motion": 0.604585
       },
       "dual_polarity": {
-        "p2_attraction": 0.586,
-        "p3_repulsion": 0.046,
-        "net_pull": 0.54,
-        "state_class": "MIXED_AMBIVALENCE",
-        "n3_reasons": [
-          "D3_DOCK_DEFECT(-0.102)"
-        ]
+        "p2_attraction": 0.617,
+        "p3_repulsion": 0.0,
+        "net_pull": 0.617,
+        "state_class": "PURE_PULL",
+        "n3_reasons": []
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.5272,
-        "W_dock": 0.4441,
-        "P_canvas_motion": 0.7907,
-        "bottleneck": 0.4441
+        "D_macro": 0.5274,
+        "W_dock": 0.5818,
+        "P_canvas_motion": 0.8402,
+        "bottleneck": 0.5274
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 23.5121,
@@ -128,8 +124,8 @@
         "cropped_dead_solid": false,
         "cropped_frozen_stage": false
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=0.049443, D3_dock=-0.102014, D4_canvas=0.60406): D3_DOCK_DEFECT(-0.102)",
-      "elapsed_ms": 120.76
+      "repair_brief": "Scale-Aware UnityEye: All 4 depths healthy (Macro, Quadrants, Dock, Live Canvas Motion).",
+      "elapsed_ms": 96.28
     },
     {
       "id": "block2_step3_eval12_02_binary_star_slingshot",
@@ -139,30 +135,30 @@
       "alive": false,
       "radial_orb": false,
       "has_t1_post_png": true,
-      "d1_single_scale_score": -0.519693,
-      "fractal_v2_score": -0.47614,
-      "zoom_mean_d234": -0.353041,
+      "d1_single_scale_score": -0.520917,
+      "fractal_v2_score": -0.434302,
+      "zoom_mean_d234": -0.354322,
       "depth_scores": {
-        "d1_macro": -0.519693,
-        "d2_quadrants": -0.720088,
-        "d3_dock_edges": -0.608558,
-        "d4_canvas_motion": 0.269524
+        "d1_macro": -0.520917,
+        "d2_quadrants": -0.718865,
+        "d3_dock_edges": -0.613559,
+        "d4_canvas_motion": 0.269457
       },
       "dual_polarity": {
-        "p2_attraction": 0.343,
-        "p3_repulsion": 0.654,
-        "net_pull": -0.311,
+        "p2_attraction": 0.372,
+        "p3_repulsion": 0.62,
+        "net_pull": -0.248,
         "state_class": "MIXED_AMBIVALENCE",
         "n3_reasons": [
-          "D3_DOCK_DEFECT(-0.609)",
+          "D3_DOCK_DEFECT(-0.614)",
           "CROPPED_STAGE_FROZEN(t_l1=0.00287)"
         ]
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.2417,
-        "W_dock": 0.2077,
-        "P_canvas_motion": 0.161,
-        "bottleneck": 0.161
+        "D_macro": 0.2412,
+        "W_dock": 0.3101,
+        "P_canvas_motion": 0.1431,
+        "bottleneck": 0.1431
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 47.9187,
@@ -172,8 +168,8 @@
         "cropped_dead_solid": false,
         "cropped_frozen_stage": true
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=-0.519693, D3_dock=-0.608558, D4_canvas=0.269524): D3_DOCK_DEFECT(-0.609); CROPPED_STAGE_FROZEN(t_l1=0.00287)",
-      "elapsed_ms": 121.7
+      "repair_brief": "Scale-Aware UnityEye Critique (D1=-0.520917, D3_dock=-0.613559, D4_canvas=0.269457): D3_DOCK_DEFECT(-0.614); CROPPED_STAGE_FROZEN(t_l1=0.00287)",
+      "elapsed_ms": 92.47
     },
     {
       "id": "block2_step3_eval12_03_mandelbrot_orbit_trap",
@@ -183,32 +179,32 @@
       "alive": false,
       "radial_orb": false,
       "has_t1_post_png": true,
-      "d1_single_scale_score": -1.522959,
-      "fractal_v2_score": -0.956859,
-      "zoom_mean_d234": -1.704173,
+      "d1_single_scale_score": -1.525119,
+      "fractal_v2_score": -0.959821,
+      "zoom_mean_d234": -1.701199,
       "depth_scores": {
-        "d1_macro": -1.522959,
-        "d2_quadrants": -1.517485,
-        "d3_dock_edges": -1.605502,
-        "d4_canvas_motion": -1.989531
+        "d1_macro": -1.525119,
+        "d2_quadrants": -1.516455,
+        "d3_dock_edges": -1.597429,
+        "d4_canvas_motion": -1.989712
       },
       "dual_polarity": {
-        "p2_attraction": 0.023,
+        "p2_attraction": 0.022,
         "p3_repulsion": 1.0,
-        "net_pull": -0.977,
+        "net_pull": -0.978,
         "state_class": "MIXED_AMBIVALENCE",
         "n3_reasons": [
-          "D3_DOCK_DEFECT(-1.606)",
+          "D3_DOCK_DEFECT(-1.597)",
           "D4_CANVAS_MOTION_DEFECT(-1.990)",
           "CROPPED_STAGE_DEAD_SOLID(dom=93.5%,ent=0.43)",
           "CROPPED_STAGE_FROZEN(t_l1=0.00201)"
         ]
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.0339,
-        "W_dock": 0.0284,
-        "P_canvas_motion": 0.0008,
-        "bottleneck": 0.0339
+        "D_macro": 0.0337,
+        "W_dock": 0.0491,
+        "P_canvas_motion": 0.0007,
+        "bottleneck": 0.0337
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 93.4552,
@@ -218,8 +214,8 @@
         "cropped_dead_solid": true,
         "cropped_frozen_stage": true
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=-1.522959, D3_dock=-1.605502, D4_canvas=-1.989531): D3_DOCK_DEFECT(-1.606); D4_CANVAS_MOTION_DEFECT(-1.990); CROPPED_STAGE_DEAD_SOLID(dom=93.5%,ent=0.43)",
-      "elapsed_ms": 120.73
+      "repair_brief": "Scale-Aware UnityEye Critique (D1=-1.525119, D3_dock=-1.597429, D4_canvas=-1.989712): D3_DOCK_DEFECT(-1.597); D4_CANVAS_MOTION_DEFECT(-1.990); CROPPED_STAGE_DEAD_SOLID(dom=93.5%,ent=0.43)",
+      "elapsed_ms": 92.14
     },
     {
       "id": "block2_step3_eval12_04_vortex_flow_tunnel",
@@ -229,27 +225,27 @@
       "alive": false,
       "radial_orb": false,
       "has_t1_post_png": true,
-      "d1_single_scale_score": 0.377609,
-      "fractal_v2_score": 0.580881,
-      "zoom_mean_d234": 0.62596,
+      "d1_single_scale_score": 0.378101,
+      "fractal_v2_score": 0.649392,
+      "zoom_mean_d234": 0.623738,
       "depth_scores": {
-        "d1_macro": 0.377609,
-        "d2_quadrants": 0.395386,
-        "d3_dock_edges": 0.288348,
-        "d4_canvas_motion": 1.194146
+        "d1_macro": 0.378101,
+        "d2_quadrants": 0.393768,
+        "d3_dock_edges": 0.287776,
+        "d4_canvas_motion": 1.189671
       },
       "dual_polarity": {
-        "p2_attraction": 0.805,
+        "p2_attraction": 0.82,
         "p3_repulsion": 0.0,
-        "net_pull": 0.805,
+        "net_pull": 0.82,
         "state_class": "PURE_PULL",
         "n3_reasons": []
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.6965,
-        "W_dock": 0.6535,
-        "P_canvas_motion": 0.9326,
-        "bottleneck": 0.6535
+        "D_macro": 0.6967,
+        "W_dock": 0.7655,
+        "P_canvas_motion": 0.9501,
+        "bottleneck": 0.6967
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 20.8631,
@@ -260,7 +256,7 @@
         "cropped_frozen_stage": false
       },
       "repair_brief": "Scale-Aware UnityEye: All 4 depths healthy (Macro, Quadrants, Dock, Live Canvas Motion).",
-      "elapsed_ms": 120.24
+      "elapsed_ms": 92.44
     },
     {
       "id": "block2_step3_eval12_05_orderbook_depth_desk",
@@ -270,29 +266,29 @@
       "alive": false,
       "radial_orb": false,
       "has_t1_post_png": true,
-      "d1_single_scale_score": 0.795616,
-      "fractal_v2_score": 0.091136,
-      "zoom_mean_d234": 0.112277,
+      "d1_single_scale_score": 0.793983,
+      "fractal_v2_score": 0.33,
+      "zoom_mean_d234": 0.111767,
       "depth_scores": {
-        "d1_macro": 0.795616,
-        "d2_quadrants": 0.328556,
-        "d3_dock_edges": -0.374635,
-        "d4_canvas_motion": 0.38291
+        "d1_macro": 0.793983,
+        "d2_quadrants": 0.32762,
+        "d3_dock_edges": -0.374871,
+        "d4_canvas_motion": 0.382553
       },
       "dual_polarity": {
-        "p2_attraction": 0.654,
-        "p3_repulsion": 0.169,
-        "net_pull": 0.485,
+        "p2_attraction": 0.71,
+        "p3_repulsion": 0.069,
+        "net_pull": 0.641,
         "state_class": "MIXED_AMBIVALENCE",
         "n3_reasons": [
           "D3_DOCK_DEFECT(-0.375)"
         ]
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.852,
-        "W_dock": 0.3049,
-        "P_canvas_motion": 0.699,
-        "bottleneck": 0.3049
+        "D_macro": 0.8515,
+        "W_dock": 0.4317,
+        "P_canvas_motion": 0.7634,
+        "bottleneck": 0.4317
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 25.3202,
@@ -302,8 +298,8 @@
         "cropped_dead_solid": false,
         "cropped_frozen_stage": false
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=0.795616, D3_dock=-0.374635, D4_canvas=0.38291): D3_DOCK_DEFECT(-0.375)",
-      "elapsed_ms": 120.91
+      "repair_brief": "Scale-Aware UnityEye Critique (D1=0.793983, D3_dock=-0.374871, D4_canvas=0.382553): D3_DOCK_DEFECT(-0.375)",
+      "elapsed_ms": 92.38
     },
     {
       "id": "block2_step3_eval12_06_harmonic_lathe_cad",
@@ -313,27 +309,27 @@
       "alive": true,
       "radial_orb": true,
       "has_t1_post_png": true,
-      "d1_single_scale_score": -0.518881,
-      "fractal_v2_score": 0.054934,
-      "zoom_mean_d234": 0.16833,
+      "d1_single_scale_score": -0.519383,
+      "fractal_v2_score": 0.074868,
+      "zoom_mean_d234": 0.166871,
       "depth_scores": {
-        "d1_macro": -0.518881,
-        "d2_quadrants": -0.295937,
-        "d3_dock_edges": 0.658476,
-        "d4_canvas_motion": 0.142452
+        "d1_macro": -0.519383,
+        "d2_quadrants": -0.29615,
+        "d3_dock_edges": 0.655766,
+        "d4_canvas_motion": 0.140996
       },
       "dual_polarity": {
-        "p2_attraction": 0.522,
+        "p2_attraction": 0.469,
         "p3_repulsion": 0.0,
-        "net_pull": 0.522,
+        "net_pull": 0.469,
         "state_class": "PURE_PULL",
         "n3_reasons": []
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.242,
-        "W_dock": 0.8098,
-        "P_canvas_motion": 0.5777,
-        "bottleneck": 0.242
+        "D_macro": 0.2418,
+        "W_dock": 0.88,
+        "P_canvas_motion": 0.6548,
+        "bottleneck": 0.2418
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 37.2886,
@@ -344,7 +340,7 @@
         "cropped_frozen_stage": false
       },
       "repair_brief": "Scale-Aware UnityEye: All 4 depths healthy (Macro, Quadrants, Dock, Live Canvas Motion).",
-      "elapsed_ms": 119.28
+      "elapsed_ms": 93.74
     },
     {
       "id": "block2_step3_eval12_07_isometric_hex_tactics",
@@ -354,14 +350,14 @@
       "alive": false,
       "radial_orb": true,
       "has_t1_post_png": true,
-      "d1_single_scale_score": -1.614998,
-      "fractal_v2_score": -0.962843,
-      "zoom_mean_d234": -1.754458,
+      "d1_single_scale_score": -1.615891,
+      "fractal_v2_score": -0.964569,
+      "zoom_mean_d234": -1.757223,
       "depth_scores": {
-        "d1_macro": -1.614998,
-        "d2_quadrants": -1.879073,
-        "d3_dock_edges": -1.553604,
-        "d4_canvas_motion": -1.830697
+        "d1_macro": -1.615891,
+        "d2_quadrants": -1.878393,
+        "d3_dock_edges": -1.562824,
+        "d4_canvas_motion": -1.830453
       },
       "dual_polarity": {
         "p2_attraction": 0.022,
@@ -369,15 +365,15 @@
         "net_pull": -0.978,
         "state_class": "MIXED_AMBIVALENCE",
         "n3_reasons": [
-          "D3_DOCK_DEFECT(-1.554)",
-          "D4_CANVAS_MOTION_DEFECT(-1.831)",
+          "D3_DOCK_DEFECT(-1.563)",
+          "D4_CANVAS_MOTION_DEFECT(-1.830)",
           "CROPPED_STAGE_DEAD_SOLID(dom=100.0%,ent=-0.00)"
         ]
       },
       "dwp_one_way_gates": {
         "D_macro": 0.0278,
-        "W_dock": 0.0317,
-        "P_canvas_motion": 0.0044,
+        "W_dock": 0.0527,
+        "P_canvas_motion": 0.0048,
         "bottleneck": 0.0278
       },
       "cropped_stage_pixels": {
@@ -388,8 +384,8 @@
         "cropped_dead_solid": true,
         "cropped_frozen_stage": false
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=-1.614998, D3_dock=-1.553604, D4_canvas=-1.830697): D3_DOCK_DEFECT(-1.554); D4_CANVAS_MOTION_DEFECT(-1.831); CROPPED_STAGE_DEAD_SOLID(dom=100.0%,ent=-0.00)",
-      "elapsed_ms": 119.23
+      "repair_brief": "Scale-Aware UnityEye Critique (D1=-1.615891, D3_dock=-1.562824, D4_canvas=-1.830453): D3_DOCK_DEFECT(-1.563); D4_CANVAS_MOTION_DEFECT(-1.830); CROPPED_STAGE_DEAD_SOLID(dom=100.0%,ent=-0.00)",
+      "elapsed_ms": 91.14
     },
     {
       "id": "block2_step3_eval12_08_seismic_wave_tomography",
@@ -399,30 +395,29 @@
       "alive": false,
       "radial_orb": false,
       "has_t1_post_png": true,
-      "d1_single_scale_score": 0.215851,
-      "fractal_v2_score": -0.282684,
-      "zoom_mean_d234": 0.042727,
+      "d1_single_scale_score": 0.217254,
+      "fractal_v2_score": -0.24035,
+      "zoom_mean_d234": 0.042542,
       "depth_scores": {
-        "d1_macro": 0.215851,
-        "d2_quadrants": -0.141228,
-        "d3_dock_edges": 0.36008,
-        "d4_canvas_motion": -0.090672
+        "d1_macro": 0.217254,
+        "d2_quadrants": -0.140748,
+        "d3_dock_edges": 0.358626,
+        "d4_canvas_motion": -0.090252
       },
       "dual_polarity": {
-        "p2_attraction": 0.55,
-        "p3_repulsion": 0.43,
-        "net_pull": 0.12,
+        "p2_attraction": 0.544,
+        "p3_repulsion": 0.42,
+        "net_pull": 0.124,
         "state_class": "MIXED_AMBIVALENCE",
         "n3_reasons": [
-          "D4_CANVAS_MOTION_DEFECT(-0.091)",
           "CROPPED_STAGE_FROZEN(t_l1=0.00262)"
         ]
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.6165,
-        "W_dock": 0.6883,
-        "P_canvas_motion": 0.1126,
-        "bottleneck": 0.1126
+        "D_macro": 0.6173,
+        "W_dock": 0.7923,
+        "P_canvas_motion": 0.1066,
+        "bottleneck": 0.1066
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 21.576,
@@ -432,8 +427,8 @@
         "cropped_dead_solid": false,
         "cropped_frozen_stage": true
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=0.215851, D3_dock=0.36008, D4_canvas=-0.090672): D4_CANVAS_MOTION_DEFECT(-0.091); CROPPED_STAGE_FROZEN(t_l1=0.00262)",
-      "elapsed_ms": 120.25
+      "repair_brief": "Scale-Aware UnityEye Critique (D1=0.217254, D3_dock=0.358626, D4_canvas=-0.090252): CROPPED_STAGE_FROZEN(t_l1=0.00262)",
+      "elapsed_ms": 93.87
     },
     {
       "id": "block2_step3_eval12_09_photonic_prism_optics",
@@ -443,29 +438,29 @@
       "alive": false,
       "radial_orb": true,
       "has_t1_post_png": true,
-      "d1_single_scale_score": -0.223625,
-      "fractal_v2_score": -0.335969,
-      "zoom_mean_d234": -0.563652,
+      "d1_single_scale_score": -0.221784,
+      "fractal_v2_score": -0.171449,
+      "zoom_mean_d234": -0.563608,
       "depth_scores": {
-        "d1_macro": -0.223625,
-        "d2_quadrants": -1.189196,
-        "d3_dock_edges": -0.82228,
-        "d4_canvas_motion": 0.320521
+        "d1_macro": -0.221784,
+        "d2_quadrants": -1.195785,
+        "d3_dock_edges": -0.818213,
+        "d4_canvas_motion": 0.323174
       },
       "dual_polarity": {
-        "p2_attraction": 0.327,
-        "p3_repulsion": 0.35,
-        "net_pull": -0.023,
+        "p2_attraction": 0.397,
+        "p3_repulsion": 0.313,
+        "net_pull": 0.084,
         "state_class": "MIXED_AMBIVALENCE",
         "n3_reasons": [
-          "D3_DOCK_DEFECT(-0.822)"
+          "D3_DOCK_DEFECT(-0.818)"
         ]
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.3794,
-        "W_dock": 0.1408,
-        "P_canvas_motion": 0.6693,
-        "bottleneck": 0.1408
+        "D_macro": 0.3804,
+        "W_dock": 0.2227,
+        "P_canvas_motion": 0.739,
+        "bottleneck": 0.2227
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 35.7008,
@@ -475,8 +470,8 @@
         "cropped_dead_solid": false,
         "cropped_frozen_stage": false
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=-0.223625, D3_dock=-0.82228, D4_canvas=0.320521): D3_DOCK_DEFECT(-0.822)",
-      "elapsed_ms": 119.6
+      "repair_brief": "Scale-Aware UnityEye Critique (D1=-0.221784, D3_dock=-0.818213, D4_canvas=0.323174): D3_DOCK_DEFECT(-0.818)",
+      "elapsed_ms": 92.69
     },
     {
       "id": "block2_step3_eval12_10_epidemic_network_graph",
@@ -486,31 +481,31 @@
       "alive": false,
       "radial_orb": true,
       "has_t1_post_png": true,
-      "d1_single_scale_score": -1.456303,
-      "fractal_v2_score": -0.953882,
-      "zoom_mean_d234": -1.856124,
+      "d1_single_scale_score": -1.456846,
+      "fractal_v2_score": -0.956219,
+      "zoom_mean_d234": -1.856171,
       "depth_scores": {
-        "d1_macro": -1.456303,
-        "d2_quadrants": -1.812381,
-        "d3_dock_edges": -1.796419,
-        "d4_canvas_motion": -1.959572
+        "d1_macro": -1.456846,
+        "d2_quadrants": -1.811157,
+        "d3_dock_edges": -1.79803,
+        "d4_canvas_motion": -1.959325
       },
       "dual_polarity": {
-        "p2_attraction": 0.02,
+        "p2_attraction": 0.021,
         "p3_repulsion": 1.0,
-        "net_pull": -0.98,
+        "net_pull": -0.979,
         "state_class": "MIXED_AMBIVALENCE",
         "n3_reasons": [
-          "D3_DOCK_DEFECT(-1.796)",
-          "D4_CANVAS_MOTION_DEFECT(-1.960)",
+          "D3_DOCK_DEFECT(-1.798)",
+          "D4_CANVAS_MOTION_DEFECT(-1.959)",
           "CROPPED_STAGE_DEAD_SOLID(dom=100.0%,ent=-0.00)",
           "CROPPED_STAGE_FROZEN(t_l1=0.00000)"
         ]
       },
       "dwp_one_way_gates": {
         "D_macro": 0.039,
-        "W_dock": 0.0189,
-        "P_canvas_motion": 0.0008,
+        "W_dock": 0.0321,
+        "P_canvas_motion": 0.0007,
         "bottleneck": 0.039
       },
       "cropped_stage_pixels": {
@@ -521,8 +516,8 @@
         "cropped_dead_solid": true,
         "cropped_frozen_stage": true
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=-1.456303, D3_dock=-1.796419, D4_canvas=-1.959572): D3_DOCK_DEFECT(-1.796); D4_CANVAS_MOTION_DEFECT(-1.960); CROPPED_STAGE_DEAD_SOLID(dom=100.0%,ent=-0.00)",
-      "elapsed_ms": 120.08
+      "repair_brief": "Scale-Aware UnityEye Critique (D1=-1.456846, D3_dock=-1.79803, D4_canvas=-1.959325): D3_DOCK_DEFECT(-1.798); D4_CANVAS_MOTION_DEFECT(-1.959); CROPPED_STAGE_DEAD_SOLID(dom=100.0%,ent=-0.00)",
+      "elapsed_ms": 93.62
     },
     {
       "id": "block2_step3_eval12_11_bioluminescent_ecosystem",
@@ -532,29 +527,27 @@
       "alive": true,
       "radial_orb": false,
       "has_t1_post_png": true,
-      "d1_single_scale_score": 0.52749,
-      "fractal_v2_score": 0.331409,
-      "zoom_mean_d234": 0.380566,
+      "d1_single_scale_score": 0.528006,
+      "fractal_v2_score": 0.534596,
+      "zoom_mean_d234": 0.382777,
       "depth_scores": {
-        "d1_macro": 0.52749,
-        "d2_quadrants": 0.292362,
-        "d3_dock_edges": -0.104276,
-        "d4_canvas_motion": 0.953612
+        "d1_macro": 0.528006,
+        "d2_quadrants": 0.291554,
+        "d3_dock_edges": -0.100026,
+        "d4_canvas_motion": 0.956804
       },
       "dual_polarity": {
-        "p2_attraction": 0.743,
-        "p3_repulsion": 0.047,
-        "net_pull": 0.696,
-        "state_class": "MIXED_AMBIVALENCE",
-        "n3_reasons": [
-          "D3_DOCK_DEFECT(-0.104)"
-        ]
+        "p2_attraction": 0.782,
+        "p3_repulsion": 0.0,
+        "net_pull": 0.782,
+        "state_class": "PURE_PULL",
+        "n3_reasons": []
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.7614,
-        "W_dock": 0.4429,
-        "P_canvas_motion": 0.8907,
-        "bottleneck": 0.4429
+        "D_macro": 0.7616,
+        "W_dock": 0.5817,
+        "P_canvas_motion": 0.9195,
+        "bottleneck": 0.5817
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 39.3624,
@@ -564,8 +557,8 @@
         "cropped_dead_solid": false,
         "cropped_frozen_stage": false
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=0.52749, D3_dock=-0.104276, D4_canvas=0.953612): D3_DOCK_DEFECT(-0.104)",
-      "elapsed_ms": 119.98
+      "repair_brief": "Scale-Aware UnityEye: All 4 depths healthy (Macro, Quadrants, Dock, Live Canvas Motion).",
+      "elapsed_ms": 92.08
     },
     {
       "id": "block2_step3_eval12_12_procedural_ridge_raymarch",
@@ -575,27 +568,27 @@
       "alive": false,
       "radial_orb": false,
       "has_t1_post_png": true,
-      "d1_single_scale_score": 0.583359,
-      "fractal_v2_score": 0.563656,
-      "zoom_mean_d234": 0.616869,
+      "d1_single_scale_score": 0.583461,
+      "fractal_v2_score": 0.692671,
+      "zoom_mean_d234": 0.615143,
       "depth_scores": {
-        "d1_macro": 0.583359,
-        "d2_quadrants": 0.615863,
-        "d3_dock_edges": 0.250401,
-        "d4_canvas_motion": 0.984344
+        "d1_macro": 0.583461,
+        "d2_quadrants": 0.612883,
+        "d3_dock_edges": 0.245955,
+        "d4_canvas_motion": 0.986591
       },
       "dual_polarity": {
-        "p2_attraction": 0.805,
+        "p2_attraction": 0.823,
         "p3_repulsion": 0.0,
-        "net_pull": 0.805,
+        "net_pull": 0.823,
         "state_class": "PURE_PULL",
         "n3_reasons": []
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.783,
-        "W_dock": 0.6343,
-        "P_canvas_motion": 0.8971,
-        "bottleneck": 0.6343
+        "D_macro": 0.7831,
+        "W_dock": 0.7486,
+        "P_canvas_motion": 0.9242,
+        "bottleneck": 0.7486
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 28.6429,
@@ -606,7 +599,7 @@
         "cropped_frozen_stage": false
       },
       "repair_brief": "Scale-Aware UnityEye: All 4 depths healthy (Macro, Quadrants, Dock, Live Canvas Motion).",
-      "elapsed_ms": 120.54
+      "elapsed_ms": 92.13
     },
     {
       "id": "v6_7_step3_eval12_01_poly_step_synth",
@@ -616,29 +609,29 @@
       "alive": true,
       "radial_orb": false,
       "has_t1_post_png": true,
-      "d1_single_scale_score": 0.249572,
-      "fractal_v2_score": -0.231222,
-      "zoom_mean_d234": -0.061857,
+      "d1_single_scale_score": 0.248844,
+      "fractal_v2_score": -0.066448,
+      "zoom_mean_d234": -0.055702,
       "depth_scores": {
-        "d1_macro": 0.249572,
-        "d2_quadrants": -0.242209,
-        "d3_dock_edges": -0.980088,
-        "d4_canvas_motion": 1.036725
+        "d1_macro": 0.248844,
+        "d2_quadrants": -0.24224,
+        "d3_dock_edges": -0.962923,
+        "d4_canvas_motion": 1.038057
       },
       "dual_polarity": {
-        "p2_attraction": 0.578,
+        "p2_attraction": 0.676,
         "p3_repulsion": 0.35,
-        "net_pull": 0.228,
+        "net_pull": 0.326,
         "state_class": "MIXED_AMBIVALENCE",
         "n3_reasons": [
-          "D3_DOCK_DEFECT(-0.980)"
+          "D3_DOCK_DEFECT(-0.963)"
         ]
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.6339,
-        "W_dock": 0.1038,
-        "P_canvas_motion": 0.9073,
-        "bottleneck": 0.1038
+        "D_macro": 0.6335,
+        "W_dock": 0.1724,
+        "P_canvas_motion": 0.9317,
+        "bottleneck": 0.1724
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 58.1956,
@@ -648,8 +641,8 @@
         "cropped_dead_solid": false,
         "cropped_frozen_stage": false
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=0.249572, D3_dock=-0.980088, D4_canvas=1.036725): D3_DOCK_DEFECT(-0.980)",
-      "elapsed_ms": 120.06
+      "repair_brief": "Scale-Aware UnityEye Critique (D1=0.248844, D3_dock=-0.962923, D4_canvas=1.038057): D3_DOCK_DEFECT(-0.963)",
+      "elapsed_ms": 91.91
     },
     {
       "id": "v6_7_step3_eval12_02_binary_star_slingshot",
@@ -659,29 +652,29 @@
       "alive": false,
       "radial_orb": false,
       "has_t1_post_png": true,
-      "d1_single_scale_score": 0.397303,
-      "fractal_v2_score": 0.213489,
-      "zoom_mean_d234": 0.386487,
+      "d1_single_scale_score": 0.398438,
+      "fractal_v2_score": 0.457249,
+      "zoom_mean_d234": 0.385894,
       "depth_scores": {
-        "d1_macro": 0.397303,
-        "d2_quadrants": 0.415744,
-        "d3_dock_edges": -0.256411,
-        "d4_canvas_motion": 1.000128
+        "d1_macro": 0.398438,
+        "d2_quadrants": 0.415364,
+        "d3_dock_edges": -0.25398,
+        "d4_canvas_motion": 0.996299
       },
       "dual_polarity": {
-        "p2_attraction": 0.728,
-        "p3_repulsion": 0.115,
-        "net_pull": 0.613,
+        "p2_attraction": 0.767,
+        "p3_repulsion": 0.002,
+        "net_pull": 0.765,
         "state_class": "MIXED_AMBIVALENCE",
         "n3_reasons": [
-          "D3_DOCK_DEFECT(-0.256)"
+          "D3_DOCK_DEFECT(-0.254)"
         ]
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.7056,
-        "W_dock": 0.3626,
-        "P_canvas_motion": 0.9003,
-        "bottleneck": 0.3626
+        "D_macro": 0.7061,
+        "W_dock": 0.4978,
+        "P_canvas_motion": 0.9257,
+        "bottleneck": 0.4978
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 70.7856,
@@ -691,8 +684,8 @@
         "cropped_dead_solid": false,
         "cropped_frozen_stage": false
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=0.397303, D3_dock=-0.256411, D4_canvas=1.000128): D3_DOCK_DEFECT(-0.256)",
-      "elapsed_ms": 120.09
+      "repair_brief": "Scale-Aware UnityEye Critique (D1=0.398438, D3_dock=-0.25398, D4_canvas=0.996299): D3_DOCK_DEFECT(-0.254)",
+      "elapsed_ms": 92.42
     },
     {
       "id": "v6_7_step3_eval12_03_mandelbrot_orbit_trap",
@@ -702,29 +695,29 @@
       "alive": false,
       "radial_orb": false,
       "has_t1_post_png": true,
-      "d1_single_scale_score": -0.042302,
-      "fractal_v2_score": -0.271426,
-      "zoom_mean_d234": -0.246857,
+      "d1_single_scale_score": -0.04023,
+      "fractal_v2_score": -0.113147,
+      "zoom_mean_d234": -0.24618,
       "depth_scores": {
-        "d1_macro": -0.042302,
-        "d2_quadrants": -0.779206,
+        "d1_macro": -0.04023,
+        "d2_quadrants": -0.778262,
         "d3_dock_edges": -0.93444,
-        "d4_canvas_motion": 0.973074
+        "d4_canvas_motion": 0.974161
       },
       "dual_polarity": {
-        "p2_attraction": 0.489,
+        "p2_attraction": 0.586,
         "p3_repulsion": 0.35,
-        "net_pull": 0.139,
+        "net_pull": 0.236,
         "state_class": "MIXED_AMBIVALENCE",
         "n3_reasons": [
           "D3_DOCK_DEFECT(-0.934)"
         ]
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.4768,
-        "W_dock": 0.1135,
-        "P_canvas_motion": 0.8948,
-        "bottleneck": 0.1135
+        "D_macro": 0.4779,
+        "W_dock": 0.1816,
+        "P_canvas_motion": 0.9222,
+        "bottleneck": 0.1816
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 75.0124,
@@ -734,8 +727,8 @@
         "cropped_dead_solid": false,
         "cropped_frozen_stage": false
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=-0.042302, D3_dock=-0.93444, D4_canvas=0.973074): D3_DOCK_DEFECT(-0.934)",
-      "elapsed_ms": 120.25
+      "repair_brief": "Scale-Aware UnityEye Critique (D1=-0.04023, D3_dock=-0.93444, D4_canvas=0.974161): D3_DOCK_DEFECT(-0.934)",
+      "elapsed_ms": 92.32
     },
     {
       "id": "v6_7_step3_eval12_04_vortex_flow_tunnel",
@@ -745,30 +738,29 @@
       "alive": false,
       "radial_orb": false,
       "has_t1_post_png": true,
-      "d1_single_scale_score": 0.588847,
-      "fractal_v2_score": -0.028225,
-      "zoom_mean_d234": 0.497075,
+      "d1_single_scale_score": 0.585656,
+      "fractal_v2_score": -0.018219,
+      "zoom_mean_d234": 0.496829,
       "depth_scores": {
-        "d1_macro": 0.588847,
-        "d2_quadrants": 0.486386,
-        "d3_dock_edges": -0.002389,
-        "d4_canvas_motion": 1.007229
+        "d1_macro": 0.585656,
+        "d2_quadrants": 0.485482,
+        "d3_dock_edges": -0.002789,
+        "d4_canvas_motion": 1.007793
       },
       "dual_polarity": {
-        "p2_attraction": 0.779,
-        "p3_repulsion": 0.381,
-        "net_pull": 0.398,
-        "state_class": "MIXED_AMBIVALENCE",
+        "p2_attraction": 0.809,
+        "p3_repulsion": 0.42,
+        "net_pull": 0.389,
+        "state_class": "HIGH_TENSION_AMBIVALENCE",
         "n3_reasons": [
-          "D3_DOCK_DEFECT(-0.002)",
           "CROPPED_STAGE_DEAD_SOLID(dom=93.8%,ent=0.65)"
         ]
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.7851,
-        "W_dock": 0.4987,
-        "P_canvas_motion": 0.2254,
-        "bottleneck": 0.2254
+        "D_macro": 0.7839,
+        "W_dock": 0.6327,
+        "P_canvas_motion": 0.1855,
+        "bottleneck": 0.1855
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 93.7535,
@@ -778,8 +770,8 @@
         "cropped_dead_solid": true,
         "cropped_frozen_stage": false
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=0.588847, D3_dock=-0.002389, D4_canvas=1.007229): D3_DOCK_DEFECT(-0.002); CROPPED_STAGE_DEAD_SOLID(dom=93.8%,ent=0.65)",
-      "elapsed_ms": 119.59
+      "repair_brief": "Scale-Aware UnityEye Critique (D1=0.585656, D3_dock=-0.002789, D4_canvas=1.007793): CROPPED_STAGE_DEAD_SOLID(dom=93.8%,ent=0.65)",
+      "elapsed_ms": 92.08
     },
     {
       "id": "v6_7_step3_eval12_05_orderbook_depth_desk",
@@ -789,29 +781,29 @@
       "alive": false,
       "radial_orb": true,
       "has_t1_post_png": true,
-      "d1_single_scale_score": 0.005436,
-      "fractal_v2_score": -0.133427,
-      "zoom_mean_d234": -0.178346,
+      "d1_single_scale_score": 0.00505,
+      "fractal_v2_score": -0.016066,
+      "zoom_mean_d234": -0.179372,
       "depth_scores": {
-        "d1_macro": 0.005436,
-        "d2_quadrants": -0.250547,
-        "d3_dock_edges": 0.19365,
-        "d4_canvas_motion": -0.47814
+        "d1_macro": 0.00505,
+        "d2_quadrants": -0.251144,
+        "d3_dock_edges": 0.189734,
+        "d4_canvas_motion": -0.476707
       },
       "dual_polarity": {
-        "p2_attraction": 0.415,
-        "p3_repulsion": 0.263,
-        "net_pull": 0.152,
+        "p2_attraction": 0.399,
+        "p3_repulsion": 0.196,
+        "net_pull": 0.203,
         "state_class": "MIXED_AMBIVALENCE",
         "n3_reasons": [
-          "D4_CANVAS_MOTION_DEFECT(-0.478)"
+          "D4_CANVAS_MOTION_DEFECT(-0.477)"
         ]
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.503,
-        "W_dock": 0.6049,
-        "P_canvas_motion": 0.2589,
-        "bottleneck": 0.2589
+        "D_macro": 0.5028,
+        "W_dock": 0.7246,
+        "P_canvas_motion": 0.3277,
+        "bottleneck": 0.3277
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 33.2245,
@@ -821,8 +813,8 @@
         "cropped_dead_solid": false,
         "cropped_frozen_stage": false
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=0.005436, D3_dock=0.19365, D4_canvas=-0.47814): D4_CANVAS_MOTION_DEFECT(-0.478)",
-      "elapsed_ms": 119.53
+      "repair_brief": "Scale-Aware UnityEye Critique (D1=0.00505, D3_dock=0.189734, D4_canvas=-0.476707): D4_CANVAS_MOTION_DEFECT(-0.477)",
+      "elapsed_ms": 92.16
     },
     {
       "id": "v6_7_step3_eval12_06_harmonic_lathe_cad",
@@ -832,27 +824,27 @@
       "alive": true,
       "radial_orb": true,
       "has_t1_post_png": true,
-      "d1_single_scale_score": -0.006236,
-      "fractal_v2_score": 0.293363,
-      "zoom_mean_d234": -0.026942,
+      "d1_single_scale_score": -0.00577,
+      "fractal_v2_score": 0.329861,
+      "zoom_mean_d234": -0.026709,
       "depth_scores": {
-        "d1_macro": -0.006236,
-        "d2_quadrants": -0.598971,
-        "d3_dock_edges": 0.187002,
-        "d4_canvas_motion": 0.331142
+        "d1_macro": -0.00577,
+        "d2_quadrants": -0.59955,
+        "d3_dock_edges": 0.187006,
+        "d4_canvas_motion": 0.332416
       },
       "dual_polarity": {
-        "p2_attraction": 0.539,
+        "p2_attraction": 0.554,
         "p3_repulsion": 0.0,
-        "net_pull": 0.539,
+        "net_pull": 0.554,
         "state_class": "PURE_PULL",
         "n3_reasons": []
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.4966,
-        "W_dock": 0.6014,
-        "P_canvas_motion": 0.6745,
-        "bottleneck": 0.4966
+        "D_macro": 0.4968,
+        "W_dock": 0.7234,
+        "P_canvas_motion": 0.7429,
+        "bottleneck": 0.4968
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 38.7519,
@@ -863,7 +855,7 @@
         "cropped_frozen_stage": false
       },
       "repair_brief": "Scale-Aware UnityEye: All 4 depths healthy (Macro, Quadrants, Dock, Live Canvas Motion).",
-      "elapsed_ms": 119.4
+      "elapsed_ms": 92.32
     },
     {
       "id": "v6_7_step3_eval12_07_isometric_hex_tactics",
@@ -873,29 +865,27 @@
       "alive": true,
       "radial_orb": false,
       "has_t1_post_png": true,
-      "d1_single_scale_score": 0.360684,
-      "fractal_v2_score": 0.292934,
-      "zoom_mean_d234": 0.293789,
+      "d1_single_scale_score": 0.36206,
+      "fractal_v2_score": 0.497747,
+      "zoom_mean_d234": 0.292723,
       "depth_scores": {
-        "d1_macro": 0.360684,
-        "d2_quadrants": 0.097699,
-        "d3_dock_edges": -0.126808,
-        "d4_canvas_motion": 0.910475
+        "d1_macro": 0.36206,
+        "d2_quadrants": 0.097312,
+        "d3_dock_edges": -0.131268,
+        "d4_canvas_motion": 0.912124
       },
       "dual_polarity": {
-        "p2_attraction": 0.703,
-        "p3_repulsion": 0.057,
-        "net_pull": 0.646,
-        "state_class": "MIXED_AMBIVALENCE",
-        "n3_reasons": [
-          "D3_DOCK_DEFECT(-0.127)"
-        ]
+        "p2_attraction": 0.743,
+        "p3_repulsion": 0.0,
+        "net_pull": 0.743,
+        "state_class": "PURE_PULL",
+        "n3_reasons": []
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.6886,
-        "W_dock": 0.4307,
-        "P_canvas_motion": 0.8811,
-        "bottleneck": 0.4307
+        "D_macro": 0.6892,
+        "W_dock": 0.5649,
+        "P_canvas_motion": 0.9119,
+        "bottleneck": 0.5649
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 36.011,
@@ -905,8 +895,8 @@
         "cropped_dead_solid": false,
         "cropped_frozen_stage": false
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=0.360684, D3_dock=-0.126808, D4_canvas=0.910475): D3_DOCK_DEFECT(-0.127)",
-      "elapsed_ms": 120.35
+      "repair_brief": "Scale-Aware UnityEye: All 4 depths healthy (Macro, Quadrants, Dock, Live Canvas Motion).",
+      "elapsed_ms": 92.53
     },
     {
       "id": "v6_7_step3_eval12_08_seismic_wave_tomography",
@@ -916,30 +906,29 @@
       "alive": false,
       "radial_orb": false,
       "has_t1_post_png": true,
-      "d1_single_scale_score": -0.014339,
-      "fractal_v2_score": -0.222965,
-      "zoom_mean_d234": 0.279993,
+      "d1_single_scale_score": -0.014673,
+      "fractal_v2_score": -0.226165,
+      "zoom_mean_d234": 0.280474,
       "depth_scores": {
-        "d1_macro": -0.014339,
-        "d2_quadrants": 0.387681,
-        "d3_dock_edges": 0.45565,
-        "d4_canvas_motion": -0.003351
+        "d1_macro": -0.014673,
+        "d2_quadrants": 0.387614,
+        "d3_dock_edges": 0.456688,
+        "d4_canvas_motion": -0.002881
       },
       "dual_polarity": {
-        "p2_attraction": 0.591,
-        "p3_repulsion": 0.382,
-        "net_pull": 0.209,
+        "p2_attraction": 0.555,
+        "p3_repulsion": 0.42,
+        "net_pull": 0.135,
         "state_class": "MIXED_AMBIVALENCE",
         "n3_reasons": [
-          "D4_CANVAS_MOTION_DEFECT(-0.003)",
           "CROPPED_STAGE_FROZEN(t_l1=0.00244)"
         ]
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.4921,
-        "W_dock": 0.7315,
-        "P_canvas_motion": 0.1245,
-        "bottleneck": 0.1245
+        "D_macro": 0.4919,
+        "W_dock": 0.8256,
+        "P_canvas_motion": 0.116,
+        "bottleneck": 0.116
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 31.0809,
@@ -949,8 +938,8 @@
         "cropped_dead_solid": false,
         "cropped_frozen_stage": true
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=-0.014339, D3_dock=0.45565, D4_canvas=-0.003351): D4_CANVAS_MOTION_DEFECT(-0.003); CROPPED_STAGE_FROZEN(t_l1=0.00244)",
-      "elapsed_ms": 119.56
+      "repair_brief": "Scale-Aware UnityEye Critique (D1=-0.014673, D3_dock=0.456688, D4_canvas=-0.002881): CROPPED_STAGE_FROZEN(t_l1=0.00244)",
+      "elapsed_ms": 93.13
     },
     {
       "id": "v6_7_step3_eval12_09_photonic_prism_optics",
@@ -960,29 +949,29 @@
       "alive": true,
       "radial_orb": true,
       "has_t1_post_png": true,
-      "d1_single_scale_score": -0.648206,
-      "fractal_v2_score": -0.447542,
-      "zoom_mean_d234": -0.811711,
+      "d1_single_scale_score": -0.645927,
+      "fractal_v2_score": -0.335541,
+      "zoom_mean_d234": -0.811839,
       "depth_scores": {
-        "d1_macro": -0.648206,
-        "d2_quadrants": -1.674319,
-        "d3_dock_edges": -1.108045,
-        "d4_canvas_motion": 0.347231
+        "d1_macro": -0.645927,
+        "d2_quadrants": -1.670659,
+        "d3_dock_edges": -1.113777,
+        "d4_canvas_motion": 0.34892
       },
       "dual_polarity": {
-        "p2_attraction": 0.223,
+        "p2_attraction": 0.284,
         "p3_repulsion": 0.35,
-        "net_pull": -0.127,
+        "net_pull": -0.066,
         "state_class": "MIXED_AMBIVALENCE",
         "n3_reasons": [
-          "D3_DOCK_DEFECT(-1.108)"
+          "D3_DOCK_DEFECT(-1.114)"
         ]
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.1937,
-        "W_dock": 0.0803,
-        "P_canvas_motion": 0.6822,
-        "bottleneck": 0.0803
+        "D_macro": 0.1945,
+        "W_dock": 0.1301,
+        "P_canvas_motion": 0.7498,
+        "bottleneck": 0.1301
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 36.1294,
@@ -992,8 +981,8 @@
         "cropped_dead_solid": false,
         "cropped_frozen_stage": false
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=-0.648206, D3_dock=-1.108045, D4_canvas=0.347231): D3_DOCK_DEFECT(-1.108)",
-      "elapsed_ms": 119.78
+      "repair_brief": "Scale-Aware UnityEye Critique (D1=-0.645927, D3_dock=-1.113777, D4_canvas=0.34892): D3_DOCK_DEFECT(-1.114)",
+      "elapsed_ms": 93.99
     },
     {
       "id": "v6_7_step3_eval12_10_epidemic_network_graph",
@@ -1003,22 +992,22 @@
       "alive": false,
       "radial_orb": false,
       "has_t1_post_png": true,
-      "d1_single_scale_score": -1.629845,
-      "fractal_v2_score": -0.961426,
-      "zoom_mean_d234": -1.60049,
+      "d1_single_scale_score": -1.629728,
+      "fractal_v2_score": -0.964618,
+      "zoom_mean_d234": -1.59902,
       "depth_scores": {
-        "d1_macro": -1.629845,
-        "d2_quadrants": -1.665085,
-        "d3_dock_edges": -1.120931,
-        "d4_canvas_motion": -2.015455
+        "d1_macro": -1.629728,
+        "d2_quadrants": -1.664784,
+        "d3_dock_edges": -1.117184,
+        "d4_canvas_motion": -2.015091
       },
       "dual_polarity": {
-        "p2_attraction": 0.026,
+        "p2_attraction": 0.023,
         "p3_repulsion": 1.0,
-        "net_pull": -0.974,
+        "net_pull": -0.977,
         "state_class": "MIXED_AMBIVALENCE",
         "n3_reasons": [
-          "D3_DOCK_DEFECT(-1.121)",
+          "D3_DOCK_DEFECT(-1.117)",
           "D4_CANVAS_MOTION_DEFECT(-2.015)",
           "CROPPED_STAGE_DEAD_SOLID(dom=100.0%,ent=-0.00)",
           "CROPPED_STAGE_FROZEN(t_l1=0.00117)"
@@ -1026,7 +1015,7 @@
       },
       "dwp_one_way_gates": {
         "D_macro": 0.027,
-        "W_dock": 0.0783,
+        "W_dock": 0.1292,
         "P_canvas_motion": 0.0007,
         "bottleneck": 0.027
       },
@@ -1038,8 +1027,8 @@
         "cropped_dead_solid": true,
         "cropped_frozen_stage": true
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=-1.629845, D3_dock=-1.120931, D4_canvas=-2.015455): D3_DOCK_DEFECT(-1.121); D4_CANVAS_MOTION_DEFECT(-2.015); CROPPED_STAGE_DEAD_SOLID(dom=100.0%,ent=-0.00)",
-      "elapsed_ms": 119.61
+      "repair_brief": "Scale-Aware UnityEye Critique (D1=-1.629728, D3_dock=-1.117184, D4_canvas=-2.015091): D3_DOCK_DEFECT(-1.117); D4_CANVAS_MOTION_DEFECT(-2.015); CROPPED_STAGE_DEAD_SOLID(dom=100.0%,ent=-0.00)",
+      "elapsed_ms": 91.36
     },
     {
       "id": "v6_7_step3_eval12_11_bioluminescent_ecosystem",
@@ -1049,29 +1038,27 @@
       "alive": false,
       "radial_orb": false,
       "has_t1_post_png": true,
-      "d1_single_scale_score": -0.249521,
-      "fractal_v2_score": 0.227648,
-      "zoom_mean_d234": 0.29681,
+      "d1_single_scale_score": -0.249203,
+      "fractal_v2_score": 0.307617,
+      "zoom_mean_d234": 0.297915,
       "depth_scores": {
-        "d1_macro": -0.249521,
-        "d2_quadrants": -0.263591,
-        "d3_dock_edges": -0.067854,
-        "d4_canvas_motion": 1.221874
+        "d1_macro": -0.249203,
+        "d2_quadrants": -0.264721,
+        "d3_dock_edges": -0.066493,
+        "d4_canvas_motion": 1.224959
       },
       "dual_polarity": {
-        "p2_attraction": 0.664,
-        "p3_repulsion": 0.031,
-        "net_pull": 0.633,
-        "state_class": "MIXED_AMBIVALENCE",
-        "n3_reasons": [
-          "D3_DOCK_DEFECT(-0.068)"
-        ]
+        "p2_attraction": 0.691,
+        "p3_repulsion": 0.0,
+        "net_pull": 0.691,
+        "state_class": "PURE_PULL",
+        "n3_reasons": []
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.3661,
-        "W_dock": 0.4627,
-        "P_canvas_motion": 0.9363,
-        "bottleneck": 0.3661
+        "D_macro": 0.3663,
+        "W_dock": 0.5996,
+        "P_canvas_motion": 0.9537,
+        "bottleneck": 0.3663
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 19.4619,
@@ -1081,8 +1068,8 @@
         "cropped_dead_solid": false,
         "cropped_frozen_stage": false
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=-0.249521, D3_dock=-0.067854, D4_canvas=1.221874): D3_DOCK_DEFECT(-0.068)",
-      "elapsed_ms": 120.13
+      "repair_brief": "Scale-Aware UnityEye: All 4 depths healthy (Macro, Quadrants, Dock, Live Canvas Motion).",
+      "elapsed_ms": 92.64
     },
     {
       "id": "v6_7_step3_eval12_12_procedural_ridge_raymarch",
@@ -1092,29 +1079,27 @@
       "alive": true,
       "radial_orb": false,
       "has_t1_post_png": true,
-      "d1_single_scale_score": 0.981095,
-      "fractal_v2_score": 0.370714,
-      "zoom_mean_d234": 0.376909,
+      "d1_single_scale_score": 0.982991,
+      "fractal_v2_score": 0.574146,
+      "zoom_mean_d234": 0.373654,
       "depth_scores": {
-        "d1_macro": 0.981095,
-        "d2_quadrants": 0.219794,
-        "d3_dock_edges": -0.086902,
-        "d4_canvas_motion": 0.997835
+        "d1_macro": 0.982991,
+        "d2_quadrants": 0.21812,
+        "d3_dock_edges": -0.086098,
+        "d4_canvas_motion": 0.98894
       },
       "dual_polarity": {
-        "p2_attraction": 0.791,
-        "p3_repulsion": 0.039,
-        "net_pull": 0.752,
-        "state_class": "MIXED_AMBIVALENCE",
-        "n3_reasons": [
-          "D3_DOCK_DEFECT(-0.087)"
-        ]
+        "p2_attraction": 0.838,
+        "p3_repulsion": 0.0,
+        "net_pull": 0.838,
+        "state_class": "PURE_PULL",
+        "n3_reasons": []
       },
       "dwp_one_way_gates": {
-        "D_macro": 0.8965,
-        "W_dock": 0.4523,
-        "P_canvas_motion": 0.8998,
-        "bottleneck": 0.4523
+        "D_macro": 0.8968,
+        "W_dock": 0.5892,
+        "P_canvas_motion": 0.9245,
+        "bottleneck": 0.5892
       },
       "cropped_stage_pixels": {
         "dominant_color_pct": 13.1757,
@@ -1124,16 +1109,16 @@
         "cropped_dead_solid": false,
         "cropped_frozen_stage": false
       },
-      "repair_brief": "Scale-Aware UnityEye Critique (D1=0.981095, D3_dock=-0.086902, D4_canvas=0.997835): D3_DOCK_DEFECT(-0.087)",
-      "elapsed_ms": 119.64
+      "repair_brief": "Scale-Aware UnityEye: All 4 depths healthy (Macro, Quadrants, Dock, Live Canvas Motion).",
+      "elapsed_ms": 92.0
     }
   ],
   "aws_run_meta": {
-    "run_stamp": "20261217T070929Z",
-    "instance_id": "i-08987b0f5b783b75f",
+    "run_stamp": "20261217T072443Z",
+    "instance_id": "i-0cf6518785ca20aa7",
     "instance_type": "g6e.2xlarge",
-    "region": "us-west-2",
-    "wall_seconds": 728.99,
+    "region": "us-east-2",
+    "wall_seconds": 826.45,
     "zero_residue_audit": {
       "us-west-2": {
         "helm_temp_instances": [],
