@@ -741,32 +741,32 @@ def test_audit4_f2_gateway_client_bounded_streaming_no_redirects_https_only(monk
 
     # 1. Oversized 200 chunked (no Content-Length) exceeding max_bytes+1 rejected BEFORE json.loads
     fake_queue.append(_FakeResp(200, [("Content-Type", "application/json")], b"{" + b"a" * 300 + b"}"))
-    r_big = orch._post_json("https://approved-gw.example.invalid/vault_action", "tok-test", {"action": "x"}, max_bytes=128)
+    r_big = orch._post_json("https://approved-gw.example.invalid/vault_action", "tok-test", {"action": "x"}, max_bytes=128, owner_authorized=True)
     assert r_big["ok"] is False and "ceiling" in r_big["error"]
 
     # 2. Declared huge Content-Length rejected immediately
     fake_queue.append(_FakeResp(200, [("Content-Type", "application/json"), ("Content-Length", "99999999")], b"{}"))
-    r_cl = orch._post_json("https://approved-gw.example.invalid/vault_action", "tok-test", {"action": "x"}, max_bytes=128)
+    r_cl = orch._post_json("https://approved-gw.example.invalid/vault_action", "tok-test", {"action": "x"}, max_bytes=128, owner_authorized=True)
     assert r_cl["ok"] is False and "ceiling" in r_cl["error"]
 
     # 3. Oversized 500 error body rejected cleanly with bounded read
     fake_queue.append(_FakeResp(500, [("Content-Type", "text/plain")], b"E" * 5000))
-    r_err = orch._post_json("https://approved-gw.example.invalid/vault_action", "tok-test", {"action": "x"}, max_bytes=4096, max_err_bytes=256)
+    r_err = orch._post_json("https://approved-gw.example.invalid/vault_action", "tok-test", {"action": "x"}, max_bytes=4096, max_err_bytes=256, owner_authorized=True)
     assert r_err["ok"] is False and "ceiling" in r_err["error"]
 
     # 4. 302 Redirect disallowed on credentialed call
     fake_queue.append(_FakeResp(302, [("Location", "https://evil.invalid/steal")], b""))
-    r_red = orch._post_json("https://approved-gw.example.invalid/vault_action", "tok-test", {"action": "x"})
+    r_red = orch._post_json("https://approved-gw.example.invalid/vault_action", "tok-test", {"action": "x"}, owner_authorized=True)
     assert r_red["ok"] is False and "redirect" in r_red["error"].lower()
 
     # 5. Unexpected Content-Type rejected
     fake_queue.append(_FakeResp(200, [("Content-Type", "text/html")], b"<html>hi</html>"))
-    r_ct = orch._post_json("https://approved-gw.example.invalid/vault_action", "tok-test", {"action": "x"})
+    r_ct = orch._post_json("https://approved-gw.example.invalid/vault_action", "tok-test", {"action": "x"}, owner_authorized=True)
     assert r_ct["ok"] is False and "content-type" in r_ct["error"].lower()
 
     # 6. Normal valid bounded JSON succeeds
     fake_queue.append(_FakeResp(200, [("Content-Type", "application/json; charset=utf-8")], b'{"ok": true, "v": 1}'))
-    r_ok = orch._post_json("https://approved-gw.example.invalid/vault_action", "tok-test", {"action": "x"}, max_bytes=1024)
+    r_ok = orch._post_json("https://approved-gw.example.invalid/vault_action", "tok-test", {"action": "x"}, max_bytes=1024, owner_authorized=True)
     assert r_ok == {"ok": True, "v": 1}
 
 

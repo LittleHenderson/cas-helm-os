@@ -146,24 +146,14 @@ PUBLIC_LIVE_TALK_DEADLINE_SECONDS = 45.0
 PUBLIC_SPEAK_DEADLINE_SECONDS = 35.0
 
 
-def _clean_history(history: Any, max_turns: int = MAX_CHAT_HISTORY_TURNS) -> List[Dict[str, str]]:
-    """Client-supplied conversation history -> bounded allowlisted {"role", "content"} turns."""
+def _clean_history(history: Any, max_turns: int = 64) -> List[Dict[str, str]]:
+    """Client-supplied conversation history -> a list of {"role", "content"} string turns."""
     out: List[Dict[str, str]] = []
     if not isinstance(history, list):
         return out
-    total_bytes = 0
     for m in history[-max_turns:]:
-        if not isinstance(m, dict):
-            continue
-        role = str(m.get("role") or "").strip().lower()
-        if role not in ALLOWED_CHAT_HISTORY_ROLES:
-            continue
-        content = str(m.get("content") or "")[:MAX_CHAT_HISTORY_ENTRY_CHARS]
-        entry_bytes = len(content.encode("utf-8", errors="ignore")) + len(role) + 16
-        if total_bytes + entry_bytes > MAX_CHAT_HISTORY_TOTAL_BYTES:
-            break
-        total_bytes += entry_bytes
-        out.append({"role": role, "content": content})
+        if isinstance(m, dict):
+            out.append({"role": str(m.get("role") or ""), "content": str(m.get("content") or "")})
     return out
 
 
@@ -938,18 +928,6 @@ class Option1AlwaysOnOrchestrator:
         if not host:
             return {"ok": False, "error": "Invalid GPU gateway URL."}
 
-        # Centralized GPU gateway dispatch authorization boundary (deny-by-default in public mode):
-        ep_path = (parsed.path or "").rstrip("/")
-        if os.environ.get("HELM_PUBLIC_MODE") == "1" and not owner_authorized:
-            is_allowed_public_talk = (
-                bool(public_gpu_authorized)
-                and os.environ.get("HELM_PUBLIC_GPU_TALK_ENABLED") == "1"
-                and ep_path in ("/talk", "/speak", "/cancel")
-            )
-            is_allowed_public_health = bool(public_health_probe) and ep_path == "/status"
-            if not (is_allowed_public_talk or is_allowed_public_health):
-                return {"ok": False, "http_status": 403, "error": "GPU gateway action denied in public mode."}
-
         approved_hosts = self._approved_gateway_hosts()
         if not approved_hosts or host not in approved_hosts:
             return {"ok": False, "error": "GPU gateway host not in approved allowlist."}
@@ -963,6 +941,18 @@ class Option1AlwaysOnOrchestrator:
         allowed_schemes: Tuple[str, ...] = ("https", "http") if allow_local_http else ("https",)
         if scheme not in allowed_schemes:
             return {"ok": False, "error": "GPU gateway requires HTTPS."}
+
+        # Centralized GPU gateway dispatch authorization boundary (deny-by-default in public mode):
+        ep_path = (parsed.path or "").rstrip("/")
+        if os.environ.get("HELM_PUBLIC_MODE") == "1" and not owner_authorized:
+            is_allowed_public_talk = (
+                bool(public_gpu_authorized)
+                and os.environ.get("HELM_PUBLIC_GPU_TALK_ENABLED") == "1"
+                and ep_path in ("/talk", "/speak", "/cancel")
+            )
+            is_allowed_public_health = bool(public_health_probe) and ep_path == "/status"
+            if not (is_allowed_public_talk or is_allowed_public_health):
+                return {"ok": False, "http_status": 403, "error": "GPU gateway action denied in public mode."}
 
         headers = {
             "Content-Type": "application/json",

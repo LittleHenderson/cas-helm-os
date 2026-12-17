@@ -71,6 +71,7 @@ _FORBIDDEN_QUANT_RE = re.compile(
 _SAFE_MODEL_ID_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._:/-]{1,95}$")
 _SAFE_ENV_VAR_RE = re.compile(r"^[A-Z][A-Z0-9_]{2,63}$")
 MAX_CUSTOM_MODELS = 64
+MAX_SWITCH_HISTORY = 100
 
 
 def estimate_bf16_vram_gb(params_billions: float) -> Dict[str, Any]:

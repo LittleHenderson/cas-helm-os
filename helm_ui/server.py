@@ -6479,7 +6479,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         if os.environ.get("HELM_OPT1_GPU_GATEWAY_URL") or os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN"):
             response = await asyncio.to_thread(
                 _coalesced_owner_gateway_status, f"vault:{limit}", "vault_list_all",
-                limit=limit, timeout=12.0, ttl=0.0,
+                limit=limit, timeout=12.0, ttl=0.0, owner_authorized=True,
             )
             if response is None or not isinstance(response.get("items"), list):
                 return JSONResponse(
@@ -6513,11 +6513,11 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
         def _get_live_moe() -> Dict[str, Any]:
             if _can_gpu:
-                gw_r = _coalesced_owner_gateway_status("moe_status", "moe_status", timeout=8.0, ttl=10.0)
+                gw_r = _coalesced_owner_gateway_status("moe_status", "moe_status", timeout=8.0, ttl=10.0, owner_authorized=True)
                 if isinstance(gw_r, dict) and isinstance(gw_r.get("status"), dict):
                     return {**gw_r["status"], "source": "live_gpu"}
                 # Fallback: check coalesced cognitive_organs live_gpu nested_moe payload
-                xr = _coalesced_owner_gateway_status("cognitive_organs", "get_cognitive_xray", timeout=8.0, ttl=15.0)
+                xr = _coalesced_owner_gateway_status("cognitive_organs", "get_cognitive_xray", timeout=8.0, ttl=15.0, owner_authorized=True)
                 if isinstance(xr, dict) and isinstance((xr.get("telemetry") or {}).get("nested_moe"), dict):
                     nm = dict(xr["telemetry"]["nested_moe"])
                     base = _MOE.get_global_moe_router().telemetry()
@@ -6538,7 +6538,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
         def _get_cat() -> Dict[str, Any]:
             if _can_gpu:
-                gw_r = _coalesced_owner_gateway_status("moe_catalog", "moe_catalog", timeout=10.0, ttl=15.0)
+                gw_r = _coalesced_owner_gateway_status("moe_catalog", "moe_catalog", timeout=10.0, ttl=15.0, owner_authorized=True)
                 if isinstance(gw_r, dict) and isinstance(gw_r.get("specialists"), list):
                     return {
                         "ok": True,
@@ -6675,7 +6675,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             results = await asyncio.gather(*(
                 asyncio.to_thread(
                     _coalesced_owner_gateway_status, key, action, timeout=8.0, ttl=ttl,
-                    limit=80 if name == "vault" else None,
+                    limit=80 if name == "vault" else None, owner_authorized=True,
                 )
                 for name, key, action, _, _, ttl in sources
             ))
@@ -7570,7 +7570,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         import helm_fwsp_lru_stream_cache as _LC
 
         def _fetch():
-            gr = _coalesced_owner_gateway_status("cache_status", "cache_status", timeout=8.0)
+            gr = _coalesced_owner_gateway_status("cache_status", "cache_status", timeout=8.0, owner_authorized=True)
             if isinstance(gr, dict) and gr.get("ok"):
                 return {
                     "ok": True,
@@ -7633,7 +7633,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                     "bit_exact_guarantee": "100.000000%",
                     "owner_live_gpu_gated": True,
                 }
-            gr = _coalesced_owner_gateway_status("accel_status", "accel_status", timeout=8.0)
+            gr = _coalesced_owner_gateway_status("accel_status", "accel_status", timeout=8.0, owner_authorized=True)
             if isinstance(gr, dict) and gr.get("ok"):
                 return {
                     "ok": True,
@@ -7783,7 +7783,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
         def _fetch_organs() -> Dict[str, Any]:
             if owner_ok:
-                gw_res = _coalesced_owner_gateway_status("cognitive_organs", "get_cognitive_xray", timeout=12.0)
+                gw_res = _coalesced_owner_gateway_status("cognitive_organs", "get_cognitive_xray", timeout=12.0, owner_authorized=True)
                 if isinstance(gw_res, dict) and isinstance(gw_res.get("telemetry"), dict):
                     picked = _pick_organs(gw_res["telemetry"])
                     if "eot_byte_bridge_v221" not in picked:

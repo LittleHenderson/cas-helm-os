@@ -66,12 +66,22 @@ def test_finding2_and_3_anonymous_cannot_save_enumerate_or_read_contexts_or_appr
     )
     assert r_save.status_code in (401, 403)
 
-    # Anonymous neural_fs/tree omits ALL saved browser contexts (ctx_*) AND ALL owner Apprentice skills!
+    # Forge a private owner Apprentice skill and verify anonymous neural_fs/tree omits ALL saved contexts (ctx_*) AND ALL Apprentice skills!
+    import helm_apprentice_forge as AF
+    sk = AF.forge_apprentice_skill(
+        title="Private Owner Apprentice Skill R15",
+        summary="Must never leak to anonymous visitors.",
+        teacher_brain="senior_council:test",
+        source_code="def demo(): return 1",
+    )
+    priv_cid = str(sk.get("capsule_id") or "")
+    assert priv_cid
     r_tree = client.get("/api/fwsp_os/neural_fs/tree")
     assert r_tree.status_code == 200
     tree = r_tree.json()
     assert not any(str(n.get("asset_id") or "").startswith("ctx_") for n in (tree.get("fwsp_files") or []))
-    assert not any(n.get("node_kind") == "quiet_slot_bf16_skill" for n in (tree.get("quiet_slot_skills") or []))
+    assert not any(str(n.get("capsule_id") or "") == priv_cid for n in (tree.get("quiet_slot_skills") or []))
+    assert all(bool(n.get("has_before_after_receipt")) for n in (tree.get("quiet_slot_skills") or []))
 
     # Anonymous inspect & download of ctx_* rejected with 403 even with exact asset_id!
     assert client.get(f"/api/fwsp_os/neural_file/inspect?asset_id={aid}").status_code == 403
