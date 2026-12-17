@@ -2310,7 +2310,8 @@ def select_v6_7_causal_c6_f5672_supermask(
         s_n8 = np.maximum(dn8, 0.0) @ wn8 if float(wn8.sum()) > 1e-8 else np.zeros(D, dtype=np.float32)
         s_n6 = np.maximum(dn6, 0.0) @ wn6 if float(wn6.sum()) > 1e-8 else np.zeros(D, dtype=np.float32)
 
-        bw = V6_5_SUPERMASK_BAND_WEIGHTS[_band_key_for_layer(li)]
+        bkey = "band_0_11" if li < 12 else ("band_12_23" if li < 24 else ("band_24_29" if li < 30 else "band_30_35_output_floors"))
+        bw = V6_5_SUPERMASK_BAND_WEIGHTS[bkey]
         bvecs = {"F5": s_f5, "N9": s_n9, "N7": s_n7, "N8": s_n8, "N6": s_n6}
         aw = sum(bw[k] for k, vec in bvecs.items() if float(np.max(np.abs(vec))) > 1e-8)
         score_v65 = np.zeros(D, dtype=np.float32)
