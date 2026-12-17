@@ -264,6 +264,7 @@ def decide_owner_approval(
             present_reagents=card.get("present_reagents") or [],
         )
         telem_dict = telem.as_dict()
+        telem_dict["allowed"] = bool(allowed)
         card["valve_aperture"] = str(telem_dict.get("aperture", "0.7"))
         card["valve_telemetry"] = telem_dict
         card["decided_at_utc"] = _utc_now()
