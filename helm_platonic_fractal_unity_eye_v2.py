@@ -447,9 +447,9 @@ def evaluate_wave_r6_v2_gate(
     zoom_means = [float(r["zoom_mean_d234"]) for r in heldout_rows]
     glances = [float(r["elapsed_ms"]) for r in heldout_rows]
 
-    auroc_d1, p_d1 = R6V1.compute_exact_auroc_and_perm_p(labels, d1_scores, n_perm=n_perm, seed=seed)
-    auroc_fv2, p_fv2 = R6V1.compute_exact_auroc_and_perm_p(labels, fv2_scores, n_perm=n_perm, seed=seed + 17)
-    auroc_zoom, p_zoom = R6V1.compute_exact_auroc_and_perm_p(labels, zoom_means, n_perm=n_perm, seed=seed + 31)
+    auroc_d1, p_d1 = R6V1.compute_exact_auroc_and_perm_p(d1_scores, labels, n_perm=n_perm, seed=seed)
+    auroc_fv2, p_fv2 = R6V1.compute_exact_auroc_and_perm_p(fv2_scores, labels, n_perm=n_perm, seed=seed + 17)
+    auroc_zoom, p_zoom = R6V1.compute_exact_auroc_and_perm_p(zoom_means, labels, n_perm=n_perm, seed=seed + 31)
 
     win_zoom = [z for z, y in zip(zoom_means, labels) if y == 1]
     neg_zoom = [z for z, y in zip(zoom_means, labels) if y == 0]
@@ -479,7 +479,7 @@ def evaluate_wave_r6_v2_gate(
     if alive_luxury and alive_weak:
         al_y = [1] * len(alive_luxury) + [0] * len(alive_weak)
         al_s = alive_luxury + alive_weak
-        tier_b_alive_auroc, _ = R6V1.compute_exact_auroc_and_perm_p(al_y, al_s, n_perm=200, seed=seed + 53)
+        tier_b_alive_auroc, _ = R6V1.compute_exact_auroc_and_perm_p(al_s, al_y, n_perm=200, seed=seed + 53)
 
     return {
         "gate_name": "GATE_R6_V2_SCALE_AWARE_UNITY_EYE",
