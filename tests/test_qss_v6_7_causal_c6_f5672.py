@@ -27,7 +27,7 @@ def _mk_bundle(basis_ids, licensed_ids, n_layers=36, D=2048, G=8, seed=11, hot_m
             "n_layers": n_layers,
             "basis_ids": list(basis_ids),
             "basis_selectivity_summary": {bid: {"empirically_separates_p_lt_0_01": (bid in licensed_ids)} for bid in basis_ids},
-            "per_layer_recipes": [{"supply_ratio_per_axis": {bid: 0.7 for bid in basis_ids}} for _ in range(n_layers)],
+            "per_layer_recipes": [{"supply_ratio_per_axis": {bid: 0.7 for bid in basis_ids}, "per_ingredient_shortfalls": {bid: 0.3 for bid in basis_ids}, "limiting_reagent_L": basis_ids[0]} for _ in range(n_layers)],
         },
     }
 
