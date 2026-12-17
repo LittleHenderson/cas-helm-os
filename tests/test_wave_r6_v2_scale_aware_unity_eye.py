@@ -56,7 +56,8 @@ def test_wave_r6_v2_two_tier_gate_honesty_and_brief():
             "id": f"ho_{i}",
             "label_luxury_alive": 1 if is_win else 0,
             "alive": (i < 8),
-            "d1_single_scale_score": (0.45 if is_win else (0.35 if i < 8 else -0.20)),
+            # Simulate glossy dead header (i=5,6) tricking D1 (0.60 > 0.45) while scale-aware fractal_v2 catches it (-0.10)!
+            "d1_single_scale_score": (0.45 if is_win else (0.60 if i in (5, 6) else -0.20)),
             "fractal_v2_score": (0.72 if is_win else (-0.10 if i < 8 else -0.45)),
             "zoom_mean_d234": (0.42 if is_win else -0.25),
             "elapsed_ms": 48.0,
