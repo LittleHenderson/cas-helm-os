@@ -221,8 +221,8 @@
     );
     addPulse(
       'Solo 8B Blind Vision Peaks',
-      '94.5 Seen · 93.0 Unseen',
-      'HexaPulse Polyrhythm Lab & Abyssal Reef Boids Lab · Mode-1-First Step-3: 0/11 echoes',
+      '94.5 Seen · 94.5 Unseen',
+      'Arm B v6.7 (5/12 Alive, 37.12 Unseen Mean, 0/16 echoes, 0/12 JS errors): HexaPulse 94.5 · Hex Tactics 94.5 · Ridge Raymarch 94.25',
       'VALIDATED'
     );
     addPulse(

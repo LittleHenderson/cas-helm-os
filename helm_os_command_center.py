@@ -675,8 +675,8 @@ def get_live_graph_payload() -> Dict[str, Any]:
                 "latest_solo_app_peaks": {
                     "seen_peak_title": "HexaPulse Polyrhythm Lab",
                     "seen_dual_vision": 94.5,
-                    "unseen_peak_title": "Abyssal Reef Boids Lab",
-                    "unseen_dual_vision": 93.0,
+                    "unseen_peak_title": "Isometric Hex Tactics (94.5) & Procedural Ridge Raymarch (94.25)",
+                    "unseen_dual_vision": 94.5,
                     "step3_echoes": "0/11 (down from 11/11)",
                     "step3_dual_vision_mean_12": st2_step3.get("dual_vision_mean_all_12", 17.29),
                 },

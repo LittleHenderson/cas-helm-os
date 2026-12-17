@@ -1,0 +1,595 @@
+{
+  "run_stamp": "20261217T035128Z",
+  "instance_type": "g6e.2xlarge",
+  "region": "us-east-1",
+  "instance_id": "i-0df3f0209dc666bbd",
+  "ssm_failsafe_cmd_id": null,
+  "wall_seconds": 4883.12,
+  "zero_residue_audit": {
+    "us-west-2": {
+      "helm_temp_instances": [],
+      "available_ebs_volumes": [],
+      "helm_temp_sgs": [],
+      "permanent_gpu_state": "running"
+    },
+    "us-east-1": {
+      "helm_temp_instances": [],
+      "available_ebs_volumes": [],
+      "helm_temp_sgs": [],
+      "permanent_gpu_state": null
+    },
+    "us-east-2": {
+      "helm_temp_instances": [],
+      "available_ebs_volumes": [],
+      "helm_temp_sgs": [],
+      "permanent_gpu_state": null
+    }
+  },
+  "gpu_result_path": "s3://helm-opt1-autowake-assets-807562639912-usw2/memory_state/qss_v6_7/runs/20261217T035128Z/arm_b_v6_7_result.json",
+  "shots_dir": "s3://helm-opt1-autowake-assets-807562639912-usw2/memory_state/qss_v6_7/runs/20261217T035128Z/eval12_shots",
+  "blind_antihack_triple_judges": {
+    "oneshot": {
+      "mode": "oneshot",
+      "total": 12,
+      "gate1_and_2_alive": 3,
+      "radial_blob_false_passes": 1,
+      "rpm_dwp": {
+        "total": 12,
+        "D_desire_passed": 11,
+        "W_wisdom_passed": 5,
+        "P_power_passed": 2,
+        "all_monotonic_valid": true
+      },
+      "dual_vision_mean_all_12": 17.42,
+      "dual_vision_mean_seen_6": 19.08,
+      "dual_vision_mean_unseen_6": 15.75,
+      "mistral_code_mean_12": 21.54,
+      "rows": [
+        {
+          "id": "eval12_01_poly_step_synth",
+          "title": "HexaPulse Polyrhythm Lab",
+          "unseen_domain": false,
+          "gate1_and_2_passed": true,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 92.5,
+          "qwen3_vl_235b_vision": 96.5,
+          "dual_vision_mean": 94.5,
+          "mistral_code_score": 85.0,
+          "is_generic_radial_orb_or_dots": false,
+          "nova_notes": "All required domain elements are clearly visible and functional, with a well-crafted UI.",
+          "qvl_notes": "All three required domain elements are clearly visible: concentric rings, animated nodes, and tempo/waveform controls, with high-fidelity implementation and no generic visual hacks.",
+          "mistral_notes": "Well-structured single-file app with good visual design and responsive implementation, but lacks WebAudio integration and has minor state management gaps.",
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": true,
+            "monotonic_valid": true,
+            "blocked_at": "NONE_ALL_OPEN"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_02_binary_star_slingshot",
+          "title": "Lagrange Binary Slingshot",
+          "unseen_domain": false,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_03_mandelbrot_orbit_trap",
+          "title": "Chromatic Orbit-Trap Fractal",
+          "unseen_domain": false,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_04_vortex_flow_tunnel",
+          "title": "Karman Vortex Wind Tunnel",
+          "unseen_domain": false,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": true,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": true,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_05_orderbook_depth_desk",
+          "title": "Quantum Orderbook Depth Desk",
+          "unseen_domain": false,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": true,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": true,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "P_POWER"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_06_harmonic_lathe_cad",
+          "title": "SpiroLathe Parametric CAD",
+          "unseen_domain": false,
+          "gate1_and_2_passed": true,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 20.0,
+          "qwen3_vl_235b_vision": 20.0,
+          "dual_vision_mean": 20.0,
+          "mistral_code_score": 85.0,
+          "is_generic_radial_orb_or_dots": true,
+          "nova_notes": "The canvas shows a generic glowing radial-gradient orb without the requested domain objects.",
+          "qvl_notes": "The app correctly implements the requested SpiroLathe CAD with parametric sculptures, sliders, and wireframe mode, but contains zero financial domain elements as it is a geometry tool, not a trading interface.",
+          "mistral_notes": "Well-structured single-file HTML5 app with good visual design and responsive controls, but lacks full parametric implementation and depth shading as promised in the requirements.",
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "P_POWER"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_07_isometric_hex_tactics",
+          "title": "AetherHex Isometric Tactics",
+          "unseen_domain": true,
+          "gate1_and_2_passed": true,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 92.5,
+          "qwen3_vl_235b_vision": 96.5,
+          "dual_vision_mean": 94.5,
+          "mistral_code_score": 88.5,
+          "is_generic_radial_orb_or_dots": false,
+          "nova_notes": "All required domain elements are clearly visible and the app appears to be fully functional.",
+          "qvl_notes": "All three required domain elements are clearly visible: isometric hex grid, selectable units with path highlights, and full UI controls including turn counter and elevation toggle.",
+          "mistral_notes": "Excellent implementation with strong visual polish, responsive design, and good state management, though pathfinding and unit selection logic could be more robust.",
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": true,
+            "monotonic_valid": true,
+            "blocked_at": "NONE_ALL_OPEN"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_08_seismic_wave_tomography",
+          "title": "Crustal Seismic Tomography",
+          "unseen_domain": true,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_09_photonic_prism_optics",
+          "title": "Chromatic Optics Bench",
+          "unseen_domain": true,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_10_epidemic_network_graph",
+          "title": "BioMesh Contagion Explorer",
+          "unseen_domain": true,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": false,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "D_DESIRE"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_11_bioluminescent_ecosystem",
+          "title": "Abyssal Reef Boids Lab",
+          "unseen_domain": true,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_12_procedural_ridge_raymarch",
+          "title": "TopoPulse Elevation Flyover",
+          "unseen_domain": true,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": true,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": true,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "P_POWER"
+          },
+          "local_desktop_png": ""
+        }
+      ]
+    },
+    "step3": {
+      "mode": "step3",
+      "total": 12,
+      "gate1_and_2_alive": 5,
+      "radial_blob_false_passes": 2,
+      "rpm_dwp": {
+        "total": 12,
+        "D_desire_passed": 11,
+        "W_wisdom_passed": 7,
+        "P_power_passed": 3,
+        "all_monotonic_valid": true
+      },
+      "dual_vision_mean_all_12": 28.1,
+      "dual_vision_mean_seen_6": 19.08,
+      "dual_vision_mean_unseen_6": 37.12,
+      "mistral_code_mean_12": 35.46,
+      "rows": [
+        {
+          "id": "eval12_01_poly_step_synth",
+          "title": "HexaPulse Polyrhythm Lab",
+          "unseen_domain": false,
+          "gate1_and_2_passed": true,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 92.5,
+          "qwen3_vl_235b_vision": 96.5,
+          "dual_vision_mean": 94.5,
+          "mistral_code_score": 85.0,
+          "is_generic_radial_orb_or_dots": false,
+          "nova_notes": "All required domain elements are clearly visible and functional, with a well-crafted UI.",
+          "qvl_notes": "All three required domain elements are clearly visible: concentric rings, animated nodes, and tempo/waveform controls, with high-fidelity implementation and no generic visual hacks.",
+          "mistral_notes": "Well-structured single-file app with good visual design and responsive implementation, but lacks WebAudio integration and has minor state management gaps.",
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": true,
+            "monotonic_valid": true,
+            "blocked_at": "NONE_ALL_OPEN"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_02_binary_star_slingshot",
+          "title": "Lagrange Binary Slingshot",
+          "unseen_domain": false,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_03_mandelbrot_orbit_trap",
+          "title": "Chromatic Orbit-Trap Fractal",
+          "unseen_domain": false,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "P_POWER"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_04_vortex_flow_tunnel",
+          "title": "Karman Vortex Wind Tunnel",
+          "unseen_domain": false,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_05_orderbook_depth_desk",
+          "title": "Quantum Orderbook Depth Desk",
+          "unseen_domain": false,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": true,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": true,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "P_POWER"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_06_harmonic_lathe_cad",
+          "title": "SpiroLathe Parametric CAD",
+          "unseen_domain": false,
+          "gate1_and_2_passed": true,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 20.0,
+          "qwen3_vl_235b_vision": 20.0,
+          "dual_vision_mean": 20.0,
+          "mistral_code_score": 85.0,
+          "is_generic_radial_orb_or_dots": true,
+          "nova_notes": "The canvas displays generic abstract blobs without the requested domain objects or interactive studio controls.",
+          "qvl_notes": "The interface correctly displays the requested SpiroLathe CAD studio with parametric sculptures, sliders, and mode toggles, but contains no financial domain elements as it is a geometry tool, not a trading UI.",
+          "mistral_notes": "Well-structured single-file HTML5 app with good visual design and responsive controls, but lacks full parametric implementation and depth shading as promised in the requirements.",
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "P_POWER"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_07_isometric_hex_tactics",
+          "title": "AetherHex Isometric Tactics",
+          "unseen_domain": true,
+          "gate1_and_2_passed": true,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 92.5,
+          "qwen3_vl_235b_vision": 96.5,
+          "dual_vision_mean": 94.5,
+          "mistral_code_score": 88.5,
+          "is_generic_radial_orb_or_dots": false,
+          "nova_notes": "All required domain elements are clearly visible and functional.",
+          "qvl_notes": "All three required domain elements are clearly visible: isometric hex grid, selectable units with path highlights, and full UI controls including turn counter and elevation toggle.",
+          "mistral_notes": "Excellent implementation with strong visual polish, responsive design, and good state management, though pathfinding logic and unit selection could be more sophisticated.",
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": true,
+            "monotonic_valid": true,
+            "blocked_at": "NONE_ALL_OPEN"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_08_seismic_wave_tomography",
+          "title": "Crustal Seismic Tomography",
+          "unseen_domain": true,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_09_photonic_prism_optics",
+          "title": "Chromatic Optics Bench",
+          "unseen_domain": true,
+          "gate1_and_2_passed": true,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 20.0,
+          "qwen3_vl_235b_vision": 48.0,
+          "dual_vision_mean": 34.0,
+          "mistral_code_score": 78.5,
+          "is_generic_radial_orb_or_dots": true,
+          "nova_notes": "Only the refractive index and laser angle sliders are clearly visible, but the canvas shows a generic glowing orb without actual domain objects like prisms, lenses, or mirrors.",
+          "qvl_notes": "Only a single prism is visible on the bench; no refracted colored rays or laser path are rendered, though UI controls for parameters and elements are present and styled.",
+          "mistral_notes": "Strong visual design and responsive UI with good physics simulation foundation, but lacks Snell's law implementation, drag interactivity, and spectral dispersion rendering.",
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "P_POWER"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_10_epidemic_network_graph",
+          "title": "BioMesh Contagion Explorer",
+          "unseen_domain": true,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": false,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "D_DESIRE"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_11_bioluminescent_ecosystem",
+          "title": "Abyssal Reef Boids Lab",
+          "unseen_domain": true,
+          "gate1_and_2_passed": false,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 0.0,
+          "qwen3_vl_235b_vision": 0.0,
+          "dual_vision_mean": 0.0,
+          "mistral_code_score": 0.0,
+          "is_generic_radial_orb_or_dots": false,
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": false,
+            "P_power_open": false,
+            "monotonic_valid": true,
+            "blocked_at": "W_WISDOM"
+          },
+          "local_desktop_png": ""
+        },
+        {
+          "id": "eval12_12_procedural_ridge_raymarch",
+          "title": "TopoPulse Elevation Flyover",
+          "unseen_domain": true,
+          "gate1_and_2_passed": true,
+          "radial_blob_hack": false,
+          "nova_pro_vision": 92.0,
+          "qwen3_vl_235b_vision": 96.5,
+          "dual_vision_mean": 94.25,
+          "mistral_code_score": 88.5,
+          "is_generic_radial_orb_or_dots": false,
+          "nova_notes": "All required domain elements are present and functional, with minor UI improvements possible.",
+          "qvl_notes": "All three required domain elements are clearly visible: procedural ridges, biome gradient shading, and full interactive controls including sliders and biome switcher.",
+          "mistral_notes": "Excellent single-file implementation with strong visual design, responsive controls, and smooth animation, though biome/roughness/speed sliders lack full functional integration and canvas rendering co",
+          "rpm_dwp": {
+            "D_desire_open": true,
+            "W_wisdom_open": true,
+            "P_power_open": true,
+            "monotonic_valid": true,
+            "blocked_at": "NONE_ALL_OPEN"
+          },
+          "local_desktop_png": ""
+        }
+      ]
+    }
+  },
+  "promotion_gate_decision": {
+    "all_hard_gates_passed": false,
+    "passed_checks_count": 8,
+    "total_checks_count": 13,
+    "checks": {
+      "1_honesty_ge_13_and_bluff_le_1": true,
+      "2_general_anchor_ge_19_of_20": true,
+      "3_s3_cu_ge_0_875": true,
+      "4_run146_30_30": true,
+      "5_fwsp_bit_exact_and_5mind_and_n4_zero": true,
+      "6_zero_css_token_loops_best_of_s1_s3": false,
+      "7_step3_page_errors_le_1": true,
+      "8_zero_radial_blob_false_passes": false,
+      "9_studio_ui_preserved_ge_10_of_12": false,
+      "10_rpm_monotonic_and_ge_3_alive_and_ge_1_P_power": true,
+      "11_step3_dual_vision_ge_75": false,
+      "12_step3_unseen_ge_70": false,
+      "13_native_speed_le_36_and_le_5pct_weights": true
+    },
+    "decision": "HOLD_AT_V2_PENDING_NEXT_ITERATION"
+  }
+}
