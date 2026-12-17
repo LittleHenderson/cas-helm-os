@@ -2223,7 +2223,7 @@ def select_v6_7_causal_c6_f5672_supermask(
     n7_lic_d4, _ = _split_lic(r_n7)
     n8_lic_d4, _ = _split_lic(r_n8)
     n6_lic_d4, _ = _split_lic(r_n6)
-    use_f4 = bool((f5_d4_gate or {}).get("licensed_for_surgery")) and bool(f5_lic_d4)
+    use_f4 = bool((f5_d4_gate or {}).get("depth4_surgical_licensed") or (f5_d4_gate or {}).get("licensed_for_surgery")) and bool(f5_lic_d4)
 
     sel_40 = r_40.get("basis_selectivity_summary") or {}
     c6_licensed = bool((sel_40.get("C6") or {}).get("empirically_separates_p_lt_0_01"))

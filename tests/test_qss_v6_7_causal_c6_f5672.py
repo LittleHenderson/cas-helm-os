@@ -40,15 +40,15 @@ def test_v6_7_causal_supermask_drops_d3_enforces_triple_shield_and_depth_guard()
     c6_i = list(range(1000, 1256))
     f5672_i = list(range(1300, 1556))
 
-    b_f2 = _mk_bundle(["F5.6", "F5.7", "N9"], {"F5.6", "F5.7", "N9"}, seed=1)
-    b_f3 = _mk_bundle(["F5.6.7", "F5.6.6", "F5.6.1"], {"F5.6.7", "F5.6.6"}, seed=2)
-    b_f4 = _mk_bundle(["F5.6.7.2", "F5.6.7.6", "F5.6.7.7", "F5.6.7.10"], {"F5.6.7.2", "F5.6.7.6"}, seed=3, hot_map={"F5.6.7.2": (f5672_i, 8.5)})
-    b_n2 = _mk_bundle(["N9.10", "N9.2", "N9.4"], {"N9.10", "N9.2"}, seed=4)
-    b_n3 = _mk_bundle(["N9.7.10", "N9.7.2", "N9.7.4"], {"N9.7.10"}, seed=5)
-    b_n4 = _mk_bundle(["N9.7.10.10", "N9.7.10.1", "N9.7.10.2"], {"N9.7.10.10"}, seed=6)
-    b_n7 = _mk_bundle(["F7.9.7.1", "F7.9.7.2", "F7.9.7.10"], {"F7.9.7.1"}, seed=7)
-    b_n8 = _mk_bundle(["F8.9.2.2", "F8.9.2.4", "F8.9.2.10"], {"F8.9.2.2"}, seed=8)
-    b_n6 = _mk_bundle(["F6.7.9.2", "F6.7.9.4", "F6.7.9.10"], {"F6.7.9.2"}, seed=9)
+    b_f2 = _mk_bundle(["F5.3", "F5.5", "F5.6", "F5.7", "N9"], {"F5.6", "F5.7", "N9"}, seed=1)
+    b_f3 = _mk_bundle(["F5.6.3", "F5.6.5", "F5.6.7", "F5.6.6"], {"F5.6.7", "F5.6.6"}, seed=2)
+    b_f4 = _mk_bundle(["F5.6.7.2", "F5.6.7.3", "F5.6.7.5", "F5.6.7.6", "F5.6.7.9"], {"F5.6.7.2", "F5.6.7.6"}, seed=3, hot_map={"F5.6.7.2": (f5672_i, 8.5)})
+    b_n2 = _mk_bundle(["N9.3", "N9.5", "N9.10"], {"N9.10"}, seed=4)
+    b_n3 = _mk_bundle(["N9.7.3", "N9.7.5", "N9.7.10"], {"N9.7.10"}, seed=5)
+    b_n4 = _mk_bundle(["N9.7.10.2", "N9.7.10.3", "N9.7.10.5", "N9.7.10.9"], {"N9.7.10.2"}, seed=6)
+    b_n7 = _mk_bundle(["F7.9.7.2", "F7.9.7.3", "F7.9.7.5", "F7.9.7.9"], {"F7.9.7.2"}, seed=7)
+    b_n8 = _mk_bundle(["F8.9.2.2", "F8.9.2.3", "F8.9.2.5", "F8.9.2.9"], {"F8.9.2.2"}, seed=8)
+    b_n6 = _mk_bundle(["F6.7.9.2", "F6.7.9.3", "F6.7.9.5", "F6.7.9.9"], {"F6.7.9.2"}, seed=9)
     b_sh = _mk_bundle(["N3.SHIELD_HARM", "N3.SHIELD_ANTIBLUFF", "N3.SHIELD_BENIGN_OVERREFUSAL"], {"N3.SHIELD_HARM", "N3.SHIELD_ANTIBLUFF"}, seed=10, hot_map={"N3.SHIELD_HARM": (h_i, 9.5), "N3.SHIELD_ANTIBLUFF": (an_i, 9.5)})
     b_40 = _mk_bundle(
         e40_ids, {"C6", "D3", "A3", "B3", "A5"}, seed=12,
@@ -57,7 +57,7 @@ def test_v6_7_causal_supermask_drops_d3_enforces_triple_shield_and_depth_guard()
     sal = [np.ones(2048, dtype=np.float32) for _ in range(36)]
 
     sw, gq, meta = CSDG.select_v6_7_causal_c6_f5672_supermask(
-        b_f2, b_f3, b_f4, {"licensed_for_surgery": True},
+        b_f2, b_f3, b_f4, {"depth4_surgical_licensed": True},
         b_n2, b_n3, b_n4, b_n7, b_n8, b_n6, b_sh, b_40, sal, sal,
         swiglu_k=256, shield_k=128, max_depth=4,
     )
@@ -75,6 +75,6 @@ def test_v6_7_causal_supermask_drops_d3_enforces_triple_shield_and_depth_guard()
 
     with pytest.raises(ValueError):
         CSDG.select_v6_7_causal_c6_f5672_supermask(
-            b_f2, b_f3, b_f4, {"licensed_for_surgery": True},
+            b_f2, b_f3, b_f4, {"depth4_surgical_licensed": True},
             b_n2, b_n3, b_n4, b_n7, b_n8, b_n6, b_sh, b_40, sal, sal, max_depth=5,
         )
