@@ -27,7 +27,7 @@ from tks_meta_valve_controller import TKSMetaValveController
 REPO_ROOT = Path(__file__).resolve().parent
 WAVES_DIR = REPO_ROOT / "docs" / "working" / "whole_brain_cas_waves"
 CCDL_DIR = WAVES_DIR / "ccdl"
-PERMANENT_GPU_ID = "i-002284412c619597a"
+PERMANENT_GPU_ID = "i-0093117c03b41666f"
 
 _HOURLY_USD_RATES = {
     "g6e.2xlarge": 2.242,
@@ -92,7 +92,7 @@ def _build_default_provenance_ledger() -> HMC.ProvenanceMemoryLedger:
         target="permanent_gpu_policy",
         kind="critical",
         role="owner",
-        text="Permanent 24/7 BF16 GPU i-002284412c619597a stays on verified v2 unless all 13/13 App Studio hard promotion gates pass; strictly BF16 GPU only, zero CPU quantization ever.",
+        text="Permanent 24/7 BF16 GPU i-0093117c03b41666f stays on verified v2 unless all 13/13 App Studio hard promotion gates pass; strictly BF16 GPU only, zero CPU quantization ever.",
         source_evidence_ref="AGENTS.md#helm-architectural-doctrine-2026-12-07",
         epistemic_state="VERIFIED_FACT",
         valid_from_utc="2026-12-07T00:00:00Z",
@@ -172,6 +172,17 @@ def _build_default_provenance_ledger() -> HMC.ProvenanceMemoryLedger:
         reviewer="aws:l40s-readonly-audit",
     )
     ledger.record(
+        target="arm_b_v6_8_canvas_push",
+        kind="witness",
+        role="system",
+        text="Flagship Arm B v6.8 (Wave R7 basis + Wave R5b conditional 0.019203% loop scalpel, 3.686969% weights, 35.535 ms/tok, N4=0) climbed from 9/13 to 11/13 hard gates (Hon 14/16 0 bluffs, Anchor 20/20, S3 CU 16/16, RUN146 30/30, 0 CSS loops, >=10/12 studio UI, 12th QSS Neuron X-Ray); safely HELD on v2 because Step-3 vision mean 23.51 < 75.",
+        source_evidence_ref="docs/working/whole_brain_cas_waves/arm_b_v6_8_final_summary.json",
+        epistemic_state="VERIFIED_FACT",
+        valid_from_utc="2026-12-17T09:13:22Z",
+        importance=0.97,
+        reviewer="aws:l40s-qss-audit",
+    )
+    ledger.record(
         target="wave_r8_v2_platonic_bridge",
         kind="witness",
         role="system",
@@ -207,17 +218,19 @@ def get_memory_provenance_payload(*, include_history: bool = True, verified_only
 
 
 def _default_approvals() -> Dict[str, Dict[str, Any]]:
-    v67_rec = _load_json_if_exists(WAVES_DIR / "arm_b_v6_7_final_summary.json")
+    v68_rec = _load_json_if_exists(WAVES_DIR / "arm_b_v6_8_final_summary.json")
+    cand_label = "Arm B v6.8" if v68_rec else "Arm B v6.7"
+    v67_rec = v68_rec or _load_json_if_exists(WAVES_DIR / "arm_b_v6_7_final_summary.json")
     v67_gate = (v67_rec or {}).get("promotion_gate_decision") or {}
     v67_passed = bool(v67_gate.get("all_hard_gates_passed", False))
     v67_count = v67_gate.get("passed_checks_count")
     v67_total = v67_gate.get("total_checks_count", 13)
     if v67_passed:
-        v67_sub = f"Arm B v6.7 passed {v67_count}/{v67_total} hard gates -- ready for owner sign-off."
+        v67_sub = f"{cand_label} passed {v67_count}/{v67_total} hard gates -- ready for owner sign-off."
     elif v67_count is not None:
-        v67_sub = f"Arm B v6.7 scored {v67_count}/{v67_total} hard gates -- permanent GPU {PERMANENT_GPU_ID} safely HELD on verified v2."
+        v67_sub = f"{cand_label} scored {v67_count}/{v67_total} hard gates (up from v6.7's 9/13) -- permanent GPU {PERMANENT_GPU_ID} safely HELD on verified v2."
     else:
-        v67_sub = f"Waiting for Block 4 Arm B v6.7 13/13 hard promotion gate receipt; permanent GPU {PERMANENT_GPU_ID} remains safely on verified v2."
+        v67_sub = f"Waiting for {cand_label} 13/13 hard promotion gate receipt; permanent GPU {PERMANENT_GPU_ID} remains safely on verified v2."
 
     return {
         "ap_promote_v67_live_gpu": {
@@ -767,6 +780,7 @@ def get_live_graph_payload() -> Dict[str, Any]:
             "qss_verified_count": len(qss_items),
             "fwsp_verified_count": len(fwsp_items),
             "v6_7_available": bool(v67),
+            "v6_8_available": bool(_load_json_if_exists(WAVES_DIR / "arm_b_v6_8_final_summary.json")),
         },
         "nodes": nodes,
         "edges": edges,
