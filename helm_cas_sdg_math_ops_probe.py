@@ -57,7 +57,7 @@ def _load_cas_compiler() -> Any:
     here = Path(__file__).resolve().parent
     cand_paths = [
         here / "docs" / "working" / "noetic_council" / "cas_compiler" / "compiler.py",
-        Path("/tmp/wave_r_work/docs/working/noetic_council/cas_compiler/compiler.py"),
+        Path.cwd() / "docs" / "working" / "noetic_council" / "cas_compiler" / "compiler.py",
     ]
     comp_path = next((p for p in cand_paths if p.is_file()), None)
     if comp_path is None:
