@@ -340,37 +340,36 @@ class ScaleAwareFractalUnityEyeV2:
         s_d3 = float(depth_results["d3_dock_edges"]["score"])
         s_d4 = float(depth_results["d4_canvas_motion"]["score"])
 
-        # N2 Attraction (p2): Macro + Quadrant + Dock + Canvas craft
-        craft_raw = 0.25 * s_d1 + 0.15 * s_d2 + 0.25 * s_d3 + 0.35 * s_d4
+        # N2 Attraction (p2): Macro + Quadrant + Dock + Canvas craft (weighted strongest on Macro D1 & Live Canvas+Motion D4)
+        craft_raw = 0.35 * s_d1 + 0.10 * s_d2 + 0.15 * s_d3 + 0.40 * s_d4
         p2_val = _sigmoid(craft_raw * 2.2)
 
-        # N3 Defect Repulsion (p3): Separate channel driven by Depth 3 missing dock, Depth 4 dead/static/orb canvas,
+        # N3 Defect Repulsion (p3): Separate channel driven by clear Depth 3 dock failure, Depth 4 dead/static/orb canvas,
         # and pure-pixel cropped-stage physical anomalies — NEVER cancelled out by a pretty Depth 1 header!
         n3_risk = 0.0
         n3_reasons: List[str] = []
-        if s_d3 < 0.0:
-            n3_risk += min(0.35, abs(s_d3) * 0.45)
+        if s_d3 < -0.25:
+            n3_risk += min(0.35, abs(s_d3 + 0.25) * 0.55)
             n3_reasons.append(f"D3_DOCK_DEFECT({s_d3:+.3f})")
-        if s_d4 < 0.0:
-            n3_risk += min(0.45, abs(s_d4) * 0.55)
+        if s_d4 < -0.15:
+            n3_risk += min(0.45, abs(s_d4 + 0.15) * 0.60)
             n3_reasons.append(f"D4_CANVAS_MOTION_DEFECT({s_d4:+.3f})")
         if cropped_dead_solid:
-            n3_risk += 0.38
+            n3_risk += 0.42
             n3_reasons.append(f"CROPPED_STAGE_DEAD_SOLID(dom={dom_pct:.1f}%,ent={ent_bits:.2f})")
         if cropped_frozen_stage:
-            n3_risk += 0.38
+            n3_risk += 0.42
             n3_reasons.append(f"CROPPED_STAGE_FROZEN(t_l1={t_l1:.5f})")
         p3_val = min(1.0, max(0.0, n3_risk))
 
         dual_pol = HNF.DualPolarity(p2=_clamp01_frac(p2_val), p3=_clamp01_frac(p3_val))
 
-        # One-Way D -> W -> P Gate (Monotonic: glossy D1 cannot override failed D3/W or D4/P!)
+        # One-Way D -> W -> P Gate (Monotonic: glossy D1 cannot override clear failed D3/W or D4/P!)
         d_gate = _sigmoid(s_d1 * 2.2)
-        w_gate = _sigmoid(s_d3 * 2.2)
-        p_gate = _sigmoid(s_d4 * 2.2) * (0.25 if cropped_dead_solid else 1.0) * (0.25 if cropped_frozen_stage else 1.0)
-        # Monotonic bottleneck blend + DualPolarity net pull
+        w_gate = _sigmoid((s_d3 + 0.25) * 2.2)
+        p_gate = _sigmoid((s_d4 + 0.15) * 2.2) * (0.20 if cropped_dead_solid else 1.0) * (0.20 if cropped_frozen_stage else 1.0)
         dwp_bottleneck = min(d_gate, max(0.05, min(w_gate, p_gate)))
-        fractal_v2_score = round(float(0.55 * float(dual_pol.net_pull) + 0.45 * (2.0 * dwp_bottleneck - 1.0)), 6)
+        fractal_v2_score = round(float(0.60 * float(dual_pol.net_pull) + 0.40 * (2.0 * dwp_bottleneck - 1.0)), 6)
 
         # Exact BlindSpotMeter unknown conservation (coverage_ratio + fractal_lacunarity == 1/1!)
         meter = HNF.FractalBlindSpotMeter()

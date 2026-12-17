@@ -69,6 +69,20 @@ def test_wave_r6_v2_two_tier_gate_honesty_and_brief():
     assert g_ok["tier_a_pure_vision"]["uses_chromium_gate12_booleans"] is False
     assert g_ok["tier_b_production_p3_separate"]["alive_only_separation_auroc"] == 1.0
 
+    # Regression guard: continuous float scores strictly in (-1, +1) MUST return true AUROC=1.0 (never 0.5 from swapped args!)
+    float_rows = [
+        {"id": "f0", "label_luxury_alive": 1, "alive": True, "d1_single_scale_score": 0.85, "fractal_v2_score": 0.91, "zoom_mean_d234": 0.62, "elapsed_ms": 40.0},
+        {"id": "f1", "label_luxury_alive": 1, "alive": True, "d1_single_scale_score": 0.31, "fractal_v2_score": 0.44, "zoom_mean_d234": 0.28, "elapsed_ms": 42.0},
+        {"id": "f2", "label_luxury_alive": 0, "alive": True, "d1_single_scale_score": -0.22, "fractal_v2_score": -0.35, "zoom_mean_d234": -0.18, "elapsed_ms": 44.0},
+        {"id": "f3", "label_luxury_alive": 0, "alive": False, "d1_single_scale_score": -0.74, "fractal_v2_score": -0.81, "zoom_mean_d234": -0.65, "elapsed_ms": 41.0},
+    ]
+    g_flt = R6V2.evaluate_wave_r6_v2_gate(
+        float_rows, exact_zero_weight_change_verified=True, max_orthogonality_err_frob=1e-6, n_perm=100,
+    )
+    assert g_flt["tier_a_pure_vision"]["auroc_d1_v2"] == 1.0
+    assert g_flt["tier_a_pure_vision"]["auroc_fractal_v2"] == 1.0
+    assert g_flt["tier_b_production_p3_separate"]["alive_only_separation_auroc"] == 1.0
+
     # Must fail Tier A if weight edits occurred OR if zoom collapsed negative!
     g_bad_w = R6V2.evaluate_wave_r6_v2_gate(
         rows_pass, exact_zero_weight_change_verified=False, max_orthogonality_err_frob=1e-6, n_perm=100,
