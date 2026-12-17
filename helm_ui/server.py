@@ -5151,17 +5151,12 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         status = 200 if res.get("ok") else 404
         return JSONResponse(res, status_code=status, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
-    @app.post("/api/os/trace_topic_circuit")
-    async def api_os_trace_topic_circuit(request: Request):
+    @app.get("/api/os/trace_topic_circuit")
+    async def api_os_trace_topic_circuit(prompt: str = "", topic_title: str = ""):
         """Track 3: Live Real-Time Read-Only Topic Circuit Tracer & 40-Cell CMB Lacunarity via Permanent 24/7 BF16 GPU."""
         import asyncio as _aio_tr
-        try:
-            body = await request.json()
-        except Exception as _exc:
-            _ = type(_exc).__name__
-            body = {}
-        prompt_txt = " ".join(str((body or {}).get("prompt") or "").strip().split())[:600]
-        title_txt = str((body or {}).get("topic_title") or "").strip()[:80]
+        prompt_txt = " ".join(str(prompt or "").strip().split())[:600]
+        title_txt = str(topic_title or "").strip()[:80]
         if not prompt_txt:
             return JSONResponse(
                 {"ok": False, "live_traced": False, "error": "Enter a prompt to trace live on HELM's BF16 GPU."},

@@ -614,11 +614,7 @@
       state.liveTraceStatus = 'Running strictly read-only single forward pass on permanent 24/7 BF16 GPU (0 weight edits)...';
       renderRoom();
       try {
-        const resp = await fetch('/api/os/trace_topic_circuit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt: pTxt }),
-        });
+        const resp = await fetch('/api/os/trace_topic_circuit?prompt=' + encodeURIComponent(pTxt));
         const data = await resp.json();
         if (resp.ok && data && data.ok && data.topic) {
           state.liveTraceTopic = data.topic;

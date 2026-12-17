@@ -198,7 +198,7 @@ def _build_live_ccdl(
         f"# Prompt: {title}",
         "# Basis: Wave R7 Validated Platonic Imagined-Scene 40-Element Space | Permanent Edits: 0",
         f"BOARD {topic_id} {{",
-        "  MODE READONLY_SINGLE_PASS_BF16;",
+        "  MODE READONLY_FORWARD_TRACE_BF16;",
     ]
     for fk, fv in fuses.items():
         st = "TRIPPED" if fv.get("tripped") else "ARMED"
@@ -389,7 +389,7 @@ def trace_prompt_live_pcba_schematic(
         "title": title,
         "prompt": clean_p,
         "live_traced": True,
-        "readonly_single_pass": True,
+        "readonly_forward_trace": True,
         "permanent_weight_edits": 0,
         "basis_source": str(basis_cache["basis_source"]),
         "basis_build_ms": float(basis_cache["build_ms"]),
@@ -405,7 +405,7 @@ def trace_prompt_live_pcba_schematic(
         "cmb_lacunarity_gaps": gap_cells,
         "ccdl_text": ccdl_text,
         "knockout_proof": {
-            "mode": "LIVE_READONLY_SINGLE_PASS",
+            "mode": "LIVE_READONLY_FORWARD_TRACE",
             "ratio_vs_random": "LIVE_TRACE",
             "paired_p": "READONLY_0_EDITS",
         },
