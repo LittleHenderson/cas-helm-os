@@ -616,7 +616,7 @@
       state.liveTraceBusy = true;
       state.liveTracePrompt = pTxt;
       state.liveTraceStatus = 'Running strictly read-only single forward pass on permanent 24/7 BF16 GPU (0 weight edits)...';
-      renderRoom();
+      renderActiveRoom();
       try {
         const resp = await fetch('/api/os/trace_topic_circuit?prompt=' + encodeURIComponent(pTxt));
         const data = await resp.json();
@@ -632,7 +632,7 @@
         state.liveTraceStatus = 'Live GPU error: ' + String(err.message || err);
       } finally {
         state.liveTraceBusy = false;
-        renderRoom();
+        renderActiveRoom();
       }
     }
     traceBtn.addEventListener('click', runLiveTrace);
@@ -645,7 +645,7 @@
       backBtn.addEventListener('click', function () {
         state.liveTraceTopic = null;
         state.liveTraceStatus = '';
-        renderRoom();
+        renderActiveRoom();
       });
       traceRow.appendChild(backBtn);
     }

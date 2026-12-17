@@ -44,6 +44,8 @@ def test_live_topic_tracer_ccdl_and_connections_without_torch():
     js_txt = js_path.read_text(encoding="utf-8")
     assert ".innerHTML" not in js_txt
     assert "/api/os/trace_topic_circuit" in js_txt
+    assert "renderRoom(" not in js_txt
+    assert "function renderActiveRoom()" in js_txt
 
 
 def test_live_topic_tracer_zero_weight_edits_and_exact_wave_r5_schema_with_torch():
