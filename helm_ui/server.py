@@ -5142,6 +5142,57 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         res = await asyncio.to_thread(_HCC.get_live_graph_payload)
         return JSONResponse(res, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
+    @app.get("/api/os/model_registry")
+    async def api_os_model_registry():
+        """Stage 9: List pluggable open-weight models across Levels 1-3 (zero secrets, zero CPU quantization)."""
+        import helm_model_registry as _HMR
+        return JSONResponse(
+            _HMR.get_model_registry().snapshot(),
+            headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+        )
+
+    @app.post("/api/os/model_registry/select", dependencies=[Depends(_require_sandbox_session)])
+    async def api_os_model_registry_select(request: Request):
+        """Stage 9: Hot-swap active open-weight model while preserving FWSP Vault, Meta-Valve & 5_MIND."""
+        import helm_model_registry as _HMR
+        try:
+            body = await request.json()
+        except Exception:
+            return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400, headers={"Cache-Control": "no-store"})
+        mid = str((body or {}).get("model_id") or "").strip() if isinstance(body, dict) else ""
+        res = _HMR.get_model_registry().select_active_model(mid)
+        return JSONResponse(
+            res,
+            status_code=200 if res.get("ok") else 400,
+            headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+        )
+
+    @app.post("/api/os/model_registry/register", dependencies=[Depends(_require_owner_auth)])
+    async def api_os_model_registry_register(request: Request):
+        """Stage 9: Register an allowlisted open-weight model endpoint (HTTPS-only, zero SSRF, zero CPU quant)."""
+        import helm_model_registry as _HMR
+        try:
+            body = await request.json()
+        except Exception:
+            return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400, headers={"Cache-Control": "no-store"})
+        if not isinstance(body, dict):
+            return JSONResponse({"ok": False, "error": "JSON object required."}, status_code=400, headers={"Cache-Control": "no-store"})
+        res = _HMR.get_model_registry().register_model(
+            model_id=str(body.get("model_id") or ""),
+            display_name=str(body.get("display_name") or ""),
+            provider=str(body.get("provider") or "openai_compatible_hosted"),
+            endpoint_url=str(body.get("endpoint_url") or ""),
+            level=str(body.get("level") or _HMR.LEVEL_1),
+            params_billions=body.get("params_billions", 8.0),
+            precision=str(body.get("precision") or "BF16"),
+            api_key_env_var=body.get("api_key_env_var"),
+        )
+        return JSONResponse(
+            res,
+            status_code=200 if res.get("ok") else 400,
+            headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+        )
+
     @app.get("/api/os/pcba_schematic")
     async def api_os_pcba_schematic(topic_id: str = ""):
         """Block 5 + Wave R5: Read-only Live CAS PCBA Reverse-Schematic & 40-Cell CMB Lacunarity Map."""
