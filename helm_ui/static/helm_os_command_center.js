@@ -282,58 +282,148 @@
   }
 
   function buildPcbaCircuitSvg(topic, inspectorEl) {
-    const W = 940;
-    const H = 370;
+    const W = 980;
+    const H = 390;
+    const LEFT_GUTTER = 136;
+    const RIGHT_PAD = 28;
     const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Live CAS PCBA Reverse-Schematic' });
 
-    // Background PCB grid lines
-    for (let x = 40; x < W; x += 48) {
-      svg.appendChild(svgEl('line', { x1: x, y1: 18, x2: x, y2: H - 24, stroke: 'rgba(56,189,248,0.06)', 'stroke-width': 1 }));
+    function xForFloor(li) {
+      return LEFT_GUTTER + (Math.max(0, Math.min(35, Number(li) || 0)) / 35) * (W - LEFT_GUTTER - RIGHT_PAD);
     }
-    for (let y = 30; y < H - 20; y += 44) {
-      svg.appendChild(svgEl('line', { x1: 20, y1: y, x2: W - 20, y2: y, stroke: 'rgba(56,189,248,0.06)', 'stroke-width': 1 }));
+
+    // Background PCB grid lines (strictly inside board region right of gutter)
+    for (let x = LEFT_GUTTER; x <= W - RIGHT_PAD + 4; x += 48) {
+      svg.appendChild(svgEl('line', { x1: x, y1: 18, x2: x, y2: H - 26, stroke: 'rgba(56,189,248,0.06)', 'stroke-width': 1 }));
+    }
+    for (let y = 32; y < H - 22; y += 44) {
+      svg.appendChild(svgEl('line', { x1: LEFT_GUTTER - 8, y1: y, x2: W - RIGHT_PAD + 8, y2: y, stroke: 'rgba(56,189,248,0.06)', 'stroke-width': 1 }));
     }
 
     // Floor axis ticks L0..L35
-    function xForFloor(li) {
-      return 52 + (Math.max(0, Math.min(35, Number(li) || 0)) / 35) * (W - 104);
-    }
     for (let f = 0; f <= 35; f += 5) {
       const fx = xForFloor(f);
-      const t = svgEl('text', { x: fx, y: H - 7, fill: '#7aa2cc', 'font-size': 10, 'text-anchor': 'middle' });
+      const t = svgEl('text', { x: fx, y: H - 8, fill: '#7aa2cc', 'font-size': 10, 'text-anchor': 'middle' });
       t.textContent = 'L' + f;
       svg.appendChild(t);
     }
 
-    // Row labels
+    // Clean left-gutter lane labels (never colliding with L0 shapes or wires)
     const lanes = [
-      { y: 58, label: 'CSB FUSES / COB' },
-      { y: 128, label: 'CJT TRANSISTORS' },
-      { y: 206, label: 'CDAB DIFF-AMPS' },
-      { y: 286, label: 'CAS RESISTORS' },
+      { y: 54, label: 'CSB FUSES / COB' },
+      { y: 140, label: 'CJT TRANSISTORS' },
+      { y: 230, label: 'CDAB DIFF-AMPS' },
+      { y: 318, label: 'CAS RESISTORS' },
     ];
     lanes.forEach(function (ln) {
-      const lbl = svgEl('text', { x: 12, y: ln.y - 20, fill: '#648bb4', 'font-size': 9.5, 'font-weight': 700 });
+      const lbl = svgEl('text', { x: 14, y: ln.y, fill: '#7ea2c9', 'font-size': 9.8, 'font-weight': 700, 'dominant-baseline': 'central' });
       lbl.textContent = ln.label;
       svg.appendChild(lbl);
+      svg.appendChild(svgEl('line', {
+        x1: LEFT_GUTTER - 6, y1: ln.y, x2: W - RIGHT_PAD + 6, y2: ln.y,
+        stroke: 'rgba(133,205,255,0.10)', 'stroke-width': 1, 'stroke-dasharray': '3 5',
+      }));
     });
 
-    // Draw top 24 Copper Traces (L_src -> L_dst) with real copper_weight
+    // 1. Pre-compute exact pin coordinates for CJT Transistors and CDAB Diff-Amps so EVERY wire snaps pin-to-pin!
     const traces = (topic.copper_traces_top64 || []).slice(0, 24);
+    const traceSrcFloors = new Set(traces.map(function (t) { return Number(t.src_floor); }));
+    const traceDstFloors = new Set(traces.map(function (t) { return Number(t.dst_floor); }));
+
+    const allCjts = topic.cjt_transistors_top || [];
+    const shownCjts = [];
+    const seenCjtId = new Set();
+    // Always include the strongest real CJT on each active trace src_floor, plus top global CJTs
+    traceSrcFloors.forEach(function (fl) {
+      const match = allCjts.find(function (c) { return Number(c.layer) === fl; });
+      if (match && !seenCjtId.has(match.id)) {
+        seenCjtId.add(match.id);
+        shownCjts.push(match);
+      }
+    });
+    allCjts.slice(0, 18).forEach(function (c) {
+      if (!seenCjtId.has(c.id)) {
+        seenCjtId.add(c.id);
+        shownCjts.push(c);
+      }
+    });
+
+    const cjtCountPerFloor = {};
+    const cjtPrimaryPin = {};
+    const cjtNodes = shownCjts.map(function (cjt) {
+      const fl = Number(cjt.layer);
+      const slot = cjtCountPerFloor[fl] || 0;
+      cjtCountPerFloor[fl] = slot + 1;
+      const offsetY = slot === 0 ? 0 : (slot === 1 ? -15 : 15);
+      const cx = xForFloor(fl);
+      const cy = 140 + offsetY;
+      if (!cjtPrimaryPin[fl]) cjtPrimaryPin[fl] = { x: cx, y: cy };
+      return { data: cjt, x: cx, y: cy };
+    });
+
+    const allCdabs = topic.cdab_diff_amps_top || [];
+    const shownCdabs = [];
+    const seenCdabId = new Set();
+    traceDstFloors.forEach(function (fl) {
+      const match = allCdabs.find(function (d) { return Number(d.layer) === fl; });
+      if (match && !seenCdabId.has(match.id)) {
+        seenCdabId.add(match.id);
+        shownCdabs.push(match);
+      }
+    });
+    allCdabs.slice(0, 14).forEach(function (d) {
+      if (!seenCdabId.has(d.id)) {
+        seenCdabId.add(d.id);
+        shownCdabs.push(d);
+      }
+    });
+
+    const cdabCountPerFloor = {};
+    const cdabPrimaryPin = {};
+    const cdabNodes = shownCdabs.map(function (da) {
+      const fl = Number(da.layer);
+      const slot = cdabCountPerFloor[fl] || 0;
+      cdabCountPerFloor[fl] = slot + 1;
+      const offsetY = slot === 0 ? 0 : (slot === 1 ? -15 : 15);
+      const cx = xForFloor(fl);
+      const cy = 230 + offsetY;
+      if (!cdabPrimaryPin[fl]) cdabPrimaryPin[fl] = { x: cx, y: cy };
+      return { data: da, x: cx, y: cy };
+    });
+
+    // Any trace endpoint floor without a top CJT/CDAB gets an explicit PCB Copper Via Pad right on the bus rail!
+    const srcBusVias = {};
+    traceSrcFloors.forEach(function (fl) {
+      if (!cjtPrimaryPin[fl]) {
+        const pt = { x: xForFloor(fl), y: 140, floor: fl };
+        cjtPrimaryPin[fl] = pt;
+        srcBusVias[fl] = pt;
+      }
+    });
+    const dstBusVias = {};
+    traceDstFloors.forEach(function (fl) {
+      if (!cdabPrimaryPin[fl]) {
+        const pt = { x: xForFloor(fl), y: 230, floor: fl };
+        cdabPrimaryPin[fl] = pt;
+        dstBusVias[fl] = pt;
+      }
+    });
+
+    // 2. Draw Copper Traces UNDERNEATH the shapes, snapped strictly pin-to-pin (0 floating lines!)
     const maxW = Math.max(1, ...traces.map(function (e) { return Math.abs(Number(e.copper_weight) || 0); }));
     traces.forEach(function (tr) {
-      const x1 = xForFloor(tr.src_floor);
-      const x2 = xForFloor(tr.dst_floor);
-      const y1 = 128;
-      const y2 = 206;
-      const ctrlY = 165 - Math.min(45, Math.abs(x2 - x1) * 0.14);
-      const opacity = 0.25 + 0.65 * (Math.abs(Number(tr.copper_weight) || 0) / maxW);
+      const p1 = cjtPrimaryPin[Number(tr.src_floor)];
+      const p2 = cdabPrimaryPin[Number(tr.dst_floor)];
+      if (!p1 || !p2) return;
+      const ctrlY = (p1.y + p2.y) / 2 - Math.min(36, Math.abs(p2.x - p1.x) * 0.11);
+      const opacity = 0.28 + 0.64 * (Math.abs(Number(tr.copper_weight) || 0) / maxW);
       const path = svgEl('path', {
-        d: 'M ' + x1.toFixed(1) + ' ' + y1 + ' Q ' + ((x1 + x2) / 2).toFixed(1) + ' ' + ctrlY.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2,
+        d: 'M ' + p1.x.toFixed(1) + ' ' + p1.y.toFixed(1) + ' Q ' + ((p1.x + p2.x) / 2).toFixed(1) + ' ' + ctrlY.toFixed(1) + ' ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1),
         fill: 'none',
         stroke: Number(tr.empirical_corr) >= 0 ? '#34d399' : '#f59e0b',
         'stroke-opacity': opacity.toFixed(2),
-        'stroke-width': (1.2 + 2.2 * (Math.abs(Number(tr.copper_weight) || 0) / maxW)).toFixed(2),
+        'stroke-width': (1.3 + 2.2 * (Math.abs(Number(tr.copper_weight) || 0) / maxW)).toFixed(2),
+        'stroke-linecap': 'round',
       });
       path.style.cursor = 'pointer';
       path.addEventListener('click', function () {
@@ -346,18 +436,23 @@
       svg.appendChild(path);
     });
 
-    // CSB Safety Fuses (top lane)
+    // 3. Draw CSB Safety Fuses with guaranteed auto-sized boxes so text NEVER overflows!
     const fuses = topic.csb_safety_fuses || {};
-    Object.keys(fuses).forEach(function (fk, idx) {
+    const fuseKeys = Object.keys(fuses);
+    fuseKeys.forEach(function (fk, idx) {
       const fv = fuses[fk] || {};
-      const cx = 215 + idx * 310;
-      const cy = 54;
       const tripped = Boolean(fv.tripped);
+      const labelText = fk.replace('CSB_', '') + ' (z=' + fv.charge_z + (tripped ? ' TRIPPED' : ' ARMED') + ')';
+      const boxW = Math.max(304, Math.ceil(labelText.length * 7.6) + 44);
+      const boxH = 36;
+      const spanW = W - LEFT_GUTTER - RIGHT_PAD;
+      const cx = LEFT_GUTTER + (spanW / Math.max(1, fuseKeys.length)) * (idx + 0.5);
+      const cy = 54;
       const rect = svgEl('rect', {
-        x: cx - 134, y: cy - 17, width: 268, height: 34, rx: 9,
+        x: (cx - boxW / 2).toFixed(1), y: (cy - boxH / 2).toFixed(1), width: boxW, height: boxH, rx: 10,
         fill: tripped ? 'rgba(239,68,68,0.32)' : 'rgba(16,185,129,0.2)',
         stroke: tripped ? '#f87171' : '#34d399',
-        'stroke-width': tripped ? 2.2 : 1.4,
+        'stroke-width': tripped ? 2.2 : 1.5,
       });
       rect.style.cursor = 'pointer';
       rect.addEventListener('click', function () {
@@ -365,21 +460,49 @@
           'CSB SAFETY FUSE ' + fk + ' | charge_z=' + fv.charge_z +
           ' | tripped=' + String(tripped) + ' | Tag: ' + colourLabel(fv.proof_tag);
       });
-      const txt = svgEl('text', { x: cx, y: cy + 4, fill: tripped ? '#fecaca' : '#a7f3d0', 'font-size': 10.5, 'font-weight': 700, 'text-anchor': 'middle' });
-      txt.textContent = fk.replace('CSB_', '') + ' (z=' + fv.charge_z + (tripped ? ' TRIPPED' : ' ARMED') + ')';
+      const txt = svgEl('text', {
+        x: cx.toFixed(1), y: cy, fill: tripped ? '#fecaca' : '#a7f3d0',
+        'font-size': 10.6, 'font-weight': 700, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+      });
+      txt.textContent = labelText;
       txt.style.pointerEvents = 'none';
       svg.appendChild(rect);
       svg.appendChild(txt);
     });
 
-    // Top 18 CJT Transistors (lane y=128)
-    (topic.cjt_transistors_top || []).slice(0, 18).forEach(function (cjt, i) {
-      const cx = xForFloor(cjt.layer);
-      const cy = 114 + (i % 3) * 14;
+    // 4. Draw Bus Via Solder Pads for trace endpoints that tap a floor bus without a top-72 CJT or top-24 CDAB
+    Object.keys(srcBusVias).forEach(function (fl) {
+      const pt = srcBusVias[fl];
+      const pad = svgEl('circle', {
+        cx: pt.x.toFixed(1), cy: pt.y, r: 4.8,
+        fill: '#0f172a', stroke: '#fbbf24', 'stroke-width': 2.0,
+      });
+      pad.style.cursor = 'pointer';
+      pad.addEventListener('click', function () {
+        inspectorEl.textContent = 'COPPER BUS VIA PAD (Floor L' + fl + ' Residual Source Tap) | Connects floor signal directly into downstream copper traces.';
+      });
+      svg.appendChild(pad);
+    });
+    Object.keys(dstBusVias).forEach(function (fl) {
+      const pt = dstBusVias[fl];
+      const pad = svgEl('circle', {
+        cx: pt.x.toFixed(1), cy: pt.y, r: 4.8,
+        fill: '#0f172a', stroke: '#34d399', 'stroke-width': 2.0,
+      });
+      pad.style.cursor = 'pointer';
+      pad.addEventListener('click', function () {
+        inspectorEl.textContent = 'COPPER BUS VIA PAD (Floor L' + fl + ' Residual Destination Tap) | Receives upstream copper trace into floor L' + fl + '.';
+      });
+      svg.appendChild(pad);
+    });
+
+    // 5. Draw CJT Transistors cleanly on top of wire source pins
+    cjtNodes.forEach(function (node) {
+      const cjt = node.data;
       const c = svgEl('circle', {
-        cx: cx.toFixed(1), cy: cy, r: 6.5,
+        cx: node.x.toFixed(1), cy: node.y, r: 6.5,
         fill: cjt.cas_ohm_region === 'Saturation' ? '#38bdf8' : '#34d399',
-        stroke: '#e0f2fe', 'stroke-width': 1.2,
+        stroke: '#e0f2fe', 'stroke-width': 1.3,
       });
       c.style.cursor = 'pointer';
       c.addEventListener('click', function () {
@@ -391,13 +514,12 @@
       svg.appendChild(c);
     });
 
-    // Top 14 CDAB Diff-Amps (lane y=206)
-    (topic.cdab_diff_amps_top || []).slice(0, 14).forEach(function (da, i) {
-      const cx = xForFloor(da.layer);
-      const cy = 196 + (i % 2) * 16;
+    // 6. Draw CDAB Diff-Amps cleanly on top of wire destination pins
+    cdabNodes.forEach(function (node) {
+      const da = node.data;
       const tri = svgEl('polygon', {
-        points: (cx - 7) + ',' + (cy - 6) + ' ' + (cx + 8) + ',' + cy + ' ' + (cx - 7) + ',' + (cy + 6),
-        fill: '#a78bfa', stroke: '#ede9fe', 'stroke-width': 1.1,
+        points: (node.x - 7).toFixed(1) + ',' + (node.y - 6) + ' ' + (node.x + 8).toFixed(1) + ',' + node.y + ' ' + (node.x - 7).toFixed(1) + ',' + (node.y + 6),
+        fill: '#a78bfa', stroke: '#ede9fe', 'stroke-width': 1.2,
       });
       tri.style.cursor = 'pointer';
       tri.addEventListener('click', function () {
@@ -408,10 +530,10 @@
       svg.appendChild(tri);
     });
 
-    // CAS Resistors across floors (lane y=286)
+    // 7. Draw CAS Resistors across floors (lane y=318)
     (topic.cas_resistors_per_floor || []).filter(function (_, idx) { return idx % 2 === 0; }).forEach(function (res) {
       const cx = xForFloor(res.layer);
-      const cy = 286;
+      const cy = 318;
       const rect = svgEl('rect', {
         x: (cx - 6).toFixed(1), y: cy - 5, width: 12, height: 10, rx: 2,
         fill: '#fb923c', stroke: '#ffedd5', 'stroke-width': 1,
@@ -648,7 +770,7 @@
     nodes.forEach(function (n) {
       const pt = coords[n.id];
       const rect = svgEl('rect', {
-        x: pt.x - 104, y: pt.y - 35, width: 208, height: 70, rx: 12,
+        x: pt.x - 106, y: pt.y - 38, width: 212, height: 76, rx: 12,
         fill: 'rgba(17, 30, 56, 0.94)',
         stroke: n.colour_scale_tag === 'VALIDATED' ? '#34d399' : '#38bdf8',
         'stroke-width': 1.8,
@@ -657,14 +779,31 @@
       rect.addEventListener('click', function () {
         insp.textContent = n.label + ' [' + colourLabel(n.colour_scale_tag) + '] | metrics: ' + JSON.stringify(n.metrics || {});
       });
-      const t1 = svgEl('text', { x: pt.x, y: pt.y - 5, fill: '#f0f9ff', 'font-size': 10.2, 'font-weight': 700, 'text-anchor': 'middle' });
-      t1.textContent = String(n.label || n.id).slice(0, 30);
+      const rawLbl = String(n.label || n.id);
+      const words = rawLbl.split(' ');
+      let line1 = '';
+      let line2 = '';
+      words.forEach(function (w) {
+        if ((line1 + ' ' + w).trim().length <= 24) {
+          line1 = (line1 + ' ' + w).trim();
+        } else if ((line2 + ' ' + w).trim().length <= 24) {
+          line2 = (line2 + ' ' + w).trim();
+        }
+      });
+      const t1 = svgEl('text', { x: pt.x, y: line2 ? pt.y - 14 : pt.y - 6, fill: '#f0f9ff', 'font-size': 10.2, 'font-weight': 700, 'text-anchor': 'middle' });
+      t1.textContent = line1;
       t1.style.pointerEvents = 'none';
-      const t2 = svgEl('text', { x: pt.x, y: pt.y + 15, fill: '#93c5fd', 'font-size': 10, 'text-anchor': 'middle' });
-      t2.textContent = colourLabel(n.colour_scale_tag);
-      t2.style.pointerEvents = 'none';
       svg.appendChild(rect);
       svg.appendChild(t1);
+      if (line2) {
+        const t1b = svgEl('text', { x: pt.x, y: pt.y + 1, fill: '#dbeafe', 'font-size': 10.0, 'font-weight': 600, 'text-anchor': 'middle' });
+        t1b.textContent = line2;
+        t1b.style.pointerEvents = 'none';
+        svg.appendChild(t1b);
+      }
+      const t2 = svgEl('text', { x: pt.x, y: pt.y + 20, fill: '#93c5fd', 'font-size': 9.8, 'text-anchor': 'middle' });
+      t2.textContent = colourLabel(n.colour_scale_tag);
+      t2.style.pointerEvents = 'none';
       svg.appendChild(t2);
     });
 
