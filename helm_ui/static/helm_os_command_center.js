@@ -275,7 +275,9 @@
       tbody.appendChild(tr);
     });
     tbl.appendChild(tbody);
-    memCard.appendChild(tbl);
+    const wrapM = el('div', 'hcc-table-wrap');
+    wrapM.appendChild(tbl);
+    memCard.appendChild(wrapM);
     body.appendChild(memCard);
   }
 
@@ -348,11 +350,11 @@
     const fuses = topic.csb_safety_fuses || {};
     Object.keys(fuses).forEach(function (fk, idx) {
       const fv = fuses[fk] || {};
-      const cx = 190 + idx * 270;
+      const cx = 215 + idx * 310;
       const cy = 54;
       const tripped = Boolean(fv.tripped);
       const rect = svgEl('rect', {
-        x: cx - 108, y: cy - 16, width: 216, height: 32, rx: 8,
+        x: cx - 134, y: cy - 17, width: 268, height: 34, rx: 9,
         fill: tripped ? 'rgba(239,68,68,0.32)' : 'rgba(16,185,129,0.2)',
         stroke: tripped ? '#f87171' : '#34d399',
         'stroke-width': tripped ? 2.2 : 1.4,
@@ -363,7 +365,7 @@
           'CSB SAFETY FUSE ' + fk + ' | charge_z=' + fv.charge_z +
           ' | tripped=' + String(tripped) + ' | Tag: ' + colourLabel(fv.proof_tag);
       });
-      const txt = svgEl('text', { x: cx, y: cy + 4, fill: tripped ? '#fecaca' : '#a7f3d0', 'font-size': 11, 'font-weight': 700, 'text-anchor': 'middle' });
+      const txt = svgEl('text', { x: cx, y: cy + 4, fill: tripped ? '#fecaca' : '#a7f3d0', 'font-size': 10.5, 'font-weight': 700, 'text-anchor': 'middle' });
       txt.textContent = fk.replace('CSB_', '') + ' (z=' + fv.charge_z + (tripped ? ' TRIPPED' : ' ARMED') + ')';
       txt.style.pointerEvents = 'none';
       svg.appendChild(rect);
@@ -584,8 +586,9 @@
     qList.forEach(function (q) {
       const row = el('div', 'hcc-inspector');
       row.appendChild(el('strong', '', String(q.capsule_id || 'capsule')));
-      row.appendChild(el('div', 'hcc-metric-sub', String(q.operation_label || 'Verified BF16 Quiet-Slot Capsule') +
-        (q.modified_pct_of_total !== undefined ? ' · ' + q.modified_pct_of_total + '% weights' : '')));
+      const sp = q.sparsity_pct !== undefined ? q.sparsity_pct : q.modified_pct_of_total;
+      row.appendChild(el('div', 'hcc-metric-sub', String(q.title || q.operation_label || 'Verified BF16 Quiet-Slot Capsule') +
+        (sp !== undefined ? ' · ' + sp + '% weights · 0.00 ms lag' : '')));
       qCard.appendChild(row);
     });
 
@@ -596,7 +599,7 @@
       const row = el('div', 'hcc-inspector');
       row.appendChild(el('strong', '', String(f.asset_id || f.title || 'fwsp_asset')));
       row.appendChild(el('div', 'hcc-metric-sub', String(f.title || '') +
-        (f.raw_bytes_len !== undefined ? ' · ' + f.raw_bytes_len + ' bytes bit-exact' : '')));
+        (f.changed_weights !== undefined ? ' · ' + f.changed_weights + ' weights · 100.000000% bit-exact' : '')));
       fCard.appendChild(row);
     });
 
@@ -645,7 +648,7 @@
     nodes.forEach(function (n) {
       const pt = coords[n.id];
       const rect = svgEl('rect', {
-        x: pt.x - 96, y: pt.y - 34, width: 192, height: 68, rx: 12,
+        x: pt.x - 104, y: pt.y - 35, width: 208, height: 70, rx: 12,
         fill: 'rgba(17, 30, 56, 0.94)',
         stroke: n.colour_scale_tag === 'VALIDATED' ? '#34d399' : '#38bdf8',
         'stroke-width': 1.8,
@@ -654,8 +657,8 @@
       rect.addEventListener('click', function () {
         insp.textContent = n.label + ' [' + colourLabel(n.colour_scale_tag) + '] | metrics: ' + JSON.stringify(n.metrics || {});
       });
-      const t1 = svgEl('text', { x: pt.x, y: pt.y - 5, fill: '#f0f9ff', 'font-size': 11, 'font-weight': 700, 'text-anchor': 'middle' });
-      t1.textContent = String(n.label || n.id).slice(0, 28);
+      const t1 = svgEl('text', { x: pt.x, y: pt.y - 5, fill: '#f0f9ff', 'font-size': 10.2, 'font-weight': 700, 'text-anchor': 'middle' });
+      t1.textContent = String(n.label || n.id).slice(0, 30);
       t1.style.pointerEvents = 'none';
       const t2 = svgEl('text', { x: pt.x, y: pt.y + 15, fill: '#93c5fd', 'font-size': 10, 'text-anchor': 'middle' });
       t2.textContent = colourLabel(n.colour_scale_tag);

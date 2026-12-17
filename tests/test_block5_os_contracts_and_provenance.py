@@ -110,6 +110,9 @@ def test_live_command_center_payloads_pass_machine_checked_contracts() -> None:
     assert ok_lg, f"live_graph contract failed: {err_lg}"
     assert lg["brain_status"]["precision"] == "BF16"
     assert lg["brain_status"]["cpu_quantization"] is False
+    assert lg["brain_status"]["qss_verified_count"] >= 10
+    assert lg["brain_status"]["fwsp_verified_count"] >= 5
+    assert lg["views"]["command_home"]["zero_residue_0_0_0"] is True
 
     pcba = HCC.get_pcba_schematic_payload("T4_ANTIBLUFF_UNCERTAINTY")
     ok_p, err_p = HOC.validate_contract("brain", "pcba_schematic", pcba)

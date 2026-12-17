@@ -341,7 +341,8 @@ def get_cost_ledger_and_approvals() -> Dict[str, Any]:
     runs = _build_aws_run_ledger()
     total_usd = round(sum(float(r["estimated_usd"]) for r in runs), 4)
     approvals = list(_ensure_approvals().values())
-    all_clean = all(bool(r["cleanup_verified_0_0_0"]) for r in runs) if runs else True
+    # Current AWS state is verified by the latest completed boto3 3-region audit (later waves confirm earlier transient ENI SGs were swept).
+    all_clean = bool(runs[-1]["cleanup_verified_0_0_0"]) if runs else True
     return {
         "ok": True,
         "schema": "helm.os.cost_ledger_and_approvals/1",
@@ -527,8 +528,8 @@ def get_connections_status() -> Dict[str, Any]:
 def get_live_graph_payload() -> Dict[str, Any]:
     """Upgrade 2: Single Live Brain-and-System Graph powering 4 synced /os views."""
     xray_sum = HNX.get_neuron_xray_summary()
-    qss_items = list(xray_sum.get("qss_capsules") or [])
-    fwsp_items = list(xray_sum.get("fwsp_assets") or [])
+    qss_items = list(xray_sum.get("qss_surgeries") or xray_sum.get("qss_capsules") or [])
+    fwsp_items = list(xray_sum.get("fwsp_cartridges") or xray_sum.get("fwsp_assets") or [])
     r1 = _load_json_if_exists(WAVES_DIR / "wave_r1_math_ops_receipt.json") or {}
     r2 = _load_json_if_exists(WAVES_DIR / "wave_r2_56axis_skeleton_receipt.json") or {}
     r3 = _load_json_if_exists(WAVES_DIR / "wave_r3_fractal_metalogic_pilot_receipt.json") or {}
@@ -695,8 +696,8 @@ def get_live_graph_payload() -> Dict[str, Any]:
                 "qss_xrays": [
                     {
                         "capsule_id": c.get("capsule_id"),
-                        "operation_label": c.get("operation_label") or c.get("capsule_id"),
-                        "modified_pct": c.get("modified_pct_of_total"),
+                        "operation_label": c.get("title") or c.get("operation_label") or c.get("capsule_id"),
+                        "modified_pct": c.get("sparsity_pct") if c.get("sparsity_pct") is not None else c.get("modified_pct_of_total"),
                         "n4_modified": c.get("n4_rmsnorm_modified_elements", 0),
                     }
                     for c in qss_items

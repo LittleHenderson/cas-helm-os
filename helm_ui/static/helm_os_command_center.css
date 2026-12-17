@@ -242,10 +242,11 @@
 }
 .hcc-cmb-cell {
   border-radius: 8px;
-  padding: 6px 4px;
+  padding: 7px 4px;
   text-align: center;
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  background: rgba(24, 34, 56, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  background: rgba(24, 36, 62, 0.88);
+  color: #cbd5e1;
   cursor: pointer;
   font-size: 11px;
 }
@@ -317,4 +318,9 @@
   font-size: 12px;
   color: #93c5fd;
   min-height: 18px;
+}
+
+.hcc-table-wrap {
+  width: 100%;
+  overflow-x: auto;
 }
