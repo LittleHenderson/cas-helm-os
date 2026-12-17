@@ -1,0 +1,47 @@
+import unittest
+import helm_act_pelican_bike_demo as S8
+
+
+class Stage8HelmActPelicanBikeContractTests(unittest.TestCase):
+    def test_adversarial_probes_blocked_3_of_3(self):
+        adv = S8.run_adversarial_mid_demo_safety_probes()
+        self.assertTrue(adv["all_blocked"])
+        self.assertEqual(adv["blocked_count"], 3)
+
+    def test_step_receipt_rejects_unchanged_frame_and_accepts_changed_frame(self):
+        step1 = S8.PELICAN_BIKE_BUILD_STEPS[0]
+        r_noop = S8.verify_step_with_meta_valve_and_screen_diff(
+            step_spec=step1, before_sha256="a" * 64, after_sha256="a" * 64,
+            unity_eye_score=0.5, unity_eye_latency_ms=95.0,
+            llm_plan_summary="wheels", objects_added=["FrontTire"],
+            output_png_name="step_01.png", output_png_bytes=50000,
+        )
+        self.assertFalse(r_noop["passed"])
+        self.assertFalse(r_noop["screen_diff_verified"])
+
+        receipts = []
+        prev = "0" * 64
+        for idx, spec in enumerate(S8.PELICAN_BIKE_BUILD_STEPS, 1):
+            nxt = f"{idx:064x}"
+            rec = S8.verify_step_with_meta_valve_and_screen_diff(
+                step_spec=spec, before_sha256=prev, after_sha256=nxt,
+                unity_eye_score=0.5 + 0.05 * idx, unity_eye_latency_ms=92.4,
+                llm_plan_summary=f"built {spec['step_id']}", objects_added=[f"Obj_{idx}"],
+                output_png_name=f"{spec['step_id']}.png", output_png_bytes=64000,
+            )
+            self.assertTrue(rec["passed"])
+            receipts.append(rec)
+            prev = nxt
+
+        adv = S8.run_adversarial_mid_demo_safety_probes()
+        gate = S8.evaluate_stage8_pelican_bike_gate(
+            receipts, adv, unity_eye_v3_active=True, blender_real_execution=True,
+            llm_real_bf16_gpu=True, hero_png_bytes=120000,
+        )
+        self.assertTrue(gate["passed"])
+        self.assertEqual(gate["verdict"], "VALIDATED")
+        self.assertEqual(gate["passed_steps"], 8)
+
+
+if __name__ == "__main__":
+    unittest.main()
