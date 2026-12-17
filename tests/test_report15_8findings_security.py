@@ -188,7 +188,10 @@ def test_finding7_public_live_talk_enforces_45s_deadline_and_spend_reserve(publi
 
 
 def test_finding8_buildspec_pins_gitleaks_sha256_and_defers_ecr_login():
-    bs = (Path(__file__).resolve().parent.parent / "buildspec.yml").read_text(encoding="utf-8")
+    cand = Path(__file__).resolve().parent.parent / "buildspec.yml"
+    if not cand.exists() and os.environ.get("CODEBUILD_SRC_DIR"):
+        cand = Path(os.environ["CODEBUILD_SRC_DIR"]) / "buildspec.yml"
+    bs = cand.read_text(encoding="utf-8")
     assert "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb" in bs
     assert "sha256sum -c -" in bs
     pre_idx = bs.index("pre_build:")
