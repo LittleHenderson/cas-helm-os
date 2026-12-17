@@ -1,0 +1,198 @@
+{
+  "ok": true,
+  "schema": "helm.platonic.wave_r9_forex_chart_perception/1",
+  "readonly_audit": true,
+  "advisory_only": true,
+  "live_order_execution_enabled": false,
+  "permanent_weight_edits": 0,
+  "strict_bf16_only": true,
+  "gpu_name": "NVIDIA L40S",
+  "vision_encoder_id": "facebook/dinov2-base",
+  "host_model_id": "Qwen/Qwen3-8B",
+  "cas_axis_count": 56,
+  "cas_axis_names": [
+    "A1",
+    "A10",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "B1",
+    "B10",
+    "B2",
+    "B3",
+    "B4",
+    "B5",
+    "B6",
+    "B7",
+    "B8",
+    "B9",
+    "C1",
+    "C10",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "D1",
+    "D10",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "D8",
+    "D9",
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "OP_ADD",
+    "OP_DIV",
+    "OP_FLOW",
+    "OP_MUL",
+    "OP_SUB",
+    "REG_A",
+    "REG_E",
+    "REG_F",
+    "REG_T"
+  ],
+  "run_stamp": "20261217T072317Z",
+  "timestamp_utc": "2026-12-17T07:29:13.469598+00:00",
+  "elapsed_s": 212.82,
+  "mean_vision_glance_ms": 2.4,
+  "weight_sha256_before": "4de06871e66d80983fe12de60a6a587edd4ecf6ad2d758717c3c7afb65fd1514",
+  "weight_sha256_after": "4de06871e66d80983fe12de60a6a587edd4ecf6ad2d758717c3c7afb65fd1514",
+  "exact_zero_weight_change_verified": true,
+  "chronological_split_audit": {
+    "n_train_past": 160,
+    "n_test_future": 96,
+    "t_train_max_unix": 1763343100,
+    "t_test_min_unix": 1763344000,
+    "strict_chronological_no_lookahead": true,
+    "zero_id_overlap": true,
+    "train_class_counts": {
+      "CLEAN_TREND_CHANNEL": 40,
+      "EXHAUSTION_REVERSAL_TOP": 40,
+      "BOLLINGER_SQUEEZE_COIL": 40,
+      "STOP_HUNT_LIQUIDITY_SWEEP": 40
+    },
+    "test_class_counts": {
+      "CLEAN_TREND_CHANNEL": 24,
+      "EXHAUSTION_REVERSAL_TOP": 24,
+      "BOLLINGER_SQUEEZE_COIL": 24,
+      "STOP_HUNT_LIQUIDITY_SWEEP": 24
+    }
+  },
+  "rotation_meta": {
+    "d_src": 1536,
+    "d_tgt": 56,
+    "orthogonality_err_frob": 5.199885586540014e-08,
+    "anchor_cos_val": 0.432201087474823
+  },
+  "sample_chart_s3_keys": {
+    "BOLLINGER_SQUEEZE_COIL": "memory_state/qss_v6_6/whole_brain_cas_waves/runs/r9_20261217T072317Z/sample_bollinger_squeeze_coil.png",
+    "CLEAN_TREND_CHANNEL": "memory_state/qss_v6_6/whole_brain_cas_waves/runs/r9_20261217T072317Z/sample_clean_trend_channel.png",
+    "EXHAUSTION_REVERSAL_TOP": "memory_state/qss_v6_6/whole_brain_cas_waves/runs/r9_20261217T072317Z/sample_exhaustion_reversal_top.png",
+    "STOP_HUNT_LIQUIDITY_SWEEP": "memory_state/qss_v6_6/whole_brain_cas_waves/runs/r9_20261217T072317Z/sample_stop_hunt_liquidity_sweep.png"
+  },
+  "forex_meta_valve_nonregression": {
+    "advisory_only": true,
+    "live_order_execution_enabled": false,
+    "mutates_forex_valve": false,
+    "valve_weights_checked": false,
+    "valve_weights_sha256": "",
+    "nonregression_verified": true
+  },
+  "gate_r9": {
+    "gate_name": "GATE_R9_PLATONIC_FOREX_CHART_PERCEPTION",
+    "passed": true,
+    "verdict": "VALIDATED",
+    "advisory_only": true,
+    "live_order_execution_enabled": false,
+    "vision_platonic_metrics": {
+      "macro_auroc": 1.0,
+      "macro_f1": 1.0,
+      "accuracy": 1.0,
+      "per_class_auroc": {
+        "CLEAN_TREND_CHANNEL": 1.0,
+        "EXHAUSTION_REVERSAL_TOP": 1.0,
+        "BOLLINGER_SQUEEZE_COIL": 1.0,
+        "STOP_HUNT_LIQUIDITY_SWEEP": 1.0
+      },
+      "per_class_f1": {
+        "CLEAN_TREND_CHANNEL": 1.0,
+        "EXHAUSTION_REVERSAL_TOP": 1.0,
+        "BOLLINGER_SQUEEZE_COIL": 1.0,
+        "STOP_HUNT_LIQUIDITY_SWEEP": 1.0
+      }
+    },
+    "text_summary_baseline_metrics": {
+      "macro_auroc": 0.987413,
+      "macro_f1": 0.874416,
+      "accuracy": 0.875,
+      "per_class_auroc": {
+        "CLEAN_TREND_CHANNEL": 0.982639,
+        "EXHAUSTION_REVERSAL_TOP": 0.996528,
+        "BOLLINGER_SQUEEZE_COIL": 0.989005,
+        "STOP_HUNT_LIQUIDITY_SWEEP": 0.981481
+      },
+      "per_class_f1": {
+        "CLEAN_TREND_CHANNEL": 0.88,
+        "EXHAUSTION_REVERSAL_TOP": 0.893617,
+        "BOLLINGER_SQUEEZE_COIL": 0.897959,
+        "STOP_HUNT_LIQUIDITY_SWEEP": 0.826087
+      }
+    },
+    "macro_f1_lift_over_text": 0.125584,
+    "shuffle_perm_p_1000": 0.000999,
+    "paired_beats_text_p_1000": 0.000999,
+    "checks": {
+      "1_heldout_auroc_ge_0_80": true,
+      "2_beats_1000_shuffle_null_p_lt_0_01": true,
+      "3_beats_text_summary_baseline_p_lt_0_01": true,
+      "4_zero_edits_orthogonal_no_lookahead_valve_intact": true
+    },
+    "export_q_forex_for_advisory": true
+  },
+  "aws_run_meta": {
+    "run_stamp": "20261217T072317Z",
+    "instance_id": "i-070acb7a2f37c9bfb",
+    "instance_type": "g6e.2xlarge",
+    "region": "us-east-2",
+    "wall_seconds": 718.08,
+    "zero_residue_audit": {
+      "us-west-2": {
+        "helm_temp_instances": [],
+        "available_ebs_volumes": [],
+        "helm_temp_sgs": [],
+        "permanent_gpu_state": "running"
+      },
+      "us-east-2": {
+        "helm_temp_instances": [],
+        "available_ebs_volumes": [],
+        "helm_temp_sgs": [
+          "sg-0bf673fd0d6691f9e"
+        ],
+        "permanent_gpu_state": null
+      },
+      "us-east-1": {
+        "helm_temp_instances": [],
+        "available_ebs_volumes": [],
+        "helm_temp_sgs": [],
+        "permanent_gpu_state": null
+      }
+    }
+  }
+}
