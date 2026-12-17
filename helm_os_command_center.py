@@ -792,7 +792,7 @@ def get_live_graph_payload() -> Dict[str, Any]:
             "id": "model_registry_switcher",
             "kind": "registry",
             "label": "Stage 9 Pluggable Open-Weight BF16 Model Switcher (Levels 1-3)",
-            "colour_scale_tag": "ENGINEERED_NOT_VALIDATED",
+            "colour_scale_tag": "ENGINEERED-NOT-VALIDATED",
             "metrics": {"strict_bf16_gpu_only": True, "cpu_quantization": False, "api": "/api/os/model_registry"},
         },
         {
@@ -842,11 +842,11 @@ def get_live_graph_payload() -> Dict[str, Any]:
         {"wave": "Stage 2 (Wave R8 v3)", "title": "Multi-Layer 3-Floor Q_256 Cross-Model Distillation (14B -> 8B BF16)", "status": "NOT_LICENSED", "key_metric": "3/3 Q_256 VALIDATED (0.9668-0.9748 cos, p=0.000999) +5.0pp (+2.914 margin) lift; strict gate held (14B gap +12.5pp, hon 11/16)"},
         {"wave": "Stage 3 (Forex PR #60)", "title": "Advisory Wave R9 Chart Eye Landed on cas-forex-revamp main", "status": "VALIDATED", "key_metric": "Commit a823b4a5; 1,674/1,674 pytest, 272/272 npm, 294/294 Node, Lantern 97/100 Grade A (0/0/0/0), ForexValve SHA-256 immutable"},
         {"wave": "Stage 4 (Wave 3)", "title": "Logic, Research & Drive 9-Element Mapping + Isolated QSS", "status": "NOT_LICENSED", "key_metric": "A4 228.02x (p=0.015984) & B4 33.99x (p=0.012987) 6-probe floor; val 4.817->2.938, RUN146 30/30, anc 20/20, hon 12/16"},
-        {"wave": "Stage 5 (HELM ACT)", "title": "HELM ACT Safe Desktop Control Architecture Blueprint", "status": "ENGINEERED_NOT_VALIDATED", "key_metric": "Published docs/HELM_ACT_SAFE_DESKTOP_CONTROL_BLUEPRINT_2026-12-17.md (official HELM ACT naming; Meta-Valve + UnityEye)"},
+        {"wave": "Stage 5 (HELM ACT)", "title": "HELM ACT Safe Desktop Control Architecture Blueprint", "status": "ENGINEERED-NOT-VALIDATED", "key_metric": "Published docs/HELM_ACT_SAFE_DESKTOP_CONTROL_BLUEPRINT_2026-12-17.md (official HELM ACT naming; Meta-Valve + UnityEye)"},
         {"wave": "Stage 6 (Wave 4)", "title": "All-20-Element Isolated Sandbox Controlled Stress Trial", "status": "NOT_LICENSED", "key_metric": "val 5.199->2.935 (-43.545%), RUN146 30/30, anc 20/20, CU 15/16, 3.441725%, N4=0, 0-byte rollback; hon 11/16"},
         {"wave": "Stage 7 (Wave 5)", "title": "HELM ACT 9-Element Action & Creativity Mapping (12-Probe Knockout)", "status": "VALIDATED", "key_metric": "Part 5A VALIDATED D7 (10.7776x p=0.000999) & D8 (20.5763x p=0.006993) with 0 edits; Part 5B QSS NOT_LICENSED (hon 12/16)"},
         {"wave": "Stage 8 (HELM ACT Live)", "title": "Real-Time Live Blender Showcase: 'Pelican Riding a Bicycle'", "status": "VALIDATED", "key_metric": "8/8 Meta-Valve + decoded-RGB non-black/non-blown pixel-diff + Wave R6 v3 UnityEye (+0.0724) steps & 3/3 adversarial blocks"},
-        {"wave": "Stage 9 (Model Switcher)", "title": "Pluggable Open-Weight BF16 Model Registry & Switcher (Levels 1-3)", "status": "ENGINEERED_NOT_VALIDATED", "key_metric": "helm_model_registry.py + /api/os/model_registry (sandbox select, owner register, HTTPS allowlist, strict BF16 GPU, 0 CPU quant)"},
+        {"wave": "Stage 9 (Model Switcher)", "title": "Pluggable Open-Weight BF16 Model Registry & Switcher (Levels 1-3)", "status": "ENGINEERED-NOT-VALIDATED", "key_metric": "helm_model_registry.py + /api/os/model_registry (sandbox select, owner register, HTTPS allowlist, strict BF16 GPU, 0 CPU quant)"},
         {"wave": "Stage 10 (Game Forge)", "title": "HELM Video Game Forge (4B Grade 0 -> 8B Grade 1, Scaling Law 5)", "status": "NOT_LICENSED", "key_metric": "0/12->0/12 playable (6-game Muon lr=0.009 overstep / 2400-tok cutoff); 4B hon 14/16 & anc 20/20; 17th & 18th X-Rays banked"},
     ]
 

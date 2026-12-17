@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
+import helm_platonic_fractal_unity_eye_v2 as R6V2
 import helm_platonic_fractal_unity_eye_v3 as R6V3
 
 
