@@ -1,0 +1,48 @@
+{
+  "ok": true,
+  "schema": "helm.os.live_graph/1",
+  "generated_at_utc": "2026-12-17T03:30:00Z",
+  "brain_status": {
+    "model_id": "Qwen/Qwen3-8B",
+    "precision": "BF16",
+    "five_mind_locked": true
+  },
+  "nodes": [
+    {
+      "id": "brain_core",
+      "kind": "brain",
+      "label": "HELM Core Qwen3-8B BF16",
+      "colour_scale_tag": "REAL"
+    },
+    {
+      "id": "wave_r5_pcba",
+      "kind": "circuit",
+      "label": "CAS PCBA Reverse-Schematic",
+      "colour_scale_tag": "VALIDATED"
+    }
+  ],
+  "edges": [
+    {
+      "src": "brain_core",
+      "dst": "wave_r5_pcba",
+      "relation": "EXPOSES_PCBA"
+    }
+  ],
+  "views": {
+    "command_home": {
+      "active_brain": "Qwen/Qwen3-8B BF16"
+    },
+    "neural_brain_atlas": {
+      "floors": 36,
+      "elements": 40
+    },
+    "cartridges_skills_tree": {
+      "qss_count": 10,
+      "fwsp_count": 5
+    },
+    "system_blueprint": {
+      "node_count": 2,
+      "edge_count": 1
+    }
+  }
+}

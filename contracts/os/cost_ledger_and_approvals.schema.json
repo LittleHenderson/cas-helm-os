@@ -1,0 +1,48 @@
+{
+  "schema_id": "helm.os.cost_ledger_and_approvals/1",
+  "title": "HELM OS AWS Cost, Zero-Residue Cleanup & Meta-Valve Approvals",
+  "required_fields": {
+    "ok": "bool",
+    "schema": "str",
+    "generated_at_utc": "str",
+    "zero_residue_status": "dict",
+    "runs": "list",
+    "total_recorded_usd": "number",
+    "pending_approvals": "list"
+  },
+  "exact_schema": "helm.os.cost_ledger_and_approvals/1",
+  "non_negative_numbers": [
+    "total_recorded_usd"
+  ],
+  "required_nested_keys": {
+    "zero_residue_status": [
+      "temp_instances",
+      "available_ebs_volumes",
+      "temp_security_groups",
+      "monthly_idle_usd",
+      "audit_mode"
+    ]
+  },
+  "item_required_fields": {
+    "runs": {
+      "run_id": "str",
+      "label": "str",
+      "instance_type": "str",
+      "elapsed_s": "number",
+      "estimated_usd": "number",
+      "cleanup_verified_0_0_0": "bool"
+    },
+    "pending_approvals": {
+      "approval_id": "str",
+      "title": "str",
+      "gate_kind": "str",
+      "status": "str",
+      "valve_aperture": "str"
+    }
+  },
+  "allowed_approval_statuses": [
+    "PENDING_OWNER",
+    "APPROVED",
+    "HELD"
+  ]
+}

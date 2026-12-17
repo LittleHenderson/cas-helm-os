@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "schema": "helm.os.cost_ledger_and_approvals/1",
+  "generated_at_utc": "2026-12-17T03:30:00Z",
+  "total_recorded_usd": -12.5,
+  "zero_residue_status": {
+    "temp_instances": 0,
+    "available_ebs_volumes": 0,
+    "temp_security_groups": 0,
+    "monthly_idle_usd": 0.0,
+    "audit_mode": "Snapshot"
+  },
+  "runs": [],
+  "pending_approvals": []
+}

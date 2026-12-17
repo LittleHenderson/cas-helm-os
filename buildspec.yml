@@ -17,6 +17,7 @@ phases:
       - node --check helm_ui/static/milestone_lab.js
       - node --check helm_ui/static/sw.js
       - node --check helm_ui/static/helm_neuron_xray.js
+      - node --check helm_ui/static/helm_os_command_center.js
       - node --check helm_ui/static/helm_os.js
       - node --check helm_ui/static/helm_apps.js
       - for module in helm_ui/static/app_design/*.js; do node --check "$module" || exit 1; done

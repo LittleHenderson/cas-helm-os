@@ -1,0 +1,41 @@
+{
+  "schema_id": "helm.brain.pcba_schematic/1",
+  "title": "HELM Wave R5 CAS PCBA Reverse-Schematic & 40-Cell CMB Lacunarity Map",
+  "required_fields": {
+    "ok": "bool",
+    "schema": "str",
+    "readonly_audit": "bool",
+    "permanent_weight_edits": "int",
+    "gate_r5": "dict",
+    "topics": "list",
+    "active_topic": "dict"
+  },
+  "exact_schema": "helm.brain.pcba_schematic/1",
+  "min_list_len": {
+    "topics": 1
+  },
+  "required_nested_keys": {
+    "active_topic": [
+      "topic_id",
+      "title",
+      "n_layers",
+      "cmb_40cell_capacitor_bank",
+      "csb_safety_fuses",
+      "cjt_transistors_top",
+      "cas_resistors_per_floor",
+      "cas_diodes",
+      "cdab_diff_amps_top",
+      "copper_traces_top64",
+      "ccdl_available"
+    ]
+  },
+  "allowed_proof_tags": [
+    "VALIDATED",
+    "REAL",
+    "LICENSED",
+    "GREY",
+    "VACUOUS",
+    "NOT_LICENSED",
+    "ENGINEERED-NOT-VALIDATED"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schema_id": "helm.brain.memory_provenance/1",
+  "title": "HELM Native Evidence -> Claim -> Fact Provenance Record",
+  "required_fields": {
+    "ok": "bool",
+    "schema": "str",
+    "zero_prompt_bloat": "bool",
+    "records": "list"
+  },
+  "exact_schema": "helm.brain.memory_provenance/1",
+  "item_required_fields": {
+    "records": {
+      "record_id": "str",
+      "target": "str",
+      "text": "str",
+      "source_evidence_ref": "str",
+      "epistemic_state": "str",
+      "colour_scale_mark": "str",
+      "valid_from_utc": "str"
+    }
+  },
+  "allowed_epistemic_states": [
+    "RAW_SIGNAL",
+    "CLAIM_PENDING_REVIEW",
+    "VERIFIED_FACT",
+    "SUPERSEDED",
+    "WITHDRAWN"
+  ]
+}

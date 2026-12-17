@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "schema": "helm.brain.pcba_schematic/1",
+  "readonly_audit": true,
+  "permanent_weight_edits": 0,
+  "gate_r5": {
+    "overall_verdict": "GREY"
+  },
+  "topics": [
+    {
+      "topic_id": "T1_APP_STUDIO_CLEAN",
+      "title": "App Studio Clean Build"
+    }
+  ],
+  "active_topic": {
+    "topic_id": "T1_APP_STUDIO_CLEAN",
+    "title": "App Studio Clean Build",
+    "n_layers": 36,
+    "cmb_40cell_capacitor_bank": {},
+    "csb_safety_fuses": {},
+    "cjt_transistors_top": [],
+    "cas_resistors_per_floor": [],
+    "cas_diodes": [],
+    "cdab_diff_amps_top": [],
+    "copper_traces_top64": [
+      {
+        "src_floor": 1,
+        "dst_floor": 5,
+        "copper_weight": 48.17,
+        "proof_tag": "MAGIC_PROVEN"
+      }
+    ],
+    "ccdl_available": true
+  }
+}

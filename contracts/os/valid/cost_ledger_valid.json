@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "schema": "helm.os.cost_ledger_and_approvals/1",
+  "generated_at_utc": "2026-12-17T03:30:00Z",
+  "total_recorded_usd": 4.21,
+  "zero_residue_status": {
+    "temp_instances": 0,
+    "available_ebs_volumes": 0,
+    "temp_security_groups": 0,
+    "monthly_idle_usd": 0.0,
+    "audit_mode": "Verified Snapshot"
+  },
+  "runs": [
+    {
+      "run_id": "wave_r5",
+      "label": "Wave R5 CAS PCBA",
+      "instance_type": "g6e.2xlarge",
+      "elapsed_s": 241.13,
+      "estimated_usd": 0.15,
+      "cleanup_verified_0_0_0": true
+    }
+  ],
+  "pending_approvals": [
+    {
+      "approval_id": "ap_v67_gpu",
+      "title": "Promote v6.7 to Permanent Live GPU",
+      "gate_kind": "GPU_PROMOTION",
+      "status": "PENDING_OWNER",
+      "valve_aperture": "0.7"
+    }
+  ]
+}

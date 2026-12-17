@@ -475,6 +475,22 @@ def main() -> int:
             _check_leaks(f"POST {ep}", raw, failures)
             ok(f"POST {ep} -> 200 ({len(raw):,} B, 0 leaks)")
 
+    # 7b. Block 5 Command Center, Live PCBA Schematic, Cost Ledger, Connections & Provenance
+    for ep in [
+        "/api/os/live_graph",
+        "/api/os/pcba_schematic",
+        "/api/os/pcba_schematic/ccdl/T1_APP_STUDIO_CLEAN",
+        "/api/os/cost_ledger",
+        "/api/os/connections",
+        "/api/os/memory_provenance",
+    ]:
+        st, _, raw = _req(base, "GET", ep)
+        if st != 200:
+            failures.append(f"Block 5 GET {ep} expected 200, got {st}: {raw[:180]!r}")
+        else:
+            _check_leaks(f"GET {ep}", raw, failures)
+            ok(f"GET {ep} -> 200 ({len(raw):,} B, 0 leaks)")
+
     # 8. Oversized Body Protection (128 KB -> 413)
     st, _, _ = _req(base, "POST", "/api/studio/chat", b"{" + b"A" * 140_000 + b"}")
     if st != 413:

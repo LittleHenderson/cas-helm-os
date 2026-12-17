@@ -1,0 +1,29 @@
+{
+  "schema_id": "helm.os.connections_status/1",
+  "title": "HELM OS Live Connections Status Board",
+  "required_fields": {
+    "ok": "bool",
+    "schema": "str",
+    "generated_at_utc": "str",
+    "connections": "list",
+    "contracts_verified": "bool"
+  },
+  "exact_schema": "helm.os.connections_status/1",
+  "min_list_len": {
+    "connections": 1
+  },
+  "item_required_fields": {
+    "connections": {
+      "id": "str",
+      "label": "str",
+      "status": "str",
+      "detail": "str",
+      "live_probed": "bool"
+    }
+  },
+  "allowed_connection_statuses": [
+    "Connected",
+    "Read-Only",
+    "Not Configured"
+  ]
+}

@@ -5134,6 +5134,100 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             },
         )
 
+    @app.get("/api/os/live_graph")
+    async def api_os_live_graph():
+        """Block 5 Upgrade 2: Single Live Brain-and-System Graph powering 4 synced /os views."""
+        import asyncio
+        import helm_os_command_center as _HCC
+        res = await asyncio.to_thread(_HCC.get_live_graph_payload)
+        return JSONResponse(res, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+    @app.get("/api/os/pcba_schematic")
+    async def api_os_pcba_schematic(topic_id: str = ""):
+        """Block 5 + Wave R5: Read-only Live CAS PCBA Reverse-Schematic & 40-Cell CMB Lacunarity Map."""
+        import asyncio
+        import helm_os_command_center as _HCC
+        res = await asyncio.to_thread(_HCC.get_pcba_schematic_payload, topic_id or None)
+        status = 200 if res.get("ok") else 404
+        return JSONResponse(res, status_code=status, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+    @app.get("/api/os/pcba_schematic/ccdl/{topic_id}")
+    async def api_os_pcba_ccdl(topic_id: str):
+        """Block 5 + Wave R5: Read-only CCDL circuit netlist for an allow-listed Wave R5 topic."""
+        import asyncio
+        import helm_os_command_center as _HCC
+        res = await asyncio.to_thread(_HCC.get_pcba_ccdl_text, str(topic_id or ""))
+        if res.get("ok"):
+            status = 200
+        elif res.get("error") == "INVALID_TOPIC_ID":
+            status = 400
+        else:
+            status = 404
+        return JSONResponse(res, status_code=status, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+    @app.get("/api/os/cost_ledger")
+    async def api_os_cost_ledger():
+        """Block 5 Upgrade 3: Exact AWS GPU Cost & 0/0/0 Zero-Residue Cleanup Ledger + Meta-Valve Approvals."""
+        import asyncio
+        import helm_os_command_center as _HCC
+        res = await asyncio.to_thread(_HCC.get_cost_ledger_and_approvals)
+        return JSONResponse(res, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+    @app.get("/api/os/approvals")
+    async def api_os_approvals():
+        """Block 5 Upgrade 3: Pending inline Owner Approval Cards tied to TKSMetaValveController."""
+        import asyncio
+        import helm_os_command_center as _HCC
+        res = await asyncio.to_thread(_HCC.get_cost_ledger_and_approvals)
+        return JSONResponse(
+            {
+                "ok": True,
+                "generated_at_utc": res.get("generated_at_utc"),
+                "pending_approvals": res.get("pending_approvals") or [],
+                "meta_valve_summary": res.get("meta_valve_summary") or {},
+            },
+            headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+        )
+
+    @app.post("/api/os/approvals/decide", dependencies=[Depends(_require_owner_auth)])
+    async def api_os_approvals_decide(request: Request):
+        """Block 5 Upgrade 3: Owner-authenticated Approve/Hold gated by TKSMetaValveController."""
+        import helm_os_command_center as _HCC
+        try:
+            payload = await request.json()
+        except Exception as _exc:
+            _ = type(_exc).__name__
+            return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400, headers={"Cache-Control": "no-store"})
+        owner_ok = _is_owner_request(request)
+        aid = str((payload or {}).get("approval_id") or "").strip()
+        dec = str((payload or {}).get("decision") or "").strip().upper()
+        res = _HCC.decide_owner_approval(aid, dec, owner_verified=owner_ok)
+        if res.get("ok"):
+            code = 200
+        elif res.get("error") == "OWNER_AUTH_REQUIRED":
+            code = 403
+        elif res.get("error") == "META_VALVE_INTERLOCK_BLOCKED":
+            code = 409
+        else:
+            code = 400
+        return JSONResponse(res, status_code=code, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+    @app.get("/api/os/connections")
+    async def api_os_connections():
+        """Block 5 Upgrade 4: Honest Live Connections Status Board + Machine-Checked Contract Audit."""
+        import asyncio
+        import helm_os_command_center as _HCC
+        res = await asyncio.to_thread(_HCC.get_connections_status)
+        return JSONResponse(res, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+    @app.get("/api/os/memory_provenance")
+    async def api_os_memory_provenance(include_history: bool = True, verified_only: bool = False):
+        """Block 5 Upgrade 1: Native Evidence -> Claim -> Fact Provenance Memory Ledger."""
+        import asyncio
+        import helm_os_command_center as _HCC
+        res = await asyncio.to_thread(_HCC.get_memory_provenance_payload, include_history=include_history, verified_only=verified_only)
+        return JSONResponse(res, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
     @app.get("/api/fwsp_os/neuron_xray/summary")
     async def api_fwsp_os_neuron_xray_summary():
         """Read-only Neuron X-Ray summary listing real verified QSS BF16 & FWSP GF(2^8) Before/After receipts."""

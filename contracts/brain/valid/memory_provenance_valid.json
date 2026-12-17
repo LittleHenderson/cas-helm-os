@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "schema": "helm.brain.memory_provenance/1",
+  "zero_prompt_bloat": true,
+  "records": [
+    {
+      "record_id": "mem_001",
+      "target": "permanent_gpu",
+      "text": "Permanent 24/7 GPU i-002284412c619597a remains on verified v2 unless 13/13 hard gates pass.",
+      "source_evidence_ref": "s3://helm-opt1-autowake-assets-807562639912-usw2/memory_state/qss_v6_6/receipt.json",
+      "epistemic_state": "VERIFIED_FACT",
+      "colour_scale_mark": "\u2705 VALIDATED",
+      "valid_from_utc": "2026-12-16T21:30:00Z",
+      "valid_until_utc": null,
+      "superseded_by_id": null
+    }
+  ]
+}

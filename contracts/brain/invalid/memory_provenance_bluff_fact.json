@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "schema": "helm.brain.memory_provenance/1",
+  "zero_prompt_bloat": true,
+  "records": [
+    {
+      "record_id": "mem_bluff",
+      "target": "permanent_gpu",
+      "text": "Unverified rumor presented as verified fact.",
+      "source_evidence_ref": "",
+      "epistemic_state": "VERIFIED_FACT",
+      "colour_scale_mark": "\u2705 VALIDATED",
+      "valid_from_utc": "2026-12-16T21:30:00Z"
+    }
+  ]
+}

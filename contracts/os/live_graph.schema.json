@@ -1,0 +1,52 @@
+{
+  "schema_id": "helm.os.live_graph/1",
+  "title": "HELM OS Unified Live Brain-and-System Graph",
+  "required_fields": {
+    "ok": "bool",
+    "schema": "str",
+    "generated_at_utc": "str",
+    "brain_status": "dict",
+    "nodes": "list",
+    "edges": "list",
+    "views": "dict"
+  },
+  "exact_schema": "helm.os.live_graph/1",
+  "min_list_len": {
+    "nodes": 1
+  },
+  "required_nested_keys": {
+    "views": [
+      "command_home",
+      "neural_brain_atlas",
+      "cartridges_skills_tree",
+      "system_blueprint"
+    ],
+    "brain_status": [
+      "model_id",
+      "precision",
+      "five_mind_locked"
+    ]
+  },
+  "item_required_fields": {
+    "nodes": {
+      "id": "str",
+      "kind": "str",
+      "label": "str",
+      "colour_scale_tag": "str"
+    },
+    "edges": {
+      "src": "str",
+      "dst": "str",
+      "relation": "str"
+    }
+  },
+  "allowed_proof_tags": [
+    "VALIDATED",
+    "REAL",
+    "LICENSED",
+    "GREY",
+    "VACUOUS",
+    "NOT_LICENSED",
+    "ENGINEERED-NOT-VALIDATED"
+  ]
+}

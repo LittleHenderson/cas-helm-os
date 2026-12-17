@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "schema": "helm.os.live_graph/1",
+  "generated_at_utc": "2026-12-17T03:30:00Z",
+  "brain_status": {
+    "model_id": "Qwen/Qwen3-8B",
+    "precision": "BF16",
+    "five_mind_locked": true
+  },
+  "nodes": [],
+  "edges": [],
+  "views": {
+    "command_home": {}
+  }
+}

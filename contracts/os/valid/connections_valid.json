@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "schema": "helm.os.connections_status/1",
+  "generated_at_utc": "2026-12-17T03:30:00Z",
+  "contracts_verified": true,
+  "connections": [
+    {
+      "id": "aws_s3",
+      "label": "AWS S3 Asset Vault",
+      "status": "Read-Only",
+      "detail": "Bundled verified receipts active.",
+      "live_probed": true
+    },
+    {
+      "id": "github",
+      "label": "GitHub cas-helm-os",
+      "status": "Read-Only",
+      "detail": "HEAD tracked cleanly.",
+      "live_probed": true
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "ok": true,
+  "wave": "r4",
+  "readonly_audit": true,
+  "permanent_weight_edits": 0,
+  "surgery_valve_locked": true,
+  "strict_bf16_only": true,
+  "model_label": "Qwen/Qwen3-8B",
+  "gpu_name": "NVIDIA L40S",
+  "run_stamp": "20261217T022222Z",
+  "timestamp_utc": "2026-12-17T02:31:42.043318+00:00",
+  "elapsed_s": 344.14,
+  "weight_sha256_before": "4de06871e66d80983fe12de60a6a587edd4ecf6ad2d758717c3c7afb65fd1514",
+  "weight_sha256_after": "4de06871e66d80983fe12de60a6a587edd4ecf6ad2d758717c3c7afb65fd1514",
+  "exact_zero_weight_change_verified": true,
+  "schema": "helm.whole_brain_cas.wave_r4_compositional_recipe_verdict/1",
+  "dsl_audit": {
+    "ok": true,
+    "total_expressions": 10,
+    "valid_dsl_count": 10,
+    "invalid_dsl_count": 0,
+    "engines_used": [
+      "python"
+    ],
+    "invalid_examples": []
+  },
+  "purity_audit": {
+    "ok": true,
+    "heldout_symbol_violations": [],
+    "heldout_buzzword_violations": [],
+    "max_disc_vs_heldout_wording_jaccard": 0.0,
+    "jaccard_threshold": 0.15,
+    "jaccard_violations": []
+  },
+  "part4a_zero_shot_prediction": {
+    "n_unseen_scenarios": 100,
+    "mlp_442368_prediction": {
+      "mean_cosine": 0.027523,
+      "centered_r2": 0.00058,
+      "top_k_recall": 0.0025,
+      "top_k_used": 256,
+      "perm_p_1000": 0.000999,
+      "passes_p_lt_0_01": true
+    },
+    "head_1152_prediction": {
+      "mean_cosine": 0.06076,
+      "centered_r2": 0.003673,
+      "top_k_recall": 0.045,
+      "top_k_used": 32,
+      "perm_p_1000": 0.000999,
+      "passes_p_lt_0_01": true
+    },
+    "part4a_passed": true
+  },
+  "part4b_limiting_reagent_knockout": {
+    "limiting_mean_margin_drop": 4.09375,
+    "non_bottleneck_mean_margin_drop": 3.45625,
+    "random_ctrl_mean_margin_drop": 3.74375,
+    "p_limiting_gt_non_bottleneck": 0.304695,
+    "p_limiting_gt_random_ctrl": 0.347652,
+    "limiting_fluency_ratio": 1.052632,
+    "fluency_passes_85pct": true,
+    "part4b_passed": false,
+    "verdict": "NOT_LICENSED"
+  },
+  "base_exam_score": 1.0,
+  "base_exam_mean_margin": 28.95,
+  "gate_r4": {
+    "gate_name": "GATE_R4_COMPOSITIONAL_RECIPES",
+    "passed": false,
+    "verdict": "GREY",
+    "part4a_passed": true,
+    "part4b_passed": false
+  },
+  "aws_run_meta": {
+    "run_stamp": "20261217T022222Z",
+    "instance_id": "i-0e2d6a36f40659b7f",
+    "instance_type": "g6e.xlarge",
+    "region": "us-east-2",
+    "ssm_failsafe_cmd_id": null,
+    "wall_seconds": 866.41,
+    "zero_residue_audit": {
+      "us-west-2": {
+        "helm_temp_instances": [],
+        "available_ebs_volumes": [],
+        "helm_temp_sgs": [],
+        "permanent_gpu_state": "running"
+      },
+      "us-east-2": {
+        "helm_temp_instances": [],
+        "available_ebs_volumes": [],
+        "helm_temp_sgs": [
+          "sg-0558dbc78b7830343"
+        ],
+        "permanent_gpu_state": null
+      },
+      "us-east-1": {
+        "helm_temp_instances": [],
+        "available_ebs_volumes": [],
+        "helm_temp_sgs": [],
+        "permanent_gpu_state": null
+      }
+    }
+  }
+}

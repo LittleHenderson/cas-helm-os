@@ -1,0 +1,320 @@
+/* helm_os_command_center.css -- Block 5 HELM OS Executive Command Center & Live CAS PCBA Schematic */
+#helmCmdCenterShell {
+  position: fixed;
+  inset: 0;
+  z-index: 9400;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(5, 8, 18, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  font-family: "Manrope", system-ui, -apple-system, sans-serif;
+  color: #e6eefc;
+}
+#helmCmdCenterShell.open {
+  display: flex;
+}
+.hcc-frame {
+  width: min(1320px, 100%);
+  height: min(92vh, 920px);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(155deg, rgba(13, 19, 36, 0.96), rgba(9, 13, 25, 0.98));
+  border: 1px solid rgba(133, 205, 255, 0.24);
+  border-radius: 18px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+.hcc-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(133, 205, 255, 0.14);
+  background: rgba(15, 23, 42, 0.88);
+  flex-wrap: wrap;
+}
+.hcc-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hcc-brand-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #f0f7ff;
+}
+.hcc-brand-sub {
+  font-size: 12px;
+  color: #93b4d8;
+}
+.hcc-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hcc-btn {
+  appearance: none;
+  border: 1px solid rgba(133, 205, 255, 0.28);
+  background: rgba(30, 44, 74, 0.82);
+  color: #e8f3ff;
+  border-radius: 9px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.hcc-btn:hover {
+  background: rgba(50, 74, 120, 0.92);
+  border-color: rgba(150, 220, 255, 0.55);
+}
+.hcc-btn.primary {
+  background: linear-gradient(135deg, #2563eb, #0284c7);
+  border-color: rgba(147, 197, 253, 0.6);
+  color: #ffffff;
+}
+.hcc-btn.warn {
+  background: rgba(180, 83, 9, 0.35);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+}
+.hcc-btn.close {
+  background: rgba(51, 65, 85, 0.72);
+  border-color: rgba(148, 163, 184, 0.35);
+}
+.hcc-rooms {
+  display: flex;
+  gap: 6px;
+  padding: 10px 18px;
+  border-bottom: 1px solid rgba(133, 205, 255, 0.12);
+  background: rgba(10, 15, 29, 0.92);
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+.hcc-room-tab {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(20, 29, 52, 0.7);
+  color: #b7cde6;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.hcc-room-tab.active {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: #38bdf8;
+  color: #f0f9ff;
+}
+.hcc-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.hcc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+.hcc-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 14px;
+}
+@media (max-width: 960px) {
+  .hcc-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+.hcc-card {
+  background: rgba(17, 25, 45, 0.86);
+  border: 1px solid rgba(133, 205, 255, 0.16);
+  border-radius: 13px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hcc-card-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #e2f1ff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hcc-metric-val {
+  font-size: 22px;
+  font-weight: 800;
+  color: #7dd3fc;
+  letter-spacing: -0.02em;
+}
+.hcc-metric-sub {
+  font-size: 12px;
+  color: #9bb4d1;
+  line-height: 1.45;
+}
+.hcc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.85);
+  color: #cbd5e1;
+}
+.hcc-badge.ok {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+.hcc-badge.real {
+  border-color: rgba(56, 189, 248, 0.5);
+  background: rgba(14, 165, 233, 0.18);
+  color: #7dd3fc;
+}
+.hcc-badge.grey {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(245, 158, 11, 0.15);
+  color: #fde68a;
+}
+.hcc-badge.bad {
+  border-color: rgba(248, 113, 113, 0.55);
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+.hcc-topic-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.hcc-topic-pill {
+  appearance: none;
+  border: 1px solid rgba(133, 205, 255, 0.22);
+  background: rgba(22, 33, 58, 0.84);
+  color: #cfe4fa;
+  border-radius: 10px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hcc-topic-pill.active {
+  background: rgba(14, 165, 233, 0.28);
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+.hcc-svg-box {
+  width: 100%;
+  background: radial-gradient(circle at 20% 20%, rgba(16, 36, 56, 0.9), rgba(7, 11, 22, 0.98));
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 12px;
+  padding: 10px;
+  overflow-x: auto;
+}
+.hcc-svg-box svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 680px;
+}
+.hcc-cmb-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(46px, 1fr));
+  gap: 5px;
+}
+.hcc-cmb-cell {
+  border-radius: 8px;
+  padding: 6px 4px;
+  text-align: center;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(24, 34, 56, 0.78);
+  cursor: pointer;
+  font-size: 11px;
+}
+.hcc-cmb-cell.charged {
+  background: rgba(16, 185, 129, 0.24);
+  border-color: rgba(52, 211, 153, 0.65);
+  color: #a7f3d0;
+}
+.hcc-cmb-cell.gap {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px dashed rgba(251, 191, 36, 0.72);
+  color: #fde68a;
+}
+.hcc-cmb-cell-id {
+  font-weight: 800;
+  font-size: 11.5px;
+}
+.hcc-cmb-cell-z {
+  font-size: 10px;
+  opacity: 0.9;
+}
+.hcc-inspector {
+  background: rgba(10, 16, 32, 0.9);
+  border: 1px solid rgba(133, 205, 255, 0.22);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: #d6e7fa;
+  line-height: 1.5;
+}
+.hcc-pre {
+  background: rgba(6, 10, 20, 0.94);
+  border: 1px solid rgba(133, 205, 255, 0.2);
+  border-radius: 10px;
+  padding: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  color: #a5f3fc;
+  max-height: 260px;
+  overflow: auto;
+  white-space: pre;
+}
+.hcc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.hcc-table th,
+.hcc-table td {
+  text-align: left;
+  padding: 8px 9px;
+  border-bottom: 1px solid rgba(133, 205, 255, 0.12);
+  vertical-align: top;
+}
+.hcc-table th {
+  color: #93c5fd;
+  font-weight: 700;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.hcc-row-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.hcc-status-note {
+  font-size: 12px;
+  color: #93c5fd;
+  min-height: 18px;
+}

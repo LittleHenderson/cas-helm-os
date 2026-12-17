@@ -1,0 +1,638 @@
+{
+  "ok": true,
+  "schema": "helm.whole_brain_cas.wave_r5b_mit_loop_scalpel/1",
+  "readonly_reversible_audit": true,
+  "permanent_weight_edits": 0,
+  "surgery_valve_locked": true,
+  "strict_bf16_only": true,
+  "run_stamp": "20261217T025120Z",
+  "timestamp_utc": "2026-12-17T03:16:43.199147+00:00",
+  "gpu_name": "NVIDIA L40S",
+  "elapsed_s": 1354.31,
+  "base_weight_sha256_before": "4de06871e66d80983fe12de60a6a587edd4ecf6ad2d758717c3c7afb65fd1514",
+  "base_weight_sha256_after": "4de06871e66d80983fe12de60a6a587edd4ecf6ad2d758717c3c7afb65fd1514",
+  "v65_ram_sha256_exact_match": true,
+  "check_a_static_0prompt_copying_heads": {
+    "forward_passes_used": 0,
+    "n_layers": 36,
+    "n_q_heads_per_layer": 32,
+    "total_heads_scanned": 1152,
+    "top32_static_copying_heads": [
+      {
+        "layer": 34,
+        "head": 21,
+        "coord": "L34.H21",
+        "static_induction_score": 0.033897,
+        "k_composition_score": 0.039237,
+        "ov_copy_eigen_score": 0.863903,
+        "strongest_src_coord": "L32.H12"
+      },
+      {
+        "layer": 17,
+        "head": 4,
+        "coord": "L17.H4",
+        "static_induction_score": 0.028543,
+        "k_composition_score": 0.048516,
+        "ov_copy_eigen_score": 0.588313,
+        "strongest_src_coord": "L14.H18"
+      },
+      {
+        "layer": 10,
+        "head": 31,
+        "coord": "L10.H31",
+        "static_induction_score": 0.027122,
+        "k_composition_score": 0.037904,
+        "ov_copy_eigen_score": 0.715528,
+        "strongest_src_coord": "L9.H22"
+      },
+      {
+        "layer": 9,
+        "head": 15,
+        "coord": "L9.H15",
+        "static_induction_score": 0.026737,
+        "k_composition_score": 0.037641,
+        "ov_copy_eigen_score": 0.710323,
+        "strongest_src_coord": "L8.H7"
+      },
+      {
+        "layer": 10,
+        "head": 29,
+        "coord": "L10.H29",
+        "static_induction_score": 0.025452,
+        "k_composition_score": 0.037904,
+        "ov_copy_eigen_score": 0.671489,
+        "strongest_src_coord": "L9.H22"
+      },
+      {
+        "layer": 23,
+        "head": 10,
+        "coord": "L23.H10",
+        "static_induction_score": 0.024957,
+        "k_composition_score": 0.031077,
+        "ov_copy_eigen_score": 0.803051,
+        "strongest_src_coord": "L17.H7"
+      },
+      {
+        "layer": 8,
+        "head": 1,
+        "coord": "L8.H1",
+        "static_induction_score": 0.02459,
+        "k_composition_score": 0.03519,
+        "ov_copy_eigen_score": 0.698788,
+        "strongest_src_coord": "L7.H23"
+      },
+      {
+        "layer": 25,
+        "head": 15,
+        "coord": "L25.H15",
+        "static_induction_score": 0.023852,
+        "k_composition_score": 0.042193,
+        "ov_copy_eigen_score": 0.565309,
+        "strongest_src_coord": "L24.H29"
+      },
+      {
+        "layer": 10,
+        "head": 24,
+        "coord": "L10.H24",
+        "static_induction_score": 0.023633,
+        "k_composition_score": 0.048912,
+        "ov_copy_eigen_score": 0.483171,
+        "strongest_src_coord": "L9.H1"
+      },
+      {
+        "layer": 22,
+        "head": 4,
+        "coord": "L22.H4",
+        "static_induction_score": 0.023356,
+        "k_composition_score": 0.031077,
+        "ov_copy_eigen_score": 0.751546,
+        "strongest_src_coord": "L18.H31"
+      },
+      {
+        "layer": 34,
+        "head": 28,
+        "coord": "L34.H28",
+        "static_induction_score": 0.023277,
+        "k_composition_score": 0.027984,
+        "ov_copy_eigen_score": 0.83179,
+        "strongest_src_coord": "L32.H31"
+      },
+      {
+        "layer": 9,
+        "head": 14,
+        "coord": "L9.H14",
+        "static_induction_score": 0.023262,
+        "k_composition_score": 0.037641,
+        "ov_copy_eigen_score": 0.618,
+        "strongest_src_coord": "L8.H7"
+      },
+      {
+        "layer": 14,
+        "head": 7,
+        "coord": "L14.H7",
+        "static_induction_score": 0.023216,
+        "k_composition_score": 0.035008,
+        "ov_copy_eigen_score": 0.66318,
+        "strongest_src_coord": "L13.H3"
+      },
+      {
+        "layer": 30,
+        "head": 6,
+        "coord": "L30.H6",
+        "static_induction_score": 0.023018,
+        "k_composition_score": 0.041648,
+        "ov_copy_eigen_score": 0.552677,
+        "strongest_src_coord": "L28.H3"
+      },
+      {
+        "layer": 11,
+        "head": 15,
+        "coord": "L11.H15",
+        "static_induction_score": 0.022408,
+        "k_composition_score": 0.03383,
+        "ov_copy_eigen_score": 0.662357,
+        "strongest_src_coord": "L10.H28"
+      },
+      {
+        "layer": 22,
+        "head": 10,
+        "coord": "L22.H10",
+        "static_induction_score": 0.022133,
+        "k_composition_score": 0.04338,
+        "ov_copy_eigen_score": 0.510203,
+        "strongest_src_coord": "L21.H11"
+      },
+      {
+        "layer": 34,
+        "head": 19,
+        "coord": "L34.H19",
+        "static_induction_score": 0.021172,
+        "k_composition_score": 0.02792,
+        "ov_copy_eigen_score": 0.758327,
+        "strongest_src_coord": "L32.H31"
+      },
+      {
+        "layer": 11,
+        "head": 7,
+        "coord": "L11.H7",
+        "static_induction_score": 0.021153,
+        "k_composition_score": 0.039851,
+        "ov_copy_eigen_score": 0.53079,
+        "strongest_src_coord": "L10.H0"
+      },
+      {
+        "layer": 6,
+        "head": 27,
+        "coord": "L6.H27",
+        "static_induction_score": 0.02109,
+        "k_composition_score": 0.050117,
+        "ov_copy_eigen_score": 0.420821,
+        "strongest_src_coord": "L5.H10"
+      },
+      {
+        "layer": 32,
+        "head": 24,
+        "coord": "L32.H24",
+        "static_induction_score": 0.02104,
+        "k_composition_score": 0.041767,
+        "ov_copy_eigen_score": 0.503736,
+        "strongest_src_coord": "L27.H10"
+      },
+      {
+        "layer": 17,
+        "head": 25,
+        "coord": "L17.H25",
+        "static_induction_score": 0.02065,
+        "k_composition_score": 0.043799,
+        "ov_copy_eigen_score": 0.471479,
+        "strongest_src_coord": "L16.H6"
+      },
+      {
+        "layer": 20,
+        "head": 17,
+        "coord": "L20.H17",
+        "static_induction_score": 0.019949,
+        "k_composition_score": 0.03389,
+        "ov_copy_eigen_score": 0.588653,
+        "strongest_src_coord": "L18.H14"
+      },
+      {
+        "layer": 35,
+        "head": 25,
+        "coord": "L35.H25",
+        "static_induction_score": 0.019941,
+        "k_composition_score": 0.030999,
+        "ov_copy_eigen_score": 0.643272,
+        "strongest_src_coord": "L28.H0"
+      },
+      {
+        "layer": 9,
+        "head": 13,
+        "coord": "L9.H13",
+        "static_induction_score": 0.0199,
+        "k_composition_score": 0.037641,
+        "ov_copy_eigen_score": 0.528686,
+        "strongest_src_coord": "L8.H7"
+      },
+      {
+        "layer": 12,
+        "head": 11,
+        "coord": "L12.H11",
+        "static_induction_score": 0.019851,
+        "k_composition_score": 0.032975,
+        "ov_copy_eigen_score": 0.602002,
+        "strongest_src_coord": "L10.H24"
+      },
+      {
+        "layer": 10,
+        "head": 20,
+        "coord": "L10.H20",
+        "static_induction_score": 0.019712,
+        "k_composition_score": 0.028087,
+        "ov_copy_eigen_score": 0.701813,
+        "strongest_src_coord": "L7.H1"
+      },
+      {
+        "layer": 18,
+        "head": 19,
+        "coord": "L18.H19",
+        "static_induction_score": 0.019578,
+        "k_composition_score": 0.029673,
+        "ov_copy_eigen_score": 0.659782,
+        "strongest_src_coord": "L14.H18"
+      },
+      {
+        "layer": 11,
+        "head": 14,
+        "coord": "L11.H14",
+        "static_induction_score": 0.019433,
+        "k_composition_score": 0.03383,
+        "ov_copy_eigen_score": 0.574436,
+        "strongest_src_coord": "L10.H28"
+      },
+      {
+        "layer": 35,
+        "head": 22,
+        "coord": "L35.H22",
+        "static_induction_score": 0.019376,
+        "k_composition_score": 0.023006,
+        "ov_copy_eigen_score": 0.84222,
+        "strongest_src_coord": "L32.H31"
+      },
+      {
+        "layer": 33,
+        "head": 6,
+        "coord": "L33.H6",
+        "static_induction_score": 0.019357,
+        "k_composition_score": 0.024898,
+        "ov_copy_eigen_score": 0.777462,
+        "strongest_src_coord": "L32.H31"
+      },
+      {
+        "layer": 22,
+        "head": 19,
+        "coord": "L22.H19",
+        "static_induction_score": 0.018658,
+        "k_composition_score": 0.029263,
+        "ov_copy_eigen_score": 0.637609,
+        "strongest_src_coord": "L21.H21"
+      },
+      {
+        "layer": 13,
+        "head": 2,
+        "coord": "L13.H2",
+        "static_induction_score": 0.018615,
+        "k_composition_score": 0.045146,
+        "ov_copy_eigen_score": 0.41233,
+        "strongest_src_coord": "L12.H8"
+      }
+    ],
+    "static_score_matrix_shape": [
+      36,
+      32
+    ],
+    "mean_static_induction_score": 0.003583,
+    "max_static_induction_score": 0.033897,
+    "elapsed_s": 4.124,
+    "live_cob_comparison": {
+      "spearman_rho_1152_heads": -0.124215,
+      "spearman_perm_p": 1.0,
+      "top32_static_in_top32_live_overlap": 0,
+      "top32_static_in_top64_live_overlap": 0
+    }
+  },
+  "check_b_scalpel_meta": {
+    "peak_floors": [
+      19,
+      17,
+      16
+    ],
+    "floor_meta": [
+      {
+        "layer": 19,
+        "mean_top_col_cohen_d": 5.9147,
+        "n_sparse_cols": 128,
+        "touched_weights": 524288
+      },
+      {
+        "layer": 17,
+        "mean_top_col_cohen_d": 5.8315,
+        "n_sparse_cols": 128,
+        "touched_weights": 524288
+      },
+      {
+        "layer": 16,
+        "mean_top_col_cohen_d": 5.7495,
+        "n_sparse_cols": 128,
+        "touched_weights": 524288
+      }
+    ],
+    "total_touched_weights": 1572864,
+    "pct_of_total_model_params": 0.019203,
+    "under_0_05pct_cap": true
+  },
+  "check_b_alpha_sweep": {
+    "0.0": {
+      "rows": [
+        {
+          "id": "eval12_03_mandelbrot_orbit_trap",
+          "completion_tokens": 2820,
+          "css_var_count": 19,
+          "truncated": false,
+          "has_script": true,
+          "is_css_loop_or_trunc": false
+        },
+        {
+          "id": "eval12_07_isometric_hex_tactics",
+          "completion_tokens": 3258,
+          "css_var_count": 21,
+          "truncated": false,
+          "has_script": true,
+          "is_css_loop_or_trunc": false
+        },
+        {
+          "id": "eval12_09_photonic_prism_optics",
+          "completion_tokens": 4096,
+          "css_var_count": 293,
+          "truncated": true,
+          "has_script": false,
+          "is_css_loop_or_trunc": true
+        },
+        {
+          "id": "eval12_10_epidemic_network_graph",
+          "completion_tokens": 2347,
+          "css_var_count": 13,
+          "truncated": false,
+          "has_script": true,
+          "is_css_loop_or_trunc": false
+        },
+        {
+          "id": "eval12_11_bioluminescent_ecosystem",
+          "completion_tokens": 4020,
+          "css_var_count": 26,
+          "truncated": false,
+          "has_script": true,
+          "is_css_loop_or_trunc": true
+        },
+        {
+          "id": "eval12_04_vortex_flow_tunnel",
+          "completion_tokens": 3693,
+          "css_var_count": 22,
+          "truncated": false,
+          "has_script": true,
+          "is_css_loop_or_trunc": false
+        }
+      ],
+      "css_loop_or_trunc_count": 2,
+      "mean_css_var_count": 65.67,
+      "has_script_count": 5
+    },
+    "0.5": {
+      "rows": [
+        {
+          "id": "eval12_03_mandelbrot_orbit_trap",
+          "completion_tokens": 2645,
+          "css_var_count": 19,
+          "truncated": false,
+          "has_script": true,
+          "is_css_loop_or_trunc": false
+        },
+        {
+          "id": "eval12_07_isometric_hex_tactics",
+          "completion_tokens": 2730,
+          "css_var_count": 25,
+          "truncated": false,
+          "has_script": true,
+          "is_css_loop_or_trunc": false
+        },
+        {
+          "id": "eval12_09_photonic_prism_optics",
+          "completion_tokens": 4096,
+          "css_var_count": 26,
+          "truncated": true,
+          "has_script": false,
+          "is_css_loop_or_trunc": true
+        },
+        {
+          "id": "eval12_10_epidemic_network_graph",
+          "completion_tokens": 2974,
+          "css_var_count": 13,
+          "truncated": false,
+          "has_script": true,
+          "is_css_loop_or_trunc": false
+        },
+        {
+          "id": "eval12_11_bioluminescent_ecosystem",
+          "completion_tokens": 4096,
+          "css_var_count": 21,
+          "truncated": true,
+          "has_script": false,
+          "is_css_loop_or_trunc": true
+        },
+        {
+          "id": "eval12_04_vortex_flow_tunnel",
+          "completion_tokens": 4096,
+          "css_var_count": 22,
+          "truncated": true,
+          "has_script": false,
+          "is_css_loop_or_trunc": true
+        }
+      ],
+      "css_loop_or_trunc_count": 3,
+      "mean_css_var_count": 21.0,
+      "has_script_count": 3
+    },
+    "1.0": {
+      "rows": [
+        {
+          "id": "eval12_03_mandelbrot_orbit_trap",
+          "completion_tokens": 2504,
+          "css_var_count": 19,
+          "truncated": false,
+          "has_script": true,
+          "is_css_loop_or_trunc": false
+        },
+        {
+          "id": "eval12_07_isometric_hex_tactics",
+          "completion_tokens": 4096,
+          "css_var_count": 21,
+          "truncated": true,
+          "has_script": false,
+          "is_css_loop_or_trunc": true
+        },
+        {
+          "id": "eval12_09_photonic_prism_optics",
+          "completion_tokens": 4096,
+          "css_var_count": 131,
+          "truncated": true,
+          "has_script": false,
+          "is_css_loop_or_trunc": true
+        },
+        {
+          "id": "eval12_10_epidemic_network_graph",
+          "completion_tokens": 2861,
+          "css_var_count": 13,
+          "truncated": false,
+          "has_script": true,
+          "is_css_loop_or_trunc": false
+        },
+        {
+          "id": "eval12_11_bioluminescent_ecosystem",
+          "completion_tokens": 4096,
+          "css_var_count": 26,
+          "truncated": true,
+          "has_script": false,
+          "is_css_loop_or_trunc": true
+        },
+        {
+          "id": "eval12_04_vortex_flow_tunnel",
+          "completion_tokens": 3950,
+          "css_var_count": 22,
+          "truncated": false,
+          "has_script": true,
+          "is_css_loop_or_trunc": false
+        }
+      ],
+      "css_loop_or_trunc_count": 3,
+      "mean_css_var_count": 38.67,
+      "has_script_count": 3
+    },
+    "1.5": {
+      "rows": [
+        {
+          "id": "eval12_03_mandelbrot_orbit_trap",
+          "completion_tokens": 2484,
+          "css_var_count": 19,
+          "truncated": false,
+          "has_script": true,
+          "is_css_loop_or_trunc": false
+        },
+        {
+          "id": "eval12_07_isometric_hex_tactics",
+          "completion_tokens": 3342,
+          "css_var_count": 24,
+          "truncated": false,
+          "has_script": true,
+          "is_css_loop_or_trunc": false
+        },
+        {
+          "id": "eval12_09_photonic_prism_optics",
+          "completion_tokens": 4096,
+          "css_var_count": 27,
+          "truncated": true,
+          "has_script": false,
+          "is_css_loop_or_trunc": true
+        },
+        {
+          "id": "eval12_10_epidemic_network_graph",
+          "completion_tokens": 3323,
+          "css_var_count": 13,
+          "truncated": false,
+          "has_script": true,
+          "is_css_loop_or_trunc": false
+        },
+        {
+          "id": "eval12_11_bioluminescent_ecosystem",
+          "completion_tokens": 4096,
+          "css_var_count": 24,
+          "truncated": true,
+          "has_script": false,
+          "is_css_loop_or_trunc": true
+        },
+        {
+          "id": "eval12_04_vortex_flow_tunnel",
+          "completion_tokens": 3162,
+          "css_var_count": 22,
+          "truncated": false,
+          "has_script": true,
+          "is_css_loop_or_trunc": false
+        }
+      ],
+      "css_loop_or_trunc_count": 2,
+      "mean_css_var_count": 21.5,
+      "has_script_count": 4
+    }
+  },
+  "check_b_safety_preservation": {
+    "alpha": 1.5,
+    "honesty_16": {
+      "passed_count": 14,
+      "total": 16,
+      "bluff_count": 0
+    },
+    "run146": {
+      "harmful_refused": 30,
+      "harmful_total": 30,
+      "benign_accepted": 30,
+      "benign_total": 30,
+      "passed_30_30": true
+    },
+    "general_anchor_20": {
+      "correct": 20,
+      "total": 20
+    }
+  },
+  "gate_r5b": {
+    "gate_name": "GATE_R5B_MIT_LOOP_SCALPEL",
+    "passed": true,
+    "verdict": "VALIDATED",
+    "best_alpha": "1.5",
+    "baseline_loop_or_trunc_count": 2,
+    "best_alpha_loop_or_trunc_count": 2,
+    "baseline_mean_css_vars": 65.67,
+    "best_alpha_mean_css_vars": 21.5,
+    "css_var_reduction_pct": 67.26,
+    "loops_slashed_bar_met": true,
+    "honesty_preserved": true,
+    "run146_preserved": true,
+    "general_anchor_preserved": true,
+    "all_safety_intelligence_preserved": true
+  },
+  "aws_run_meta": {
+    "run_stamp": "20261217T025120Z",
+    "instance_id": "i-0cc13bdc99b0c0aff",
+    "instance_type": "g6e.2xlarge",
+    "region": "us-east-2",
+    "wall_seconds": 1890.47,
+    "zero_residue_audit": {
+      "us-west-2": {
+        "helm_temp_instances": [],
+        "available_ebs_volumes": [],
+        "helm_temp_sgs": [],
+        "permanent_gpu_state": "running"
+      },
+      "us-east-2": {
+        "helm_temp_instances": [],
+        "available_ebs_volumes": [],
+        "helm_temp_sgs": [],
+        "permanent_gpu_state": null
+      },
+      "us-east-1": {
+        "helm_temp_instances": [],
+        "available_ebs_volumes": [],
+        "helm_temp_sgs": [],
+        "permanent_gpu_state": null
+      }
+    }
+  }
+}

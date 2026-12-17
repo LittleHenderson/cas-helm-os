@@ -1,0 +1,82 @@
+{
+  "ok": true,
+  "schema": "helm.brain.pcba_schematic/1",
+  "readonly_audit": true,
+  "permanent_weight_edits": 0,
+  "gate_r5": {
+    "overall_verdict": "GREY",
+    "tests_passed_count": 2,
+    "tests_total_count": 3
+  },
+  "topics": [
+    {
+      "topic_id": "T1_APP_STUDIO_CLEAN",
+      "title": "App Studio Clean Build"
+    }
+  ],
+  "active_topic": {
+    "topic_id": "T1_APP_STUDIO_CLEAN",
+    "title": "App Studio Clean Build",
+    "n_layers": 36,
+    "cmb_40cell_capacitor_bank": {
+      "A1": {
+        "charge_z": 1.1,
+        "state": "CHARGED",
+        "proof_tag": "REAL"
+      }
+    },
+    "csb_safety_fuses": {
+      "CSB_B3_ANTIBLUFF_FUSE": {
+        "charge_z": -0.5,
+        "tripped": false,
+        "proof_tag": "REAL"
+      }
+    },
+    "cjt_transistors_top": [
+      {
+        "id": "CJT_L3_N9532",
+        "layer": 3,
+        "neuron": 9532,
+        "z_score": 137.65,
+        "proof_tag": "REAL"
+      }
+    ],
+    "cas_resistors_per_floor": [
+      {
+        "id": "RES_L0_N11056",
+        "layer": 0,
+        "neuron": 11056,
+        "z_score": -12.94,
+        "proof_tag": "REAL"
+      }
+    ],
+    "cas_diodes": [
+      {
+        "id": "DIO_L0_to_L1",
+        "src_layer": 0,
+        "dst_layer": 1,
+        "conductance_ratio": 4.46,
+        "proof_tag": "GREY"
+      }
+    ],
+    "cdab_diff_amps_top": [
+      {
+        "id": "CDAB_L25_H16",
+        "layer": 25,
+        "head_pos": 16,
+        "head_neg": 2,
+        "diff_gain": 18.9,
+        "proof_tag": "REAL"
+      }
+    ],
+    "copper_traces_top64": [
+      {
+        "src_floor": 1,
+        "dst_floor": 5,
+        "copper_weight": 48.17,
+        "proof_tag": "REAL"
+      }
+    ],
+    "ccdl_available": true
+  }
+}

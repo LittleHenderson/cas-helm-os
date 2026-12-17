@@ -35,6 +35,7 @@ Eye report says why); nothing is ever dropped silently.
 from __future__ import annotations
 
 import hashlib
+from datetime import datetime, timezone
 import json
 import os
 import re
@@ -126,6 +127,7 @@ class RoleLinkedScoredCapStore:
         self._item_bytes: Dict[Tuple[str, str, str, str], int] = {}
         self._sum_item_bytes = 0
         self._seq = 0
+        self._provenance_ledger: Optional["ProvenanceMemoryLedger"] = None
 
     @staticmethod
     def _record_byte_len(rec: Dict[str, Any]) -> int:
@@ -185,6 +187,62 @@ class RoleLinkedScoredCapStore:
             out.append(rec)
         return out
 
+    @property
+    def provenance(self) -> "ProvenanceMemoryLedger":
+        if self._provenance_ledger is None:
+            self._provenance_ledger = ProvenanceMemoryLedger()
+        return self._provenance_ledger
+
+    def add_provenance(
+        self,
+        target: str,
+        kind: str,
+        role: str,
+        ts: str,
+        text: str,
+        *,
+        source_evidence_ref: str,
+        epistemic_state: str = "RAW_SIGNAL",
+        valid_from_utc: Optional[str] = None,
+        valid_until_utc: Optional[str] = None,
+        importance: float = 0.75,
+        turn_id: Optional[int] = None,
+        reviewer: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Store in native Evidence -> Claim -> Fact provenance ledger AND mirror active facts in capped store."""
+        rec = self.provenance.record(
+            target=target,
+            kind=kind,
+            role=role,
+            text=text,
+            source_evidence_ref=source_evidence_ref,
+            epistemic_state=epistemic_state,
+            valid_from_utc=(valid_from_utc or ts),
+            valid_until_utc=valid_until_utc,
+            importance=importance,
+            reviewer=reviewer,
+        )
+        if rec["epistemic_state"] not in ("SUPERSEDED", "WITHDRAWN"):
+            self.add(target, kind, role, ts, text, importance=importance, turn_id=turn_id)
+        return rec
+
+    def query_active_provenance(
+        self,
+        target: Optional[str] = None,
+        role: Optional[str] = None,
+        *,
+        as_of_utc: Optional[str] = None,
+        verified_only: bool = False,
+        include_history: bool = False,
+    ) -> List[Dict[str, Any]]:
+        return self.provenance.query(
+            target=target,
+            role=role,
+            as_of_utc=as_of_utc,
+            verified_only=verified_only,
+            include_history=include_history,
+        )
+
     def retrieval_off_digest(self) -> str:
         payload = json.dumps(self.items(), sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
         return hashlib.sha256(payload).hexdigest()
@@ -207,6 +265,301 @@ class RoleLinkedScoredCapStore:
         st._seq = int(obj.get("seq", len(st._records)))
         st._enforce_cap()
         return st
+
+
+
+
+# ===============================================================================================
+# Block 5 Upgrade 1 -- Native Evidence -> Claim -> Fact Provenance With Valid Time & Supersession
+# Zero system-prompt bloat; 100% backward-compatible with RoleLinkedScoredCapStore byte budgets.
+# ===============================================================================================
+
+EPISTEMIC_STATES = (
+    "RAW_SIGNAL",
+    "CLAIM_PENDING_REVIEW",
+    "VERIFIED_FACT",
+    "SUPERSEDED",
+    "WITHDRAWN",
+)
+
+EPISTEMIC_COLOUR_SCALE = {
+    "RAW_SIGNAL": "⬜ GREY",
+    "CLAIM_PENDING_REVIEW": "🟨 GREY",
+    "VERIFIED_FACT": "✅ VALIDATED",
+    "SUPERSEDED": "⬜ GREY",
+    "WITHDRAWN": "🟥 WITHDRAWN",
+}
+
+_ALLOWED_EPISTEMIC_TRANSITIONS = {
+    "RAW_SIGNAL": frozenset({"CLAIM_PENDING_REVIEW", "WITHDRAWN"}),
+    "CLAIM_PENDING_REVIEW": frozenset({"VERIFIED_FACT", "WITHDRAWN"}),
+    "VERIFIED_FACT": frozenset({"SUPERSEDED", "WITHDRAWN"}),
+    "SUPERSEDED": frozenset(),
+    "WITHDRAWN": frozenset(),
+}
+
+
+def _normalize_utc_iso(value: Optional[str]) -> Optional[str]:
+    if value is None:
+        return None
+    raw = str(value).strip()
+    if not raw:
+        return None
+    iso_s = raw[:-1] + "+00:00" if raw.endswith("Z") else raw
+    try:
+        dt = datetime.fromisoformat(iso_s)
+    except ValueError as exc:
+        raise CompactRefused("INVALID_UTC_TIMESTAMP", f"Cannot parse ISO-8601 timestamp: {raw!r}") from exc
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    else:
+        dt = dt.astimezone(timezone.utc)
+    return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _parse_utc_dt(value: Optional[str]) -> Optional[datetime]:
+    norm = _normalize_utc_iso(value)
+    if norm is None:
+        return None
+    return datetime.fromisoformat(norm[:-1] + "+00:00")
+
+
+def _epistemic_record_id(target: str, kind: str, role: str, ts: str, seq: int) -> str:
+    payload = f"{target}|{kind}|{role}|{ts}|{seq}".encode("utf-8")
+    return "mem_" + hashlib.sha256(payload).hexdigest()[:16]
+
+
+class ProvenanceMemoryLedger:
+    """Native Evidence -> Claim -> Fact store with immutable source_evidence_ref, temporal validity,
+    supersession chains, and 2026-08-21 Colour Scale alignment. Zero extra system-prompt tokens."""
+
+    def __init__(self) -> None:
+        self._records: Dict[str, Dict[str, Any]] = {}
+        self._order: List[str] = []
+        self._seq: int = 0
+
+    def record(
+        self,
+        *,
+        target: str,
+        kind: str,
+        role: str,
+        text: str,
+        source_evidence_ref: str,
+        epistemic_state: str = "RAW_SIGNAL",
+        valid_from_utc: Optional[str] = None,
+        valid_until_utc: Optional[str] = None,
+        superseded_by_id: Optional[str] = None,
+        importance: float = 0.75,
+        record_id: Optional[str] = None,
+        reviewer: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        state = str(epistemic_state or "RAW_SIGNAL").strip().upper()
+        if state not in EPISTEMIC_STATES:
+            raise CompactRefused("INVALID_EPISTEMIC_STATE", f"Unknown epistemic_state: {state!r}")
+        ev_ref = str(source_evidence_ref or "").strip()
+        if not ev_ref:
+            raise CompactRefused("MISSING_SOURCE_EVIDENCE_REF", "Every memory provenance record requires a non-empty source_evidence_ref.")
+        if state == "VERIFIED_FACT" and len(ev_ref) < 6:
+            raise CompactRefused("UNVERIFIED_FACT_BLUFF", "VERIFIED_FACT requires a concrete source_evidence_ref (quote, S3 URI, or commit SHA).")
+
+        now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        vf = _normalize_utc_iso(valid_from_utc) or now_iso
+        vu = _normalize_utc_iso(valid_until_utc)
+        if vu is not None:
+            dt_f = _parse_utc_dt(vf)
+            dt_u = _parse_utc_dt(vu)
+            if dt_f is not None and dt_u is not None and dt_u < dt_f:
+                raise CompactRefused("INVALID_VALIDITY_WINDOW", "valid_until_utc cannot precede valid_from_utc.")
+
+        self._seq += 1
+        rid = str(record_id).strip() if record_id else _epistemic_record_id(target, kind, role, vf, self._seq)
+        if rid in self._records:
+            existing = self._records[rid]
+            if existing["source_evidence_ref"] != ev_ref:
+                raise CompactRefused(
+                    "IMMUTABLE_SOURCE_EVIDENCE_REF",
+                    f"source_evidence_ref for {rid} is immutable and cannot be overwritten.",
+                )
+            raise CompactRefused("DUPLICATE_RECORD_ID", f"Record {rid} already exists; use promote() or supersede().")
+
+        rec = {
+            "record_id": rid,
+            "target": str(target),
+            "kind": str(kind),
+            "role": str(role),
+            "text": str(text),
+            "importance": float(importance),
+            "source_evidence_ref": ev_ref,
+            "epistemic_state": state,
+            "colour_scale_mark": EPISTEMIC_COLOUR_SCALE[state],
+            "valid_from_utc": vf,
+            "valid_until_utc": vu,
+            "superseded_by_id": str(superseded_by_id).strip() if superseded_by_id else None,
+            "reviewer": str(reviewer).strip() if reviewer else None,
+            "seq": self._seq,
+            "audit_trail": [
+                {"ts_utc": now_iso, "event": "RECORDED", "state": state, "reviewer": str(reviewer or "system")}
+            ],
+        }
+        self._records[rid] = rec
+        self._order.append(rid)
+        return dict(rec)
+
+    def update_source_evidence_ref(self, record_id: str, new_ref: str) -> None:
+        """Explicitly forbidden: source_evidence_ref is immutable once written."""
+        _ = (record_id, new_ref)
+        raise CompactRefused("IMMUTABLE_SOURCE_EVIDENCE_REF", "source_evidence_ref is immutable and can never be overwritten.")
+
+    def promote(
+        self,
+        record_id: str,
+        target_state: str,
+        *,
+        reviewer: str,
+        verification_note: str = "",
+    ) -> Dict[str, Any]:
+        rid = str(record_id or "").strip()
+        if rid not in self._records:
+            raise CompactRefused("RECORD_NOT_FOUND", f"No provenance record with id={rid!r}")
+        rec = self._records[rid]
+        cur = rec["epistemic_state"]
+        nxt = str(target_state or "").strip().upper()
+        if nxt not in EPISTEMIC_STATES:
+            raise CompactRefused("INVALID_EPISTEMIC_STATE", f"Unknown epistemic_state: {nxt!r}")
+        if nxt not in _ALLOWED_EPISTEMIC_TRANSITIONS.get(cur, frozenset()):
+            raise CompactRefused(
+                "DISALLOWED_PROMOTION",
+                f"Cannot transition {rid} directly from {cur} to {nxt} (must pass RAW_SIGNAL -> CLAIM_PENDING_REVIEW -> VERIFIED_FACT).",
+            )
+        if nxt == "VERIFIED_FACT":
+            if not str(rec.get("source_evidence_ref") or "").strip():
+                raise CompactRefused("UNVERIFIED_FACT_BLUFF", "Cannot promote to VERIFIED_FACT without source_evidence_ref.")
+            if not str(reviewer or "").strip():
+                raise CompactRefused("MISSING_REVIEWER", "Promotion to VERIFIED_FACT requires an explicit reviewer.")
+
+        now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        rec["epistemic_state"] = nxt
+        rec["colour_scale_mark"] = EPISTEMIC_COLOUR_SCALE[nxt]
+        rec["reviewer"] = str(reviewer).strip()
+        rec["audit_trail"].append({
+            "ts_utc": now_iso,
+            "event": f"PROMOTED_{cur}_TO_{nxt}",
+            "state": nxt,
+            "reviewer": str(reviewer).strip(),
+            "note": str(verification_note or "").strip(),
+        })
+        return dict(rec)
+
+    def supersede(
+        self,
+        old_record_id: str,
+        *,
+        new_text: str,
+        new_source_evidence_ref: str,
+        reviewer: str,
+        valid_from_utc: Optional[str] = None,
+        new_epistemic_state: str = "VERIFIED_FACT",
+        new_importance: Optional[float] = None,
+    ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+        old_id = str(old_record_id or "").strip()
+        if old_id not in self._records:
+            raise CompactRefused("RECORD_NOT_FOUND", f"No provenance record with id={old_id!r}")
+        old = self._records[old_id]
+        if old["epistemic_state"] in ("SUPERSEDED", "WITHDRAWN"):
+            raise CompactRefused("ALREADY_INACTIVE", f"Record {old_id} is already {old['epistemic_state']}.")
+
+        vf = _normalize_utc_iso(valid_from_utc) or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        new_rec = self.record(
+            target=old["target"],
+            kind=old["kind"],
+            role=old["role"],
+            text=new_text,
+            source_evidence_ref=new_source_evidence_ref,
+            epistemic_state=new_epistemic_state,
+            valid_from_utc=vf,
+            importance=(float(new_importance) if new_importance is not None else float(old["importance"])),
+            reviewer=reviewer,
+        )
+        old["epistemic_state"] = "SUPERSEDED"
+        old["colour_scale_mark"] = EPISTEMIC_COLOUR_SCALE["SUPERSEDED"]
+        old["valid_until_utc"] = vf
+        old["superseded_by_id"] = new_rec["record_id"]
+        old["audit_trail"].append({
+            "ts_utc": vf,
+            "event": "SUPERSEDED",
+            "state": "SUPERSEDED",
+            "reviewer": str(reviewer).strip(),
+            "superseded_by_id": new_rec["record_id"],
+        })
+        return dict(old), dict(new_rec)
+
+    def query(
+        self,
+        *,
+        target: Optional[str] = None,
+        role: Optional[str] = None,
+        as_of_utc: Optional[str] = None,
+        verified_only: bool = False,
+        include_history: bool = False,
+    ) -> List[Dict[str, Any]]:
+        as_of_dt = _parse_utc_dt(as_of_utc) if as_of_utc is not None else datetime.now(timezone.utc)
+        out: List[Dict[str, Any]] = []
+        for rid in self._order:
+            rec = self._records[rid]
+            if target is not None and rec["target"] != target:
+                continue
+            if role is not None and rec["role"] != role:
+                continue
+            state = rec["epistemic_state"]
+            if not include_history:
+                if state in ("SUPERSEDED", "WITHDRAWN"):
+                    continue
+                vf_dt = _parse_utc_dt(rec.get("valid_from_utc"))
+                vu_dt = _parse_utc_dt(rec.get("valid_until_utc"))
+                if as_of_dt is not None:
+                    if vf_dt is not None and as_of_dt < vf_dt:
+                        continue
+                    if vu_dt is not None and as_of_dt >= vu_dt:
+                        continue
+            if verified_only and state != "VERIFIED_FACT":
+                continue
+            out.append(dict(rec))
+        return out
+
+    def get(self, record_id: str) -> Optional[Dict[str, Any]]:
+        rec = self._records.get(str(record_id or "").strip())
+        return dict(rec) if rec is not None else None
+
+    def summary(self) -> Dict[str, Any]:
+        counts = {s: 0 for s in EPISTEMIC_STATES}
+        for rid in self._order:
+            st = self._records[rid]["epistemic_state"]
+            counts[st] = counts.get(st, 0) + 1
+        return {
+            "total_records": len(self._order),
+            "counts_by_state": counts,
+            "verified_facts_active": len(self.query(verified_only=True, include_history=False)),
+            "superseded_count": counts["SUPERSEDED"],
+            "withdrawn_count": counts["WITHDRAWN"],
+            "zero_prompt_bloat": True,
+        }
+
+    def export_state(self) -> bytes:
+        obj = {"seq": self._seq, "items": [self._records[rid] for rid in self._order]}
+        return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+    @classmethod
+    def import_state(cls, data: bytes) -> "ProvenanceMemoryLedger":
+        obj = json.loads(data.decode("utf-8"))
+        ledger = cls()
+        ledger._seq = int(obj.get("seq", 0))
+        for item in obj.get("items", []):
+            d = dict(item)
+            rid = str(d["record_id"])
+            ledger._records[rid] = d
+            ledger._order.append(rid)
+        return ledger
 
 
 # ----------------------------------------------------------------------------------------------- tools (optional)
