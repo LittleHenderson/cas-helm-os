@@ -64,9 +64,9 @@ def test_mode1_triggers_without_broken_html_on_truncation_css_loop_missing_scrip
 
 def test_mode2_compact_near_miss_pass1_then_switches_to_mode1_pass2() -> None:
     compact_html = "<!DOCTYPE html><html><body><canvas id='c'></canvas><script>const x = 1;</script></body></html>"
-    ver = _mk_ver(truncated=False, css_cnt=12, page_err=1, banned=["innerHTML"])
+    ver = _mk_ver(truncated=False, css_cnt=12, page_err=1, banned=[], motion=True, vis_ctrl=4, studio=True)
     p1 = SBL.build_v6_7_smart_step3_repair(
-        "Build a Pendulum Lab", compact_html, ver, round_idx=1, prev_same_html=False, prev_completion_tokens=2100,
+        "Build a Pendulum Lab", compact_html, ver, round_idx=1, prev_same_html=False, prev_completion_tokens=1400,
     )
     assert p1["mode"] == "compact_targeted_fix"
     assert p1["mode_code"] == 2
@@ -74,11 +74,18 @@ def test_mode2_compact_near_miss_pass1_then_switches_to_mode1_pass2() -> None:
     assert compact_html in p1["prompt"]
     assert p1["do_sample"] is True
     assert p1["temperature"] == 0.30
-    assert "innerHTML" in p1["prompt"]
+
+    # Large (>1800 tok) or static/banned-sink drafts immediately use Mode 1 Clean Fresh-Rebuild (0 broken HTML!)
+    p1_big = SBL.build_v6_7_smart_step3_repair(
+        "Build a Pendulum Lab", compact_html, _mk_ver(page_err=1, banned=["innerHTML"]), round_idx=1, prev_completion_tokens=2400,
+    )
+    assert p1_big["mode"] == "clean_fresh_rebuild"
+    assert p1_big["includes_broken_html"] is False
+    assert compact_html not in p1_big["prompt"]
 
     # If Pass 1 still fails, Pass 2 IMMEDIATELY escalates to Mode 1 Clean Fresh-Rebuild (temp=0.45, 0 broken HTML)!
     p2 = SBL.build_v6_7_smart_step3_repair(
-        "Build a Pendulum Lab", compact_html, ver, round_idx=2, prev_same_html=False, prev_completion_tokens=2100,
+        "Build a Pendulum Lab", compact_html, ver, round_idx=2, prev_same_html=False, prev_completion_tokens=1400,
     )
     assert p2["mode"] == "clean_fresh_rebuild"
     assert p2["mode_code"] == 1

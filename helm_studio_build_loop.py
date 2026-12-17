@@ -336,8 +336,8 @@ V6_7_MODE1_CLEAN_REBUILD_TEMP_P2: float = 0.45
 V6_7_MODE2_COMPACT_FIX_TEMP_P1: float = 0.30
 V6_7_REPAIR_TOP_P: float = 0.92
 V6_7_REPAIR_BASE_SEED: int = 20261216
-V6_7_COMPACT_NEAR_MISS_MAX_TOKENS: int = 4800
-V6_7_COMPACT_NEAR_MISS_MAX_CHARS: int = 19200
+V6_7_COMPACT_NEAR_MISS_MAX_TOKENS: int = 1800
+V6_7_COMPACT_NEAR_MISS_MAX_CHARS: int = 7200
 
 
 def build_v6_7_smart_step3_repair(
@@ -400,7 +400,13 @@ def build_v6_7_smart_step3_repair(
     if int(round_idx) >= 2:
         mode1_reasons.append("pass2_clean_rebuild_escalation")
     if too_large:
-        mode1_reasons.append("exceeds_compact_near_miss_4800_tokens")
+        mode1_reasons.append("exceeds_compact_near_miss_1800_tokens")
+    if banned_sinks:
+        mode1_reasons.append("banned_dom_sinks_present")
+    if not motion_ok:
+        mode1_reasons.append("static_unresponsive_stage")
+    if not studio_ok or vis_ctrl < 2:
+        mode1_reasons.append("studio_ui_not_visible_above_fold")
 
     use_mode1 = bool(len(mode1_reasons) > 0)
 
