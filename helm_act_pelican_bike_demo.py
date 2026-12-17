@@ -22,6 +22,7 @@ from helm_computer_use_agent import get_computer_use_controller
 HELM_ACT_PELICAN_SCHEMA = "helm.act.stage8.pelican_bicycle_showcase/2"
 
 MIN_NON_BLACK_MEAN_LUMA = 15.0
+MAX_NON_BLOWN_MEAN_LUMA = 235.0
 MIN_NON_FLAT_STD_LUMA = 8.0
 MIN_MUTATING_RGB_L1_DIFF = 0.001
 MIN_MUTATING_CHANGED_PIXEL_FRACTION = 0.005
@@ -167,7 +168,7 @@ def verify_step_with_meta_valve_and_screen_diff(
     non_black_ok = bool(
         mean_luma is not None
         and std_luma is not None
-        and mean_luma_f >= MIN_NON_BLACK_MEAN_LUMA
+        and MIN_NON_BLACK_MEAN_LUMA <= mean_luma_f <= MAX_NON_BLOWN_MEAN_LUMA
         and std_luma_f >= MIN_NON_FLAT_STD_LUMA
     )
     if is_read_only:

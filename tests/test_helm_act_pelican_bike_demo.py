@@ -21,6 +21,18 @@ class Stage8HelmActPelicanBikeContractTests(unittest.TestCase):
         self.assertFalse(r_black["non_black_rgb_verified"])
         self.assertFalse(r_black["pixel_diff_verified"])
 
+    def test_rejects_blown_white_frame(self):
+        step7 = S8.PELICAN_BIKE_BUILD_STEPS[6]
+        r_white = S8.verify_step_with_meta_valve_and_screen_diff(
+            step_spec=step7, before_sha256="a" * 64, after_sha256="b" * 64,
+            unity_eye_score=0.04, unity_eye_latency_ms=70.0,
+            llm_plan_summary="sunset", objects_added=["Coastal_Ocean"],
+            output_png_name="step_07.png", output_png_bytes=133000,
+            mean_luma=254.0, std_luma=5.3, rgb_pixel_l1_diff=0.35, changed_pixel_fraction=0.95,
+        )
+        self.assertFalse(r_white["passed"])
+        self.assertFalse(r_white["non_black_rgb_verified"])
+
     def test_rejects_unchanged_frame_and_accepts_vivid_changed_frames(self):
         step1 = S8.PELICAN_BIKE_BUILD_STEPS[0]
         r_noop = S8.verify_step_with_meta_valve_and_screen_diff(
