@@ -19,7 +19,6 @@ from pathlib import Path
 from typing import Any, Dict, List, Mapping, Sequence, Tuple
 
 import numpy as np
-from PIL import Image, ImageDraw
 
 import helm_procrustes_rotation as HPR
 
@@ -227,8 +226,9 @@ def generate_chronological_forex_microstructure_dataset(
     return train_rows, test_rows, audit
 
 
-def render_forex_microstructure_chart(snapshot: Mapping[str, Any], *, size: int = 224) -> Image.Image:
+def render_forex_microstructure_chart(snapshot: Mapping[str, Any], *, size: int = 224) -> Any:
     """Render standardized 224x224 OHLCV Candlestick + EMA/Bollinger + Volume + Orderbook Depth PNG."""
+    from PIL import Image, ImageDraw
     candles = list(snapshot["candles"])
     bids = list(snapshot.get("bid_depth_8") or [1.0] * 8)
     asks = list(snapshot.get("ask_depth_8") or [1.0] * 8)
