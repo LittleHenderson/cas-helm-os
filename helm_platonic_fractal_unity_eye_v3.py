@@ -419,3 +419,87 @@ def evaluate_wave_r6_v3_two_gate(
         },
         "wire_into_track3_and_step3": both_ok,
     }
+
+
+def load_scale_aware_unity_eye_v3_artifact(
+    npz_path: Path,
+    *,
+    expected_sha256: str = "",
+) -> Dict[str, Any]:
+    """Load validated Wave R6 v3 4-depth orthonormal lenses Q_d1..Q_d4 + ridge heads cleanly (allow_pickle=False)."""
+    p = Path(npz_path)
+    raw_bytes = p.read_bytes()
+    actual_sha = hashlib.sha256(raw_bytes).hexdigest()
+    if expected_sha256 and actual_sha != str(expected_sha256).strip().lower():
+        raise ValueError(f"UnityEye v3 artifact SHA-256 mismatch: expected {expected_sha256}, got {actual_sha}")
+
+    lenses: Dict[str, Dict[str, Any]] = {}
+    max_ortho_err = 0.0
+    with np.load(str(p), allow_pickle=False) as zf:
+        for dk, f_addr, _ in DEPTH_SPECS_V3:
+            rec = HPR.deserialize_procrustes_payload(zf[f"{dk}__rec_bytes"].tobytes())
+            ortho_err = float(getattr(rec, "orthogonality_err_frob", 0.0) or 0.0)
+            max_ortho_err = max(max_ortho_err, ortho_err)
+            lenses[dk] = {
+                "depth_key": dk,
+                "fractal_address": f_addr,
+                "rotation_record": rec,
+                "pos_proto": np.asarray(zf[f"{dk}__pos_proto"], dtype=np.float32),
+                "neg_proto": np.asarray(zf[f"{dk}__neg_proto"], dtype=np.float32),
+                "w_ridge": np.asarray(zf[f"{dk}__w_ridge"], dtype=np.float32),
+                "orthogonality_err_frob": ortho_err,
+            }
+    return {
+        "schema": WAVE_R6_V3_SCHEMA,
+        "artifact_path": str(p),
+        "artifact_sha256": actual_sha,
+        "max_orthogonality_err_frob": max_ortho_err,
+        "lenses": lenses,
+    }
+
+
+def build_v6_9_unity_eye_step3_critique(
+    inspection: Optional[Mapping[str, Any]],
+    gate1: Optional[Mapping[str, Any]],
+    gate2: Optional[Mapping[str, Any]],
+    *,
+    cob_loop_flagged: bool = False,
+) -> str:
+    """Emit a crisp <=2-line factual visual critique from UnityEye v3 + Chromium telemetry (zero prompt walls!)."""
+    g1 = gate1 or {}
+    g2 = gate2 or {}
+    insp = inspection or {}
+    ds = insp.get("depth_scores") or {}
+    dp = insp.get("dual_polarity") or {}
+    cp = insp.get("cropped_stage_pixels") or {}
+
+    issues: List[str] = []
+    if g1.get("banned_dom_sinks"):
+        issues.append(f"remove banned JS sink {list(g1.get('banned_dom_sinks') or [])} (never call eval or innerHTML)")
+    if int(g1.get("playwright_page_errors") or 0) > 0:
+        issues.append("fix the JS runtime error freezing the canvas loop")
+    vis_c = int(g2.get("visible_controls_count") or 0)
+    if (not bool(g2.get("studio_ui_preserved"))) or vis_c < 2 or any("D3_ALL4_BORDERS" in str(r) for r in (dp.get("n3_reasons") or [])):
+        issues.append(f"place >= 3 crisp <button>/<input type='range'> controls in a side/top dock inside 100vh (observed controls={vis_c}, best_border={insp.get('d3_best_active_border', 'none')})")
+    dom_p = float(g2.get("dominant_color_pct") or cp.get("dominant_color_pct") or 0.0)
+    ent = float(g2.get("canvas_entropy") or cp.get("canvas_entropy") or 0.0)
+    cols = int(g2.get("distinct_colors") or cp.get("distinct_colors") or 0)
+    if dom_p >= 85.0 or ent < 1.8 or cols <= 16 or bool(cp.get("cropped_dead_solid")):
+        issues.append(f"canvas looks empty/sparse (bg={dom_p:.1f}%, entropy={ent:.2f}, colors={cols}): fill the full canvas with vivid multi-color domain geometry, gradients, axes, and labels formatted with .toFixed(2)")
+    if bool(g2.get("radial_blob_hack")):
+        issues.append("replace soft glowing blob circles with sharp geometric lines, beams, meshes, prisms, or vectors")
+    t_l1 = float(g2.get("temporal_l1_diff") or cp.get("temporal_l1_diff") or 0.0)
+    if (not bool(g2.get("motion_or_click_ok"))) or bool(cp.get("cropped_frozen_stage")) or t_l1 < 0.005:
+        issues.append(f"stage is frozen (temporal_motion={t_l1:.4f}): run a self-starting requestAnimationFrame(loop) with ctx.clearRect and visible continuous motion every frame")
+    if cob_loop_flagged:
+        issues.append("keep <= 18 concise :root CSS variables and zero repeated declaration loops")
+
+    line1 = (
+        f"UnityEye v3 Scan (fractal={insp.get('fractal_v3_score', 'n/a')}, D1={ds.get('d1_macro', 'n/a')}, "
+        f"D3_{insp.get('d3_best_active_border', 'dock')}={ds.get('d3_dock_edges', 'n/a')}, D4_motion={ds.get('d4_canvas_motion', 'n/a')}): "
+        + ("; ".join(issues[:3]) if issues else "polish live canvas sharpness, continuous motion, and visible controls.")
+    )
+    if len(issues) > 3:
+        line2 = "Additional UnityEye v3 fix: " + "; ".join(issues[3:5]) + "."
+        return line1 + "\n" + line2
+    return line1

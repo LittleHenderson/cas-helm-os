@@ -50,3 +50,25 @@ def test_wave_r6_v3_two_gate_bar_and_float_order_safety():
     assert g["gate_b_alive_p3_real_job"]["auroc_alive_p3_fractal_v3"] == 1.0
     assert g["continuity_raw_logs"]["all_n_items"] == 36
     assert g["continuity_raw_logs"]["legacy_24_n_items"] == 24
+
+
+def test_load_unity_eye_v3_artifact_and_step3_critique(tmp_path):
+    rng = np.random.default_rng(20261217)
+    vis = {dk: rng.normal(size=(16, 32)).astype(np.float32) for dk, _, _ in R6V3.DEPTH_SPECS_V3}
+    txt = {dk: rng.normal(size=(16, 32)).astype(np.float32) for dk, _, _ in R6V3.DEPTH_SPECS_V3}
+    labels = [1] * 8 + [0] * 8
+    pack = R6V2.fit_scale_aware_depth_lenses(vis, txt, labels)
+    npz_p = tmp_path / "eye_v3_test.npz"
+    sha = R6V2.save_scale_aware_unity_eye_v2_artifact(pack, npz_p)
+    loaded = R6V3.load_scale_aware_unity_eye_v3_artifact(npz_p, expected_sha256=sha)
+    assert loaded["artifact_sha256"] == sha
+    assert set(loaded["lenses"].keys()) == {dk for dk, _, _ in R6V3.DEPTH_SPECS_V3}
+    brief = R6V3.build_v6_9_unity_eye_step3_critique(
+        {"fractal_v3_score": -0.42, "d3_best_active_border": "top", "depth_scores": {"d1_macro": -0.3, "d3_dock_edges": 0.4, "d4_canvas_motion": -0.9}, "dual_polarity": {"n3_reasons": ["D4_CANVAS_MOTION_DEFECT"]}, "cropped_stage_pixels": {"cropped_frozen_stage": True, "temporal_l1_diff": 0.0}},
+        {"playwright_page_errors": 0, "banned_dom_sinks": ["eval("]},
+        {"visible_controls_count": 1, "studio_ui_preserved": False, "dominant_color_pct": 92.0, "canvas_entropy": 0.4, "distinct_colors": 10, "motion_or_click_ok": False, "temporal_l1_diff": 0.0},
+    )
+    assert "UnityEye v3 Scan" in brief
+    assert "eval" in brief
+    assert "requestAnimationFrame" in brief
+    assert len(brief.splitlines()) <= 2
