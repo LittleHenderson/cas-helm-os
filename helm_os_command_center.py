@@ -138,6 +138,50 @@ def _build_default_provenance_ledger() -> HMC.ProvenanceMemoryLedger:
         importance=0.94,
         reviewer="aws:l40s-readonly-audit",
     )
+    ledger.record(
+        target="wave_r7_platonic_imagined_views",
+        kind="witness",
+        role="system",
+        text="Wave R7 Platonic Imagined-Scene 40-Element probes (240 views, 0 buzzwords, Jaccard 0.083333) boosted unseen compositional prediction 1.747x on 1,152 attention heads (p=0.000999) and 2.4949x on 442,368 MLP neurons (p=0.030969) with 0 weight edits.",
+        source_evidence_ref="docs/working/whole_brain_cas_waves/wave_r7_platonic_imagined_views_receipt.json",
+        epistemic_state="VERIFIED_FACT",
+        valid_from_utc="2026-12-17T06:47:34Z",
+        importance=0.96,
+        reviewer="aws:l40s-readonly-audit",
+    )
+    ledger.record(
+        target="wave_r9_platonic_forex_chart_perception",
+        kind="witness",
+        role="system",
+        text="Wave R9 Read-Only Advisory Platonic Forex Chart Eye (frozen DINOv2 BF16 + 1 orthogonal 56-axis rotation, strict chronological walk-forward, 0 lookahead) achieved macro-F1=1.000000 (96/96) vs 8B text-only 0.874416 (+0.125584 lift, p=0.000999) with 0 edits and ForexMetaValveGate untouched.",
+        source_evidence_ref="docs/working/whole_brain_cas_waves/wave_r9_platonic_forex_chart_perception_receipt.json",
+        epistemic_state="VERIFIED_FACT",
+        valid_from_utc="2026-12-17T07:35:38Z",
+        importance=0.96,
+        reviewer="aws:l40s-readonly-audit",
+    )
+    ledger.record(
+        target="wave_r6_v3_scale_aware_unity_eye",
+        kind="witness",
+        role="system",
+        text="Wave R6 v3 Scale-Aware 4-Border Fractal UnityEye passed BOTH gates on 35 unseen screenshots (Gate A pure aesthetic AUROC=0.910053, p=0.000999, beats d1=0.873016 by +0.037037; Gate B alive-only P3 AUROC=1.000000, p=0.005994; 96.874 ms/glance; 0 weight edits).",
+        source_evidence_ref="docs/working/whole_brain_cas_waves/wave_r6_v3_scale_aware_unity_eye_receipt.json",
+        epistemic_state="VERIFIED_FACT",
+        valid_from_utc="2026-12-17T08:14:53Z",
+        importance=0.97,
+        reviewer="aws:l40s-readonly-audit",
+    )
+    ledger.record(
+        target="wave_r8_v2_platonic_bridge",
+        kind="witness",
+        role="system",
+        text="Wave R8 v2 Qwen3-14B->Qwen3-8B 256-D orthogonal translator Q_256 VALIDATED on 200 unseen prompts (cosine=0.966836, R^2=0.933456, p=0.000999, Triple Shield leak=1.96e-16, 0 edits); single-layer Floor-24 activation steering remained NOT LICENSED.",
+        source_evidence_ref="docs/working/whole_brain_cas_waves/wave_r8_v2_shielded_cross_model_bridge_receipt.json",
+        epistemic_state="VERIFIED_FACT",
+        valid_from_utc="2026-12-17T08:20:48Z",
+        importance=0.93,
+        reviewer="aws:l40s-readonly-audit",
+    )
     return ledger
 
 
@@ -299,6 +343,12 @@ def _build_aws_run_ledger() -> List[Dict[str, Any]]:
         ("block3_wave_r5", "Block 3 Wave R5 CAS PCBA Reverse-Schematic (6/6 Copper, COB 1.000000)", "wave_r5_cas_pcba_reverse_schematic_receipt.json", "g6e.2xlarge"),
         ("block3_wave_r5b", "Block 3 Wave R5b MIT Loop Scalpel (-67.26% CSS Vars, 0.019203% Wts)", "wave_r5b_mit_loop_scalpel_receipt.json", "g6e.2xlarge"),
         ("block4_arm_b_v6_7", "Block 4 Flagship Arm B v6.7 (Causal C6+F5.6.7.2 + Stepped Replay)", "arm_b_v6_7_final_summary.json", "g6e.2xlarge"),
+        ("track1_wave_r6_v1", "Track 1 Wave R6 v1 Platonic UnityEye Pilot (NOT LICENSED, 0 Edits)", "wave_r6_platonic_fractal_unity_eye_receipt.json", "g6e.2xlarge"),
+        ("track1b_wave_r7_r8_v1", "Track 1B Waves R7 (VALIDATED 1.747x/2.49x) + R8 v1 Bridge (0 Edits)", "wave_r8_platonic_cross_model_graft_bridge_receipt.json", "g6e.2xlarge"),
+        ("track1_wave_r6_v2_1", "Track 1 Wave R6 v2.1 Scale-Aware UnityEye (GREY 0.810526, 0 Edits)", "wave_r6_v2_scale_aware_unity_eye_receipt.json", "g6e.2xlarge"),
+        ("track4_wave_r9_forex", "Track 4 Wave R9 Platonic Forex Chart Eye (VALIDATED 1.000000 F1, 0 Edits)", "wave_r9_platonic_forex_chart_perception_receipt.json", "g6e.2xlarge"),
+        ("track1_wave_r6v3_r8v2", "Parallel Wave R6 v3 Eye (VALIDATED 0.910/1.000) + R8 v2 Q_256 (0.9668 cos)", "wave_r8_v2_shielded_cross_model_bridge_receipt.json", "g6e.2xlarge"),
+        ("track2_arm_b_v6_8", "Track 2 Flagship Arm B v6.8 (Wave R7 + R5b Scalpel + 6144-Tok Push)", "arm_b_v6_8_final_summary.json", "g6e.2xlarge"),
     ]
     rows: List[Dict[str, Any]] = []
     for run_id, label, filename, default_itype in specs:
@@ -368,6 +418,7 @@ def get_cost_ledger_and_approvals() -> Dict[str, Any]:
 def get_pcba_schematic_payload(topic_id: Optional[str] = None) -> Dict[str, Any]:
     r5 = _load_json_if_exists(WAVES_DIR / "wave_r5_cas_pcba_reverse_schematic_receipt.json")
     r5b = _load_json_if_exists(WAVES_DIR / "wave_r5b_mit_loop_scalpel_receipt.json")
+    r6v3 = _load_json_if_exists(WAVES_DIR / "wave_r6_v3_scale_aware_unity_eye_receipt.json")
     if not r5:
         return {"ok": False, "error": "WAVE_R5_RECEIPT_MISSING"}
     tmap = r5.get("topic_schematics") or {}
@@ -414,6 +465,19 @@ def get_pcba_schematic_payload(topic_id: Optional[str] = None) -> Dict[str, Any]
             "scalpel_meta": (r5b or {}).get("check_b_scalpel_meta") or {},
             "safety_preservation": (r5b or {}).get("check_b_safety_preservation") or {},
             "check_a_static_vs_live": ((r5b or {}).get("check_a_static_0prompt_copying_heads") or {}).get("live_cob_comparison") or {},
+        },
+        "wave_r6_v3_unity_eye": {
+            "available": bool(r6v3),
+            "verdict": ((r6v3 or {}).get("gate_r6_v3") or {}).get("verdict", "GREY"),
+            "both_gates_validated": bool(((r6v3 or {}).get("gate_r6_v3") or {}).get("both_gates_validated", False)),
+            "auroc_fractal_v3": (((r6v3 or {}).get("gate_r6_v3") or {}).get("gate_a_pure_visual_aesthetic") or {}).get("auroc_fractal_v3"),
+            "perm_p_fractal_v3": (((r6v3 or {}).get("gate_r6_v3") or {}).get("gate_a_pure_visual_aesthetic") or {}).get("perm_p_fractal_v3"),
+            "auroc_alive_p3_fractal_v3": (((r6v3 or {}).get("gate_r6_v3") or {}).get("gate_b_alive_p3_real_job") or {}).get("auroc_alive_p3_fractal_v3"),
+            "mean_glance_ms": (((r6v3 or {}).get("gate_r6_v3") or {}).get("gate_a_pure_visual_aesthetic") or {}).get("mean_glance_ms"),
+            "permanent_weight_edits": int((r6v3 or {}).get("permanent_weight_edits", 0)),
+            "saved_artifact_s3_key": str((r6v3 or {}).get("saved_artifact_s3_key") or ""),
+            "saved_artifact_sha256": str((r6v3 or {}).get("saved_artifact_sha256") or ""),
+            "lens_summary": (r6v3 or {}).get("lens_summary") or {},
         },
         "topics": topics,
         "active_topic": active_raw,
@@ -536,6 +600,13 @@ def get_live_graph_payload() -> Dict[str, Any]:
     r4 = _load_json_if_exists(WAVES_DIR / "wave_r4_compositional_recipe_verdict_receipt.json") or {}
     r5 = _load_json_if_exists(WAVES_DIR / "wave_r5_cas_pcba_reverse_schematic_receipt.json") or {}
     r5b = _load_json_if_exists(WAVES_DIR / "wave_r5b_mit_loop_scalpel_receipt.json") or {}
+    r6v1 = _load_json_if_exists(WAVES_DIR / "wave_r6_platonic_fractal_unity_eye_receipt.json") or {}
+    r6v2 = _load_json_if_exists(WAVES_DIR / "wave_r6_v2_scale_aware_unity_eye_receipt.json") or {}
+    r6v3 = _load_json_if_exists(WAVES_DIR / "wave_r6_v3_scale_aware_unity_eye_receipt.json") or {}
+    r7 = _load_json_if_exists(WAVES_DIR / "wave_r7_platonic_imagined_views_receipt.json") or {}
+    r8v1 = _load_json_if_exists(WAVES_DIR / "wave_r8_platonic_cross_model_graft_bridge_receipt.json") or {}
+    r8v2 = _load_json_if_exists(WAVES_DIR / "wave_r8_v2_shielded_cross_model_bridge_receipt.json") or {}
+    r9 = _load_json_if_exists(WAVES_DIR / "wave_r9_platonic_forex_chart_perception_receipt.json") or {}
     st2 = _load_json_if_exists(WAVES_DIR / "stage2_step3_solo_v6_5_summary.json") or {}
     w2 = _load_json_if_exists(WAVES_DIR / "wave2_causal_knockout_receipt.json") or {}
     v67 = _load_json_if_exists(WAVES_DIR / "arm_b_v6_7_final_summary.json") or {}
@@ -605,6 +676,30 @@ def get_live_graph_payload() -> Dict[str, Any]:
             "metrics": {"pending_approvals": len(cost_data["pending_approvals"]), "default_aperture": "0.7"},
         },
         {
+            "id": "wave_r6_v3_unity_eye",
+            "kind": "perception",
+            "label": "Wave R6 v3 4-Border Scale-Aware UnityEye (96.874 ms)",
+            "colour_scale_tag": "VALIDATED" if ((r6v3.get("gate_r6_v3") or {}).get("both_gates_validated")) else "GREY",
+            "metrics": {
+                "gate_a_auroc": ((r6v3.get("gate_r6_v3") or {}).get("gate_a_pure_visual_aesthetic") or {}).get("auroc_fractal_v3", 0.0),
+                "gate_b_alive_auroc": ((r6v3.get("gate_r6_v3") or {}).get("gate_b_alive_p3_real_job") or {}).get("auroc_alive_p3_fractal_v3", 0.0),
+                "mean_glance_ms": ((r6v3.get("gate_r6_v3") or {}).get("gate_a_pure_visual_aesthetic") or {}).get("mean_glance_ms", 0.0),
+                "permanent_weight_edits": 0,
+            },
+        },
+        {
+            "id": "wave_r9_forex_perception",
+            "kind": "perception",
+            "label": "Wave R9 Advisory Forex Chart Eye (56 CAS Axes)",
+            "colour_scale_tag": "VALIDATED" if ((r9.get("gate_r9") or {}).get("passed")) else "GREY",
+            "metrics": {
+                "macro_f1": ((r9.get("gate_r9") or {}).get("macro_f1", 0.0)),
+                "macro_auroc": ((r9.get("gate_r9") or {}).get("macro_auroc", 0.0)),
+                "read_only_advisory": True,
+                "permanent_weight_edits": 0,
+            },
+        },
+        {
             "id": "cloud_compute_ledger",
             "kind": "compute",
             "label": "AWS Cloud Compute & 0/0/0 Zero-Residue Ledger",
@@ -624,6 +719,8 @@ def get_live_graph_payload() -> Dict[str, Any]:
         {"src": "brain_core", "dst": "qss_xray_bank", "relation": "STORES_BF16_DELTAS_0MS"},
         {"src": "brain_core", "dst": "fwsp_vault_bank", "relation": "RECALLS_BIT_EXACT_O4"},
         {"src": "native_provenance_memory", "dst": "meta_valve_controller", "relation": "PROMOTES_VERIFIED_FACTS"},
+        {"src": "wave_r6_v3_unity_eye", "dst": "brain_core", "relation": "PROJECTS_4DEPTH_VISUAL_TO_L24"},
+        {"src": "wave_r9_forex_perception", "dst": "skeleton_56axis", "relation": "ADVISORY_READONLY_56_AXES"},
         {"src": "cloud_compute_ledger", "dst": "brain_core", "relation": "VERIFIES_AWS_BF16_0_0_0"},
     ]
 
@@ -636,12 +733,20 @@ def get_live_graph_payload() -> Dict[str, Any]:
         {"wave": "Wave R4", "title": "Compositional Recipe Test (100 Unseen Scenarios)", "status": "GREY", "key_metric": "Part 4A VALIDATED p=0.000999; Part 4B Limiting-Reagent NOT LICENSED"},
         {"wave": "Wave R5", "title": "CAS PCBA Reverse-Schematic & 40-Cell CMB Lacunarity", "status": "GREY", "key_metric": "Test 1 6/6 Copper p=0.000999 (29.94x-56.92x); Test 2 COB AUROC=1.000000; Test 3 rho=0.335664"},
         {"wave": "Wave R5b", "title": "MIT CSAIL Loop Scalpel (0.019203% Reversible Weights)", "status": "VALIDATED" if (r5b.get("gate_r5b") or {}).get("passed") else "GREY", "key_metric": "CSS vars -67.26% (65.67->21.5); Hon 14/16 (0 bluffs); RUN146 30/30; Anchor 20/20"},
+        {"wave": "Wave R6 v1", "title": "Platonic Fractal UnityEye Pilot (Single Lens, 24 Screenshots)", "status": "NOT_LICENSED" if r6v1 else "GREY", "key_metric": "d1=0.800000 vs fractal=0.768421 (zoom collapse identified cleanly); 0 edits"},
+        {"wave": "Wave R6 v2.1", "title": "Scale-Aware UnityEye v2.1 (4 Lenses, 24 Screenshots)", "status": "GREY", "key_metric": "fv2=0.810526 > d1=0.800000 (p=0.022977); zoom cured; alive-only=0.866667; 92.66 ms; 0 edits"},
+        {"wave": "Wave R6 v3", "title": "Scale-Aware 4-Border UnityEye v3 (35 Unseen Screenshots)", "status": "VALIDATED" if (r6v3.get("gate_r6_v3") or {}).get("both_gates_validated") else "GREY", "key_metric": "Gate A AUROC=0.910053 (p=0.000999, +0.037037 over d1); Gate B Alive P3=1.000000 (p=0.005994); 96.874 ms; 0 edits"},
+        {"wave": "Wave R7", "title": "Platonic Imagined-Scene 40-Element SDG Probes (240 Views)", "status": "VALIDATED" if (r7.get("gate_r7") or {}).get("passed") else "GREY", "key_metric": "1.747x heads (0.060760->0.106147, p=0.000999) & 2.4949x MLP (0.027523->0.068667, p=0.030969); 0 edits"},
+        {"wave": "Wave R8 v1", "title": "Qwen3-14B -> Qwen3-8B Procrustes Bridge Pilot (100 Unseen)", "status": "GREY", "key_metric": "mean_cos=0.515312 (p=0.000999), R^2=-0.154627; single-vector hook flat on saturated 8/8 quiz; 0 edits"},
+        {"wave": "Wave R8 v2 (Q_256)", "title": "Qwen3-14B -> Qwen3-8B 256-D Orthogonal Translator (200 Unseen)", "status": "VALIDATED" if (r8v2.get("gate_r8_v2") or {}).get("translator_verdict") == "VALIDATED" else "GREY", "key_metric": "mean_cos=0.966836 (null 0.002931, p=0.000999); R^2=0.933456; full_cos=0.94291; shield leak=1.96e-16; 0 edits"},
+        {"wave": "Wave R8 v2 (L24 Steer)", "title": "Single-Layer Floor-24 Activation Steering (40-Item Exam)", "status": "NOT_LICENSED" if r8v2 else "GREY", "key_metric": "Exam flat 25/40 (+0.015625 margin, p=0.155844); RUN146 30/30, Anchor 20/20, Hon 10/16 (base 8B); proves multi-layer QSS required"},
+        {"wave": "Wave R9", "title": "Read-Only Advisory Platonic Forex Chart Eye (56 CAS Axes)", "status": "VALIDATED" if (r9.get("gate_r9") or {}).get("passed") else "GREY", "key_metric": "Walk-forward macro-F1=1.000000 (96/96) vs 8B text 0.874416 (+0.125584, p=0.000999); 0 edits; ForexValve untouched"},
     ]
 
     executive_rooms = [
         {"id": "home", "label": "Command Home", "view": "command_home", "summary": "Live pulse, active BF16 brain, 5_MIND lock, and Evidence->Claim->Fact memory."},
         {"id": "brain_pcba", "label": "Brain, X-Ray & PCBA", "view": "neural_brain_atlas", "summary": "Interactive 36-floor CAS PCBA Schematic, 40-Cell CMB Lacunarity Map, CCDL & Neuron X-Rays."},
-        {"id": "cartridges_lab", "label": "Cartridges & CAS Lab", "view": "cartridges_skills_tree", "summary": "FWSP cartridges, QSS capsules, and honest Waves R0-R5b discovery scoreboard."},
+        {"id": "cartridges_lab", "label": "Cartridges & CAS Lab", "view": "cartridges_skills_tree", "summary": "FWSP cartridges, QSS capsules, and honest Waves R0-R9 discovery scoreboard."},
         {"id": "blueprint", "label": "System Blueprint", "view": "system_blueprint", "summary": "Self-drawing live system architecture SVG generated directly from runtime registries."},
         {"id": "compute_spend", "label": "Compute, Cost & Valve", "view": "compute_spend", "summary": "Exact AWS GPU cost ledger, 0/0/0 cleanup audit & Inline Meta-Valve Approval Cards."},
         {"id": "connections", "label": "Connections & Forex", "view": "connections", "summary": "Honest Connected / Read-Only / Not Configured status grid + machine-checked contracts."},

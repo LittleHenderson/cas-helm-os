@@ -130,3 +130,27 @@ def test_live_topic_tracer_zero_weight_edits_and_exact_wave_r5_schema_with_torch
     for ly in m.model.layers:
         assert len(ly.mlp.gate_proj._forward_hooks) == 0
         assert len(ly.self_attn.o_proj._forward_hooks) == 0
+
+
+def test_validated_platonic_waves_r6v3_r7_r8v2_r9_surfaced():
+    pcba = HCC.get_pcba_schematic_payload("T1_APP_STUDIO_CLEAN")
+    assert pcba["ok"] is True
+    r6v3 = pcba.get("wave_r6_v3_unity_eye") or {}
+    assert r6v3.get("available") is True
+    assert r6v3.get("both_gates_validated") is True
+    assert r6v3.get("permanent_weight_edits") == 0
+    assert float(r6v3.get("auroc_fractal_v3") or 0.0) >= 0.90
+    assert float(r6v3.get("auroc_alive_p3_fractal_v3") or 0.0) == 1.0
+
+    lg = HCC.get_live_graph_payload()
+    assert lg["ok"] is True
+    waves = {w["wave"]: w["status"] for w in lg["views"]["cartridges_skills_tree"]["research_waves"]}
+    assert waves.get("Wave R6 v3") == "VALIDATED"
+    assert waves.get("Wave R7") == "VALIDATED"
+    assert waves.get("Wave R8 v2 (Q_256)") == "VALIDATED"
+    assert waves.get("Wave R8 v2 (L24 Steer)") == "NOT_LICENSED"
+    assert waves.get("Wave R9") == "VALIDATED"
+
+    cost = HCC.get_cost_ledger_and_approvals()
+    iids = [r["instance_id"] for r in cost["runs"] if r["instance_id"] not in ("", "verified-cleaned")]
+    assert len(iids) == len(set(iids)), f"Duplicate AWS instance cost row detected: {iids}"

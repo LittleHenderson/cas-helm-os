@@ -576,6 +576,10 @@
     if (r5b.available && r5b.gate_r5b && r5b.gate_r5b.passed) {
       hTitle.appendChild(mkBadge('Wave R5b Scalpel -' + String(r5b.gate_r5b.css_var_reduction_pct) + '% CSS Vars', 'ok'));
     }
+    const r6v3 = pcba.wave_r6_v3_unity_eye || {};
+    if (r6v3.available && r6v3.both_gates_validated) {
+      hTitle.appendChild(mkBadge('Wave R6 v3 Eye AUROC=' + String(r6v3.auroc_fractal_v3) + ' · P3=' + String(r6v3.auroc_alive_p3_fractal_v3) + ' · ' + String(r6v3.mean_glance_ms) + 'ms', 'ok'));
+    }
     headCard.appendChild(hTitle);
 
     const pillRow = el('div', 'hcc-topic-row');
