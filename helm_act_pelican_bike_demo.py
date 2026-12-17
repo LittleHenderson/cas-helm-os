@@ -139,7 +139,7 @@ def verify_step_with_meta_valve_and_screen_diff(
         action=action_name,
         before_screen_sha256=before_sha256,
         after_screen_sha256=after_sha256,
-        claimed_done=True,
+        note=str(step_spec.get("step_id") or ""),
     )
     frame_changed = bool(before_sha256 != after_sha256)
     is_read_only = action_name in ("inspect_screen", "wait", "move")
