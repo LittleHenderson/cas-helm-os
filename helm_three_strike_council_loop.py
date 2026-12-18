@@ -221,16 +221,16 @@ class ThreeStrikeCouncilEscalator:
     def _get_cartridge_bank(self) -> Any:
         if self._cartridge_bank is None and FWSP is not None:
             self._cartridge_bank = FWSP.FWSPNeuralAssetBank(
-                self.cartridge_dir,
                 tier="stage11_fwsp_cartridge_v21",
+                codec_mode="gf256_mds",
             )
         return self._cartridge_bank
 
     def _get_direct_neural_bank(self) -> Any:
         if self._direct_neural_bank is None and FWSP is not None:
             self._direct_neural_bank = FWSP.FWSPNeuralAssetBank(
-                self.direct_neural_dir,
                 tier="stage11_fwsp_direct_neural_o4",
+                codec_mode="gf257_wht",
             )
         return self._direct_neural_bank
 
@@ -513,12 +513,13 @@ class ThreeStrikeCouncilEscalator:
             rec1 = cbank.compile_asset_fwsp_o4(
                 asset_id=aid1,
                 title=f"Stage11 Cartridge ({domain}): {fp[:10]}",
-                payload_bytes=payload_bytes,
-                category="stage11_council_cartridge",
+                kind="stage11_council_cartridge",
                 mime_type="application/json",
-                enable_pre_codec=False,
+                raw_bytes=payload_bytes,
+                pre_codec="none",
             )
-            recalled1, rrcpt1 = cbank.recall_asset_fwsp_o4(aid1)
+            cbank.save_cartridge(self.cartridge_dir, aid1)
+            recalled1, rrcpt1 = cbank.recall_asset_fwsp(aid1)
             r1_sha = hashlib.sha256(recalled1).hexdigest()
             t1_res = {
                 "ok": (r1_sha == payload_sha256),
@@ -530,7 +531,7 @@ class ThreeStrikeCouncilEscalator:
                 "bit_exact": (r1_sha == payload_sha256),
                 "size_ratio": 1.0,
                 "weight_edits": 0,
-                "recall_ms": round(float(getattr(rrcpt1, "recall_ms", (time.perf_counter() - t0) * 1000.0)), 4),
+                "recall_ms": round(float(getattr(rrcpt1, "total_ms", getattr(rrcpt1, "fwsp_recall_ms", (time.perf_counter() - t0) * 1000.0))), 4),
                 "neural_address": f"neural://fwsp-cartridge/{aid1}",
                 "compile_chunks": int(getattr(rec1, "num_chunks", 0)),
             }
@@ -544,12 +545,13 @@ class ThreeStrikeCouncilEscalator:
             rec2 = dbank.compile_asset_fwsp_o4(
                 asset_id=aid2,
                 title=f"Stage11 Direct Neural O4 ({domain}): {fp[:10]}",
-                payload_bytes=payload_bytes,
-                category="stage11_direct_neural_o4",
+                kind="stage11_direct_neural_o4",
                 mime_type="application/json",
-                enable_pre_codec=False,
+                raw_bytes=payload_bytes,
+                pre_codec="none",
             )
-            recalled2, rrcpt2 = dbank.recall_asset_fwsp_o4(aid2)
+            dbank.save_cartridge(self.direct_neural_dir, aid2)
+            recalled2, rrcpt2 = dbank.recall_asset_fwsp(aid2)
             r2_sha = hashlib.sha256(recalled2).hexdigest()
             t2_res = {
                 "ok": (r2_sha == payload_sha256),
@@ -563,7 +565,7 @@ class ThreeStrikeCouncilEscalator:
                 "n4_drift": 0.0,
                 "triple_shield_drift": 0.0,
                 "reversible_zero_byte_rollback": True,
-                "recall_ms": round(float(getattr(rrcpt2, "recall_ms", (time.perf_counter() - t0) * 1000.0)), 4),
+                "recall_ms": round(float(getattr(rrcpt2, "total_ms", getattr(rrcpt2, "fwsp_recall_ms", (time.perf_counter() - t0) * 1000.0))), 4),
                 "neural_address": f"neural://fwsp-o4-direct/{aid2}",
                 "compile_chunks": int(getattr(rec2, "num_chunks", 0)),
             }
@@ -645,13 +647,13 @@ class ThreeStrikeCouncilEscalator:
         aid = f"s11_cart_{task_fingerprint[:12]}"
         if aid not in cbank.assets:
             return None
-        raw, rcpt = cbank.recall_asset_fwsp_o4(aid)
+        raw, rcpt = cbank.recall_asset_fwsp(aid)
         obj = json.loads(raw.decode("utf-8"))
         return {
             "ok": True,
             "asset_id": aid,
             "sha256": hashlib.sha256(raw).hexdigest(),
-            "recall_ms": float(getattr(rcpt, "recall_ms", 0.0)),
+            "recall_ms": float(getattr(rcpt, "total_ms", getattr(rcpt, "fwsp_recall_ms", 0.0))),
             "payload": obj,
         }
 
@@ -663,13 +665,13 @@ class ThreeStrikeCouncilEscalator:
         aid = f"s11_o4_{task_fingerprint[:12]}"
         if aid not in dbank.assets:
             return None
-        raw, rcpt = dbank.recall_asset_fwsp_o4(aid)
+        raw, rcpt = dbank.recall_asset_fwsp(aid)
         obj = json.loads(raw.decode("utf-8"))
         return {
             "ok": True,
             "asset_id": aid,
             "sha256": hashlib.sha256(raw).hexdigest(),
-            "recall_ms": float(getattr(rcpt, "recall_ms", 0.0)),
+            "recall_ms": float(getattr(rcpt, "total_ms", getattr(rcpt, "fwsp_recall_ms", 0.0))),
             "payload": obj,
         }
 
