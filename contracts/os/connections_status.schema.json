@@ -23,6 +23,14 @@
   },
   "allowed_connection_statuses": [
     "Connected",
+    "GPU ready",
+    "Configured",
+    "Unavailable",
+    "Offline",
+    "Loading",
+    "Budget limit",
+    "Disabled",
+    "Chat failed",
     "Read-Only",
     "Not Configured"
   ]

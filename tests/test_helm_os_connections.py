@@ -179,8 +179,11 @@ def test_timed_out_speech_keeps_capacity_until_worker_finishes(worker, monkeypat
         release.set()
 
 
-def test_vault_stream_whole_file_seek_suffix_and_invalid_ranges(worker):
+def test_vault_stream_whole_file_seek_suffix_and_invalid_ranges(worker, monkeypatch):
     client, responses, _ = worker
+    credential = secrets.token_hex(32)
+    monkeypatch.setenv("HELM_OWNER_APPROVAL_TOKEN", credential)
+    client.headers["X-HELM-Owner-Token"] = credential
     data = b"abcdefghijklmnop"
 
     def read_window(payload):
@@ -212,3 +215,25 @@ def test_vault_stream_whole_file_seek_suffix_and_invalid_ranges(worker):
         assert result.headers["content-range"] == "bytes */16"
     responses["vault_stream_s3_range"] = {"ok": False, "http_status": 503, "error": "offline"}
     assert client.get(endpoint, headers={"Range": "bytes=2-3"}).status_code == 502
+
+
+def test_public_demo_media_grant_only_covers_named_test_data(worker, monkeypatch):
+    client, _, calls = worker
+    def checked(self, url, token, payload, **kwargs):
+        calls.append(payload)
+        assert kwargs["owner_authorized"] is True
+        return {"ok": True, "start": 0, "end": 2, "total_bytes": 3, "item_id": payload["item_id"],
+                "mime_type": "video/mp4", "data_b64": base64.b64encode(b"ABC").decode("ascii")}
+    monkeypatch.setattr(option1.Option1AlwaysOnOrchestrator, "_post_json", checked)
+    demo = "/api/fwsp_os/vault/media/vault_s3_movies_videos_helm_nebula_8k_proof_mp4_1155c7f2"
+    for route in (demo + "_copy", "/api/fwsp_os/vault/media/vault_private_photo"):
+        assert client.get(route).status_code == 403
+    assert calls == []
+    assert client.get(demo, headers={"Range": "bytes=0-2"}).content == b"ABC"
+    monkeypatch.setenv("HELM_UNFETTERED_ACCESS", "0")
+    assert client.get(demo).status_code == 403
+    assert len(calls) == 1
+    credential = secrets.token_hex(32)
+    monkeypatch.setenv("HELM_OWNER_APPROVAL_TOKEN", credential)
+    assert client.get(demo + "_copy", headers={"X-HELM-Owner-Token": credential}).content == b"ABC"
+    assert len(calls) == 2

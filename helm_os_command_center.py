@@ -588,7 +588,10 @@ def get_pcba_ccdl_text(topic_id: str) -> Dict[str, Any]:
     }
 
 
-def get_connections_status() -> Dict[str, Any]:
+def get_connections_status(*, chat_health: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Report only observations from the same non-waking health path used by chat.
+    An address, a library and a local checkout are not service checks.
+    """
     contract_audit = HOC.audit_all_contract_fixtures()
     has_boto3 = importlib.util.find_spec("boto3") is not None
     gpu_url = str(os.environ.get("HELM_OPT1_GPU_GATEWAY_URL") or os.environ.get("HELM_OPT1_GPU_URL") or os.environ.get("HELM_GPU_URL") or "").strip()
@@ -600,72 +603,48 @@ def get_connections_status() -> Dict[str, Any]:
     forex_bridge_url = str(os.environ.get("CAS_FOREX_BRIDGE_URL") or "").strip()
     bedrock_key = bool(os.environ.get("AWS_ACCESS_KEY_ID") or os.environ.get("AWS_CONTAINER_CREDENTIALS_RELATIVE_URI"))
 
+    health = chat_health if isinstance(chat_health, dict) else {}
+    state = health.get("gpu_state")
+    states = {
+        "offline": ("Offline", "The worker is stopped."),
+        "warming": ("Loading", "The model is still loading."),
+        "chat_failed": ("Chat failed", "The last reply failed. Try another message to check recovery."),
+        "unavailable": ("Unavailable", "The worker did not confirm readiness."),
+        "spend_cap_reached": ("Budget limit", "The spending limit prevents another reply."),
+        "disabled": ("Disabled", "Live chat is disabled for this session."),
+    }
+    status, detail = states.get(state, ("Configured", "The GPU address is set. Readiness is unverified.")
+                                if gpu_url else ("Not Configured", "No GPU connection configured."))
+    if state == "ready":
+        if health.get("worker_ready") is True and health.get("chat_ready") is True:
+            if health.get("chat_verified") is True:
+                status, detail = "Connected", "The model is loaded and a recent chat request succeeded."
+            else:
+                status, detail = "GPU ready", "The model is loaded. A new chat response has not been verified."
+        else:
+            status, detail = "Unavailable", "The worker returned conflicting readiness information."
+
+    def row(key, label, condition, description, fallback="Read-Only"):
+        return {"id": key, "label": label, "status": "Configured" if condition else fallback,
+                "detail": description, "live_probed": False}
+
     connections = [
-        {
-            "id": "aws_s3",
-            "label": "AWS S3 Neural Vault & Receipts",
-            "status": "Connected" if (s3_bucket and has_boto3) else ("Read-Only" if (xray_dir_ok and waves_dir_ok) else "Not Configured"),
-            "detail": (
-                f"Live S3 bucket configured ({s3_bucket})."
-                if (s3_bucket and has_boto3)
-                else "Serving bundled SHA-256 verified QSS/FWSP/Wave R1-R5b receipts (boto3 intentionally omitted in hardened public container)."
-            ),
-            "live_probed": True,
-        },
-        {
-            "id": "aws_ec2_gpu",
-            "label": "AWS EC2 BF16 GPU (Permanent 24/7 L4)",
-            "status": "Connected" if gpu_url else "Read-Only",
-            "detail": (
-                f"Live GPU proxy endpoint configured ({PERMANENT_GPU_ID}, full-precision BF16)."
-                if gpu_url
-                else f"Permanent GPU {PERMANENT_GPU_ID} managed via AWS control plane; public container runs read-only telemetry."
-            ),
-            "live_probed": True,
-        },
-        {
-            "id": "aws_codebuild",
-            "label": "AWS CodeBuild CI & Lantern 0.11.0 Gate",
-            "status": "Connected" if has_boto3 else "Read-Only",
-            "detail": "Every deploy verified in AWS CodeBuild (pytest + Lantern 0.11.0 0/0/0/0 Grade A + read-only container smoke).",
-            "live_probed": True,
-        },
-        {
-            "id": "github_repo",
-            "label": "GitHub (LittleHenderson/cas-helm-os)",
-            "status": "Connected" if github_head else "Read-Only",
-            "detail": "Tracked canonical GitHub main mirror synced cleanly with deployed container build.",
-            "live_probed": True,
-        },
-        {
-            "id": "blind_vision_judges",
-            "label": "Blind Triple Judges (Nova Pro · Qwen3-VL-235B · Mistral)",
-            "status": "Connected" if (bedrock_key and has_boto3) else "Read-Only",
-            "detail": "Out-of-loop blind grading runs via AWS Bedrock during training/eval waves; verified scores embedded in receipts.",
-            "live_probed": True,
-        },
-        {
-            "id": "headless_chromium",
-            "label": "Headless Chromium Visual Gate",
-            "status": "Connected" if has_playwright else "Not Configured",
-            "detail": (
-                "Playwright Chromium runtime available locally for live app verification."
-                if has_playwright
-                else "Chromium visual gate executes inside AWS L40S/CodeBuild verification workers, not inside slim public web container."
-            ),
-            "live_probed": True,
-        },
-        {
-            "id": "cas_forex_bridge",
-            "label": "CAS Forex / Finance Bridge",
-            "status": "Connected" if forex_bridge_url else "Not Configured",
-            "detail": (
-                f"Forex cockpit bridge configured ({forex_bridge_url})."
-                if forex_bridge_url
-                else "Isolated by design from HELM public runtime; Wave R5 T6_LOGIC_FOREX circuit audit available read-only."
-            ),
-            "live_probed": True,
-        },
+        row("aws_s3", "AWS S3 · Neural Vault", s3_bucket and has_boto3,
+            "Bundled records are available. Live bucket access is unverified."
+            if xray_dir_ok and waves_dir_ok else "Live bucket access is unverified.",
+            "Read-Only" if xray_dir_ok and waves_dir_ok else "Not Configured"),
+        {"id": "aws_ec2_gpu", "label": "HELM · GPU and chat", "status": status, "detail": detail,
+         "live_probed": state in {"ready", "offline", "warming", "chat_failed"} and bool(gpu_url)},
+        row("aws_codebuild", "AWS CodeBuild", has_boto3,
+            "Build reports are separate. This page does not start or verify builds."),
+        row("github_repo", "GitHub · LittleHenderson/cas-helm-os", github_head,
+            "The deployed workspace does not verify its current revision against GitHub."),
+        row("blind_vision_judges", "Visual review models", bedrock_key and has_boto3,
+            "Only historical evaluations are displayed. No judge was contacted."),
+        row("headless_chromium", "Chromium tests", has_playwright,
+            "Browser tests run in the verification environment.", "Not Configured"),
+        row("cas_forex_bridge", "CAS Forex", forex_bridge_url,
+            "This page makes no requests to a trading service.", "Not Configured"),
     ]
 
     return {
