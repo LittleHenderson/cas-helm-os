@@ -33,7 +33,19 @@ def test_live_topic_tracer_ccdl_and_connections_without_torch():
         os.environ["HELM_OPT1_GPU_GATEWAY_URL"] = "https://example-gpu-gateway.invalid"
         st = HCC.get_connections_status()
         gpu_row = next(c for c in st["connections"] if c["id"] == "aws_ec2_gpu")
-        assert gpu_row["status"] == "Connected"
+        assert gpu_row["status"] == "Configured"
+        assert gpu_row["live_probed"] is False
+        for state, ready, verified, label in [
+            ("unavailable", False, False, "Unavailable"),
+            ("offline", False, False, "Offline"), ("warming", False, False, "Loading"),
+            ("ready", False, True, "Unavailable"), ("ready", True, False, "GPU ready"),
+            ("ready", True, True, "Connected"), ("chat_failed", True, True, "Chat failed"),
+            ("spend_cap_reached", True, True, "Budget limit"),
+        ]:
+            board = HCC.get_connections_status(chat_health={"gpu_state": state, "worker_ready": ready,
+                "chat_ready": ready, "chat_verified": verified})
+            assert next(c for c in board["connections"] if c["id"] == "aws_ec2_gpu")["status"] == label
+            assert all(not r["live_probed"] for r in board["connections"] if r["id"] != "aws_ec2_gpu")
     finally:
         if old_val is None:
             os.environ.pop("HELM_OPT1_GPU_GATEWAY_URL", None)
