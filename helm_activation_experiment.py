@@ -153,11 +153,12 @@ def run_paired_experiment(model, tokenizer, plan, progress=None):
     and all other heads in the selected layer stay in the record as controls.
     """
     _enabled()
-    import torch
-    from helm_live_topic_circuit_tracer import _layout, _revision
     _check(set(plan) == {"discovery", "exam"} and plan["discovery"] and plan["exam"], "Split missing.")
     prompts = [text for split in plan.values() for pair in split for text, _ in pair]
     _check(len(set(prompts)) == len(prompts), "Duplicate across splits.")
+    # Reject malformed plans on the web tier before any optional GPU imports.
+    import torch
+    from helm_live_topic_circuit_tracer import _layout, _revision
     modules, layout = _layout(model)
     stamp = _revision(model, tokenizer)
     _check(all(p.device.type == "cuda" and p.dtype == torch.bfloat16 for p in model.parameters()),
