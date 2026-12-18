@@ -11,10 +11,13 @@
     };
     const _STRICT_SRCDOC_CSP = "default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none';";
     const _pendingSandboxLoads = new Map();
+    const _stageBoots = new WeakMap();
     window.addEventListener("message", (ev) => {
       const d = ev && ev.data;
       if (!d || typeof d !== "object") return;
       if (d.type === "helm-sandbox-rendered" && typeof d.b === "string") {
+        if (ev.source !== frame?.contentWindow || _stageBoots.get(frame) !== d.b) return;
+        _stageBoots.delete(frame);
         window.__helmLastSandboxRender = {
           b: d.b,
           ok: Boolean(d.ok),
@@ -22,12 +25,16 @@
           error: String(d.error || ""),
           ts: Date.now(),
         };
-        if (stage) stage.dataset.sandboxState = d.ok ? "ready" : "error";
+        if (stage) stage.dataset.sandboxState = d.ok === true ? "ready" : "error";
+        if (d.ok !== true && stage?.classList.contains("open")) {
+          hudProof.textContent = "App startup failed · Return to the shelf and retry";
+          hudProof.setAttribute("role", "alert");
+        }
         return;
       }
       if (d.type !== "helm-sandbox-ready" || typeof d.b !== "string") return;
       const entry = _pendingSandboxLoads.get(d.b);
-      if (!entry || !entry.frame || ev.source !== entry.frame.contentWindow) return;
+      if (!entry || !entry.frame || ev.source !== entry.frame.contentWindow || _stageBoots.get(entry.frame) !== d.b) return;
       _pendingSandboxLoads.delete(d.b);
       try {
         entry.frame.contentWindow.postMessage({ type: "helm-sandbox-load", b: d.b, html: entry.html }, "*");
@@ -82,7 +89,7 @@
         sha256_match: null,
         teacher_model: String(opts.teacher_model || ""),
       };
-      window.__helmLastFwspBypassProof = bypassProof;
+      if (targetFrame === frame) window.__helmLastFwspBypassProof = bypassProof;
       if (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === "function") {
         window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(htmlBeforeCsp)).then((buf) => {
           const hex = Array.from(new Uint8Array(buf), (x) => x.toString(16).padStart(2, "0")).join("");
@@ -90,7 +97,10 @@
           if (recalledSha) bypassProof.sha256_match = (hex === recalledSha);
         }).catch(() => {});
       }
+      const previous = _stageBoots.get(targetFrame);
+      if (previous) _pendingSandboxLoads.delete(previous);
       const b = _newSandboxBootToken();
+      _stageBoots.set(targetFrame, b);
       if (_pendingSandboxLoads.size > 16) {
         const firstKey = _pendingSandboxLoads.keys().next().value;
         if (firstKey) _pendingSandboxLoads.delete(firstKey);
@@ -3173,7 +3183,14 @@
     }
 
     // Host evidence only. Worker snapshots, launch events and app text cannot assert a runtime.
+    const teacherNames = new Map([["us.moonshotai.kimi-k3.1", "Kimi K3.1"], ["us.amazon.ergo-1.0", "Amazon Ergo 1.0"]]);
     function appCreditText(credit) {
+      const teacher = teacherNames.get(credit?.teacher_model);
+      if (teacher && credit.original_author_claim === teacher && credit.served_version_author === teacher &&
+          /^[a-f0-9]{64}$/.test(credit.source_sha256)) {
+        return ["Recorded source · " + teacher + " via AWS Bedrock", "Saved example · HELM retrieved the source",
+          "No independent HELM authorship claim", "Source SHA-256 · " + credit.source_sha256].join("\n");
+      }
       const original = ["HELM (unverified)", "Higher Self (unverified)", "Senior Council (unverified)"].includes(credit?.original_author_claim)
         ? credit.original_author_claim : "Unverified";
       const served = credit?.served_version_author === "Astra / OS Engineering" ? credit.served_version_author : "Unverified";
@@ -3246,6 +3263,8 @@
       const sourceCredit = appCreditText(credit || (["os_lantern","helm4b_scifi_station_fps_playable","living_vault_explorer"].includes(stableId) ? shelfCredit(stableId) : null));
       clearMediaStage();
       stage.dataset.sandboxState = "mounting";
+      hudProof.removeAttribute("role");
+      hudTimer.textContent = "";
       const cap = _rotateStageCapability(trustedRole || "untrusted_generated");
       lastLiveGeneratedTitle = String(title || "HELM 4B Live Visual App");
       lastLiveGeneratedHtml = String(htmlStr || "");
@@ -3259,7 +3278,9 @@
         hcb.onclick = () => {
           v5eTitle.textContent = "Original source · " + lastLiveGeneratedTitle;
           v5eModal.dataset.modalKind = "source";
-          v5eSub.textContent = "Original app source before the workspace applies its display and control updates.";
+          v5eSub.textContent = stageOpts?.source_checked
+            ? "Stored teacher source checked against the original receipt before browser safety rules were applied."
+            : "Original app source before the workspace applies its display and control updates.";
           while (v5eBody.firstChild) v5eBody.removeChild(v5eBody.firstChild);
           const pre = document.createElement("pre");
           pre.style.cssText = "margin:0;padding:10px;border-radius:10px;background:#020617;border:1px solid #1e293b;color:#7dd3fc;font-size:11px;white-space:pre-wrap;word-break:break-word;max-height:58vh;overflow:auto";
@@ -3282,9 +3303,12 @@
       _loadIntoIsolatedSandbox(frame, stageDoc, stableId, stageOpts);
       const _rawFwsp = Boolean((stageOpts && stageOpts.render_raw_fwsp_verified) || /^fwsp_opt1_/.test(String(stableId || "")));
       if (_rawFwsp) {
-        const tModel = (stageOpts && stageOpts.teacher_model) ? (" · " + String(stageOpts.teacher_model)) : "";
-        const rMs = (stageOpts && stageOpts.recall_ms != null) ? (" · " + String(stageOpts.recall_ms) + " ms") : "";
-        hudProof.textContent = lastLiveGeneratedTitle + tModel + " · FWSP 1.0x Bit-Exact" + rMs;
+        const teacher = teacherNames.get(stageOpts?.teacher_model);
+        if (stageOpts?.source_checked && Number.isFinite(stageOpts.recall_ms)) {
+          hudTimer.textContent = String(stageOpts.recall_ms) + " ms";
+        }
+        hudProof.textContent = [lastLiveGeneratedTitle, teacher,
+          stageOpts?.source_checked ? "Stored source matched" : "Source unverified"].filter(Boolean).join(" · ");
       } else if (window.HelmApps?.suite(stableId)) {
         hudProof.textContent = lastLiveGeneratedTitle.replace(/^HELM /, "").replace(/ \(HELM Run #[^)]+\)/,"") +
           (/fractal_odyssey/.test(stableId) ? " · " + stableId.slice(-8) : "");
@@ -7283,11 +7307,27 @@
         try {
           const d = await panelJson("/api/fwsp_os/spinup/" + encodeURIComponent(item.asset_id));
           const fwspOpts = {
-            render_raw_fwsp_verified: Boolean(d.render_raw_fwsp_verified || item.render_raw_fwsp_verified),
-            recalled_fwsp_sha256: String((d.receipt && d.receipt.recalled_sha256) || d.recalled_fwsp_sha256 || item.recalled_fwsp_sha256 || ""),
-            teacher_model: String(d.teacher_model || item.teacher_model || ""),
-            recall_ms: (d.receipt && d.receipt.recall_ms != null) ? d.receipt.recall_ms : null,
+            render_raw_fwsp_verified: d.render_raw_fwsp_verified === true,
+            recalled_fwsp_sha256: String(d.receipt?.recalled_sha256 || d.recalled_fwsp_sha256 || ""),
+            teacher_model: String(d.teacher_model || ""),
+            recall_ms: d.receipt?.fwsp_recall_ms ?? null,
           };
+          if (fwspOpts.render_raw_fwsp_verified || item.render_raw_fwsp_verified || /^fwsp_opt1_/.test(item.asset_id)) {
+            const recorded = item.app_credit?.source_sha256;
+            if (!fwspOpts.render_raw_fwsp_verified || !window.crypto?.subtle ||
+                !/^[0-9a-f]{64}$/.test(recorded) || d.expected_sha256 !== recorded ||
+                !teacherNames.has(d.teacher_model) || item.app_credit?.teacher_model !== d.teacher_model ||
+                d.sha256_match !== true || d.receipt?.bit_exact_match !== true ||
+                d.receipt?.valve_passed !== true || d.receipt.asset_id !== item.asset_id ||
+                fwspOpts.recalled_fwsp_sha256 !== recorded || typeof d.html !== "string") {
+              throw new Error("The teacher source could not be verified. Launch stopped.");
+            }
+            const bytes = new TextEncoder().encode(d.html);
+            const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+            const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+            if (hex !== recorded) throw new Error("The source changed. Launch stopped.");
+            fwspOpts.source_checked = true;
+          }
           if (d.html) openLiveGeneratedAppOnStage(title, String(d.html), "untrusted_generated", null, item.asset_id, item.app_credit, fwspOpts);
           else if (d.stream_url) openMediaStreamStage(title, item.kind || "video", String(d.stream_url), item.subtitle || "");
           else throw new Error("App content missing");
@@ -7477,6 +7517,7 @@
           { key: "helm_runtime", label: "Runtime skills (" + String(provCounts.helm_runtime || 0) + ")", accent: "#14b8a6" },
           { key: "council_design", label: "Council Design (" + String(provCounts.council_design || 0) + ")", accent: "#8b5cf6" },
           { key: "os_engineered", label: "OS engineers (" + String(provCounts.os_engineered || 0) + ")", accent: "#64748b" },
+          { key: "unverified", label: "Unverified (" + String(provCounts.unverified || 0) + ")", accent: "#f2c58b" },
         ];
         provDefs.forEach((pd) => {
           const isAct = _shelfActiveProv === pd.key;
@@ -7571,6 +7612,7 @@
         const action = item.launch_type === "vault_file" ? "Download" : "Open";
         const launch = _mkOsEl("button", "shelf-nav-btn", action);
         launch.type = "button";
+        launch.dataset.shelfAction = "open";
         launch.setAttribute("aria-label", action + " " + titleEl.textContent);
         launch.onclick = (ev) => {
           ev.stopPropagation();
@@ -7583,9 +7625,17 @@
           : (_xrayKind === "qss" ? String(item.capsule_id || String(item.id || "").replace(/^qs:/, "")) : "")
         );
         if (_xrayKind && _xrayId && window.HelmNeuronXray) {
-          const xBtn = _mkOsEl("button", "shelf-nav-btn", "Inspect Neurons");
+          const xBtn = _mkOsEl("button", "shelf-nav-btn shelf-inspect", "");
           xBtn.type = "button";
-          xBtn.style.cssText = "background:rgba(56,189,248,.16);color:#bae6fd;border:1px solid rgba(56,189,248,.42);";
+          xBtn.dataset.shelfAction = "inspect";
+          xBtn.title = "Inspect neurons before and after";
+          const scan = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          scan.setAttribute("viewBox", "0 0 24 24");
+          scan.setAttribute("aria-hidden", "true");
+          const symbol = document.createElementNS(scan.namespaceURI, "path");
+          symbol.setAttribute("d", "M3 8V4h4m10 0h4v4m0 8v4h-4M7 20H3v-4M2 12h5l3-5 4 10 3-5h5");
+          scan.append(symbol);
+          xBtn.append(scan, _mkOsEl("span", "", "Inspect"));
           xBtn.setAttribute("aria-label", "Inspect Neurons Before/After for " + titleEl.textContent);
           xBtn.onclick = (ev) => {
             ev.stopPropagation();
@@ -7596,6 +7646,7 @@
         }
         card.append(top, provWrap, titleEl, subEl, foot);
         window.HelmApps?.decorate(card, item, catLabel);
+        if (titleEl.textContent.length > 26) card.dataset.longTitle = "true";
         const details = item.app_credit ? appCreditText(item.app_credit) : [pLabel, pNote || item.subtitle].filter(Boolean).join(" · ");
         card.title = [item.title, item.subtitle, details].filter(Boolean).join("\n");
         if (item.app_credit) launch.setAttribute("aria-description", details);

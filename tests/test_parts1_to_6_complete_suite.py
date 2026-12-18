@@ -178,7 +178,7 @@ def test_part6_universal_vault_classification_and_zero_innerhtml_ui() -> None:
     srv_src = (ROOT / "helm_ui" / "server.py").read_text(encoding="utf-8")
 
     assert 'id="cmdImgFile" type="file" accept="*/*" multiple' in html_src
-    assert "helm_os.js?v=20261214b" in html_src
+    assert '<script src="/static/helm_os.js?v=20261218a"></script>' in html_src
     assert re.findall(r"\.(?:innerHTML|outerHTML)\s*=", js_src) == []
     assert "_uploadSingleFileToHelmVault" in js_src
     assert "Active BF16 LoRA Hook:" in js_src

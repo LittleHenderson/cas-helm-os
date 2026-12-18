@@ -21,6 +21,12 @@
     pcbaTopic: 'T1_APP_STUDIO_CLEAN',
     liveTraceTopic: null,
     liveTracePrompt: '',
+    traceRequest: null,
+    currentReading: null,
+    pinnedReading: null,
+    refreshId: 0,
+    topicRequest: 0,
+    unavailable: [],
     liveTraceStatus: '',
     liveTraceBusy: false,
     ccdlCache: {},
@@ -28,7 +34,7 @@
     connections: null,
     memoryProv: null,
     showMemHistory: true,
-    selectedPcbaNote: 'Click any CJT transistor, CSB fuse, 40-cell CMB capacitor, or blueprint node to inspect its verified measurement.',
+    selectedPcbaNote: 'Choose a mark on the board to inspect the recorded value.',
   };
 
   function el(tag, cls, text) {
@@ -54,9 +60,9 @@
 
   function toneForTag(tag) {
     const u = String(tag || '').toUpperCase();
-    if (u.indexOf('VALIDATED') >= 0 || u === 'CONNECTED' || u === 'APPROVED' || u === 'VERIFIED_FACT') return 'ok';
-    if (u.indexOf('REAL') >= 0 || u === 'LICENSED' || u === 'READ-ONLY') return 'real';
-    if (u.indexOf('NOT') >= 0 || u.indexOf('WITHDRAWN') >= 0 || u === 'TRIPPED') return 'bad';
+    if (u === 'VALIDATED' || u === 'CONNECTED' || u === 'APPROVED' || u === 'VERIFIED_FACT') return 'ok';
+    if (['REAL','LICENSED','GPU READY','READ-ONLY'].includes(u)) return 'real';
+    if (['NOT LICENSED','NOT_LICENSED','WITHDRAWN','TRIPPED','OFFLINE','CHAT FAILED','FAILED','UNAVAILABLE'].includes(u)) return 'bad';
     return 'grey';
   }
 
@@ -75,10 +81,11 @@
   }
 
   async function fetchJson(url, opts) {
-    const res = await fetch(url, Object.assign({ headers: { Accept: 'application/json' } }, opts || {}));
+    const res = await fetch(url, Object.assign({ headers: { Accept: 'application/json' },
+      cache: 'no-store', signal: AbortSignal.timeout(24000) }, opts || {}));
     const data = await res.json();
-    if (!res.ok && (!data || typeof data !== 'object')) {
-      throw new Error('HTTP ' + res.status + ' on ' + url);
+    if (!res.ok || !data || data.ok === false) {
+      throw new Error(data?.error || ('HTTP ' + res.status));
     }
     return data;
   }
@@ -97,8 +104,8 @@
     const topbar = el('div', 'hcc-topbar');
     const brand = el('div', 'hcc-brand');
     const bText = el('div');
-    bText.appendChild(el('div', 'hcc-brand-title', 'HELM OS Command Center \u00b7 Living BF16 Brain & CAS PCBA Lab'));
-    bText.appendChild(el('div', 'hcc-brand-sub', 'One live brain-and-system graph powering 4 views \u00b7 Zero prompt handcuffs \u00b7 Honest 2026-08-21 Colour Scale'));
+    bText.appendChild(el('div', 'hcc-brand-title', 'HELM OS · Command center'));
+    bText.appendChild(el('div', 'hcc-brand-sub', 'Inspect model activity, stored skills and service health'));
     brand.appendChild(bText);
 
     const actions = el('div', 'hcc-topbar-actions');
@@ -107,8 +114,8 @@
     btnXray.id = 'hccOpenXrayBtn';
     btnXray.addEventListener('click', function () {
       closeShell();
-      if (window.HELMNeuronXRay && typeof window.HELMNeuronXRay.openModal === 'function') {
-        window.HELMNeuronXRay.openModal();
+      if (typeof window.HelmNeuronXray?.openModal === 'function') {
+        window.HelmNeuronXray.openModal();
       } else {
         const org = document.getElementById('osOrgansPill');
         if (org) org.click();
@@ -123,7 +130,7 @@
       if (shelf) shelf.click();
     });
 
-    const btnRefresh = el('button', 'hcc-btn', 'Refresh Live');
+    const btnRefresh = el('button', 'hcc-btn', 'Refresh');
     btnRefresh.type = 'button';
     btnRefresh.addEventListener('click', function () {
       loadAllAndRender(true);
@@ -158,7 +165,7 @@
       if (ev.target === shell) closeShell();
     });
     document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && state.open) closeShell();
+      if (ev.key === 'Escape' && state.open && !document.querySelector('#v5eModal.open')) closeShell();
     });
 
     return shell;
@@ -169,12 +176,12 @@
     if (!bar) return;
     clear(bar);
     const rooms = [
-      { id: 'home', label: '1. Command Home' },
-      { id: 'brain_pcba', label: '2. Brain Atlas & Live CAS PCBA' },
-      { id: 'cartridges_lab', label: '3. Cartridges, Skills & CAS Lab' },
-      { id: 'blueprint', label: '4. Self-Drawing Blueprint' },
-      { id: 'compute_spend', label: '5. AWS Cost, 0/0/0 & Meta-Valve' },
-      { id: 'connections', label: '6. Connections, Contracts & Forex' },
+      { id: 'home', label: 'Overview' },
+      { id: 'brain_pcba', label: 'Inside the model' },
+      { id: 'cartridges_lab', label: 'Skills & lab' },
+      { id: 'blueprint', label: 'System map' },
+      { id: 'compute_spend', label: 'Costs & decisions' },
+      { id: 'connections', label: 'Connections' },
     ];
     rooms.forEach(function (r) {
       const b = el('button', 'hcc-room-tab' + (state.room === r.id ? ' active' : ''), r.label);
@@ -185,7 +192,8 @@
       b.addEventListener('click', function () {
         state.room = r.id;
         renderRoomsBar();
-        renderActiveRoom();
+        if (state.room === 'connections') loadAllAndRender(false);
+        else renderActiveRoom();
       });
       bar.appendChild(b);
     });
@@ -211,30 +219,17 @@
       topGrid.appendChild(c);
     }
 
-    addPulse(
-      'Active Neural Brain',
-      bs.model_id + ' ' + bs.precision,
-      'Permanent GPU ' + bs.permanent_gpu_id + ' · 5_MIND Locked · Zero CPU Quantization',
-      'REAL'
-    );
-    addPulse(
-      'Verified Neuron X-Rays',
-      String(bs.qss_verified_count) + ' QSS · ' + String(bs.fwsp_verified_count) + ' FWSP',
-      'Full before/after BF16 weight receipts & 100.000000% bit-exact FWSP O4 vaults',
-      'VALIDATED'
-    );
-    addPulse(
-      'Solo 8B Blind Vision Peaks',
-      '94.5 Seen · 94.5 Unseen',
-      'Arm B v6.7 (5/12 Alive, 37.12 Unseen Mean, 0/16 echoes, 0/12 JS errors): HexaPulse 94.5 · Hex Tactics 94.5 · Ridge Raymarch 94.25',
-      'VALIDATED'
-    );
-    addPulse(
-      'AWS Cleanup & Contracts',
-      home.zero_residue_0_0_0 ? '0/0/0 ($0.00/mo)' : 'CHECK AUDIT',
-      'Machine-checked OS & Brain contracts: ' + (home.contracts_verified ? '5/5 Verified' : 'Needs Review'),
-      home.zero_residue_0_0_0 && home.contracts_verified ? 'VALIDATED' : 'GREY'
-    );
+    addPulse('Model on record',
+      [bs.model_id, bs.precision].filter(Boolean).join(' ') || 'Unknown',
+      'See Connections for the last service check.', 'GREY');
+    addPulse('Recorded operations',
+      String(bs.qss_verified_count ?? '—') + ' QSS · ' + String(bs.fwsp_verified_count ?? '—') + ' FWSP',
+      'A stored file or a weight change alone cannot prove a learned skill.', 'GREY');
+    addPulse('Independent performance','Separate exam required',
+      'An old high score cannot establish what the current model can do.', 'GREY');
+    addPulse('Infrastructure records',
+      home.zero_residue_0_0_0 ? 'Prior cleanup recorded' : 'Review needed',
+      'Historical records only. Current AWS charges require a separate check.', 'GREY');
     body.appendChild(topGrid);
 
     // Upgrade 1: Native Evidence -> Claim -> Fact Provenance Memory Ledger
@@ -292,8 +287,11 @@
     const RIGHT_PAD = 28;
     const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Live CAS PCBA Reverse-Schematic' });
 
+    const floors = Math.max(1, Number(topic.n_layers) || (topic.cas_resistors_per_floor || []).length || 36);
+    const maxFloor = floors - 1;
     function xForFloor(li) {
-      return LEFT_GUTTER + (Math.max(0, Math.min(35, Number(li) || 0)) / 35) * (W - LEFT_GUTTER - RIGHT_PAD);
+      const fraction = maxFloor ? Math.max(0, Math.min(maxFloor, Number(li))) / maxFloor : 0.5;
+      return LEFT_GUTTER + fraction * (W - LEFT_GUTTER - RIGHT_PAD);
     }
 
     // Background PCB grid lines (strictly inside board region right of gutter)
@@ -304,8 +302,9 @@
       svg.appendChild(svgEl('line', { x1: LEFT_GUTTER - 8, y1: y, x2: W - RIGHT_PAD + 8, y2: y, stroke: 'rgba(56,189,248,0.06)', 'stroke-width': 1 }));
     }
 
-    // Floor axis ticks L0..L35
-    for (let f = 0; f <= 35; f += 5) {
+    const floorTicks = new Set([0,maxFloor]);
+    for (let f=0; f<maxFloor; f+=Math.max(1,Math.ceil(maxFloor/8))) floorTicks.add(f);
+    for (const f of floorTicks) {
       const fx = xForFloor(f);
       const t = svgEl('text', { x: fx, y: H - 8, fill: '#7aa2cc', 'font-size': 10, 'text-anchor': 'middle' });
       t.textContent = 'L' + f;
@@ -432,9 +431,9 @@
       path.style.cursor = 'pointer';
       path.addEventListener('click', function () {
         inspectorEl.textContent =
-          'COPPER TRACE L' + tr.src_floor + ' \u2192 L' + tr.dst_floor +
-          ' | copper_weight=' + tr.copper_weight +
-          ' | empirical_corr=' + tr.empirical_corr +
+          (topic.live_traced ? 'Candidate similarity L' : 'Saved link L') + tr.src_floor + ' → L' + tr.dst_floor +
+          ' | display weight=' + tr.copper_weight +
+          (topic.live_traced ? ' | cosine=' : ' | empirical_corr=') + tr.empirical_corr +
           ' | Tag: ' + colourLabel(tr.proof_tag);
       });
       svg.appendChild(path);
@@ -446,7 +445,9 @@
     fuseKeys.forEach(function (fk, idx) {
       const fv = fuses[fk] || {};
       const tripped = Boolean(fv.tripped);
-      const labelText = fk.replace('CSB_', '') + ' (z=' + fv.charge_z + (tripped ? ' TRIPPED' : ' ARMED') + ')';
+      const labelText = topic.live_traced ? fk.replace('CSB_', '').replace('_FUSE','').replaceAll('_',' ') +
+        (tripped ? ' · above threshold' : ' · below threshold') :
+        fk.replace('CSB_', '') + ' (z=' + fv.charge_z + (tripped ? ' TRIPPED' : ' ARMED') + ')';
       const boxW = Math.max(304, Math.ceil(labelText.length * 7.6) + 44);
       const boxH = 36;
       const spanW = W - LEFT_GUTTER - RIGHT_PAD;
@@ -461,8 +462,9 @@
       rect.style.cursor = 'pointer';
       rect.addEventListener('click', function () {
         inspectorEl.textContent =
-          'CSB SAFETY FUSE ' + fk + ' | charge_z=' + fv.charge_z +
-          ' | tripped=' + String(tripped) + ' | Tag: ' + colourLabel(fv.proof_tag);
+            fk + ' | z=' + fv.charge_z +
+            (topic.live_traced ? ' · Indicator only. No safety action was tested.' : ' | tripped=' + String(tripped)) +
+            ' | ' + colourLabel(fv.proof_tag);
       });
       const txt = svgEl('text', {
         x: cx.toFixed(1), y: cy, fill: tripped ? '#fecaca' : '#a7f3d0',
@@ -483,7 +485,7 @@
       });
       pad.style.cursor = 'pointer';
       pad.addEventListener('click', function () {
-        inspectorEl.textContent = 'COPPER BUS VIA PAD (Floor L' + fl + ' Residual Source Tap) | Connects floor signal directly into downstream copper traces.';
+        inspectorEl.textContent = 'Layer ' + fl + ' · Start of a displayed association.';
       });
       svg.appendChild(pad);
     });
@@ -495,7 +497,7 @@
       });
       pad.style.cursor = 'pointer';
       pad.addEventListener('click', function () {
-        inspectorEl.textContent = 'COPPER BUS VIA PAD (Floor L' + fl + ' Residual Destination Tap) | Receives upstream copper trace into floor L' + fl + '.';
+        inspectorEl.textContent = 'Layer ' + fl + ' · End of a displayed association.';
       });
       svg.appendChild(pad);
     });
@@ -546,93 +548,231 @@
       rect.addEventListener('click', function () {
         inspectorEl.textContent =
           'CAS RESISTOR ' + res.id + ' (Floor L' + res.layer + ', Neuron #' + res.neuron + ')' +
-          ' | inhibitory z=' + res.z_score + ' | Tag: ' + colourLabel(res.proof_tag);
+          ' | lowest z=' + res.z_score + ' | ' + colourLabel(res.proof_tag);
       });
       svg.appendChild(rect);
     });
 
+    svg.querySelectorAll('[style*="cursor: pointer"]').forEach(function(mark,i){
+      mark.setAttribute('tabindex','0');
+      mark.setAttribute('role','button');
+      mark.setAttribute('aria-label','Inspect ' + mark.localName + ' ' + (i+1));
+      mark.addEventListener('keydown',function(event){
+        if (event.key==='Enter' || event.key===' ') {
+          event.preventDefault();
+          mark.dispatchEvent(new MouseEvent('click'));
+        }
+      });
+    });
     return svg;
   }
 
+  function clearLiveObservation() {
+    if (state.traceRequest) state.traceRequest.abort();
+    state.traceRequest = null;
+    state.liveTraceBusy = false;
+    state.liveTraceTopic = state.currentReading = state.pinnedReading = null;
+    state.liveTraceStatus = state.liveTracePrompt = '';
+    state.selectedPcbaNote = 'Choose a mark on the board to inspect the recorded value.';
+  }
+
+  function addObservation(card, reading) {
+    const t = reading.topic, e = reading.evidence;
+    const base = state.pinnedReading;
+    const profile = t.measurement;
+    const hasBinding = Boolean(profile && profile.basis_sha256);
+    const same = base && base.evidence.model === e.model && base.evidence.signal === e.signal &&
+      base.evidence.layers === e.layers && (base.topic.measurement?.basis_sha256 === profile?.basis_sha256);
+    const prior = same && base !== reading ? base : null;
+    const summary = el('div', 'hcc-reading');
+    const tools = el('div', 'hcc-reading-head');
+    const name = el('div');
+    name.append(el('div', 'hcc-kicker', 'Measured response'), el('h3', '',e.model));
+    tools.append(name);
+    if (reading.comparison_enabled) {
+      const pin = el('button','hcc-btn',base ? 'Clear reference' : 'Pin for comparison');
+      pin.type = 'button';
+      pin.addEventListener('click', function () {
+        state.pinnedReading = base ? null : reading;
+        renderActiveRoom();
+      });
+      tools.append(pin);
+    }
+    const save = el('button','hcc-btn','Save evidence');
+    save.title = 'Save this measurement and its input on this device';
+    save.type = 'button';
+    save.addEventListener('click',function () {
+      const a = el('a'), blob = new Blob([JSON.stringify(reading,null,2)],{type:'application/json'});
+      const href = URL.createObjectURL(blob);
+      a.href = href;
+      a.download = 'helm-' + t.topic_id + '.json';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(href); }, 2000);
+    });
+    tools.append(save);
+    summary.append(tools);
+    const stats = el('div','hcc-reading-stats');
+    [[e.layers,'Layers'],[e.heads,'Heads per layer'],[t.trace_elapsed_ms + ' ms','Observation'],
+      [profile ? profile.tokens[0] : 'Unknown','Tokens measured']].forEach(function (entry){
+        const item = el('div');
+        item.append(el('strong','',String(entry[0])),el('span','',entry[1]));
+        stats.append(item);
+      });
+    summary.append(stats);
+    const label = el('div','hcc-row-actions');
+    const field = profile ? 'ffn_mean_abs' : 'z_score';
+    function series(record) {
+      const rows = record.topic.measurement?.layer_profile || record.topic.cas_resistors_per_floor;
+      return rows.slice().sort((a,b)=>a.layer-b.layer).map(r=>r[field]);
+    }
+    const active = series(reading), baseline = prior ? series(prior) : [];
+    const all = active.concat(baseline), lo = Math.min(0,...all), hi = Math.max(0,...all);
+    const span = hi-lo || 1;
+    label.append(el('strong','',profile ? 'Average activity by layer' : 'Lowest relative gate response by layer'));
+    const scroll = el('div','hcc-series-scroll');
+    const graph = el('div','hcc-series');
+    const info = el('div','hcc-series-info');
+    info.setAttribute('aria-live','polite');
+    const prompt = el('div','hcc-prompt','Current · '+t.prompt);
+    summary.append(label,prompt);
+    if (prior) summary.append(el('div','hcc-prompt base','Reference · '+prior.topic.prompt));
+    if (base && !same) summary.append(el('div','hcc-limit','Different model or reference set. Clear the pinned measurement to start a new comparison.'));
+    if (base === reading) summary.append(el('div','hcc-limit','Reference pinned. Enter a different input above and measure again.'));
+    if (prior && !hasBinding) summary.append(el('div','hcc-limit','These observations have no reference fingerprint. Compare their shapes only.'));
+    function addBar(parent, value, css) {
+      const bar = el('span',css);
+      bar.style.height = (Math.abs(value)/span*100)+'%';
+      bar.style.bottom = ((Math.min(0,value)-lo)/span*100)+'%';
+      parent.append(bar);
+    }
+    function describe(i){
+      return 'Layer '+i+' · '+active[i]+(prior?'   /   Reference '+baseline[i]:'');
+    }
+    const inspect = i => {
+      const row=profile?.layer_profile[i];
+      info.textContent = describe(i) + (row ? '   /   Attention '+ row.attention_mean_rms : '');
+      for (const node of graph.children) node.setAttribute('aria-pressed',String(node.dataset.layer === String(i)));
+    };
+    active.forEach(function (value,i){
+      const cell = el('button','hcc-series-bar');
+      cell.type='button';
+      cell.dataset.layer=String(i);
+      cell.title=describe(i);
+      cell.setAttribute('aria-label',cell.title);
+      addBar(cell,value,'active');
+      if(prior)addBar(cell,baseline[i],'reference');
+      cell.addEventListener('click',()=>inspect(i));
+      cell.addEventListener('focus',()=>inspect(i));
+      cell.addEventListener('pointerenter',()=>inspect(i));
+      cell.addEventListener('keydown',function (event) {
+        if (event.key!=='ArrowLeft' && event.key!=='ArrowRight') return;
+        event.preventDefault();
+        graph.children[(i+active.length+(event.key==='ArrowRight'?1:-1))%active.length].focus();
+      });
+      graph.append(cell);
+    });
+    inspect(0);
+    scroll.append(graph);
+    summary.append(scroll,info);
+    const caveat = el('div','hcc-limit', profile ?
+      'These are measured responses to the input. A line indicates similarity. No experiment here tests cause, safety or a new skill.' :
+      'The original worker recorded gate signals. It did not record the token count, so full input coverage is unknown. Similarity alone cannot show cause or safety.');
+    summary.append(caveat);
+    const more=el('details','hcc-reading-proof');
+    more.append(el('summary','','Source and limits'));
+    [
+      'Worker report · ' + e.precision + ' · ' + e.observed_at,
+      'Input fingerprint · ' + e.prompt_sha256,
+      'Original record fingerprint · ' + e.worker_topic_sha256,
+      'Reference fingerprint · ' + (profile?.basis_sha256 || 'Unavailable'),
+      'Excluded links · ' + e.omitted_links,
+      'The worker reports zero edits. There was no independent before and after weight check in this request.',
+    ].forEach(line=>more.append(el('p','',line)));
+    summary.append(more);
+    card.append(summary);
+  }
+
   function renderBrainAndPcba(body) {
-    const pcba = state.pcba;
-    if (!pcba || !pcba.ok) {
-      body.appendChild(el('div', 'hcc-card', 'Wave R5 PCBA Schematic receipt is loading or unavailable.'));
-      return;
-    }
-    const isLiveView = Boolean(state.liveTraceTopic);
+    const pcba = state.pcba || {};
+    const isLiveView = Boolean(state.currentReading && state.liveTraceTopic);
     const topic = isLiveView ? state.liveTraceTopic : (pcba.active_topic || {});
-    const gate = pcba.gate_r5 || {};
-    const cob = pcba.test2_cob_loop_detection || {};
-    const lac = pcba.test3_cmb_lacunarity_vs_chromium || {};
-    const r5b = pcba.wave_r5b_mit_loop_scalpel || {};
-
-    // Top topic picker & 3 honest Wave R5 proof badges
-    const headCard = el('div', 'hcc-card');
-    const hTitle = el('div', 'hcc-card-title', 'Wave R5 Live CAS PCBA Reverse-Schematic (Strictly Read-Only \u00b7 0 Permanent Weight Edits)');
-    hTitle.appendChild(mkBadge('Test 1 Copper 6/6 p=0.000999', 'ok'));
-    hTitle.appendChild(mkBadge('Test 2 COB AUROC=' + String(cob.auroc), 'ok'));
-    hTitle.appendChild(mkBadge('Test 3 Lacunarity rho=' + String(lac.spearman_rho) + ' (GREY)', 'grey'));
-    if (r5b.available && r5b.gate_r5b && r5b.gate_r5b.passed) {
-      hTitle.appendChild(mkBadge('Wave R5b Scalpel -' + String(r5b.gate_r5b.css_var_reduction_pct) + '% CSS Vars', 'ok'));
-    }
-    const r6v3 = pcba.wave_r6_v3_unity_eye || {};
-    if (r6v3.available && r6v3.both_gates_validated) {
-      hTitle.appendChild(mkBadge('Wave R6 v3 Eye AUROC=' + String(r6v3.auroc_fractal_v3) + ' · P3=' + String(r6v3.auroc_alive_p3_fractal_v3) + ' · ' + String(r6v3.mean_glance_ms) + 'ms', 'ok'));
-    }
-    headCard.appendChild(hTitle);
-
+    const headCard = el('div', 'hcc-card hcc-observe');
+    const hTitle = el('div','hcc-reading-head');
+    hTitle.append(el('h2','','Inside the model'),mkBadge(isLiveView?'Live observation':'Saved experiment','grey'));
+    headCard.append(hTitle,el('div','hcc-metric-sub','Enter a short input to see which layers respond. This runs a read-only measurement on the active model.'));
     const pillRow = el('div', 'hcc-topic-row');
     (pcba.topics || []).forEach(function (t) {
-      const lbl = t.topic_id.replace(/^T\d+_/, '') + ' (' + t.knockout_ratio_vs_random + '\u00d7)';
+      const lbl = t.topic_id.replace(/^T\d+_/, '').replaceAll('_', ' ');
       const p = el('button', 'hcc-topic-pill' + (!isLiveView && t.topic_id === topic.topic_id ? ' active' : ''), lbl);
       p.type = 'button';
       p.addEventListener('click', function () {
-        state.liveTraceTopic = null;
-        state.liveTraceStatus = '';
+        clearLiveObservation();
         state.pcbaTopic = t.topic_id;
         loadPcbaTopic(t.topic_id);
       });
       pillRow.appendChild(p);
     });
-    headCard.appendChild(pillRow);
-
-    // Track 3: Real-Time Read-Only BF16 Live Prompt Circuit Tracer (0 permanent edits, Wave R7 1.747x basis!)
+    if (pcba.topics?.length) {
+      const archive = el('details','hcc-archive');
+      archive.append(el('summary','','Browse saved experiments'),pillRow);
+      headCard.append(archive);
+    }
     const traceRow = el('div', 'hcc-live-trace-row');
     const traceInput = el('input', 'hcc-live-trace-input');
     traceInput.type = 'text';
-    traceInput.maxLength = 600;
-    traceInput.placeholder = 'Trace any prompt live across all 36 BF16 floors (0 weight edits, Wave R7 basis)...';
+    traceInput.setAttribute('aria-label','Text to measure');
+    traceInput.autocomplete='off';
+    traceInput.disabled=state.liveTraceBusy;
+    traceInput.placeholder = 'Try a short sentence. Up to 600 characters.';
     traceInput.value = state.liveTracePrompt || '';
     traceInput.addEventListener('input', function () { state.liveTracePrompt = traceInput.value; });
 
-    const traceBtn = el('button', 'hcc-btn primary', state.liveTraceBusy ? 'Tracing on BF16 GPU...' : 'Trace Live on BF16 GPU');
+    const traceBtn = el('button', 'hcc-btn primary', state.liveTraceBusy ? 'Measuring…' : 'Measure response');
     traceBtn.type = 'button';
     traceBtn.disabled = Boolean(state.liveTraceBusy);
 
     async function runLiveTrace() {
       const pTxt = String(traceInput.value || '').trim();
-      if (!pTxt || state.liveTraceBusy) return;
+      if (state.liveTraceBusy) return;
+      if (!pTxt || pTxt.length > 600) {
+        state.liveTraceStatus = 'Use between 1 and 600 characters.';
+        renderActiveRoom();
+        return;
+      }
+      const request = new AbortController();
+      const timer = setTimeout(()=>request.abort(),40000);
+      state.traceRequest = request;
       state.liveTraceBusy = true;
+      state.liveTraceTopic = state.currentReading = null;
       state.liveTracePrompt = pTxt;
-      state.liveTraceStatus = 'Running strictly read-only single forward pass on permanent 24/7 BF16 GPU (0 weight edits)...';
+      state.liveTraceStatus = 'Waiting for a new reading. No model changes are requested.';
       renderActiveRoom();
       try {
-        const resp = await fetch('/api/os/trace_topic_circuit?prompt=' + encodeURIComponent(pTxt));
-        const data = await resp.json();
-        if (resp.ok && data && data.ok && data.topic) {
-          state.liveTraceTopic = data.topic;
-          state.ccdlCache[data.topic.topic_id] = data.topic.ccdl_text || '';
-          state.selectedPcbaNote = 'Live BF16 trace complete in ' + String(data.topic.trace_elapsed_ms) + ' ms (0 permanent weight edits, Wave R7 basis). Click any transistor, diff-amp, wire, or CMB cell!';
-          state.liveTraceStatus = 'LIVE BF16 TRACE OK (' + String(data.topic.trace_elapsed_ms) + ' ms · 0 edits · Wave R7 40-Element basis)';
-        } else {
-          state.liveTraceStatus = 'Live GPU unavailable: ' + String((data && data.error) || ('HTTP ' + resp.status));
+        const data = await fetchJson('/api/os/trace_topic_circuit', {
+          method:'POST', signal:request.signal, headers:{'Content-Type':'application/json',Accept:'application/json'},
+          body:JSON.stringify({prompt:pTxt})
+        });
+        if (state.traceRequest !== request) return;
+        const e = data.evidence;
+        if (!data.live_traced || !e || !data.topic?.readonly_forward_trace ||
+            data.topic.prompt !== pTxt || data.topic.n_layers !== e.layers ||
+            data.topic.permanent_weight_edits !== 0 || e.model !== data.gpu_model_id) {
+          throw new Error('The record was incomplete or did not match your input.');
         }
+        state.liveTraceTopic = data.topic;
+        state.currentReading = data;
+        state.selectedPcbaNote = 'Choose a mark to see its exact value. Connections show similarity only.';
+        state.liveTraceStatus = '';
       } catch (err) {
-        state.liveTraceStatus = 'Live GPU error: ' + String(err.message || err);
+        if (state.traceRequest !== request) return;
+        state.liveTraceStatus = 'No new reading. ' + (request.signal.aborted ? 'The request timed out.' : String(err.message || err));
       } finally {
-        state.liveTraceBusy = false;
-        renderActiveRoom();
+        clearTimeout(timer);
+        if (state.traceRequest === request) {
+          state.traceRequest = null;
+          state.liveTraceBusy = false;
+          renderActiveRoom();
+        }
       }
     }
     traceBtn.addEventListener('click', runLiveTrace);
@@ -640,34 +780,43 @@
     traceRow.appendChild(traceInput);
     traceRow.appendChild(traceBtn);
     if (isLiveView) {
-      const backBtn = el('button', 'hcc-btn', 'Back to Saved Wave R5');
+      const backBtn = el('button', 'hcc-btn', 'Clear reading');
       backBtn.type = 'button';
       backBtn.addEventListener('click', function () {
-        state.liveTraceTopic = null;
-        state.liveTraceStatus = '';
+        clearLiveObservation();
         renderActiveRoom();
       });
       traceRow.appendChild(backBtn);
     }
     headCard.appendChild(traceRow);
     if (state.liveTraceStatus) {
-      headCard.appendChild(el('div', 'hcc-live-trace-status', state.liveTraceStatus));
+      const status = el('div', 'hcc-live-trace-status', state.liveTraceStatus);
+      status.setAttribute('role','status');
+      headCard.append(status);
     }
-
-    const ko = topic.knockout_proof || {};
-    headCard.appendChild(el(
-      'div',
-      'hcc-metric-sub',
-      'Active Board: ' + (topic.title || topic.topic_id) +
-      ' \u00b7 Copper Knockout: ' + String(ko.ratio_vs_random || '—') + '\u00d7 vs RANDOM_CTRL (p=' + String(ko.paired_p || '—') + ')' +
-      ' \u00b7 Weight SHA-256 unchanged: ' + String(pcba.weight_sha256 || '').slice(0, 16) + '\u2026'
-    ));
     body.appendChild(headCard);
+    if (isLiveView) {
+      addObservation(headCard,state.currentReading);
+    } else {
+      if (state.liveTraceBusy || state.liveTraceStatus) return;
+      if (!topic.topic_id) {
+        headCard.appendChild(el('div','hcc-metric-sub','Saved experiments unavailable. You can still request a live measurement.'));
+        return;
+      }
+      const ko = topic.knockout_proof || {};
+      const archive = el('div','hcc-limit','Saved experiment · ' + (topic.title || topic.topic_id));
+      if (typeof ko.ratio_vs_random === 'number' && typeof ko.paired_p === 'number') {
+        archive.append(el('div','','Recorded intervention compared with random controls · ' +
+          ko.ratio_vs_random + '×  /  p = ' + ko.paired_p));
+      }
+      headCard.append(archive);
+    }
 
     // Interactive Circuit Board SVG + Inspector
     const boardCard = el('div', 'hcc-card');
-    const bHead = el('div', 'hcc-card-title', '36-Floor Operating CAS Circuit Board (CJT Transistors \u00b7 CSB Fuses \u00b7 CDAB Diff-Amps \u00b7 CAS Resistors \u00b7 Copper Traces)');
-    const ccdlBtn = el('button', 'hcc-btn primary', 'View / Copy CCDL Netlist');
+    const count=topic.n_layers || topic.cas_resistors_per_floor?.length;
+    const bHead = el('div', 'hcc-card-title', (count ? count + ' layers · ' : '') + (isLiveView ? 'Observed activity and candidate links' : 'Saved circuit board'));
+    const ccdlBtn = el('button', 'hcc-btn primary', 'View circuit record');
     ccdlBtn.type = 'button';
     bHead.appendChild(ccdlBtn);
     boardCard.appendChild(bHead);
@@ -707,33 +856,37 @@
 
     // 40-Cell CMB Capacitor Bank + Lacunarity Gap Scanner
     const cmbCard = el('div', 'hcc-card');
-    const cmbHead = el('div', 'hcc-card-title', '40-Cell CMB Capacitor Bank & Lacunarity Gap Map (A1\u2013D10)');
-    cmbHead.appendChild(mkBadge('Charged: ' + String((topic.cmb_charged_cells || []).length), 'ok'));
-    cmbHead.appendChild(mkBadge('Lacunarity Gaps: ' + String((topic.cmb_lacunarity_gaps || []).length) + ' (\u2b1c VACUOUS)', 'grey'));
+    const cmbHead = el('div', 'hcc-card-title', '40 reference patterns');
+    cmbHead.appendChild(mkBadge('Above threshold · ' + String((topic.cmb_charged_cells || []).length), 'grey'));
+    cmbHead.appendChild(mkBadge('Below threshold · ' + String((topic.cmb_lacunarity_gaps || []).length), 'grey'));
     cmbCard.appendChild(cmbHead);
+    const cellDetail=el('div','hcc-inspector','Choose a pattern for its full value. Lower similarity does not establish a missing skill.');
+    cellDetail.setAttribute('aria-live','polite');
 
     const cmbBank = topic.cmb_40cell_capacitor_bank || {};
     const cmbGrid = el('div', 'hcc-cmb-grid');
     ['A', 'B', 'C', 'D'].forEach(function (w) {
       for (let i = 1; i <= 10; i++) {
         const key = w + String(i);
-        const cell = cmbBank[key] || { charge_z: 0, state: 'NEUTRAL', proof_tag: 'GREY' };
+        const cell = cmbBank[key] || { charge_z: null, state: 'UNAVAILABLE', proof_tag: 'GREY' };
         const cls = cell.state === 'CHARGED' ? 'charged' : (cell.state === 'LACUNARITY_GAP' ? 'gap' : '');
         const box = el('button', 'hcc-cmb-cell ' + cls);
         box.type = 'button';
         box.appendChild(el('div', 'hcc-cmb-cell-id', key));
-        box.appendChild(el('div', 'hcc-cmb-cell-z', (Number(cell.charge_z) >= 0 ? '+' : '') + String(cell.charge_z)));
+        box.title = String(cell.charge_z ?? 'Unavailable');
+        box.appendChild(el('div', 'hcc-cmb-cell-z', cell.charge_z == null ? '—' :
+          (isLiveView ? (cell.state === 'CHARGED' ? 'Higher' : cell.state === 'LACUNARITY_GAP' ? 'Lower' : 'Neutral') : String(cell.charge_z))));
         box.addEventListener('click', function () {
-          inspector.textContent =
-            'CMB CAPACITOR CELL ' + key + ' | state=' + cell.state +
-            ' | charge_z=' + cell.charge_z + ' | raw_cosine=' + cell.raw_cosine +
-            ' | required_by_topic=' + String(Boolean(cell.required_by_topic)) +
-            ' | Tag: ' + colourLabel(cell.proof_tag);
+          cellDetail.textContent =
+            key + ' · ' + cell.state +
+            ' · Relative score ' + (cell.charge_z ?? 'unavailable') + ' · Similarity ' + (cell.cosine ?? cell.raw_cosine ?? 'unavailable') +
+            ' · ' + colourLabel(cell.proof_tag);
         });
         cmbGrid.appendChild(box);
       }
     });
     cmbCard.appendChild(cmbGrid);
+    cmbCard.appendChild(cellDetail);
     body.appendChild(cmbCard);
   }
 
@@ -981,9 +1134,10 @@
     if (!cn) return;
 
     const cCard = el('div', 'hcc-card');
-    const h = el('div', 'hcc-card-title', 'Live Connections Status Board (Upgrade 4 · Zero Faked Connections)');
-    h.appendChild(mkBadge(cn.contracts_verified ? 'Contracts 5/5 Verified' : 'Contracts Failed', cn.contracts_verified ? 'ok' : 'bad'));
+    const h = el('div', 'hcc-card-title', 'Connections');
+    h.appendChild(mkBadge(cn.contracts_verified ? 'Record format checked' : 'Record check failed', cn.contracts_verified ? 'real' : 'bad'));
     cCard.appendChild(h);
+    cCard.appendChild(el('div', 'hcc-metric-sub', 'Checked ' + (cn.generated_at_utc || 'at an unknown time') + '. Configured services still need a live check.'));
 
     const grid = el('div', 'hcc-grid');
     (cn.connections || []).forEach(function (item) {
@@ -1029,6 +1183,9 @@
     const body = document.getElementById('hccBody');
     if (!body) return;
     clear(body);
+    if (state.unavailable.length) {
+      body.appendChild(el('div','hcc-limit','Unavailable · ' + state.unavailable.join(' / ') + '. Refresh to retry.'));
+    }
     if (state.room === 'home') renderCommandHome(body);
     else if (state.room === 'brain_pcba') renderBrainAndPcba(body);
     else if (state.room === 'cartridges_lab') renderCartridgesAndLab(body);
@@ -1038,11 +1195,16 @@
   }
 
   async function loadPcbaTopic(topicId) {
+    const request=++state.topicRequest;
     try {
-      state.pcba = await fetchJson('/api/os/pcba_schematic?topic_id=' + encodeURIComponent(topicId));
+      const next = await fetchJson('/api/os/pcba_schematic?topic_id=' + encodeURIComponent(topicId));
+      if (state.topicRequest!==request) return;
+      state.pcba = next;
       renderActiveRoom();
     } catch (err) {
-      state.selectedPcbaNote = 'Error loading topic ' + topicId + ': ' + String(err.message || err);
+      if (state.topicRequest!==request) return;
+      state.pcba = null;
+      state.selectedPcbaNote = 'Could not load the saved experiment.';
       renderActiveRoom();
     }
   }
@@ -1053,27 +1215,32 @@
       clear(body);
       body.appendChild(el('div', 'hcc-card', 'Loading live HELM OS graph, CAS PCBA schematics, cost ledger, and contracts...'));
     }
-    try {
-      const results = await Promise.all([
+    const refreshId = ++state.refreshId;
+    const topicRequest = state.topicRequest;
+    if (force || state.room === 'connections') {
+      state.connections = null;
+      if (state.room === 'connections') renderActiveRoom();
+    }
+    const results = await Promise.allSettled([
         (force || !state.liveGraph) ? fetchJson('/api/os/live_graph') : Promise.resolve(state.liveGraph),
         (force || !state.pcba) ? fetchJson('/api/os/pcba_schematic?topic_id=' + encodeURIComponent(state.pcbaTopic)) : Promise.resolve(state.pcba),
         (force || !state.costLedger) ? fetchJson('/api/os/cost_ledger') : Promise.resolve(state.costLedger),
-        (force || !state.connections) ? fetchJson('/api/os/connections') : Promise.resolve(state.connections),
+        (force || state.room === 'connections' || !state.connections) ? fetchJson('/api/os/connections') : Promise.resolve(state.connections),
         (force || !state.memoryProv) ? fetchJson('/api/os/memory_provenance') : Promise.resolve(state.memoryProv),
-      ]);
-      state.liveGraph = results[0];
-      state.pcba = results[1];
-      state.costLedger = results[2];
-      state.connections = results[3];
-      state.memoryProv = results[4];
-      renderRoomsBar();
-      renderActiveRoom();
-    } catch (err) {
-      if (body) {
-        clear(body);
-        body.appendChild(el('div', 'hcc-card', 'Failed to load HELM Command Center: ' + String(err.message || err)));
+    ]);
+    if (refreshId !== state.refreshId || !state.open) return;
+    const labels=['Overview','Saved experiments','Cost history','Connections','Memory history'];
+    state.unavailable=[];
+    ['liveGraph','pcba','costLedger','connections','memoryProv'].forEach(function(key,i) {
+      if (key==='pcba' && topicRequest!==state.topicRequest) return;
+      if (results[i].status==='fulfilled') state[key]=results[i].value;
+      else {
+        state[key]=null;
+        state.unavailable.push(labels[i]);
       }
-    }
+    });
+    renderRoomsBar();
+    renderActiveRoom();
   }
 
   function openShell(roomId) {
@@ -1089,6 +1256,11 @@
     const shell = document.getElementById('helmCmdCenterShell');
     if (shell) shell.classList.remove('open');
     state.open = false;
+    clearLiveObservation();
+    state.refreshId++;
+    state.topicRequest++;
+    const body = document.getElementById('hccBody');
+    if (body) clear(body);
   }
 
   function bindSidebarButtons() {

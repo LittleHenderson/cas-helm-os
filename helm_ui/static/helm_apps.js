@@ -163,7 +163,9 @@
     if (card.dataset.catId === "apps_games") {
       name.textContent = title.replace(/^HELM /,"").replace(/ \(HELM Run #\d+\w?\)| \(Run #\d+\)/,"")
         .replace(/ \(RPA.*| \(5 Spec.*/,"").replace("Full-Stack ","").replace(" + Lantern 0.11.0","").replace("Optimal-Choice Orchestrator","Task planner");
-      sub.textContent = edition(item) ? edition(item)+" · "+item.item_id.slice(-8) :
+      sub.textContent = item.render_raw_fwsp_verified && item.app_credit?.source_sha256
+        ? item.authorship_label + " · Teacher example"
+        : edition(item) ? edition(item)+" · "+item.item_id.slice(-8) :
         item.launch_type==="vault_app_stage" ? "Saved in Vault" : ({
           studio:"Audio studio",art:"Creative studio",clock:"Timers",image:"Photography",shield:"Diagnostics",
           game:"Games",orbit:"Interactive",math:"Calculation",budget:"Finance",list:"Productivity",code:"Developer tools",

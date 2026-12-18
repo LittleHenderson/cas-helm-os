@@ -5,9 +5,15 @@ const pw=require('playwright-core');
 const chromium=require('@sparticuz/chromium');
 const assert=require('node:assert/strict');
 const catalog=require('./catalog.json');
+const references=[
+  'fwsp:fwsp_opt1_beatforge_studio', 'fwsp:fwsp_opt1_fractal_odyssey',
+  'fwsp:fwsp_opt1_gravity_lab', 'fwsp:fwsp_opt1_creative_sketchpad', 'fwsp:fwsp_opt1_celestial_orrery',
+  'vault_app:vault_apps_3d_games_fixed_mortgage_rate_explorer_8e577be3',
+];
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 async function exercise({page,frame,index,id}){
+  if(index<0)return require('./references.cjs')({page,frame,index,id,assert,wait});
   const test = index>=3 && index<=17 ? 'studios' : index>=33 && index<=53 ? 'utilities'
     : (index>=19 && index<=32)||(index>=54 && index<=56) ? 'essentials' : 'flagship';
   return require('./'+test+'.cjs')({page,frame,index,id,assert,wait});
@@ -25,9 +31,10 @@ async function audit(browser,base){
   const shelf=categories.flatMap(c=>c.items);
   const rows=catalog.map(k=>shelf.find(x=>x.id===k));
   assert.ok(rows.every(Boolean),'A catalog entry disappeared');
-  for (const x of categories.find(c=>c.id==='apps_games').items) assert.ok(catalog.includes(x.id),'Add a control check for '+x.id);
+  for (const x of categories.find(c=>c.id==='apps_games').items) assert.ok(catalog.includes(x.id)||references.includes(x.id),'Add a control check for '+x.id);
   rows.push(...['github_explorer','orb_gallery','moe_108_browser','vault_explorer'].map(type=>shelf.find(x=>x.launch_type===type)));
   rows.push(...shelf.filter(x=>x.launch_type==='capsule_inspector'));
+  rows.push(...shelf.filter(x=>references.includes(x.id)));
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   const el=selector=>page.locator(selector).first();
@@ -38,12 +45,13 @@ async function audit(browser,base){
   await page.goto(base+'/os',{waitUntil:'domcontentloaded'});
   for(const route of process.argv[3]?[process.argv[3]]:['shelf','vault']){
     assert.ok(['shelf','vault'].includes(route));
-    for(const [index,row] of rows.entries()){
+    for(const [position,row] of rows.entries()){
+      const index=references.includes(row.id)?-1:position;
       const id=key(row,index),entry=apps.find(v=>(v.fwsp_catalog_asset_id||v.item_id)===id);
       if(route==='vault'&&(!entry||index>=58))continue;
       if(route==='shelf'){
         await click('#osShelfPill');
-        const selector=await page.evaluate(id=>'.shelf-card[data-item-id="'+CSS.escape(id)+'"] button',row.id);
+        const selector=await page.evaluate(id=>'.shelf-card[data-item-id="'+CSS.escape(id)+'"] [data-shelf-action="open"]',row.id);
         await click(selector);
       }else{
         await click('#osVaultPill');
@@ -55,9 +63,12 @@ async function audit(browser,base){
         await vaultFrame.getByRole('button',{name:'Open Live App ↗'}).click();
       }
       let frame=null;
-      if(index>=3&&index<=57||index===60){
+      if(index>=3&&index<=57||index===60||index<0){
+        await page.waitForFunction(id=>window.__helmLastFwspBypassProof?.app_id===id &&
+          document.getElementById('stageShell')?.dataset.sandboxState==='ready',id);
         frame=await (await el('#appFrame').elementHandle()).contentFrame();
-        await frame.waitForFunction(id=>document.readyState==='complete'&&document.documentElement.dataset.helmApp===id,id);
+        if(index>=0)await frame.waitForFunction(id=>document.readyState==='complete'&&document.documentElement.dataset.helmApp===id,id);
+        else if(row.render_raw_fwsp_verified)await page.waitForFunction(()=>window.__helmLastFwspBypassProof.sha256_match===true);
         assert.equal(await el('#appFrame').getAttribute('sandbox'),'allow-scripts');
       }else await el(index===65?'#btnCloseGal':'#v5eModal.open').waitFor();
       for(const [width,height] of [[390,844],[1400,880]]){
@@ -73,7 +84,7 @@ async function audit(browser,base){
 if(require.main===module){
   (async()=>{
     const base=new URL(process.argv[2]).origin;
-    const b=await pw.chromium.launch({args:chromium.args,executablePath:await chromium.executablePath(),headless:true});
+    const b=await pw.chromium.launch({args:chromium.args.filter(s=>s!=='--single-process'),executablePath:await chromium.executablePath(),headless:true});
     try{await audit(b,base)}finally{await b.close()}
   })().catch(err=>{console.error(err);process.exitCode=1});
 }
