@@ -47,7 +47,7 @@ def test_deepseek_v41_flash_and_v4_pro_wired_across_entire_hierarchy():
     assert "deepseek-ai/DeepSeek-V4.1-Flash-1214" in mids
     assert "deepseek-ai/DeepSeek-V4-Pro" in mids
 
-    teachers = {e["teacher"] for e in MOE._TIER1_CORES}
+    teachers = {e["teacher"] for e in MOE.TIER1_CORE_EXPERTS}
     assert "deepseek_v4_1_flash" in teachers
     assert "deepseek_v4_pro" in teachers
     assert AF.classify_dec2026_teacher_license_tag("deepseek-ai/DeepSeek-V4.1-Flash-1214") == "MIT"
