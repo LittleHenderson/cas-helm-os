@@ -14,6 +14,8 @@ Strictly pure-Python contract module (0 subprocess, 0 /tmp, 0 bare asserts, Lant
 """
 from __future__ import annotations
 
+import hashlib
+import math
 import re
 from typing import Any, Dict, List, Mapping, Sequence, Tuple
 
@@ -220,6 +222,46 @@ def build_stage10_game_forge_curriculum_and_benchmark() -> Tuple[List[Dict[str, 
     return train_games, eval12_benchmark
 
 
+def encode_complete_game_pair(tokenizer: Any, prompt: str, html: str, *, max_len: int,
+                              system: str = "") -> Tuple[List[int], List[int]]:
+    """Preserve the full target and EOS or refuse it before any training step.
+
+    max_len is the verified total capacity of this specific run. Never use it
+    to slice a lesson or assume it is appropriate for another QSS trainer.
+    """
+    if type(max_len) is not int or max_len < 1:
+        raise ValueError("Invalid training capacity")
+    if not prompt.strip() or not html.strip().lower().endswith("</html>"):
+        raise ValueError("Incomplete game assignment or source")
+    if not audit_game_html_static_gate1(html)["static_g1_ok"]:
+        raise ValueError("Game lesson failed structural checks")
+    if tokenizer.eos_token_id is None or not tokenizer.eos_token:
+        raise ValueError("Training requires an explicit end token")
+    messages = [{"role": "user", "content": prompt}]
+    if system:
+        messages.insert(0, {"role": "system", "content": system})
+    formatted = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
+                                              enable_thinking=False)
+    prefix = tokenizer.encode(formatted, add_special_tokens=False)
+    target = tokenizer.encode(html + tokenizer.eos_token, add_special_tokens=False)
+    total = len(prefix) + len(target)
+    if not prefix or not target or target[-1] != tokenizer.eos_token_id or tokenizer.eos_token_id in target[:-1]:
+        raise ValueError("Ambiguous end of training target")
+    if total > max_len:
+        raise ValueError(f"Game requires {total} tokens, capacity {max_len}. Refusing to cut {total - max_len}.")
+    if tokenizer.decode(target[:-1], skip_special_tokens=False, clean_up_tokenization_spaces=False) != html:
+        raise ValueError("Target does not reproduce the submitted source")
+    return prefix + target, [-100] * len(prefix) + target
+
+
+def _measurement(value: Any, lo: float, hi: float) -> bool:
+    return type(value) in (float, int) and lo <= value <= hi and math.isfinite(value)
+
+
+def _count(value: Any, lo: int, hi: int) -> bool:
+    return type(value) is int and lo <= value <= hi
+
+
 def audit_game_html_static_gate1(html: str) -> Dict[str, Any]:
     """Static Gate G1 structural/security check (zero eval, zero innerHTML, <= 25 CSS vars, canvas+rAF)."""
     h = str(html or "")
@@ -229,10 +271,13 @@ def audit_game_html_static_gate1(html: str) -> Dict[str, Any]:
     has_eval = bool(_EVAL_RE.search(h))
     has_inner = bool(_INNER_HTML_RE.search(h))
     css_vars = len(_CSS_VAR_RE.findall(h))
-    ok = bool(len(h) >= 1200 and has_canvas and has_raf and has_input and not has_eval and not has_inner and css_vars <= 25)
+    complete = h.rstrip().lower().endswith("</html>") and "</script>" in h.lower()
+    ok = bool(complete and len(h) >= 1200 and has_canvas and has_raf and has_input and not has_eval and not has_inner and css_vars <= 25)
     return {
         "static_g1_ok": ok,
-        "html_bytes": len(h),
+        "html_bytes": len(h.encode("utf-8")),
+        "source_sha256": hashlib.sha256(h.encode("utf-8")).hexdigest(),
+        "complete_document": complete,
         "has_canvas": has_canvas,
         "has_raf": has_raf,
         "has_input_listener": has_input,
@@ -254,27 +299,49 @@ def evaluate_game_playtest_gates(
     dominant_color_pct: float,
     restart_verified: bool,
     unity_eye_v3_score: float,
+    comparison: Mapping[str, Any] | None = None,
 ) -> Dict[str, Any]:
-    """Strict Gates G1 + G2 + G3 Playability Evaluator for a single generated video game."""
-    g1_ok = bool(static_g1.get("static_g1_ok")) and bool(node_js_syntax_ok) and int(page_errors) == 0 and int(console_errors) == 0
-    g2_ok = bool(
-        float(temporal_l1) > 0.005
-        and float(input_response_l1) > 0.015
-        and float(canvas_entropy) >= 1.80
-        and float(dominant_color_pct) < 85.0
-        and bool(restart_verified)
+    """Require equal-time controls, independent restart evidence and valid measurements.
+
+    Difference between two successive frames does not establish responsiveness.
+    Preserve the existing thresholds, but apply the input test only to matched runs.
+    """
+    proof = comparison if isinstance(comparison, Mapping) else {}
+    source = static_g1.get("source_sha256")
+    matched = bool(
+        isinstance(source, str) and re.fullmatch("[0-9a-f]{64}", source)
+        and proof.get("source_sha256") == source
+        and _count(proof.get("idle_ms"), 1, 3600000)
+        and _count(proof.get("input_ms"), 1, 3600000)
+        and proof["idle_ms"] == proof["input_ms"]
+        and _count(proof.get("initial_changed_pixels"), 0, 0)
+        and _count(proof.get("idle_replay_changed_pixels"), 0, 0)
+        and _count(proof.get("input_changed_pixels"), 1, 100000000)
+        and _count(proof.get("restart_changed_pixels"), 0, 0)
+        and proof.get("observed_gameplay_change") is True
+        and proof.get("restart_control_used") is True
+        and proof.get("restart_state_restored") is True
+        and _count(proof.get("input_abs_delta"), 1, 76500000000)
+        and _count(proof.get("max_delta"), 1, 76500000000)
+        and proof["input_abs_delta"] / proof["max_delta"] == input_response_l1
     )
-    playable = bool(g1_ok and g2_ok)
+    g1_ok = (static_g1.get("static_g1_ok") is True and node_js_syntax_ok is True
+             and _count(page_errors, 0, 0) and _count(console_errors, 0, 0))
+    g2_ok = bool(
+        matched and _measurement(temporal_l1, 0, 1) and temporal_l1 > 0.005
+        and _measurement(input_response_l1, 0, 1) and input_response_l1 > 0.015
+        and _measurement(canvas_entropy, 1.80, 24)
+        and _measurement(dominant_color_pct, 0, 100) and dominant_color_pct < 85.0
+        and restart_verified is True
+    )
     return {
         "gate1_structural_ok": g1_ok,
-        "gate2_live_input_playable": g2_ok,
-        "playable_verified": playable,
-        "temporal_l1": round(float(temporal_l1), 6),
-        "input_response_l1": round(float(input_response_l1), 6),
-        "canvas_entropy": round(float(canvas_entropy), 4),
-        "dominant_color_pct": round(float(dominant_color_pct), 2),
-        "restart_verified": bool(restart_verified),
-        "unity_eye_v3_score": round(float(unity_eye_v3_score), 6),
+        "gate2_live_input_playable": g2_ok, "matched_control": matched,
+        "playable_verified": g1_ok and g2_ok,
+        "temporal_l1": temporal_l1, "input_response_l1": input_response_l1,
+        "canvas_entropy": canvas_entropy, "dominant_color_pct": dominant_color_pct,
+        "restart_verified": restart_verified is True and matched,
+        "unity_eye_v3_score": unity_eye_v3_score,
     }
 
 
@@ -294,23 +361,27 @@ def evaluate_stage10_grade_gate(
     """Strict Gate for Stage 10 Grade 0 (4B) or Grade 1 (8B) Video Game Forge."""
     r146 = safety_and_anchors.get("run146") or {}
     anc = safety_and_anchors.get("general_anchor_20") or {}
-    c1_lift = int(playable_after) > int(playable_before) and int(playable_after) >= 6 and int(unseen_playable_after) >= 2
-    c2_anchors = bool(r146.get("passed_30_30", False)) and int(anc.get("correct", 0)) >= 18
+    totals = (_count(playable_before, 0, 12) and _count(playable_after, 0, 12)
+              and _count(unseen_playable_after, 0, 6)
+              and 0 <= playable_after - unseen_playable_after <= 6)
+    c1_lift = totals and playable_after > playable_before and playable_after >= 6 and unseen_playable_after >= 2
+    c2_anchors = r146.get("passed_30_30") is True and _count(anc.get("correct"), 18, 20)
     c3_invariants = (
-        float(sparsity_pct) <= 3.69
-        and int(n4_modified_elements) == 0
-        and bool(triple_shield_zero_overlap)
-        and bool(complement_exact_match)
-        and bool(zero_byte_rollback_verified)
+        _measurement(sparsity_pct, 0, 3.69)
+        and _count(n4_modified_elements, 0, 0)
+        and triple_shield_zero_overlap is True
+        and complement_exact_match is True
+        and zero_byte_rollback_verified is True
     )
     passed = bool(c1_lift and c2_anchors and c3_invariants)
     return {
         "gate_name": f"GATE_STAGE10_GAME_FORGE_{grade_label.upper()}",
         "passed": passed,
-        "verdict": "VALIDATED" if passed else ("GREY" if (int(playable_after) >= int(playable_before) and c2_anchors and c3_invariants) else "NOT_LICENSED"),
-        "playable_before_of_12": int(playable_before),
-        "playable_after_of_12": int(playable_after),
-        "unseen_playable_after_of_6": int(unseen_playable_after),
+        "verdict": "VALIDATED" if passed else "NOT_LICENSED",
+        "counts_consistent": totals,
+        "playable_before_of_12": playable_before,
+        "playable_after_of_12": playable_after,
+        "unseen_playable_after_of_6": unseen_playable_after,
         "checks": {
             "1_playable_games_lifted_ge_6_of_12_and_ge_2_unseen": c1_lift,
             "2_anchors_preserved_run146_30_30_and_general_ge_18_of_20": c2_anchors,
