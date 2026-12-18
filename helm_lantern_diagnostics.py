@@ -15,6 +15,8 @@ import hashlib
 import io
 import json
 import logging
+from functools import lru_cache
+from html.parser import HTMLParser
 from pathlib import Path
 import re
 import tempfile
@@ -30,8 +32,8 @@ except Exception:  # pragma: no cover
 try:
     import lantern.pipeline as _LANTERN_PIPELINE
     import lantern as _LANTERN_PKG
-    _REAL_LANTERN_AVAILABLE = True
-    _REAL_LANTERN_VERSION = str(getattr(_LANTERN_PKG, "__version__", "0.11.0"))
+    _REAL_LANTERN_VERSION = str(getattr(_LANTERN_PKG, "__version__", "") or "").strip()
+    _REAL_LANTERN_AVAILABLE = bool(_REAL_LANTERN_VERSION and callable(getattr(_LANTERN_PIPELINE, "analyze", None)))
 except Exception:  # pragma: no cover
     _LANTERN_PIPELINE = None  # type: ignore
     _LANTERN_PKG = None  # type: ignore
@@ -68,109 +70,70 @@ def _grade_for_score(score: int) -> str:
     return "F"
 
 
+def _javascript_parse_error(source: str) -> Tuple[int, str]:
+    """Read syntax without executing the submission. Zero + message means unavailable."""
+    try:
+        import tree_sitter_javascript
+        from tree_sitter import Language, Parser
+        parser = Parser(Language(tree_sitter_javascript.language()))
+        root = parser.parse(source.encode("utf-8")).root_node
+    except Exception as exc:
+        return 0, f"JavaScript parser unavailable ({type(exc).__name__})"
+    if not root.has_error:
+        return 0, ""
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if node.is_missing or node.is_error:
+            row, col = node.start_point
+            kind = "Missing syntax" if node.is_missing else "Unexpected syntax"
+            return row + 1, f"{kind} at byte column {col + 1}"
+        stack.extend(child for child in reversed(node.children) if child.has_error)
+    return 1, "Invalid JavaScript"
+
+
 def _check_js_balance(js_code: str) -> Tuple[bool, str]:
-    """Fast lexical JS syntax & delimiter check (handles strings, templates, comments, regexes)."""
-    n = len(js_code)
-    i = 0
-    stack: List[Tuple[str, int]] = []
-    line = 1
-    in_str: Optional[str] = None
-    in_line_c = False
-    in_block_c = False
-    pairs = {"(": ")", "[": "]", "{": "}"}
-    closers = {")", "]", "}"}
-    while i < n:
-        ch = js_code[i]
-        nxt = js_code[i + 1] if (i + 1) < n else ""
-        if ch == "\n":
-            line += 1
-            in_line_c = False
-            i += 1
-            continue
-        if in_line_c:
-            i += 1
-            continue
-        if in_block_c:
-            if ch == "*" and nxt == "/":
-                in_block_c = False
-                i += 2
-            else:
-                i += 1
-            continue
-        if in_str is not None:
-            if ch == "\\":
-                i += 2
-                continue
-            if ch == in_str:
-                in_str = None
-            i += 1
-            continue
-        if ch == "/" and nxt == "/":
-            in_line_c = True
-            i += 2
-            continue
-        if ch == "/" and nxt == "*":
-            in_block_c = True
-            i += 2
-            continue
-        if ch in ("'", '"', "`"):
-            in_str = ch
-            i += 1
-            continue
-        if ch in pairs:
-            stack.append((pairs[ch], line))
-        elif ch in closers:
-            if not stack or stack[-1][0] != ch:
-                return False, f"Unmatched '{ch}' at script line {line}"
-            stack.pop()
-        i += 1
-    if in_str is not None:
-        return False, f"Unterminated string literal ({in_str}) before end of script"
-    if stack:
-        exp, ln = stack[-1]
-        return False, f"Unclosed delimiter expecting '{exp}' opened near script line {ln}"
-    return True, "OK"
+    """Backwards-compatible entry point, including regex literals and nested templates."""
+    line, message = _javascript_parse_error(js_code)
+    return not message, f"Line {line}: {message}" if line else message
 
 
 def _run_real_lantern_on_dir(repo_dir: Path) -> Dict[str, Any]:
-    """Run Wakil's real `lantern.pipeline.analyze(repo_dir, out_dir, offline=True)` in-process (0 subprocesses)."""
+    """Only a complete offline scan can certify a source. No substitute grade."""
     if not _REAL_LANTERN_AVAILABLE or _LANTERN_PIPELINE is None:
-        return {"available": False, "findings": [], "counts": {"critical": 0, "high": 0, "medium": 0, "low": 0}}
+        return {"available": False, "error": "not_installed"}
+    try:
+        return _read_lantern_scan(repo_dir)
+    except Exception as exc:
+        return {"available": False, "error": type(exc).__name__}
+
+
+def _read_lantern_scan(repo_dir: Path) -> Dict[str, Any]:
     with tempfile.TemporaryDirectory(prefix="helm_lantern_out_") as out_td:
         out_dir = Path(out_td)
         out_dir.mkdir(parents=True, exist_ok=True)
-        try:
-            summary = _LANTERN_PIPELINE.analyze(repo_dir, out_dir, offline=True, log=lambda *_a, **_kw: None)
-        except Exception as exc:
-            return {
-                "available": False,
-                "error": f"{type(exc).__name__}: {exc}",
-                "findings": [],
-                "counts": {"critical": 0, "high": 0, "medium": 0, "low": 0},
-            }
-        sec: Dict[str, Any] = {}
-        rdy: Dict[str, Any] = {}
-        grp: Dict[str, Any] = {}
-        for fn, target in (("security.json", "sec"), ("readiness.json", "rdy"), ("graph.json", "grp")):
-            fp = out_dir / fn
-            if fp.is_file():
-                try:
-                    parsed = json.loads(fp.read_text(encoding="utf-8"))
-                    if target == "sec":
-                        sec = parsed
-                    elif target == "rdy":
-                        rdy = parsed
-                    else:
-                        grp = parsed
-                except Exception as _jexc:
-                    _ = _jexc
+        summary = _LANTERN_PIPELINE.analyze(repo_dir, out_dir, offline=True, log=lambda *_a, **_kw: None)
+        if not _REAL_LANTERN_VERSION:
+            raise ValueError("Unidentified Lantern package")
+        sec, rdy, grp = [json.loads((out_dir / f"{name}.json").read_bytes())
+                         for name in ("security", "readiness", "graph")]
+        if not all(isinstance(obj, dict) for obj in (sec, rdy, grp, summary)):
+            raise ValueError("Invalid Lantern output")
+        counts = sec["counts"]
+        if not isinstance(sec["findings"], list) or not isinstance(counts, dict):
+            raise ValueError("Missing findings or counts")
+        if any(type(counts.get(k)) is not int or counts[k] < 0 for k in ("critical", "high", "medium", "low")):
+            raise ValueError("Invalid counts")
+        if (type(rdy.get("score")) not in (float, int) or not 0 <= rdy["score"] <= 100
+                or not isinstance(grp.get("nodes"), list) or not isinstance(grp.get("edges"), list)):
+            raise ValueError("Invalid readiness or graph")
         norm_findings: List[Dict[str, Any]] = []
         for f in (sec.get("findings") or []):
             if not isinstance(f, dict):
-                continue
-            rank = str(f.get("rank") or f.get("severity") or f.get("tool_severity") or "low").lower()
+                raise ValueError("Missing finding")
+            rank = str(f.get("rank") or f.get("severity") or f.get("tool_severity") or "").lower()
             if rank not in ("critical", "high", "medium", "low"):
-                rank = "medium" if "med" in rank else ("high" if "hi" in rank else "low")
+                raise ValueError("Unknown severity")
             norm_findings.append({
                 "id": str(f.get("id") or ""),
                 "rank": rank,
@@ -179,11 +142,13 @@ def _run_real_lantern_on_dir(repo_dir: Path) -> Dict[str, Any]:
                 "title": str(f.get("title") or f.get("message") or f.get("rule") or "Diagnostic finding"),
                 "file": str(f.get("file") or ""),
                 "line": int(f.get("line") or 0),
-                "snippet": str(f.get("snippet") or "")[:180],
+                "snippet": "",  # A finding can contain the very credential it detects.
                 "fix": str(f.get("fix") or "Resolve this security or reliability issue cleanly."),
                 "in_tests": bool(f.get("in_tests", False)),
             })
-        counts = sec.get("counts") or {"critical": 0, "high": 0, "medium": 0, "low": 0}
+        for rank in ("critical", "high", "medium", "low"):
+            if counts[rank] != sum(f["rank"] == rank for f in norm_findings):
+                raise ValueError("Incomplete Lantern findings")
         cats = []
         for c in (rdy.get("categories") or []):
             if isinstance(c, dict):
@@ -216,6 +181,81 @@ def _run_real_lantern_on_dir(repo_dir: Path) -> Dict[str, Any]:
         }
 
 
+@lru_cache(maxsize=4)
+def _check_lantern_path(version: str, engine: Any, window: int) -> bool:
+    """Exercise the actual offline scanner on a small local sample, once per minute."""
+    with tempfile.TemporaryDirectory(prefix="helm_lantern_check_") as root:
+        folder = Path(root)
+        (folder / "probe.py").write_text("def example():\n    return 0\n", encoding="utf-8")
+        run = _run_real_lantern_on_dir(folder)
+        return bool(run.get("available") and run.get("version") == version
+                    and run["graph"]["nodes"] > 0 and run.get("score") is not None)
+
+
+def scanner_ready() -> bool:
+    """A successful probe never replaces a full audit on the submitted source."""
+    try:
+        return bool(_REAL_LANTERN_AVAILABLE and _REAL_LANTERN_VERSION
+                    and _javascript_parse_error("void 0;") == (0, "")
+                    and _javascript_parse_error("const missing = ;")[0] > 0
+                    and _check_lantern_path(_REAL_LANTERN_VERSION, _LANTERN_PIPELINE.analyze, int(time.monotonic() // 60)))
+    except Exception:
+        return False
+
+
+class _HostRequirements(HTMLParser):
+    """Read actual elements, ignoring examples in JS strings, styles and HTML comments."""
+    def __init__(self):
+        super().__init__()
+        self.form_lines = []
+        self.dup_ids = []
+        self.ids = set()
+        self.tags = {}
+        self.interactive = False
+        self.has_handler = False
+        self.scripts = []
+        self.in_script = False
+        self.has_doctype = self.html_closed = False
+        self.external = []
+
+    def handle_decl(self, decl):
+        self.has_doctype |= bool(re.match(r"doctype\s+html\b", decl, re.I))
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.in_script = False
+        if tag == "html":
+            self.html_closed = True
+
+    def handle_data(self, data):
+        if self.in_script:
+            self.scripts.append((self.getpos()[0], data))
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(reversed(attrs))  # HTML uses the first occurrence.
+        self.tags[tag] = self.tags.get(tag, 0) + 1
+        if tag == "script":
+            mime = (attributes.get("type") or "").split(";")[0].strip().lower()
+            self.in_script = "src" not in attributes and (
+                mime in ("", "module") or bool(re.fullmatch(r"(?:text|application)/(?:x-)?(?:java|ecma)script(?:1\.[0-5])?", mime))
+            )
+        url = attributes.get("src" if tag == "script" else "href") or ""
+        if tag in ("script", "link") and re.match(r"(?:https?:)?//", url.strip(), re.I):
+            self.external.append(self.getpos()[0])
+        if tag in {"summary", "audio", "video"} or set(attributes).intersection({"tabindex", "contenteditable"}) or (
+            attributes.get("role") in {"button", "checkbox", "slider", "switch", "textbox", "tab", "radio"}
+        ):
+            self.interactive = True
+        self.has_handler |= any(k.startswith("on") and v and v.strip() for k, v in attrs)
+        if tag == "form" or (tag in {"button", "input"} and str(attributes.get("type")).lower() == "submit"):
+            self.form_lines.append(self.getpos()[0])
+        element_id = attributes.get("id")
+        if element_id:
+            if element_id in self.ids:
+                self.dup_ids.append(self.getpos()[0])
+            self.ids.add(element_id)
+
+
 def diagnose_html_app(html_str: str, title: str = "HELM App") -> Dict[str, Any]:
     """Run full-stack internal Lantern diagnosis (real LittleHenderson/Lantern + HELM Interactive Runtime checks) on an HTML5 app."""
     t0 = time.perf_counter()
@@ -237,24 +277,39 @@ def diagnose_html_app(html_str: str, title: str = "HELM App") -> Dict[str, Any]:
         })
 
     # 1) Structural & Sandbox Safety Checks
-    if "<!doctype html" not in raw.lower() or "</html>" not in raw.lower():
+    host = _HostRequirements()
+    try:
+        host.feed(raw)
+        host.close()
+    except (ValueError, AssertionError):
+        _add("high", "HL-MARKUP", "The document structure could not be read.")
+    if host.form_lines:
+        _add("high", "HL-FORM-SANDBOX", "The HELM frame blocks native form submission. Save or search can appear to do nothing.",
+             line=host.form_lines[0], fix="Have the author handle input and confirmation inside the app. Test both Enter and a tap.")
+    if host.dup_ids:
+        _add("high", "HL-DUPLICATE-ID", "Two elements use the same identifier.",
+             line=host.dup_ids[0], fix="Check which element the action updates.")
+    if not host.has_doctype or not host.html_closed:
         _add("critical", "HL-HTML-TRUNCATED", "HTML5 document missing <!DOCTYPE html> or closing </html> tag",
              fix="Output one complete HTML5 file starting with <!DOCTYPE html> and ending cleanly with </html>.")
 
     if len(raw.strip()) < 400:
-        _add("high", "HL-APP-EMPTY", f"HTML app too small ({len(raw.strip())} chars) to be a functional interactive app",
-             fix="Implement complete interactive UI controls, styling, and live JavaScript logic.")
+        _add("low", "HL-APP-SHORT", "Very small document. Check the interaction in a browser.",
+             fix="Verify the required outcome on desktop and mobile.")
 
-    h1_count = len(re.findall(r"<h1\b", raw, re.IGNORECASE))
+    h1_count = host.tags.get("h1", 0)
     if h1_count == 0:
-        _add("medium", "HL-MISSING-H1", "Missing primary <h1> heading",
+        _add("low", "HL-MISSING-H1", "Missing primary <h1> heading",
              fix="Include exactly one visible <h1> app title.")
     elif h1_count > 1:
-        _add("medium", "HL-DUPLICATE-H1", f"Duplicate <h1> headers detected ({h1_count} found)",
+        _add("low", "HL-DUPLICATE-H1", f"Duplicate <h1> headers detected ({h1_count} found)",
              fix="Keep strictly ONE <h1> header in the document.")
 
+    if host.external:
+        _add("high", "HL-EXTERNAL-CDN", "External dependency prevents offline execution.",
+             line=host.external[0], fix="Verify operation without a network.")
     for pat, rank, rule, title_msg, fix_msg in [
-        (r"\.innerHTML\b|\.outerHTML\b", "high", "HL-XSS-INNERHTML", "Forbidden raw HTML assignment (.innerHTML / .outerHTML)",
+        (r"\.(?:innerHTML|outerHTML)\s*(?:\+=|=(?!=))", "high", "HL-XSS-INNERHTML", "Unsafe raw HTML write",
          "Replace .innerHTML/.outerHTML with document.createElement(), .textContent, and .replaceChildren()."),
         (r"\beval\s*\(|new\s+Function\s*\(", "critical", "HL-CODE-EVAL", "Dynamic code execution (eval / new Function)",
          "Remove eval() and new Function(); write explicit deterministic functions."),
@@ -262,8 +317,6 @@ def diagnose_html_app(html_str: str, title: str = "HELM App") -> Dict[str, Any]:
          "Use safe DOM node creation instead of document.write()."),
         (r"\bwindow\.(?:top|parent)\b", "high", "HL-SANDBOX-ESCAPE", "Direct window.parent / window.top access inside sandboxed app",
          "Keep all state self-contained inside the app iframe without touching window.parent/window.top."),
-        (r"<(?:script|link)\b[^>]+(?:src|href)\s*=\s*['\"]https?://", "high", "HL-EXTERNAL-CDN", "External CDN/URL dependency breaks offline FWSP execution",
-         "Remove external <script src=http...> and <link href=http...>; inline all CSS and JS cleanly."),
         (r"@import\s+url\s*\(\s*['\"]?https?://", "medium", "HL-EXTERNAL-FONT", "External CSS @import breaks offline FWSP sandboxing",
          "Use system/local CSS font stacks instead of external @import URLs."),
     ]:
@@ -273,26 +326,33 @@ def diagnose_html_app(html_str: str, title: str = "HELM App") -> Dict[str, Any]:
             _add(rank, rule, title_msg, "index.html", ln, fix_msg, m.group(0))
 
     # 2) Interactive Controls & DOM ID Cross-Reference
-    btn_count = len(re.findall(r"<button\b", raw, re.IGNORECASE))
-    inp_count = len(re.findall(r"<(?:input|select|textarea)\b", raw, re.IGNORECASE))
-    canvas_svg_count = len(re.findall(r"<(?:canvas|svg)\b", raw, re.IGNORECASE))
-    if btn_count < 2:
-        _add("high", "HL-LOW-CONTROLS", f"Only {btn_count} clickable <button> elements found (minimum 2 required)",
-             fix="Add real clickable <button> controls (e.g., Play/Pause/Start/Reset/Action buttons) wired with addEventListener.")
+    btn_count = host.tags.get("button", 0)
+    inp_count = sum(host.tags.get(k, 0) for k in ("input", "select", "textarea"))
+    canvas_svg_count = sum(host.tags.get(k, 0) for k in ("canvas", "svg"))
+    if not (btn_count or inp_count or canvas_svg_count or host.interactive):
+        _add("medium", "HL-NO-CONTROLS", "No obvious interactive surface in the initial HTML",
+             fix="Verify that a usable interaction is present after startup.")
 
-    scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", raw, re.IGNORECASE)
-    full_js = "\n\n".join(s.strip() for s in scripts if s.strip())
-    if not full_js:
+    js_failure = ""
+    full_js = "\n\n".join(code for _, code in host.scripts if code.strip())
+    native_only = bool(host.tags.get("summary") and host.tags.get("details") and not (btn_count or inp_count))
+    if not full_js and not native_only:
         _add("critical", "HL-NO-SCRIPT", "Missing inline <script> logic",
              fix="Include a complete inline <script> wiring all UI buttons and live state updates.")
-    else:
-        js_ok, js_err = _check_js_balance(full_js)
-        if not js_ok:
-            _add("critical", "HL-JS-SYNTAX", f"JavaScript syntax/delimiter error: {js_err}", "app.js", 1,
-                 "Ensure all braces {}, brackets [], parentheses (), and string quotes are properly closed.")
+    elif full_js:
+        for start, source in host.scripts:
+            line, error = _javascript_parse_error(source)
+            if error and not line:
+                js_failure = error
+                _add("high", "HL-JS-INCOMPLETE", error, "index.html", start,
+                     "Restore the JavaScript parser and repeat this check.")
+                break
+            if error:
+                _add("critical", "HL-JS-SYNTAX", error, "index.html", start + line - 1,
+                     "Inspect this script at the reported line, then repeat the browser check.")
 
         # Check every getElementById("...") exists in HTML or is dynamically assigned id="..."
-        declared_ids = set(re.findall(r"""\bid\s*=\s*["']([^"']+)["']""", raw))
+        declared_ids = set(host.ids)
         declared_ids.update(re.findall(r"""\.id\s*=\s*["']([^"']+)["']""", full_js))
         referenced_ids = sorted(set(re.findall(r"""getElementById\(\s*["']([^"']+)["']\s*\)""", full_js)))
         missing_ids = [rid for rid in referenced_ids if rid not in declared_ids]
@@ -306,9 +366,9 @@ def diagnose_html_app(html_str: str, title: str = "HELM App") -> Dict[str, Any]:
                 f"Add matching id=\"...\" attributes in HTML (or fix the ID names) for: {', '.join(missing_ids[:6])}.",
             )
 
-        if "addEventListener" not in full_js and ".onclick" not in full_js and "onclick=" not in raw:
-            _add("high", "HL-DEAD-CONTROLS", "No click/input event handlers detected in script",
-                 "app.js", 1, "Wire every button and slider with addEventListener('click' / 'input', ...).")
+        if not (host.has_handler or native_only or re.search(r"\.\s*(?:addEventListener\s*\(|on\w+\s*=(?!=))", full_js)):
+            _add("high", "HL-DEAD-CONTROLS", "No event binding detected in script",
+                 "app.js", 1, "Verify each action in the browser, including keyboard input.")
 
     # 3) Run Wakil's REAL LittleHenderson/Lantern 0.11.0 Engine on extracted index.html + app.js!
     real_lantern: Dict[str, Any] = {"available": False, "findings": [], "counts": {"critical": 0, "high": 0, "medium": 0, "low": 0}}
@@ -319,7 +379,9 @@ def diagnose_html_app(html_str: str, title: str = "HELM App") -> Dict[str, Any]:
             (repo / "app.js").write_text(full_js, encoding="utf-8")
         real_lantern = _run_real_lantern_on_dir(repo)
 
-    # Merge real Lantern findings (avoiding duplicate rule noise while preserving every genuine Lantern finding!)
+    if real_lantern.get("available") is not True:
+        _add("high", "HL-SCAN-INCOMPLETE", "The full Lantern check could not finish.",
+             fix="Restore the scanner and rescan this exact document before accepting it.")
     existing_keys = {(f["rule"], f["line"]) for f in findings}
     for lf in (real_lantern.get("findings") or []):
         # Avoid double-counting innerHTML / eval already flagged above, keep rule identity transparent
@@ -347,8 +409,11 @@ def diagnose_html_app(html_str: str, title: str = "HELM App") -> Dict[str, Any]:
     if canvas_svg_count == 0 and inp_count == 0:
         score -= 5
     score = max(0, min(100, int(score)))
-    grade = _grade_for_score(score)
-    passed = (counts["critical"] == 0 and counts["high"] == 0 and counts["medium"] == 0 and score >= 85)
+    complete = real_lantern.get("available") is True and not js_failure
+    grade = _grade_for_score(score) if complete else "UNAVAILABLE"
+    passed = complete and not any(counts[k] for k in ("critical", "high", "medium")) and score >= 85
+    if not complete:
+        score = 0
 
     repair_lines = []
     for f in findings:
@@ -358,7 +423,14 @@ def diagnose_html_app(html_str: str, title: str = "HELM App") -> Dict[str, Any]:
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     report: Dict[str, Any] = {
-        "ok": True,
+        "ok": complete,
+        "scan_complete": complete,
+        "scan_error": js_failure or real_lantern.get("error"),
+        "javascript_checked": bool(full_js) and not js_failure,
+        "score_valid": complete,
+        "source_sha256": hashlib.sha256(raw.encode()).hexdigest(),
+        "runtime_tested": False,
+        "visual_score": None,
         "target_kind": "html_app",
         "target_title": str(title or "HELM App"),
         "passed": passed,
@@ -369,11 +441,11 @@ def diagnose_html_app(html_str: str, title: str = "HELM App") -> Dict[str, Any]:
         "findings_total": len(findings),
         "repair_brief": repair_brief,
         "real_lantern_active": bool(real_lantern.get("available")),
-        "real_lantern_version": str(real_lantern.get("version") or _REAL_LANTERN_VERSION or "builtin"),
+        "real_lantern_version": real_lantern.get("version") if real_lantern.get("available") else None,
         "engine": (
-            f"LittleHenderson/Lantern {real_lantern.get('version') or '0.11.0'} + HELM Interactive Audit"
+            f"LittleHenderson/Lantern {real_lantern['version']} + HELM Interactive Audit"
             if real_lantern.get("available")
-            else "HELM Embedded Lantern Interactive Audit"
+            else "HELM preliminary checks · Lantern unavailable"
         ),
         "metrics": {
             "bytes": len(raw.encode("utf-8")),
@@ -389,6 +461,9 @@ def diagnose_html_app(html_str: str, title: str = "HELM App") -> Dict[str, Any]:
         "scanned_utc": _utc_now(),
     }
     report["receipt_sha256"] = _sha256_obj({
+        "source_sha256": report["source_sha256"],
+        "scan_complete": complete,
+        "engine": report["engine"],
         "title": report["target_title"],
         "score": score,
         "counts": counts,
@@ -402,11 +477,16 @@ def diagnose_code_files(files_map: Mapping[str, str], label: str = "Repository")
     """Run Wakil's real Lantern 0.11.0 full-stack analyzer across a multi-file repo or vault code bundle."""
     t0 = time.perf_counter()
     clean_files: Dict[str, str] = {}
-    for rel, content in list(files_map.items())[:200]:
-        rel_clean = str(rel or "").replace("\\", "/").lstrip("/")
-        if not rel_clean or ".." in rel_clean.split("/"):
-            continue
-        clean_files[rel_clean] = str(content or "")[:250_000]
+    if len(files_map) > 200:
+        return {"ok": False, "passed": False, "scan_complete": False, "error": "Split the scan into groups of at most 200 files."}
+    for rel, content in files_map.items():
+        rel_clean = str(rel or "").replace("\\", "/")
+        if (not rel_clean or ":" in rel_clean or "\x00" in rel_clean or
+                any(part in ("", ".", "..") for part in rel_clean.split("/")) or rel_clean in clean_files
+                or not isinstance(content, str) or len(content) > 250_000):
+            return {"ok": False, "passed": False, "scan_complete": False, "error": "Invalid, duplicate or oversized file."}
+        clean_files[rel_clean] = content
+
 
     if not clean_files:
         return {"ok": False, "error": "No analyzable source files provided.", "target_title": label}
@@ -420,20 +500,22 @@ def diagnose_code_files(files_map: Mapping[str, str], label: str = "Repository")
         repo = Path(td)
         for rel, content in clean_files.items():
             dst = (repo / rel).resolve()
-            if not str(dst).startswith(str(repo.resolve())):
-                continue
+            if not dst.is_relative_to(repo.resolve()):
+                raise ValueError("File outside temporary directory")
             dst.parent.mkdir(parents=True, exist_ok=True)
             dst.write_text(content, encoding="utf-8", errors="replace")
         rl = _run_real_lantern_on_dir(repo)
 
+    complete = rl.get("available") is True
     findings = list(rl.get("findings") or [])
     counts = dict(rl.get("counts") or {"critical": 0, "high": 0, "medium": 0, "low": 0})
-    score = rl.get("score")
-    if score is None:
-        score = max(0, min(100, 100 - counts["critical"] * 30 - counts["high"] * 15 - counts["medium"] * 6 - counts["low"] * 2))
-    score_int = int(round(float(score)))
-    grade = str(rl.get("grade") or _grade_for_score(score_int))
-    passed = (counts["critical"] == 0 and counts["high"] == 0)
+    score_int = rl["score"] if complete else 0
+    grade = str(rl.get("grade") or _grade_for_score(score_int)) if complete else "UNAVAILABLE"
+    passed = complete and not any(counts[k] for k in ("critical", "high", "medium"))
+    if not complete:
+        findings.append({"rank":"high", "rule":"HL-SCAN-INCOMPLETE", "title":"Lantern did not return a complete scan.",
+                         "line":1, "file":"", "fix":"Restore the scanner and retry the complete bundle."})
+        counts["high"] += 1
 
     lang_counts: Dict[str, int] = {}
     for rel in clean_files:
@@ -442,7 +524,13 @@ def diagnose_code_files(files_map: Mapping[str, str], label: str = "Repository")
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     report: Dict[str, Any] = {
-        "ok": True,
+        "ok": complete,
+        "scan_complete": complete,
+        "scan_error": rl.get("error"),
+        "score_valid": complete,
+        "source_sha256": _sha256_obj(clean_files),
+        "runtime_tested": False,
+        "visual_score": None,
         "target_kind": "repository",
         "target_title": str(label or "Repository"),
         "passed": passed,
@@ -455,11 +543,11 @@ def diagnose_code_files(files_map: Mapping[str, str], label: str = "Repository")
         "findings": findings[:60],
         "findings_total": len(findings),
         "real_lantern_active": bool(rl.get("available")),
-        "real_lantern_version": str(rl.get("version") or _REAL_LANTERN_VERSION or "builtin"),
+        "real_lantern_version": rl.get("version") if rl.get("available") else None,
         "engine": (
-            f"LittleHenderson/Lantern {rl.get('version') or '0.11.0'} Full-Stack Scanner"
+            f"LittleHenderson/Lantern {rl['version']} Full-Stack Scanner"
             if rl.get("available")
-            else "HELM Embedded Lantern Scanner"
+            else "HELM preliminary checks · Lantern unavailable"
         ),
         "metrics": {
             "files_scanned": len(clean_files),
@@ -472,6 +560,9 @@ def diagnose_code_files(files_map: Mapping[str, str], label: str = "Repository")
         "scanned_utc": _utc_now(),
     }
     report["receipt_sha256"] = _sha256_obj({
+        "source_sha256": report["source_sha256"],
+        "scan_complete": complete,
+        "engine": report["engine"],
         "label": label,
         "files": sorted(clean_files.keys())[:40],
         "score": score_int,
@@ -584,9 +675,14 @@ def summarize_report_compact(rep: Mapping[str, Any]) -> Dict[str, Any]:
     """Compact JSON summary safe to embed in os_action, FWSP Vault metadata, and /os launch cards."""
     counts = dict(rep.get("counts") or {})
     return {
-        "ok": bool(rep.get("ok", True)),
-        "passed": bool(rep.get("passed", False)),
-        "score": int(rep.get("score", 0)),
+        "ok": rep.get("ok") is True,
+        "scan_complete": rep.get("scan_complete") is True,
+        "source_sha256": str(rep.get("source_sha256") or ""),
+        "score_valid": rep.get("score_valid") is True,
+        "runtime_tested": False,
+        "visual_score": None,
+        "passed": rep.get("passed") is True and rep.get("scan_complete") is True,
+        "score": rep.get("score", 0),
         "grade": str(rep.get("grade") or ""),
         "counts": {
             "critical": int(counts.get("critical", 0)),
@@ -598,6 +694,8 @@ def summarize_report_compact(rep: Mapping[str, Any]) -> Dict[str, Any]:
         "findings": list(rep.get("findings") or [])[:15],
         "engine": str(rep.get("engine") or "Lantern"),
         "real_lantern_active": bool(rep.get("real_lantern_active", False)),
+        "real_lantern_version": rep.get("real_lantern_version") if rep.get("real_lantern_active") is True else None,
+        "scan_error": rep.get("scan_error"),
         "elapsed_ms": float(rep.get("elapsed_ms", 0.0)),
         "receipt_sha256": str(rep.get("receipt_sha256") or ""),
         "iterations_run": int(rep.get("iterations_run", 1)),

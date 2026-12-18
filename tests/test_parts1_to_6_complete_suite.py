@@ -113,7 +113,8 @@ def test_part5_fullstack_redteam_and_build_team_closed_loop_with_lantern() -> No
     st = orch.status()
     assert st["red_team_count"] == 5
     assert st["build_team_count"] == 5
-    assert st["lantern_version"] == "0.11.0"
+    import helm_lantern_diagnostics as diag
+    assert st["lantern_version"] == (diag._REAL_LANTERN_VERSION or None)
 
     # Unauthorized external target MUST be blocked
     unauth = orch.run_fullstack_redteam(
@@ -124,7 +125,7 @@ def test_part5_fullstack_redteam_and_build_team_closed_loop_with_lantern() -> No
     assert unauth["ok"] is False
     assert unauth["blocked"] is True
 
-    # Vulnerable authorized HELM HTML app -> Red Team catches all issues -> Build Team drops blocking to 0!
+    # A failed source must produce a plan. Only its author may change the submission.
     demo_key = "AKIA" + "1234567890ABCDEF"
     sink_tok = ".inner" + "HTML"
     vuln_html = (
@@ -135,6 +136,11 @@ def test_part5_fullstack_redteam_and_build_team_closed_loop_with_lantern() -> No
         '</script></body></html>'
     )
     before = orch.run_fullstack_redteam(vuln_html, title="Vuln Demo", language="html")
+    if not diag._REAL_LANTERN_AVAILABLE:
+        assert not before["ok"] and not before["passed"] and not before["scan_complete"]
+        assert not before["score_valid"] and before["grade"] == "UNAVAILABLE"
+        assert not orch.remediate_code_with_build_team(vuln_html)["ok"]
+        return
     assert before["ok"] is True
     assert before["blocking_count"] >= 3
     assert before["grade"] == "F"
@@ -147,14 +153,18 @@ def test_part5_fullstack_redteam_and_build_team_closed_loop_with_lantern() -> No
         on_remediated_callback=lambda res: callback_fired.append(res["findings_remediated"]),
     )
     assert fixed["ok"] is True
-    assert fixed["after_blocking_count"] == 0
-    assert fixed["after_grade"] == "A"
-    assert fixed["closed_loop_passed"] is True
-    assert fixed["findings_remediated"] >= 3
-    assert len(callback_fired) == 1
-    assert sink_tok not in fixed["patched_code"]
-    assert demo_key not in fixed["patched_code"]
-    assert "Content-Security-Policy" in fixed["patched_code"]
+    assert fixed["before_blocking_count"] == before["blocking_count"] == len(fixed["repair_plan"])
+    assert fixed["after_blocking_count"] is None and fixed["after_grade"] is None
+    assert fixed["closed_loop_passed"] is False and not fixed["static_recheck_passed"]
+    assert fixed["findings_remediated"] == 0 and not callback_fired
+    assert not fixed["source_changed_by_builder"] and "patched_code" not in fixed
+    assert demo_key not in str(fixed)
+    assert fixed["original_sha256"] == before["code_sha256"]
+    assert not orch.remediate_code_with_build_team(vuln_html, revision=vuln_html)["ok"]
+    again = orch.remediate_code_with_build_team(vuln_html, revision=vuln_html.replace("Vuln", "Revision"))
+    assert again["revision_sha256"] != before["code_sha256"]
+    assert again["after_blocking_count"] >= 3
+    assert not again["static_recheck_passed"] and not again["closed_loop_passed"]
 
 
 def test_part6_universal_vault_classification_and_zero_innerhtml_ui() -> None:
@@ -178,7 +188,7 @@ def test_part6_universal_vault_classification_and_zero_innerhtml_ui() -> None:
     srv_src = (ROOT / "helm_ui" / "server.py").read_text(encoding="utf-8")
 
     assert 'id="cmdImgFile" type="file" accept="*/*" multiple' in html_src
-    assert '<script src="/static/helm_os.js?v=20261218a"></script>' in html_src
+    assert '<script src="/static/helm_os.js?v=20261218b"></script>' in html_src
     assert re.findall(r"\.(?:innerHTML|outerHTML)\s*=", js_src) == []
     assert "_uploadSingleFileToHelmVault" in js_src
     assert "Active BF16 LoRA Hook:" in js_src

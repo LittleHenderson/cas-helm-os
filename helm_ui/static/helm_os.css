@@ -265,6 +265,34 @@ body #neuralVoiceModal .nv-btn.selected { background:#54dac421 !important; borde
 #v5eModal[data-modal-kind=vault], #v5eModal[data-modal-kind=specialists] { width:min(94vw,900px) }
 #v5eBody { font-size:14px; overflow-wrap:anywhere }
 #v5eBody pre { white-space:pre-wrap; word-break:break-word }
+#v5eModal[data-modal-kind=team] { width:min(95vw,760px); scroll-padding-block:18px }
+#v5eModal[data-modal-kind=team] #v5eBody { line-height:1.55; color:#d5daf2 }
+#v5eModal[data-modal-kind=team] .audit-source-row { display:flex; align-items:center; justify-content:space-between; font-weight:700; margin:12px 0 6px }
+#v5eModal[data-modal-kind=team] #v5eBody textarea {
+  display:block; box-sizing:border-box; width:100%; resize:vertical; min-height:6.5rem;
+  font:13px/1.55 ui-monospace,Consolas,monospace; tab-size:2;
+}
+#v5eModal[data-modal-kind=team] summary { cursor:pointer; color:#bcc9ff; padding:12px 0; font-weight:600 }
+#v5eModal[data-modal-kind=team] .audit-actions { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 16px }
+body #v5eModal[data-modal-kind=team] #v5eBody button { min-height:44px; padding:8px 14px; font-size:13px; font-weight:600 }
+body #v5eModal[data-modal-kind=team] #v5eBody .audit-actions .primary {
+  color:#101528 !important; font-weight:800; background:linear-gradient(120deg,#abdfff,#c3b4ff) !important;
+}
+body #v5eModal[data-modal-kind=team] #v5eBody .audit-actions .primary:hover { filter:brightness(1.08) }
+body #v5eModal[data-modal-kind=team] #v5eBody button:disabled { opacity:.65; cursor:wait }
+#v5eModal[data-modal-kind=team] :focus-visible { outline:2px solid #a5daff !important; outline-offset:2px }
+#v5eModal[data-modal-kind=team] pre[role=status] {
+  box-sizing:border-box; max-height:min(19rem,45dvh); overflow:auto;
+  padding:16px; margin:0; border:1px solid #adbdf52b; border-radius:14px;
+  background:#0b0e1d; font:13px/1.55 ui-monospace,Consolas,monospace; color:#c5cce0;
+}
+#v5eModal[data-modal-kind=team] pre[role=status]::first-line { font:750 15px/1.65 Manrope,sans-serif; color:#b6d8ff }
+#v5eModal[data-modal-kind=team] pre[data-outcome=alert]::first-line { color:#ffcb9d }
+#v5eModal[data-modal-kind=team] pre[data-outcome=clear]::first-line { color:#8ee3ca }
+@media (max-width:530px) {
+  #v5eModal[data-modal-kind=team] .audit-actions button { flex:1 1 120px }
+  #v5eModal[data-modal-kind=team] #v5eBody textarea { font-size:16px; line-height:1.4 }
+}
 #v5eModal.helm-browser-modal.open { top:18px !important; max-height:calc(100dvh - 36px) !important }
 #v5eModal .tp-shell, #v5eModal .tp-work, #v5eModal .tp-main { min-width:0 }
 #v5eModal .tp-shell { background:#0b101b; border-radius:14px; padding:8px }

@@ -76,13 +76,19 @@ def test_upgrades_1_to_4_frontend_and_routes_zero_innerhtml() -> None:
     js_src = (ROOT / "helm_ui" / "static" / "helm_os.js").read_text(encoding="utf-8")
     srv_src = (ROOT / "helm_ui" / "server.py").read_text(encoding="utf-8")
 
-    assert '<script src="/static/helm_os.js?v=20261218a"></script>' in html_src
+    assert '<script src="/static/helm_os.js?v=20261218b"></script>' in html_src
+    assert '<link rel="stylesheet" href="/static/helm_os.css?v=20261218b">' in html_src
     assert re.findall(r"\.(?:innerHTML|outerHTML)\s*=", js_src) == []
 
     # Upgrade 1: high-contrast luminous buttons on interactive modals
     assert 'mkEl("button", "Route k=1 BF16 Now", "padding:5px 10px;border-radius:7px;border:1px solid #38bdf8' in js_src
     assert 'mkEl("button", "Plan Screen Action (Meta-Valve)", "padding:7px 12px;border-radius:8px;border:1px solid #38bdf8' in js_src
-    assert 'mkEl("button", "Build Team Auto-Remediate (Closed Loop)", "padding:7px 12px;border-radius:8px;border:1px solid #4ade80' in js_src
+    assert '_mkOsEl("button", "", "Show repair plan")' in js_src
+    assert 'revision.value.trim() ? "Compare versions" : "Show repair plan"' in js_src
+    assert 'sourceRow.append(sourceLabel, reset)' in js_src
+    assert 'btnRow.append(primary, primary === bRed ? bFix : bRed)' in js_src
+    assert 'v5eBody.append(sourceRow, codeArea, compare, btnRow, outPre, rosterDetails)' in js_src
+    assert 'Build Team Auto-Remediate (Closed Loop)' not in js_src
 
     # Upgrade 2, 3, 4 UI components present
     assert "async function openUniversalVaultDropDrawer()" in js_src

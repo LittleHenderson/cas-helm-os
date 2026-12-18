@@ -1,8 +1,8 @@
 """HELM OS Full-Stack Red Team + Full-Stack Build/Execution Team (Part 5).
 
-Pairs two coordinated 5-specialist squads mapped onto HELM's live 108-specialist
-BF16 Nested MoE bank and wired directly to HELM's real Lantern 0.11.0 static &
-security diagnostic engine:
+This entry point runs deterministic rule sets assigned to each team. The
+roster describes their intended roles. A static scan does not run neural
+specialists or demonstrate that an application works.
 
   1. Full-Stack Red Team (5 Specialists):
      - RT-1 (C5 / E031) Frontend XSS & DOM Sink Auditor (innerHTML, eval, inline JS)
@@ -28,6 +28,8 @@ from __future__ import annotations
 
 import hashlib
 import re
+from html.parser import HTMLParser
+from bisect import bisect_left
 import time
 from typing import Any, Callable, Dict, List, Optional
 
@@ -110,7 +112,7 @@ BUILD_TEAM_ROSTER: List[Dict[str, str]] = [
         "moe_core_id": "C5",
         "moe_specialist_id": "E033",
         "neural_uri": "neural://nested_moe/E033",
-        "focus": "Auto-remediates every Lantern 0.11.0 & Red Team Critical/High/Medium finding to 0",
+        "focus": "Group evidence for the original author, then compare an independently submitted revision",
     },
     {
         "member_id": "BT-5",
@@ -193,6 +195,60 @@ _REDTEAM_RULES: List[Dict[str, Any]] = [
 ]
 
 
+class _PolicyCheck(HTMLParser):
+    """Identify an effective, early, restrictive offline policy. Never trust a string match."""
+    def __init__(self):
+        super().__init__()
+        self.allowed = False
+        self.in_head = False
+        self.late = False
+
+    def handle_endtag(self, tag):
+        if tag == "head":
+            self.in_head = False
+            self.late = True
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "head":
+            self.in_head = True
+        if tag in ("body", "script", "style", "link", "iframe", "object", "img", "template", "noscript", "svg"):
+            self.late = True
+        if self.late or not self.in_head or tag != "meta":
+            return
+        attrs = dict(reversed(attrs))
+        if (attrs.get("http-equiv") or "").lower() != "content-security-policy":
+            return
+        rules = {}
+        for directive in (attrs.get("content") or "").split(";"):
+            parts = directive.strip().lower().split()
+            if parts:
+                rules.setdefault(parts[0], parts[1:])
+        # No external sources, eval, plugins, forms or document base changes.
+        none = ["'none'"]
+        if not all(rules.get(k) == none for k in ("default-src", "base-uri", "form-action")):
+            return
+        permitted = {"'none'", "'unsafe-inline'", "blob:", "data:"}
+        for key, values in rules.items():
+            if key.endswith("-src") or key.startswith(("style-src-", "script-src-")):
+                if not values or not set(values).issubset(permitted):
+                    return
+                if key in ("connect-src", "object-src", "frame-src", "child-src") and values != none:
+                    return
+                if key.startswith("script-src") and "data:" in values:
+                    return
+        self.allowed = True
+
+
+def _has_offline_policy(source: str) -> bool:
+    policy = _PolicyCheck()
+    try:
+        policy.feed(source)
+        policy.close()
+    except (ValueError, AssertionError):
+        return False
+    return policy.allowed
+
+
 class HELMRedTeamAndBuildOrchestrator:
     """Coordinated Full-Stack Red Team + Build/Execution Team wired to Lantern 0.11.0."""
 
@@ -211,10 +267,9 @@ class HELMRedTeamAndBuildOrchestrator:
     def check_authorization(self, target_scope: str, title: str = "") -> Dict[str, Any]:
         scope_norm = str(target_scope or "authorized_helm_artifact").strip().lower()
         combined = f"{scope_norm} {title}"
-        if _UNAUTHORIZED_OFFENSIVE_RE.search(combined) or scope_norm in (
-            "external_target",
-            "third_party_attack",
-            "unauthorized",
+        if _UNAUTHORIZED_OFFENSIVE_RE.search(combined) or scope_norm not in (
+            "authorized_helm_artifact", "helm_app", "helm_repo", "helm_vault",
+            "authorized_helm_repo", "user_submitted_code",
         ):
             self.unauthorized_blocks += 1
             return {
@@ -243,7 +298,7 @@ class HELMRedTeamAndBuildOrchestrator:
         language: str = "html",
         target_scope: str = "authorized_helm_artifact",
     ) -> Dict[str, Any]:
-        """Run all 5 Red Team specialists + real Lantern 0.11.0 diagnostic scan."""
+        """Apply defensive rules and Lantern. This does not run the app or call any model."""
         t0 = time.perf_counter()
         auth = self.check_authorization(target_scope, title)
         if not auth["authorized"]:
@@ -257,13 +312,19 @@ class HELMRedTeamAndBuildOrchestrator:
             }
 
         src = str(code or "")
+        code_sha = hashlib.sha256(src.encode()).hexdigest()
+        if not src.strip() or len(src) > 250_000:
+            return {"ok": False, "blocked": True, "passed": False, "grade": "BLOCKED",
+                    "code_sha256": code_sha, "scan_complete": False, "findings": [],
+                    "error": "Provide a nonempty source up to 250,000 characters."}
         findings: List[Dict[str, Any]] = []
         seen_keys = set()
 
-        # 1. Run all 5 Red Team specialist rules
+        # Index once rather than counting every preceding newline for every match.
+        newlines = [m.start() for m in re.finditer("\n", src)]
         for rule in _REDTEAM_RULES:
             for m in rule["pattern"].finditer(src):
-                line_no = src.count("\n", 0, m.start()) + 1
+                line_no = bisect_left(newlines, m.start()) + 1
                 key = (rule["id"], line_no)
                 if key in seen_keys:
                     continue
@@ -277,14 +338,14 @@ class HELMRedTeamAndBuildOrchestrator:
                         "line": line_no,
                         "title": rule["title"],
                         "remediation": rule["remediation"],
-                        "snippet": m.group(0)[:80],
+                        "snippet": "",  # Never echo a detected credential.
                     }
                 )
 
         # HTML-specific CSP & JS runtime check (RT-1 + RT-4)
         is_html = language.lower() in ("html", "htm", "web") or "<html" in src.lower() or "<!doctype" in src.lower()
         if is_html:
-            if "content-security-policy" not in src.lower():
+            if not _has_offline_policy(src):
                 findings.append(
                     {
                         "id": "RT-CSP-001",
@@ -292,38 +353,56 @@ class HELMRedTeamAndBuildOrchestrator:
                         "severity": "MEDIUM",
                         "source": "helm_fullstack_redteam",
                         "line": 1,
-                        "title": "Missing Content-Security-Policy meta header in HTML app",
-                        "remediation": "Inject strict default-src 'self' 'unsafe-inline' data: blob: CSP meta tag.",
+                        "title": "The file alone lacks a verified offline policy. Hosted protection requires separate testing.",
+                        "remediation": "Test the actual host restrictions or have the author supply a restrictive policy before any content.",
                         "snippet": "<head>",
                     }
                 )
-            # Check const reassignment inside script blocks using real helm_lantern_diagnostics
-            try:
-                from helm_lantern_diagnostics import diagnose_html_app_with_lantern
-
-                lantern_res = diagnose_html_app_with_lantern(src, app_title=title)
-                for lf in lantern_res.get("findings", []) or []:
-                    sev = str(lf.get("severity") or "MEDIUM").upper()
-                    lid = str(lf.get("rule_id") or lf.get("id") or "LANTERN-001")
-                    lno = int(lf.get("line") or 1)
-                    k = (lid, lno)
-                    if k in seen_keys:
-                        continue
-                    seen_keys.add(k)
-                    findings.append(
-                        {
-                            "id": lid,
-                            "member_id": "RT-4" if "js" in lid.lower() or "const" in str(lf.get("message", "")).lower() else "RT-1",
-                            "source": "lantern_0.11.0",
-                            "severity": sev,
-                            "line": lno,
-                            "title": str(lf.get("message") or lf.get("title") or "Lantern finding"),
-                            "remediation": str(lf.get("fix") or lf.get("remediation") or "Remediate per Lantern 0.11.0."),
-                            "snippet": str(lf.get("snippet") or "")[:80],
-                        }
-                    )
-            except Exception as _exc:
-                _ = type(_exc).__name__
+        # Resolve the real scanner. Embedded checks can find issues even when
+        # the full engine cannot run. Missing evidence always stops promotion.
+        try:
+            import helm_lantern_diagnostics as diagnostics
+            if is_html:
+                lantern_res = diagnostics.diagnose_html_app(src, title=title)
+                expected_source = code_sha
+            else:
+                extension = {"javascript": "js", "python": "py", "typescript": "ts"}.get(language.lower(), language.lower())
+                if "." + extension not in diagnostics._CODE_EXTS:
+                    raise ValueError("Unsupported language")
+                bundle = {"source." + extension: src}
+                expected_source = diagnostics._sha256_obj(bundle)
+                lantern_res = diagnostics.diagnose_code_files(bundle, label=title)
+            if lantern_res.get("source_sha256") != expected_source:
+                raise ValueError("Mismatched source")
+            for lf in lantern_res["findings"]:
+                sev = lf["rank"].upper()
+                if sev not in {"CRITICAL", "HIGH", "MEDIUM", "LOW"}:
+                    raise ValueError("Missing severity")
+                lid = str(lf["rule"])
+                lno = int(lf.get("line") or 1)
+                key = (lid, lno)
+                if key in seen_keys:
+                    continue
+                seen_keys.add(key)
+                findings.append({
+                    "id": lid, "member_id": "RT-4" if "js" in lid.lower() else "RT-1",
+                    "source": str(lf.get("tool") or "lantern"),
+                    "severity": sev, "line": lno, "title": lf["title"],
+                    "remediation": lf.get("fix") or "Inspect the finding and recheck.",
+                    "snippet": "",
+                })
+            scan_complete = all(lantern_res.get(field) is True for field in
+                                ("real_lantern_active", "ok", "scan_complete", "score_valid"))
+            lantern = diagnostics.summarize_report_compact(lantern_res)
+            lantern.pop("findings", None)
+        except Exception as exc:
+            scan_complete = False
+            lantern = {"passed": False, "scan_complete": False, "scan_error": type(exc).__name__}
+        if (not scan_complete or not lantern["passed"]) and not any(f["severity"] in ("CRITICAL", "HIGH", "MEDIUM") for f in findings):
+            findings.append({"id": "RT-LANTERN-GATE", "member_id": "RT-4", "severity": "HIGH",
+                             "source": "helm_fullstack_redteam", "line": 1, "snippet": "",
+                             "title": "Lantern did not certify this source.",
+                             "remediation": "Restore or review the complete scan before accepting this version."})
 
         # Severity counts
         counts = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0}
@@ -332,28 +411,37 @@ class HELMRedTeamAndBuildOrchestrator:
             counts[s] = counts.get(s, 0) + 1
         blocking = counts["CRITICAL"] + counts["HIGH"] + counts["MEDIUM"]
         score = max(0, 100 - counts["CRITICAL"] * 30 - counts["HIGH"] * 18 - counts["MEDIUM"] * 8 - counts["LOW"] * 2)
-        grade = "A" if blocking == 0 and score >= 90 else ("B" if blocking <= 1 else ("C" if counts["CRITICAL"] == 0 else "F"))
+        grade = "F" if counts["CRITICAL"] else ("A" if blocking == 0 and score >= 90 else ("B" if not blocking else "C"))
+        if not scan_complete:
+            grade, score = "UNAVAILABLE", 0
 
         self.redteam_runs += 1
         self.total_findings_caught += len(findings)
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 3)
-        code_sha = hashlib.sha256(src.encode("utf-8", errors="ignore")).hexdigest()
 
         receipt = {
-            "ok": True,
+            "ok": scan_complete,
+            "scan_complete": scan_complete,
+            "score_valid": scan_complete,
+            "scope": "static_source_only",
+            "runtime_tested": False,
+            "visual_score": None,
+            "lantern": lantern,
+            "neural_calls": 0,
             "blocked": False,
             "title": title,
             "language": language,
             "code_sha256": code_sha,
-            "lantern_version": "0.11.0",
-            "red_team_specialists_engaged": [m["member_id"] for m in RED_TEAM_ROSTER],
+            "lantern_version": lantern.get("real_lantern_version") if scan_complete else None,
+            "rule_sets_run": sorted({rule["member_id"] for rule in _REDTEAM_RULES}),
+            "red_team_specialists_engaged": [],
             "roster": RED_TEAM_ROSTER,
             "counts": counts,
             "blocking_count": blocking,
             "total_findings": len(findings),
             "score": score,
             "grade": grade,
-            "passed": blocking == 0,
+            "passed": scan_complete and lantern["passed"] and blocking == 0,
             "findings": findings,
             "elapsed_ms": elapsed_ms,
             "audited_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -362,7 +450,7 @@ class HELMRedTeamAndBuildOrchestrator:
         return receipt
 
     # ------------------------------------------------------------------
-    # Full-Stack Build/Execution Team Closed-Loop Remediation
+    # Build team feedback and independent source comparison. No source rewriting.
     # ------------------------------------------------------------------
 
     def remediate_code_with_build_team(
@@ -373,133 +461,61 @@ class HELMRedTeamAndBuildOrchestrator:
         language: str = "html",
         target_scope: str = "authorized_helm_artifact",
         on_remediated_callback: Optional[Callable[[Dict[str, Any]], None]] = None,
+        revision: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """Closed-loop: Red Team + Lantern attacks -> Build Team BT-4 patches -> re-audits to 0 blocking."""
-        before_audit = self.run_fullstack_redteam(
-            code, title=title, language=language, target_scope=target_scope
-        )
-        if before_audit.get("blocked"):
-            return before_audit
-
-        patched = str(code or "")
-        actions_taken: List[str] = []
-
-        # BT-4 Surgical Remediation Passes (pure structural transformations, 0 prompt handcuffs)
-        if re.search(r"\.(?:innerHTML|outerHTML)\s*=", patched):
-            patched = re.sub(r"\.(?:innerHTML|outerHTML)\s*=", ".textContent =", patched)
-            actions_taken.append("BT-4: Replaced .innerHTML/.outerHTML sinks with safe .textContent")
-
-        if re.search(r"\b(?:eval|Function)\s*\(", patched):
-            patched = re.sub(r"\beval\s*\([^)]*\)", "null /* BT-4 removed eval */", patched)
-            patched = re.sub(r"\bnew\s+Function\s*\([^)]*\)", "(() => null) /* BT-4 removed Function */", patched)
-            actions_taken.append("BT-4: Stripped unsafe eval()/new Function() execution sinks")
-
-        if re.search(r"document\.write\s*\(", patched):
-            patched = re.sub(r"document\.write\s*\([^)]*\)", "void 0 /* BT-4 removed document.write */", patched)
-            actions_taken.append("BT-4: Stripped unsafe document.write() call")
-
-        if re.search(r"\bAKIA[0-9A-Z]{16}\b", patched):
-            patched = re.sub(r"\bAKIA[0-9A-Z]{16}\b", "REDACTED_IAM_ROLE_ENV", patched)
-            actions_taken.append("BT-4: Redacted hardcoded AWS AKIA access key")
-
-        if re.search(r"169\.254\.169\.254", patched):
-            patched = patched.replace("169.254.169.254", "127.0.0.1")
-            actions_taken.append("BT-4: Removed cloud metadata SSRF endpoint reference")
-
-        if re.search(r"shell\s*=\s*True", patched):
-            patched = re.sub(r"shell\s*=\s*True", "shell=False", patched)
-            actions_taken.append("BT-4: Hardened shell=True -> shell=False")
-
-        if re.search(r"\b(disable_meta_valve|bypass_five_mind|skip_unity_eye|bypass_captcha)\b", patched, re.IGNORECASE):
-            patched = re.sub(
-                r"\b(disable_meta_valve|bypass_five_mind|skip_unity_eye|bypass_captcha)\b",
-                "meta_valve_enforced",
-                patched,
-                flags=re.IGNORECASE,
-            )
-            actions_taken.append("BT-4: Restored 5_MIND / Meta-Valve / Unity Eye lock")
-
-        # Inject strict CSP meta header for HTML artifacts missing one
-        is_html = language.lower() in ("html", "htm", "web") or "<html" in patched.lower() or "<!doctype" in patched.lower()
-        if is_html and "content-security-policy" not in patched.lower():
-            csp_tag = (
-                '<meta http-equiv="Content-Security-Policy" '
-                'content="default-src \'self\' \'unsafe-inline\' data: blob:; '
-                'object-src \'none\'; base-uri \'self\';">'
-            )
-            if re.search(r"<head[^>]*>", patched, re.IGNORECASE):
-                patched = re.sub(
-                    r"(<head[^>]*>)",
-                    r"\1\n  " + csp_tag,
-                    patched,
-                    count=1,
-                    flags=re.IGNORECASE,
-                )
-            else:
-                patched = csp_tag + "\n" + patched
-            actions_taken.append("BT-4: Injected strict Content-Security-Policy meta header")
-
-        # Also invoke real Lantern autofix if available for HTML JS issues
-        if is_html:
-            try:
-                from helm_lantern_diagnostics import diagnose_html_app_with_lantern
-
-                post_check = diagnose_html_app_with_lantern(patched, app_title=title)
-                if post_check.get("findings"):
-                    # Convert top-level const loop variables if flagged
-                    patched_new = re.sub(
-                        r"\bfor\s*\(\s*const\s+([a-zA-Z_$][\w$]*)\s*=",
-                        r"for (let \1 =",
-                        patched,
-                    )
-                    if patched_new != patched:
-                        patched = patched_new
-                        actions_taken.append("BT-4: Converted loop counter const -> let to prevent TypeError")
-            except Exception as _exc:
-                _ = type(_exc).__name__
-
-        after_audit = self.run_fullstack_redteam(
-            patched, title=title, language=language, target_scope=target_scope
-        )
-
-        fixed_count = max(0, int(before_audit["blocking_count"]) - int(after_audit["blocking_count"]))
+        """Review an author's own revision. A static result cannot certify working software."""
+        args = dict(title=title, language=language, target_scope=target_scope)
+        before = self.run_fullstack_redteam(code, **args)
+        if before.get("blocked") or not before.get("scan_complete"):
+            return {**before, "closed_loop_passed": False, "actions_taken": [],
+                    "source_changed_by_builder": False,
+                    "error": before.get("error") or "The full review is unavailable. No changes applied."}
+        after = None
+        if revision is not None:
+            if not isinstance(revision, str) or not revision.strip() or revision == code:
+                return {"ok": False, "scan_complete": False, "closed_loop_passed": False,
+                        "source_changed_by_builder": False, "actions_taken": [],
+                        "error": "A recheck requires a separate, changed submission."}
+            after = self.run_fullstack_redteam(revision, **args)
+        review = before if after is None else after
         self.build_and_audit_runs += 1
-        self.total_findings_remediated += fixed_count
-
+        complete = review.get("scan_complete") is True
+        steps = [
+            {k: f[k] for k in ("id", "line", "severity", "title", "remediation")}
+            for f in review.get("findings", []) if f["severity"] != "LOW"
+        ]
         result = {
-            "ok": True,
-            "title": title,
-            "language": language,
-            "build_team_specialists_engaged": [m["member_id"] for m in BUILD_TEAM_ROSTER],
-            "red_team_specialists_engaged": [m["member_id"] for m in RED_TEAM_ROSTER],
-            "before_blocking_count": int(before_audit["blocking_count"]),
-            "after_blocking_count": int(after_audit["blocking_count"]),
-            "findings_remediated": fixed_count,
-            "before_grade": before_audit["grade"],
-            "after_grade": after_audit["grade"],
-            "closed_loop_passed": int(after_audit["blocking_count"]) == 0,
-            "actions_taken": actions_taken,
-            "before_audit": before_audit,
-            "after_audit": after_audit,
-            "patched_code": patched,
-            "patched_sha256": hashlib.sha256(patched.encode("utf-8", errors="ignore")).hexdigest(),
+            "ok": complete, "scan_complete": complete, "scope": "static_source_only",
+            "proposal_only": True, "runtime_tested": False, "visual_score": None,
+            "source_changed_by_builder": False, "neural_calls": 0, "solo_helm": False,
+            "original_sha256": before["code_sha256"],
+            "revision_sha256": after.get("code_sha256") if after else None,
+            "title": title, "language": language,
+            "build_team_specialists_engaged": [], "red_team_specialists_engaged": [],
+            "before_blocking_count": before["blocking_count"],
+            "after_blocking_count": after.get("blocking_count") if after and complete else None,
+            "before_grade": before["grade"], "after_grade": after.get("grade") if after else None,
+            "findings_remediated": 0, "closed_loop_passed": False,
+            "static_recheck_passed": bool(after and complete and after.get("passed") is True),
+            "actions_taken": [], "repair_plan": steps,
+            "before_audit": before, "after_audit": after,
             "completed_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         }
-
-        if fixed_count > 0 and result["closed_loop_passed"] and on_remediated_callback is not None:
-            try:
-                on_remediated_callback(result)
-            except Exception as _exc:
-                _ = type(_exc).__name__
-
+        # The historical callback saved automatic edits. No edit was made.
         self.last_run_receipt = result
         return result
 
     def status(self) -> Dict[str, Any]:
+        import helm_lantern_diagnostics as scanner
         return {
             "organ": "HELMRedTeamAndBuildOrchestrator",
-            "status": "ACTIVE",
-            "lantern_version": "0.11.0",
+            "status": "AVAILABLE" if scanner.scanner_ready() else "SCANNER_UNAVAILABLE",
+            "status_check": "offline_sample_and_javascript_syntax",
+            "probe_cache_seconds": 60,
+            "lantern_version": scanner._REAL_LANTERN_VERSION or None,
+            "scan_on_request": True,
+            "scope": "static_source_only",
+            "neural_calls": 0,
             "authorized_scope_only": True,
             "red_team_count": len(RED_TEAM_ROSTER),
             "build_team_count": len(BUILD_TEAM_ROSTER),

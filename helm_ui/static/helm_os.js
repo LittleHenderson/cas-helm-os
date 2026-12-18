@@ -7157,76 +7157,107 @@
       if (lt === "fullstack_redteam_deck" || lt === "fullstack_build_deck") {
         const openSquadsModal = async () => {
           openV5eCard(
-            lt === "fullstack_redteam_deck" ? "Code review · Red Team" : "Build & execution",
-            "Use only HELM artifacts you’re authorized to review. Repair sends the code for changes and a second review.", "team"
+            lt === "fullstack_redteam_deck" ? "Code review · Red Team" : "Build review",
+            "Check an app without changing the original. Compare again after the author makes a revision.", "team"
           );
-          const rosterBox = _mkOsEl("div","roster","Checking the team roster…");
+          const rosterBox = _mkOsEl("div","roster");
+          const rosterDetails = document.createElement("details");
+          const rosterTitle = _mkOsEl("summary", "", "Checking review tools…");
+          rosterDetails.append(rosterTitle, rosterBox);
+          const sourceRow = _mkOsEl("div","audit-source-row");
+          const sourceLabel = _mkOsEl("label", "", "Original HTML");
+          sourceLabel.htmlFor = "osReviewSource";
           const sampleCode = '<!doctype html><html lang="en"><head><title>Example</title></head><body><main><h1>Hello, HELM</h1></main></body></html>';
           const codeArea = document.createElement("textarea");
-          codeArea.rows = 5;
+          codeArea.rows = 4;
+          codeArea.id = "osReviewSource";
           codeArea.setAttribute("aria-label", "HTML to review");
           codeArea.spellcheck = false;
           codeArea.value = sampleCode;
-          codeArea.style.cssText = "width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-family:monospace;font-size:11px;margin-bottom:8px";
-          const btnRow = mkEl("div", "", "display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px");
-          const bRed = mkEl("button", "Run Full-Stack Red Team + Lantern 0.11.0", "padding:7px 12px;border-radius:8px;border:1px solid #f87171;background:rgba(239,68,68,0.28);color:#fee2e2;font-size:12px;font-weight:700;cursor:pointer");
-          const bFix = mkEl("button", "Build Team Auto-Remediate (Closed Loop)", "padding:7px 12px;border-radius:8px;border:1px solid #4ade80;background:rgba(34,197,94,0.26);color:#dcfce7;font-size:12px;font-weight:700;cursor:pointer");
-          const outPre = mkEl("pre", "Review the sample or paste your own HTML. Results will appear here.", "max-height:240px;overflow:auto;padding:10px;border-radius:8px;background:#020617;border:1px solid #1e293b;color:#cbd5e1;font-size:11px;white-space:pre-wrap;margin:0");
-
-          bRed.onclick = async () => {
-            outPre.textContent = "Running RT-1..RT-5 + Lantern 0.11.0 adversarial audit...";
-            try {
-              const r = await fetch(api("/api/fwsp_os/teams/redteam"), {
-                method: "POST",
-                headers: withOwner({ "Content-Type": "application/json" }),
-                body: JSON.stringify({ title: "Live Audit Demo", language: "html", code: codeArea.value, target_scope: "authorized_helm_artifact" }),
-              });
-              const d = await r.json();
-              if (!r.ok || d.ok === false) throw new Error("Request unavailable. Check the connection and retry.");
-            outPre.textContent = "RED TEAM VERDICT: Grade " + String(d.grade) + " (" + String(d.score) + "/100) · Blocking=" + String(d.blocking_count) + " · Findings=" + String(d.total_findings) + "\n" + JSON.stringify(d.findings || [], null, 2);
-            } catch (e) {
-              outPre.textContent = "Error: " + String(e);
-            }
+          const btnRow = _mkOsEl("div", "audit-actions");
+          const bRed = _mkOsEl("button", "", "Review with Lantern");
+          const bFix = _mkOsEl("button", "", "Show repair plan");
+          const outPre = _mkOsEl("pre", "", "Static checks only. Test the finished app on desktop and phone before accepting it.");
+          outPre.setAttribute("role", "status");
+          outPre.tabIndex = 0;
+          outPre.setAttribute("aria-label", "Review findings");
+          const renderReview = (message, state) => {
+            outPre.textContent = message;
+            outPre.dataset.outcome = state;
+            outPre.scrollTop = 0;
           };
-          bFix.onclick = async () => {
-            outPre.textContent = "Running closed-loop Red Team -> Build Team BT-1..BT-5 remediation + Lantern 0.11.0 re-audit...";
-            try {
-              const r = await fetch(api("/api/fwsp_os/teams/build_and_audit"), {
-                method: "POST",
-                headers: withOwner({ "Content-Type": "application/json" }),
-                body: JSON.stringify({ title: "Live Audit Demo", language: "html", code: codeArea.value, target_scope: "authorized_helm_artifact" }),
-              });
-              const d = await r.json();
-              if (!r.ok || d.ok === false) throw new Error("Request unavailable. Check the connection and retry.");
-            if (d && d.patched_code) codeArea.value = String(d.patched_code);
-              outPre.textContent = "CLOSED-LOOP REMEDIATION: " + String(d.before_grade) + " -> " + String(d.after_grade)
-                + " · Blocking: " + String(d.before_blocking_count) + " -> " + String(d.after_blocking_count)
-                + " · Remediated: " + String(d.findings_remediated)
-                + " · Passed: " + String(d.closed_loop_passed)
-                + "\nActions Taken:\n- " + (Array.isArray(d.actions_taken) ? d.actions_taken.join("\n- ") : "");
-            } catch (e) {
-              outPre.textContent = "Error: " + String(e);
-            }
-          };
-          bRed.textContent = "Review with Lantern";
-          bFix.textContent = "Repair and recheck";
-          const isReview = lt === "fullstack_redteam_deck";
-          (isReview ? bRed : bFix).classList.add("primary");
+          const revision = codeArea.cloneNode(false);
+          revision.removeAttribute("id");
+          revision.value = "";
+          revision.placeholder = "Paste the author's revised HTML";
+          revision.setAttribute("aria-label", "Revised HTML to compare");
+          const compare = document.createElement("details");
+          compare.append(_mkOsEl("summary", "", "Compare an author's revision"), revision);
           const reset = _mkOsEl("button", "", "Use sample");
-          reset.onclick = () => { codeArea.value = sampleCode; codeArea.focus(); };
-          btnRow.append(bRed, bFix, reset);
-          v5eBody.append(rosterBox, codeArea, btnRow, outPre);
+          sourceRow.append(sourceLabel, reset);
+          const update = () => {
+            bFix.textContent = revision.value.trim() ? "Compare versions" : "Show repair plan";
+            renderReview("Source changed. Run a fresh review.", "idle");
+          };
+          codeArea.oninput = revision.oninput = update;
+          reset.onclick = () => { codeArea.value = sampleCode; revision.value = ""; update(); codeArea.focus(); };
+          const run = async (build) => {
+            const revised = build && revision.value.trim();
+            if (!codeArea.value.trim()) { renderReview("Enter the original HTML first.", "alert"); codeArea.focus(); return; }
+            if (revised && revision.value === codeArea.value) {
+              renderReview("These versions are identical. Supply a changed revision for comparison.", "alert"); return;
+            }
+            const data = { title: "Workspace review", language: "html", code: codeArea.value, target_scope: "authorized_helm_artifact" };
+            if (revised) data.revision = revision.value;
+            const controls = [bRed, bFix, reset, codeArea, revision];
+            controls.forEach(el => el.disabled = true);
+            renderReview(revised ? "Checking both versions…" : "Reviewing the original…", "pending");
+            try {
+              const r = await fetch(api("/api/fwsp_os/teams/" + (build ? "build_and_audit" : "redteam")), {
+                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)
+              });
+              if (r.status === 401 || r.status === 403) throw new Error("Sign in as the owner to review code.");
+              const d = await r.json();
+              const active = !build ? d : revised ? d.after_audit : d.before_audit;
+              if (!r.ok || !d.scan_complete || !active?.scan_complete || !active.score_valid) {
+                throw new Error(d.error || "Review incomplete. There is no valid grade yet.");
+              }
+              const report = [
+                active.passed ? "Static review passed" : "Changes needed",
+                "Lantern " + active.lantern_version + " · " + active.blocking_count + " blocking findings",
+                "No code changed. Runtime and visual quality still need testing."
+              ];
+              if (revised) report.push("Original " + d.before_blocking_count + " → Revision " + d.after_blocking_count + " blocking findings");
+              for (const f of active.findings || []) {
+                report.push("", f.severity + " · Line " + f.line + " · " + f.id, f.title);
+                if (build && f.remediation) report.push(f.remediation);
+              }
+              report.push("", "Reviewed SHA-256 " + active.code_sha256);
+              renderReview(report.join("\n"), active.passed ? "clear" : "alert");
+            } catch (e) {
+              renderReview("Review unavailable. " + (e.message || "Try again."), "alert");
+            } finally {
+              controls.forEach(el => el.disabled = false);
+            }
+          };
+          bRed.onclick = () => run(false);
+          bFix.onclick = () => run(true);
+          const primary = lt === "fullstack_redteam_deck" ? bRed : bFix;
+          primary.classList.add("primary");
+          btnRow.append(primary, primary === bRed ? bFix : bRed);
+          v5eBody.append(sourceRow, codeArea, compare, btnRow, outPre, rosterDetails);
+          v5eModal.scrollTop = 0;
 
           try {
             const sr = await fetch(api("/api/fwsp_os/teams/status"), { cache: "no-store" });
             const sd = await sr.json();
-            if (!sr.ok || !sd.red_team_roster?.length || !sd.build_team_roster?.length) {
-              throw new Error("Could not load the team roster.");
+            if (!sr.ok || !sd.ok || sd.status !== "AVAILABLE" || !sd.red_team_roster?.length || !sd.build_team_roster?.length) {
+              throw new Error("The scanner is unavailable. A complete review is required.");
             }
-            rosterBox.replaceChildren();
+            rosterTitle.textContent = "Who reviews the code?";
             for (const [name, members] of [["Red Team",sd.red_team_roster],["Build Team",sd.build_team_roster]]) {
               const section = document.createElement("section");
-              section.append(_mkOsEl("h3", "", name + " · " + members.length));
+              section.append(_mkOsEl("h3", "", name + " · " + members.length + " roles"));
               for (const m of members) {
                 const line = _mkOsEl("p", "", m.member_id + "  /  " + m.name);
                 line.title = String(m.moe_specialist_id || "");
@@ -7235,7 +7266,9 @@
               rosterBox.append(section);
             }
           } catch (e) {
-            rosterBox.textContent = "Squad status error: " + String(e);
+            rosterTitle.textContent = e.message || "Review status unavailable.";
+            rosterDetails.open = false;
+            if (!outPre.dataset.outcome) renderReview(rosterTitle.textContent, "alert");
           }
         };
         await openSquadsModal();

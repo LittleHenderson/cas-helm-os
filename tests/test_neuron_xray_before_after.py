@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 def test_neuron_xray_js_and_os_js_zero_innerhtml_and_syntax():
     html_src = (REPO_ROOT / "helm_ui" / "static" / "helm_os.html").read_text(encoding="utf-8")
     assert "helm_neuron_xray.js?v=20261214b" in html_src
-    assert '<script src="/static/helm_os.js?v=20261218a"></script>' in html_src
+    assert '<script src="/static/helm_os.js?v=20261218b"></script>' in html_src
     assert 'id="osNeuronXraySection"' in html_src
 
     for name in ("helm_neuron_xray.js", "helm_os.js"):

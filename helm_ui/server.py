@@ -6427,94 +6427,65 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         )
         return JSONResponse({"ok": True, "receipt": rcpt}, headers={"Cache-Control": "no-store"})
 
-    # --- Part 5: Full-Stack Red Team + Full-Stack Build/Execution Team + Lantern 0.11.0 ---
+    # Review locally with the pinned scanner. Never send owner code to an older GPU gateway.
+    import asyncio as _team_async
+    _review_slots = _team_async.Semaphore(2)
+
     @app.get("/api/fwsp_os/teams/status")
     async def api_fwsp_os_teams_status(request: Request):
-        import asyncio as _aio_tm
-        import helm_redteam_and_build_teams as _RTB_SRV
-        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
-        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
-        _owner_ok = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
-        if gw_url and gw_tok and _owner_ok:
-            try:
-                gw_r = await _aio_tm.to_thread(
-                    _coalesced_owner_gateway_status, "teams_status", "teams_status", timeout=8.0, ttl=10.0, owner_authorized=True
-                )
-                if isinstance(gw_r, dict) and isinstance(gw_r.get("status"), dict):
-                    return JSONResponse({"ok": True, "source": "live_gpu", **gw_r["status"]}, headers={"Cache-Control": "no-store"})
-            except Exception as _tme:
-                _ = type(_tme).__name__
-        return JSONResponse({"ok": True, "source": "local_app_runner", **_RTB_SRV.get_redteam_and_build_orchestrator().status()}, headers={"Cache-Control": "no-store"})
+        import helm_redteam_and_build_teams as _teams
+        info = _teams.get_redteam_and_build_orchestrator().status()
+        return JSONResponse({"ok": info["status"] == "AVAILABLE", "source": "local_app_runner", **info},
+                            headers={"Cache-Control": "no-store"})
+
+    async def _owner_code_review(request: Request, *, build: bool):
+        import helm_redteam_and_build_teams as _teams
+        import json as _json
+        headers = {"Cache-Control": "no-store"}
+
+        def reject(status, reason):
+            return JSONResponse({"ok": False, "scan_complete": False, "error": reason},
+                                status_code=status, headers=headers)
+
+        buf = bytearray()
+        async for chunk in request.stream():
+            if len(buf) + len(chunk) > 3_100_000:
+                return reject(413, "The submission is too large.")
+            buf.extend(chunk)
+        try:
+            body = _json.loads(buf)
+        except (ValueError, UnicodeError, RecursionError):
+            return reject(400, "A valid review submission is required.")
+        if not isinstance(body, dict):
+            return reject(400, "Submit one object with source code.")
+        for field, maximum in (("code", 250000), ("revision", 250000), ("title", 256),
+                               ("target_scope", 128), ("language", 32)):
+            if field in body:
+                value = body[field]
+                if not isinstance(value, str) or len(value) > maximum or not value.strip():
+                    return reject(422, "Invalid or oversized " + field + ".")
+                try:
+                    value.encode("utf-8")
+                except UnicodeError:
+                    return reject(422, "Invalid text in " + field + ".")
+        if "code" not in body or ("revision" in body and not build):
+            return reject(422, "Submit code. Comparisons belong in Build review.")
+        orch = _teams.get_redteam_and_build_orchestrator()
+        review = orch.remediate_code_with_build_team if build else orch.run_fullstack_redteam
+        kwargs = {k: body[k] for k in ("code", "title", "language", "target_scope", "revision") if k in body}
+        if _review_slots.locked():
+            return reject(429, "Both review slots are busy. Try again shortly.")
+        async with _review_slots:
+            result = await _team_async.to_thread(review, **kwargs)
+        return JSONResponse({"source": "local_app_runner", **result}, headers=headers)
 
     @app.post("/api/fwsp_os/teams/redteam", dependencies=[Depends(_require_owner_auth)])
     async def api_fwsp_os_teams_redteam(request: Request):
-        import asyncio as _aio_tm
-        import helm_redteam_and_build_teams as _RTB_SRV
-        body = await request.json()
-        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
-        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
-        if gw_url and gw_tok:
-            try:
-                gw_r = await _aio_tm.to_thread(
-                    _get_opt1_orch()._post_json,
-                    f"{gw_url}/vault_action",
-                    gw_tok,
-                    {
-                        "action": "teams_redteam",
-                        "code": str(body.get("code") or ""),
-                        "title": str(body.get("title") or "HELM Artifact"),
-                        "language": str(body.get("language") or "html"),
-                        "target_scope": str(body.get("target_scope") or "authorized_helm_artifact"),
-                    },
-                    timeout=25.0,
-                    owner_authorized=True,
-                )
-                if isinstance(gw_r, dict) and "grade" in gw_r:
-                    return JSONResponse({"source": "live_gpu", **gw_r}, headers={"Cache-Control": "no-store"})
-            except Exception as _tme:
-                _ = type(_tme).__name__
-        res = _RTB_SRV.get_redteam_and_build_orchestrator().run_fullstack_redteam(
-            code=str(body.get("code") or ""),
-            title=str(body.get("title") or "HELM Artifact"),
-            language=str(body.get("language") or "html"),
-            target_scope=str(body.get("target_scope") or "authorized_helm_artifact"),
-        )
-        return JSONResponse({"source": "local_app_runner", **res}, headers={"Cache-Control": "no-store"})
+        return await _owner_code_review(request, build=False)
 
     @app.post("/api/fwsp_os/teams/build_and_audit", dependencies=[Depends(_require_owner_auth)])
     async def api_fwsp_os_teams_build_and_audit(request: Request):
-        import asyncio as _aio_tm
-        import helm_redteam_and_build_teams as _RTB_SRV
-        body = await request.json()
-        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
-        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
-        if gw_url and gw_tok:
-            try:
-                gw_r = await _aio_tm.to_thread(
-                    _get_opt1_orch()._post_json,
-                    f"{gw_url}/vault_action",
-                    gw_tok,
-                    {
-                        "action": "teams_build_and_audit",
-                        "code": str(body.get("code") or ""),
-                        "title": str(body.get("title") or "HELM Artifact"),
-                        "language": str(body.get("language") or "html"),
-                        "target_scope": str(body.get("target_scope") or "authorized_helm_artifact"),
-                    },
-                    timeout=30.0,
-                    owner_authorized=True,
-                )
-                if isinstance(gw_r, dict) and "closed_loop_passed" in gw_r:
-                    return JSONResponse({"source": "live_gpu", **gw_r}, headers={"Cache-Control": "no-store"})
-            except Exception as _tme:
-                _ = type(_tme).__name__
-        res = _RTB_SRV.get_redteam_and_build_orchestrator().remediate_code_with_build_team(
-            code=str(body.get("code") or ""),
-            title=str(body.get("title") or "HELM Artifact"),
-            language=str(body.get("language") or "html"),
-            target_scope=str(body.get("target_scope") or "authorized_helm_artifact"),
-        )
-        return JSONResponse({"source": "local_app_runner", **res}, headers={"Cache-Control": "no-store"})
+        return await _owner_code_review(request, build=True)
 
     # --- Upgrade 4: Unified Optimal-Choice Orchestrator (RPA + CTT CubeOsc + 108-MoE + Meta-Valve) ---
     @app.get("/api/fwsp_os/orchestrator/status")
@@ -7274,20 +7245,20 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             # Part 5: Full-Stack Red Team + Full-Stack Build/Execution Team wired with Lantern 0.11.0
             apps_games.insert(0, {
                 "id": "squad:fullstack_redteam_lantern",
-                "title": "Full-Stack Red Team + Lantern 0.11.0 (5 Specialists)",
-                "subtitle": "RT-1..RT-5 mapped to live BF16 MoE (E031/E032/E041/E018/E007) · Authorized HELM Audits",
+                "title": "Red Team · Lantern",
+                "subtitle": "Review authorized source for security and compatibility issues.",
                 "badge": "RED TEAM · LANTERN",
-                "status": "LIVE",
+                "status": "STATIC_REVIEW",
                 "kind": "security_squad",
                 "launch_type": "fullstack_redteam_deck",
                 "neural_uri": "neural://nested_moe/E031",
             })
             apps_games.insert(1, {
                 "id": "squad:fullstack_build_execution",
-                "title": "Full-Stack Build & Execution Team (5 Specialists)",
-                "subtitle": "BT-1..BT-5 (E025/E019/E021/E033/E088) · Closed-Loop Remediation -> Permanent Apprentice Skill",
-                "badge": "BUILD TEAM · BF16",
-                "status": "LIVE",
+                "title": "Build & Execution Team",
+                "subtitle": "Get a repair plan and compare the author's revised source.",
+                "badge": "BUILD TEAM · REVIEW",
+                "status": "STATIC_REVIEW",
                 "kind": "build_squad",
                 "launch_type": "fullstack_build_deck",
                 "neural_uri": "neural://nested_moe/E033",
