@@ -1249,8 +1249,10 @@ def create_app(
 
     def _is_owner_request(request: Request) -> bool:
         """Verify explicit owner Bearer / X-HELM-Owner-Token via constant-time comparison (or explicit HELM_UNFETTERED_ACCESS=1)."""
-        if _unfettered_access_enabled():
-            return True
+        return _unfettered_access_enabled() or _has_owner_credential(request)
+
+    def _has_owner_credential(request: Request) -> bool:
+        """Authenticate independently of the website's public demonstration setting."""
         auth_hdr = str(request.headers.get("authorization") or "").strip()
         bearer = auth_hdr[7:].strip() if auth_hdr.lower().startswith("bearer ") else ""
         hdr_tok = str(request.headers.get("x-helm-owner-token") or "").strip()
@@ -4011,6 +4013,20 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
     # === HELM OS V5 FWSP AI OS NEURAL VAULT & LIVE TIMER ROUTES START ===
     _fwsp_os_cache: Dict[str, Any] = {"lower": None, "higher": None, "frontier": None, "frontier_receipt": None, "frontier_mtime": 0.0, "router": None, "loaded_mtime": 0.0, "vault_tag": "r157"}
 
+    _frontier_lock = threading.RLock()
+    _teacher_labels = {"us.moonshotai.kimi-k3.1": "Kimi K3.1", "us.amazon.ergo-1.0": "Amazon Ergo 1.0"}
+
+    def _reference_teacher(record: Any, metadata: Dict[str, Any]) -> str:
+        """Match this repository's reference receipt, never a user-supplied author field."""
+        model = metadata.get("teacher_model")
+        expected = record.raw_sha256
+        if (model not in _teacher_labels or record.provenance != "OPTION1_FRONTIER_BEDROCK:" + model
+                or metadata.get("asset_id") != record.asset_id or metadata.get("sha256_match") is not True
+                or metadata.get("expected_sha256") != expected or metadata.get("recalled_sha256") != expected
+                or metadata.get("raw_byte_length") != record.raw_byte_length):
+            return ""
+        return model
+
     def _load_frontier_fwsp_vault(force: bool = False) -> Tuple[Optional[Any], Optional[Dict[str, Any]]]:
         _repo_p = Path(__file__).resolve().parents[1]
         if str(_repo_p) not in sys.path:
@@ -4020,14 +4036,20 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         f_man = fdir / "helm_frontier_fwsp_v2_manifest.json"
         f_npz = fdir / "helm_frontier_fwsp_v2.npz"
         f_rcpt = fdir / "option1_frontier_receipt.json"
-        if not (f_man.is_file() and f_npz.is_file()):
+        files = (f_man, f_npz, f_rcpt)
+        if not all(p.is_file() for p in files):
             return None, None
-        mt = f_man.stat().st_mtime
-        if force or _fwsp_os_cache["frontier"] is None or mt > float(_fwsp_os_cache.get("frontier_mtime") or 0.0):
-            _fwsp_os_cache["frontier"] = _FNOS.FWSPNeuralAssetBank.load_cartridge(f_man)
-            _fwsp_os_cache["frontier_receipt"] = json.loads(f_rcpt.read_text(encoding="utf-8")) if f_rcpt.is_file() else {}
-            _fwsp_os_cache["frontier_mtime"] = mt
-        return _fwsp_os_cache["frontier"], _fwsp_os_cache["frontier_receipt"]
+        with _frontier_lock:
+            stamp = tuple((p.stat().st_mtime_ns, p.stat().st_size) for p in files)
+            if force or _fwsp_os_cache["frontier"] is None or stamp != _fwsp_os_cache.get("frontier_stamp"):
+                receipt = json.loads(f_rcpt.read_bytes())
+                if (receipt.get("manifest_sha256") != hashlib.sha256(f_man.read_bytes()).hexdigest()
+                        or receipt.get("npz_sha256") != hashlib.sha256(f_npz.read_bytes()).hexdigest()
+                        or json.loads(f_man.read_bytes()).get("npz_file") != f_npz.name):
+                    return None, None
+                bank = _FNOS.FWSPNeuralAssetBank.load_cartridge(f_man)
+                _fwsp_os_cache.update(frontier=bank, frontier_receipt=receipt, frontier_stamp=stamp)
+            return _fwsp_os_cache["frontier"], _fwsp_os_cache["frontier_receipt"]
 
     def _active_fwsp_vault_paths() -> Tuple[Path, str]:
         _repo_p = Path(__file__).resolve().parents[1]
@@ -4099,8 +4121,12 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             "stream_url": f"/api/fwsp_os/stream/{asset_id}",
         }
         if is_frontier:
-            prov_s = str(getattr(rec_meta, "provenance", "") or "")
-            t_model = prov_s.split("OPTION1_FRONTIER_BEDROCK:", 1)[1] if "OPTION1_FRONTIER_BEDROCK:" in prov_s else prov_s
+            meta = next((r for r in (f_rcpt_doc or {}).get("apps", []) if r.get("asset_id") == asset_id), {})
+            t_model = _reference_teacher(rec_meta, meta)
+            if (not t_model or rcpt.bit_exact_match is not True or rcpt.valve_passed is not True
+                    or hashlib.sha256(recalled_bytes).hexdigest() != rec_meta.raw_sha256
+                    or rcpt.recalled_sha256 != rec_meta.raw_sha256):
+                return None, 409
             payload.update({
                 "render_raw_fwsp_verified": True,
                 "helm_apps_override_bypassed": True,
@@ -4194,6 +4220,8 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
     @app.get("/api/fwsp_os/spinup/{asset_id}")
     def spinup_fwsp_os_asset(asset_id: str):
         payload, code = _build_fwsp_spinup_payload(asset_id)
+        if code == 409:
+            return JSONResponse({"ok": False, "error": "The stored source could not be verified. Launch stopped."}, status_code=409)
         if payload is None:
             return JSONResponse({"ok": False, "error": f"Asset '{asset_id}' not found in Lower-Self or Higher-Self FWSP Neural Vault."}, status_code=code)
         return JSONResponse(payload)
@@ -4292,8 +4320,12 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         )
         return JSONResponse(spin)
 
+    @app.head("/api/fwsp_os/stream/{asset_id}")
     @app.get("/api/fwsp_os/stream/{asset_id}")
-    def stream_fwsp_os_binary(asset_id: str):
+    def stream_fwsp_os_binary(asset_id: str, request: Request):
+        """Serve a verified, immutable view. Media players may seek by byte."""
+        import hashlib as _hash
+        import re as _re
         from fastapi.responses import Response as _FastAPIResponse
 
         lower, higher, _ = _load_fwsp_os_vaults()
@@ -4301,6 +4333,13 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         if bank is None:
             return JSONResponse({"ok": False, "error": f"Asset '{asset_id}' not found."}, status_code=404)
         recalled_bytes, rcpt = bank.recall_asset_fwsp(asset_id, run_valve_audit=False, use_torch_cuda=False)
+        size = len(recalled_bytes)
+        if (rcpt.bit_exact_match is not True or rcpt.asset_id != asset_id
+                or rcpt.byte_length != size or rcpt.expected_sha256 != rcpt.recalled_sha256
+                or _hash.sha256(recalled_bytes).hexdigest() != rcpt.expected_sha256):
+            return JSONResponse({"ok": False, "error": "Media verification failed."}, status_code=502,
+                                headers={"Cache-Control": "no-store"})
+        etag = '"' + rcpt.recalled_sha256 + '"'
         headers = {
             "X-HELM-FWSP-Tier": rcpt.tier,
             "X-HELM-FWSP-Recall-Ms": f"{rcpt.fwsp_recall_ms:.4f}",
@@ -4308,9 +4347,43 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             "X-HELM-FWSP-Bit-Exact": "true" if rcpt.bit_exact_match else "false",
             "X-HELM-FWSP-Backprop-Steps": "0",
             "X-HELM-FWSP-Source-Files-Opened": "0",
+            "Content-Security-Policy": "default-src 'none'; sandbox; frame-ancestors 'none'",
+            "X-Content-Type-Options": "nosniff",
+            "Accept-Ranges": "bytes",
+            "ETag": etag,
             "Cache-Control": "no-store",
         }
-        return _FastAPIResponse(content=recalled_bytes, media_type=rcpt.mime_type, headers=headers)
+        mime = rcpt.mime_type.split(";")[0].strip().lower()
+        if mime not in {"image/png", "image/jpeg", "image/webp", "image/gif", "image/avif",
+                        "audio/wav", "audio/x-wav", "audio/mpeg", "audio/ogg", "audio/webm",
+                        "audio/mp4", "audio/flac", "video/mp4", "video/webm", "text/plain"}:
+            # An app cartridge can contain scripts. Run it only via the sandbox.
+            mime = "application/octet-stream"
+            headers["Content-Disposition"] = "attachment"
+        if request.method == "HEAD":
+            headers["Content-Length"] = str(size)
+            return _FastAPIResponse(media_type=mime, headers=headers)
+        spec = request.headers.get("range", "").strip().lower()
+        if (spec.startswith("bytes=") and request.headers.get("if-range", etag) == etag
+                and "," not in spec):
+            match = _re.fullmatch(r"bytes=([0-9]{0,20})-([0-9]{0,20})", spec)
+            if match and match[1]:
+                first = int(match[1])
+                last = min(size - 1, int(match[2])) if match[2] else size - 1
+            elif match and match[2]:
+                first = max(0, size - int(match[2]))
+                last = size - 1
+            else:
+                first, last = size, -1
+            if first > last:
+                headers["Content-Range"] = f"bytes */{size}"
+                return _FastAPIResponse(status_code=416, headers=headers)
+            headers["Content-Range"] = f"bytes {first}-{last}/{size}"
+            return _FastAPIResponse(content=recalled_bytes[first:last+1], status_code=206,
+                                    media_type=mime, headers=headers)
+        # Unknown units, unsupported multi-range and a stale If-Range get
+        # the full representation, never an incorrectly labelled fragment.
+        return _FastAPIResponse(content=recalled_bytes, media_type=mime, headers=headers)
 
     @app.post("/api/fwsp_os/learn", dependencies=[Depends(_require_sandbox_session)])
     def learn_asset_into_lower_self_fwsp(payload: Dict[str, Any] = Body(...)):
@@ -5219,12 +5292,24 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         status = 200 if res.get("ok") else 404
         return JSONResponse(res, status_code=status, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
+    @app.post("/api/os/trace_topic_circuit", dependencies=[Depends(_require_owner_auth)])
+    async def api_os_post_trace_topic_circuit(payload: Dict[str, Any] = Body(...)):
+        # Keep the text out of request URLs, browser history and ordinary access logs.
+        if set(payload) - {"prompt", "topic_title"} or any(not isinstance(v, str) for v in payload.values()):
+            return JSONResponse({"ok": False, "live_traced": False, "error": "Invalid observation request."},
+                                status_code=400, headers={"Cache-Control": "no-store"})
+        return await api_os_trace_topic_circuit(payload.get("prompt", ""), payload.get("topic_title", ""))
+
     @app.get("/api/os/trace_topic_circuit", dependencies=[Depends(_require_owner_auth)])
     async def api_os_trace_topic_circuit(prompt: str = "", topic_title: str = ""):
-        """Track 3: Live Real-Time Read-Only Topic Circuit Tracer & 40-Cell CMB Lacunarity via Permanent 24/7 BF16 GPU."""
+        """Compatibility route. Interactive clients should POST to keep input out of URLs."""
         import asyncio as _aio_tr
-        prompt_txt = " ".join(str(prompt or "").strip().split())[:600]
-        title_txt = str(topic_title or "").strip()[:80]
+        prompt_txt = prompt.strip()
+        title_txt = " ".join(topic_title.split())
+        if len(prompt) > 600 or len(topic_title) > 80:
+            return JSONResponse({"ok": False, "live_traced": False,
+                                 "error": "Use at most 600 characters for the observation and 80 for the title."},
+                                status_code=400, headers={"Cache-Control": "no-store"})
         if not prompt_txt:
             return JSONResponse(
                 {"ok": False, "live_traced": False, "error": "Enter a prompt to trace live on HELM's BF16 GPU."},
@@ -5249,12 +5334,20 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 timeout=35.0,
                 owner_authorized=True,
             )
-            if isinstance(gw_r, dict) and gw_r.get("ok") and isinstance(gw_r.get("topic"), dict):
-                return JSONResponse(
-                    {"source": "live_permanent_bf16_gpu", **gw_r},
-                    headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
-                )
-            err_msg = str((gw_r or {}).get("error") or "Live BF16 GPU tracer returned an unavailable response.")
+            if isinstance(gw_r, dict) and gw_r.get("ok"):
+                from helm_trace_evidence import checked_trace
+                try:
+                    checked = checked_trace(gw_r, prompt_txt)
+                except (ValueError, TypeError, OverflowError, KeyError):
+                    return JSONResponse({"ok": False, "live_traced": False,
+                                         "error": "The model returned incomplete or mismatched evidence. No live map was published."},
+                                        status_code=502, headers={"Cache-Control": "no-store"})
+                checked["comparison_enabled"] = os.getenv("HELM_ENABLE_TRACE_COMPARISON") == "1"
+                return JSONResponse(checked,
+                                    headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+            err_msg = "The model could not be measured. Try again when it is ready."
+            if isinstance(gw_r, dict) and "token observation limit" in str(gw_r.get("error", "")):
+                err_msg = "Shorten the input. The model can measure up to 256 tokens in this view."
             return JSONResponse(
                 {"ok": False, "live_traced": False, "permanent_weight_edits": 0, "error": err_msg},
                 status_code=503, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
@@ -5349,11 +5442,13 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         return JSONResponse(res, status_code=code, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
     @app.get("/api/os/connections")
-    async def api_os_connections():
+    async def api_os_connections(request: Request):
         """Block 5 Upgrade 4: Honest Live Connections Status Board + Machine-Checked Contract Audit."""
         import asyncio
         import helm_os_command_center as _HCC
-        res = await asyncio.to_thread(_HCC.get_connections_status)
+        orch = _get_opt1_orch()
+        health = await asyncio.to_thread(orch.chat_status, allow_gpu_gateway=_can_check_chat(request))
+        res = await asyncio.to_thread(_HCC.get_connections_status, chat_health=health)
         return JSONResponse(res, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
     @app.get("/api/os/memory_provenance")
@@ -5525,15 +5620,17 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         return str(cand)[:64]
         return peer[:64]
 
+    def _can_check_chat(request: Request) -> bool:
+        return (
+            os.environ.get("HELM_PUBLIC_MODE") != "1" or _is_owner_request(request)
+            or os.environ.get("HELM_PUBLIC_GPU_TALK_ENABLED") == "1"
+        )
+
     @app.get("/api/fwsp_os/opt1_status")
     def api_fwsp_os_opt1_status(request: Request):
         """Use the same chat permission as /live_talk and never call /wake for health checks."""
         orch = _get_opt1_orch()
-        allowed = (
-            os.environ.get("HELM_PUBLIC_MODE") != "1" or _is_owner_request(request)
-            or os.environ.get("HELM_PUBLIC_GPU_TALK_ENABLED") == "1"
-        )
-        return JSONResponse({**orch.status(), **orch.chat_status(allow_gpu_gateway=allowed)}, headers={"Cache-Control": "no-store"})
+        return JSONResponse({**orch.status(), **orch.chat_status(allow_gpu_gateway=_can_check_chat(request))}, headers={"Cache-Control": "no-store"})
 
     @app.post("/api/fwsp_os/prewarm", dependencies=[Depends(_require_sandbox_session)])
     async def api_fwsp_os_prewarm(request: Request):
@@ -5993,6 +6090,17 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         clean_id = str(item_id or "").strip()
         if not _re.fullmatch(r"[a-zA-Z0-9_-]{3,120}", clean_id):
             return JSONResponse({"ok": False, "error": "Invalid FWSP vault item id."}, status_code=400)
+        # The public demo switch is not a general-purpose grant to read S3.
+        # Only the three existing test files have a public media purpose.
+        demo = _unfettered_access_enabled() and clean_id in {
+            "vault_s3_movies_videos_helm_cosmos_8k_gf256_proof_mp4_24d85cf4",
+            "vault_s3_movies_videos_helm_nebula_8k_proof_mp4_1155c7f2",
+            "vault_s3_movies_videos_helm_nebula_8k_lossless_proof_mp4_1155c7f2",
+        }
+        media_grant = demo or _has_owner_credential(request)
+        if os.environ.get("HELM_PUBLIC_MODE") == "1" and not media_grant:
+            return JSONResponse({"ok": False, "error": "Owner access required for this file."},
+                                status_code=403, headers={"Cache-Control": "no-store"})
         gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
         gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
 
@@ -6014,7 +6122,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             return _get_opt1_orch()._post_json(
                 f"{gw_url}/vault_action", gw_tok,
                 {"action": "vault_stream_s3_range", "item_id": clean_id, "start": offset, "end": last},
-                timeout=45.0, max_bytes=8_388_608,
+                timeout=45.0, max_bytes=8_388_608, owner_authorized=media_grant,
             )
 
         def _recall() -> Dict[str, Any]:
@@ -6036,7 +6144,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 return _get_opt1_orch()._post_json(
                     f"{gw_url}/vault_action", gw_tok,
                     {"action": "recall_vault_media", "item_id": clean_id},
-                    timeout=30.0, max_bytes=8_388_608,
+                    timeout=30.0, max_bytes=8_388_608, owner_authorized=media_grant,
                 )
             return _get_local_cog_loop().recall_vault_media(clean_id)
 
@@ -7186,6 +7294,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             })
             # Part 4: Full Screen Control / Computer Use (Meta-Valve + Unity Eye + Distilled BF16 Capsule)
             # Ensure Option 1 Verified Frontier 1.0x GF(2^8) FWSP Studio Apps appear right at top of Apps & 3D Games!
+            _reference_rows: Dict[str, str] = {}
             try:
                 _f_bank, _f_rcpt = _load_frontier_fwsp_vault()
                 if _f_bank is not None:
@@ -7194,9 +7303,12 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                     for _faid in list(getattr(_f_bank, "asset_order", []) or list(_f_bank.assets.keys())):
                         _frec = _f_bank.assets[_faid]
                         _fm = _f_apps_meta.get(_faid, {})
-                        _prov_s = str(getattr(_frec, "provenance", "") or "")
-                        _tm = str(_fm.get("teacher_model") or (_prov_s.split("OPTION1_FRONTIER_BEDROCK:", 1)[1] if "OPTION1_FRONTIER_BEDROCK:" in _prov_s else "AWS Bedrock"))
-                        _short_tm = "Kimi K3.1 (~3T)" if "kimi" in _tm.lower() else ("Amazon Ergo 1.0 (1.1T)" if "ergo" in _tm.lower() else _tm)
+                        _tm = _reference_teacher(_frec, _fm)
+                        if not _tm:
+                            unavailable.append("Reference receipt mismatch")
+                            continue
+                        _short_tm = _teacher_labels[_tm]
+                        _reference_rows[_faid] = _tm
                         _raw_b = int(getattr(_frec, "raw_byte_length", _frec.byte_length))
                         _st_b = int(getattr(_frec, "stored_byte_length", _raw_b))
                         _cr = float(getattr(_frec, "compression_ratio", 1.0))
@@ -7204,8 +7316,8 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                             "id": f"fwsp:{_faid}",
                             "asset_id": _faid,
                             "title": str(_frec.title),
-                            "subtitle": f"{_short_tm} · GF(2^8) FWSP 1.0x Bit-Exact · {_raw_b:,} B -> {_st_b:,} B ({_cr:.2f}x) · 0 JS Errors",
-                            "badge": "FWSP 1.0x VERIFIED",
+                            "subtitle": f"{_short_tm} · Stored reference · {_raw_b:,} bytes",
+                            "badge": "Teacher example",
                             "status": "LIVE",
                             "kind": "app",
                             "launch_type": "fwsp_asset",
@@ -7219,10 +7331,6 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                             "xray_kind": "fwsp",
                             "xray_id": _faid,
                             "has_before_after_receipt": True,
-                            "app_credit": {
-                                "original_author_claim": f"Senior Council ({_short_tm})",
-                                "served_version_author": f"Bit-Exact FWSP v2 GF(2^8) Recall ({_tm})",
-                            },
                         })
                     for _idx_f, _frow in enumerate(_f_insert_rows):
                         apps_games.insert(_idx_f, _frow)
@@ -7354,9 +7462,24 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 cid = str(cat_obj["id"])
                 for it_obj in cat_obj["items"]:
                     _annotate_shelf_provenance(it_obj, cid)
-                    classify_workspace_release(it_obj, cid, assisted_ids)
-                    if cid == "apps_games" or it_obj.get("id") in assisted_ids:
-                        it_obj["app_credit"] = app_credit(it_obj.get("id"), it_obj.get("author"), assisted_ids)
+                    asset = it_obj.get("asset_id")
+                    model = _reference_rows.get(asset) if (cid == "apps_games"
+                        and it_obj.get("launch_type") == "fwsp_asset" and it_obj.get("id") == f"fwsp:{asset}"
+                        and it_obj.get("render_raw_fwsp_verified") is True) else None
+                    if model:
+                        label = _teacher_labels[model]
+                        it_obj.update(authorship_tier="council_design", authorship_label=label,
+                                      authorship_note="Saved teacher example. Launch checks the source against its receipt.",
+                                      human_code_edits=None, external_code_edits=None,
+                                      app_credit={"original_author_claim": label,
+                                                  "served_version_author": label,
+                                                  "teacher_model": model,
+                                                  "source_sha256": it_obj["recalled_fwsp_sha256"],
+                                                  "runtime_intelligence": "Unknown", "execution_receipt": None})
+                    else:
+                        classify_workspace_release(it_obj, cid, assisted_ids)
+                        if cid == "apps_games" or it_obj.get("id") in assisted_ids:
+                            it_obj["app_credit"] = app_credit(it_obj.get("id"), it_obj.get("author"), assisted_ids)
                     t_key = str(it_obj.get("authorship_tier") or "os_engineered")
                     prov_counts[t_key] = prov_counts.get(t_key, 0) + 1
             total = sum(len(c["items"]) for c in categories)
@@ -7840,7 +7963,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         'while(dst.attributes.length){dst.removeAttribute(dst.attributes[0].name);}'
         'for(var i=0;i<src.attributes.length;i++){var a=src.attributes[i];try{dst.setAttribute(a.name,a.value);}catch(_){}}'
         '}'
-        'function mountHtml(raw){'
+        'async function mountHtml(raw){'
         'var doc=new DOMParser().parseFromString(raw,"text/html");'
         'var queue=[];'
         'var origScripts=Array.prototype.slice.call(doc.querySelectorAll("script"));'
@@ -7882,25 +8005,50 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         'var tw=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_COMMENT,null);'
         'var cn;'
         'while((cn=tw.nextNode())){if(cn.nodeValue&&cn.nodeValue.indexOf("helm-s-")===0)slots[cn.nodeValue]=cn;}'
+        'var modules=[],hasInlineModule=false;'
         'for(var q=0;q<queue.length;q++){'
         'var item=queue[q];'
         'var slot=slots[item.id];'
         'var ns=document.createElement("script");'
         'for(var m=0;m<item.attrs.length;m++){try{ns.setAttribute(item.attrs[m][0],item.attrs[m][1]);}catch(_){}}'
         'ns.textContent=item.code;'
+        # Dynamically inserted modules execute after synchronous scripts. Dispatch
+        # the stage lifecycle once their DOMContentLoaded handlers are registered.
+        'if(ns.type.trim().toLowerCase()==="module"){'
+        'ns.async=false;'
+        # Inline modules do not fire a reliable script load event. A separate
+        # module in the same document acts as a barrier without editing the app.
+        'if(!ns.src){hasInlineModule=true;}else{'
+        'modules.push(new Promise(function(resolve,reject){'
+        'var timer=setTimeout(function(){reject(new Error("App module timed out"));},12000);'
+        'ns.addEventListener("load",function(){clearTimeout(timer);resolve();},{once:true});'
+        'ns.addEventListener("error",function(){clearTimeout(timer);reject(new Error("App module failed"));},{once:true});'
+        '}));'
+        '}'
+        '}'
         'if(slot&&slot.parentNode)slot.parentNode.replaceChild(ns,slot);'
         'else document.body.appendChild(ns);'
         '}'
+        'if(hasInlineModule){'
+        'modules.push(new Promise(function(resolve,reject){'
+        'var barrier=document.createElement("script");barrier.type="module";barrier.async=false;'
+        'var timer=setTimeout(function(){reject(new Error("Inline module did not start"));},12000);'
+        'document.addEventListener("helm-modules-started",function(){clearTimeout(timer);barrier.remove();resolve();},{once:true});'
+        'barrier.textContent="document.dispatchEvent(new Event(\'helm-modules-started\'))";'
+        'document.head.appendChild(barrier);'
+        '}));'
+        '}'
+        'if(modules.length)await Promise.all(modules);'
         'try{document.dispatchEvent(new Event("DOMContentLoaded",{bubbles:true}));}catch(_){}'
         'try{window.dispatchEvent(new Event("load"));}catch(_){}'
         'try{window.dispatchEvent(new Event("resize"));}catch(_){}'
         'setTimeout(function(){try{window.dispatchEvent(new Event("resize"));}catch(_){}},120);'
         'try{window.parent.postMessage({type:"helm-sandbox-rendered",b:b,ok:true,scripts:queue.length},"*");}catch(_){}'
         '}'
-        'window.addEventListener("message",function(ev){'
+        'window.addEventListener("message",async function(ev){'
         'if(done||ev.source!==window.parent||!ev.data||ev.data.type!=="helm-sandbox-load"||ev.data.b!==b)return;'
         'done=true;'
-        'try{mountHtml(String(ev.data.html||""));}'
+        'try{await mountHtml(String(ev.data.html||""));}'
         'catch(err){'
         'try{window.parent.postMessage({type:"helm-sandbox-rendered",b:b,ok:false,error:String(err)},"*");}catch(_){}'
         '}'

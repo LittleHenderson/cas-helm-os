@@ -43,6 +43,7 @@ def test_finding1_anonymous_sibling_gpu_routes_blocked_and_post_json_denies_by_d
     for app_obj in (server.create_app(), HPCA.app):
         client = TestClient(app_obj)
         assert client.get("/api/os/trace_topic_circuit?prompt=hello").status_code in (401, 403)
+        assert client.post("/api/os/trace_topic_circuit", json={"prompt": "hello"}).status_code in (401, 403)
         assert client.post("/api/fwsp_os/computer_use/plan", json={"goal": "open browser"}).status_code in (401, 403)
         assert client.post("/api/fwsp_os/teams/redteam", json={"code": "<p>x</p>"}).status_code in (401, 403)
         assert client.post("/api/fwsp_os/teams/build_and_audit", json={"code": "<p>x</p>"}).status_code in (401, 403)

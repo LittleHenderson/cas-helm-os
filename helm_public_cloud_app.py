@@ -1133,6 +1133,7 @@ def build_public_app() -> FastAPI:
             ("GET", "/api/os/approvals"),
             ("POST", "/api/os/approvals/decide"),
             ("GET", "/api/os/trace_topic_circuit"),
+            ("POST", "/api/os/trace_topic_circuit"),
             ("POST", "/api/fwsp_os/computer_use/plan"),
             ("POST", "/api/fwsp_os/teams/redteam"),
             ("POST", "/api/fwsp_os/teams/build_and_audit"),
