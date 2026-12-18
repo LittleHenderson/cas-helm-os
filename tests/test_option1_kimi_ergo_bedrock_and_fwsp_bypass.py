@@ -75,18 +75,20 @@ def test_kimi_k31_and_amazon_ergo_omit_temperature_and_need_zero_api_key(monkeyp
         ic = call["inferenceConfig"]
         assert "temperature" not in ic
         assert "topP" not in ic
-        assert ic["maxTokens"] >= 32768
+        assert ic["maxTokens"] == 1024  # respect even a smaller caller budget
 
     # call_kimi_k3 with NO external API key routes straight to AWS Bedrock!
     r_k_direct = HSB.call_kimi_k3(system_prompt="sys", user_prompt="hello", skip_governance=True)
     assert r_k_direct["ok"] is True
     assert r_k_direct["kimi_k3_status"] == "LIVE_AWS_BEDROCK"
 
-    # Senior Council status surfaces BOTH Kimi K3.1 and Amazon Ergo 1.0 as LIVE_AWS_BEDROCK!
+    # A test response cannot mark either real service live.
     st = HSB.get_senior_council_status()
     seats_by_id = {s["id"]: s for s in st["seats"]}
-    assert seats_by_id["kimi_k3"]["status"] == "LIVE_AWS_BEDROCK"
-    assert seats_by_id["amazon_ergo"]["status"] == "LIVE_AWS_BEDROCK"
+    for seat in ("kimi_k3", "amazon_ergo"):
+        assert seats_by_id[seat]["status"] == "NOT_PROBED"
+        assert seats_by_id[seat]["verified"] is False
+    assert len(seen_calls) == 3
 
 
 def test_five_frontier_apps_sealed_bit_exact_in_gf256_fwsp_v2(tmp_path: Path):

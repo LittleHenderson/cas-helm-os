@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import copy
 import helm_learning_evidence as evidence
+import helm_exact_teachers as teachers
 import json
 import os
 import threading
@@ -99,15 +100,16 @@ def select_council_route(domain: str, task_spec: str = "") -> Dict[str, Any]:
     lic = (
         HSB.check_teacher_distillation_license(primary)
         if HSB is not None
-        else {"allowed": True, "license": "MIT_OR_APACHE2", "seat_id": primary}
+        else {"allowed": False, "license": "UNKNOWN", "seat_id": primary}
     )
     return {
         "primary_seat": primary,
         "fallback_seats": fallbacks,
-        "advisory_and_blind_judge_seats": ["kimi_k3", "qwen38_max"],
+        "advisory_and_blind_judge_seats": ["kimi_k3", "qwen38_max", "qwen4_max"],
         "route_reason": route_reason,
         "primary_license_receipt": lic,
-        "distillation_cleared_seats": [
+        "distillation_cleared_seats": [],
+        "asset_review_candidates": [
             "deepseek_v4_1_flash",
             "deepseek_v4_pro",
             "qwen3_235b",
@@ -115,7 +117,7 @@ def select_council_route(domain: str, task_spec: str = "") -> Dict[str, Any]:
             "glm_5",
             "amazon_ergo",
         ],
-        "advisory_only_restricted_seats": ["kimi_k3", "qwen38_max"],
+        "advisory_only_restricted_seats": ["kimi_k3", "qwen38_max", "qwen4_max"],
     }
 
 
@@ -129,6 +131,7 @@ def evaluate_meta_valve_three_track_gate(
     explicit_owner_license_clearance: bool = False,
     valve: Any = None,
     model_id: str = "",
+    transport: str = "",
     used_fallback: bool = False,
     proposal_digest: str = "",
     adversarial_flag: bool = False,
@@ -190,6 +193,11 @@ def evaluate_meta_valve_three_track_gate(
     lic = {**lic, "actual_model_id": model_id, "route_matched": aligned}
     if not aligned:
         lic.update(allowed=False, distillation_allowed=False, ok=False, reason="ACTUAL_MODEL_NOT_CLEARED_FOR_ROUTE")
+    elif lic.get("allowed") and not (transport == "local_weights" and model_id == seat.get("hf_model_id")):
+        # Consultation answers have no verified scope receipt. Only the private acquisition
+        # worker matches an approved hosted route to a particular answer and research scope.
+        lic.update(allowed=False, distillation_allowed=False, ok=False, reason="USE_VERIFIED_PROVIDER_INTAKE")
+    lic["transport"] = transport
     structural_ok = len(reasons) == 0
     qss_allowed = structural_ok and lic.get("allowed") is True
     return {
@@ -394,6 +402,8 @@ class ThreeStrikeCouncilEscalator:
     ) -> Dict[str, Any]:
         """Step A->B->C: Escalate on strike >=3, verify Council solution BEFORE any write, and absorb via all 3 Valve-gated tracks."""
         fp = compute_task_fingerprint(domain, task_spec)
+        if teachers.isolated():
+            return {"ok": False, "status": "DISCONNECTED_BY_EXAM", "task_fingerprint": fp, "writes_performed": 0}
         with self._lock:
             st = self._tasks.get(fp) or {"consecutive_failures": 0}
             cf = int(st.get("consecutive_failures", 0))
@@ -409,10 +419,10 @@ class ThreeStrikeCouncilEscalator:
         route = select_council_route(domain, task_spec)
         candidate_seats: List[str] = []
         if preferred_seat:
-            candidate_seats.append(str(preferred_seat).strip().lower())
-        for s in [route["primary_seat"], *route["fallback_seats"]]:
-            if s not in candidate_seats:
-                candidate_seats.append(s)
+            selection = teachers.identify(preferred_seat) or str(preferred_seat).strip().lower()
+            candidate_seats.append(selection)
+        else:
+            candidate_seats.extend(dict.fromkeys([route["primary_seat"], *route["fallback_seats"]]))
 
         council_reply = ""
         used_seat = candidate_seats[0]
@@ -446,11 +456,12 @@ class ThreeStrikeCouncilEscalator:
                 council_reply = str(res["text"]).strip()
                 used_seat = str(res.get("seat_id") or seat)
                 council_meta = {
+                    "requested_seat": candidate_seats[0],
                     "seat_id": used_seat,
                     "model_id": str(res.get("model_id") or ""),
                     "provider": str(res.get("provider") or seat),
                     "transport": str(res.get("transport") or ""),
-                    "fallback_used": bool(res.get("fallback_used", False)),
+                    "fallback_used": bool(res.get("fallback_used", False)) or used_seat != candidate_seats[0],
                     "elapsed_ms": float(res.get("elapsed_ms") or 0.0),
                 }
                 break
@@ -490,6 +501,7 @@ class ThreeStrikeCouncilEscalator:
             explicit_owner_license_clearance=explicit_owner_license_clearance,
             valve=self._valve,
             model_id=council_meta["model_id"],
+            transport=council_meta["transport"],
             used_fallback=council_meta["fallback_used"] or used_seat != seat,
             proposal_digest=evidence.digest(council_reply.encode("utf-8")),
             adversarial_flag=ver.get("adversarial_flag", False),

@@ -43,6 +43,31 @@ for index, read in enumerate((e.recall_track1_cartridge, e.recall_track2_direct_
                    cwd=Path(__file__).resolve().parents[1], check=True, timeout=45)
 
 
+def test_scoped_consultation_cannot_schedule_training_or_hide_model_substitution(tmp_path, monkeypatch):
+    monkeypatch.delenv("HELM_OPT1_S3_BUCKET", raising=False)
+    worker = engine(tmp_path)
+    requested = []
+
+    def consult(seat, *_):
+        requested.append(seat)
+        return dict(ok=True, text="Only a test record", seat_id=seat, model_id="deepseek-flash",
+                    transport="deepseek_direct", approved_for_training=True)
+
+    options = dict(**TASK, failure_history=["1", "2", "3"], force_without_three_strikes=True,
+                   preferred_seat="DeepSeek-V4.1-Flash-1214", explicit_owner_license_clearance=True,
+                   verifier_fn=lambda _: {"ok": True}, qss_trainer_fn=lambda _: pytest.fail("unverified training"))
+    out = worker.escalate_and_absorb(**options, council_fn=consult)
+    assert requested == ["deepseek_v4_1_flash"]
+    assert not out["valve_gate"]["qss_allowed"]
+    assert out["valve_gate"]["qss_blocked_reason"] == "USE_VERIFIED_PROVIDER_INTAKE"
+    requested.clear()
+    failed = worker.escalate_and_absorb(**options, council_fn=lambda seat, *_: requested.append(seat))
+    assert not failed["ok"] and requested == ["deepseek_v4_1_flash"]
+    monkeypatch.setenv("HELM_CAPSULES_ONLY", "1")
+    off = worker.escalate_and_absorb(**options, council_fn=lambda *_: pytest.fail("external consultation"))
+    assert off["status"] == "DISCONNECTED_BY_EXAM" and off["writes_performed"] == 0
+
+
 def test_fresh_process_rollback_is_scoped_and_durable(tmp_path, monkeypatch):
     monkeypatch.delenv("HELM_OPT1_S3_BUCKET", raising=False)
     worker = engine(tmp_path)

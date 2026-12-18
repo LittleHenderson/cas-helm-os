@@ -59,16 +59,18 @@ def test_phase2_ui_morph_selector_repair_and_opaque_pills():
     assert "rgba(56, 189, 248, 1)" in fixed
 
 
-def test_phase2_to_4_public_api_endpoints():
+def test_phase2_to_4_public_api_endpoints(monkeypatch):
     """Verify all Phase 2-4 public cloud endpoints return HTTP 200 with zero leaks."""
-    os.environ["HELM_PUBLIC_MODE"] = "1"
+    monkeypatch.setenv("HELM_PUBLIC_MODE", "1")
     import helm_public_cloud_app as PCA
     client = TestClient(PCA.app)
 
     r_sc = client.get("/api/fwsp_os/senior_council/status", headers={"X-Forwarded-For": "198.51.100.71"})
     assert r_sc.status_code == 200
     sc = r_sc.json()
-    assert sc["full_lower_self_parity"] is True
+    assert sc["full_lower_self_parity"] is False
+    assert sc["parity_verified"] is False
+    assert all(s["verified"] is False and "LIVE" not in s["status"] for s in sc["seats"])
     assert "qwen3_235b" in [s["id"] for s in sc["seats"]]
     assert "kimi_k3" in [s["id"] for s in sc["seats"]]
 

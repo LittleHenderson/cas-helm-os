@@ -18,6 +18,8 @@ from pathlib import Path
 import re
 import time
 
+import helm_exact_teachers as _EXACT
+
 try:
     import helm_lantern_diagnostics as _HLD
 except Exception:  # pragma: no cover
@@ -84,6 +86,8 @@ def _api_proxy_sensor(
 
 def _get_bedrock_client() -> Any:
     global _bedrock_client
+    if _EXACT.isolated():
+        return None
     if _bedrock_client is not None:
         return _bedrock_client
     if _BOTO3 is None:
@@ -106,7 +110,9 @@ def call_higher_self(
     web_grounded: bool = False,
     verified_urls: Any = (),
 ) -> Dict[str, Any]:
-    """Invoke HELM's live Higher Self (`Qwen3-235B-A22B` on AWS Bedrock, $0.00/hr idle) with 100% HELM organ parity."""
+    """Invoke the configured Higher Self. Exam isolation takes priority over cached clients."""
+    if _EXACT.isolated():
+        return {"ok": False, "error": "DISCONNECTED_BY_EXAM", "fallback_used": False}
     loop = None if skip_governance else (cog_loop or _ACTIVE_COG_LOOP)
     pre_ctx: Optional[Dict[str, Any]] = None
     eff_sys = str(system_prompt)
@@ -707,12 +713,19 @@ def build_studio_app_via_higher_self(
     cog_loop: Any = None,
     provider: str = "auto",
 ) -> Dict[str, Any]:
-    """Engineer, verify, and auto-repair a bespoke studio app via live AWS Bedrock Senior Council (Kimi K3.1 / Amazon Ergo 1.0 / Qwen3-235B-A22B — zero external API key required)."""
+    """Generate a teacher-assisted submission and check it before returning it."""
+    if _EXACT.isolated():
+        return {"ok": False, "error": "DISCONNECTED_BY_EXAM", "attempts": 0}
     t0 = time.perf_counter()
     prov_req = str(provider or "auto").strip().lower()
+    exact_seat = _EXACT.identify(prov_req)
+    if not exact_seat and prov_req not in ("auto", "kimi_k3", "kimi_k3_1", "kimi_k3_bedrock",
+                                          "amazon_ergo", "ergo", "qwen3_235b", "qwen3_235b_bedrock"):
+        return {"ok": False, "error": "UNKNOWN_TEACHER", "attempts": 0, "fallback_used": False}
     active_provider_id = "kimi_k3_bedrock" if prov_req in ("auto", "kimi_k3", "kimi_k3_1", "kimi_k3_bedrock") else (
         "amazon_ergo_bedrock" if prov_req in ("amazon_ergo", "ergo") else "qwen3_235b_bedrock"
     )
+    active_provider_id = exact_seat or active_provider_id
     loop = cog_loop or _ACTIVE_COG_LOOP
     builder_pre: Dict[str, Any] = {}
     if loop is not None and hasattr(loop, "prepare_hierarchy_turn"):
@@ -732,6 +745,8 @@ def build_studio_app_via_higher_self(
     hist_ctx = ("Recent conversation context (use this to understand what Wakil asked for, especially if his latest message says 'rebuild it' or 'build something spectacular'):\n" + "\n".join(hist_lines) + "\n\n") if hist_lines else ""
     swarm_ctx = (f"=== HELM 4B SELF-AUTHORED APP PROMPT & ARCHITECTURE SPECIFICATION ===\n{swarm_brief}\n=== END HELM 4B PROMPT ===\n\n") if swarm_brief else ""
 
+    if _HLD is None:
+        return {"ok": False, "error": "LANTERN_UNAVAILABLE", "attempts": 0}
     feedback = ""
     last_raw = ""
     hs_tokens_in = 0
@@ -758,13 +773,16 @@ def build_studio_app_via_higher_self(
         )
         req_temp = 0.38 if attempt == 1 else (0.20 if attempt == 2 else 0.12)
         res = {"ok": False, "error": "uncalled", "text": ""}
-        seat_chain = (
-            ["kimi_k3", "amazon_ergo", "qwen3_235b"] if prov_req == "auto"
-            else (["kimi_k3", "qwen3_235b"] if prov_req in ("kimi_k3", "kimi_k3_1", "kimi_k3_bedrock")
-                  else (["amazon_ergo", "qwen3_235b"] if prov_req in ("amazon_ergo", "ergo") else ["qwen3_235b"]))
-        )
+        seat_chain = (["kimi_k3", "amazon_ergo", "qwen3_235b"] if prov_req == "auto" else
+                      [exact_seat or active_provider_id.removesuffix("_bedrock")])
         for _seat in seat_chain:
-            if _seat == "qwen3_235b":
+            if exact_seat:
+                res = _EXACT.consult(exact_seat, BESPOKE_HIGHER_SELF_APP_SYSTEM,
+                                     [{"role": "user", "content": prompt}],
+                                     min(HIGHER_SELF_MAX_TOKENS, _EXACT.LIMIT))
+                if not res.get("ok"):
+                    return dict(res, attempts=attempt)
+            elif _seat == "qwen3_235b":
                 res = call_higher_self(
                     system_prompt=BESPOKE_HIGHER_SELF_APP_SYSTEM,
                     user_prompt=prompt,
@@ -793,8 +811,10 @@ def build_studio_app_via_higher_self(
         lantern_rep: Dict[str, Any] = {}
         if html_str and _HLD is not None:
             lantern_rep = _HLD.diagnose_html_app(html_str, title=title or "HELM App")
-        l_passed = bool(lantern_rep.get("passed", reason == "OK")) if lantern_rep else (reason == "OK")
-        l_score = int(lantern_rep.get("score", 100 if reason == "OK" else 0)) if lantern_rep else (100 if reason == "OK" else 0)
+        if html_str and lantern_rep.get("scan_complete") is not True:
+            return {"ok": False, "error": "LANTERN_INCOMPLETE", "attempts": attempt}
+        l_passed = lantern_rep.get("passed") is True
+        l_score = int(lantern_rep.get("score", 0))
         l_grade = str(lantern_rep.get("grade") or ("A" if l_passed else "F"))
         l_counts = dict(lantern_rep.get("counts") or {"critical": 0, "high": 0, "medium": 0, "low": 0})
         iteration_history.append({
@@ -820,6 +840,11 @@ def build_studio_app_via_higher_self(
                 "engine": f"higher_self:{res.get('model_id') or HIGHER_SELF_MODEL_ID}",
                 "teacher_model": str(res.get("model_id") or HIGHER_SELF_MODEL_ID),
                 "provider": str(res.get("provider") or active_provider_id),
+                "requested_provider": prov_req,
+                "solo_helm": False,
+                "external_generation": True,
+                "approved_for_training": False,
+                "fallback_used": bool(res.get("fallback_used") or _seat != seat_chain[0]),
                 "helm_self_authored_prompt": swarm_brief,
                 "attempts": attempt,
                 "input_tokens": hs_tokens_in,
@@ -828,14 +853,14 @@ def build_studio_app_via_higher_self(
                 "lantern_report": (
                     _HLD.summarize_report_compact({**lantern_rep, "iterations_run": attempt, "iteration_history": iteration_history})
                     if (_HLD is not None and lantern_rep)
-                    else {"ok": True, "passed": True, "score": l_score, "grade": l_grade, "counts": l_counts, "iterations_run": attempt, "iteration_history": iteration_history}
+                    else {"ok": False, "passed": False, "grade": "UNAVAILABLE"}
                 ),
             }
             if best_candidate is None or l_score >= int((best_candidate.get("lantern_report") or {}).get("score", 0)):
                 best_candidate = cand
             cand["sensor_receipt"] = res.get("sensor_receipt") or _api_proxy_sensor(
                 html_str, stop_reason=str(res.get("stop_reason") or ""), elapsed_ms=float(res.get("elapsed_ms") or 0.0),
-                web_grounded=True, provider_id="qwen3_235b_bedrock", action_executed=True,
+                web_grounded=False, provider_id=cand["provider"], action_executed=True,
             )
             cand["feasibility_receipt"] = (builder_pre.get("wide_recipe") or {}).get("resistance_receipt")
             cand["builder_and_gate"] = (
@@ -845,9 +870,9 @@ def build_studio_app_via_higher_self(
                     vault_item_id="pending_vault_file",
                 )
                 if _HLOG is not None
-                else {"status": "SATISFIED", "passed": True}
+                else {"status": "NOT_RUN", "passed": False}
             )
-            if l_passed:
+            if l_passed and cand["builder_and_gate"].get("passed") is True:
                 if loop is not None and hasattr(loop, "enqueue_cube_osc_turn"):
                     loop.enqueue_cube_osc_turn(
                         turn_id=getattr(loop, "_tick", 1),
@@ -862,7 +887,10 @@ def build_studio_app_via_higher_self(
             feedback = (str(lantern_rep.get("repair_brief") or "") + (f"\nAudit: {reason}" if reason != "OK" else "")).strip() or reason
 
     if best_candidate is not None:
-        return best_candidate
+        # Keep diagnostics. A failing candidate is never a publishable result.
+        return {"ok": False, "error": "APP_REVIEW_INCOMPLETE",
+                "attempts": len(iteration_history), "lantern_report": best_candidate["lantern_report"],
+                "builder_and_gate": best_candidate.get("builder_and_gate")}
 
     return {
         "ok": False,
@@ -1176,7 +1204,17 @@ def autofix_html_app_with_lantern(
 ) -> Dict[str, Any]:
     """Run HELM's internal Lantern -> Higher Self -> Lantern Re-Scan auto-repair loop on any existing HTML5 app."""
     t0 = time.perf_counter()
-    before_rep = initial_report if isinstance(initial_report, dict) else (_HLD.diagnose_html_app(html_str, title=title) if _HLD is not None else {})
+    def stopped(error, attempts=0):
+        return {"ok": False, "error": error, "iterations_run": attempts, "html": "", "repaired": False,
+                "already_clean": False, "source_changed": False}
+    if _EXACT.isolated():
+        return stopped("DISCONNECTED_BY_EXAM")
+    if _HLD is None:
+        return stopped("LANTERN_UNAVAILABLE")
+    # A cached grade may belong to a different edition. Re-scan the actual bytes.
+    before_rep = _HLD.diagnose_html_app(html_str, title=title)
+    if before_rep.get("scan_complete") is not True:
+        return stopped("LANTERN_INCOMPLETE")
     if before_rep.get("passed") and not user_note:
         return {
             "ok": True,
@@ -1226,7 +1264,9 @@ def autofix_html_app_with_lantern(
         repaired_any = True
         if new_title:
             title = new_title
-        cur_rep = _HLD.diagnose_html_app(cur_html, title=title) if _HLD is not None else {"ok": True, "passed": reason == "OK", "score": 100 if reason == "OK" else 50, "grade": "A" if reason == "OK" else "F", "counts": {"critical": 0, "high": 0, "medium": 0, "low": 0}}
+        cur_rep = _HLD.diagnose_html_app(cur_html, title=title)
+        if cur_rep.get("scan_complete") is not True:
+            return stopped("LANTERN_INCOMPLETE", it)
         history_log.append({
             "pass": it,
             "audit_reason": reason,
@@ -1294,9 +1334,10 @@ AMAZON_ERGO_BEDROCK_MODEL_ID = os.environ.get("HELM_AMAZON_ERGO_MODEL_ID", "us.a
 GLM5_BEDROCK_MODEL_ID = os.environ.get("HELM_GLM5_BEDROCK_MODEL_ID", "us.zai.glm-5.4").strip() or "us.zai.glm-5.4"
 DEEPSEEK_BEDROCK_MODEL_ID = os.environ.get("HELM_DEEPSEEK_BEDROCK_MODEL_ID", "deepseek.v3.2").strip() or "deepseek.v3.2"
 QWEN3_CODER_480B_BEDROCK_MODEL_ID = os.environ.get("HELM_QWEN3_CODER_480B_MODEL_ID", "qwen.qwen3-coder-480b-a35b-v1:0").strip() or "qwen.qwen3-coder-480b-a35b-v1:0"
-QWEN38_MAX_MODEL_ID = os.environ.get("HELM_QWEN38_MAX_MODEL", "qwen3.8-max").strip() or "qwen3.8-max"
+QWEN38_MAX_MODEL_ID = _EXACT.MODEL_IDS["qwen38_max"]
+QWEN4_MAX_MODEL_ID = _EXACT.MODEL_IDS["qwen4_max"]
 DEEPSEEK_V4_MODEL_ID = os.environ.get("HELM_DEEPSEEK_V4_MODEL", "deepseek-v4").strip() or "deepseek-v4"
-DEEPSEEK_V4_1_FLASH_MODEL_ID = os.environ.get("HELM_DEEPSEEK_V4_1_FLASH_MODEL", "deepseek-flash").strip() or "deepseek-flash"
+DEEPSEEK_V4_1_FLASH_MODEL_ID = _EXACT.MODEL_IDS["deepseek_v4_1_flash"]
 DEEPSEEK_V4_1_FLASH_HF_ID = "deepseek-ai/DeepSeek-V4.1-Flash-1214"
 DEEPSEEK_V4_PRO_MODEL_ID = os.environ.get("HELM_DEEPSEEK_V4_PRO_MODEL", "deepseek-v4-pro").strip() or "deepseek-v4-pro"
 DEEPSEEK_V4_PRO_HF_ID = "deepseek-ai/DeepSeek-V4-Pro"
@@ -1314,10 +1355,8 @@ _FRONTIER_ALLOWED_HOSTS = (
     "api.fireworks.ai",
 )
 
-# Verified Dec 2026 Senior Council & Distillation Teacher License Catalog (FWSP v2.1 Rule 5):
-# - Permissive open-weight checkpoints (MIT / Apache 2.0) are eligible for commercial BF16 Delta Brain distillation.
-# - Restrictive / proprietary seats (Kimi K3 2.8T, Amazon Ergo 1.1T, Qwen 3.8-Max 2.4T) are strictly
-#   Senior Council API reasoning & blind cross-family graduation judges ONLY (distillation_allowed=False).
+# These historical seat records describe named assets, including older model versions.
+# They never authorize training on responses supplied by a particular service.
 SENIOR_COUNCIL_FRONTIER_SEATS: Dict[str, Dict[str, Any]] = {
     "qwen3_235b": {
         "id": "qwen3_235b",
@@ -1369,19 +1408,8 @@ SENIOR_COUNCIL_FRONTIER_SEATS: Dict[str, Dict[str, Any]] = {
         "role": "SENIOR_COUNCIL_AND_BLIND_JUDGE_ONLY",
         "bedrock_verified_usw2": True,
     },
-    "qwen38_max": {
-        "id": "qwen38_max",
-        "name": "Qwen 3.8-Max (2.4T, Hosted API / Bedrock Qwen Fallback)",
-        "provider_family": "qwen",
-        "transport": "hosted_api_with_bedrock_fallback",
-        "model_id": QWEN38_MAX_MODEL_ID,
-        "fallback_bedrock_model_id": HIGHER_SELF_MODEL_ID,
-        "params_label": "2.4T",
-        "license": "Proprietary-Service-Tier",
-        "distillation_allowed": False,
-        "role": "SENIOR_COUNCIL_AND_BLIND_JUDGE_ONLY",
-        "bedrock_verified_usw2": False,
-    },
+    "qwen38_max": _EXACT.describe("qwen38_max"),
+    "qwen4_max": _EXACT.describe("qwen4_max"),
     "deepseek_v4": {
         "id": "deepseek_v4",
         "name": "DeepSeek V4 (1.6T, Hosted API / Bedrock DeepSeek V3.2)",
@@ -1399,10 +1427,10 @@ SENIOR_COUNCIL_FRONTIER_SEATS: Dict[str, Dict[str, Any]] = {
         "id": "deepseek_v4_1_flash",
         "name": "DeepSeek-V4.1-Flash-1214 (~763B MoE, 1M Ctx, Native Computer Use + Vision, MIT)",
         "provider_family": "deepseek",
-        "transport": "hosted_api_with_bedrock_fallback",
+        "transport": "deepseek_direct",
         "model_id": DEEPSEEK_V4_1_FLASH_MODEL_ID,
         "hf_model_id": DEEPSEEK_V4_1_FLASH_HF_ID,
-        "fallback_bedrock_model_id": DEEPSEEK_BEDROCK_MODEL_ID,
+        "allow_fallback": False,
         "params_label": "763B-MoE",
         "context_tokens": 1000000,
         "released_utc": "2026-12-14",
@@ -1412,7 +1440,7 @@ SENIOR_COUNCIL_FRONTIER_SEATS: Dict[str, Dict[str, Any]] = {
         "license": "MIT",
         "distillation_allowed": True,
         "role": "AGENTIC_COMPUTER_USE_FAST_CODING_VISION_TEACHER",
-        "bedrock_verified_usw2": True,
+        "bedrock_verified_usw2": False,
     },
     "deepseek_v4_pro": {
         "id": "deepseek_v4_pro",
@@ -1447,7 +1475,7 @@ SENIOR_COUNCIL_FRONTIER_SEATS: Dict[str, Dict[str, Any]] = {
 def check_teacher_distillation_license(seat_id: str, *, explicit_owner_license_clearance: bool = False) -> Dict[str, Any]:
     """Enforce FWSP v2.1 Rule 5: fail closed on unapproved commercial distillation of restrictive weights."""
     raw_key = str(seat_id or "").strip().lower()
-    key = raw_key
+    key = _EXACT.identify(raw_key) or raw_key
     meta = SENIOR_COUNCIL_FRONTIER_SEATS.get(key)
     if meta is None:
         # Normalize prefixed / full Bedrock / HuggingFace IDs (e.g. higher_self:qwen.qwen3-235b-a22b-2507-v1:0, us.zai.glm-5.4)
@@ -1503,17 +1531,19 @@ def check_teacher_distillation_license(seat_id: str, *, explicit_owner_license_c
             "license": "UNKNOWN",
             "reason": "UNKNOWN_TEACHER_FAIL_CLOSED",
         }
-    allowed = bool(meta.get("distillation_allowed")) or bool(explicit_owner_license_clearance)
+    # This legacy helper describes the base asset only. A person selecting
+    # an account cannot waive a hosted service's contractual restrictions.
+    allowed = bool(meta.get("distillation_allowed"))
     return {
         "ok": allowed,
         "allowed": allowed,
         "distillation_allowed": allowed,
+        "scope": "asset_metadata_only",
+        "authorizes_hosted_training": False,
         "seat_id": key,
         "model_id": str(meta.get("model_id") or raw_key),
         "license": str(meta.get("license") or ""),
-        "reason": "PERMISSIVE_OPEN_WEIGHT_APPROVED" if meta.get("distillation_allowed") else (
-            "EXPLICIT_OWNER_LICENSE_CLEARANCE" if explicit_owner_license_clearance else "RESTRICTED_SENIOR_COUNCIL_OR_JUDGE_ONLY"
-        ),
+        "reason": "PERMISSIVE_OPEN_WEIGHT_APPROVED" if allowed else "PROVIDER_CLEARANCE_REQUIRED",
     }
 
 
@@ -1526,13 +1556,19 @@ def call_bedrock_council_seat(
     temperature: float = 0.45,
     top_p: float = 0.92,
 ) -> Dict[str, Any]:
-    """Invoke any verified AWS Bedrock Senior Council seat (Kimi K3/K3.1, Amazon Ergo 1.0, GLM-5.4, DeepSeek V3.2, Qwen3)."""
+    """Call the requested AWS route. Direct-service models need their own transport."""
+    if _EXACT.isolated():
+        return {"ok": False, "error": "DISCONNECTED_BY_EXAM", "fallback_used": False}
+    if type(max_tokens) is not int or max_tokens < 1:
+        return {"ok": False, "error": "OUT_OF_RANGE", "fallback_used": False}
     raw_key = str(seat_id or "qwen3_235b").strip().lower()
+    if _EXACT.identify(raw_key):
+        return {"ok": False, "error": "WRONG_PROVIDER", "fallback_used": False}
     key = "kimi_k3" if raw_key in ("kimi_k3_1", "kimi_k3_bedrock") else ("amazon_ergo" if raw_key == "ergo" else raw_key)
     meta = SENIOR_COUNCIL_FRONTIER_SEATS.get(key)
     if meta is None:
         return {"ok": False, "error": f"unknown_council_seat:{key}", "text": ""}
-    # Prefer Kimi K3.1 (~3T) on AWS Bedrock with automatic fallback to Kimi K3 (zero external API key!)
+    # A named request must not silently change models after a failure.
     model_candidates: List[str] = []
     for cand_id in (
         meta.get("bedrock_pro_model_id"),
@@ -1544,7 +1580,7 @@ def call_bedrock_council_seat(
         if s_cid and s_cid not in model_candidates:
             model_candidates.append(s_cid)
     if not model_candidates:
-        model_candidates = [HIGHER_SELF_MODEL_ID]
+        return {"ok": False, "error": "MODEL_NOT_CONFIGURED", "fallback_used": False}
     model_id = model_candidates[0]
     client = _get_bedrock_client()
     if client is None:
@@ -1565,7 +1601,7 @@ def call_bedrock_council_seat(
         return {"ok": False, "error": "empty_messages", "text": "", "model_id": model_id}
     t0 = time.perf_counter()
     last_exc = ""
-    for mid in model_candidates:
+    for mid in model_candidates[:1]:
         try:
             # AWS Bedrock rejects temperature/topP on BOTH Kimi K3/K3.1 AND Amazon Ergo 1.0!
             omit_sampling = ("kimi" in mid.lower()) or ("ergo" in mid.lower())
@@ -1584,8 +1620,6 @@ def call_bedrock_council_seat(
                 "messages": converse_msgs,
                 "inferenceConfig": inf_cfg,
             }
-            if "ergo" in mid.lower() or "kimi" in mid.lower():
-                conv_kw["inferenceConfig"] = {"maxTokens": int(min(max(max_tokens, 32768), HIGHER_SELF_MAX_TOKENS))}
             resp = client.converse(**conv_kw)
             blocks = (((resp.get("output") or {}).get("message") or {}).get("content") or [])
             parts = [str(b.get("text") or "") for b in blocks if isinstance(b, dict) and b.get("text")]
@@ -1594,6 +1628,9 @@ def call_bedrock_council_seat(
             usage = resp.get("usage") or {}
             elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
             stop_reason = str(resp.get("stopReason") or "")
+            if stop_reason not in ("end_turn", "stop_sequence") or int(usage.get("outputTokens") or 0) > max_tokens:
+                return {"ok": False, "error": "INCOMPLETE_OR_OVER_BUDGET", "stop_reason": stop_reason,
+                        "seat_id": key, "model_id": mid, "fallback_used": False}
             if raw:
                 return {
                     "ok": True,
@@ -1604,7 +1641,10 @@ def call_bedrock_council_seat(
                     "transport": "aws_bedrock",
                     "zero_api_key_required": True,
                     "license": str(meta.get("license") or ""),
-                    "distillation_allowed": bool(meta.get("distillation_allowed")),
+                    "distillation_allowed": False,
+                    "approved_for_training": False,
+                    "solo_helm": False,
+                    "fallback_used": False,
                     "input_tokens": int(usage.get("inputTokens") or 0),
                     "output_tokens": int(usage.get("outputTokens") or 0),
                     "elapsed_ms": elapsed_ms,
@@ -1618,27 +1658,27 @@ def call_bedrock_council_seat(
                 }
             last_exc = f"empty_text:{mid}"
         except Exception as exc:
-            last_exc = f"bedrock_seat_error:{type(exc).__name__}:{str(exc)[:140]}"
+            last_exc = f"bedrock_seat_error:{type(exc).__name__}"
     return {"ok": False, "error": last_exc or "bedrock_seat_failed", "text": "", "seat_id": key, "model_id": model_id}
 
 
 
 def get_senior_council_status() -> Dict[str, Any]:
-    """Report live Senior Council seats (all wrapped inside 100% of Lower Self's native HELM stack)."""
-    kimi_key_set = bool(os.environ.get("HELM_KIMI_K3_API_KEY", "").strip())
-    return {
+    """Report the configured council separately from observed provider execution."""
+    status = {
         "ok": True,
         "default_brain": f"senior_council:{HIGHER_SELF_MODEL_ID}",
-        "apprentice_brain": "lower_self:qwen3-4b-bf16",
-        "full_lower_self_parity": True,
+        "apprentice_brain": "lower_self",
+        "full_lower_self_parity": False,
+        "parity_verified": False,
         "parity_components": [
             "Recipe Brain & CAS Books",
-            "6 Live Cognitive Organs (CJT/CTT, Valve, CubeOsc, RPM, RPA, Noetic Lacunarity)",
-            "tks_meta_valve_controller (5_MIND Lock, <=5% Cap, 0% Forgetting, Gates #1-#4)",
-            "11-Folder FWSP Living Vault & O4 Bit-Exact Cartridges",
+            "Cognitive components (CJT/CTT, Valve, CubeOsc, RPM, RPA, Noetic Lacunarity)",
+            "tks_meta_valve_controller (5_MIND lock and retention checks)",
+            "FWSP Living Vault and O4 cartridges",
             "RoleLinkedScoredCapStore Rule Capsules & S3 Memory Hydration",
-            "Unity Eye, Creativity Dial, Closed-Loop Self-Teach & Internal FWSP Lantern 0.11.0",
-            "All 24 Live OS Abilities (UI Self-Morph, App Builder, Live Browser, Voices, Swarm, Shelf, Bubble)",
+            "Unity Eye, Creativity Dial, Self-evaluation and Lantern",
+            "OS tools (UI Self-Morph, App Builder, Live Browser, Voices, Swarm, Shelf, Bubble)",
         ],
         "seats": [
             {
@@ -1648,20 +1688,16 @@ def get_senior_council_status() -> Dict[str, Any]:
                 "role": "DEFAULT_PRIMARY_BRAIN",
                 "max_tokens": HIGHER_SELF_MAX_TOKENS,
                 "idle_cost_usd_hr": 0.0,
-                "status": "LIVE",
             },
             {
                 "id": "kimi_k3",
-                "name": "Moonshot AI Kimi K3.1 (~3T, AWS Bedrock — Zero API Key)",
+                "name": "Moonshot AI Kimi K3.1 (AWS Bedrock)",
                 "model_id": KIMI_K3_1_BEDROCK_MODEL_ID,
-                "fallback_model_id": KIMI_K3_BEDROCK_MODEL_ID,
                 "transport": "aws_bedrock",
                 "zero_api_key_required": True,
                 "role": "SENIOR_COUNCIL_SEAT_2",
                 "max_tokens": HIGHER_SELF_MAX_TOKENS,
                 "idle_cost_usd_hr": 0.0,
-                "status": "LIVE_AWS_BEDROCK",
-                "external_api_key_configured": kimi_key_set,
             },
             {
                 "id": "amazon_ergo",
@@ -1669,9 +1705,7 @@ def get_senior_council_status() -> Dict[str, Any]:
                 "model_id": AMAZON_ERGO_BEDROCK_MODEL_ID,
                 "role": "SENIOR_COUNCIL_AND_BLIND_JUDGE_ONLY",
                 "license": "AWS-Proprietary",
-                "distillation_allowed": False,
                 "idle_cost_usd_hr": 0.0,
-                "status": "LIVE_AWS_BEDROCK",
             },
             {
                 "id": "glm_5",
@@ -1679,71 +1713,53 @@ def get_senior_council_status() -> Dict[str, Any]:
                 "model_id": GLM5_BEDROCK_MODEL_ID,
                 "role": "OPEN_WEIGHT_CODING_SECURITY_TEACHER",
                 "license": "MIT",
-                "distillation_allowed": True,
                 "idle_cost_usd_hr": 0.0,
-                "status": "LIVE_AWS_BEDROCK",
             },
             {
                 "id": "deepseek_v4",
                 "name": "DeepSeek V4 (1.6T API / Bedrock V3.2)",
                 "model_id": DEEPSEEK_V4_MODEL_ID,
-                "fallback_bedrock_model_id": DEEPSEEK_BEDROCK_MODEL_ID,
                 "role": "MATH_QUANT_SCIENCE_TEACHER",
                 "license": "MIT-Public-Weights-Observe-L1L3",
-                "distillation_allowed": True,
                 "idle_cost_usd_hr": 0.0,
-                "status": "LIVE_BEDROCK_FALLBACK",
             },
-            {
-                "id": "deepseek_v4_1_flash",
-                "name": "DeepSeek-V4.1-Flash-1214 (~763B MoE, 1M Ctx, Native Computer Use + Vision, MIT)",
-                "model_id": DEEPSEEK_V4_1_FLASH_MODEL_ID,
-                "hf_model_id": DEEPSEEK_V4_1_FLASH_HF_ID,
-                "fallback_bedrock_model_id": DEEPSEEK_BEDROCK_MODEL_ID,
-                "role": "AGENTIC_COMPUTER_USE_FAST_CODING_VISION_TEACHER",
-                "license": "MIT",
-                "distillation_allowed": True,
-                "native_computer_use": True,
-                "native_vision": True,
-                "idle_cost_usd_hr": 0.0,
-                "status": "LIVE_DIRECT_API" if (os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("HELM_DEEPSEEK_API_KEY")) else "LIVE_BEDROCK_FALLBACK",
-            },
+            _EXACT.describe("deepseek_v4_1_flash"),
             {
                 "id": "deepseek_v4_pro",
                 "name": "DeepSeek-V4-Pro (1.6T MoE, 49B Active, MIT)",
                 "model_id": DEEPSEEK_V4_PRO_MODEL_ID,
                 "hf_model_id": DEEPSEEK_V4_PRO_HF_ID,
-                "fallback_bedrock_model_id": DEEPSEEK_BEDROCK_MODEL_ID,
                 "role": "HARD_MATH_LOGIC_QUANT_FORMAL_TEACHER",
                 "license": "MIT",
-                "distillation_allowed": True,
                 "idle_cost_usd_hr": 0.0,
-                "status": "LIVE_DIRECT_API" if (os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("HELM_DEEPSEEK_API_KEY")) else "LIVE_BEDROCK_FALLBACK",
             },
-            {
-                "id": "qwen38_max",
-                "name": "Qwen 3.8-Max (2.4T API / Bedrock Qwen3 Fallback)",
-                "model_id": QWEN38_MAX_MODEL_ID,
-                "fallback_bedrock_model_id": HIGHER_SELF_MODEL_ID,
-                "role": "SENIOR_COUNCIL_AND_BLIND_JUDGE_ONLY",
-                "license": "Proprietary-Service-Tier",
-                "distillation_allowed": False,
-                "idle_cost_usd_hr": 0.0,
-                "status": "READY_HOSTED_OR_BEDROCK_FALLBACK",
-            },
+            _EXACT.describe("qwen38_max"),
+            _EXACT.describe("qwen4_max"),
             {
                 "id": "helm_4b_bf16",
-                "name": "HELM Lower Self (Full-Precision BF16 L4 GPU, Grade 1 Qwen3-8B / Grade 0 4B)",
+                "name": "HELM Lower Self (BF16, Grade 1 Qwen3-8B / Grade 0 4B)",
                 "model_id": "Qwen/Qwen3-8B (BF16) + Pocket Qwen3-4B (BF16)",
                 "role": "APPRENTICE_SUBAGENT_AND_OFFLINE_OS",
                 "max_tokens": 65536,
                 "precision": "BF16_ONLY_ZERO_CPU_QUANTIZATION",
-                "status": "LIVE_24X7_BF16",
             },
         ],
-        "frontier_seats_registry": SENIOR_COUNCIL_FRONTIER_SEATS,
+        "frontier_seats_registry": {},
         "frontier_allowed_hosts": list(_FRONTIER_ALLOWED_HOSTS),
     }
+    # Discovery does not send a paid probe, disclose keys or certify provider access.
+    for row in status["seats"]:
+        key = row["id"]
+        if key not in _EXACT.MODEL_IDS:
+            row["status"] = ("UNTESTED" if key == "helm_4b_bf16" else
+                             "DISCONNECTED_BY_EXAM" if _EXACT.isolated() else "NOT_PROBED")
+        row["verified"] = False
+        row["distillation_allowed"] = False
+    for key, meta in SENIOR_COUNCIL_FRONTIER_SEATS.items():
+        item = _EXACT.describe(key) if key in _EXACT.MODEL_IDS else dict(meta)
+        item.update(bedrock_verified_usw2=False, distillation_allowed=False, verified=False)
+        status["frontier_seats_registry"][key] = item
+    return status
 
 
 
@@ -1761,18 +1777,32 @@ def call_deepseek_council_seat(
     tier: str = "senior_council",
     web_grounded: bool = False,
     verified_urls: Any = (),
+    allow_legacy_fallback: bool = False,
 ) -> Dict[str, Any]:
-    """Call DeepSeek-V4.1-Flash-1214 / DeepSeek-V4-Pro via SSRF-pinned helm_safe_http, transparently falling back to AWS Bedrock deepseek.v3.2 when DEEPSEEK_API_KEY is unset."""
+    """The legacy Bedrock route is available only by explicit opt-in outside exams."""
+    if _EXACT.isolated():
+        return {"ok": False, "error": "DISCONNECTED_BY_EXAM"}
     raw_seat = str(seat_id or "deepseek_v4_1_flash").strip().lower()
-    if raw_seat in ("deepseek-flash", "v4.1-flash", "deepseek_v4_1_flash", "deepseek-ai/deepseek-v4.1-flash-1214"):
+    if type(allow_legacy_fallback) is not bool or type(max_tokens) is not int or not 1 <= max_tokens <= _EXACT.LIMIT:
+        return {"ok": False, "error": "OUT_OF_RANGE", "fallback_used": False}
+    exact = _EXACT.identify(raw_seat) == "deepseek_v4_1_flash"
+    if exact:
+        direct = call_senior_council(system_prompt=system_prompt,
+                 messages=messages or [{"role": "user", "content": user_prompt}],
+                 provider=raw_seat, max_tokens=max_tokens, cog_loop=cog_loop, skip_governance=skip_governance,
+                 web_grounded=web_grounded, verified_urls=verified_urls)
+        if not allow_legacy_fallback or direct.get("error") != "NEEDS_CREDENTIAL":
+            return direct
         seat_key = "deepseek_v4_1_flash"
         api_model = DEEPSEEK_V4_1_FLASH_MODEL_ID
     elif raw_seat in ("deepseek-v4-pro", "v4-pro", "deepseek_v4_pro", "deepseek-ai/deepseek-v4-pro"):
         seat_key = "deepseek_v4_pro"
         api_model = DEEPSEEK_V4_PRO_MODEL_ID
-    else:
+    elif raw_seat in ("deepseek_v4", "deepseek-v4"):
         seat_key = "deepseek_v4"
         api_model = DEEPSEEK_V4_MODEL_ID
+    else:
+        return {"ok": False, "error": "UNKNOWN_TEACHER", "fallback_used": False}
 
     loop = None if skip_governance else (cog_loop or _ACTIVE_COG_LOOP)
     pre_ctx: Optional[Dict[str, Any]] = None
@@ -1795,7 +1825,7 @@ def call_deepseek_council_seat(
             eff_sys = eff_sys + "\n" + "\n".join(inj)
 
     api_key = (os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("HELM_DEEPSEEK_API_KEY") or "").strip()
-    if api_key:
+    if api_key and not exact:
         try:
             import helm_safe_http as _HTTP
             url = f"{DEEPSEEK_BASE_URL}/chat/completions"
@@ -1824,7 +1854,8 @@ def call_deepseek_council_seat(
                 timeout=120.0,
                 max_bytes=4_194_304,
             )
-            if st == 200 and isinstance(data, dict):
+            if (st == 200 and isinstance(data, dict) and data.get("model") == api_model
+                    and not data.get("fallback_model") and not data.get("fallback")):
                 choices = data.get("choices") or []
                 txt = ""
                 if choices and isinstance(choices[0], dict):
@@ -1832,7 +1863,7 @@ def call_deepseek_council_seat(
                 txt = re.sub(r"<think>.*?</think>", "", txt, flags=re.DOTALL | re.IGNORECASE).strip()
                 elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
                 stop_reason = str((choices[0].get("finish_reason") if choices and isinstance(choices[0], dict) else "") or "")
-                if txt:
+                if txt and stop_reason == "stop" and api_key not in txt:
                     out_d: Dict[str, Any] = {
                         "ok": True,
                         "text": txt,
@@ -1841,8 +1872,8 @@ def call_deepseek_council_seat(
                         "provider": f"{seat_key}_api",
                         "transport": "deepseek_hosted_https",
                         "fallback_used": False,
-                        "license": "MIT",
-                        "distillation_allowed": True,
+                        "license": "HOSTED_OUTPUT_REVIEW_REQUIRED",
+                        "distillation_allowed": False, "approved_for_training": False, "solo_helm": False,
                         "stop_reason": stop_reason,
                         "elapsed_ms": elapsed_ms,
                         "sensor_kind": "api_proxy_cjt_sensor",
@@ -1877,10 +1908,13 @@ def call_deepseek_council_seat(
         except Exception as _dse:
             _ = type(_dse).__name__
 
-    # Transparent fallback to live AWS Bedrock deepseek.v3.2 when DEEPSEEK_API_KEY is unset or unreachable (zero faked votes!)
+    if not allow_legacy_fallback:
+        return {"ok": False, "error": "DIRECT_PROVIDER_UNAVAILABLE", "seat_id": seat_key,
+                "model_id": api_model, "fallback_used": False}
+    # The caller explicitly requested legacy Bedrock consultation as a fallback.
     b_msgs = list(messages) if messages else [{"role": "user", "content": str(user_prompt)}]
     b_res = call_bedrock_council_seat(
-        seat_id=seat_key,
+        seat_id="deepseek_v4",
         system_prompt=eff_sys,
         messages=b_msgs,
         max_tokens=max_tokens,
@@ -1889,6 +1923,8 @@ def call_deepseek_council_seat(
     )
     if b_res.get("ok"):
         b_res["fallback_used"] = True
+        b_res["approved_for_training"] = False
+        b_res["distillation_allowed"] = False
         b_res["requested_seat_id"] = seat_key
         b_res["requested_model_id"] = api_model
         b_res["sensor_kind"] = "api_proxy_cjt_sensor"
@@ -1934,7 +1970,9 @@ def call_kimi_k3(
     web_grounded: bool = False,
     verified_urls: Any = (),
 ) -> Dict[str, Any]:
-    """Call hosted Kimi K3 cloud API ($0.00/hr idle) strictly via scheme/host-allowlisted helm_safe_http with 100% HELM organ parity."""
+    """Call the configured Kimi route for consultation."""
+    if _EXACT.isolated():
+        return {"ok": False, "error": "DISCONNECTED_BY_EXAM", "fallback_used": False}
     api_key = os.environ.get("HELM_KIMI_K3_API_KEY", "").strip()
     if not api_key:
         # Zero-API-key path: route directly through live AWS Bedrock us.moonshotai.kimi-k3.1 (fallback us.moonshotai.kimi-k3)!
@@ -2111,8 +2149,19 @@ def call_senior_council(
     verified_urls: Any = (),
     ui_screen_state: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Invoke HELMitized Senior Council with full multi-turn conversation messages (100% Lower-Self organ parity)."""
+    """Invoke the requested council member outside a disconnected examination."""
     prov = str(provider or "auto").strip().lower()
+    if _EXACT.isolated():
+        return {"ok": False, "error": "DISCONNECTED_BY_EXAM", "fallback_used": False}
+    exact_seat = _EXACT.identify(prov)
+    if (not isinstance(messages, list) or not messages or any(not isinstance(m, dict) for m in messages)):
+        return {"ok": False, "error": "INVALID_CONVERSATION", "fallback_used": False}
+    if not exact_seat and prov not in (
+        "amazon_ergo", "ergo", "glm_5", "kimi_k3", "kimi_k3_1", "kimi_k3_bedrock", "kimi_k3_direct",
+        "auto", "qwen3_235b", "qwen3_235b_bedrock", "qwen3_coder_480b",
+        "deepseek_v4", "deepseek_v4_pro", "deepseek-v4-pro",
+    ):
+        return {"ok": False, "error": "UNKNOWN_TEACHER", "fallback_used": False}
     loop = None if skip_governance else (cog_loop or _ACTIVE_COG_LOOP)
     latest_user = ""
     for _m in reversed(messages or []):
@@ -2122,7 +2171,7 @@ def call_senior_council(
 
     pre_ctx: Optional[Dict[str, Any]] = None
     eff_sys = str(system_prompt)
-    eff_prov = "kimi_k3" if prov == "kimi_k3" else "qwen3_235b_bedrock"
+    eff_prov = exact_seat or ("qwen3_235b_bedrock" if prov in ("auto", "qwen3_235b") else prov)
     if loop is not None and hasattr(loop, "prepare_hierarchy_turn") and latest_user:
         pre_ctx = loop.prepare_hierarchy_turn(
             latest_user,
@@ -2136,16 +2185,12 @@ def call_senior_council(
         if inj:
             eff_sys = eff_sys + "\n" + "\n".join(inj)
 
-    if prov in ("deepseek_v4_1_flash", "deepseek-flash", "deepseek_v4_pro", "deepseek-v4-pro", "deepseek_v4"):
-        ds_res = call_deepseek_council_seat(
-            seat_id=prov,
-            system_prompt=eff_sys,
-            messages=messages,
-            max_tokens=max_tokens,
-            temperature=temperature,
-            top_p=top_p,
-            skip_governance=True,
-        )
+    if exact_seat or prov in ("deepseek_v4_pro", "deepseek-v4-pro", "deepseek_v4"):
+        ds_res = (_EXACT.consult(exact_seat, eff_sys, messages, max_tokens) if exact_seat
+                  else call_deepseek_council_seat(seat_id=prov, system_prompt=eff_sys, messages=messages,
+                       max_tokens=max_tokens, temperature=temperature, top_p=top_p, skip_governance=True))
+        if not ds_res.get("ok"):
+            return ds_res
         if ds_res.get("ok"):
             if loop is not None and pre_ctx is not None and hasattr(loop, "finalize_hierarchy_turn"):
                 fin_ds = loop.finalize_hierarchy_turn(
@@ -2199,8 +2244,10 @@ def call_senior_council(
                 b_res["wide_recipe"] = pre_ctx.get("wide_recipe") or {}
                 b_res["cube_recall"] = pre_ctx.get("cube_recall") or {}
                 b_res["governance_applied"] = True
-            return b_res
-    if prov == "kimi_k3":
+        return b_res
+    if prov == "kimi_k3_direct":
+        if not os.environ.get("HELM_KIMI_K3_API_KEY", "").strip():
+            return {"ok": False, "error": "NEEDS_CREDENTIAL", "fallback_used": False}
         k_res = call_kimi_k3(
             system_prompt=eff_sys,
             user_prompt="",
@@ -2231,9 +2278,9 @@ def call_senior_council(
                 k_res["wide_recipe"] = pre_ctx.get("wide_recipe") or {}
                 k_res["cube_recall"] = pre_ctx.get("cube_recall") or {}
                 k_res["governance_applied"] = True
-            return k_res
+        return k_res
     system_prompt = eff_sys
-        # Graceful automatic fallback to Qwen3-235B-A22B Senior Council seat
+    # The remaining configured route is the default Qwen3-235B council member.
     client = _get_bedrock_client()
     if client is None:
         return {"ok": False, "error": "boto3_bedrock_unavailable", "text": ""}

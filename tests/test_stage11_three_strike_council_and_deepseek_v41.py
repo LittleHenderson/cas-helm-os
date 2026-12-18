@@ -54,7 +54,10 @@ def test_deepseek_v41_flash_and_v4_pro_wired_across_entire_hierarchy():
     assert AF.classify_dec2026_teacher_license_tag("deepseek-v4-pro") == "MIT"
 
 
-def test_call_deepseek_council_seat_transparent_bedrock_fallback(monkeypatch):
+def test_deepseek_requires_explicit_legacy_fallback_and_discloses_the_actual_model(monkeypatch):
+    monkeypatch.delenv("HELM_PUBLIC_MODE", raising=False)
+    monkeypatch.delenv("HELM_CAPSULES_ONLY", raising=False)
+    monkeypatch.delenv("HELM_EXECUTION_MODE", raising=False)
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
     monkeypatch.delenv("HELM_DEEPSEEK_API_KEY", raising=False)
     seen = []
@@ -73,8 +76,13 @@ def test_call_deepseek_council_seat_transparent_bedrock_fallback(monkeypatch):
         }
 
     monkeypatch.setattr(HSB, "call_bedrock_council_seat", fake_bedrock)
+    exact = HSB.call_deepseek_council_seat(seat_id="deepseek_v4_1_flash", system_prompt="test",
+                                           user_prompt="test", skip_governance=True)
+    assert not exact["ok"] and exact["error"] == "NEEDS_CREDENTIAL"
+    assert exact["fallback_used"] is False and not seen
     res = HSB.call_deepseek_council_seat(
         seat_id="deepseek_v4_1_flash",
+        allow_legacy_fallback=True,
         system_prompt="You are a coder.",
         user_prompt="Write a test.",
         skip_governance=True,
@@ -83,7 +91,8 @@ def test_call_deepseek_council_seat_transparent_bedrock_fallback(monkeypatch):
     assert res["fallback_used"] is True
     assert res["requested_seat_id"] == "deepseek_v4_1_flash"
     assert res["model_id"] == "deepseek.v3.2"
-    assert seen and seen[0]["seat_id"] == "deepseek_v4_1_flash"
+    assert seen and seen[0]["seat_id"] == "deepseek_v4"
+    assert res["approved_for_training"] is False and res["distillation_allowed"] is False
 
 
 def test_three_strike_escalation_pre_verify_three_track_and_solo_replication(tmp_path):
@@ -132,7 +141,8 @@ def test_three_strike_escalation_pre_verify_three_track_and_solo_replication(tmp
         task_spec=task,
         failure_history=["e1", "e2", "e3"],
         verifier_fn=lambda txt: {"ok": "import bpy" in txt, "score": 100.0},
-        council_fn=lambda seat, sp, up: {"ok": True, "seat_id": seat, "model_id": "deepseek-flash", "text": good_code},
+        council_fn=lambda seat, sp, up: {"ok": True, "seat_id": seat, "model_id": HSB.DEEPSEEK_V4_1_FLASH_HF_ID,
+                                        "transport": "local_weights", "text": good_code},
     )
     assert abs_res["ok"] is True
     assert abs_res["status"] == "FWSP_REFERENCE_SAVED"
