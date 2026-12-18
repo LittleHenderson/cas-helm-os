@@ -267,7 +267,8 @@ class ThreeStrikeCouncilEscalator:
                 if ev.get("tracks") and isinstance(ev["tracks"], dict):
                     st["tracks"].update(ev["tracks"])
                 st["last_event"] = str(ev.get("event_type") or "")
-            except Exception:
+            except Exception as _exc:
+                _ = type(_exc).__name__
                 continue
 
     def _append_ledger(self, record: Dict[str, Any]) -> None:
