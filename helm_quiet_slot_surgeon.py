@@ -671,21 +671,45 @@ def _encode_pair(
     tokenizer,
     user_prompt: str,
     target_text: str,
-    max_len: int = 224,
+    max_len: int = LONG_CONTEXT_QSS_DEFAULT_MAX_LEN,
     *,
     system_prompt: Optional[str] = None,
     enable_thinking: Optional[bool] = None,
-    allow_truncation: bool = True,
+    allow_truncation: bool = False,
 ) -> Tuple[List[int], List[int]]:
+    if type(max_len) is not int or max_len < 2:
+        raise ValueError("QSS requires a positive sequence limit of at least two tokens")
+    if not isinstance(target_text, str) or not target_text.strip():
+        raise ValueError("QSS requires a nonempty answer")
     p_str = _format_chat(tokenizer, user_prompt, system_prompt=system_prompt, enable_thinking=enable_thinking)
     p_ids = tokenizer.encode(p_str, add_special_tokens=False)
     t_ids = tokenizer.encode(target_text + (tokenizer.eos_token or ""), add_special_tokens=False)
     total_len = len(p_ids) + len(t_ids)
-    if (not allow_truncation) and total_len > int(max_len):
-        raise ValueError(f"QSS_LONG_CONTEXT_OVERFLOW: seq_len={total_len} > max_len={int(max_len)}")
-    ids = (p_ids + t_ids)[: int(max_len)]
-    labels = ([-100] * len(p_ids) + t_ids)[: int(max_len)]
+    # Keep the old keyword for compatibility. Oversize examples must never turn
+    # into an all-masked or partial answer, even through a legacy call site.
+    if total_len > max_len:
+        raise ValueError(f"QSS_LONG_CONTEXT_OVERFLOW: seq_len={total_len} > max_len={max_len}")
+    if not p_ids or not t_ids:
+        raise ValueError("QSS requires both prompt and answer tokens")
+    ids = p_ids + t_ids
+    labels = [-100] * len(p_ids) + t_ids
     return ids, labels
+
+
+def _complete_lesson_batch(
+    tokenizer, pairs, *, max_len, system_prompt, enable_thinking, allow_truncation,
+):
+    """Check every example before changing model state or attaching a hook."""
+    if allow_truncation is not False:
+        raise ValueError("QSS requires complete examples for training and calibration")
+    encoded = [
+        _encode_pair(tokenizer, p, t, max_len=max_len, system_prompt=system_prompt,
+                     enable_thinking=enable_thinking, allow_truncation=False)
+        for p, t in pairs
+    ]
+    if not encoded:
+        raise ValueError("QSS requires a nonempty batch")
+    return encoded
 
 
 def _chunked_causal_lm_backward(
@@ -789,12 +813,21 @@ def measure_quiet_slot_profiles_streaming(
     eng_system_prompt: Optional[str] = None,
     enable_thinking: Optional[bool] = None,
     micro_batch: Optional[int] = None,
-    task_max_len: int = 224,
-    eng_max_len: int = 140,
-    allow_truncation: bool = True,
+    task_max_len: int = LONG_CONTEXT_QSS_DEFAULT_MAX_LEN,
+    eng_max_len: int = LONG_CONTEXT_QSS_DEFAULT_MAX_LEN,
+    allow_truncation: bool = False,
     lm_chunk_size: int = 1024,
 ) -> Tuple[List[Any], List[Any]]:
     import torch
+    _eng_sp = system_prompt if eng_system_prompt is None else (eng_system_prompt or None)
+    enc_task = _complete_lesson_batch(
+        tokenizer, diag_pairs, max_len=task_max_len, system_prompt=system_prompt,
+        enable_thinking=enable_thinking, allow_truncation=allow_truncation,
+    )
+    enc_eng = _complete_lesson_batch(
+        tokenizer, eng_calib_pairs, max_len=eng_max_len, system_prompt=_eng_sp,
+        enable_thinking=enable_thinking, allow_truncation=allow_truncation,
+    )
     base = unwrap_base_transformer(model)
     base.eval()
     for p in base.parameters():
@@ -843,7 +876,6 @@ def measure_quiet_slot_profiles_streaming(
     mb = max(1, int(micro_batch)) if micro_batch is not None else (2 if use_grad_ckpt else 4)
     try:
         mode_ref[0] = "task"
-        enc_task = [_encode_pair(tokenizer, u, t, max_len=int(task_max_len), system_prompt=system_prompt, enable_thinking=enable_thinking, allow_truncation=bool(allow_truncation)) for u, t in diag_pairs]
         for i in range(0, len(enc_task), mb):
             batch = enc_task[i : i + mb]
             ml = max(len(x[0]) for x in batch)
@@ -858,16 +890,22 @@ def measure_quiet_slot_profiles_streaming(
 
         mode_ref[0] = "eng"
         fwd_hooks = []
+        visited = set()
         for li, lyr in enumerate(layers):
             dp = get_down_proj_module(lyr)
             def _mk_fh(l_i: int):
                 def _pre(_m, inp_t):
-                    s_eng_act[l_i].add_(inp_t[0].detach().float().abs().sum(dim=(0, 1)))
+                    # Checkpointing can replay this layer during backward. Only
+                    # count real tokens once per forward batch, excluding padding.
+                    if l_i not in visited:
+                        visited.add(l_i)
+                        with torch.no_grad():
+                            values = inp_t[0].detach().abs()
+                            valid = att.unsqueeze(-1).to(values.dtype)
+                            s_eng_act[l_i].add_((values * valid).sum(dim=(0, 1), dtype=torch.float32))
                 return _pre
             fwd_hooks.append(dp.register_forward_pre_hook(_mk_fh(li)))
 
-        _eng_sp = system_prompt if eng_system_prompt is None else (None if eng_system_prompt == "" else eng_system_prompt)
-        enc_eng = [_encode_pair(tokenizer, u, t, max_len=int(eng_max_len), system_prompt=_eng_sp, enable_thinking=enable_thinking) for u, t in eng_calib_pairs]
         try:
             for i in range(0, len(enc_eng), mb):
                 batch = enc_eng[i : i + mb]
@@ -879,7 +917,8 @@ def measure_quiet_slot_profiles_streaming(
                     inp[b, : len(ids)] = torch.tensor(ids, dtype=torch.long, device=dev)
                     att[b, : len(ids)] = 1
                     lbl[b, : len(lls)] = torch.tensor(lls, dtype=torch.long, device=dev)
-                eng_tok_count += int(inp.numel())
+                visited.clear()
+                eng_tok_count += sum(len(row[0]) for row in batch)
                 _chunked_causal_lm_backward(base, inp, att, lbl, loss_scale=1.0, chunk_size=int(lm_chunk_size))
         finally:
             for hk in fwd_hooks:
@@ -977,11 +1016,15 @@ def compute_calib_ortho_grads_streaming(
     system_prompt: Optional[str] = None,
     enable_thinking: Optional[bool] = None,
     micro_batch: Optional[int] = None,
-    max_len: int = 140,
-    allow_truncation: bool = True,
+    max_len: int = LONG_CONTEXT_QSS_DEFAULT_MAX_LEN,
+    allow_truncation: bool = False,
     lm_chunk_size: int = 1024,
 ) -> Dict[int, Any]:
     import torch
+    enc = _complete_lesson_batch(
+        tokenizer, eng_calib_pairs, max_len=max_len, system_prompt=system_prompt,
+        enable_thinking=enable_thinking, allow_truncation=allow_truncation,
+    )
     base = unwrap_base_transformer(model)
     layers = base.model.layers
     dev = next(base.parameters()).device
@@ -1014,7 +1057,6 @@ def compute_calib_ortho_grads_streaming(
 
         ghs.append(wp.register_post_accumulate_grad_hook(_mk(li)))
 
-    enc = [_encode_pair(tokenizer, u, t, max_len=int(max_len), system_prompt=system_prompt, enable_thinking=enable_thinking, allow_truncation=bool(allow_truncation)) for u, t in eng_calib_pairs]
     pad_id = tokenizer.pad_token_id
     mb = max(1, int(micro_batch)) if micro_batch is not None else (2 if use_grad_ckpt else 5)
     try:
@@ -1069,11 +1111,15 @@ def shadow_optimize_sparse_neurons(
     system_prompt: Optional[str] = None,
     enable_thinking: Optional[bool] = None,
     micro_batch: Optional[int] = None,
-    max_len: int = 288,
-    allow_truncation: bool = True,
+    max_len: int = LONG_CONTEXT_QSS_DEFAULT_MAX_LEN,
+    allow_truncation: bool = False,
     lm_chunk_size: int = 1024,
 ) -> Tuple[Dict[int, Any], float, int]:
     import torch
+    encoded = _complete_lesson_batch(
+        tokenizer, train_pairs, max_len=max_len, system_prompt=system_prompt,
+        enable_thinking=enable_thinking, allow_truncation=allow_truncation,
+    )
     base = unwrap_base_transformer(model)
     dev = next(base.parameters()).device
     rng = _SeededDRBG(seed)
@@ -1116,7 +1162,6 @@ def shadow_optimize_sparse_neurons(
         except Exception:
             use_grad_ckpt = False
 
-    encoded = [_encode_pair(tokenizer, u, t, max_len=int(max_len), system_prompt=system_prompt, enable_thinking=enable_thinking, allow_truncation=bool(allow_truncation)) for u, t in train_pairs]
     pad_id = tokenizer.pad_token_id
     opt = torch.optim.AdamW(list(deltas.values()), lr=lr, weight_decay=0.0)
     ortho_dev = {li: g.to(dev) for li, g in ortho_grads.items()} if ortho_grads else None

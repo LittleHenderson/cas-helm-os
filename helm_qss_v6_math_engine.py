@@ -217,7 +217,7 @@ def collect_crispedit_kfac_fisher_shield(
     calib_pairs: Sequence[Tuple[str, str]],
     *,
     existing_u_in: Optional[Dict[Tuple[int, str], Any]] = None,
-    max_len: int = 256,
+    max_len: int = HQS.LONG_CONTEXT_QSS_DEFAULT_MAX_LEN,
     variance_threshold: float = 0.95,
     max_out_rank: int = 64,
     max_in_rank: int = 192,
@@ -230,6 +230,10 @@ def collect_crispedit_kfac_fisher_shield(
     import torch
     import torch.nn.functional as F
 
+    encoded = HQS._complete_lesson_batch(
+        tokenizer, calib_pairs, max_len=max_len, system_prompt=None,
+        enable_thinking=False, allow_truncation=False,
+    )
     base = HQS.unwrap_base_transformer(model)
     dev = next(base.parameters()).device
     layers = base.model.layers
@@ -286,8 +290,7 @@ def collect_crispedit_kfac_fisher_shield(
     emb_hook = HQS._attach_emb_req_grad_hook(base)
     n_profiled = 0
     try:
-        for p_txt, t_txt in calib_pairs:
-            ids, lbls = HQS._encode_pair(tokenizer, p_txt, t_txt, max_len=max_len, enable_thinking=False, allow_truncation=True)
+        for ids, lbls in encoded:
             if len(ids) < 4:
                 continue
             inp = torch.tensor([ids], dtype=torch.long, device=dev)
@@ -295,9 +298,8 @@ def collect_crispedit_kfac_fisher_shield(
             lbl = torch.tensor([lbls], dtype=torch.long, device=dev)
             if int((lbl[:, 1:] != -100).sum().item()) == 0:
                 continue
-            out = base(input_ids=inp, attention_mask=att, labels=lbl, use_cache=False)
-            out.loss.backward()
-            del out, inp, att, lbl
+            HQS._chunked_causal_lm_backward(base, inp, att, lbl)
+            del inp, att, lbl
             n_profiled += 1
     finally:
         emb_hook.remove()
