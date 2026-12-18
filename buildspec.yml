@@ -29,7 +29,7 @@ phases:
         tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks
         rm -f /tmp/gitleaks.tar.gz
         gitleaks version
-      - python3 -m pip install -q --no-cache-dir -r requirements.txt pytest httpx bandit==1.9.4 pip-audit==2.10.1 "lantern[scan] @ git+https://github.com/LittleHenderson/Lantern@46af2d0154f4f9dc9a91b17c896bc0f82c5d1f87"
+      - python3 -m pip install -q --no-cache-dir -r requirements.txt pytest httpx2==2.18.1 bandit==1.9.4 pip-audit==2.10.1 "lantern[scan] @ git+https://github.com/LittleHenderson/Lantern@46af2d0154f4f9dc9a91b17c896bc0f82c5d1f87"
       - pytest -q tests/
       - rm -rf /tmp/lantern_src && mkdir -p /tmp/lantern_src
       - 'python3 -c "import shutil, pathlib; src=pathlib.Path(\".\"); dst=pathlib.Path(\"/tmp/lantern_src\"); [shutil.copy2(f, dst/f) if (dst/f).parent.mkdir(parents=True, exist_ok=True) or True else None for f in src.rglob(\"*\") if f.is_file() and f.suffix.lower() not in (\".mp4\",\".npz\",\".png\",\".jpg\",\".webp\",\".pt\",\".wav\") and f.name != \"buildspec.yml\"]"'
@@ -58,7 +58,7 @@ phases:
           export PATH="$runtime/bin:$PATH"
           python3 -c "import sys; assert sys.prefix == '$runtime'"
           python3 -m ensurepip --default-pip
-          python3 -m pip install -q --no-cache-dir -r requirements.txt httpx "lantern[scan] @ git+https://github.com/LittleHenderson/Lantern@46af2d0154f4f9dc9a91b17c896bc0f82c5d1f87"
+          python3 -m pip install -q --no-cache-dir -r requirements.txt httpx2==2.18.1 "lantern[scan] @ git+https://github.com/LittleHenderson/Lantern@46af2d0154f4f9dc9a91b17c896bc0f82c5d1f87"
           PYTHONPATH=. lantern behave .
         )
       - 'cd /tmp/lantern_src && (PYTHONPATH=. lantern analyze . --trace -- python3 -m pytest -q tests/ || true)'

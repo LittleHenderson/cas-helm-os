@@ -7,7 +7,7 @@ python_compile_and_pytest:
   stage: test
   image: python:3.12-slim
   script:
-    - pip install --no-cache-dir -r requirements.txt pytest httpx
+    - pip install --no-cache-dir -r requirements.txt pytest httpx2==2.18.1
     - python -m py_compile helm_public_cloud_app.py helm_safe_http.py helm_ui/server.py
     - pytest -q tests/
 

@@ -17,7 +17,7 @@ This repository is intentionally open for independent static analysis, reachabil
 
 ## Quickstart & Testing
 ```bash
-pip install -r requirements.txt pytest httpx
+pip install -r requirements.txt pytest httpx2==2.18.1
 pytest -q tests/
 docker build -t cas-helm-os-public .
 # /tmp must allow exec: the voice engine loads its speech library from a temporary folder there.
