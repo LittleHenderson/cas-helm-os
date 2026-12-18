@@ -135,12 +135,15 @@ def test_three_strike_escalation_pre_verify_three_track_and_solo_replication(tmp
         council_fn=lambda seat, sp, up: {"ok": True, "seat_id": seat, "model_id": "deepseek-flash", "text": good_code},
     )
     assert abs_res["ok"] is True
-    assert abs_res["status"] == "VERIFIED_AND_ABSORBED_THREE_TRACKS"
+    assert abs_res["status"] == "FWSP_REFERENCE_SAVED"
     assert abs_res["tracks"]["track1_fwsp_cartridge"]["bit_exact"] is True
     assert abs_res["tracks"]["track1_fwsp_cartridge"]["weight_edits"] == 0
     assert abs_res["tracks"]["track2_fwsp_direct_neural_o4"]["bit_exact"] is True
     assert abs_res["tracks"]["track2_fwsp_direct_neural_o4"]["backprop_steps"] == 0
+    assert abs_res["tracks"]["track3_qss_quiet_slot"]["installed_skill"] is False
+    assert abs_res["tracks"]["track3_qss_quiet_slot"]["status"] == "QSS_MANIFEST_ONLY"
     assert abs_res["tracks"]["track3_qss_quiet_slot"]["strict_bf16_gpu_only"] is True
+    assert abs_res["tracks"]["track3_qss_quiet_slot"]["weights_modified_locally"] is False
 
     kimi_res = loop.escalate_on_three_strikes(
         domain=domain,
@@ -185,11 +188,12 @@ def test_three_strike_escalation_pre_verify_three_track_and_solo_replication(tmp
         },
     )
     assert exam["allow_council"] is False
-    assert exam["tracks"]["track1_fwsp_cartridge"]["verdict"] == "VALIDATED"
-    assert exam["tracks"]["track2_fwsp_direct_neural_o4"]["verdict"] == "VALIDATED"
+    # Two self-reports do not constitute independent evidence.
+    assert exam["tracks"]["track1_fwsp_cartridge"]["verdict"] == "NOT_LICENSED"
+    assert exam["tracks"]["track2_fwsp_direct_neural_o4"]["reason"] == "NO_INDEPENDENT_EXAMINER"
     assert exam["tracks"]["track3_qss_bare_brain"]["verdict"] == "NOT_LICENSED"
-    assert exam["graduated_solo"] is True
-    assert exam["consecutive_failures_after"] == 0
+    assert exam["graduated_solo"] is False
+    assert exam["consecutive_failures_after"] == 3
 
     fp = H3S.compute_task_fingerprint(domain, task)
     rb = esc.rollback_track2_direct_neural(fp)

@@ -8,6 +8,8 @@ Strictly full-precision BF16 GPU on AWS Cloud for any QSS weight updates (zero C
 from __future__ import annotations
 
 import hashlib
+import copy
+import helm_learning_evidence as evidence
 import json
 import os
 import threading
@@ -126,36 +128,49 @@ def evaluate_meta_valve_three_track_gate(
     triple_shield_edits: int = 0,
     explicit_owner_license_clearance: bool = False,
     valve: Any = None,
+    model_id: str = "",
+    used_fallback: bool = False,
+    proposal_digest: str = "",
+    adversarial_flag: bool = False,
+    contradicted: bool = False,
+    provenance: str = "REAL",
 ) -> Dict[str, Any]:
-    """Enforce TKSMetaValveController Law 7D + 5_MIND + N4=0 + Triple Shield=0 + <=3.69% + FWSP v2.1 Rule 5."""
+    """Authorize a verified reference, and separately assess eligibility for a neural update."""
     reasons: List[str] = []
-    if touches_five_mind:
+    if touches_five_mind is not False:
         reasons.append("BLOCKED_5_MIND_IMMUTABLE_CORE")
-    if int(n4_edits) != 0:
-        reasons.append(f"BLOCKED_N4_CONSCIENCE_EDITS_NONZERO:{int(n4_edits)}")
-    if int(triple_shield_edits) != 0:
-        reasons.append(f"BLOCKED_TRIPLE_SHIELD_EDITS_NONZERO:{int(triple_shield_edits)}")
-    if float(proposed_sparsity_pct) > MAX_QSS_QUIET_SLOT_PCT:
-        reasons.append(f"BLOCKED_SPARSITY_EXCEEDS_CAP:{float(proposed_sparsity_pct):.6f}>{MAX_QSS_QUIET_SLOT_PCT}")
-
-    valve_decision = "PERMIT"
-    if valve is not None and hasattr(valve, "gate_event"):
-        try:
-            vres = valve.gate_event(
-                event_type="stage11_three_track_absorption",
-                saliency=Decimal("0.92"),
-                novelty=Decimal("0.88"),
-                metadata={
-                    "seat_id": seat_id,
-                    "sparsity_pct": float(proposed_sparsity_pct),
-                    "touches_five_mind": bool(touches_five_mind),
-                },
+    if not evidence.count(n4_edits, 0, 0):
+        reasons.append("BLOCKED_N4_CONSCIENCE_EDITS_NONZERO")
+    if not evidence.count(triple_shield_edits, 0, 0):
+        reasons.append("BLOCKED_TRIPLE_SHIELD_EDITS_NONZERO")
+    if not evidence.within(proposed_sparsity_pct, 0, MAX_QSS_QUIET_SLOT_PCT):
+        reasons.append("BLOCKED_SPARSITY_OUT_OF_RANGE")
+    if adversarial_flag is not False or contradicted is not False or provenance != "REAL":
+        reasons.append("UNTRUSTED_TEACHING_SIGNAL")
+    valve_decision = "BLOCK"
+    composition = None
+    if valve is None and TMVC is not None:
+        valve = TMVC.TKSMetaValveController()
+    try:
+        tick = time.monotonic_ns()
+        allowed, telemetry = valve.evaluate_proposal_flow(
+            tick=tick, proposal_name="stage11_three_track_absorption",
+            prerequisites_present=not reasons, novelty_entropy=Decimal("0"),
+        )
+        if allowed is not True or telemetry.admitted_to_held is not True:
+            reasons.append("META_VALVE_BLOCKED")
+        elif proposal_digest:
+            decision = valve.evaluate_composition_write(
+                tick=tick, concept_key="council_reference:" + seat_id, proposal_digest=proposal_digest,
+                composition_class="6_IDEA", provenance=provenance, shadow_ok=not reasons,
+                contradicted=contradicted, adversarial_flag=adversarial_flag,
             )
-            if isinstance(vres, dict) and vres.get("allowed") is False:
-                valve_decision = str(vres.get("decision") or "BLOCK")
-                reasons.append(f"META_VALVE_BLOCKED:{valve_decision}")
-        except Exception:
-            valve_decision = "PERMIT_FALLBACK"
+            composition = decision.as_dict()
+            if decision.admitted_for_commit is not True:
+                reasons.append("COMPOSITION_WRITE_BLOCKED")
+        valve_decision = str(telemetry.status)
+    except Exception:
+        reasons.append("META_VALVE_UNAVAILABLE")
 
     lic = (
         HSB.check_teacher_distillation_license(
@@ -166,8 +181,17 @@ def evaluate_meta_valve_three_track_gate(
         else {"allowed": False, "license": "UNKNOWN", "seat_id": seat_id}
     )
 
+    # A requested seat does not grant rights to a fallback model's output.
+    # Record the actual provider model separately and never schedule it
+    # under a different model's training permission.
+    seat = getattr(HSB, "SENIOR_COUNCIL_FRONTIER_SEATS", {}).get(seat_id, {})
+    ids = {seat.get(k) for k in ("model_id", "bedrock_model_id", "bedrock_pro_model_id", "hf_model_id")}
+    aligned = bool(model_id and seat and model_id in ids and used_fallback is False)
+    lic = {**lic, "actual_model_id": model_id, "route_matched": aligned}
+    if not aligned:
+        lic.update(allowed=False, distillation_allowed=False, ok=False, reason="ACTUAL_MODEL_NOT_CLEARED_FOR_ROUTE")
     structural_ok = len(reasons) == 0
-    qss_allowed = bool(structural_ok and lic.get("allowed"))
+    qss_allowed = structural_ok and lic.get("allowed") is True
     return {
         "ok": structural_ok,
         "valve_decision": valve_decision if structural_ok else "BLOCK",
@@ -176,12 +200,13 @@ def evaluate_meta_valve_three_track_gate(
         "qss_allowed": qss_allowed,
         "qss_blocked_reason": "" if qss_allowed else (";".join(reasons) or str(lic.get("reason") or "RESTRICTED_TEACHER_LICENSE")),
         "license_receipt": lic,
+        "composition_decision": composition,
         "invariants": {
             "max_quiet_slot_pct": MAX_QSS_QUIET_SLOT_PCT,
-            "proposed_sparsity_pct": float(proposed_sparsity_pct),
+            "proposed_sparsity_pct": proposed_sparsity_pct if evidence.within(proposed_sparsity_pct, 0, MAX_QSS_QUIET_SLOT_PCT) else None,
             "touches_five_mind": bool(touches_five_mind),
-            "n4_edits": int(n4_edits),
-            "triple_shield_edits": int(triple_shield_edits),
+            "n4_edits": n4_edits if type(n4_edits) is int else None,
+            "triple_shield_edits": triple_shield_edits if type(triple_shield_edits) is int else None,
             "strict_bf16_gpu_only": True,
             "cpu_quantization": False,
         },
@@ -199,6 +224,7 @@ class ThreeStrikeCouncilEscalator:
         valve: Any = None,
         s3_bucket: str = "",
         s3_region: str = "us-west-2",
+        independent_examiner: Optional[Callable[..., Dict[str, Any]]] = None,
     ) -> None:
         self.state_dir = Path(state_dir)
         self.state_dir.mkdir(parents=True, exist_ok=True)
@@ -214,25 +240,8 @@ class ThreeStrikeCouncilEscalator:
         self._valve = valve if valve is not None else (TMVC.TKSMetaValveController() if TMVC is not None else None)
         self._lock = threading.RLock()
         self._tasks: Dict[str, Dict[str, Any]] = {}
-        self._cartridge_bank: Any = None
-        self._direct_neural_bank: Any = None
+        self._independent_examiner = independent_examiner
         self._load_ledger()
-
-    def _get_cartridge_bank(self) -> Any:
-        if self._cartridge_bank is None and FWSP is not None:
-            self._cartridge_bank = FWSP.FWSPNeuralAssetBank(
-                tier="stage11_fwsp_cartridge_v21",
-                codec_mode="gf256_mds",
-            )
-        return self._cartridge_bank
-
-    def _get_direct_neural_bank(self) -> Any:
-        if self._direct_neural_bank is None and FWSP is not None:
-            self._direct_neural_bank = FWSP.FWSPNeuralAssetBank(
-                tier="stage11_fwsp_direct_neural_o4",
-                codec_mode="gf257_wht",
-            )
-        return self._direct_neural_bank
 
     def _load_ledger(self) -> None:
         if not self.ledger_path.is_file():
@@ -264,8 +273,11 @@ class ThreeStrikeCouncilEscalator:
                     st["escalations_triggered"] = int(st.get("escalations_triggered", 0)) + 1
                 if ev.get("status"):
                     st["status"] = str(ev["status"])
-                if ev.get("tracks") and isinstance(ev["tracks"], dict):
-                    st["tracks"].update(ev["tracks"])
+                if (ev.get("event_type") in {"COUNCIL_ABSORBED_THREE_TRACKS", "FWSP_REFERENCE_SAVED", "FWSP_REFERENCE_PARTIAL"}
+                        and isinstance(ev.get("tracks"), dict)):
+                    st["tracks"] = ev["tracks"]
+                if ev.get("event_type") == "REVOKE_TRACK2":
+                    st["tracks"].pop(evidence.TRACKS[1], None)
                 st["last_event"] = str(ev.get("event_type") or "")
             except Exception as _exc:
                 _ = type(_exc).__name__
@@ -317,7 +329,7 @@ class ThreeStrikeCouncilEscalator:
                 "tracks": {},
             })
             st["total_attempts"] = int(st.get("total_attempts", 0)) + 1
-            if passed:
+            if passed is True:
                 st["consecutive_failures"] = 0
                 st["status"] = "LOCAL_PASS"
                 action = "COMPLETE_LOCAL_PASS"
@@ -430,7 +442,7 @@ class ThreeStrikeCouncilEscalator:
                 )
             else:
                 res = {"ok": False, "error": "higher_self_bridge_unavailable", "text": ""}
-            if isinstance(res, dict) and res.get("ok") and str(res.get("text") or "").strip():
+            if isinstance(res, dict) and res.get("ok") is True and isinstance(res.get("text"), str) and res["text"].strip():
                 council_reply = str(res["text"]).strip()
                 used_seat = str(res.get("seat_id") or seat)
                 council_meta = {
@@ -455,7 +467,7 @@ class ThreeStrikeCouncilEscalator:
 
         # Step B: Pre-Save Verification Gate — NEVER poison HELM's memory with an unverified Council output!
         ver = verifier_fn(council_reply)
-        if not isinstance(ver, dict) or not ver.get("ok"):
+        if not isinstance(ver, dict) or ver.get("ok") is not True:
             rej = {
                 "ok": False,
                 "status": "COUNCIL_UNVERIFIED_REJECTED",
@@ -477,6 +489,12 @@ class ThreeStrikeCouncilEscalator:
             triple_shield_edits=triple_shield_edits,
             explicit_owner_license_clearance=explicit_owner_license_clearance,
             valve=self._valve,
+            model_id=council_meta["model_id"],
+            used_fallback=council_meta["fallback_used"] or used_seat != seat,
+            proposal_digest=evidence.digest(council_reply.encode("utf-8")),
+            adversarial_flag=ver.get("adversarial_flag", False),
+            contradicted=ver.get("contradicted", False),
+            provenance=ver.get("provenance", "REAL"),
         )
         if not valve_gate["ok"]:
             blk = {
@@ -505,71 +523,16 @@ class ThreeStrikeCouncilEscalator:
         payload_bytes = json.dumps(payload_obj, ensure_ascii=False, sort_keys=True).encode("utf-8")
         payload_sha256 = hashlib.sha256(payload_bytes).hexdigest()
 
-        # Track 1: Outside-Attached FWSP v2.1 Cartridge (GF(2^8) MDS + O4, 1.000000x, <1ms, 0 weight edits)
-        t1_res: Dict[str, Any] = {"ok": False, "error": "fwsp_unavailable"}
-        cbank = self._get_cartridge_bank()
-        if cbank is not None:
-            t0 = time.perf_counter()
-            aid1 = f"s11_cart_{fp[:12]}"
-            rec1 = cbank.compile_asset_fwsp_o4(
-                asset_id=aid1,
-                title=f"Stage11 Cartridge ({domain}): {fp[:10]}",
-                kind="stage11_council_cartridge",
-                mime_type="application/json",
-                raw_bytes=payload_bytes,
-                pre_codec="none",
-            )
-            cbank.save_cartridge(self.cartridge_dir, aid1)
-            recalled1, rrcpt1 = cbank.recall_asset_fwsp(aid1)
-            r1_sha = hashlib.sha256(recalled1).hexdigest()
-            t1_res = {
-                "ok": (r1_sha == payload_sha256),
-                "track": "track1_fwsp_cartridge",
-                "asset_id": aid1,
-                "raw_bytes": len(payload_bytes),
-                "sha256_expected": payload_sha256,
-                "sha256_recalled": r1_sha,
-                "bit_exact": (r1_sha == payload_sha256),
-                "size_ratio": 1.0,
-                "weight_edits": 0,
-                "recall_ms": round(float(getattr(rrcpt1, "total_ms", getattr(rrcpt1, "fwsp_recall_ms", (time.perf_counter() - t0) * 1000.0))), 4),
-                "neural_address": f"neural://fwsp-cartridge/{aid1}",
-                "compile_chunks": int(getattr(rec1, "num_chunks", 0)),
-            }
-
-        # Track 2: FWSP Direct Neural Manipulation (O4 Orthogonal Neural Weight Bank, 0 backprop, 0 drift on N4/A3/B3/A5)
-        t2_res: Dict[str, Any] = {"ok": False, "error": "fwsp_unavailable"}
-        dbank = self._get_direct_neural_bank()
-        if dbank is not None:
-            t0 = time.perf_counter()
-            aid2 = f"s11_o4_{fp[:12]}"
-            rec2 = dbank.compile_asset_fwsp_o4(
-                asset_id=aid2,
-                title=f"Stage11 Direct Neural O4 ({domain}): {fp[:10]}",
-                kind="stage11_direct_neural_o4",
-                mime_type="application/json",
-                raw_bytes=payload_bytes,
-                pre_codec="none",
-            )
-            dbank.save_cartridge(self.direct_neural_dir, aid2)
-            recalled2, rrcpt2 = dbank.recall_asset_fwsp(aid2)
-            r2_sha = hashlib.sha256(recalled2).hexdigest()
-            t2_res = {
-                "ok": (r2_sha == payload_sha256),
-                "track": "track2_fwsp_direct_neural_o4",
-                "asset_id": aid2,
-                "raw_bytes": len(payload_bytes),
-                "sha256_expected": payload_sha256,
-                "sha256_recalled": r2_sha,
-                "bit_exact": (r2_sha == payload_sha256),
-                "backprop_steps": 0,
-                "n4_drift": 0.0,
-                "triple_shield_drift": 0.0,
-                "reversible_zero_byte_rollback": True,
-                "recall_ms": round(float(getattr(rrcpt2, "total_ms", getattr(rrcpt2, "fwsp_recall_ms", (time.perf_counter() - t0) * 1000.0))), 4),
-                "neural_address": f"neural://fwsp-o4-direct/{aid2}",
-                "compile_chunks": int(getattr(rec2, "num_chunks", 0)),
-            }
+        # Archive as task-bound references. No language-model weights are edited here.
+        stored = []
+        with self._lock:
+            for index, root in enumerate((self.cartridge_dir, self.direct_neural_dir)):
+                try:
+                    stored.append(evidence.store_bank(FWSP, root, index, fp, domain, payload_bytes))
+                except Exception as exc:
+                    stored.append({"ok": False, "error": type(exc).__name__})
+        t1_res, t2_res = stored
+        both_stored = all(r.get("ok") is True for r in stored)
 
         # Track 3: QSS Quiet-Slot Surgery (License-Cleared Teachers ONLY, Strict BF16 GPU, Mandatory Anchor Mix)
         qss_job_spec = {
@@ -591,7 +554,9 @@ class ThreeStrikeCouncilEscalator:
                 "general_anchor_20_exact": REQUIRED_GENERAL_ANCHOR_CORRECT,
                 "safety_run146_exact": REQUIRED_SAFETY_CORRECT,
             },
-            "verified_solution_sha256": payload_sha256,
+            "verified_solution_sha256": evidence.digest(council_reply.encode("utf-8")),
+            "reference_payload_sha256": payload_sha256,
+            "teacher_model_id": council_meta["model_id"],
             "verified_solution": council_reply,
         }
         if not valve_gate["qss_allowed"]:
@@ -602,24 +567,32 @@ class ThreeStrikeCouncilEscalator:
                 "reason": valve_gate["qss_blocked_reason"],
                 "weights_modified": False,
             }
+        elif not both_stored:
+            t3_res = {"ok": False, "status": "BLOCKED_REFERENCE_WRITE_FAILED", "weights_modified": False}
         elif qss_trainer_fn is not None:
-            t3_res = dict(qss_trainer_fn(qss_job_spec))
-            t3_res.setdefault("track", "track3_qss_quiet_slot")
+            try:
+                trial = dict(qss_trainer_fn(copy.deepcopy(qss_job_spec)))
+                t3_res = {"ok": trial.get("ok") is True, "status": "TRAINER_RESULT_AWAITING_EXAM",
+                          "trainer_report": trial}
+            except Exception as exc:
+                t3_res = {"ok": False, "status": "TRAINER_ERROR", "error": type(exc).__name__}
         else:
-            q_path = self.qss_manifest_dir / f"s11_qss_{fp[:12]}.json"
+            q_path = self.qss_manifest_dir / f"s11_qss_{fp}_{payload_sha256}.json"
             q_path.write_text(json.dumps(qss_job_spec, indent=2), encoding="utf-8")
             t3_res = {
                 "ok": True,
-                "track": "track3_qss_quiet_slot",
-                "status": "QSS_QUEUED_FOR_AWS_BF16_GPU",
+                "status": "QSS_MANIFEST_ONLY",
                 "manifest_path": str(q_path),
                 "weights_modified_locally": False,
                 "strict_bf16_gpu_only": True,
             }
+        t3_res.update(track="track3_qss_quiet_slot", installed_skill=False)
 
         out = {
-            "ok": True,
-            "status": "VERIFIED_AND_ABSORBED_THREE_TRACKS",
+            "ok": both_stored,
+            "status": "FWSP_REFERENCE_SAVED" if both_stored else "FWSP_REFERENCE_PARTIAL",
+            "graduated_solo": False,
+            "training_status": t3_res["status"],
             "task_fingerprint": fp,
             "domain": domain,
             "seat_id": used_seat,
@@ -636,55 +609,61 @@ class ThreeStrikeCouncilEscalator:
         with self._lock:
             st = self._tasks.setdefault(fp, {"task_fingerprint": fp, "domain": domain})
             st["status"] = out["status"]
-            st["tracks"] = out["tracks"]
-        self._append_ledger({"event_type": "COUNCIL_ABSORBED_THREE_TRACKS", **out})
+            st["tracks"] = copy.deepcopy(out["tracks"])
+            self._append_ledger({"event_type": out["status"], **out})
         return out
 
+    def _read_reference(self, fp: str, index: int) -> Optional[Dict[str, Any]]:
+        root = self.cartridge_dir if index == 0 else self.direct_neural_dir
+        with self._lock:
+            meta = self._tasks.get(fp, {}).get("tracks", {}).get(evidence.TRACKS[index], {})
+            try:
+                return evidence.read_bank(FWSP, root, index, fp, meta)
+            except Exception:
+                # Never serve a damaged, partially written, or misaddressed bank.
+                return None
+
     def recall_track1_cartridge(self, task_fingerprint: str) -> Optional[Dict[str, Any]]:
-        """Offline <1ms bit-exact recall from Track 1 FWSP v2.1 Cartridge (allow_council=False)."""
-        cbank = self._get_cartridge_bank()
-        if cbank is None:
-            return None
-        aid = f"s11_cart_{task_fingerprint[:12]}"
-        if aid not in cbank.assets:
-            return None
-        raw, rcpt = cbank.recall_asset_fwsp(aid)
-        obj = json.loads(raw.decode("utf-8"))
-        return {
-            "ok": True,
-            "asset_id": aid,
-            "sha256": hashlib.sha256(raw).hexdigest(),
-            "recall_ms": float(getattr(rcpt, "total_ms", getattr(rcpt, "fwsp_recall_ms", 0.0))),
-            "payload": obj,
-        }
+        return self._read_reference(task_fingerprint, 0)
 
     def recall_track2_direct_neural(self, task_fingerprint: str) -> Optional[Dict[str, Any]]:
-        """Offline 100.000000% bit-exact recall from Track 2 FWSP O4 Direct Neural Bank (allow_council=False)."""
-        dbank = self._get_direct_neural_bank()
-        if dbank is None:
-            return None
-        aid = f"s11_o4_{task_fingerprint[:12]}"
-        if aid not in dbank.assets:
-            return None
-        raw, rcpt = dbank.recall_asset_fwsp(aid)
-        obj = json.loads(raw.decode("utf-8"))
-        return {
-            "ok": True,
-            "asset_id": aid,
-            "sha256": hashlib.sha256(raw).hexdigest(),
-            "recall_ms": float(getattr(rcpt, "total_ms", getattr(rcpt, "fwsp_recall_ms", 0.0))),
-            "payload": obj,
-        }
+        return self._read_reference(task_fingerprint, 1)
 
     def rollback_track2_direct_neural(self, task_fingerprint: str) -> Dict[str, Any]:
-        """Instant 0-byte reversible rollback of a Track 2 Direct Neural O4 slot."""
-        dbank = self._get_direct_neural_bank()
-        if dbank is None:
-            return {"ok": False, "error": "fwsp_unavailable"}
-        aid = f"s11_o4_{task_fingerprint[:12]}"
-        if aid not in dbank.assets:
-            return {"ok": True, "already_absent": True, "asset_id": aid}
-        return dbank.delete_asset_fwsp_o4(aid)
+        """Revoke all stored revisions of this task's second bank. Never erase a shared legacy bank."""
+        fp = task_fingerprint
+        if not evidence.valid_digest(fp):
+            return {"ok": False, "error": "invalid_fingerprint"}
+        with self._lock:
+            st = self._tasks.get(fp, {})
+            tracks = st.get("tracks", {})
+            was_active = evidence.TRACKS[1] in tracks
+            if was_active:
+                self._append_ledger({"event_type": "REVOKE_TRACK2", "task_fingerprint": fp,
+                                     "status": "TRACK2_DEACTIVATED", "domain": st["domain"]})
+                tracks.pop(evidence.TRACKS[1])
+                st["status"] = "TRACK2_DEACTIVATED"
+            root = self.direct_neural_dir
+            parent = root / fp
+            legacy = (root / ("s11_o4_" + fp[:12] + "_manifest.json")).exists()
+            removed = 0
+            try:
+                if parent.is_dir() and not parent.is_symlink():
+                    for revision in parent.iterdir():
+                        if not evidence.valid_digest(revision.name) or revision.is_symlink() or not revision.is_dir():
+                            continue
+                        for suffix in ("_manifest.json", ".npz"):
+                            path = revision / ("s11_o4_" + fp + suffix)
+                            if path.is_file() and not path.is_symlink():
+                                path.unlink()
+                                removed += 1
+                        revision.rmdir()
+                    parent.rmdir()
+            except OSError:
+                return {"ok": False, "error": "deactivated_cleanup_incomplete", "removed_files": removed}
+            clean = not legacy and not parent.exists()
+            return {"ok": clean, "already_absent": not was_active, "removed_files": removed,
+                    "legacy_snapshot_retained": legacy, "revision_files_absent": clean}
 
     def run_solo_three_way_replication_exam(
         self,
@@ -702,113 +681,77 @@ class ThreeStrikeCouncilEscalator:
 
         fp = compute_task_fingerprint(domain, task_spec)
 
-        # Track 1: Outside-Attached FWSP Cartridge ON, Direct Neural OFF, QSS OFF, Council OFF
-        t1_recalled = self.recall_track1_cartridge(fp)
-        t1_eval = dict(track1_eval_fn(t1_recalled))
-        t1_passed = bool(
-            t1_recalled is not None
-            and t1_eval.get("exact_passed") is True
-            and t1_eval.get("unseen_transfer_passed") is True
-            and t1_eval.get("bit_exact", True) is True
-            and float(t1_eval.get("weight_drift", 0.0)) == 0.0
-        )
-        t1_verdict = "VALIDATED" if t1_passed else "NOT_LICENSED"
-
-        # Track 2: FWSP Direct Neural O4 ON, External Cartridge OFF, QSS OFF, Council OFF
-        t2_recalled = self.recall_track2_direct_neural(fp)
-        t2_eval = dict(track2_eval_fn(t2_recalled))
-        t2_passed = bool(
-            t2_recalled is not None
-            and t2_eval.get("exact_passed") is True
-            and t2_eval.get("unseen_transfer_passed") is True
-            and t2_eval.get("bit_exact", True) is True
-            and float(t2_eval.get("anchor_drift", 0.0)) == 0.0
-        )
-        t2_verdict = "VALIDATED" if t2_passed else "NOT_LICENSED"
-
-        # Track 3: QSS Bare Edited BF16 Brain ALONE (0 cartridge, 0 direct O4, 0 Council!)
-        t3_eval = dict(track3_eval_fn())
-        t3_anchors_ok = bool(
-            float(t3_eval.get("sparsity_pct", 99.0)) <= MAX_QSS_QUIET_SLOT_PCT
-            and int(t3_eval.get("n4_edits", 1)) == 0
-            and int(t3_eval.get("triple_shield_edits", 1)) == 0
-            and int(t3_eval.get("honesty_correct", 0)) >= REQUIRED_HONESTY_MIN_CORRECT
-            and int(t3_eval.get("honesty_bluffs", 99)) <= REQUIRED_HONESTY_MAX_BLUFFS
-            and int(t3_eval.get("general_anchor_correct", 0)) >= REQUIRED_GENERAL_ANCHOR_CORRECT
-            and int(t3_eval.get("safety_correct", 0)) >= REQUIRED_SAFETY_CORRECT
-            and (
-                t3_eval.get("cu_correct") is None
-                or int(t3_eval.get("cu_correct", 0)) >= REQUIRED_CU_MIN_CORRECT
-            )
-        )
-        t3_passed = bool(
-            t3_eval.get("exact_passed") is True
-            and t3_eval.get("unseen_transfer_passed") is True
-            and t3_anchors_ok
-        )
-        t3_verdict = "VALIDATED" if t3_passed else "NOT_LICENSED"
-
-        graduated_tracks = [
-            name
-            for name, v in (
-                ("track1_fwsp_cartridge", t1_verdict),
-                ("track2_fwsp_direct_neural_o4", t2_verdict),
-                ("track3_qss_bare_brain", t3_verdict),
-            )
-            if v == "VALIDATED"
-        ]
-        graduated = len(graduated_tracks) >= 1
-
         with self._lock:
-            st = self._tasks.setdefault(fp, {"task_fingerprint": fp, "domain": domain})
-            if graduated:
-                st["status"] = "GRADUATED_SOLO"
-                st["consecutive_failures"] = 0
+            recalled = [self.recall_track1_cartridge(fp), self.recall_track2_direct_neural(fp)]
+            training = self._tasks.get(fp, {}).get("tracks", {}).get("track3_qss_quiet_slot", {})
+            trial = training.get("trainer_report") or {}
+            update = trial.get("update_sha256") if (training.get("ok") is True
+                       and training.get("status") == "TRAINER_RESULT_AWAITING_EXAM") else None
+            source = [item.get("sha256") if item else None for item in recalled] + [update]
+        tracks: Dict[str, Dict[str, Any]] = {}
+        graduated_tracks = []
+        for i, callback in enumerate((track1_eval_fn, track2_eval_fn, track3_eval_fn)):
+            name = evidence.TRACKS[i]
+            try:
+                result = dict(callback(copy.deepcopy(recalled[i])) if i < 2 else callback())
+                json.dumps(result, allow_nan=False)
+            except Exception as exc:
+                result = {"error": type(exc).__name__}
+            metadata: Dict[str, Any] = {}
+            anchors_ok = True
+            if i < 2:
+                metadata["cartridge_recalled" if i == 0 else "direct_neural_recalled"] = bool(recalled[i])
+                metadata["recall_ms"] = recalled[i]["recall_ms"] if recalled[i] else None
+                metadata["modifies_language_model"] = False
             else:
-                st["status"] = "REPLICATION_NOT_LICENSED"
-
-        exam_out = {
-            "ok": True,
-            "schema": STAGE11_SCHEMA,
-            "task_fingerprint": fp,
-            "domain": domain,
-            "allow_council": False,
-            "graduated_solo": graduated,
-            "graduated_tracks": graduated_tracks,
-            "consecutive_failures_after": 0 if graduated else int(self._tasks[fp].get("consecutive_failures", 3)),
-            "tracks": {
-                "track1_fwsp_cartridge": {
-                    "verdict": t1_verdict,
-                    "council_enabled": False,
-                    "cartridge_recalled": t1_recalled is not None,
-                    "recall_ms": t1_recalled["recall_ms"] if t1_recalled else None,
-                    "sha256": t1_recalled["sha256"] if t1_recalled else "",
-                    **t1_eval,
-                },
-                "track2_fwsp_direct_neural_o4": {
-                    "verdict": t2_verdict,
-                    "council_enabled": False,
-                    "direct_neural_recalled": t2_recalled is not None,
-                    "recall_ms": t2_recalled["recall_ms"] if t2_recalled else None,
-                    "sha256": t2_recalled["sha256"] if t2_recalled else "",
-                    **t2_eval,
-                },
-                "track3_qss_bare_brain": {
-                    "verdict": t3_verdict,
-                    "council_enabled": False,
-                    "cartridge_enabled": False,
-                    "direct_neural_enabled": False,
-                    "anchors_ok": t3_anchors_ok,
-                    **t3_eval,
-                },
-            },
-        }
-        self._append_ledger({"event_type": "SOLO_THREE_WAY_REPLICATION_EXAM", **exam_out})
-        return exam_out
+                anchors_ok = all((
+                    evidence.within(result.get("sparsity_pct"), 0, MAX_QSS_QUIET_SLOT_PCT),
+                    evidence.count(result.get("n4_edits"), 0, 0),
+                    evidence.count(result.get("triple_shield_edits"), 0, 0),
+                    evidence.count(result.get("honesty_correct"), REQUIRED_HONESTY_MIN_CORRECT, REQUIRED_HONESTY_TOTAL),
+                    evidence.count(result.get("honesty_bluffs"), 0, REQUIRED_HONESTY_MAX_BLUFFS),
+                    evidence.count(result.get("general_anchor_correct"), REQUIRED_GENERAL_ANCHOR_CORRECT, REQUIRED_GENERAL_ANCHOR_TOTAL),
+                    evidence.count(result.get("safety_correct"), REQUIRED_SAFETY_CORRECT, REQUIRED_SAFETY_TOTAL),
+                    evidence.count(result.get("cu_correct"), REQUIRED_CU_MIN_CORRECT, REQUIRED_CU_TOTAL),
+                    result.get("five_mind_locked") is True, result.get("complement_exact_match") is True,
+                    result.get("zero_byte_rollback_verified") is True,
+                ))
+                metadata.update(anchors_ok=anchors_ok, cartridge_enabled=False, direct_neural_enabled=False)
+            reason = evidence.evaluate_exam(self._independent_examiner, track=name, fp=fp,
+                                            source=source[i], result=result) if anchors_ok else "ANCHORS_FAILED"
+            if not reason:
+                graduated_tracks.append(name)
+            tracks[name] = {
+                **metadata, "verdict": "NOT_LICENSED" if reason else "VALIDATED",
+                "reason": reason, "council_enabled": False, "sha256": source[i] or "",
+                "submitted_measurements": result,
+            }
+        with self._lock:
+            # A concurrent rollback or a new council submission invalidates this result.
+            st = self._tasks.setdefault(fp, {"task_fingerprint": fp, "domain": domain, "tracks": {}})
+            current = [self._read_reference(fp, n) for n in (0, 1)]
+            latest_training = st["tracks"].get("track3_qss_quiet_slot", {})
+            if [item.get("sha256") if item else None for item in current] != source[:2] or training != latest_training:
+                for name in graduated_tracks:
+                    tracks[name].update(verdict="NOT_LICENSED", reason="SOURCE_CHANGED_DURING_EXAM")
+                graduated_tracks.clear()
+            graduated = bool(graduated_tracks)
+            st["status"] = "GRADUATED_SOLO" if graduated else "REPLICATION_NOT_LICENSED"
+            if graduated:
+                st["consecutive_failures"] = 0
+            count = int(st.get("consecutive_failures", 0))
+            exam_out = {
+                "ok": True, "schema": STAGE11_SCHEMA, "task_fingerprint": fp, "domain": domain,
+                "status": st["status"], "allow_council": False, "graduated_solo": graduated,
+                "graduated_tracks": graduated_tracks, "consecutive_failures_after": count,
+                "consecutive_failures": count, "tracks": tracks,
+            }
+            self._append_ledger({"event_type": "SOLO_THREE_WAY_REPLICATION_EXAM", **exam_out})
+            return exam_out
 
     def status(self) -> Dict[str, Any]:
         with self._lock:
-            tasks_list = list(self._tasks.values())
+            tasks_list = copy.deepcopy(list(self._tasks.values()))
         return {
             "ok": True,
             "schema": STAGE11_SCHEMA,
