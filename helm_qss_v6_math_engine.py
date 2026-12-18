@@ -1,7 +1,7 @@
 """helm_qss_v6_math_engine.py -- Arm B v6.1 2025-2026 Mathematical Training Engine.
 
 Implements:
-  1. Muon Spectral-Norm Steepest Descent (Nesterov Momentum + 5-step Newton-Schulz polar orthogonalization)
+  1. Muon Spectral-Norm Steepest Descent (Nesterov Momentum + Newton-Schulz with bounded refinement)
      for Arm B's 2D coupled SwiGLU + GQA weight slices, with optional 1D AdamW group for N4 RMSNorm gains.
   2. CrispEdit / FisherEdit K-FAC Low-Curvature Fisher-Bregman Shield: collects BOTH input covariance A_l
      AND empirical output-gradient Fisher factor G_l on honesty/safety/anchor log-likelihoods, projecting
@@ -27,25 +27,47 @@ logger = logging.getLogger(__name__)
 
 
 def zeropower_via_newtonschulz5(grad_2d: Any, *, steps: int = 5, eps: float = 1e-7) -> Any:
-    """5-step Newton-Schulz orthogonalization (Muon polar factor U @ V^T) capping all singular step norms equally."""
+    """Use fast Muon iterations followed by a convergent polar refinement.
+
+    The high-slope polynomial accelerates small singular values but oscillates
+    near one. Substitute the convergent Taylor polynomial for the last two
+    main steps. Small, nearly square matrices may have a singular value too
+    small for five steps. In that case allow up to ten extra refinements.
+    Large or thin training slices incur no extra products or device sync.
+    Rank-deficient inputs keep null modes, without inventing missing directions.
+    """
     import torch
 
     if grad_2d.ndim != 2:
         raise ValueError(f"Expected 2D matrix for Newton-Schulz, got shape {tuple(grad_2d.shape)}")
-    a, b, c = 3.4445, -4.7750, 2.0315
+    if type(steps) is not int or steps < 1 or not math.isfinite(eps) or eps <= 0:
+        raise ValueError("Expected a positive step count and epsilon")
     x = grad_2d.to(dtype=torch.float32)
     transposed = False
     if x.shape[0] > x.shape[1]:
         x = x.t()
         transposed = True
     norm = x.norm()
+    if not torch.isfinite(norm):
+        raise ValueError("Gradient contains nonfinite values")
     if float(norm.item()) <= eps:
         return torch.zeros_like(grad_2d, dtype=torch.float32)
     x = x / (norm + eps)
-    for _ in range(max(1, int(steps))):
+    for step in range(steps):
+        if step < steps - 2:
+            a, b, c = 3.4445, -4.7750, 2.0315
+        else:
+            a, b, c = 1.875, -1.25, 0.375
         a_mat = torch.matmul(x, x.t())
         b_mat = b * a_mat + c * torch.matmul(a_mat, a_mat)
         x = a * x + torch.matmul(b_mat, x)
+    if 0 < x.shape[0] <= 128 and x.shape[1] <= 2 * x.shape[0] and steps >= 5:
+        identity = torch.eye(x.shape[0], dtype=x.dtype, device=x.device)
+        for _ in range(10):
+            residual = identity - x @ x.t()
+            if residual.abs().amax().item() <= 1e-4:
+                break
+            x = x + ((0.5 * residual + 0.375 * (residual @ residual)) @ x)
     if transposed:
         x = x.t()
     return x.contiguous()
@@ -585,22 +607,43 @@ def fit_procrustes_brainwave_bridges(
     cka_list: List[float] = []
     orth_err_list: List[float] = []
 
+    if not math.isfinite(ridge_lambda) or ridge_lambda < 0:
+        raise ValueError("ridge_lambda must be finite and nonnegative")
+    if not h_32b_by_anchor or set(h_32b_by_anchor) != set(h_8b_by_anchor):
+        raise ValueError("Teacher and student must have the same nonempty anchors")
     for pair, h_t_raw in h_32b_by_anchor.items():
         h_s_raw = h_8b_by_anchor[pair]
         Ht = h_t_raw.detach().float().cpu() if hasattr(h_t_raw, "detach") else torch.as_tensor(h_t_raw, dtype=torch.float32)
         Hs = h_s_raw.detach().float().cpu() if hasattr(h_s_raw, "detach") else torch.as_tensor(h_s_raw, dtype=torch.float32)
-        # L2-normalize token rows so Procrustes aligns pure directional geometry without outlier domination
+        if (Ht.ndim != 2 or Hs.ndim != 2 or Ht.shape[0] != Hs.shape[0]
+                or Ht.shape[0] < 2 or Ht.shape[1] < Hs.shape[1] or not Hs.shape[1]
+                or not torch.isfinite(Ht).all() or not torch.isfinite(Hs).all()):
+            raise ValueError("Expected finite, paired token rows with teacher width >= student width")
+        # Row length affects the fit. Use normalized directions only for reporting alignment.
         Ht_n = Ht / Ht.norm(dim=-1, keepdim=True).clamp_min(1e-6)
         Hs_n = Hs / Hs.norm(dim=-1, keepdim=True).clamp_min(1e-6)
 
-        # Regularized cross-covariance M = Hs_n^T Ht_n in R^{d_s x d_t}; SVD -> Q_m = U @ V^T (exact semi-orthogonal!)
-        M = (Hs_n.t() @ Ht_n) / float(max(1, Ht_n.shape[0]))
-        if ridge_lambda > 0.0:
-            # Tiny deterministic diagonal stabilization in shared prefix dims
-            d_min = min(M.shape[0], M.shape[1])
-            M[:d_min, :d_min] += float(ridge_lambda) * 1e-4 * torch.eye(d_min, dtype=torch.float32)
-        U, _S, Vh = torch.linalg.svd(M, full_matrices=False)
-        Qm = (U @ Vh).contiguous()  # [d_s, d_t] with Qm @ Qm^T == I_{d_s}
+        # For a wide teacher, cross-covariance alone mixes the teacher-to-student
+        # map with the teacher covariance. Estimate the map by regularized least
+        # squares first. The dual form avoids a width-by-width solve for short
+        # calibrations. Project its transpose back to the row-orthogonal manifold.
+        n, width = Ht.shape
+        if width == Hs.shape[1]:
+            M = Hs_n.t() @ Ht_n
+        elif ridge_lambda == 0:
+            M = torch.linalg.lstsq(Ht, Hs, driver="gelsd").solution.t()
+        elif n >= width:
+            gram = Ht.t() @ Ht
+            gram.diagonal().add_(ridge_lambda)
+            M = torch.linalg.solve(gram, Ht.t() @ Hs).t()
+        else:
+            gram = Ht @ Ht.t()
+            gram.diagonal().add_(ridge_lambda)
+            M = torch.linalg.solve(gram, Hs).t() @ Ht
+        U, singular, Vh = torch.linalg.svd(M, full_matrices=False)
+        if not singular.numel() or singular[0].item() <= 0:
+            raise ValueError("No aligned signal in training rows")
+        Qm = (U @ Vh).contiguous()
 
         ds = int(Qm.shape[0])
         orth_err = float(torch.linalg.norm(Qm @ Qm.t() - torch.eye(ds, dtype=torch.float32), ord="fro").item()) / math.sqrt(float(ds))
@@ -622,19 +665,21 @@ def fit_procrustes_brainwave_bridges(
         orth_err_list.append(orth_err)
         per_pair_stats[f"8B_L{pair[0]}_32B_L{pair[1]}"] = {
             "tokens_fitted": int(Ht.shape[0]),
-            "semi_orthogonality_err": round(orth_err, 8),
-            "pre_alignment_cosine": round(mean_cos, 6),
-            "pre_alignment_cka": round(cka, 6),
+            "semi_orthogonality_err": orth_err,
+            "pre_alignment_cosine": mean_cos,
+            "pre_alignment_cka": cka,
         }
 
     stats = {
         "schema": "helm.qss_v6_2.procrustes_brainwave_bridges/1",
         "anchor_pairs_count": len(bridges),
+        "measurement_scope": "fit rows only; no held-out skill or runtime measurements",
+        "bridge_fit": "ridge_then_polar_for_rectangular_cross_model_maps",
         "permanent_params_added": 0,
         "runtime_inference_lag_ms": 0.0,
-        "mean_semi_orthogonality_err": round(sum(orth_err_list) / max(1, len(orth_err_list)), 8),
-        "mean_pre_alignment_cosine": round(sum(cos_list) / max(1, len(cos_list)), 6),
-        "mean_pre_alignment_cka": round(sum(cka_list) / max(1, len(cka_list)), 6),
+        "mean_semi_orthogonality_err": sum(orth_err_list) / max(1, len(orth_err_list)),
+        "mean_pre_alignment_cosine": sum(cos_list) / max(1, len(cos_list)),
+        "mean_pre_alignment_cka": sum(cka_list) / max(1, len(cka_list)),
         "per_anchor_pair": per_pair_stats,
     }
     return bridges, stats
