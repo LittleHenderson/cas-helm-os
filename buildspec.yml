@@ -61,7 +61,7 @@ phases:
           python3 -m pip install -q --no-cache-dir -r requirements.txt httpx2==2.18.1 "lantern[scan] @ git+https://github.com/LittleHenderson/Lantern@46af2d0154f4f9dc9a91b17c896bc0f82c5d1f87"
           PYTHONPATH=. lantern behave .
         )
-      - 'cd /tmp/lantern_src && (PYTHONPATH=. lantern analyze . --trace -- python3 -m pytest -q tests/ || true)'
+      - 'cd /tmp/lantern_src && PYTHONPATH=. lantern analyze . --fail-on low --require passed --trace -- python3 -m pytest -q tests/'
       - |
         python3 - << 'PYLANTERN'
         import json, pathlib, sys
@@ -71,8 +71,8 @@ phases:
         sec_p = p / "security.json"
         rdy_p = p / "readiness.json"
         run_p = p / "run.json"
-        if not sec_p.is_file() or not rdy_p.is_file():
-            print("LANTERN_GATE_FAILED: missing security.json or readiness.json", flush=True)
+        if not all(x.is_file() and not x.is_symlink() for x in (sec_p, rdy_p, run_p)):
+            print("LANTERN_GATE_FAILED: missing security.json, readiness.json or run.json", flush=True)
             sys.exit(1)
         sec = json.loads(sec_p.read_text(encoding="utf-8", errors="ignore"))
         rdy = json.loads(rdy_p.read_text(encoding="utf-8", errors="ignore"))
@@ -98,7 +98,15 @@ phases:
             line = x.get("line") or x.get("start_line") or ""
             msg = str(x.get("message") or x.get("title") or x.get("why") or "").replace("\n", " ")[:140]
             print(f"LANTERN_OPEN_FINDING [{sev}] ({tool}/{rule}) {fpath}:{line} -> {msg}", flush=True)
-        total_open = sum(int(counts.get(k, 0)) for k in ("critical", "high", "medium", "low"))
+        levels = ("critical", "high", "medium", "low")
+        trace = run_d.get("trace") or {}
+        if (any(type(counts.get(k)) is not int or counts[k] < 0 for k in levels)
+                or rdy.get("release", {}).get("decision") != "Passed"
+                or run_d.get("offline") is not False
+                or type(trace.get("returncode")) is not int or trace["returncode"] != 0
+                or type(trace.get("observed_edges")) is not int or trace["observed_edges"] <= 0):
+            sys.exit("LANTERN_GATE_FAILED: full release decision, four counts and successful traced tests required")
+        total_open = sum(counts[k] for k in levels)
         print(f"LANTERN_FINAL_TOTAL_OPEN: {total_open} | counts={counts}", flush=True)
         if total_open > 0:
             print(f"LANTERN_GATE_FAILED: {total_open} open findings remain -> {counts}", flush=True)
@@ -127,7 +135,7 @@ phases:
   post_build:
     commands:
       - set -e
-      - 'if [ "$CODEBUILD_BUILD_SUCCEEDING" = "0" ]; then echo "ABORTING PUSH (BUILD GATE FAILED)"; exit 1; fi'
+      - 'if [ "${CODEBUILD_BUILD_SUCCEEDING:-0}" != "1" ]; then echo "ABORTING PUSH (BUILD GATE FAILED)"; exit 1; fi'
       - ECR_URI="$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO"
       - echo "=== Gate PASSED 100% -> Authenticating to Amazon ECR and Pushing ==="
       - aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"

@@ -200,3 +200,9 @@ def test_finding8_buildspec_pins_gitleaks_sha256_and_defers_ecr_login():
     post_idx = bs.index("post_build:")
     ecr_idx = bs.index("aws ecr get-login-password")
     assert pre_idx < post_idx < ecr_idx, "ECR login must happen strictly in post_build after all gates pass!"
+    scan = next(line for line in bs.splitlines() if "lantern analyze" in line)
+    assert "--fail-on low" in scan and "--require passed" in scan and "--trace" in scan
+    assert "||" not in scan
+    assert "sec_p, rdy_p, run_p" in bs and 'trace["returncode"] != 0' in bs
+    assert 'counts[k] for k in levels' in bs
+    assert 'CODEBUILD_BUILD_SUCCEEDING:-0' in bs[post_idx:ecr_idx]
