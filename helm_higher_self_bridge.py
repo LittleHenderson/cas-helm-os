@@ -1451,14 +1451,18 @@ def check_teacher_distillation_license(seat_id: str, *, explicit_owner_license_c
     meta = SENIOR_COUNCIL_FRONTIER_SEATS.get(key)
     if meta is None:
         # Normalize prefixed / full Bedrock / HuggingFace IDs (e.g. higher_self:qwen.qwen3-235b-a22b-2507-v1:0, us.zai.glm-5.4)
+        best_len = 0
         for cand_k, cand_m in SENIOR_COUNCIL_FRONTIER_SEATS.items():
-            mid = str(cand_m.get("model_id") or "").lower()
-            bid = str(cand_m.get("bedrock_model_id") or "").lower()
-            hfid = str(cand_m.get("hf_model_id") or "").lower()
-            if (mid and mid in raw_key) or (bid and bid in raw_key) or (hfid and hfid in raw_key):
-                key = cand_k
-                meta = cand_m
-                break
+            for cid in (
+                str(cand_m.get("hf_model_id") or "").lower(),
+                str(cand_m.get("bedrock_pro_model_id") or "").lower(),
+                str(cand_m.get("bedrock_model_id") or "").lower(),
+                str(cand_m.get("model_id") or "").lower(),
+            ):
+                if cid and cid in raw_key and len(cid) > best_len:
+                    best_len = len(cid)
+                    key = cand_k
+                    meta = cand_m
     if meta is None:
         if any(tok in raw_key for tok in ("kimi-k3", "kimi_k3", "moonshot")):
             key = "kimi_k3"
