@@ -143,6 +143,11 @@ except Exception:  # pragma: no cover
     HSB = None  # type: ignore
 
 try:
+    import helm_three_strike_council_loop as H3S
+except Exception:  # pragma: no cover
+    H3S = None  # type: ignore
+
+try:
     import helm_cjt_ctt_surgeon as HCS
 except Exception:  # pragma: no cover
     HCS = None  # type: ignore
@@ -308,6 +313,16 @@ class HelmCognitiveOSLoop:
             if self._blind_spot_meter is not None:
                 self._self_teacher.rpm._blind_spot_meter = self._blind_spot_meter
         self._cjt_surgeon: Any = HCS.CJTCTTSurgeon(valve=self._valve) if HCS is not None else None
+        self._three_strike_escalator: Any = (
+            H3S.ThreeStrikeCouncilEscalator(
+                state_dir=self.state_dir / "three_strike_council",
+                valve=self._valve,
+                s3_bucket=self.s3_memory_bucket,
+                s3_region=self.s3_region,
+            )
+            if H3S is not None
+            else None
+        )
         # Upgrade #3: Real CubeOsc attached with sweep=True & CubeStore (proposers attached lazily on GPU boot)
         self._cube_osc: Any = None
         if HCO is not None and self._conv_memory is not None:
@@ -2179,6 +2194,72 @@ class HelmCognitiveOSLoop:
                 provenance="REAL",
             )
         return rec
+
+    def record_task_attempt(
+        self,
+        *,
+        domain: str,
+        task_spec: str,
+        passed: bool,
+        failure_reason: str = "",
+        attempt_artifact_sha256: str = "",
+    ) -> Dict[str, Any]:
+        """Stage 11 native 3-strike tracker (1/3 -> 2/3 -> 3/3 auto-escalation, zero prompt hacks)."""
+        if self._three_strike_escalator is None:
+            return {"ok": False, "error": "three_strike_escalator_unavailable"}
+        return self._three_strike_escalator.record_attempt(
+            domain=domain,
+            task_spec=task_spec,
+            passed=passed,
+            failure_reason=failure_reason,
+            attempt_artifact_sha256=attempt_artifact_sha256,
+        )
+
+    def escalate_on_three_strikes(
+        self,
+        *,
+        domain: str,
+        task_spec: str,
+        failure_history: List[str],
+        verifier_fn: Callable[[str], Dict[str, Any]],
+        council_fn: Optional[Callable[[str, str, str], Dict[str, Any]]] = None,
+        qss_trainer_fn: Optional[Callable[[Dict[str, Any]], Dict[str, Any]]] = None,
+        preferred_seat: str = "",
+        explicit_owner_license_clearance: bool = False,
+        force_without_three_strikes: bool = False,
+    ) -> Dict[str, Any]:
+        """Stage 11 native 3x-failure Senior Council escalation + pre-save verification + 3-track FWSP/QSS absorption."""
+        if self._three_strike_escalator is None:
+            return {"ok": False, "error": "three_strike_escalator_unavailable"}
+        res = self._three_strike_escalator.escalate_and_absorb(
+            domain=domain,
+            task_spec=task_spec,
+            failure_history=failure_history,
+            verifier_fn=verifier_fn,
+            council_fn=council_fn,
+            qss_trainer_fn=qss_trainer_fn,
+            preferred_seat=preferred_seat,
+            explicit_owner_license_clearance=explicit_owner_license_clearance,
+            force_without_three_strikes=force_without_three_strikes,
+        )
+        rec = {
+            "escalation_id": f"esc3x_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}_{str(res.get('task_fingerprint') or '')[:6]}",
+            "created_at_utc": _utc_now(),
+            "status": str(res.get("status") or "UNKNOWN"),
+            "higher_self_engine": str((res.get("council_meta") or {}).get("model_id") or res.get("seat_id") or ""),
+            "domain": str(domain or "general"),
+            "issue": str(task_spec or "")[:500],
+            "three_strike_stage11": True,
+            "ok": bool(res.get("ok")),
+        }
+        with self.escalation_log.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        return res
+
+    def three_strike_status(self) -> Dict[str, Any]:
+        if self._three_strike_escalator is None:
+            return {"ok": False, "tracked_tasks": 0, "graduated_solo_count": 0, "escalations_total": 0}
+        return self._three_strike_escalator.status()
 
     def recent_escalations(self, limit: int = 5) -> List[Dict[str, Any]]:
         if not self.escalation_log.is_file():

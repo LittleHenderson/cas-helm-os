@@ -568,7 +568,7 @@ def run_phase3_valve_and_apprentice_verification() -> Dict[str, Any]:
 def classify_dec2026_teacher_license_tag(teacher_brain: str) -> str:
     """Machine-checked Dec 2026 license tag for Delta Brain manifests: 'MIT' | 'Apache-2.0' | 'Threshold-Commercial'."""
     low = str(teacher_brain or "").strip().lower()
-    if any(tok in low for tok in ("glm-5", "glm_5", "deepseek", "v4.1", "v4-pro")):
+    if any(tok in low for tok in ("glm-5", "glm_5", "deepseek", "v4.1", "v4-pro", "v4_1_flash", "v4_pro", "1214")):
         return "MIT"
     if any(tok in low for tok in ("qwen4-35b", "qwen3-235b", "qwen3_235b", "qwen3-coder", "qwen3-vl", "qwen3.8-27b", "gemma", "dinov2", "dinov3", "medgemma", "whisper", "esm-2")):
         return "Apache-2.0"

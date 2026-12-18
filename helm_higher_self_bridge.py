@@ -1296,6 +1296,12 @@ DEEPSEEK_BEDROCK_MODEL_ID = os.environ.get("HELM_DEEPSEEK_BEDROCK_MODEL_ID", "de
 QWEN3_CODER_480B_BEDROCK_MODEL_ID = os.environ.get("HELM_QWEN3_CODER_480B_MODEL_ID", "qwen.qwen3-coder-480b-a35b-v1:0").strip() or "qwen.qwen3-coder-480b-a35b-v1:0"
 QWEN38_MAX_MODEL_ID = os.environ.get("HELM_QWEN38_MAX_MODEL", "qwen3.8-max").strip() or "qwen3.8-max"
 DEEPSEEK_V4_MODEL_ID = os.environ.get("HELM_DEEPSEEK_V4_MODEL", "deepseek-v4").strip() or "deepseek-v4"
+DEEPSEEK_V4_1_FLASH_MODEL_ID = os.environ.get("HELM_DEEPSEEK_V4_1_FLASH_MODEL", "deepseek-flash").strip() or "deepseek-flash"
+DEEPSEEK_V4_1_FLASH_HF_ID = "deepseek-ai/DeepSeek-V4.1-Flash-1214"
+DEEPSEEK_V4_PRO_MODEL_ID = os.environ.get("HELM_DEEPSEEK_V4_PRO_MODEL", "deepseek-v4-pro").strip() or "deepseek-v4-pro"
+DEEPSEEK_V4_PRO_HF_ID = "deepseek-ai/DeepSeek-V4-Pro"
+DEEPSEEK_BASE_URL = os.environ.get("HELM_DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1").strip().rstrip("/")
+_DEEPSEEK_ALLOWED_HOSTS = ("api.deepseek.com", "openrouter.ai", "api.together.xyz", "api.fireworks.ai")
 _KIMI_ALLOWED_HOSTS = ("api.moonshot.ai", "api.moonshot.cn", "openrouter.ai", "api.together.xyz", "api.fireworks.ai")
 _FRONTIER_ALLOWED_HOSTS = (
     "api.moonshot.ai",
@@ -1389,6 +1395,39 @@ SENIOR_COUNCIL_FRONTIER_SEATS: Dict[str, Dict[str, Any]] = {
         "role": "MATH_QUANT_SCIENCE_TEACHER",
         "bedrock_verified_usw2": True,
     },
+    "deepseek_v4_1_flash": {
+        "id": "deepseek_v4_1_flash",
+        "name": "DeepSeek-V4.1-Flash-1214 (~763B MoE, 1M Ctx, Native Computer Use + Vision, MIT)",
+        "provider_family": "deepseek",
+        "transport": "hosted_api_with_bedrock_fallback",
+        "model_id": DEEPSEEK_V4_1_FLASH_MODEL_ID,
+        "hf_model_id": DEEPSEEK_V4_1_FLASH_HF_ID,
+        "fallback_bedrock_model_id": DEEPSEEK_BEDROCK_MODEL_ID,
+        "params_label": "763B-MoE",
+        "context_tokens": 1000000,
+        "released_utc": "2026-12-14",
+        "native_computer_use": True,
+        "native_vision": True,
+        "parallel_tool_calling": True,
+        "license": "MIT",
+        "distillation_allowed": True,
+        "role": "AGENTIC_COMPUTER_USE_FAST_CODING_VISION_TEACHER",
+        "bedrock_verified_usw2": True,
+    },
+    "deepseek_v4_pro": {
+        "id": "deepseek_v4_pro",
+        "name": "DeepSeek-V4-Pro (1.6T MoE, 49B Active, MIT)",
+        "provider_family": "deepseek",
+        "transport": "hosted_api_with_bedrock_fallback",
+        "model_id": DEEPSEEK_V4_PRO_MODEL_ID,
+        "hf_model_id": DEEPSEEK_V4_PRO_HF_ID,
+        "fallback_bedrock_model_id": DEEPSEEK_BEDROCK_MODEL_ID,
+        "params_label": "1.6T-MoE-49B-Active",
+        "license": "MIT",
+        "distillation_allowed": True,
+        "role": "HARD_MATH_LOGIC_QUANT_FORMAL_TEACHER",
+        "bedrock_verified_usw2": True,
+    },
     "amazon_ergo": {
         "id": "amazon_ergo",
         "name": "Amazon Ergo 1.0 (1.1T, AWS Bedrock)",
@@ -1415,7 +1454,8 @@ def check_teacher_distillation_license(seat_id: str, *, explicit_owner_license_c
         for cand_k, cand_m in SENIOR_COUNCIL_FRONTIER_SEATS.items():
             mid = str(cand_m.get("model_id") or "").lower()
             bid = str(cand_m.get("bedrock_model_id") or "").lower()
-            if (mid and mid in raw_key) or (bid and bid in raw_key):
+            hfid = str(cand_m.get("hf_model_id") or "").lower()
+            if (mid and mid in raw_key) or (bid and bid in raw_key) or (hfid and hfid in raw_key):
                 key = cand_k
                 meta = cand_m
                 break
@@ -1426,12 +1466,18 @@ def check_teacher_distillation_license(seat_id: str, *, explicit_owner_license_c
         elif any(tok in raw_key for tok in ("ergo", "amazon.ergo")):
             key = "amazon_ergo"
             meta = SENIOR_COUNCIL_FRONTIER_SEATS.get("amazon_ergo")
-        elif any(tok in raw_key for tok in ("qwen3.8", "qwen-3.8", "qwen_3_8")):
-            key = "qwen3_8_max"
-            meta = SENIOR_COUNCIL_FRONTIER_SEATS.get("qwen3_8_max")
+        elif any(tok in raw_key for tok in ("qwen3.8", "qwen-3.8", "qwen_3_8", "qwen38")):
+            key = "qwen38_max"
+            meta = SENIOR_COUNCIL_FRONTIER_SEATS.get("qwen38_max")
         elif any(tok in raw_key for tok in ("glm-5", "glm_5", "zai.glm")):
-            key = "glm_5_4"
-            meta = SENIOR_COUNCIL_FRONTIER_SEATS.get("glm_5_4")
+            key = "glm_5"
+            meta = SENIOR_COUNCIL_FRONTIER_SEATS.get("glm_5")
+        elif any(tok in raw_key for tok in ("deepseek_v4_1_flash", "deepseek-v4.1", "deepseek_v4_1", "deepseek-flash", "v4.1-flash", "1214")):
+            key = "deepseek_v4_1_flash"
+            meta = SENIOR_COUNCIL_FRONTIER_SEATS.get("deepseek_v4_1_flash")
+        elif any(tok in raw_key for tok in ("deepseek_v4_pro", "deepseek-v4-pro", "v4-pro")):
+            key = "deepseek_v4_pro"
+            meta = SENIOR_COUNCIL_FRONTIER_SEATS.get("deepseek_v4_pro")
         elif any(tok in raw_key for tok in ("deepseek-v4", "deepseek_v4", "deepseek.v3")):
             key = "deepseek_v4"
             meta = SENIOR_COUNCIL_FRONTIER_SEATS.get("deepseek_v4")
@@ -1645,6 +1691,32 @@ def get_senior_council_status() -> Dict[str, Any]:
                 "status": "LIVE_BEDROCK_FALLBACK",
             },
             {
+                "id": "deepseek_v4_1_flash",
+                "name": "DeepSeek-V4.1-Flash-1214 (~763B MoE, 1M Ctx, Native Computer Use + Vision, MIT)",
+                "model_id": DEEPSEEK_V4_1_FLASH_MODEL_ID,
+                "hf_model_id": DEEPSEEK_V4_1_FLASH_HF_ID,
+                "fallback_bedrock_model_id": DEEPSEEK_BEDROCK_MODEL_ID,
+                "role": "AGENTIC_COMPUTER_USE_FAST_CODING_VISION_TEACHER",
+                "license": "MIT",
+                "distillation_allowed": True,
+                "native_computer_use": True,
+                "native_vision": True,
+                "idle_cost_usd_hr": 0.0,
+                "status": "LIVE_DIRECT_API" if (os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("HELM_DEEPSEEK_API_KEY")) else "LIVE_BEDROCK_FALLBACK",
+            },
+            {
+                "id": "deepseek_v4_pro",
+                "name": "DeepSeek-V4-Pro (1.6T MoE, 49B Active, MIT)",
+                "model_id": DEEPSEEK_V4_PRO_MODEL_ID,
+                "hf_model_id": DEEPSEEK_V4_PRO_HF_ID,
+                "fallback_bedrock_model_id": DEEPSEEK_BEDROCK_MODEL_ID,
+                "role": "HARD_MATH_LOGIC_QUANT_FORMAL_TEACHER",
+                "license": "MIT",
+                "distillation_allowed": True,
+                "idle_cost_usd_hr": 0.0,
+                "status": "LIVE_DIRECT_API" if (os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("HELM_DEEPSEEK_API_KEY")) else "LIVE_BEDROCK_FALLBACK",
+            },
+            {
                 "id": "qwen38_max",
                 "name": "Qwen 3.8-Max (2.4T API / Bedrock Qwen3 Fallback)",
                 "model_id": QWEN38_MAX_MODEL_ID,
@@ -1669,6 +1741,180 @@ def get_senior_council_status() -> Dict[str, Any]:
         "frontier_allowed_hosts": list(_FRONTIER_ALLOWED_HOSTS),
     }
 
+
+
+def call_deepseek_council_seat(
+    *,
+    seat_id: str = "deepseek_v4_1_flash",
+    system_prompt: str,
+    user_prompt: str = "",
+    messages: Optional[List[Dict[str, str]]] = None,
+    max_tokens: int = HIGHER_SELF_MAX_TOKENS,
+    temperature: float = 0.35,
+    top_p: float = 0.92,
+    cog_loop: Any = None,
+    skip_governance: bool = False,
+    tier: str = "senior_council",
+    web_grounded: bool = False,
+    verified_urls: Any = (),
+) -> Dict[str, Any]:
+    """Call DeepSeek-V4.1-Flash-1214 / DeepSeek-V4-Pro via SSRF-pinned helm_safe_http, transparently falling back to AWS Bedrock deepseek.v3.2 when DEEPSEEK_API_KEY is unset."""
+    raw_seat = str(seat_id or "deepseek_v4_1_flash").strip().lower()
+    if raw_seat in ("deepseek-flash", "v4.1-flash", "deepseek_v4_1_flash", "deepseek-ai/deepseek-v4.1-flash-1214"):
+        seat_key = "deepseek_v4_1_flash"
+        api_model = DEEPSEEK_V4_1_FLASH_MODEL_ID
+    elif raw_seat in ("deepseek-v4-pro", "v4-pro", "deepseek_v4_pro", "deepseek-ai/deepseek-v4-pro"):
+        seat_key = "deepseek_v4_pro"
+        api_model = DEEPSEEK_V4_PRO_MODEL_ID
+    else:
+        seat_key = "deepseek_v4"
+        api_model = DEEPSEEK_V4_MODEL_ID
+
+    loop = None if skip_governance else (cog_loop or _ACTIVE_COG_LOOP)
+    pre_ctx: Optional[Dict[str, Any]] = None
+    eff_sys = str(system_prompt)
+    eff_user = str(user_prompt or "")
+    if not eff_user and messages:
+        for _m in reversed(messages):
+            if str(_m.get("role") or "").lower() == "user" and _m.get("content"):
+                eff_user = str(_m["content"])
+                break
+    if loop is not None and hasattr(loop, "prepare_hierarchy_turn") and eff_user:
+        pre_ctx = loop.prepare_hierarchy_turn(
+            eff_user,
+            tier=tier,
+            provider_id=seat_key,
+            action_mode="chat",
+        )
+        inj = list(pre_ctx.get("injected_context_lines") or [])
+        if inj:
+            eff_sys = eff_sys + "\n" + "\n".join(inj)
+
+    api_key = (os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("HELM_DEEPSEEK_API_KEY") or "").strip()
+    if api_key:
+        try:
+            import helm_safe_http as _HTTP
+            url = f"{DEEPSEEK_BASE_URL}/chat/completions"
+            msg_list: List[Dict[str, str]] = [{"role": "system", "content": eff_sys}]
+            if messages:
+                for m in messages:
+                    r = str(m.get("role") or "user")
+                    if r in ("user", "assistant") and m.get("content"):
+                        msg_list.append({"role": r, "content": str(m["content"])})
+            else:
+                msg_list.append({"role": "user", "content": str(user_prompt)})
+            payload = {
+                "model": api_model,
+                "messages": msg_list,
+                "max_tokens": int(min(max_tokens, 65536)),
+                "temperature": float(temperature),
+                "top_p": float(top_p),
+            }
+            t0 = time.perf_counter()
+            st, data = _HTTP.safe_http_json(
+                url,
+                method="POST",
+                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                payload=payload,
+                allowed_hosts=_DEEPSEEK_ALLOWED_HOSTS,
+                timeout=120.0,
+                max_bytes=4_194_304,
+            )
+            if st == 200 and isinstance(data, dict):
+                choices = data.get("choices") or []
+                txt = ""
+                if choices and isinstance(choices[0], dict):
+                    txt = str(((choices[0].get("message") or {}).get("content")) or "").strip()
+                txt = re.sub(r"<think>.*?</think>", "", txt, flags=re.DOTALL | re.IGNORECASE).strip()
+                elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                stop_reason = str((choices[0].get("finish_reason") if choices and isinstance(choices[0], dict) else "") or "")
+                if txt:
+                    out_d: Dict[str, Any] = {
+                        "ok": True,
+                        "text": txt,
+                        "seat_id": seat_key,
+                        "model_id": api_model,
+                        "provider": f"{seat_key}_api",
+                        "transport": "deepseek_hosted_https",
+                        "fallback_used": False,
+                        "license": "MIT",
+                        "distillation_allowed": True,
+                        "stop_reason": stop_reason,
+                        "elapsed_ms": elapsed_ms,
+                        "sensor_kind": "api_proxy_cjt_sensor",
+                        "sensor_receipt": _api_proxy_sensor(
+                            txt,
+                            stop_reason=stop_reason,
+                            elapsed_ms=elapsed_ms,
+                            web_grounded=web_grounded,
+                            provider_id=f"{seat_key}_api",
+                            verified_urls=verified_urls,
+                        ),
+                    }
+                    if loop is not None and pre_ctx is not None and hasattr(loop, "finalize_hierarchy_turn"):
+                        fin = loop.finalize_hierarchy_turn(
+                            user_text=eff_user,
+                            draft_reply=txt,
+                            pre_ctx=pre_ctx,
+                            tier=tier,
+                            provider_id=f"{seat_key}_api",
+                            web_grounded=web_grounded,
+                            verified_urls=verified_urls,
+                            stop_reason=stop_reason,
+                            elapsed_ms=elapsed_ms,
+                            enqueue_cube_osc=True,
+                            intent=f"{seat_key}_chat",
+                        )
+                        out_d["text"] = str(fin.get("final_reply") or txt)
+                        out_d["sensor_receipt"] = fin.get("sensor_receipt") or out_d["sensor_receipt"]
+                        out_d["cjt_guard"] = fin.get("cjt_guard") or {}
+                        out_d["governance_applied"] = True
+                    return out_d
+        except Exception as _dse:
+            _ = type(_dse).__name__
+
+    # Transparent fallback to live AWS Bedrock deepseek.v3.2 when DEEPSEEK_API_KEY is unset or unreachable (zero faked votes!)
+    b_msgs = list(messages) if messages else [{"role": "user", "content": str(user_prompt)}]
+    b_res = call_bedrock_council_seat(
+        seat_id=seat_key,
+        system_prompt=eff_sys,
+        messages=b_msgs,
+        max_tokens=max_tokens,
+        temperature=temperature,
+        top_p=top_p,
+    )
+    if b_res.get("ok"):
+        b_res["fallback_used"] = True
+        b_res["requested_seat_id"] = seat_key
+        b_res["requested_model_id"] = api_model
+        b_res["sensor_kind"] = "api_proxy_cjt_sensor"
+        if loop is not None and pre_ctx is not None and hasattr(loop, "finalize_hierarchy_turn"):
+            fin_b = loop.finalize_hierarchy_turn(
+                user_text=eff_user,
+                draft_reply=str(b_res.get("text") or ""),
+                pre_ctx=pre_ctx,
+                tier=tier,
+                provider_id=str(b_res.get("provider") or f"{seat_key}_bedrock"),
+                web_grounded=web_grounded,
+                verified_urls=verified_urls,
+                stop_reason=str(b_res.get("stop_reason") or ""),
+                elapsed_ms=float(b_res.get("elapsed_ms") or 0.0),
+                enqueue_cube_osc=True,
+                intent=f"{seat_key}_bedrock_fallback_chat",
+            )
+            b_res["text"] = str(fin_b.get("final_reply") or b_res.get("text") or "")
+            b_res["sensor_receipt"] = fin_b.get("sensor_receipt") or b_res.get("sensor_receipt") or {}
+            b_res["cjt_guard"] = fin_b.get("cjt_guard") or {}
+            b_res["governance_applied"] = True
+        return b_res
+    return {
+        "ok": False,
+        "error": b_res.get("error") or "deepseek_api_and_bedrock_unavailable",
+        "seat_id": seat_key,
+        "model_id": api_model,
+        "fallback_used": True,
+        "text": "",
+    }
 
 def call_kimi_k3(
     *,
@@ -1886,7 +2132,39 @@ def call_senior_council(
         if inj:
             eff_sys = eff_sys + "\n" + "\n".join(inj)
 
-    if prov in ("amazon_ergo", "ergo", "glm_5", "deepseek_v4", "kimi_k3", "kimi_k3_1", "kimi_k3_bedrock", "qwen3_coder_480b"):
+    if prov in ("deepseek_v4_1_flash", "deepseek-flash", "deepseek_v4_pro", "deepseek-v4-pro", "deepseek_v4"):
+        ds_res = call_deepseek_council_seat(
+            seat_id=prov,
+            system_prompt=eff_sys,
+            messages=messages,
+            max_tokens=max_tokens,
+            temperature=temperature,
+            top_p=top_p,
+            skip_governance=True,
+        )
+        if ds_res.get("ok"):
+            if loop is not None and pre_ctx is not None and hasattr(loop, "finalize_hierarchy_turn"):
+                fin_ds = loop.finalize_hierarchy_turn(
+                    user_text=latest_user,
+                    draft_reply=str(ds_res.get("text") or ""),
+                    pre_ctx=pre_ctx,
+                    tier="senior_council",
+                    provider_id=str(ds_res.get("provider") or prov),
+                    web_grounded=web_grounded,
+                    verified_urls=verified_urls,
+                    stop_reason=str(ds_res.get("stop_reason") or ""),
+                    elapsed_ms=float(ds_res.get("elapsed_ms") or 0.0),
+                    enqueue_cube_osc=True,
+                    intent="senior_council_chat",
+                )
+                ds_res["text"] = str(fin_ds.get("final_reply") or ds_res.get("text") or "")
+                ds_res["sensor_receipt"] = fin_ds.get("sensor_receipt") or ds_res.get("sensor_receipt") or {}
+                ds_res["cjt_guard"] = fin_ds.get("cjt_guard") or {}
+                ds_res["wide_recipe"] = pre_ctx.get("wide_recipe") or {}
+                ds_res["cube_recall"] = pre_ctx.get("cube_recall") or {}
+                ds_res["governance_applied"] = True
+            return ds_res
+    if prov in ("amazon_ergo", "ergo", "glm_5", "kimi_k3", "kimi_k3_1", "kimi_k3_bedrock", "qwen3_coder_480b"):
         seat_key = "kimi_k3" if prov in ("kimi_k3", "kimi_k3_1", "kimi_k3_bedrock") else ("amazon_ergo" if prov == "ergo" else prov)
         b_res = call_bedrock_council_seat(
             seat_id=seat_key,

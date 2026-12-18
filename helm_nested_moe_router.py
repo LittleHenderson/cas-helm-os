@@ -57,8 +57,8 @@ TIER1_CORE_EXPERTS: Tuple[Dict[str, Any], ...] = (
     {"id": "C1", "name": "OS Kernel & System Orchestrator", "group": "tier1_core", "tier": 1, "teacher": "glm_5", "keywords": ("kernel", "os", "orchestrate", "system", "process", "boot", "daemon", "route", "shell", "vault")},
     {"id": "C2", "name": "Systems & Full-Stack Coding Architect", "group": "tier1_core", "tier": 1, "teacher": "glm_5", "keywords": ("code", "coding", "python", "javascript", "typescript", "api", "backend", "architecture", "refactor", "bug", "debug", "fullstack", "engine", "compile")},
     {"id": "C3", "name": "UI/UX Self-Morphing & Visual Designer", "group": "tier1_core", "tier": 1, "teacher": "qwen3_235b", "keywords": ("ui", "ux", "css", "glass", "hud", "border", "transparent", "pill", "theme", "layout", "morph", "design", "style", "modal", "drawer")},
-    {"id": "C4", "name": "3D Graphics, Shaders & Game Engine Builder", "group": "tier1_core", "tier": 1, "teacher": "glm_5", "keywords": ("3d", "game", "gaming", "fps", "shader", "webgl", "threejs", "physics", "collision", "canvas", "render", "loop", "sprite", "gravity")},
-    {"id": "C5", "name": "Formal Math, Logic & Symbolic Reasoner", "group": "tier1_core", "tier": 1, "teacher": "deepseek_v4", "keywords": ("math", "fraction", "proof", "equation", "recipe", "convert", "theorem", "matrix", "algebra", "calculus", "symbolic", "galois", "entropy")},
+    {"id": "C4", "name": "3D Graphics, Shaders & Game Engine Builder", "group": "tier1_core", "tier": 1, "teacher": "deepseek_v4_1_flash", "keywords": ("3d", "game", "gaming", "fps", "shader", "webgl", "threejs", "physics", "collision", "canvas", "render", "loop", "sprite", "gravity")},
+    {"id": "C5", "name": "Formal Math, Logic & Symbolic Reasoner", "group": "tier1_core", "tier": 1, "teacher": "deepseek_v4_pro", "keywords": ("math", "fraction", "proof", "equation", "recipe", "convert", "theorem", "matrix", "algebra", "calculus", "symbolic", "galois", "entropy")},
     {"id": "C6", "name": "Cybersecurity, Lantern 0.11.0 & Privacy Guardian", "group": "tier1_core", "tier": 1, "teacher": "glm_5", "keywords": ("security", "lantern", "audit", "vulnerability", "xss", "csrf", "ssrf", "encrypt", "aes", "privacy", "firewall", "valve", "pentest")},
     {"id": "C7", "name": "Multimodal Vision, Voice & Media Director", "group": "tier1_core", "tier": 1, "teacher": "qwen3_235b", "keywords": ("4k", "video", "movie", "voice", "kokoro", "voxcpm", "audio", "image", "photo", "camera", "siglip", "stream", "media", "music")},
     {"id": "C8", "name": "Executive Research, Strategy & Plain-English Communicator", "group": "tier1_core", "tier": 1, "teacher": "qwen3_235b", "keywords": ("research", "explain", "summary", "strategy", "report", "investor", "plain english", "roadmap", "plan", "memo", "brief")},
@@ -75,7 +75,7 @@ _TIER2_GROUPS: Tuple[Tuple[str, str, Tuple[str, ...]], ...] = (
         "Multi-GPU Distributed Training", "Linux Kernel/TCP", "Edge/Air-Gapped Deployments",
         "SRE/Observability", "Event Streaming & Sharding",
     )),
-    ("finance_quant_ops", "deepseek_v4", (
+    ("finance_quant_ops", "deepseek_v4_pro", (
         "Forex Macro & Microstructure Quant", "Algorithmic Risk Control", "Equities/Options/Derivatives",
         "Startup Valuation & Pitching", "GAAP Financial Modeling", "Tax & Entity Structuring",
         "M&A Term Sheets", "Supply Chain & OR", "Pricing & Unit Economics", "Macroeconomics & Central Banks",
@@ -85,7 +85,7 @@ _TIER2_GROUPS: Tuple[Tuple[str, str, Tuple[str, ...]], ...] = (
         "SEC/CFTC Regulatory Law", "Trade & Export Controls", "Employment & Equity Law",
         "Litigation Discovery", "Commercial Real Estate", "Open-Source License Audits",
     )),
-    ("math_physics_hard_sciences", "deepseek_v4", (
+    ("math_physics_hard_sciences", "deepseek_v4_pro", (
         "Information & Coding Theory (GF(2^8)/LDPC/AC)", "Applied Cryptography & ZK", "Lean 4 Formal Theorem Proving",
         "Quantum Computing/Info", "Theoretical Physics & EM", "Organic Chemistry & Cheminformatics",
         "Structural Biology & Folding", "Genomics & Bioinformatics", "Mechanical CAD & FEA", "Electrical, RF & PCB Design",
