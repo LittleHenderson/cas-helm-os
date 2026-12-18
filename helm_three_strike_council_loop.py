@@ -761,6 +761,51 @@ class ThreeStrikeCouncilEscalator:
             self._append_ledger({"event_type": "SOLO_THREE_WAY_REPLICATION_EXAM", **exam_out})
             return exam_out
 
+    def prepare_differential_surgery_params(
+        self,
+        *,
+        domain: str,
+        verified_target_examples: List[Dict[str, Any]],
+        teacher_provider: str = "deepseek",
+        teacher_route: str = "deepseek_open_platform",
+        teacher_model: str = "DeepSeek-V4-Pro",
+        consecutive_failures: int = 3,
+        organ_route: str = "qss_retune",
+        cost_ceiling_usd: float = 2.50,
+        proposed_sparsity_pct: float = 0.201631,
+        explicit_owner_trigger: bool = False,
+    ) -> Dict[str, Any]:
+        """Stage 12 helper: build fail-closed `differential_replication_surgery` params after Strike 3."""
+        return {
+            "skill_class": str(domain or "general"),
+            "organ_route": str(organ_route or "qss_retune"),
+            "consecutive_failures": int(consecutive_failures),
+            "explicit_owner_trigger": bool(explicit_owner_trigger),
+            "teacher_provider": str(teacher_provider),
+            "teacher_route": str(teacher_route),
+            "teacher_model": str(teacher_model),
+            "cost_ceiling_usd": float(cost_ceiling_usd),
+            "proposed_sparsity_pct": float(proposed_sparsity_pct),
+            "target_gpu_mode": "temporary_aws_bf16_only",
+            "precision": "bfloat16",
+            "cpu_quantization": False,
+            "verified_target_examples": list(verified_target_examples),
+        }
+
+    def trigger_differential_replication_surgery(
+        self,
+        params: Dict[str, Any],
+        *,
+        cloud_executor_fn: Optional[Callable[[Dict[str, Any]], Dict[str, Any]]] = None,
+    ) -> Dict[str, Any]:
+        """Stage 12 hook: invoke DifferentialReplicationSurgeon safely from ThreeStrikeCouncilEscalator."""
+        import helm_differential_replication_surgeon as _DRS
+        surgeon = _DRS.DifferentialReplicationSurgeon(
+            state_dir=self.state_dir / "stage12_drs",
+            valve=self._valve,
+        )
+        return surgeon.run_surgery(params, cloud_executor_fn=cloud_executor_fn)
+
     def status(self) -> Dict[str, Any]:
         with self._lock:
             tasks_list = copy.deepcopy(list(self._tasks.values()))

@@ -566,6 +566,49 @@ class StoichiometricToolRegistry:
             execute_fn=_web_app_scaffold
         )
 
+        # 8. STAGE 12: DIFFERENTIAL REPLICATION SURGERY TOOL (Valve + RPM Gated, Temp AWS BF16 GPU Only)
+        def _differential_replication_surgery(params: Dict[str, Any]) -> Tuple[int, str, List[str]]:
+            import helm_differential_replication_surgeon as _DRS
+            ws_root = Path(self.gate.workspace_root).resolve()
+            st_dir = params.get("state_dir")
+            if st_dir:
+                cand = Path(str(st_dir)).resolve()
+                try:
+                    cand.relative_to(ws_root)
+                except ValueError:
+                    refusal = {
+                        "ok": False,
+                        "status": "PREFLIGHT_REJECTED",
+                        "gate_code": "G-FORBIDDEN",
+                        "reason": "state_dir must reside inside confined workspace root",
+                    }
+                    return 1, json.dumps(refusal, indent=2), ["DRS_REJECTED_PATH_ESCAPE"]
+                target_state = cand
+            else:
+                target_state = ws_root / "stage12_drs"
+            surgeon = _DRS.get_differential_replication_surgeon(state_dir=target_state)
+            res = surgeon.run_surgery(params)
+            ok = bool(res.get("ok"))
+            route = str(res.get("organ_route") or params.get("organ_route") or "unknown").upper()
+            side_eff = [f"DRS_{route} {res.get('status')} ({res.get('call_id')})"]
+            return (0 if ok else 1), json.dumps(res, indent=2), side_eff
+
+        self.register_tool(
+            name="differential_replication_surgery",
+            description=(
+                "Valve-gated 6-phase Differential Replication Surgery tool: routes exact blueprints to FWSP "
+                "or shared behavioral gaps to zero-prompt Probe-Targeted QSS (Layers 22-35, 0/70,823 protected "
+                "overlap, temporary AWS BF16 GPU only, hard zero-regression veto, never mutates live prod GPU)."
+            ),
+            prerequisites=[
+                ToolPrerequisite("target_gpu_mode", "PARAM_BOUND", ["temporary_aws_bf16_only"], "Must target temporary AWS BF16 GPU only"),
+                ToolPrerequisite("precision", "PARAM_BOUND", ["bfloat16"], "Full-precision BF16 GPU only (zero CPU quantization)"),
+                ToolPrerequisite("organ_route", "PARAM_BOUND", ["qss_retune", "fwsp_exact_memory"], "Valid native HELM organ route required"),
+                ToolPrerequisite("cost_ceiling_usd", "RESOURCE_BUDGET", 3.00, "Hard AWS cost ceiling is $3.00 per tool call"),
+            ],
+            execute_fn=_differential_replication_surgery,
+        )
+
     def execute_tool(self,
                      tool_name: str,
                      params: Dict[str, Any],

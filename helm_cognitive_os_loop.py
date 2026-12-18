@@ -146,6 +146,10 @@ try:
     import helm_three_strike_council_loop as H3S
 except Exception:  # pragma: no cover
     H3S = None  # type: ignore
+try:
+    import helm_differential_replication_surgeon as HDRS
+except Exception:
+    HDRS = None  # type: ignore
 
 try:
     import helm_cjt_ctt_surgeon as HCS
@@ -321,6 +325,14 @@ class HelmCognitiveOSLoop:
                 s3_region=self.s3_region,
             )
             if H3S is not None
+            else None
+        )
+        self._drs_surgeon: Any = (
+            HDRS.DifferentialReplicationSurgeon(
+                state_dir=self.state_dir / "stage12_drs",
+                valve=self._valve,
+            )
+            if HDRS is not None
             else None
         )
         # Upgrade #3: Real CubeOsc attached with sweep=True & CubeStore (proposers attached lazily on GPU boot)
@@ -2256,6 +2268,11 @@ class HelmCognitiveOSLoop:
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
         return res
 
+    def differential_replication_surgery_status(self) -> Dict[str, Any]:
+        if self._drs_surgeon is None:
+            return {"active": False, "tool_name": "differential_replication_surgery", "total_invocations": 0}
+        return self._drs_surgeon.status()
+
     def three_strike_status(self) -> Dict[str, Any]:
         if self._three_strike_escalator is None:
             return {"ok": False, "tracked_tasks": 0, "graduated_solo_count": 0, "escalations_total": 0}
@@ -2899,6 +2916,7 @@ class HelmCognitiveOSLoop:
             "eot_byte_bridge_v221": self._collect_eot_bridge_v221_telemetry(),
             "nested_moe": self._collect_nested_moe_telemetry(),
             "memory_subsystems": self.memory_subsystems_status(),
+            "differential_replication_surgery": self.differential_replication_surgery_status(),
             "cjt_ctt": cjt_section,
             "valve_guards": valve_guards_section,
             "cube_osc": cube_osc_section,

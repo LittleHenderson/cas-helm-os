@@ -7872,6 +7872,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             "computer_use",
             "fullstack_teams",
             "optimal_orchestrator",
+            "differential_replication_surgery",
             "cognitive_turns_observed",
         )
 
