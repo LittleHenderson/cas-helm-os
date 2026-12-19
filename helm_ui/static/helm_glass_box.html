@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>HELM OS · Live Glass-Box Showcase (Pelican on a Bike · Real Organs)</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060a14'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23fbbf24'/%3E%3C/svg%3E" />
-<link rel="stylesheet" href="/static/helm_glass_box.css?v=20261219e" />
-<link rel="stylesheet" href="/static/helm_ask_me.css?v=20261219e" />
+<link rel="stylesheet" href="/static/helm_glass_box.css?v=20261219f" />
+<link rel="stylesheet" href="/static/helm_ask_me.css?v=20261219f" />
 </head>
 <body>
 <div id="stageWrap">
@@ -37,7 +37,7 @@
       <a class="gb-link-btn" href="/glass-box/guide" title="Watch the animated plain-English companion guide">? Guide</a>
       <button id="btnShowcase" class="gb-btn active" type="button">Artist · Sunset</button>
       <button id="btnXray" class="gb-btn" type="button">Mechanic · X-Ray</button>
-      <button id="btnEye" class="gb-btn" type="button">Unity Eye v3</button>
+      <button id="btnEye" class="gb-btn" type="button">Unity Eye v4</button>
       <button id="btnFwspSave" class="gb-btn good" type="button">FWSP Pack/Recall</button>
       <button id="btnVeto" class="gb-btn warn" type="button">DRS Airbag</button>
       <button id="btnMobileControls" class="gb-btn mobile-only" type="button" aria-expanded="false">Controls ▴</button>
@@ -147,7 +147,7 @@
 
   <div class="drawer-tabs" id="drawerTabs" role="tablist">
     <button class="tab-btn active" data-tab="fwsp" type="button" role="tab">1. FWSP Lab</button>
-    <button class="tab-btn" data-tab="eye" type="button" role="tab">2. Unity Eye v3</button>
+    <button class="tab-btn" data-tab="eye" type="button" role="tab">2. Unity Eye v4</button>
     <button class="tab-btn" data-tab="drs" type="button" role="tab">3. X-Ray &amp; DRS</button>
     <button class="tab-btn" data-tab="wide" type="button" role="tab">4. WideRecipe</button>
     <button class="tab-btn" data-tab="moe" type="button" role="tab">5. 108 MoE</button>
@@ -227,6 +227,34 @@
         <div id="eyeOutput" class="kv-grid"></div>
         <pre id="eyeDetail" class="mono-box">Click "Capture &amp; Scan Live Frames" to inspect real WebGL2 pixels through Unity Eye v3.</pre>
       </div>
+
+      <div class="organ-card" id="v4MicroscopeCard">
+        <div class="organ-card-head">
+          <span class="organ-card-title">Stage 14 · Unity Eye v4 Guided 4→4→4 Physical-Floor Microscope</span>
+          <span class="pill pill-live" id="v4LensBadge">LIVE · 3-Stage Auto-Lens</span>
+        </div>
+        <div class="prove-banner">
+          <div><b>What we’re proving:</b> HELM zooms recursively inside any depth (1 + 4k tiles instead of 4^k explosion) right down to exact 1×1 RGB pixels and 16.67 ms single-frame motion without DINOv2 zoom collapse.</div>
+          <div><b>Think of it like:</b> Switching smoothly from a wide camera (DINOv2) to a jeweler’s loupe (exact edge &amp; contrast math) to an electron microscope (1×1 pixel hex codes).</div>
+        </div>
+        <div class="row-wrap" id="v4DepthBtns">
+          <button class="gb-btn sm" data-v4depth="d1" type="button">D1 Macro</button>
+          <button class="gb-btn sm active" data-v4depth="d2" type="button">D2 Quadtree</button>
+          <button class="gb-btn sm" data-v4depth="d3" type="button">D3 1px Seam</button>
+          <button class="gb-btn sm" data-v4depth="d4" type="button">D4 16.67ms</button>
+        </div>
+        <div class="row-wrap">
+          <button id="btnV4Dive" class="gb-btn sm good" type="button">Dive Deeper (4×)</button>
+          <button id="btnV4StepOut" class="gb-btn sm" type="button">Step Out (÷4)</button>
+          <button id="btnV4AutoFloor" class="gb-btn sm good" type="button">Auto-Dive to 1×1 Floor</button>
+          <button id="btnV4Reset" class="gb-btn sm" type="button">Reset to D1</button>
+        </div>
+        <div id="v4Breadcrumb" class="row-wrap"></div>
+        <div id="v4ChildrenGrid" class="row-wrap"></div>
+        <div id="v4AtomicSwatch" class="row-wrap"></div>
+        <div id="v4Output" class="kv-grid"></div>
+        <pre id="v4Detail" class="mono-box">Click "Dive Deeper (4×)" or "Auto-Dive to 1×1 Floor" to zoom live canvas pixels down to the exact physical floor.</pre>
+      </div>
     </section>
 
     <!-- TAB 3: 36-LAYER X-RAY & DRS 7-LOCK DRY AUDIT -->
@@ -258,6 +286,37 @@
         </div>
         <div id="drsOutput" class="kv-grid"></div>
         <pre id="drsDetail" class="mono-box">Choose a scenario above to execute HELM's real 7-lock DifferentialReplicationSurgeon fail-closed gate.</pre>
+      </div>
+
+      <div class="organ-card" id="stage14ContinuumCard">
+        <div class="organ-card-head">
+          <span class="organ-card-title">Stage 14 · Smooth 5-Band Vertical Hierarchy Continuum</span>
+          <span class="pill pill-live">LIVE · 0.00→1.00 Pressure</span>
+        </div>
+        <p class="organ-desc">Replaces abrupt Lower-vs-Higher jumps with a smooth, Meta-Valve-governed pressure curve from Band 1 (Lower Solo) through Band 5 (Senior Council + Downward Absorption).</p>
+        <div class="row-wrap" id="continuumPresetBtns">
+          <button class="gb-btn sm" data-cband="band1" type="button">Band 1: Lower Solo</button>
+          <button class="gb-btn sm" data-cband="band2" type="button">Band 2: +k=1 MoE</button>
+          <button class="gb-btn sm" data-cband="band3" type="button">Band 3: Q_m / 32B</button>
+          <button class="gb-btn sm" data-cband="band4" type="button">Band 4: Higher Surgical</button>
+          <button class="gb-btn sm good" data-cband="band5" type="button">Band 5: Council + Absorb</button>
+          <button class="gb-btn sm warn" data-cband="valve_block" type="button">Meta-Valve Block</button>
+        </div>
+        <div id="continuumOutput" class="kv-grid"></div>
+        <pre id="continuumDetail" class="mono-box">Pick any band above to run the live VerticalContinuumRouter and inspect its zero-bloat Continuum Context Envelope.</pre>
+      </div>
+
+      <div class="organ-card" id="stage13OpuCard">
+        <div class="organ-card-head">
+          <span class="organ-card-title">Stage 13 Batch 1 · OPU Circuit &amp; Dynamics Suite</span>
+          <span class="pill pill-live">LIVE · FWSP Untouched</span>
+        </div>
+        <p class="organ-desc">Live Early Loop &amp; Collapse Detector (R_eff + Laminarity + Trapping Time), Realized-State CAS PCBA Operating Atlas (CAS-Ohm regimes + DRS prospective guard), and Matched-Budget Shadow-Sham exact 2^N sign-flip harness.</p>
+        <div class="row-wrap">
+          <button id="btnStage13Run" class="gb-btn sm good" type="button">Run Stage 13 Batch 1 Live Probe</button>
+        </div>
+        <div id="stage13Output" class="kv-grid"></div>
+        <pre id="stage13Detail" class="mono-box">Click "Run Stage 13 Batch 1 Live Probe" to test Early Loop Detection, PCBA Operating Atlas DRS guard, and exact 2^N Shadow-Sham inference.</pre>
       </div>
     </section>
 
@@ -310,6 +369,22 @@
           <input id="moeFilterInput" type="text" placeholder="Filter by ID, name, keyword..." style="width:180px" />
         </div>
         <div id="moeCatalogList" class="spec-list"></div>
+      </div>
+
+      <div class="organ-card" id="stage14MoeDemoCard">
+        <div class="organ-card-head">
+          <span class="organ-card-title">Stage 14 · Defect-Driven 108-MoE (k=1) Auto-Dispatch</span>
+          <span class="pill pill-live">LIVE · 0.0% Blending</span>
+        </div>
+        <p class="organ-desc">Inject a sandboxed UI defect → Unity Eye v4 dives automatically to the exact pixel floor → wakes the single best specialist (k=1) with CDAB mutual-suppression margin → verifies pixel heal.</p>
+        <div class="row-wrap" id="s14DefectBtns">
+          <button class="gb-btn sm" data-s14def="d1_layout_collapse" type="button">D1 Collapse → C3</button>
+          <button class="gb-btn sm good" data-s14def="d3_mobile_edge_clip" type="button">D3 390px Clip → E068</button>
+          <button class="gb-btn sm" data-s14def="d4_frozen_canvas" type="button">D4 16.67ms Freeze → C4</button>
+          <button class="gb-btn sm" data-s14def="l5_7_low_contrast" type="button">L5–7 Contrast → E069</button>
+        </div>
+        <div id="s14DefectOutput" class="kv-grid"></div>
+        <pre id="s14DefectDetail" class="mono-box">Click any of the 4 defect demos above to watch Unity Eye v4 pinpoint the pixel defect and auto-dispatch the exact k=1 specialist.</pre>
       </div>
     </section>
 
@@ -436,6 +511,6 @@
 </div>
 
 <script src="/static/helm_glass_box.js" defer></script>
-<script src="/static/helm_ask_me.js?v=20261219e" defer></script>
+<script src="/static/helm_ask_me.js?v=20261219f" defer></script>
 </body>
 </html>

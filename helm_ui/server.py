@@ -1303,7 +1303,7 @@ def create_app(
         _req_pth = request.url.path or ""
         if _req_pth in ("/api/fwsp_os/vault/action", "/api/fwsp_os/vault/multipart/chunk") and (_is_owner_request(request) or _unfettered_access_enabled()):
             max_b = 6_291_456
-        elif _req_pth == "/api/glass_box/unity_eye_inspect":
+        elif _req_pth in ("/api/glass_box/unity_eye_inspect", "/api/glass_box/unity_eye_v4/dive"):
             max_b = 524_288
         else:
             max_b = 131_072
@@ -8010,13 +8010,24 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                             picked["optimal_orchestrator"] = _OC_FB.get_optimal_choice_orchestrator().status()
                         except Exception as _ocfe:
                             _ = type(_ocfe).__name__
+                    try:
+                        import helm_vertical_continuum_router as _VCR_ORG
+                        picked["stage14_vertical_continuum"] = _VCR_ORG.get_global_continuum_router().get_telemetry()
+                    except Exception as _vcre:
+                        _ = type(_vcre).__name__
                     return {"ok": True, "source": "live_gpu", **picked}
             cog = _get_local_cog_loop()
             local_t = cog.get_live_cognitive_xray_telemetry()
+            _loc_picked = _pick_organs(local_t if isinstance(local_t, dict) else {})
+            try:
+                import helm_vertical_continuum_router as _VCR_LOC
+                _loc_picked["stage14_vertical_continuum"] = _VCR_LOC.get_global_continuum_router().get_telemetry()
+            except Exception as _vcrle:
+                _ = type(_vcrle).__name__
             return {
                 "ok": True,
                 "source": "public_sandbox_standby" if not owner_ok else "local_standby",
-                **_pick_organs(local_t if isinstance(local_t, dict) else {}),
+                **_loc_picked,
             }
 
         import asyncio

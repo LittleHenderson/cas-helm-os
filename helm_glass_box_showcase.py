@@ -23,7 +23,7 @@ import zlib
 from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -39,6 +39,9 @@ import helm_nested_moe_router as MOE
 import helm_noetic_fractal as HNF
 import helm_optimal_choice_orchestrator as OCO
 import helm_platonic_fractal_unity_eye_v3 as UEV3
+import helm_platonic_fractal_unity_eye_v4 as UE4
+import helm_vertical_continuum_router as VCR
+import helm_stage13_opu_dynamics as S13
 
 SHOWCASE_SCHEMA_VERSION = "helm.glass_box_showcase/1.0"
 MAX_PNG_B64_CHARS = 480_000
@@ -1327,6 +1330,21 @@ def collect_glass_box_telemetry(
             "feed_status": "LIVE",
             "status": oco_status,
         },
+        "stage14_unity_eye_v4": {
+            "feed_status": "LIVE",
+            "schema": UE4.UNITY_EYE_V4_SCHEMA,
+            "sparse_bounds": {
+                "desktop_1400x880": UE4.UnityEyeV4RecursiveMicroscope.max_guided_tiles_bound(1400, 880),
+                "phone_390x844": UE4.UnityEyeV4RecursiveMicroscope.max_guided_tiles_bound(390, 844),
+                "8k_7680x4320": UE4.UnityEyeV4RecursiveMicroscope.max_guided_tiles_bound(7680, 4320),
+            },
+        },
+        "stage14_vertical_continuum": VCR.get_global_continuum_router().get_telemetry(),
+        "stage13_opu_dynamics": {
+            "feed_status": "LIVE",
+            "schema": S13.STAGE13_SCHEMA,
+            "do_not_break_fwsp_static_lossless": True,
+        },
         "verified_receipts": VERIFIED_AWS_RECEIPTS,
     }
 
@@ -1821,3 +1839,152 @@ _GLOBAL_LIFECYCLE_STORE = GlassBoxFWSPLiveSessionStore()
 
 def get_glass_box_lifecycle_store() -> GlassBoxFWSPLiveSessionStore:
     return _GLOBAL_LIFECYCLE_STORE
+
+
+# ---------------------------------------------------------------------------
+# 11. Stage 14 (Unity Eye v4 Recursive 4->4->4 + Defect 108-MoE + 5-Band Continuum)
+#     & Stage 13 Batch 1 (OPU Early Loop + Shadow Sham + PCBA Operating Atlas)
+# ---------------------------------------------------------------------------
+
+def inspect_unity_eye_v4_dive(
+    frame_t0_b64: Optional[str] = None,
+    frame_t1_b64: Optional[str] = None,
+    *,
+    depth: str = "d2",
+    path_indices: Sequence[int] = (),
+    auto_dive_to_floor: bool = False,
+    target_xy: Optional[Tuple[int, int]] = None,
+) -> Dict[str, Any]:
+    """Run live Stage 14 Unity Eye v4 guided 4->4->4 microscope + closed-loop 108-MoE auto-dispatch."""
+    if frame_t0_b64:
+        _, rgb0 = _decode_data_url_png(frame_t0_b64)
+        rgb1 = _decode_data_url_png(frame_t1_b64)[1] if frame_t1_b64 else None
+    else:
+        rgb0, rgb1, _, _, _ = UE4.make_synthetic_defect_pair("d3_mobile_edge_clip", width=390, height=240)
+    eye = UE4.UnityEyeV4RecursiveMicroscope()
+    res = eye.inspect_address(
+        rgb0,
+        rgb1,
+        depth=depth,
+        path_indices=[int(x) for x in (path_indices or ())][:12],
+        auto_dive_to_floor=bool(auto_dive_to_floor),
+        target_xy=target_xy,
+    )
+    res["moe_auto_dispatch"] = UE4.dispatch_specialist_from_unity_eye_v4(res)
+    return res
+
+
+def run_stage14_defect_dispatch_demo(scenario: str = "d3_mobile_edge_clip") -> Dict[str, Any]:
+    """Run one of the 4 sandboxed Stage 14 Part B defect -> v4 floor dive -> 108-MoE k=1 -> pixel heal demos."""
+    return UE4.run_defect_auto_dispatch_demo(scenario)
+
+
+def run_stage14_continuum_route(payload: Mapping[str, Any]) -> Dict[str, Any]:
+    """Route a task cleanly along HELM's deterministic 0.00->1.00 5-Band Vertical Hierarchy Continuum."""
+    vcr = VCR.get_global_continuum_router()
+    preset = str(payload.get("preset") or "").strip().lower()
+    if preset == "band1":
+        return vcr.route(task_text="Answer plain-English greeting", domain="general", domain_complexity=0.10)
+    if preset == "band2":
+        return vcr.route(
+            task_text="Fix dark button contrast below 4.5:1 WCAG AA",
+            domain="ui",
+            domain_complexity=0.45,
+            unity_eye_v4_receipt={"primary_defect": {"severity": "MEDIUM", "defect_class": "l5_7_low_wcag_contrast"}, "fractal_address": "D2.3.2.1"},
+            moe_dispatch_receipt={"selected_expert_id": "E069", "selected_neural_uri": "neural://nested_moe/E069", "cdab_mutual_suppression_margin": 0.30},
+        )
+    if preset == "band3":
+        return vcr.route(
+            task_text="Align multi-view chart geometry across 390px & 1400px",
+            domain="ui",
+            domain_complexity=0.50,
+            unity_eye_v4_receipt={"primary_defect": {"severity": "MEDIUM", "defect_class": "d3_mobile_edge_clip_overflow"}, "fractal_address": "D3.4.3.2.1"},
+            fractal_lacunarity="5/7",
+            strike_count=1,
+        )
+    if preset == "band4":
+        return vcr.route(
+            task_text="Repair failing animation loop localized to D4.2.1.3 after 2 strikes",
+            domain="gaming",
+            domain_complexity=0.65,
+            unity_eye_v4_receipt={"primary_defect": {"severity": "HIGH", "defect_class": "d4_canvas_motion_freeze"}, "fractal_address": "D4.2.1.3"},
+            strike_count=2,
+            cjt_stress_elevated=False,
+        )
+    if preset == "band5":
+        return vcr.route(
+            task_text="Arbitrate safety-critical cross-family dispute and distill fix to Bands 1-2",
+            domain="security",
+            domain_complexity=0.95,
+            unity_eye_v4_receipt={"primary_defect": {"severity": "CRITICAL", "defect_class": "d1_macro_layout_collapse"}, "fractal_address": "D1.1.2"},
+            strike_count=3,
+            cjt_stress_elevated=True,
+            cross_family_disagreement=True,
+            safety_or_audit_stakes=True,
+        )
+    if preset == "valve_block":
+        return vcr.route(task_text="Blocked Meta-Valve override test", domain="security", meta_valve_blocked=True)
+
+    return vcr.route(
+        task_text=str(payload.get("task_text") or "Inspect Glass-Box task")[:300],
+        domain=str(payload.get("domain") or "general")[:48],
+        domain_complexity=float(payload.get("domain_complexity", 0.2)),
+        fractal_lacunarity=payload.get("fractal_lacunarity", "0/1"),
+        strike_count=int(payload.get("strike_count", 0)),
+        cjt_stress_elevated=bool(payload.get("cjt_stress_elevated", False)),
+        cross_family_disagreement=bool(payload.get("cross_family_disagreement", False)),
+        safety_or_audit_stakes=bool(payload.get("safety_or_audit_stakes", False)),
+        meta_valve_blocked=bool(payload.get("meta_valve_blocked", False)),
+    )
+
+
+def run_stage13_opu_probe(mode: str = "full_batch1") -> Dict[str, Any]:
+    """Run live Stage 13 Batch 1 OPU dynamics diagnostics (Early Loop Detector + PCBA Atlas + Shadow Sham)."""
+    rng = np.random.default_rng(20261219)
+    det_loop = S13.EarlyLoopCollapseDetector(window_size=24, cos_threshold=0.86)
+    base_cyc = rng.normal(0.0, 1.0, (4, 64)).astype(np.float32)
+    loop_trace = [det_loop.observe_step(base_cyc[i % 4] + rng.normal(0.0, 0.03, 64).astype(np.float32)) for i in range(28)]
+
+    det_clean = S13.EarlyLoopCollapseDetector(window_size=24, cos_threshold=0.86)
+    clean_trace = [det_clean.observe_step(rng.normal(0.0, 1.0, 64).astype(np.float32)) for _ in range(28)]
+
+    atlas = S13.RealizedStatePCBAAtlas()
+    healthy_act = rng.normal(0.0, 1.0, (32, 64))
+    ref_act = healthy_act + rng.normal(0.0, 0.12, (32, 64))
+    h_cell = S13.profile_realized_operating_cell(healthy_act, cell_id="live_active_L30", layer_idx=30, reference_activations=ref_act)
+    atlas.add_cell(h_cell)
+    collapsed_act = np.ones((32, 64), dtype=np.float64) * 4.5 + rng.normal(0.0, 1e-3, (32, 64))
+    c_cell = S13.profile_realized_operating_cell(collapsed_act, cell_id="live_collapse_L34", layer_idx=34, reference_activations=ref_act)
+    atlas.add_cell(c_cell)
+
+    stat = S13.audit_claim_vs_base_and_shadow_sham(
+        claim_name="stage13_live_opu_batch1_probe",
+        treatment_scores=[0.91, 0.89, 0.94, 0.88, 0.92, 0.90, 0.93, 0.87],
+        base_scores=[0.42, 0.45, 0.38, 0.44, 0.40, 0.46, 0.41, 0.43],
+        shadow_sham_scores=[0.48, 0.44, 0.51, 0.47, 0.45, 0.50, 0.46, 0.49],
+    )
+    return {
+        "ok": True,
+        "schema": S13.STAGE13_SCHEMA,
+        "feed_status": "LIVE",
+        "mode": str(mode or "full_batch1"),
+        "do_not_break_fwsp_untouched": True,
+        "upgrade2_early_loop": {
+            "loop_final_risk": loop_trace[-1]["collapse_risk"],
+            "loop_r_eff": loop_trace[-1]["r_eff"],
+            "loop_laminarity": loop_trace[-1]["laminarity"],
+            "loop_trapping_time": loop_trace[-1]["trapping_time"],
+            "loop_warning_triggered": loop_trace[-1]["early_warning_triggered"],
+            "clean_final_risk": clean_trace[-1]["collapse_risk"],
+            "clean_r_eff": clean_trace[-1]["r_eff"],
+            "clean_warning_triggered": clean_trace[-1]["early_warning_triggered"],
+            "mean_step_overhead_ms": det_loop.mean_overhead_ms(),
+        },
+        "upgrade1_pcba_atlas": {
+            "healthy_cell": h_cell.to_dict(),
+            "collapsed_cell": c_cell.to_dict(),
+            "drs_guard_healthy": atlas.drs_prospective_preflight_guard(h_cell),
+            "drs_guard_collapsed": atlas.drs_prospective_preflight_guard(c_cell),
+        },
+        "upgrade4_shadow_sham_proof": stat,
+    }

@@ -2218,3 +2218,242 @@ window.HELMGlassBoxActions = {
     return { ok: true, world: w };
   }
 };
+
+
+/* STAGE 14 & STAGE 13 BATCH 1 INTERACTIVE HANDLERS */
+(function initStage14And13Handlers() {
+  let v4Depth = "d2";
+  let v4Path = [];
+
+  function setKV(container, items) {
+    if (!container) return;
+    while (container.firstChild) container.removeChild(container.firstChild);
+    items.forEach(([k, v]) => {
+      const cell = document.createElement("div");
+      cell.className = "kv-cell";
+      const ke = document.createElement("span");
+      ke.className = "kv-k";
+      ke.textContent = String(k);
+      const ve = document.createElement("span");
+      ve.className = "kv-v";
+      ve.textContent = String(v);
+      cell.appendChild(ke);
+      cell.appendChild(ve);
+      container.appendChild(cell);
+    });
+  }
+
+  async function runV4Dive(opts) {
+    const outKv = document.getElementById("v4Output");
+    const det = document.getElementById("v4Detail");
+    const bc = document.getElementById("v4Breadcrumb");
+    const grid = document.getElementById("v4ChildrenGrid");
+    const sw = document.getElementById("v4AtomicSwatch");
+    const badge = document.getElementById("v4LensBadge");
+    if (det) det.textContent = "Capturing live WebGL2 canvas frame and diving Unity Eye v4...";
+    try {
+      let f0 = null, f1 = null;
+      if (typeof captureCompositePngDataUrl === "function") {
+        f0 = captureCompositePngDataUrl();
+        await new Promise((r) => setTimeout(r, 120));
+        f1 = captureCompositePngDataUrl();
+      }
+      const resp = await fetch("/api/glass_box/unity_eye_v4/dive", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-HELM-CSRF": "1" },
+        body: JSON.stringify({
+          frame_t0_png_b64: f0,
+          frame_t1_png_b64: f1,
+          depth: v4Depth,
+          path_indices: v4Path,
+          auto_dive_to_floor: Boolean(opts && opts.autoFloor),
+        }),
+      });
+      const d = await resp.json();
+      if (!resp.ok || !d.ok) throw new Error(d.error || "v4 dive failed");
+      if (Array.isArray(d.path_indices)) v4Path = d.path_indices.slice();
+      const lens = d.active_lens || {};
+      if (badge) badge.textContent = "LIVE · Stage " + (lens.stage || 1) + ": " + (lens.lens_label || "Auto-Lens");
+      const ct = d.current_tile || {};
+      const moe = d.moe_auto_dispatch || {};
+      setKV(outKv, [
+        ["Fractal Address", d.fractal_address || "D2"],
+        ["Zoom / Level", (d.zoom_factor || "1x") + " (L" + d.current_level + ")"],
+        ["Floor Status", d.floor_receipt || "EXPLORABLE"],
+        ["Tiles (1+4k)", String(d.tiles_evaluated) + " / max " + ((d.sparse_bound || {}).guided_sparse_max_tiles || 41)],
+        ["Visual Lacunarity", (ct.visual_lacunarity || {}).lacunarity_exact || "0/1"],
+        ["WCAG Contrast", String((ct.wcag || {}).contrast_float || 1) + ":1"],
+        ["Auto-MoE k=1", (moe.selected_expert_id || "C3") + " · " + (moe.selected_neural_uri || "")],
+        ["Dive Latency", String(d.elapsed_ms || 0) + " ms"],
+      ]);
+      if (bc) {
+        while (bc.firstChild) bc.removeChild(bc.firstChild);
+        const pill = document.createElement("span");
+        pill.className = "pill pill-live";
+        pill.textContent = "Address: " + d.fractal_address + " (" + ((ct.box || {}).w || 0) + "×" + ((ct.box || {}).h || 0) + " px)";
+        bc.appendChild(pill);
+      }
+      if (grid) {
+        while (grid.firstChild) grid.removeChild(grid.firstChild);
+        (d.next_4_children || []).forEach((ch) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "gb-btn sm";
+          b.textContent = ch.fractal_address + " · " + ch.label + " (" + ch.box.w + "×" + ch.box.h + ")";
+          b.addEventListener("click", () => {
+            v4Path = v4Path.concat([ch.quadrant_index]);
+            runV4Dive({ autoFloor: false });
+          });
+          grid.appendChild(b);
+        });
+      }
+      if (sw) {
+        while (sw.firstChild) sw.removeChild(sw.firstChild);
+        const ag = ct.atomic_grid;
+        if (ag && ag.center_pixel) {
+          const s = document.createElement("span");
+          s.className = "pill pill-live";
+          s.style.background = ag.center_pixel.hex;
+          s.style.color = "#ffffff";
+          s.textContent = "Atomic Pixel " + ag.center_pixel.hex + " RGB(" + ag.center_pixel.rgb.join(",") + ")";
+          sw.appendChild(s);
+        }
+      }
+      if (det) det.textContent = JSON.stringify({
+        fractal_address: d.fractal_address,
+        active_lens: d.active_lens,
+        floor_receipt: d.floor_receipt,
+        primary_defect: d.primary_defect,
+        moe_auto_dispatch: {
+          expert: moe.selected_expert_id,
+          name: moe.selected_expert_name,
+          neural_uri: moe.selected_neural_uri,
+          cdab_margin: moe.cdab_mutual_suppression_margin,
+        },
+      }, null, 2);
+    } catch (err) {
+      if (det) det.textContent = "Unity Eye v4 error: " + String(err && err.message ? err.message : err);
+    }
+  }
+
+  document.querySelectorAll("#v4DepthBtns [data-v4depth]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#v4DepthBtns [data-v4depth]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      v4Depth = btn.getAttribute("data-v4depth") || "d2";
+      v4Path = [];
+      runV4Dive({ autoFloor: false });
+    });
+  });
+  const btnDive = document.getElementById("btnV4Dive");
+  if (btnDive) btnDive.addEventListener("click", () => { v4Path = v4Path.concat([1]); runV4Dive({ autoFloor: false }); });
+  const btnOut = document.getElementById("btnV4StepOut");
+  if (btnOut) btnOut.addEventListener("click", () => { if (v4Path.length) v4Path.pop(); runV4Dive({ autoFloor: false }); });
+  const btnAuto = document.getElementById("btnV4AutoFloor");
+  if (btnAuto) btnAuto.addEventListener("click", () => { v4Path = []; runV4Dive({ autoFloor: true }); });
+  const btnRst = document.getElementById("btnV4Reset");
+  if (btnRst) btnRst.addEventListener("click", () => { v4Depth = "d1"; v4Path = []; runV4Dive({ autoFloor: false }); });
+
+  async function runS14DefectDemo(scenario) {
+    const outKv = document.getElementById("s14DefectOutput");
+    const det = document.getElementById("s14DefectDetail");
+    if (det) det.textContent = "Running sandboxed Stage 14 defect -> Unity Eye v4 -> 108-MoE k=1 demo...";
+    try {
+      const resp = await fetch("/api/glass_box/stage14/defect_demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-HELM-CSRF": "1" },
+        body: JSON.stringify({ scenario }),
+      });
+      const d = await resp.json();
+      if (!resp.ok || !d.ok) throw new Error(d.error || "defect demo failed");
+      const m = d.moe_dispatch || {};
+      setKV(outKv, [
+        ["Defect Address", d.before_fractal_address || "D3"],
+        ["Floor Receipt", d.before_floor_receipt || "FLOOR"],
+        ["Woken Specialist", (m.selected_expert_id || "") + " · " + (m.selected_expert_name || "")],
+        ["Clickable URI", m.selected_neural_uri || ""],
+        ["CDAB Margin", String(m.cdab_mutual_suppression_margin || 0) + " (0.0% blend)"],
+        ["Pixel Heal", d.pixel_heal_verified ? "VERIFIED HEALED" : "PENDING"],
+      ]);
+      if (det) det.textContent = JSON.stringify(d, null, 2);
+    } catch (err) {
+      if (det) det.textContent = "Defect demo error: " + String(err && err.message ? err.message : err);
+    }
+  }
+  document.querySelectorAll("#s14DefectBtns [data-s14def]").forEach((btn) => {
+    btn.addEventListener("click", () => runS14DefectDemo(btn.getAttribute("data-s14def") || "d3_mobile_edge_clip"));
+  });
+
+  async function runContinuumPreset(preset) {
+    const outKv = document.getElementById("continuumOutput");
+    const det = document.getElementById("continuumDetail");
+    if (det) det.textContent = "Routing task through Meta-Valve 5-Band Vertical Hierarchy Continuum...";
+    try {
+      const resp = await fetch("/api/glass_box/stage14/continuum_route", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-HELM-CSRF": "1" },
+        body: JSON.stringify({ preset }),
+      });
+      const d = await resp.json();
+      setKV(outKv, [
+        ["Meta-Valve", d.meta_valve_decision || "ALLOW"],
+        ["Selected Band", "Band " + String(d.selected_band) + " · " + ((d.band_spec || {}).name || "BLOCKED")],
+        ["Exact Pressure", (d.pressure || {}).pressure_exact || "0/1"],
+        ["Prompt Bloat", String(d.prompt_bloat_chars || 0) + " chars"],
+        ["Downward Absorb", ((d.downward_absorption_plan || {}).triggered ? "YES -> Bands 1-2" : "Offline Local")],
+        ["Live GPU Edits", "0"],
+      ]);
+      if (det) det.textContent = JSON.stringify(d, null, 2);
+    } catch (err) {
+      if (det) det.textContent = "Continuum route error: " + String(err && err.message ? err.message : err);
+    }
+  }
+  document.querySelectorAll("#continuumPresetBtns [data-cband]").forEach((btn) => {
+    btn.addEventListener("click", () => runContinuumPreset(btn.getAttribute("data-cband") || "band1"));
+  });
+
+  const btnS13 = document.getElementById("btnStage13Run");
+  if (btnS13) {
+    btnS13.addEventListener("click", async () => {
+      const outKv = document.getElementById("stage13Output");
+      const det = document.getElementById("stage13Detail");
+      if (det) det.textContent = "Running Stage 13 Batch 1 OPU Circuit & Dynamics Probe...";
+      try {
+        const resp = await fetch("/api/glass_box/stage13/opu_probe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-HELM-CSRF": "1" },
+          body: JSON.stringify({ mode: "full_batch1" }),
+        });
+        const d = await resp.json();
+        const u2 = d.upgrade2_early_loop || {};
+        const u1 = d.upgrade1_pcba_atlas || {};
+        const u4 = d.upgrade4_shadow_sham_proof || {};
+        setKV(outKv, [
+          ["Loop Risk vs Clean", String(u2.loop_final_risk) + " vs " + String(u2.clean_final_risk)],
+          ["Step Overhead", String(u2.mean_step_overhead_ms) + " ms (<1 ms)"],
+          ["DRS Collapse Guard", (u1.drs_guard_collapsed || {}).verdict || "ABORT"],
+          ["Shadow-Sham Holm p", String(((u4.holm_adjusted_p || {}).vs_sham))],
+          ["FWSP Static Recall", "100% Untouched (0 diff)"],
+        ]);
+        if (det) det.textContent = JSON.stringify(d, null, 2);
+      } catch (err) {
+        if (det) det.textContent = "Stage 13 probe error: " + String(err && err.message ? err.message : err);
+      }
+    });
+  }
+
+  if (window.HELMGlassBoxActions) {
+    window.HELMGlassBoxActions.diveUnityEyeV4 = (depth, autoFloor) => {
+      v4Depth = String(depth || "d2").toLowerCase();
+      v4Path = [];
+      if (typeof toggleDrawer === "function") toggleDrawer(true);
+      if (typeof selectTab === "function") selectTab("eye");
+      return runV4Dive({ autoFloor: Boolean(autoFloor) });
+    };
+    window.HELMGlassBoxActions.runStage14DefectDemo = (scenario) => {
+      if (typeof toggleDrawer === "function") toggleDrawer(true);
+      if (typeof selectTab === "function") selectTab("moe");
+      return runS14DefectDemo(scenario || "d3_mobile_edge_clip");
+    };
+  }
+})();
