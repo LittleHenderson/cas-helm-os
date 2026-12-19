@@ -32,6 +32,7 @@ import json
 import logging
 import os
 import re
+import secrets
 import ssl
 import threading
 import time
@@ -984,6 +985,48 @@ def handle_ask_me_about_me(
     }
 
 
+# ---------------------------------------------------------------------------
+# Signed Ephemeral Visitor Session Token (protects paid Bedrock DeepSeek V3.2
+# endpoint against raw cross-origin/bot POST abuse with zero user login wall)
+# ---------------------------------------------------------------------------
+_PROCESS_EPHEMERAL_SECRET: bytes = secrets.token_bytes(32)
+
+
+def _concierge_signing_key() -> bytes:
+    """Derive a domain-separated HMAC key shared across App Runner replicas."""
+    for env_name in ("HELM_CONCIERGE_SIGNING_SECRET", "HELM_OPT1_GPU_GATEWAY_TOKEN", "HELM_PROXIMITY_SYNC_KEY"):
+        raw = os.environ.get(env_name)
+        if raw and len(raw) >= 16:
+            return hmac.new(raw.encode("utf-8"), b"helm-concierge-visitor-session-v1", hashlib.sha256).digest()
+    return hmac.new(_PROCESS_EPHEMERAL_SECRET, b"helm-concierge-visitor-session-v1", hashlib.sha256).digest()
+
+
+def issue_visitor_session_token(ttl_seconds: int = 7200) -> str:
+    """Issue a short-lived HMAC-SHA256 signed visitor session token."""
+    exp = int(time.time()) + max(60, min(int(ttl_seconds), 86400))
+    nonce = secrets.token_hex(12)
+    payload = f"v1.{exp}.{nonce}"
+    sig = hmac.new(_concierge_signing_key(), payload.encode("ascii"), hashlib.sha256).hexdigest()
+    return f"{payload}.{sig}"
+
+
+def verify_visitor_session_token(token: Optional[str]) -> bool:
+    """Verify an HMAC-SHA256 signed visitor session token in constant time."""
+    if not token or not isinstance(token, str) or len(token) > 256:
+        return False
+    parts = token.strip().split(".")
+    if len(parts) != 4 or parts[0] != "v1":
+        return False
+    ver, exp_s, nonce, got_sig = parts
+    if not exp_s.isdigit() or len(nonce) != 24 or len(got_sig) != 64:
+        return False
+    if int(exp_s) < int(time.time()):
+        return False
+    payload = f"{ver}.{exp_s}.{nonce}"
+    expected_sig = hmac.new(_concierge_signing_key(), payload.encode("ascii"), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(got_sig, expected_sig)
+
+
 def get_ask_me_status() -> Dict[str, Any]:
     creds_ready = _get_aws_credentials() is not None
     _, fwsp_rec = _recall_self_knowledge_from_fwsp()
@@ -993,6 +1036,7 @@ def get_ask_me_status() -> Dict[str, Any]:
         "senior_council_seat": DEEPSEEK_MODEL_ID,
         "bedrock_region": BEDROCK_REGION,
         "deepseek_credentials_ready": creds_ready,
+        "visitor_token": issue_visitor_session_token(),
         "organs_active_count": 9,
         "organs_dormant_count": 0,
         "fwsp_self_knowledge_uri": fwsp_rec["neural_uri"],

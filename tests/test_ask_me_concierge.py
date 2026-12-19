@@ -84,13 +84,29 @@ def test_ask_me_concierge_metavalve_wide_recipe_and_http_routes(monkeypatch):
     assert any(a.get("type") == "navigate" and a.get("path") == "/glass-box" for a in ue["actions"])
     assert any(a.get("type") == "unity_eye_depth" and a.get("depth") == "d4" for a in ue["actions"])
 
-    # 4. HTTP routes via TestClient
+    # 4. HTTP routes via TestClient (fail-closed 401 without valid visitor token, 200 with signed token)
     client = TestClient(create_app())
+    r_unauth = client.post("/api/ask_me_about_me", json={"question": "Explain HELM", "current_page": "/glass-box/guide"})
+    assert r_unauth.status_code == 401
+    r_forged = client.post(
+        "/api/ask_me_about_me",
+        headers={"X-HELM-Visitor-Token": "v1.9999999999.000000000000000000000000." + ("a" * 64)},
+        json={"question": "Explain HELM", "current_page": "/glass-box/guide"},
+    )
+    assert r_forged.status_code == 401
+
     r_st = client.get("/api/ask_me_about_me/status")
     assert r_st.status_code == 200
-    assert r_st.json()["senior_council_seat"] == "deepseek.v3.2"
+    st_json = r_st.json()
+    assert st_json["senior_council_seat"] == "deepseek.v3.2"
+    vtok = st_json.get("visitor_token", "")
+    assert vtok.startswith("v1.")
 
-    r_post = client.post("/api/ask_me_about_me", json={"question": "Explain HELM in 30 seconds", "current_page": "/glass-box/guide"})
+    r_post = client.post(
+        "/api/ask_me_about_me",
+        headers={"X-HELM-Visitor-Token": vtok},
+        json={"question": "Explain HELM in 30 seconds", "current_page": "/glass-box/guide"},
+    )
     assert r_post.status_code == 200
     data = r_post.json()
     assert data["ok"] is True

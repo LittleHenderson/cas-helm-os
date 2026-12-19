@@ -289,11 +289,31 @@
     msgList.scrollTop = msgList.scrollHeight;
   }
 
+  const VTOK_KEY = 'helm_ask_me_vtoken_v1';
+  let cachedVisitorToken = '';
+  try { cachedVisitorToken = sessionStorage.getItem(VTOK_KEY) || ''; } catch (_) {}
+
+  async function ensureVisitorToken(forceRefresh) {
+    if (cachedVisitorToken && !forceRefresh) return cachedVisitorToken;
+    try {
+      const r = await fetch('/api/ask_me_about_me/status', { cache: 'no-store' });
+      if (r.ok) {
+        const d = await r.json();
+        if (d && typeof d.visitor_token === 'string' && d.visitor_token) {
+          cachedVisitorToken = d.visitor_token;
+          try { sessionStorage.setItem(VTOK_KEY, cachedVisitorToken); } catch (_) {}
+        }
+      }
+    } catch (_) {}
+    return cachedVisitorToken;
+  }
+
   function setOpen(open) {
     panel.hidden = !open;
     toggleBtn.setAttribute('aria-expanded', String(open));
     try { sessionStorage.setItem(OPEN_KEY, open ? '1' : '0'); } catch (_) {}
     if (open) {
+      ensureVisitorToken(false);
       renderMessages();
       setTimeout(() => input.focus(), 60);
     }
@@ -446,16 +466,29 @@
     };
 
     try {
-      const resp = await fetch('/api/ask_me_about_me', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-HELM-CSRF': '1' },
-        body: JSON.stringify({
-          question: q,
-          current_page: currentPath(),
-          page_state: livePageState,
-          history: history.slice(-6).map(h => ({ role: h.role, text: h.text }))
-        })
+      const reqPayload = JSON.stringify({
+        question: q,
+        current_page: currentPath(),
+        page_state: livePageState,
+        history: history.slice(-6).map(h => ({ role: h.role, text: h.text }))
       });
+      async function postAsk(vtok) {
+        return fetch('/api/ask_me_about_me', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-HELM-CSRF': '1',
+            'X-HELM-Visitor-Token': vtok || ''
+          },
+          body: reqPayload
+        });
+      }
+      let vtok = await ensureVisitorToken(false);
+      let resp = await postAsk(vtok);
+      if (resp.status === 401) {
+        vtok = await ensureVisitorToken(true);
+        resp = await postAsk(vtok);
+      }
       const data = await resp.json();
       thinking.remove();
       if (!resp.ok || !data.ok) {

@@ -1281,6 +1281,21 @@ def create_app(
         if not _is_owner_request(request):
             raise HTTPException(status_code=401, detail="OWNER_AUTH_REQUIRED")
 
+    def _require_concierge_session_auth(request: Request) -> str:
+        """Fail-closed auth guard for POST /api/ask_me_about_me: requires explicit owner token or signed visitor session token."""
+        _require_sandbox_session(request)
+        auth_hdr = (request.headers.get("authorization") or "").strip()
+        bearer = auth_hdr[7:].strip() if auth_hdr.lower().startswith("bearer ") else ""
+        owner_hdr = (request.headers.get("x-helm-owner-token") or request.headers.get("x-helm-token") or bearer).strip()
+        expected_owner = (os.environ.get("HELM_OWNER_TOKEN") or os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN") or "").strip()
+        if owner_hdr and expected_owner and hmac.compare_digest(owner_hdr, expected_owner):
+            return "owner"
+        import helm_ask_me_concierge as _AMC
+        vtok = (request.headers.get("x-helm-visitor-token") or "").strip()
+        if _AMC.verify_visitor_session_token(vtok):
+            return "visitor"
+        raise HTTPException(status_code=401, detail="CONCIERGE_SESSION_REQUIRED")
+
     def _require_sandbox_session(request: Request) -> None:
         if request.method.upper() not in ("POST", "PUT", "DELETE", "PATCH"):
             return
@@ -8298,8 +8313,10 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         import helm_ask_me_concierge as _AMC
         return JSONResponse(_AMC.get_ask_me_status(), headers={"Cache-Control": "no-store"})
 
-    @app.post("/api/ask_me_about_me", dependencies=[Depends(_require_sandbox_session)])
-    async def api_ask_me_about_me(request: Request):
+    @app.post("/api/ask_me_about_me", dependencies=[Depends(_require_concierge_session_auth)])
+    async def api_ask_me_about_me(request: Request, caller_kind: str = Depends(_require_concierge_session_auth)):
+        if caller_kind not in ("owner", "visitor"):
+            raise HTTPException(status_code=401, detail="CONCIERGE_SESSION_REQUIRED")
         """HELM-ized DeepSeek V3.2 Senior Council concierge governed by MetaValve, WideRecipeBook & CJT Guard."""
         import asyncio
         import helm_ask_me_concierge as _AMC
