@@ -153,7 +153,9 @@ def test_ask_me_wakil_tts_auth_and_borderless_retractable_ui(monkeypatch):
     assert "George" not in ask_js
 
     guide_js = (STATIC / "glass_box_guide.js").read_text(encoding="utf-8")
-    assert "Voice: On (Wakil)" in guide_js
+    assert "Voice: On (Isabella)" in guide_js
+    assert "Wakil" not in guide_js
+    assert "Wakil" not in ask_js
     assert "George" not in guide_js
 
     # Fail-closed 401 without visitor token on /api/ask_me_about_me/speak
@@ -163,7 +165,7 @@ def test_ask_me_wakil_tts_auth_and_borderless_retractable_ui(monkeypatch):
     r_st = client.get("/api/ask_me_about_me/status")
     assert r_st.status_code == 200
     st = r_st.json()
-    assert st["voice_id"] == "wakil_master"
+    assert st["voice_id"] == "bf_isabella"
     vtok = st["visitor_token"]
     r_empty = client.post(
         "/api/ask_me_about_me/speak",

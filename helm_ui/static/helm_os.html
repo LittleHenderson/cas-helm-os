@@ -433,7 +433,7 @@
   <link rel="stylesheet" href="/static/helm_os.css?v=20261218b">
   <link rel="stylesheet" href="/static/helm_os_command_center.css?v=20261218a">
   <link rel="stylesheet" href="/static/helm_apps.css?v=20261218a">
-  <link rel="stylesheet" href="/static/helm_ask_me.css?v=20261219d">
+  <link rel="stylesheet" href="/static/helm_ask_me.css?v=20261219e">
 </head>
 <body>
   <!-- BLINKING LOW-BATTERY ALERT (INVISIBLE UNLESS BATTERY <= 20% AND UNPLUGGED!) -->
@@ -539,11 +539,12 @@
     <div id="osVoiceDock">
       <label class="voice-choice"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-8v6"/></svg>
         <select id="osVoiceSel" aria-label="Speaking voice" title="Choose speaking voice">
-          <option value="wakil_master">Wakil</option>
+          <option value="bf_isabella" selected>Isabella (British)</option>
+          <option value="bf_emma">Emma (British)</option>
           <option value="quay2_master">Quay2</option>
           <option value="quay_master">Quay</option>
           <option value="aria">Aria</option>
-          <option value="george" selected>George</option>
+          <option value="george">George</option>
           <option value="michael">Michael</option>
           <option value="adam">Adam</option>
           <option value="heart">Heart</option>
@@ -787,6 +788,6 @@
   <script src="/static/helm_neuron_xray.js?v=20261214b"></script>
   <script src="/static/helm_os_command_center.js?v=20261218a"></script>
   <script src="/static/helm_os.js?v=20261218b"></script>
-  <script src="/static/helm_ask_me.js?v=20261219d" defer></script>
+  <script src="/static/helm_ask_me.js?v=20261219e" defer></script>
 </body>
 </html>

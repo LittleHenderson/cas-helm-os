@@ -7641,7 +7641,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         )
         if not _acquire_voice_slot(cip):
             return JSONResponse(
-                {"ok": False, "error": "Wakil voice synthesis is busy; please retry shortly."},
+                {"ok": False, "error": "Isabella voice synthesis is busy; please retry shortly."},
                 status_code=429,
                 headers={"Cache-Control": "no-store", "Retry-After": "3"},
             )
@@ -7653,14 +7653,14 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             last_err: Optional[str] = None
             last_status = 200
             for ch_txt in chunks:
-                r_ch = orch.speak_text(text=ch_txt, voice="wakil_master", client_ip=cip, allow_gpu_gateway=allow_gw)
+                r_ch = orch.speak_text(text=ch_txt, voice="bf_isabella", client_ip=cip, allow_gpu_gateway=False)
                 last_status = int(r_ch.get("http_status", 200))
                 last_bk = str(r_ch.get("voice_backend") or last_bk)
                 if r_ch.get("ok") and r_ch.get("audio_b64"):
                     b64_parts.append(str(r_ch["audio_b64"]))
                     tot_ms += float(r_ch.get("tts_ms") or 0.0)
                 else:
-                    last_err = str(r_ch.get("error") or "Wakil voice synthesis unavailable")
+                    last_err = str(r_ch.get("error") or "Isabella voice synthesis unavailable")
                     if not b64_parts:
                         return {"ok": False, "http_status": last_status, "voice_backend": last_bk, "error": last_err}
                     break
@@ -7679,15 +7679,15 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             res = await _run_voice_work(cip, 45.0, _synth_all_chunks)
         except asyncio.TimeoutError:
             return JSONResponse(
-                {"ok": False, "error": "Wakil voice synthesis timed out safely."},
+                {"ok": False, "error": "Isabella voice synthesis timed out safely."},
                 status_code=504,
                 headers={"Cache-Control": "no-store"},
             )
         return JSONResponse(
             {
                 "ok": bool(res.get("ok")),
-                "voice": "wakil_master",
-                "voice_label": "Wakil (104.8 Hz · BF16 VoxCPM2)",
+                "voice": "bf_isabella",
+                "voice_label": "Isabella (Calm British Female · Kokoro-82M)",
                 "voice_backend": str(res.get("voice_backend") or ""),
                 "tts_ms": res.get("tts_ms"),
                 "chunks_spoken": res.get("chunks_spoken", 0),

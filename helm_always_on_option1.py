@@ -57,6 +57,10 @@ _FALLBACK_HIJACK_RE = re.compile(
 )
 
 VOICE_ROSTER: List[Tuple[str, str, str]] = [
+    ("isabella", "bf_isabella", "Isabella (Calm, Kind British Female)"),
+    ("emma", "bf_emma", "Emma (Warm British Female)"),
+    ("alice", "bf_alice", "Alice (Clear British Female)"),
+    ("lily", "bf_lily", "Lily (Gentle British Female)"),
     ("george", "bm_george", "George (British Documentary Male)"),
     ("michael", "am_michael", "Michael (Deep American Male)"),
     ("adam", "am_adam", "Adam (Warm American Male)"),
@@ -69,6 +73,7 @@ VOICE_ROSTER: List[Tuple[str, str, str]] = [
 # NOTE: NEVER silently alias WAKIL (104.8 Hz real owner master) or Quay2 (164.9 Hz real female master)
 # to unrelated Kokoro studio voices! Original Wakil & Quay2 masters stream bit-exact from FWSP weights.
 PUBLIC_ALLOWED_VOICES = frozenset({
+    "isabella", "bf_isabella", "emma", "bf_emma", "alice", "bf_alice", "lily", "bf_lily",
     "george", "bm_george", "british", "documentary", "helm", "calm",
     "heart", "af_heart", "warm", "female", "aria",
     "michael", "am_michael", "marcus", "american", "deep",
@@ -89,6 +94,15 @@ def sanitize_public_voice(voice: str) -> str:
 
 
 VOICE_ALIAS_MAP: Dict[str, Tuple[str, float]] = {
+    "isabella": ("bf_isabella", 0.90),
+    "bf_isabella": ("bf_isabella", 0.90),
+    "isabella_british": ("bf_isabella", 0.90),
+    "emma": ("bf_emma", 0.92),
+    "bf_emma": ("bf_emma", 0.92),
+    "alice": ("bf_alice", 0.93),
+    "bf_alice": ("bf_alice", 0.93),
+    "lily": ("bf_lily", 0.92),
+    "bf_lily": ("bf_lily", 0.92),
     "george": ("bm_george", 1.0),
     "george_british": ("bm_george", 1.0),
     "bm_george": ("bm_george", 1.0),

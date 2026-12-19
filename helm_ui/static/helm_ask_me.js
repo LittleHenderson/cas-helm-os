@@ -59,7 +59,7 @@
     if (p === '/glass-box/guide') {
       return [
         'Explain HELM in 30 seconds',
-        'Turn on Wakil voiceover',
+        'Turn on Isabella voiceover',
         'Take me to Glass-Box & sweep 4 depths',
         'Why won’t HELM add 250 mL + 100 g?'
       ];
@@ -112,8 +112,8 @@
   voiceToggleBtn.className = 'ask-voice-toggle' + (autoVoiceOn ? ' active' : '');
   voiceToggleBtn.id = 'helmAskMeVoiceToggle';
   voiceToggleBtn.setAttribute('aria-pressed', String(autoVoiceOn));
-  voiceToggleBtn.title = 'Turn Wakil voice playback On or Off for Ask Me About Me responses';
-  voiceToggleBtn.textContent = autoVoiceOn ? '🔊 Wakil: On' : '🔇 Voice: Off';
+  voiceToggleBtn.title = 'Turn Isabella voice playback On or Off for Ask Me About Me responses';
+  voiceToggleBtn.textContent = autoVoiceOn ? '🔊 Isabella: On' : '🔇 Voice: Off';
   const clearBtn = document.createElement('button');
   clearBtn.type = 'button';
   clearBtn.className = 'ask-icon-btn';
@@ -253,7 +253,7 @@
   let activeTtsAbort = null;
   const audioUrlCache = new Map();
 
-  function stopWakilPlayback() {
+  function stopIsabellaPlayback() {
     if (activeTtsAbort) {
       try { activeTtsAbort.abort(); } catch (_) {}
       activeTtsAbort = null;
@@ -265,7 +265,7 @@
     activePlayKey = '';
     document.querySelectorAll('.ask-play-btn').forEach(btn => {
       btn.classList.remove('playing');
-      btn.textContent = '▶ Listen (Wakil)';
+      btn.textContent = '▶ Listen (Isabella)';
     });
   }
 
@@ -274,8 +274,8 @@
     try { sessionStorage.setItem(VOICE_KEY, autoVoiceOn ? '1' : '0'); } catch (_) {}
     voiceToggleBtn.classList.toggle('active', autoVoiceOn);
     voiceToggleBtn.setAttribute('aria-pressed', String(autoVoiceOn));
-    voiceToggleBtn.textContent = autoVoiceOn ? '🔊 Wakil: On' : '🔇 Voice: Off';
-    if (!autoVoiceOn) stopWakilPlayback();
+    voiceToggleBtn.textContent = autoVoiceOn ? '🔊 Isabella: On' : '🔇 Voice: Off';
+    if (!autoVoiceOn) stopIsabellaPlayback();
   }
   voiceToggleBtn.addEventListener('click', () => setAutoVoice(!autoVoiceOn));
 
@@ -286,18 +286,18 @@
     return URL.createObjectURL(new Blob([bytes], { type: mime || 'audio/wav' }));
   }
 
-  async function speakInWakilVoice(text, key, triggerBtn) {
+  async function speakInIsabellaVoice(text, key, triggerBtn) {
     const clean = String(text || '').trim();
     if (!clean) return;
     if (activePlayKey && activePlayKey === key) {
-      stopWakilPlayback();
+      stopIsabellaPlayback();
       return;
     }
-    stopWakilPlayback();
+    stopIsabellaPlayback();
     activePlayKey = key;
     if (triggerBtn) {
       triggerBtn.classList.add('playing');
-      triggerBtn.textContent = '⏳ Wakil...';
+      triggerBtn.textContent = '⏳ Isabella...';
     }
     try {
       let blobUrl = audioUrlCache.get(key) || '';
@@ -325,7 +325,7 @@
         if (!resp.ok || !d.ok || !d.audio_b64) {
           if (triggerBtn) {
             triggerBtn.classList.remove('playing');
-            triggerBtn.textContent = d.error ? '⚠ Retry Wakil' : '▶ Listen (Wakil)';
+            triggerBtn.textContent = d.error ? '⚠ Retry Isabella' : '▶ Listen (Isabella)';
           }
           activePlayKey = '';
           return;
@@ -338,18 +338,18 @@
       activeAudio = audio;
       if (triggerBtn) {
         triggerBtn.classList.add('playing');
-        triggerBtn.textContent = '■ Stop (Wakil)';
+        triggerBtn.textContent = '■ Stop (Isabella)';
       }
       audio.addEventListener('ended', () => {
-        if (activeAudio === audio) stopWakilPlayback();
+        if (activeAudio === audio) stopIsabellaPlayback();
       });
       audio.addEventListener('error', () => {
-        if (activeAudio === audio) stopWakilPlayback();
+        if (activeAudio === audio) stopIsabellaPlayback();
       });
       await audio.play();
     } catch (err) {
       if (err && err.name === 'AbortError') return;
-      stopWakilPlayback();
+      stopIsabellaPlayback();
     }
   }
 
@@ -360,15 +360,15 @@
       welcome.className = 'ask-msg bot';
       const wText =
         'Hi — I’m HELM’s "Ask Me About Me" guide (DeepSeek V3.2 governed by HELM’s 9 active cognitive organs). ' +
-        'Ask me what any organ proves in plain English with everyday metaphors, toggle Wakil Voice on to hear every reply spoken aloud, or ask me to control any page.';
+        'Ask me what any organ proves in plain English with everyday metaphors, toggle Isabella Voice on to hear every reply spoken aloud, or ask me to control any page.';
       welcome.textContent = wText;
       const wMeta = document.createElement('div');
       wMeta.className = 'ask-msg-meta';
       const wPlay = document.createElement('button');
       wPlay.type = 'button';
       wPlay.className = 'ask-play-btn';
-      wPlay.textContent = '▶ Listen (Wakil)';
-      wPlay.addEventListener('click', () => speakInWakilVoice(wText, 'welcome', wPlay));
+      wPlay.textContent = '▶ Listen (Isabella)';
+      wPlay.addEventListener('click', () => speakInIsabellaVoice(wText, 'welcome', wPlay));
       wMeta.append(wPlay);
       welcome.append(wMeta);
       msgList.append(welcome);
@@ -385,8 +385,8 @@
         const playBtn = document.createElement('button');
         playBtn.type = 'button';
         playBtn.className = 'ask-play-btn' + (activePlayKey === mKey ? ' playing' : '');
-        playBtn.textContent = activePlayKey === mKey ? '■ Stop (Wakil)' : '▶ Listen (Wakil)';
-        playBtn.addEventListener('click', () => speakInWakilVoice(item.text, mKey, playBtn));
+        playBtn.textContent = activePlayKey === mKey ? '■ Stop (Isabella)' : '▶ Listen (Isabella)';
+        playBtn.addEventListener('click', () => speakInIsabellaVoice(item.text, mKey, playBtn));
         metaDiv.append(playBtn);
         if (item.meta) {
           const sp = document.createElement('span');
@@ -453,7 +453,7 @@
   toggleBtn.addEventListener('click', () => setOpen(panel.hidden));
   minBtn.addEventListener('click', () => setOpen(false));
   clearBtn.addEventListener('click', () => {
-    stopWakilPlayback();
+    stopIsabellaPlayback();
     history = [];
     saveHistory(history);
     renderMessages();
@@ -510,13 +510,13 @@
         executed.push('Jumped to Step ' + act.step);
       } else if (act.type === 'guide_play_tour' && gd) {
         gd.playTour(Boolean(act.voice));
-        executed.push(act.voice ? 'Playing tour with Wakil voice' : 'Playing tour');
+        executed.push(act.voice ? 'Playing tour with Isabella voice' : 'Playing tour');
       } else if (act.type === 'ask_me_voice') {
         setAutoVoice(Boolean(act.enabled));
-        executed.push(act.enabled ? 'Wakil voice ON' : 'Wakil voice OFF');
+        executed.push(act.enabled ? 'Isabella voice ON' : 'Isabella voice OFF');
       } else if (act.type === 'guide_toggle_voice' && gd) {
         gd.toggleVoice(Boolean(act.enabled));
-        executed.push(act.enabled ? 'Unmuted Wakil voice' : 'Muted voice');
+        executed.push(act.enabled ? 'Unmuted Isabella voice' : 'Muted voice');
       } else if (act.type === 'guide_scroll_section' && gd) {
         gd.scrollSection(act.section);
         executed.push('Scrolled to #' + act.section);
@@ -660,7 +660,7 @@
           setTimeout(() => {
             const btns = msgList.querySelectorAll('.ask-play-btn');
             const lastBtn = btns.length ? btns[btns.length - 1] : null;
-            speakInWakilVoice(data.reply, autoKey, lastBtn);
+            speakInIsabellaVoice(data.reply, autoKey, lastBtn);
           }, 90);
         }
       }

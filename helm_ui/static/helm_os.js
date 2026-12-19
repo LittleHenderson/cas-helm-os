@@ -3319,7 +3319,7 @@
       if (!osVoiceSel || !action) return false;
       const raw = String(action.voice || action.ui_voice || "").toLowerCase();
       const aliases = {
-        wakil: "wakil_master", quay2: "quay2_master", quay: "quay_master",
+        isabella: "bf_isabella", bf_isabella: "bf_isabella", emma: "bf_emma", bf_emma: "bf_emma", wakil: "bf_isabella", quay2: "quay2_master", quay: "quay_master",
         orig_wakil_master: "wakil_master", orig_quay2_master: "quay2_master", orig_quay_master: "quay_master",
         bm_george: "george", am_michael: "michael", am_adam: "adam",
         af_heart: "heart", af_bella: "bella", af_nova: "nova",

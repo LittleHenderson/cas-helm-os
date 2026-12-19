@@ -228,7 +228,7 @@
     const u = voiceToggle.querySelector('use');
     if (u) u.setAttribute('href', voiceOn ? '#vol-on' : '#vol-off');
     const sp = voiceToggle.querySelector('span');
-    if (sp) sp.textContent = voiceOn ? 'Voice: On (Wakil)' : 'Voice: Muted';
+    if (sp) sp.textContent = voiceOn ? 'Voice: On (Isabella)' : 'Voice: Muted';
   }
 
   const segments = tour.map((step, i) => {

@@ -70,7 +70,7 @@ html, body {
   border: 1px solid var(--gb-border);
   border-radius: 14px;
   padding: 10px 13px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+  box-shadow: 0 12px 22px rgba(0, 0, 0, 0.21);
   min-width: 0;
   max-width: 100%;
 }
@@ -191,7 +191,7 @@ html, body {
   background: rgba(56, 189, 248, 0.32);
   border-color: var(--gb-accent);
   color: #ffffff;
-  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.36) inset;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.24) inset;
 }
 .gb-btn.good {
   border-color: rgba(52, 211, 153, 0.45);
@@ -341,7 +341,7 @@ input[type="text"]:focus, textarea:focus, select:focus {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.22s ease;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 10px 19px rgba(0, 0, 0, 0.24);
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -361,7 +361,7 @@ input[type="text"]:focus, textarea:focus, select:focus {
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--gb-border-strong);
   border-radius: 16px;
-  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.72);
+  box-shadow: 0 17px 35px rgba(0, 0, 0, 0.31);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -643,7 +643,7 @@ input[type="text"]:focus, textarea:focus, select:focus {
   border: 1px solid var(--gb-border-strong);
   border-radius: 16px;
   padding: 16px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+  box-shadow: 0 16px 35px rgba(0, 0, 0, 0.34);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -820,8 +820,8 @@ input[type="text"]:focus, textarea:focus, select:focus {
   padding: 4px 10px;
   border-radius: 999px;
   box-shadow:
-    0 8px 18px -4px rgba(0, 2, 10, 0.88),
-    0 3px 8px -2px rgba(0, 0, 0, 0.82);
+    0 8px 14px -4px rgba(0, 2, 10, 0.38),
+    0 3px 8px -2px rgba(0, 0, 0, 0.35);
 }
 .pill-live { background: linear-gradient(135deg, rgba(14, 62, 50, 0.94), rgba(10, 44, 38, 0.94)); color: #6ee7b7; }
 .pill-receipt { background: linear-gradient(135deg, rgba(72, 48, 12, 0.94), rgba(50, 32, 10, 0.94)); color: #fde68a; }
@@ -854,7 +854,7 @@ input[type="text"]:focus, textarea:focus, select:focus {
   color: #ffffff;
   box-shadow:
     var(--gb-pill-shadow-hover),
-    0 0 22px -6px rgba(56, 189, 248, 0.45);
+    0 0 17px -6px rgba(56, 189, 248, 0.31);
 }
 .gb-btn.good {
   background: linear-gradient(135deg, rgba(14, 68, 56, 0.95), rgba(12, 48, 44, 0.95));
@@ -891,15 +891,15 @@ input[type="text"]:focus, textarea:focus, select:focus {
   border: 0 !important;
   background: linear-gradient(135deg, rgba(12, 34, 44, 0.96), rgba(8, 20, 34, 0.96));
   box-shadow:
-    0 16px 38px -6px rgba(0, 2, 10, 0.94),
-    0 6px 16px -3px rgba(0, 0, 0, 0.86),
-    0 0 24px -6px rgba(52, 211, 153, 0.36);
+    0 12px 26px -6px rgba(0, 2, 10, 0.40),
+    0 6px 12px -3px rgba(0, 0, 0, 0.37),
+    0 0 16px -6px rgba(52, 211, 153, 0.24);
 }
 .toast.bad {
   background: linear-gradient(135deg, rgba(64, 16, 30, 0.96), rgba(42, 10, 22, 0.96));
   box-shadow:
-    0 16px 38px -6px rgba(0, 2, 10, 0.94),
-    0 0 24px -6px rgba(251, 113, 133, 0.42);
+    0 12px 26px -6px rgba(0, 2, 10, 0.40),
+    0 0 16px -6px rgba(251, 113, 133, 0.29);
 }
 
 #organDrawer,
@@ -916,19 +916,19 @@ input[type="text"],
 textarea {
   border: 0 !important;
   box-shadow:
-    0 12px 28px -6px rgba(0, 2, 10, 0.88),
-    0 4px 10px -2px rgba(0, 0, 0, 0.80);
+    0 12px 19px -6px rgba(0, 2, 10, 0.38),
+    0 4px 10px -2px rgba(0, 0, 0, 0.34);
 }
 #organDrawer {
   box-shadow:
-    -18px 0 60px rgba(0, 1, 8, 0.92),
-    0 24px 64px rgba(0, 0, 0, 0.88);
+    -18px 0 33px rgba(0, 1, 8, 0.40),
+    0 16px 35px rgba(0, 0, 0, 0.38);
 }
 .drawer-head, .drawer-tabs { border-bottom: 0 !important; }
 .eye-crop-tile.active {
   box-shadow:
-    0 12px 26px -4px rgba(0, 2, 10, 0.92),
-    0 0 22px -4px rgba(52, 211, 153, 0.50);
+    0 12px 18px -4px rgba(0, 2, 10, 0.40),
+    0 0 17px -4px rgba(52, 211, 153, 0.34);
 }
 select, input[type="text"], textarea {
   border-radius: 12px;
@@ -991,18 +991,18 @@ body.hud-tray-open .hud-tray {
   gap: 8px;
   cursor: pointer;
   box-shadow:
-    0 18px 42px -6px rgba(0, 2, 10, 0.94),
-    0 8px 18px -4px rgba(0, 0, 0, 0.86),
-    0 2px 6px rgba(0, 0, 0, 0.90);
+    0 14px 29px -6px rgba(0, 2, 10, 0.40),
+    0 8px 14px -4px rgba(0, 0, 0, 0.37),
+    0 2px 6px rgba(0, 0, 0, 0.39);
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.18s ease;
 }
 .hud-capsule-btn:hover {
   transform: translateY(-2px);
   background: linear-gradient(135deg, rgba(18, 28, 52, 0.96), rgba(12, 18, 38, 0.96));
   box-shadow:
-    0 22px 48px -6px rgba(0, 2, 12, 0.96),
-    0 10px 22px -4px rgba(0, 0, 0, 0.90),
-    0 0 28px -8px rgba(56, 189, 248, 0.35);
+    0 17px 33px -6px rgba(0, 2, 12, 0.41),
+    0 10px 17px -4px rgba(0, 0, 0, 0.39),
+    0 0 19px -8px rgba(56, 189, 248, 0.24);
 }
 .hud-cap-stat {
   font-family: var(--gb-mono);
@@ -1019,7 +1019,7 @@ body.hud-tray-open .hud-tray {
   color: #bae6fd;
   font-size: 11px;
   font-weight: 700;
-  box-shadow: 0 6px 14px -3px rgba(0, 2, 10, 0.86);
+  box-shadow: 0 6px 11px -3px rgba(0, 2, 10, 0.37);
 }
 body.hud-tray-open .hud-cap-cta {
   background: linear-gradient(135deg, rgba(16, 74, 62, 0.96), rgba(14, 52, 56, 0.96));

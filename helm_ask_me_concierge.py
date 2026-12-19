@@ -252,7 +252,7 @@ def _classify_world_and_run_fractal(question: str) -> Dict[str, Any]:
     low = question.lower()
     if any(k in low for k in ("why", "purpose", "mission", "ethics", "safe", "honest", "trust", "lie", "investor", "value")):
         world, expr = "A", "1:4:7"
-    elif any(k in low for k in ("feel", "user", "experience", "metaphor", "voice", "wakil", "george", "plain", "layman", "story")):
+    elif any(k in low for k in ("feel", "user", "experience", "metaphor", "voice", "isabella", "wakil", "george", "plain", "layman", "story")):
         world, expr = "C", "2:5:8"
     elif any(k in low for k in ("pixel", "screen", "phone", "zoom", "depth", "bike", "pelican", "gear", "button", "motion", "heatmap")):
         world, expr = "D", "1:3:7"
@@ -704,7 +704,7 @@ def _deterministic_grounded_fallback(question: str, current_page: str, wide_orga
             "Running the 5-step whole-app neural storage proof on Glass-Box Pelican! Think of a pop-up workshop: HELM packs all 3 files of the live showcase into unreadable math storage, runs live from it, clears active memory back to 0.0 clutter, and unfolds identically after a cold restart.",
             actions,
         )
-    if any(k in low for k in ("unmute", "wakil", "george", "voiceover", "narrat", "play tour")):
+    if any(k in low for k in ("unmute", "isabella", "wakil", "george", "voiceover", "narrat", "play tour")):
         if current_page != "/glass-box/guide":
             actions.append({"type": "navigate", "path": "/glass-box/guide"})
         actions.append({"type": "guide_play_tour", "voice": True})
@@ -1120,8 +1120,8 @@ def get_ask_me_status() -> Dict[str, Any]:
         "senior_council_seat": DEEPSEEK_MODEL_ID,
         "bedrock_region": BEDROCK_REGION,
         "deepseek_credentials_ready": creds_ready,
-        "voice_id": "wakil_master",
-        "voice_label": "Wakil (104.8 Hz · BF16 VoxCPM2)",
+        "voice_id": "bf_isabella",
+        "voice_label": "Isabella (Calm British Female · Kokoro-82M)",
         "visitor_token": issue_visitor_session_token(),
         "organs_active_count": 9,
         "organs_dormant_count": 0,
