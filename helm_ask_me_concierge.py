@@ -32,6 +32,7 @@ import json
 import logging
 import os
 import re
+import ssl
 import threading
 import time
 import urllib.parse
@@ -540,7 +541,7 @@ def call_bedrock_deepseek_converse(
         req_headers["X-Amz-Security-Token"] = session_token
 
     try:
-        with contextlib.closing(http.client.HTTPSConnection(BEDROCK_HOST, 443, timeout=25.0)) as conn:
+        with contextlib.closing(http.client.HTTPSConnection(BEDROCK_HOST, 443, timeout=25.0, context=ssl.create_default_context())) as conn:
             conn.request("POST", canonical_uri, body=body_bytes, headers=req_headers)
             resp = conn.getresponse()
             raw = resp.read(262144)

@@ -64,7 +64,7 @@ phases:
           python3 -m pip install -q --no-cache-dir -r requirements.txt httpx2==2.18.1 "lantern[scan] @ git+https://github.com/LittleHenderson/Lantern@46af2d0154f4f9dc9a91b17c896bc0f82c5d1f87"
           PYTHONPATH=. lantern behave .
         )
-      - 'cd /tmp/lantern_src && PYTHONPATH=. lantern analyze . --require passed --trace -- python3 -m pytest -q tests/ || true'
+      - 'cd /tmp/lantern_src && PYTHONPATH=. lantern analyze . --fail-on low --require passed --trace -- python3 -m pytest -q tests/'
       - |
         python3 - << 'PYLANTERN'
         import json, pathlib, sys
@@ -138,7 +138,28 @@ phases:
   post_build:
     commands:
       - set -e
-      - 'if [ "${CODEBUILD_BUILD_SUCCEEDING:-0}" != "1" ]; then echo "ABORTING PUSH (BUILD GATE FAILED)"; exit 1; fi'
+      - |
+        if [ "${CODEBUILD_BUILD_SUCCEEDING:-0}" != "1" ]; then
+          python3 - << 'PYDIAG' || true
+        import json, pathlib
+        sp = pathlib.Path("/tmp/lantern_src/.lantern/security.json")
+        if sp.is_file():
+            sec = json.loads(sp.read_text(encoding="utf-8", errors="ignore"))
+            print("POST_BUILD_LANTERN_COUNTS:", json.dumps(sec.get("counts", {})), flush=True)
+            for x in sec.get("findings", []):
+                if x.get("in_test") or x.get("in_tests"):
+                    continue
+                sev = str(x.get("sev") or x.get("severity") or x.get("level") or "").upper()
+                tool = x.get("tool") or x.get("scanner") or ""
+                rule = x.get("rule") or x.get("rule_id") or x.get("code") or ""
+                fpath = x.get("file") or x.get("path") or ""
+                line = x.get("line") or x.get("start_line") or ""
+                msg = str(x.get("message") or x.get("title") or x.get("why") or "").replace("\n", " ")[:180]
+                print(f"LANTERN_OPEN_FINDING [{sev}] ({tool}/{rule}) {fpath}:{line} -> {msg}", flush=True)
+        PYDIAG
+          echo "ABORTING PUSH (BUILD GATE FAILED)"
+          exit 1
+        fi
       - ECR_URI="$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO"
       - echo "=== Gate PASSED 100% -> Authenticating to Amazon ECR and Pushing ==="
       - aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
