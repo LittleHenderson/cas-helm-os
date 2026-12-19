@@ -8058,6 +8058,10 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
     def helm_glass_box_page():
         return FileResponse(STATIC / "helm_glass_box.html", headers={"Cache-Control": "no-store"})
 
+    @app.get("/glass-box/guide")
+    def helm_glass_box_guide_page():
+        return FileResponse(STATIC / "glass_box_guide.html", headers={"Cache-Control": "no-store"})
+
     @app.get("/glass-box/fwsp-recalled/{codec}")
     async def helm_glass_box_fwsp_recalled(codec: str):
         """Serve the live-wired Pelican showcase HTML recalled cold directly out of FWSP v2.1 (gf256_mds) or O4 (gf257_wht)."""

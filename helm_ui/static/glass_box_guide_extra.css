@@ -1,0 +1,58 @@
+/* Additive styles for /glass-box/guide — preserves exact /guide design system from guide.css */
+.term-map{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;line-height:1.45}
+.term-tech{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;border:1px solid #aadeff44;background:#aadeff14;color:#d6f1ff;font-weight:700;letter-spacing:-.01em}
+.term-arrow{color:#9aa7cc;font-weight:700;font-size:12px}
+.term-plain{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;border:1px solid #c0afff44;background:#c0afff18;color:#ede6ff;font-weight:650}
+
+.lede-note{font-size:13px;color:#9ea9c7;margin:14px 0 0;max-width:365px;line-height:1.6}
+.map-line{margin:10px 0 0;padding:8px 11px;border-radius:10px;background:#ffffff07;border:1px solid #abbfff1f;font-size:12.5px;color:#cfd7ee;line-height:1.55}
+.map-line strong{color:#aadeff}
+
+.states.gb-badges div:nth-child(1) i{color:#63e7c6}
+.states.gb-badges div:nth-child(2) i{color:#ffcc82}
+.states.gb-badges div:nth-child(3) i{color:#99cdfd}
+.states.gb-badges div:nth-child(4) i{color:#c0afff}
+
+.glossary-head{margin-top:46px;padding-top:36px;border-top:1px solid var(--stroke)}
+.glossary-head h3{font-size:clamp(21px,2vw,28px);font-weight:650;letter-spacing:-.04em;line-height:1.25}
+.glossary-head p{margin-top:10px;color:var(--secondary);font-size:14.5px;max-width:740px}
+
+.glossary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.gloss-card{padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,#151827,#0f111d);border:1px solid var(--stroke);display:flex;flex-direction:column;gap:8px}
+.gloss-num{font-size:11px;font-variant-numeric:tabular-nums;letter-spacing:.12em;text-transform:uppercase;color:#99b0de;font-weight:700}
+.gloss-tech{font-size:14.5px;font-weight:750;color:#bceaff;letter-spacing:-.02em;line-height:1.35}
+.gloss-plain{font-size:14px;font-weight:680;color:#ffffff;line-height:1.4}
+.gloss-job{font-size:13px;color:var(--secondary);line-height:1.68;margin-top:2px}
+.gloss-jump{align-self:flex-start;margin-top:auto;padding-top:6px;color:#aadcff;font-weight:650;font-size:12.5px}
+.gloss-jump:after{content:" ↗"}
+.gloss-jump:hover{text-decoration:underline}
+
+.plain-story{padding:34px 36px;border-radius:24px;background:linear-gradient(125deg,#181d31,#111524 72%) padding-box,linear-gradient(115deg,#a8e6ff5c,#c0c6ff22 50%,#c0afff5c) border-box;border:1px solid transparent;box-shadow:0 24px 60px #0000004a}
+.plain-story h2{margin-bottom:18px}
+.story-lead{font-size:clamp(16px,1.35vw,19px);line-height:1.72;color:#eef2ff;font-weight:520;max-width:860px;margin-bottom:22px}
+.story-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:24px}
+.story-pillar{padding:18px 20px;border-radius:16px;background:#090c1788;border:1px solid #abbfff24}
+.story-pillar h3{font-size:15.5px;font-weight:720;color:#ffffff;margin-bottom:8px;letter-spacing:-.02em}
+.story-pillar p{font-size:13.8px;color:#c3cbe2;line-height:1.72}
+.story-bottom{padding-top:20px;border-top:1px solid #abbfff24;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px}
+.story-bottom p{font-size:15px;color:#e9edff;line-height:1.7;max-width:740px}
+.story-cta{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;border-radius:14px;background:var(--glow);color:#11142b;font-size:14px;font-weight:750;box-shadow:0 4px 28px #6a86ff28}
+.story-cta:hover{color:#11142b;filter:brightness(1.07);transform:translateY(-1px)}
+.story-cta svg{width:17px}
+
+@media(max-width:1120px){
+ .glossary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .story-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:920px){
+ .lede-note{margin-inline:auto}
+ .glossary-grid,.story-grid{grid-template-columns:1fr}
+ .plain-story{padding:26px 22px}
+}
+@media(max-width:650px){
+ .term-map{gap:5px;font-size:11.5px}
+ .term-tech,.term-plain{padding:2px 8px}
+ .plain-story{padding:22px 18px;border-radius:18px}
+ .story-cta{width:100%;justify-content:center}
+ #timeline{gap:3px}
+}

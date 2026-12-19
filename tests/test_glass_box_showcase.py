@@ -246,3 +246,48 @@ def test_http_endpoints_and_fwsp_recalled_live_serving(monkeypatch):
     r_lc = client.post("/api/glass_box/lifecycle/run", json={"session_state": {"gearStr": "34/18", "speed": 0.9}})
     assert r_lc.status_code == 200
     assert r_lc.json()["both_codecs_5_steps_passed"] is True
+
+
+def test_glass_box_companion_guide_route_and_assets(monkeypatch):
+    """Verify /glass-box/guide serves CSP-hardened companion guide with 0 leaks, 0 innerHTML, and all 15 video/tour assets."""
+    monkeypatch.setenv("HELM_PUBLIC_MODE", "1")
+
+    static_dir = Path(__file__).resolve().parents[1] / "helm_ui" / "static"
+    for fname in ("glass_box_guide.html", "glass_box_guide_extra.css", "glass_box_guide.js"):
+        txt = (static_dir / fname).read_text(encoding="utf-8")
+        assert ".innerHTML" not in txt, f"innerHTML forbidden in {fname}"
+        assert "807562639912" not in txt, f"AWS account ID leaked in {fname}"
+        assert not re.search(r"\bi-[0-9a-f]{8,17}\b", txt), f"EC2 instance ID leaked in {fname}"
+        if fname.endswith(".html"):
+            assert not re.search(r"<script(?![^>]*\bsrc=)", txt, re.I), f"Inline script forbidden in {fname}"
+            assert "https://" not in txt, f"External CDN/URL forbidden in {fname}"
+
+    media_dir = static_dir / "glass_box_guide"
+    expected_assets = [
+        "hero.jpg", "xray.jpg", "fwsp_lab.jpg", "fwsp_lifecycle.jpg",
+        "unity_eye.jpg", "drs_airbag.jpg", "wide_recipe.jpg", "moe_108.jpg",
+        "fractal_40.jpg", "cube_cjt.jpg", "receipts_vault.jpg", "phone_hero.jpg",
+        "pelican-poster.jpg", "pelican-tour.webm", "pelican-tour.mp4",
+    ]
+    for asset in expected_assets:
+        p = media_dir / asset
+        assert p.is_file() and p.stat().st_size > 1000, f"Missing companion media asset: {asset}"
+
+    client = TestClient(create_app())
+    r_guide = client.get("/glass-box/guide")
+    assert r_guide.status_code == 200
+    assert "Content-Security-Policy" in r_guide.headers
+    assert "Glass-Box Pelican Guide" in r_guide.text
+    assert "The whole story" in r_guide.text
+    assert "1:1 Technical Term" in r_guide.text
+    assert "/static/glass_box_guide/pelican-tour.webm" in r_guide.text
+    assert "/static/glass_box_guide/pelican-tour.mp4" in r_guide.text
+
+    r_gb = client.get("/glass-box")
+    assert r_gb.status_code == 200
+    assert 'href="/glass-box/guide"' in r_gb.text
+
+    for asset in ("pelican-poster.jpg", "pelican-tour.webm", "pelican-tour.mp4", "hero.jpg", "phone_hero.jpg"):
+        r_m = client.get(f"/static/glass_box_guide/{asset}")
+        assert r_m.status_code == 200
+        assert len(r_m.content) > 1000

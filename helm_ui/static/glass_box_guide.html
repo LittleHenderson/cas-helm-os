@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080a12">
+  <meta name="description" content="Watch Glass-Box Pelican operated step by step. Every HELM breakthrough explained in plain English mapped 1:1 with its technical name, plus an animated companion walkthrough video.">
+  <title>Glass-Box Pelican Guide · HELM OS</title>
+  <link rel="preload" href="/static/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/guide.css?v=20261213b">
+  <link rel="stylesheet" href="/static/glass_box_guide_extra.css?v=20261219a">
+  <script src="/static/glass_box_guide.js?v=20261219a" defer></script>
+</head>
+<body>
+<a class="skip" href="#topics">Skip to instructions</a>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="mark" x2="1" y2="1"><stop stop-color="#8eedff"/><stop offset="1" stop-color="#c6a4ff"/></linearGradient>
+  <symbol id="helmlogo" viewBox="0 0 32 32"><g stroke="url(#mark)" fill="none" stroke-width="2"><ellipse cx="16" cy="16" rx="15" ry="7.5" transform="rotate(-48 16 16)"/><ellipse cx="16" cy="16" rx="15" ry="7.5" transform="rotate(48 16 16)"/></g><circle cx="16" cy="16" r="2.9" fill="#d5ebff"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="enlarge" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4q0-1 1 0l13 8-13 8q-1 1-1 0z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ </defs>
+</svg>
+
+<header class="site">
+ <div class="bar width">
+  <a class="word" href="/os" aria-label="HELM OS workspace"><svg aria-hidden="true"><use href="#helmlogo"/></svg>HELM <span>OS</span></a>
+  <span class="divider"></span><a class="here" href="#tour">Glass-Box Guide</a>
+  <nav aria-label="On this page">
+   <a href="#tour">Tour</a>
+   <a href="#topics">How it works</a>
+   <a href="#status">1:1 Glossary</a>
+   <a href="#help">Video &amp; Q&amp;A</a>
+   <a href="#plain-english">Plain English</a>
+  </nav>
+  <a class="open" href="/glass-box">Open Glass-Box <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+ </div>
+</header>
+
+<main>
+ <section id="tour" aria-label="Interactive Glass-Box Pelican tour">
+  <canvas aria-hidden="true" id="sky"></canvas>
+  <div class="hero width">
+   <div class="intro">
+    <p class="kicker"><span class="beam"></span> Glass-Box companion guide</p>
+    <h1>Get to know <span>Glass-Box Pelican.</span></h1>
+    <p class="lede">Watch the live showcase operated step by step. See what every button clicks, what each HELM breakthrough is actually doing, and what every technical term means in everyday English.</p>
+    <button class="primary" id="run" type="button"><svg aria-hidden="true"><use href="#play"/></svg><span>Play tour</span></button>
+    <a class="browse" href="#topics">Browse capabilities <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <p class="lede-note">No computer science background required. Every technical label below is paired 1:1 with its plain-English meaning.</p>
+   </div>
+
+   <div class="player" role="region" aria-label="Glass-Box tour player" tabindex="0">
+    <div class="screen">
+     <button id="zoom" type="button" title="Enlarge screenshot" aria-label="Enlarge screenshot">
+      <img id="scene" src="/static/glass_box_guide/hero.jpg" alt="Live Glass-Box Pelican sunset stage with exact bike gear controls and telemetry" fetchpriority="high" width="1400" height="880">
+      <span id="pointer" hidden><svg viewBox="0 0 23 27" aria-hidden="true"><path d="M2 2 20 15l-8 1-4 8Z" fill="#fff" stroke="#252436" stroke-width="1.6"/></svg></span>
+      <span class="zoom-icon"><svg aria-hidden="true"><use href="#enlarge"/></svg></span>
+     </button>
+    </div>
+    <div id="timeline" aria-label="Choose a tour step"></div>
+    <div class="deck">
+     <div class="copy">
+      <div class="step"><span id="index">01 / 12</span><h2 id="headline">Operate the live sunset stage</h2></div>
+      <div class="term-map" id="termMap" aria-label="Technical term and plain-English equivalent">
+       <span class="term-tech" id="term-tech">ExactFraction 2-Bone IK &amp; Prompt Load</span>
+       <span class="term-arrow" aria-hidden="true">↔</span>
+       <span class="term-plain" id="term-plain">Zero-Slip Bike Gears &amp; Speed Control</span>
+      </div>
+      <p id="caption">Drag Pedal Speed, Coastal Wind, Sun Elevation, or Gear (44/16 → 11/4) at the bottom. Every pedal turn uses exact fractions instead of rounded decimals so the pelican’s knees, chain, and wheels stay locked forever.</p>
+     </div>
+     <div class="controls">
+      <button id="back" aria-label="Previous step" type="button"><svg aria-hidden="true"><use href="#prev"/></svg></button>
+      <button id="advance" aria-label="Next step" type="button"><svg aria-hidden="true"><use href="#next"/></svg></button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <noscript><p class="width">Enable JavaScript for the interactive tour. All plain-English instructions and the companion walkthrough video are available below.</p></noscript>
+ </section>
+
+ <section id="topics" class="width section">
+  <div class="section-head">
+   <div><p class="kicker">How to operate it &amp; what every breakthrough does</p><h2>Every button, organ, and job — explained clearly</h2></div>
+   <label class="search"><svg aria-hidden="true"><use href="#search"/></svg><input type="search" id="find" aria-label="Search capabilities or terms" placeholder="Search FWSP, eyes, airbag, math..." autocomplete="off"><kbd>/</kbd></label>
+  </div>
+  <p id="empty" role="status" hidden>No matching capabilities. Try “FWSP”, “eyes”, “airbag”, “108”, “math”, or “phone”. <button type="button" id="reset">Clear search</button></p>
+
+  <div class="topics">
+   <article id="stage-card">
+    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M2 12h3m14 0h3M4.9 19.1 7 17m10-10 2.1-2.1"/></svg>Live stage &amp; exact gears</h3>
+    <details open><summary>Control the pelican, sunset, and gear ratio</summary>
+     <p class="map-line"><strong>Technical:</strong> ExactFraction 2-Bone IK · <strong>Plain English:</strong> Zero-slip bike &amp; leg math.</p>
+     <p><b>How to operate:</b> Stay in <b>Artist · Sunset</b> and drag <b>Pedal Speed</b>, <b>Coastal Wind</b>, <b>Sun Elev</b>, or switch <b>Atmosphere</b>, <b>Camera Angle</b>, and <b>Gear (Exact)</b> (for example <b>44 / 16</b> reduces to exact <b>11/4</b>).</p>
+     <p><b>Its job:</b> Ordinary computer animations round decimals and drift out of sync over time. Exact whole-number fractions keep the pelican’s hips, knees, ankles, pedals, and wheels mechanically locked down to the exact turn.</p>
+     <button data-go="0">Watch step 01 in tour</button>
+    </details>
+    <details><summary>Compare 0-character surgery vs. prompt walls</summary>
+     <p class="map-line"><strong>Technical:</strong> Prompt Load (Track 0–4 Selector) · <strong>Plain English:</strong> Rulebook clutter comparison.</p>
+     <p><b>How to operate:</b> Open the <b>Prompt Load</b> dropdown in the bottom control dock and switch between <b>0 chars (Track 3 QSS)</b>, <b>2,349 chars (Track 2)</b>, and <b>8,694 chars (Track 1)</b>.</p>
+     <p><b>Its job:</b> Most AI teams try to fix mistakes by stuffing huge rulebooks into the prompt, which confuses smaller models. Watch the telemetry box show how <b>0-character targeted neural upgrades</b> beat heavy prompt walls in real AWS exams.</p>
+     <button data-go="10">Watch step 11 in tour</button>
+    </details>
+    <details><summary>Open the 36-layer Mechanic X-Ray view</summary>
+     <p class="map-line"><strong>Technical:</strong> 36-Layer Mechanic X-Ray &amp; Disallow Shield · <strong>Plain English:</strong> Glass-box circuit-breaker map.</p>
+     <p><b>How to operate:</b> Select <b>Mechanic · X-Ray</b> in the top bar (or click any layer bar inside <b>Tab 3. X-Ray &amp; DRS</b>).</p>
+     <p><b>Its job:</b> Turns a secret “black-box” AI into a see-through glass box. Green layers (<b>L0–L21</b>) permanently lock <b>70,823</b> safety, honesty, and memory wires so upgrades never touch them. Gold layers (<b>L22–L35</b>) are the late decision zone where exact problem switches live.</p>
+     <button data-go="1">Watch step 02 in tour</button>
+    </details>
+   </article>
+
+   <article id="fwsp-card">
+    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5ZM3 13l9 5 9-5M3 18l9 5 9-5"/></svg>FWSP neural storage &amp; collapse</h3>
+    <details><summary>Fold settings into math and heal erased rows</summary>
+     <p class="map-line"><strong>Technical:</strong> FWSP v2.1 (gf256_mds) · <strong>Plain English:</strong> Self-healing neural math filing cabinet.</p>
+     <p><b>How to operate:</b> Select <b>FWSP Pack/Recall</b> (or <b>Organ Workbench (9) → 1. FWSP Lab</b>) and click <b>Pack → Erase 2 → Recall</b>.</p>
+     <p><b>Its job:</b> Packs your live demo settings into neural weight math so zero readable text sits exposed, deliberately deletes <b>2 rows</b> to simulate damage, mathematically rebuilds the missing rows, and restores the exact bytes (<b>0-byte diff</b>) in under a millisecond with a clickable <b>neural://</b> address.</p>
+     <button data-go="2">Watch step 03 in tour</button>
+    </details>
+    <details><summary>Run the full 5-step whole-app collapse &amp; recall</summary>
+     <p class="map-line"><strong>Technical:</strong> Dual-Codec FWSP App Lifecycle (MDS + O4) · <strong>Plain English:</strong> Store this whole live app in neural banks, unload to zero, and pull it back cold.</p>
+     <p><b>How to operate:</b> Inside <b>Tab 1. FWSP Lab</b>, scroll to <b>Full-App 5-Step FWSP Lifecycle</b> and click <b>Run 5-Step Dual-Codec Proof</b>. Then click <b>Open From MDS ↗</b> or <b>Open From O4 ↗</b>, or test <b>4A. Save State</b>, <b>4B. Collapse Bank</b>, and <b>5. Cold Re-Open State</b> individually.</p>
+     <p><b>Its job:</b> Proves HELM can store all <b>3 files</b> of this live showcase (<b>116,848 bytes</b> of HTML, CSS, and JS) inside both portable cartridges (<b>MDS</b>) and direct orthogonal weight banks (<b>O4</b>), serve the app directly out of storage while still wired to all 9 live organs, wipe active memory cleanly to <b>0.0 residue</b> (<b>absent_after_rollback: true</b>), and bring your exact session back cold later.</p>
+     <button data-go="3">Watch step 04 in tour</button>
+    </details>
+    <details><summary>Inspect clickable neural:// addresses</summary>
+     <p class="map-line"><strong>Technical:</strong> Neural URI Filing Coordinates · <strong>Plain English:</strong> Exact street address inside the neural bank.</p>
+     <p><b>How to operate:</b> Click any green <b>neural://...</b> pill inside <b>Tab 1. FWSP Lab</b> or <b>Tab 5. 108 MoE</b>.</p>
+     <p><b>Its job:</b> Instead of asking you to take an AI’s word that something was saved, HELM hands you the exact storage address, exact byte size, and SHA-256 fingerprint so any person or auditor can open and inspect the stored entry directly.</p>
+     <button data-go="2">Watch step 03 in tour</button>
+    </details>
+   </article>
+
+   <article id="vision-card">
+    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Unity Eye v3 &amp; DRS airbag</h3>
+    <details><summary>Let HELM inspect real browser pixels</summary>
+     <p class="map-line"><strong>Technical:</strong> Unity Eye v3 (d1–d4 Multi-Scale Vision) · <strong>Plain English:</strong> 4-zoom real screenshot eyes.</p>
+     <p><b>How to operate:</b> Select <b>Unity Eye v3</b> in the top bar (or <b>Tab 2 → Capture &amp; Inspect Live Canvas</b>).</p>
+     <p><b>Its job:</b> Ordinary coding AIs are blind — they say “I fixed your page!” even when the screen is blank or clipped. Unity Eye snaps <b>2 real frames 250 ms apart</b> and checks <b>11 real crops</b>: whole scene (<b>d1</b>), 4 corners (<b>d2</b>), 4 edges for cut-off buttons (<b>d3</b>), and frame-to-frame motion energy (<b>d4</b>), returning <b>PASS_ALIVE_CONCERT</b> in about 10 milliseconds.</p>
+     <button data-go="4">Watch step 05 in tour</button>
+    </details>
+    <details><summary>Trigger the 7-lock self-repair airbag</summary>
+     <p class="map-line"><strong>Technical:</strong> DRS (Differential Replication Surgery) + 7 Locks · <strong>Plain English:</strong> Fail-closed self-repair safety guard.</p>
+     <p><b>How to operate:</b> Select <b>DRS Airbag</b> in the top bar (or <b>Tab 3. X-Ray &amp; DRS</b>) and pick any of the <b>8 scenarios</b> (Cases #1–#8).</p>
+     <p><b>Its job:</b> When HELM discovers a recurring mistake, DRS finds the exact few unprotected problem switches in an isolated temporary cloud sandbox, verifies they are truly causal (<b>lab34</b>), applies a tiny reversible patch, and runs <b>7 automatic veto locks</b>. Cases #1–#7 prove dangerous edits get stopped cold; <b>Case #8</b> proves a clean repair gets staged for human approval while the live 24/7 brain stays <b>100% untouched</b>.</p>
+     <button data-go="5">Watch step 06 in tour</button>
+    </details>
+    <details><summary>Understand lab34 causal circuit proof</summary>
+     <p class="map-line"><strong>Technical:</strong> lab34 Causal Light-Switch Probe · <strong>Plain English:</strong> Flipping the exact wire to prove cause.</p>
+     <p><b>How to operate:</b> In <b>Tab 3. X-Ray &amp; DRS</b>, click layers <b>L22–L35</b> to see why late decision layers are isolated from early safety layers.</p>
+     <p><b>Its job:</b> Before editing a single weight, HELM tests whether flipping just <b>32 unprotected switches</b> actually fixes the bug without harming good cases. Verified AWS tests measured a <b>29.0× stronger</b> effect than random neuron groups with <b>0 out of 70,823</b> protected wires touched.</p>
+     <button data-go="1">Watch step 02 in tour</button>
+    </details>
+   </article>
+
+   <article id="reason-card">
+    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16M18 10l2 2-2 2"/></svg>Exact math, 108 experts &amp; radar</h3>
+    <details><summary>Catch impossible unit conversions cleanly</summary>
+     <p class="map-line"><strong>Technical:</strong> WideRecipeBook Exact-Fraction Co-Processor · <strong>Plain English:</strong> Exact calculator that refuses to guess.</p>
+     <p><b>How to operate:</b> Open <b>Tab 4. WideRecipe</b>, click preset <b>Density Refusal (mL+g)</b>, then click <b>Run Exact Check</b> (or test <b>Gear Exact Ratio</b> and <b>Unit Scaling</b>).</p>
+     <p><b>Its job:</b> Most chatbots happily add <b>250 mL</b> of liquid to <b>100 g</b> of powder by making up a bogus number. WideRecipeBook keeps exact rational fractions when units match and explicitly refuses to guess when a physical density is missing.</p>
+     <button data-go="6">Watch step 07 in tour</button>
+    </details>
+    <details><summary>Route a prompt to 1 of 108 specialists</summary>
+     <p class="map-line"><strong>Technical:</strong> 108-Specialist Nested MoE (k=1) · <strong>Plain English:</strong> 108 on-call experts (only 1 wakes up).</p>
+     <p><b>How to operate:</b> Open <b>Tab 5. 108 MoE</b>, type any everyday task (or pick a preset), and click <b>Route k=1</b>. Click the returned <b>neural://nested_moe/...</b> pill to inspect its slot details.</p>
+     <p><b>Its job:</b> Instead of cramming 108 jobs into one bloated giant prompt, HELM keeps <b>108 small specialists</b> organized in an addressable bank and activates just <b>k=1</b> (the single best expert) in under a millisecond.</p>
+     <button data-go="7">Watch step 08 in tour</button>
+    </details>
+    <details><summary>Measure blind spots across 4 worlds</summary>
+     <p class="map-line"><strong>Technical:</strong> 40-Element Noetic Fractal &amp; Lacunarity · <strong>Plain English:</strong> 4-world blind-spot radar.</p>
+     <p><b>How to operate:</b> Open <b>Tab 6. 40-Elem Fractal</b> and click <b>Evaluate 40 Elements</b> to plot the 4-world radar and coverage numbers.</p>
+     <p><b>Its job:</b> Checks whether a plan covers all 4 dimensions of a real problem — <b>Physical (D)</b>, <b>Emotional/Human (C)</b>, <b>Mental/Logic (B)</b>, and <b>Purpose (A)</b> — and computes <b>Lacunarity</b> (exact fraction of missing gaps, such as <b>5/7</b>) so blind spots are visible instead of hidden.</p>
+     <button data-go="8">Watch step 09 in tour</button>
+    </details>
+   </article>
+
+   <article id="memory-card">
+    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M12 12l8-4.5M12 12v9M12 12 4 7.5"/></svg>CubeOsc memory &amp; CJT guard</h3>
+    <details><summary>Find shared parts across facts</summary>
+     <p class="map-line"><strong>Technical:</strong> Async CTT CubeOsc (3-Round Oscillator) · <strong>Plain English:</strong> Fact-link memory graph.</p>
+     <p><b>How to operate:</b> Open <b>Tab 7. CubeOsc</b> and click <b>Find Common Parts</b> or <b>List Parts</b> to query live structured relationships.</p>
+     <p><b>Its job:</b> Stores verified facts as connected parts (for example discovering <b>“drivetrain”</b> links the pelican bicycle and the exact-ratio stage) in the background with <b>zero writes on casual small talk</b> so memory never fills up with junk.</p>
+     <button data-go="9">Watch step 10 in tour</button>
+    </details>
+    <details><summary>Stop hallucinations before you see them</summary>
+     <p class="map-line"><strong>Technical:</strong> CJT 3-Flag Guard &amp; CreativityDial · <strong>Plain English:</strong> Pre-delivery lie detector &amp; focus knob.</p>
+     <p><b>How to operate:</b> Open <b>Tab 8. CJT &amp; Dial</b> and run a sample claim check to see how the 3-flag guard flags unverified claims, fake completions, or runaway loops before a reply is shown.</p>
+     <p><b>Its job:</b> Checks answers <i>before</i> delivery and tightens <b>CreativityDial</b> automatically whenever stress rises — keeping Law 2 (strict factual grounding) locked at <b>1/1</b>.</p>
+     <button data-go="9">Watch step 10 in tour</button>
+    </details>
+   </article>
+
+   <article id="proof-card">
+    <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Receipts vault, provenance &amp; phone</h3>
+    <details><summary>Read the unrounded AWS scientific receipts</summary>
+     <p class="map-line"><strong>Technical:</strong> Tracks 0–4, Option 2A &amp; Option 2B Vault · <strong>Plain English:</strong> Open lab notebook (passes + failures).</p>
+     <p><b>How to operate:</b> Open <b>Tab 9. Receipts Vault</b> to inspect the exact unrounded AWS offline exam charts and specialist results.</p>
+     <p><b>Its job:</b> Shows real proof instead of marketing hype: <b>Track 3</b> zero-prompt Quiet-Slot Surgery scored <b>113/184</b> vs. <b>94/184</b> and <b>76/184</b> for prompt walls; <b>Option 1</b> climbed to <b>143/184</b>; <b>Option 2A</b> proved <b>6/6</b> cross-model <b>4B &amp; 8B</b> cartridge portability; and honest failures remain openly visible.</p>
+     <button data-go="10">Watch step 11 in tour</button>
+    </details>
+    <details><summary>Tell “Solo HELM” apart from “OS Engineers”</summary>
+     <p class="map-line"><strong>Technical:</strong> Live Provenance Badges · <strong>Plain English:</strong> Who actually built this?</p>
+     <p><b>How to operate:</b> Look at the pill next to the page title (<b>OS Engineers · Harness</b>) and inside <b>Tab 9. Receipts Vault</b> (<b>Solo HELM · Autonomous BF16 8B</b>).</p>
+     <p><b>Its job:</b> Prevents confusion or credit-stealing. The showcase wrapper you click on was engineered by the OS Engineers team; the autonomous exam builds and offline skills inside the Receipts Vault were generated by <b>Solo HELM 8B</b> with zero internet and zero human edits.</p>
+     <button data-go="10">Watch step 11 in tour</button>
+    </details>
+    <details><summary>Operate Glass-Box cleanly on a phone</summary>
+     <p class="map-line"><strong>Technical:</strong> 390px Responsive Mobile Layout · <strong>Plain English:</strong> Zero-overflow pocket view.</p>
+     <p><b>How to operate:</b> Open <b>/glass-box</b> on any phone. The sunset pelican stays cleanly visible above a slim 45-pixel telemetry bar. Tap <b>Controls ▴</b> to open sliders or <b>Organ Workbench (9)</b> to open any organ drawer.</p>
+     <p><b>Its job:</b> Guarantees every control works with zero cut-off buttons and zero sideways scrolling even on narrow phones.</p>
+     <button data-go="11">Watch step 12 in tour</button>
+    </details>
+   </article>
+  </div>
+ </section>
+
+ <section id="status" class="width section">
+  <p class="kicker">Honesty badges &amp; 1:1 translation</p>
+  <h2>What every badge and technical term means</h2>
+  <p class="introline">Glass-Box Pelican never fakes a live GPU reading. Every badge tells you honestly where the data on screen is coming from.</p>
+
+  <dl class="states gb-badges">
+   <div><dt><i></i>LIVE · Real Python Organs</dt><dd>Running live right now on the server when you click — real FWSP math encoding/erasure/healing, real 5-step app pack/collapse/re-open, real Unity Eye pixel scoring, real WideRecipeBook fractions, real 108 MoE routing, real 40-element radar, and real CubeOsc/CJT checks.</dd></div>
+   <div><dt><i></i>VERIFIED RECEIPT · Pinned AWS BF16</dt><dd>Exact unrounded test results recorded from isolated full-precision AWS graphics runs (Tracks 0–4, lab34 29.0× proof, Option 2A 6/6 portability, Case #8 specialist), shown transparently alongside any failures.</dd></div>
+   <div><dt><i></i>GPU Sentinel · STANDBY</dt><dd>Honest notice that the public web demo does <b>not</b> edit or stress your permanent 24/7 GPU. Clicking demo buttons can never mutate production neural weights.</dd></div>
+   <div><dt><i></i>OS Engineers vs. Solo HELM</dt><dd>Separates the interactive showcase frame built by engineers (<b>OS Engineers · Harness</b>) from work produced autonomously offline by the 8B AI itself (<b>Solo HELM</b>).</dd></div>
+  </dl>
+
+  <div class="glossary-head">
+   <h3>1:1 Technical Term ↔ Plain-English Master Map</h3>
+   <p>Match any technical label you see inside Glass-Box Pelican directly to its plain-English meaning and its exact job.</p>
+  </div>
+
+  <div class="glossary-grid">
+   <div class="gloss-card">
+    <span class="gloss-num">01 · Storage Codec</span>
+    <span class="gloss-tech">FWSP v2.1 (gf256_mds)</span>
+    <span class="gloss-plain">Portable Self-Healing Neural Cartridge</span>
+    <p class="gloss-job">Packs apps or files into compact neural math that repairs missing chunks automatically and works identically across both 4B and 8B models offline.</p>
+    <button class="gloss-jump" type="button" data-go="2">See in tour</button>
+   </div>
+   <div class="gloss-card">
+    <span class="gloss-num">02 · Direct Bank</span>
+    <span class="gloss-tech">FWSP O4 (gf257_wht)</span>
+    <span class="gloss-plain">Direct Neural Weight Vault</span>
+    <p class="gloss-job">Stores exact files inside an orthogonal neural weight bank (0.0 drift to the base brain) and deletes cleanly back to 0.0 residue on collapse.</p>
+    <button class="gloss-jump" type="button" data-go="3">See in tour</button>
+   </div>
+   <div class="gloss-card">
+    <span class="gloss-num">03 · App Lifecycle</span>
+    <span class="gloss-tech">5-Step Pack → Collapse → Re-Open</span>
+    <span class="gloss-plain">Put App Into Brain, Clear to Zero, Pull Back</span>
+    <p class="gloss-job">Proves a real live interactive app can live inside FWSP storage, run connected to all organs, save your state, unload to zero, and reopen bit-exact.</p>
+    <button class="gloss-jump" type="button" data-go="3">See in tour</button>
+   </div>
+   <div class="gloss-card">
+    <span class="gloss-num">04 · Precision Upgrade</span>
+    <span class="gloss-tech">Quiet-Slot Surgery (QSS)</span>
+    <span class="gloss-plain">Micro-Surgery on Tiny Spare Brain Slots</span>
+    <p class="gloss-job">Upgrades a specific skill inside under 0.25% of late decision layers (L22–L35) using zero prompt rules and zero forgetting of existing knowledge.</p>
+    <button class="gloss-jump" type="button" data-go="10">See in tour</button>
+   </div>
+   <div class="gloss-card">
+    <span class="gloss-num">05 · Safety Lock</span>
+    <span class="gloss-tech">70,823 Disallow Shield</span>
+    <span class="gloss-plain">Do-Not-Touch Safety &amp; Honesty Fence</span>
+    <p class="gloss-job">70,823 sealed coordinates protecting moral safety, anti-bluff honesty, and core memory. Every surgery must prove 0 out of 70,823 overlap.</p>
+    <button class="gloss-jump" type="button" data-go="1">See in tour</button>
+   </div>
+   <div class="gloss-card">
+    <span class="gloss-num">06 · Real Vision</span>
+    <span class="gloss-tech">Unity Eye v3 (d1–d4)</span>
+    <span class="gloss-plain">4-Zoom Real Pixel Eyes</span>
+    <p class="gloss-job">Checks full frame, 4 quadrants, 4 edges, and motion across real screenshots so HELM can never claim a broken or frozen UI worked.</p>
+    <button class="gloss-jump" type="button" data-go="4">See in tour</button>
+   </div>
+   <div class="gloss-card">
+    <span class="gloss-num">07 · Causal Diagnostics</span>
+    <span class="gloss-tech">lab34 Causal Neuron Probe</span>
+    <span class="gloss-plain">Exact Circuit-Breaker Finder</span>
+    <p class="gloss-job">Pinpoints the exact few unprotected switches causing a mistake (proven 29.0× stronger than random groups) before any edit is ever allowed.</p>
+    <button class="gloss-jump" type="button" data-go="1">See in tour</button>
+   </div>
+   <div class="gloss-card">
+    <span class="gloss-num">08 · Automated Guard</span>
+    <span class="gloss-tech">DRS 7-Lock Safety Airbag</span>
+    <span class="gloss-plain">Fail-Closed Self-Repair Safety Gate</span>
+    <p class="gloss-job">Blocks live GPU edits, CPU downgrades, shield violations, or any lost test check automatically — staging only fully verified repairs for owner review.</p>
+    <button class="gloss-jump" type="button" data-go="5">See in tour</button>
+   </div>
+   <div class="gloss-card">
+    <span class="gloss-num">09 · Honest Math</span>
+    <span class="gloss-tech">WideRecipeBook Exact Fractions</span>
+    <span class="gloss-plain">Zero-Rounding Calculator That Won’t Guess</span>
+    <p class="gloss-job">Performs exact whole-number ratio math and refuses impossible conversions (like adding milliliters to grams without density) instead of hallucinating.</p>
+    <button class="gloss-jump" type="button" data-go="6">See in tour</button>
+   </div>
+   <div class="gloss-card">
+    <span class="gloss-num">10 · Expert Routing</span>
+    <span class="gloss-tech">108-Specialist MoE (k=1) &amp; neural://</span>
+    <span class="gloss-plain">108 On-Call Experts + Clickable Filing Address</span>
+    <p class="gloss-job">Picks the 1 best specialist out of 108 in under 1 millisecond and gives you its exact clickable neural:// coordinate to inspect directly.</p>
+    <button class="gloss-jump" type="button" data-go="7">See in tour</button>
+   </div>
+   <div class="gloss-card">
+    <span class="gloss-num">11 · Reasoning Audit</span>
+    <span class="gloss-tech">40-Element Noetic Fractal &amp; Lacunarity</span>
+    <span class="gloss-plain">4-World Blind-Spot Radar</span>
+    <p class="gloss-job">Scores a plan across 40 structured angles (Physical, Emotional, Mental, Purpose) and flags missing gaps (Lacunarity) before acting.</p>
+    <button class="gloss-jump" type="button" data-go="8">See in tour</button>
+   </div>
+   <div class="gloss-card">
+    <span class="gloss-num">12 · Memory &amp; Honesty</span>
+    <span class="gloss-tech">CubeOsc &amp; CJT 3-Flag Guard</span>
+    <span class="gloss-plain">Fact-Link Memory &amp; Pre-Delivery Lie Detector</span>
+    <p class="gloss-job">Links shared parts across verified facts (ignoring small talk) and inspects every answer before delivery to block bluffing or fake results.</p>
+    <button class="gloss-jump" type="button" data-go="9">See in tour</button>
+   </div>
+  </div>
+ </section>
+
+ <section id="help" class="width section support">
+  <div>
+   <p class="kicker">Video walkthrough &amp; zero-confusion Q&amp;A</p>
+   <h2>Common questions answered plainly</h2>
+   <details open><summary>Is this demo really working, or is it pre-recorded?</summary>
+    <p>Every button inside the 9 tabs of <b>Organ Workbench</b> executes real Python organ code live when you click it — packing and healing real bytes, inspecting real captured pixels from the moving Pelican canvas, computing exact fractions, and routing across 108 specialists. Static historical AWS exam charts are clearly badged <b>VERIFIED RECEIPT</b> so you always know which numbers ran live this second and which came from audited cloud trials.</p>
+   </details>
+   <details><summary>What is the difference between a Cartridge and a Specialist?</summary>
+    <p><b>A cartridge brings back the exact thing you made</b> (like this Pelican showcase or a whole video game, down to the last byte, across different model sizes). <b>A specialist helps your local AI do a skill again on something brand new it has never seen before</b> (like fixing a fresh schedule or adding save-and-resume to an unfamiliar game offline).</p>
+   </details>
+   <details><summary>What is the difference between FWSP MDS and FWSP O4?</summary>
+    <p><b>FWSP v2.1 (MDS)</b> is a portable, self-healing cartridge — you can carry it across models (4B or 8B) and even delete rows without losing a single byte. <b>FWSP O4</b> folds the exact same file directly into an orthogonal neural weight bank inside the model and collapses cleanly back to <b>0.0 residue</b> when unloaded.</p>
+   </details>
+   <details><summary>Does clicking “DRS Airbag” change the live 24/7 AI?</summary>
+    <p><b>Never.</b> One of the 7 hard-coded safety locks forbids editing the live production GPU from any demo button. Real self-repair runs only on a disposable isolated cloud machine, must pass every safety, honesty, memory, and regression check, and waits for human approval before anything ever promotes.</p>
+   </details>
+   <details><summary>Why use a pelican riding a bicycle as the centerpiece?</summary>
+    <p>“Draw a pelican riding a bicycle” became one of the AI industry’s favorite tests because ordinary AIs struggle to keep the bird’s legs, pedals, frame, and motion physically consistent. Here, it serves as a live, joyful stage where anyone can see exact math, real pixel eyes, neural storage, and brain X-ray layers working together in plain sight.</p>
+   </details>
+   <details><summary>Why does HELM avoid huge prompt rulebooks?</summary>
+    <p>Piling thousands of characters of rules into a prompt is like taping 50 sticky notes onto a pilot’s windshield — our own controlled 920-check AWS exam (Tab 9) proved heavy prompt walls dragged scores down from <b>112/184</b> to <b>94/184</b> and <b>76/184</b>, while zero-prompt targeted surgery inside tiny late decision slots climbed to <b>113/184</b> and <b>143/184</b>.</p>
+   </details>
+  </div>
+
+  <figure id="movie">
+   <video controls playsinline muted preload="metadata" poster="/static/glass_box_guide/pelican-poster.jpg" width="1400" height="788" aria-label="45-second silent animated companion walkthrough of Glass-Box Pelican showing all 12 screens, cursor movements, and plain-English captions">
+    <source src="/static/glass_box_guide/pelican-tour.webm" type="video/webm">
+    <source src="/static/glass_box_guide/pelican-tour.mp4" type="video/mp4">
+   </video>
+   <figcaption><span><b>Glass-Box Pelican</b> · 45-second silent animated walkthrough</span><a href="/static/glass_box_guide/pelican-tour.mp4" download>Download MP4 <span aria-hidden="true">↓</span></a></figcaption>
+  </figure>
+ </section>
+
+ <section id="plain-english" class="width section">
+  <div class="plain-story">
+   <p class="kicker"><span class="beam"></span> The whole story · zero technical jargon</p>
+   <h2>What you just saw — in plain everyday English</h2>
+   <p class="story-lead">Most AI today works like a sealed black box: you type a wish, it guesses an answer, it cannot truly see if what it built is broken, it forgets what you taught it tomorrow, and nobody can look inside to see which part made a mistake. <b>HELM turns that sealed black box into a see-through glass box.</b></p>
+
+   <div class="story-grid">
+    <div class="story-pillar">
+     <h3>1. It checks its own work with real eyes and honest math</h3>
+     <p>Instead of bluffing “Done!” when a screen is blank or guessing fake numbers when units do not match, HELM snaps real screenshots to verify pixels actually moved, uses exact math instead of sloppy rounding, scans its plan for blind spots, and runs a lie-detector check before an answer ever reaches you.</p>
+    </div>
+    <div class="story-pillar">
+     <h3>2. It stores whole apps and skills inside addressable memory</h3>
+     <p>HELM can fold an entire live app — or 108 on-call specialist skills — into compact self-healing math storage with exact clickable addresses. You can pull an app out in milliseconds, use it live, pack it back away leaving zero clutter behind, and reopen it cleanly later even on a different brain size.</p>
+    </div>
+    <div class="story-pillar">
+     <h3>3. It can pinpoint and fix weak spots without breaking what works</h3>
+     <p>When HELM finds a mistake, it maps its brain like a breaker panel, locks all 70,823 safety and honesty switches behind a permanent fence, tests the exact few switches behind the mistake, and trains a tiny reversible upgrade in a safe test room — automatically blocking any change that hurts a single existing ability.</p>
+    </div>
+   </div>
+
+   <div class="story-bottom">
+    <p><b>Bottom line:</b> Glass-Box Pelican is not just a cute bird riding a sunset bike — it is a live, touchable dashboard proving an AI can <b>see its own screen, tell the truth when facts are missing, pack and reopen whole live apps from neural storage, and upgrade itself safely without ever becoming a mystery box.</b></p>
+    <a class="story-cta" href="/glass-box">Try Glass-Box Pelican live <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+   </div>
+  </div>
+ </section>
+</main>
+
+<footer class="width">
+ <p>HELM OS Glass-Box Companion Guide · Every screen captured live from helm.caslabai.com/glass-box.</p>
+ <a href="/glass-box">Open Glass-Box</a>
+ <a href="/guide">Workspace guide</a>
+ <a href="/os">HELM OS</a>
+ <a href="/spec">Spec sheet</a>
+ <a href="#tour">Back to top ↑</a>
+</footer>
+
+<dialog id="enlarged" aria-label="Screenshot viewer">
+ <div>
+  <h2 id="large-title"></h2>
+  <button id="dismiss" type="button" aria-label="Close screenshot"><svg aria-hidden="true"><use href="#close"/></svg></button>
+ </div>
+ <img id="large" alt="">
+ <p id="large-caption"></p>
+</dialog>
+</body>
+</html>
