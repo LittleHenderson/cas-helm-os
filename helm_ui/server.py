@@ -8298,17 +8298,14 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         import helm_ask_me_concierge as _AMC
         return JSONResponse(_AMC.get_ask_me_status(), headers={"Cache-Control": "no-store"})
 
-    @app.post("/api/ask_me_about_me")
+    @app.post("/api/ask_me_about_me", dependencies=[Depends(_require_sandbox_session)])
     async def api_ask_me_about_me(request: Request):
         """HELM-ized DeepSeek V3.2 Senior Council concierge governed by MetaValve, WideRecipeBook & CJT Guard."""
         import asyncio
         import helm_ask_me_concierge as _AMC
-        try:
-            body = await request.json()
-        except Exception:
-            return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400)
-        if not isinstance(body, dict):
-            return JSONResponse({"ok": False, "error": "JSON object required."}, status_code=400)
+        body = await _json_object(request)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Expected JSON object."}, status_code=422)
         q = str(body.get("question") or "").strip()[:1200]
         cur_page = str(body.get("current_page") or "/glass-box/guide").strip()[:64]
         hist = body.get("history") if isinstance(body.get("history"), list) else []

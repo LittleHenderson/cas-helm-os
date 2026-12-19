@@ -374,13 +374,23 @@
       }
     }
 
-    if (navTarget) {
+    const SAFE_ROUTES = Object.freeze({
+      '/os': '/os',
+      '/app': '/app',
+      '/glass-box': '/glass-box',
+      '/glass-box/guide': '/glass-box/guide',
+      '/guide': '/guide',
+      '/spec': '/spec',
+      '/milestones': '/milestones'
+    });
+    if (navTarget && Object.prototype.hasOwnProperty.call(SAFE_ROUTES, navTarget)) {
+      const safeDest = SAFE_ROUTES[navTarget];
       try {
         if (deferred.length) sessionStorage.setItem(PENDING_KEY, JSON.stringify(deferred));
         sessionStorage.setItem(OPEN_KEY, '1');
       } catch (_) {}
-      executed.push('Navigating to ' + navTarget);
-      setTimeout(() => { location.assign(navTarget); }, 450);
+      executed.push('Navigating to ' + safeDest);
+      setTimeout(() => { location.assign(safeDest); }, 450);
     }
     return executed;
   }

@@ -23,11 +23,13 @@ ZERO DORMANT ORGANS — ALL 9 REAL NATIVE HELM ORGANS EXECUTE LIVE ON EVERY TURN
 """
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import hashlib
 import hmac
 import http.client
 import json
+import logging
 import os
 import re
 import threading
@@ -39,13 +41,15 @@ import helm_fwsp_neural_os as FWSP
 import helm_glass_box_showcase as GBS
 import tks_meta_valve_controller as MVC
 
+_LOG = logging.getLogger(__name__)
+
 BEDROCK_REGION = "us-west-2"
 BEDROCK_HOST = "bedrock-runtime.us-west-2.amazonaws.com"
 DEEPSEEK_MODEL_ID = "deepseek.v3.2"
 ECS_CRED_HOST = ".".join(("169", "254", "170", "2"))
 
 _CRED_LOCK = threading.Lock()
-_CRED_CACHE: Dict[str, Any] = {"access_key": "", "secret_key": "", "token": "", "expires_ts": 0.0}
+_CRED_CACHE: Dict[str, Any] = {"ak": None, "sk": None, "st": None, "expires_ts": 0.0}
 
 _VALVE_LOCK = threading.Lock()
 _VALVE_SINGLETON: Optional[Any] = None
@@ -202,7 +206,8 @@ def _recall_self_knowledge_from_fwsp() -> Tuple[str, Dict[str, Any]]:
     got_sha = hashlib.sha256(recalled_bytes).hexdigest()
     expected_bytes = HELM_SELF_KNOWLEDGE.encode("utf-8")
     byte_diff = 0 if recalled_bytes == expected_bytes else abs(len(recalled_bytes) - len(expected_bytes)) + 1
-    assert got_sha == expected_sha and byte_diff == 0, "FWSP O4 self-knowledge recall drift!"
+    if got_sha != expected_sha or byte_diff != 0:
+        raise RuntimeError("FWSP O4 self-knowledge recall drift detected")
     return recalled_bytes.decode("utf-8"), {
         "organ": "FWSP O4 (gf257_wht) Neural Self-Knowledge Bank",
         "status": "ACTIVE_RECALLED",
@@ -402,45 +407,38 @@ def _get_aws_credentials() -> Optional[Tuple[str, str, str]]:
     """Fetch temporary App Runner IAM role credentials (or explicit env creds) via stdlib only."""
     now = time.time()
     with _CRED_LOCK:
-        if _CRED_CACHE["access_key"] and _CRED_CACHE["expires_ts"] > now + 180.0:
+        if _CRED_CACHE["ak"] and _CRED_CACHE["sk"] and _CRED_CACHE["expires_ts"] > now + 180.0:
             return (
-                str(_CRED_CACHE["access_key"]),
-                str(_CRED_CACHE["secret_key"]),
-                str(_CRED_CACHE["token"]),
+                str(_CRED_CACHE["ak"]),
+                str(_CRED_CACHE["sk"]),
+                str(_CRED_CACHE["st"] or ""),
             )
 
     rel_uri = os.environ.get("AWS_CONTAINER_CREDENTIALS_RELATIVE_URI", "").strip()
-    if rel_uri.startswith("/"):
-        conn: Optional[http.client.HTTPConnection] = None
+    if re.fullmatch(r"/[A-Za-z0-9._/%-]{1,256}", rel_uri):
         try:
-            conn = http.client.HTTPConnection(ECS_CRED_HOST, 80, timeout=3.0)
-            conn.request("GET", rel_uri)
-            resp = conn.getresponse()
-            if resp.status == 200:
-                data = json.loads(resp.read().decode("utf-8"))
-                ak = str(data.get("AccessKeyId") or "").strip()
-                sk = str(data.get("SecretAccessKey") or "").strip()
-                tk = str(data.get("Token") or "").strip()
-                exp_str = str(data.get("Expiration") or "").strip()
-                exp_ts = now + 900.0
-                if exp_str:
-                    try:
-                        exp_dt = dt.datetime.fromisoformat(exp_str.replace("Z", "+00:00"))
-                        exp_ts = exp_dt.timestamp()
-                    except ValueError:
-                        exp_ts = now + 900.0
-                if ak and sk:
-                    with _CRED_LOCK:
-                        _CRED_CACHE.update(access_key=ak, secret_key=sk, token=tk, expires_ts=exp_ts)
-                    return ak, sk, tk
-        except Exception:
-            pass
-        finally:
-            if conn is not None:
-                try:
-                    conn.close()
-                except Exception:
-                    pass
+            with contextlib.closing(http.client.HTTPConnection(ECS_CRED_HOST, 80, timeout=3.0)) as conn:
+                conn.request("GET", rel_uri)
+                resp = conn.getresponse()
+                if resp.status == 200:
+                    data = json.loads(resp.read(65536).decode("utf-8"))
+                    ak = str(data.get("AccessKeyId") or "").strip()
+                    sk = str(data.get("SecretAccessKey") or "").strip()
+                    tk = str(data.get("Token") or "").strip()
+                    exp_str = str(data.get("Expiration") or "").strip()
+                    exp_ts = now + 900.0
+                    if exp_str:
+                        try:
+                            exp_dt = dt.datetime.fromisoformat(exp_str.replace("Z", "+00:00"))
+                            exp_ts = exp_dt.timestamp()
+                        except ValueError:
+                            exp_ts = now + 900.0
+                    if ak and sk:
+                        with _CRED_LOCK:
+                            _CRED_CACHE.update(ak=ak, sk=sk, st=tk, expires_ts=exp_ts)
+                        return ak, sk, tk
+        except (OSError, http.client.HTTPException, json.JSONDecodeError, ValueError, KeyError) as exc:
+            _LOG.debug("container_creds_unavailable:%s", type(exc).__name__)
 
     ak_env = os.environ.get("AWS_ACCESS_KEY_ID", "").strip()
     sk_env = os.environ.get("AWS_SECRET_ACCESS_KEY", "").strip()
@@ -539,36 +537,30 @@ def call_bedrock_deepseek_converse(
     if session_token:
         req_headers["X-Amz-Security-Token"] = session_token
 
-    conn: Optional[http.client.HTTPSConnection] = None
     try:
-        conn = http.client.HTTPSConnection(BEDROCK_HOST, 443, timeout=25.0)
-        conn.request("POST", canonical_uri, body=body_bytes, headers=req_headers)
-        resp = conn.getresponse()
-        raw = resp.read(262144)
-        dt_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-        if resp.status != 200:
-            return {"ok": False, "error": f"bedrock_http_{resp.status}", "latency_ms": dt_ms}
-        parsed = json.loads(raw.decode("utf-8"))
-        blocks = (((parsed.get("output") or {}).get("message") or {}).get("content")) or []
-        text_parts = [str(b.get("text") or "") for b in blocks if isinstance(b, dict) and b.get("text")]
-        reply_text = "\n".join(text_parts).strip()
-        if not reply_text:
-            return {"ok": False, "error": "bedrock_empty_reply", "latency_ms": dt_ms}
-        return {
-            "ok": True,
-            "text": reply_text,
-            "latency_ms": dt_ms,
-            "usage": parsed.get("usage") or {},
-            "model_id": DEEPSEEK_MODEL_ID,
-        }
-    except Exception as exc:
+        with contextlib.closing(http.client.HTTPSConnection(BEDROCK_HOST, 443, timeout=25.0)) as conn:
+            conn.request("POST", canonical_uri, body=body_bytes, headers=req_headers)
+            resp = conn.getresponse()
+            raw = resp.read(262144)
+            dt_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            if resp.status != 200:
+                return {"ok": False, "error": f"bedrock_http_{resp.status}", "latency_ms": dt_ms}
+            parsed = json.loads(raw.decode("utf-8"))
+            blocks = (((parsed.get("output") or {}).get("message") or {}).get("content")) or []
+            text_parts = [str(b.get("text") or "") for b in blocks if isinstance(b, dict) and b.get("text")]
+            reply_text = "\n".join(text_parts).strip()
+            if not reply_text:
+                return {"ok": False, "error": "bedrock_empty_reply", "latency_ms": dt_ms}
+            return {
+                "ok": True,
+                "text": reply_text,
+                "latency_ms": dt_ms,
+                "usage": parsed.get("usage") or {},
+                "model_id": DEEPSEEK_MODEL_ID,
+            }
+    except (OSError, http.client.HTTPException, json.JSONDecodeError, ValueError, KeyError) as exc:
+        _LOG.debug("bedrock_converse_error:%s", type(exc).__name__)
         return {"ok": False, "error": f"bedrock_transport_{type(exc).__name__}", "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2)}
-    finally:
-        if conn is not None:
-            try:
-                conn.close()
-            except Exception:
-                pass
 
 
 def _validate_actions(raw_actions: Any) -> List[Dict[str, Any]]:
@@ -775,8 +767,10 @@ def handle_ask_me_about_me(
         valve_allowed = bool(getattr(dec, "allowed", True))
         if not valve_allowed:
             valve_reason = str(getattr(dec, "reason", "META_VALVE_BLOCKED"))
-    except Exception:
-        valve_allowed = True
+    except (RuntimeError, ValueError, TypeError, AttributeError) as exc:
+        _LOG.warning("meta_valve_eval_error:%s", type(exc).__name__)
+        valve_allowed = False
+        valve_reason = "META_VALVE_UNAVAILABLE"
     organ_valve = {
         "organ": "TKSMetaValveController",
         "status": "BLOCKED" if (hostile_hit or not valve_allowed) else "ACTIVE_ALLOW",
