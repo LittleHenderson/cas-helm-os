@@ -11,6 +11,7 @@ phases:
       - ECR_URI="$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO"
       - echo "=== Checking Sanitized Frontend JS Syntax ==="
       - node --check helm_ui/static/cockpit.js
+      - node --check helm_ui/static/helm_glass_box.js
       - node --check helm_ui/static/app.js
       - node --check helm_ui/static/milestone_lab.js
       - node --check helm_ui/static/sw.js

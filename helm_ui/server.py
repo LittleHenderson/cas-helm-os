@@ -1285,7 +1285,13 @@ def create_app(
         if request.method.upper() not in ("POST", "PUT", "DELETE", "PATCH"):
             return
         cl = request.headers.get("content-length")
-        max_b = 6_291_456 if ((request.url.path or "") in ("/api/fwsp_os/vault/action", "/api/fwsp_os/vault/multipart/chunk") and (_is_owner_request(request) or _unfettered_access_enabled())) else 131_072
+        _req_pth = request.url.path or ""
+        if _req_pth in ("/api/fwsp_os/vault/action", "/api/fwsp_os/vault/multipart/chunk") and (_is_owner_request(request) or _unfettered_access_enabled()):
+            max_b = 6_291_456
+        elif _req_pth == "/api/glass_box/unity_eye_inspect":
+            max_b = 524_288
+        else:
+            max_b = 131_072
         if cl and cl.isdigit() and int(cl) > max_b:
             raise HTTPException(status_code=413, detail=f"Payload exceeds {max_b // 1024} KB public sandbox limit.")
 
@@ -8046,6 +8052,242 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
     @app.get("/os")
     def helm_zero_ui_os():
         return FileResponse(STATIC / "helm_os.html", headers={"Cache-Control": "no-store"})
+
+    # === HELM PHASE 4 LIVE GLASS-BOX PELICAN SHOWCASE ROUTES ===
+    @app.get("/glass-box")
+    def helm_glass_box_page():
+        return FileResponse(STATIC / "helm_glass_box.html", headers={"Cache-Control": "no-store"})
+
+    @app.get("/glass-box/fwsp-recalled/{codec}")
+    async def helm_glass_box_fwsp_recalled(codec: str):
+        """Serve the live-wired Pelican showcase HTML recalled cold directly out of FWSP v2.1 (gf256_mds) or O4 (gf257_wht)."""
+        import asyncio
+        from fastapi.responses import HTMLResponse as _HTMLResponse
+        import helm_glass_box_showcase as _GBS
+        c_clean = str(codec or "").strip().lower()
+        if c_clean not in ("gf256_mds", "gf257_wht"):
+            raise HTTPException(status_code=422, detail="codec must be gf256_mds or gf257_wht")
+        try:
+            html_str, meta = await asyncio.to_thread(
+                _GBS.get_glass_box_lifecycle_store().recall_live_app_html, STATIC, c_clean
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return _HTMLResponse(
+            content=html_str,
+            headers={
+                "Cache-Control": "no-store",
+                "X-HELM-FWSP-Codec": str(meta["codec_mode"]),
+                "X-HELM-FWSP-Asset-Id": str(meta["asset_id"]),
+                "X-HELM-FWSP-Neural-URI": str(meta["neural_uri"]),
+                "X-HELM-FWSP-SHA256": str(meta["bundle_sha256"]),
+                "X-HELM-FWSP-Byte-Diff": str(meta["byte_diff"]),
+                "X-HELM-FWSP-Recall-Ms": str(meta["recall_ms"]),
+            },
+        )
+
+    @app.get("/api/glass_box/telemetry")
+    async def api_glass_box_telemetry(request: Request):
+        import asyncio
+        import helm_glass_box_showcase as _GBS
+        owner_ok = (os.environ.get("HELM_PUBLIC_MODE") != "1") or _is_owner_request(request)
+
+        def _collect() -> Dict[str, Any]:
+            live_gpu = None
+            if owner_ok:
+                gw_res = _coalesced_owner_gateway_status(
+                    "cognitive_organs", "get_cognitive_xray", timeout=8.0, owner_authorized=True
+                )
+                if isinstance(gw_res, dict) and isinstance(gw_res.get("telemetry"), dict):
+                    live_gpu = gw_res["telemetry"]
+            return _GBS.collect_glass_box_telemetry(
+                live_gpu_telemetry=live_gpu,
+                owner_authorized=owner_ok,
+            )
+
+        res = await asyncio.to_thread(_collect)
+        return JSONResponse(res, headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/glass_box/fwsp_roundtrip", dependencies=[Depends(_require_sandbox_session)])
+    async def api_glass_box_fwsp_roundtrip(request: Request):
+        import asyncio
+        import helm_glass_box_showcase as _GBS
+        body = await _json_object(request)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Expected JSON object."}, status_code=422)
+        codec = str(body.get("codec_mode") or "gf256_mds")
+        heal = bool(body.get("test_erasure_heal", True))
+        st_obj = body.get("state") if isinstance(body.get("state"), dict) else {"demo": "pelican_glass_box"}
+        try:
+            res = await asyncio.to_thread(
+                _GBS.run_fwsp_showcase_roundtrip, st_obj, codec_mode=codec, test_erasure_heal=heal
+            )
+            return JSONResponse(res, headers={"Cache-Control": "no-store"})
+        except ValueError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
+
+    @app.post("/api/glass_box/unity_eye_inspect", dependencies=[Depends(_require_sandbox_session)])
+    async def api_glass_box_unity_eye_inspect(request: Request):
+        import asyncio
+        import helm_glass_box_showcase as _GBS
+        body = await _json_object(request)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Expected JSON object."}, status_code=422)
+        p0 = str(body.get("png_t0") or "")
+        p1 = str(body.get("png_t1") or "") or None
+        try:
+            res = await asyncio.to_thread(_GBS.inspect_unity_eye_frame, p0, p1)
+            return JSONResponse(res, headers={"Cache-Control": "no-store"})
+        except ValueError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
+
+    @app.post("/api/glass_box/drs_audit", dependencies=[Depends(_require_sandbox_session)])
+    async def api_glass_box_drs_audit(request: Request):
+        import asyncio
+        import helm_glass_box_showcase as _GBS
+        body = await _json_object(request)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Expected JSON object."}, status_code=422)
+        sc = str(body.get("scenario") or "verified_case8_pass")
+        try:
+            res = await asyncio.to_thread(_GBS.run_drs_dry_audit, sc)
+            return JSONResponse(res, headers={"Cache-Control": "no-store"})
+        except ValueError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
+
+    @app.post("/api/glass_box/wide_recipe", dependencies=[Depends(_require_sandbox_session)])
+    async def api_glass_box_wide_recipe(request: Request):
+        import asyncio
+        import helm_glass_box_showcase as _GBS
+        body = await _json_object(request)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Expected JSON object."}, status_code=422)
+        try:
+            res = await asyncio.to_thread(
+                _GBS.evaluate_wide_recipe_showcase,
+                mode=str(body.get("mode") or "drivetrain"),
+                text=str(body.get("text") or ""),
+                chainring=int(body.get("chainring", 44)),
+                cog=int(body.get("cog", 16)),
+                cadence_rpm=int(body.get("cadence_rpm", 75)),
+                wheel_diameter_in=int(body.get("wheel_diameter_in", 27)),
+                scope=int(body.get("scope", 3)),
+                specificity=int(body.get("specificity", 3)),
+                speed=int(body.get("speed", 3)),
+                resources=int(body.get("resources", 4)),
+            )
+            return JSONResponse(res, headers={"Cache-Control": "no-store"})
+        except (ValueError, TypeError) as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
+
+    @app.post("/api/glass_box/moe_route", dependencies=[Depends(_require_sandbox_session)])
+    async def api_glass_box_moe_route(request: Request):
+        import asyncio
+        import helm_glass_box_showcase as _GBS
+        body = await _json_object(request)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Expected JSON object."}, status_code=422)
+        try:
+            res = await asyncio.to_thread(
+                _GBS.route_moe_showcase,
+                str(body.get("prompt") or ""),
+                int(body.get("top_k", 3)),
+            )
+            return JSONResponse(res, headers={"Cache-Control": "no-store"})
+        except (ValueError, TypeError) as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
+
+    @app.post("/api/glass_box/fractal_eval", dependencies=[Depends(_require_sandbox_session)])
+    async def api_glass_box_fractal_eval(request: Request):
+        import asyncio
+        import helm_glass_box_showcase as _GBS
+        body = await _json_object(request)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Expected JSON object."}, status_code=422)
+        try:
+            res = await asyncio.to_thread(
+                _GBS.evaluate_fractal_radar,
+                str(body.get("expr") or "1:4:7"),
+                str(body.get("world") or "B"),
+            )
+            return JSONResponse(res, headers={"Cache-Control": "no-store"})
+        except (ValueError, TypeError, KeyError) as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
+
+    @app.post("/api/glass_box/cube_osc", dependencies=[Depends(_require_sandbox_session)])
+    async def api_glass_box_cube_osc(request: Request):
+        import asyncio
+        import helm_glass_box_showcase as _GBS
+        body = await _json_object(request)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Expected JSON object."}, status_code=422)
+        try:
+            res = await asyncio.to_thread(
+                _GBS.run_cube_osc_demo,
+                action=str(body.get("action") or "graph"),
+                query=str(body.get("query") or ""),
+                entity_a=str(body.get("entity_a") or "pelican"),
+                entity_b=str(body.get("entity_b") or "glassbox"),
+                fact_text=str(body.get("fact_text") or ""),
+            )
+            return JSONResponse(res, headers={"Cache-Control": "no-store"})
+        except ValueError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
+
+    @app.post("/api/glass_box/cjt_guard", dependencies=[Depends(_require_sandbox_session)])
+    async def api_glass_box_cjt_guard(request: Request):
+        import asyncio
+        import helm_glass_box_showcase as _GBS
+        body = await _json_object(request)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Expected JSON object."}, status_code=422)
+        try:
+            res = await asyncio.to_thread(
+                _GBS.run_cjt_guard_and_dial,
+                preset=str(body.get("preset") or "balanced"),
+                user_text=str(body.get("user_text") or ""),
+                draft_reply=str(body.get("draft_reply") or ""),
+                action_executed=bool(body.get("action_executed", False)),
+            )
+            return JSONResponse(res, headers={"Cache-Control": "no-store"})
+        except ValueError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
+
+    @app.post("/api/glass_box/lifecycle/run", dependencies=[Depends(_require_sandbox_session)])
+    async def api_glass_box_lifecycle_run(request: Request):
+        import asyncio
+        import helm_glass_box_showcase as _GBS
+        body = await _json_object(request)
+        st_obj = body.get("session_state") if isinstance(body, dict) and isinstance(body.get("session_state"), dict) else None
+        try:
+            res = await asyncio.to_thread(_GBS.run_full_app_fwsp_lifecycle, STATIC, st_obj)
+            return JSONResponse(res, headers={"Cache-Control": "no-store"})
+        except ValueError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
+
+    @app.post("/api/glass_box/lifecycle/state", dependencies=[Depends(_require_sandbox_session)])
+    async def api_glass_box_lifecycle_state(request: Request):
+        import asyncio
+        import helm_glass_box_showcase as _GBS
+        body = await _json_object(request)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Expected JSON object."}, status_code=422)
+        act = str(body.get("action") or "").strip().lower()
+        store = _GBS.get_glass_box_lifecycle_store()
+        try:
+            if act == "save":
+                st_obj = body.get("state") if isinstance(body.get("state"), dict) else {}
+                res = await asyncio.to_thread(store.save_state, st_obj)
+            elif act == "collapse":
+                res = await asyncio.to_thread(store.collapse_active_banks)
+            elif act == "reopen":
+                res = await asyncio.to_thread(store.reopen_from_sealed)
+            else:
+                return JSONResponse({"ok": False, "error": "action must be save, collapse, or reopen"}, status_code=422)
+            return JSONResponse(res, headers={"Cache-Control": "no-store"})
+        except ValueError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
+    # === HELM PHASE 4 LIVE GLASS-BOX PELICAN SHOWCASE ROUTES END ===
     # === HELM OS V5 FWSP AI OS NEURAL VAULT & LIVE TIMER ROUTES END ===
 
     @app.get("/guide")

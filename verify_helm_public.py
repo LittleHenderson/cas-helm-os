@@ -110,13 +110,13 @@ def main() -> int:
         ok("GET / -> 302 /app")
 
     # 2. All Public Pages & Static Assets (200 + Security Headers + Zero Leaks)
-    for page in ("/app", "/os", "/spec", "/guide", "/milestones", "/manifest.webmanifest", "/sw.js", "/static/cockpit.js", "/static/app.js", "/static/helm_os.css", "/static/guide.css", "/static/manrope-latin.woff2"):
+    for page in ("/app", "/os", "/glass-box", "/glass-box/fwsp-recalled/gf256_mds", "/glass-box/fwsp-recalled/gf257_wht", "/static/helm_glass_box.js", "/static/helm_glass_box.css", "/spec", "/guide", "/milestones", "/manifest.webmanifest", "/sw.js", "/static/cockpit.js", "/static/app.js", "/static/helm_os.css", "/static/guide.css", "/static/manrope-latin.woff2"):
         st, hdrs, raw = _req(base, "GET", page)
         if st != 200 or len(raw) < 200:
             failures.append(f"GET {page} failed: status={st}, bytes={len(raw)}")
             continue
         _check_leaks(f"GET {page}", raw, failures)
-        if page in ("/app", "/os", "/spec", "/guide", "/milestones"):
+        if page in ("/app", "/os", "/glass-box", "/glass-box/fwsp-recalled/gf256_mds", "/glass-box/fwsp-recalled/gf257_wht", "/spec", "/guide", "/milestones"):
             _check_sec_headers(f"GET {page}", hdrs, is_page=True, failures=failures)
         ok(f"GET {page} -> 200 ({len(raw):,} B, 0 leaks)")
 
@@ -149,6 +149,7 @@ def main() -> int:
         "/api/fwsp_os/vault/domains",
         "/api/fwsp_os/face/status",
         "/api/fwsp/status",
+        "/api/glass_box/telemetry",
         "/api/glass_house/capabilities",
         "/api/glass_house/status",
         "/api/glass_house/packets",

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HELM OS · Live Glass-Box Showcase (Pelican on a Bike · Real Organs)</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060a14'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23fbbf24'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/static/helm_glass_box.css" />
+</head>
+<body>
+<div id="stageWrap">
+  <canvas id="glCanvas" class="stage-canvas"></canvas>
+  <canvas id="rigCanvas" class="stage-canvas"></canvas>
+  <canvas id="hudCanvas" class="stage-canvas"></canvas>
+
+  <header class="hud-top">
+    <div class="glass-panel">
+      <div class="brand-row">
+        <span class="pulse-dot" id="statusDot"></span>
+        <span class="title-text">HELM · Live Glass-Box Showcase</span>
+        <span class="pill pill-eng" title="Showcase UI & WebGL2 harness engineered by OS Engineers; autonomous HELM receipts are explicitly badged Solo HELM.">OS Engineers · Harness</span>
+      </div>
+      <div class="subtitle" id="subLabel">WebGL2 + GLSL Sunset · Exact-Fraction IK · Wired Directly to Real HELM Organs (0 Prompt Handcuffs · 0 Live GPU Edits)</div>
+      <div class="badge-strip">
+        <span class="pill pill-live" id="globalLiveBadge">LIVE · Real Python Organs</span>
+        <span class="pill pill-receipt">VERIFIED RECEIPT · Pinned AWS BF16</span>
+        <span class="pill pill-sim" id="gpuSentinelBadge">GPU Sentinel · Checking...</span>
+      </div>
+    </div>
+
+    <nav class="glass-panel mode-bar" id="modeBar" aria-label="Glass-Box Controls">
+      <a class="gb-link-btn" href="/os" title="Return to HELM OS">← /os</a>
+      <button id="btnShowcase" class="gb-btn active" type="button">Artist · Sunset</button>
+      <button id="btnXray" class="gb-btn" type="button">Mechanic · X-Ray</button>
+      <button id="btnEye" class="gb-btn" type="button">Unity Eye v3</button>
+      <button id="btnFwspSave" class="gb-btn good" type="button">FWSP Pack/Recall</button>
+      <button id="btnVeto" class="gb-btn warn" type="button">DRS Airbag</button>
+      <button id="btnWorkbench" class="gb-btn lab-cta" type="button" aria-expanded="false">Organ Workbench (9)</button>
+    </nav>
+  </header>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer class="hud-bottom">
+    <div class="glass-panel control-deck">
+      <div class="ctrl">
+        <label for="rngSpeed">Pedal Speed <span id="lblSpeed">1.15×</span></label>
+        <input id="rngSpeed" type="range" min="0.0" max="2.6" step="0.05" value="1.15" />
+      </div>
+      <div class="ctrl">
+        <label for="rngWind">Coastal Wind <span id="lblWind">0.60</span></label>
+        <input id="rngWind" type="range" min="0.0" max="1.8" step="0.05" value="0.60" />
+      </div>
+      <div class="ctrl">
+        <label for="rngSun">Sun Elev <span id="lblSun">0.24</span></label>
+        <input id="rngSun" type="range" min="0.02" max="0.82" step="0.01" value="0.24" />
+      </div>
+      <div class="ctrl">
+        <label for="selAtmos">Atmosphere</label>
+        <select id="selAtmos">
+          <option value="golden" selected>Golden Hour</option>
+          <option value="twilight">Biolum Twilight</option>
+          <option value="noon">Pacific Noon</option>
+          <option value="storm">Storm Squall</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label for="selCam">Camera Angle</label>
+        <select id="selCam">
+          <option value="wide" selected>Coastal Wide</option>
+          <option value="drivetrain">Drivetrain Macro</option>
+          <option value="horizon">Pelican Horizon</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label for="selGear">Gear (Exact)</label>
+        <select id="selGear">
+          <option value="34/18">34 / 18 (Climb)</option>
+          <option value="44/16" selected>44 / 16 (Cruise)</option>
+          <option value="52/13">52 / 13 (Sprint)</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label for="selPrompt">Prompt Load</label>
+        <select id="selPrompt">
+          <option value="0" selected>0 chars (Track 3 QSS)</option>
+          <option value="2349">2,349 chars (Track 2 Wall)</option>
+          <option value="8694">8,694 chars (Track 1 Wall)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="glass-panel telemetry-deck" id="teleDeck">
+      <div class="t-row"><span class="t-key">Exact Ratio</span><span class="t-val info" id="tRatio">11/4 (2.7500×)</span></div>
+      <div class="t-row"><span class="t-key">Wheel RPM</span><span class="t-val" id="tRpm">0.0</span></div>
+      <div class="t-row"><span class="t-key">Shield Lock</span><span class="t-val ok" id="tProt">0 / 70,823</span></div>
+      <div class="t-row"><span class="t-key">Causal Probe</span><span class="t-val gold" id="tCausal">29.0× (L22–35)</span></div>
+      <div class="t-row"><span class="t-key">FWSP Recall</span><span class="t-val ok" id="tFwsp">READY · LIVE</span></div>
+      <div class="t-row"><span class="t-key">DRS Airbag</span><span class="t-val ok" id="tAirbag">ARMED · 7 LOCKS</span></div>
+      <div class="t-row"><span class="t-key">Unity Eye d4</span><span class="t-val info" id="tMotion">READY · LIVE</span></div>
+      <div class="t-row"><span class="t-key">Active Track</span><span class="t-val ok" id="tTrack">113/184 · 0ch</span></div>
+    </div>
+  </footer>
+</div>
+
+<!-- Slide-Out Real Organ Workbench Drawer -->
+<aside id="organDrawer" aria-label="HELM Real Organ Workbench" aria-hidden="true">
+  <div class="drawer-head">
+    <div class="drawer-head-title">
+      <span>HELM Organ Workbench</span>
+      <span class="pill pill-live">9 Organs</span>
+    </div>
+    <button id="btnCloseDrawer" class="gb-btn sm" type="button" aria-label="Close Organ Workbench">Close ×</button>
+  </div>
+
+  <div class="drawer-tabs" id="drawerTabs" role="tablist">
+    <button class="tab-btn active" data-tab="fwsp" type="button" role="tab">1. FWSP Lab</button>
+    <button class="tab-btn" data-tab="eye" type="button" role="tab">2. Unity Eye v3</button>
+    <button class="tab-btn" data-tab="drs" type="button" role="tab">3. X-Ray &amp; DRS</button>
+    <button class="tab-btn" data-tab="wide" type="button" role="tab">4. WideRecipe</button>
+    <button class="tab-btn" data-tab="moe" type="button" role="tab">5. 108 MoE</button>
+    <button class="tab-btn" data-tab="fractal" type="button" role="tab">6. 40-Elem Fractal</button>
+    <button class="tab-btn" data-tab="cube" type="button" role="tab">7. CubeOsc</button>
+    <button class="tab-btn" data-tab="cjt" type="button" role="tab">8. CJT &amp; Dial</button>
+    <button class="tab-btn" data-tab="receipts" type="button" role="tab">9. Receipts Vault</button>
+  </div>
+
+  <div class="drawer-body">
+    <!-- TAB 1: FWSP v2.1 & O4 LIVE LAB -->
+    <section class="tab-pane active" data-pane="fwsp">
+      <div class="organ-card">
+        <div class="organ-card-head">
+          <span class="organ-card-title">FWSP v2.1 (GF(256) MDS) &amp; O4 (GF(257) WHT)</span>
+          <span class="pill pill-live">LIVE · Real Codec</span>
+        </div>
+        <p class="organ-desc">Compiles the live Pelican state JSON into an ephemeral in-memory FWSPNeuralAssetBank (zero global vault mutation), optionally erases 2 weight rows and heals them algebraically, recalls cold, verifies SHA-256 bit-exactness, and runs anti-plaintext audit.</p>
+        <div class="row-wrap">
+          <select id="fwspCodecSel" aria-label="FWSP Codec">
+            <option value="gf256_mds" selected>FWSP v2.1 · gf256_mds (+ 2-Row Parity Heal)</option>
+            <option value="gf257_wht">FWSP O4 · gf257_wht (Orthogonal WHT)</option>
+          </select>
+          <button id="btnRunFwspLab" class="gb-btn good sm" type="button">Pack, Heal &amp; Cold Recall</button>
+        </div>
+        <div id="fwspOutput" class="kv-grid"></div>
+        <div id="fwspUriWrap"></div>
+        <pre id="fwspDetail" class="mono-box">Click "Pack, Heal &amp; Cold Recall" to execute live FWSP neural weight packing and SHA-256 recall.</pre>
+      </div>
+
+      <div class="organ-card">
+        <div class="organ-card-head">
+          <span class="organ-card-title">Full-App 5-Step FWSP Lifecycle (HTML + CSS + JS)</span>
+          <span class="pill pill-live">LIVE · Both MDS &amp; O4</span>
+        </div>
+        <p class="organ-desc">Packs this ENTIRE live-wired showcase (HTML+CSS+JS) into BOTH FWSP v2.1 (gf256_mds) and FWSP O4 (gf257_wht), cold-recalls with 0-byte diff, launches straight out of FWSP still connected to all 9 organs, saves state, collapses via delete_asset_fwsp_o4 (0.0 residual), and re-opens cold.</p>
+        <div class="row-wrap">
+          <button id="btnLifecycleRun" class="gb-btn good sm" type="button">Run 5-Step Dual-Codec Proof</button>
+          <a class="gb-link-btn sm" href="/glass-box/fwsp-recalled/gf256_mds" title="Serve this live showcase directly out of FWSP v2.1 gf256_mds">Open From MDS ↗</a>
+          <a class="gb-link-btn sm" href="/glass-box/fwsp-recalled/gf257_wht" title="Serve this live showcase directly out of FWSP O4 gf257_wht">Open From O4 ↗</a>
+        </div>
+        <div class="row-wrap">
+          <button id="btnStateSave" class="gb-btn sm" type="button">4A. Save State → FWSP</button>
+          <button id="btnStateCollapse" class="gb-btn sm warn" type="button">4B. Collapse Bank (0-Drift)</button>
+          <button id="btnStateReopen" class="gb-btn sm good" type="button">5. Cold Re-Open State</button>
+        </div>
+        <div id="lifecycleOutput" class="kv-grid"></div>
+        <div id="lifecycleUris" class="row-wrap"></div>
+        <pre id="lifecycleDetail" class="mono-box">Click "Run 5-Step Dual-Codec Proof" to pack this entire live showcase into both FWSP v2.1 and FWSP O4, recall 0-byte diff, collapse to 0.0 residual, and re-open cold.</pre>
+      </div>
+    </section>
+
+    <!-- TAB 2: UNITY EYE v3 REAL FRAME SCANNER -->
+    <section class="tab-pane" data-pane="eye">
+      <div class="organ-card">
+        <div class="organ-card-head">
+          <span class="organ-card-title">Unity Eye v3 · Scale-Aware 11-Crop Concert</span>
+          <span class="pill pill-live">LIVE · Real Canvas Pixels</span>
+        </div>
+        <p class="organ-desc">Captures two real composite PNG frames (t0 &amp; t1, 250 ms apart) from the running WebGL2 + Pelican Rig canvases and feeds them into helm_platonic_fractal_unity_eye_v3.extract_scale_aware_concert_crops_v3 (d1 macro, d2 4 quadrants, d3 4 borders, d4 stage motion).</p>
+        <div class="row-wrap">
+          <button id="btnScanEye" class="gb-btn sm" type="button">Capture &amp; Scan Live Frames (t0 → t1)</button>
+          <span class="pill pill-receipt" id="dinov2Badge">DINOv2 GPU Head · VERIFIED RECEIPT</span>
+        </div>
+        <div id="eyeOutput" class="kv-grid"></div>
+        <pre id="eyeDetail" class="mono-box">Click "Capture &amp; Scan Live Frames" to inspect real WebGL2 pixels through Unity Eye v3.</pre>
+      </div>
+    </section>
+
+    <!-- TAB 3: 36-LAYER X-RAY & DRS 7-LOCK DRY AUDIT -->
+    <section class="tab-pane" data-pane="drs">
+      <div class="organ-card">
+        <div class="organ-card-head">
+          <span class="organ-card-title">36-Layer Qwen3-8B X-Ray &amp; Disallow Shield</span>
+          <span class="pill pill-receipt" id="xrayFeedPill">VERIFIED RECEIPT · lab34</span>
+        </div>
+        <p class="organ-desc">Click any of the 36 layers (L0–L21 locked early layers in green; L22–L35 active decision floor in gold). Protected shield: 70,823 coordinates (0 overlap). Live GPU sentinel hooks are shown ONLY when permanent v2 GPU responds (never faked).</p>
+        <div id="layerGrid36" class="layer-grid" aria-label="36-Layer Neural Attribution Strip"></div>
+        <div id="layerInspectBox" class="mono-box">Click any layer bar (L0–L35) to inspect its protection status and verified causal role.</div>
+      </div>
+
+      <div class="organ-card">
+        <div class="organ-card-head">
+          <span class="organ-card-title">DRS 7-Lock Safety Airbag (Read-Only Live Engine)</span>
+          <span class="pill pill-live">LIVE · 0 GPU Edits</span>
+        </div>
+        <p class="organ-desc">Tests the real production DifferentialReplicationSurgeon 7-lock validator in strictly read-only dry-audit mode (permanent 24/7 v2 GPU i-0093117c03b41666f is 100% untouched).</p>
+        <div class="row-wrap" id="drsScenarioBtns">
+          <button class="gb-btn sm warn" data-drs="live_prod_gpu" type="button">Lock #1: Live Prod GPU</button>
+          <button class="gb-btn sm warn" data-drs="cpu_quant" type="button">Lock #2: CPU Q4_K_M</button>
+          <button class="gb-btn sm warn" data-drs="under_3_strikes" type="button">Lock #3: &lt;3 Strikes</button>
+          <button class="gb-btn sm warn" data-drs="bedrock_rule5" type="button">Lock #4: Rule 5 Bedrock</button>
+          <button class="gb-btn sm warn" data-drs="over_cost_cap" type="button">Lock #5: Over $3 Cap</button>
+          <button class="gb-btn sm warn" data-drs="regression_veto" type="button">Lock #7: +6/-38 Veto</button>
+          <button class="gb-btn sm good" data-drs="verified_case8_pass" type="button">Full Pass: Case #8</button>
+        </div>
+        <div id="drsOutput" class="kv-grid"></div>
+        <pre id="drsDetail" class="mono-box">Choose a scenario above to execute HELM's real 7-lock DifferentialReplicationSurgeon fail-closed gate.</pre>
+      </div>
+    </section>
+
+    <!-- TAB 4: WIDERECIPEBOOK EXACT-FRACTION CO-PROCESSOR -->
+    <section class="tab-pane" data-pane="wide">
+      <div class="organ-card">
+        <div class="organ-card-head">
+          <span class="organ-card-title">WideRecipeBook Exact-Fraction &amp; Refusal Engine</span>
+          <span class="pill pill-live">LIVE · Exact Fractions</span>
+        </div>
+        <p class="organ-desc">Runs helm_brain_wide + helm_live_organ_governance exact rational math. Refuses volume-to-weight density guesses and ambiguous containers instead of hallucinating.</p>
+        <div class="row-wrap">
+          <button class="gb-btn sm" id="btnWideDrive" type="button">Exact Drivetrain Receipt</button>
+          <button class="gb-btn sm" data-wideq="Convert 3 kg to g" type="button">Convert 3 kg → g</button>
+          <button class="gb-btn sm warn" data-wideq="Add 250 mL of water and 100 g of salt" type="button">Density Refusal (mL+g)</button>
+          <button class="gb-btn sm warn" data-wideq="Convert 2 boxes to kg" type="button">Ambiguous Unit (boxes)</button>
+        </div>
+        <div class="row-wrap">
+          <input id="wideQueryInput" type="text" placeholder="Enter exact unit conversion or batch query..." value="Add 250 mL of water and 100 g of salt" style="flex:1 1 200px" />
+          <button id="btnWideRun" class="gb-btn sm good" type="button">Evaluate</button>
+        </div>
+        <div class="row-wrap">
+          <button id="btnFeasEval" class="gb-btn sm" type="button">Feasibility Resistance (Scope 3 · Spec 3 · Speed 3 · Res 4)</button>
+        </div>
+        <pre id="wideDetail" class="mono-box">Run a drivetrain receipt, exact conversion, or density-refusal check above.</pre>
+      </div>
+    </section>
+
+    <!-- TAB 5: 108-SPECIALIST NESTED MOE ROUTER -->
+    <section class="tab-pane" data-pane="moe">
+      <div class="organ-card">
+        <div class="organ-card-head">
+          <span class="organ-card-title">108-Specialist Nested MoE (k=1) &amp; neural:// Index</span>
+          <span class="pill pill-live">LIVE · 108 Specialists</span>
+        </div>
+        <p class="organ-desc">Routes any prompt across 8 Tier-1 Hot Core + 100 Tier-2 Cold Specialists via NestedMoEDeltaBrainRouter. Click any neural:// address to inspect the specialist's exact coordinates.</p>
+        <div class="row-wrap">
+          <input id="moePromptInput" type="text" placeholder="Describe a task to route (e.g. fix 390px phone overflow)..." value="Fix 390px mobile responsive flexbox layout overflow" style="flex:1 1 200px" />
+          <button id="btnMoeRoute" class="gb-btn sm good" type="button">Route k=1</button>
+        </div>
+        <div class="row-wrap">
+          <button class="gb-btn sm" data-moeq="Design procedural GLSL WebGL2 ocean sunset shader" type="button">GLSL Shader</button>
+          <button class="gb-btn sm" data-moeq="Audit SEC CFTC regulatory compliance filings" type="button">Regulatory Law</button>
+          <button class="gb-btn sm" data-moeq="Verify exact stoichiometry and unit conversion" type="button">Stoichiometry</button>
+        </div>
+        <div id="moeRouteResult" class="kv-grid"></div>
+        <div id="moeTopList" class="spec-list"></div>
+        <div class="organ-card-head" style="margin-top:4px">
+          <span class="organ-card-title">Browse 108 Specialists (Filter)</span>
+          <input id="moeFilterInput" type="text" placeholder="Filter by ID, name, keyword..." style="width:180px" />
+        </div>
+        <div id="moeCatalogList" class="spec-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: 40-ELEMENT NOETIC FRACTAL RADAR -->
+    <section class="tab-pane" data-pane="fractal">
+      <div class="organ-card">
+        <div class="organ-card-head">
+          <span class="organ-card-title">40-Element Noetic Fractal Radar &amp; BlindSpotMeter</span>
+          <span class="pill pill-live">LIVE · Exact 40×40 Rational</span>
+        </div>
+        <p class="organ-desc">Executes helm_noetic_fractal.compose_fractal across all 4 Worlds (A Spiritual, B Mental, C Emotional, D Physical × 10 Noetics) and computes exact Fraction Recipe Lacunarity via FractalBlindSpotMeter.</p>
+        <div class="row-wrap">
+          <input id="fractalExprInput" type="text" value="1:4:7" style="width:110px" aria-label="Fractal Path" />
+          <select id="fractalWorldSel" aria-label="Fractal World">
+            <option value="A">World A · Spiritual</option>
+            <option value="B" selected>World B · Mental</option>
+            <option value="C">World C · Emotional</option>
+            <option value="D">World D · Physical</option>
+          </select>
+          <button id="btnFractalEval" class="gb-btn sm good" type="button">Compose 40×40</button>
+        </div>
+        <div class="row-wrap">
+          <button class="gb-btn sm" data-fexpr="1:4:7" type="button">1:4:7</button>
+          <button class="gb-btn sm" data-fexpr="2:5:8" type="button">2:5:8</button>
+          <button class="gb-btn sm" data-fexpr="3:6:9" type="button">3:6:9</button>
+          <button class="gb-btn sm" data-fexpr="0:1:4:9" type="button">0:1:4:9</button>
+        </div>
+        <canvas id="fractalRadarCanvas" class="radar-canvas" width="440" height="240"></canvas>
+        <div id="fractalOutput" class="kv-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 7: ASYNC CTT CUBEOSC RELATIONAL GRAPH -->
+    <section class="tab-pane" data-pane="cube">
+      <div class="organ-card">
+        <div class="organ-card-head">
+          <span class="organ-card-title">Async CTT 3-Round CubeOsc Relational Graph</span>
+          <span class="pill pill-live">LIVE · 2-of-3 Consensus</span>
+        </div>
+        <p class="organ-desc">Runs an ephemeral in-memory helm_cube_osc.CubeOsc (2-of-3 agreement, sweep=True) seeded with HELM Glass-Box components. Test LIST_PARTS, FIND_SHARED_PART, factual writes, and the 0-write Small-Talk Guard.</p>
+        <div class="row-wrap">
+          <button class="gb-btn sm" id="btnCubeGraph" type="button">Inspect Seeded Graph</button>
+          <button class="gb-btn sm good" id="btnCubeCommon" type="button">FIND_SHARED_PART (pelican ∩ glassbox)</button>
+        </div>
+        <div class="row-wrap">
+          <input id="cubeFactInput" type="text" value="hey how is it going today" style="flex:1 1 190px" aria-label="CubeOsc Turn Text" />
+          <button class="gb-btn sm warn" id="btnCubeObserve" type="button">Test Observe / Small-Talk</button>
+        </div>
+        <div class="row-wrap">
+          <button class="gb-btn sm" data-cfact="hey how is it going today" type="button">Small Talk (0 Writes)</button>
+          <button class="gb-btn sm good" data-cfact="pelican has headlight" type="button">Factual Edge (2-of-3 Write)</button>
+        </div>
+        <pre id="cubeDetail" class="mono-box">Click any CubeOsc action above to run live relational consensus and small-talk filtering.</pre>
+      </div>
+    </section>
+
+    <!-- TAB 8: CJT GUARD & CREATIVITY DIAL -->
+    <section class="tab-pane" data-pane="cjt">
+      <div class="organ-card">
+        <div class="organ-card-head">
+          <span class="organ-card-title">Pre-Delivery CJT Guard (7.3.8 / 1.3 / 5.1.3.2) &amp; CreativityDial</span>
+          <span class="pill pill-live">LIVE · Law 2 = 1/1</span>
+        </div>
+        <p class="organ-desc">Tests HELM's real pre-delivery 3-flag guard against phantom UI claims (0 pixels changed), unverified URLs, and stutter loops, paired with live CreativityDial presets.</p>
+        <div class="row-wrap">
+          <select id="cjtPresetSel" aria-label="CreativityDial Preset">
+            <option value="surgical">Dial: Surgical (K=2)</option>
+            <option value="balanced" selected>Dial: Balanced (K=8)</option>
+            <option value="brainstorm">Dial: Brainstorm (K=24)</option>
+          </select>
+          <button class="gb-btn sm warn" id="btnCjtPhantom" type="button">Test Phantom UI + Fake URL</button>
+          <button class="gb-btn sm good" id="btnCjtClean" type="button">Test Clean Grounded Reply</button>
+        </div>
+        <textarea id="cjtDraftInput" rows="3" aria-label="Draft Reply">I updated your UI border to bright cyan! See proof at https://fake-unverified.example/audit</textarea>
+        <button id="btnCjtRun" class="gb-btn sm good" type="button">Run Pre-Delivery CJT Guard</button>
+        <div id="cjtOutput" class="kv-grid"></div>
+        <pre id="cjtDetail" class="mono-box">Click "Run Pre-Delivery CJT Guard" to audit the draft reply live.</pre>
+      </div>
+    </section>
+
+    <!-- TAB 9: VERIFIED AWS RECEIPTS VAULT -->
+    <section class="tab-pane" data-pane="receipts">
+      <div class="organ-card">
+        <div class="organ-card-head">
+          <span class="organ-card-title">Tracks 0–4 · Zero-Prompt QSS vs. Prompt Walls</span>
+          <span class="pill pill-receipt">VERIFIED RECEIPT · 920 Checks</span>
+        </div>
+        <p class="organ-desc">Exact unrounded offline AWS Chromium checks on 5 sealed unseen apps (184 checks/track). Provenance: <span class="pill pill-solo">Solo HELM · Autonomous BF16 8B</span>.</p>
+        <div id="tracksChartWrap"></div>
+      </div>
+
+      <div class="organ-card">
+        <div class="organ-card-head">
+          <span class="organ-card-title">Option 2A Portability &amp; Option 2B / Closure Specialists</span>
+          <span class="pill pill-receipt">VERIFIED RECEIPT · Exact Unrounded</span>
+        </div>
+        <p class="organ-desc">Every pass AND honest negative (🟥 NOT LICENSED) is shown transparently with exact counts and provenance.</p>
+        <div id="specialistsReceiptsWrap"></div>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<!-- Clickable neural:// Coordinate Inspector Modal -->
+<div id="neuralModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="neuralModalTitle">
+  <div class="neural-modal">
+    <div class="organ-card-head">
+      <span class="organ-card-title" id="neuralModalTitle">Neural Coordinate Inspector</span>
+      <button id="btnCloseNeuralModal" class="gb-btn sm" type="button">Close ×</button>
+    </div>
+    <div id="neuralModalBadges" class="badge-strip"></div>
+    <pre id="neuralModalBody" class="mono-box"></pre>
+  </div>
+</div>
+
+<script src="/static/helm_glass_box.js" defer></script>
+</body>
+</html>

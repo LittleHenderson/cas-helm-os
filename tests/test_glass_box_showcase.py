@@ -1,0 +1,248 @@
+"""HELM Phase 4 Live Glass-Box Showcase & 5-Step Dual-Codec FWSP Lifecycle Tests.
+
+Verifies:
+  1. Pure-NumPy PNG decoder + real Unity Eye v3 11-crop concert inspection.
+  2. Live ephemeral FWSP v2.1 (gf256_mds + 2-row erasure heal) & FWSP O4 (gf257_wht) roundtrips.
+  3. Full 5-Step Live-App FWSP Lifecycle on actual deployed helm_glass_box.{html,css,js}
+     across BOTH gf256_mds AND gf257_wht: pack -> cold recall (0-byte diff) -> live organ
+     wiring -> save state & collapse (delete_asset_fwsp_o4, absent_after_rollback=True,
+     0.0 residual) -> cold re-open (0-byte diff for both app & state).
+  4. Live read-only DRS 7-lock fail-closed dry-audit sandbox (0 live prod GPU edits).
+  5. Live WideRecipeBook exact-Fraction drivetrain, unit conversions, density refusal, & feasibility.
+  6. Live 108-Specialist Nested MoE k=1 routing with clickable neural:// addresses.
+  7. Live 40-Element Noetic Fractal 40x40 composition & FractalBlindSpotMeter exact lacunarity.
+  8. Live CubeOsc 2-of-3 relational consensus & 0-write small-talk guard.
+  9. Live Pre-Delivery CJT Guard (7.3.8 / 1.3 / 5.1.3.2) & CreativityDial + Law 2 (1/1).
+ 10. HTTP API routes (/glass-box, /glass-box/fwsp-recalled/{codec}, /api/glass_box/*),
+     strict honesty labels, 0 .innerHTML, 0 external CDNs, 0 eval/subprocess in showcase module.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import re
+import struct
+import zlib
+from pathlib import Path
+
+import numpy as np
+import pytest
+from fastapi.testclient import TestClient
+
+import helm_glass_box_showcase as GBS
+from helm_ui.server import create_app
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+STATIC_DIR = REPO_ROOT / "helm_ui" / "static"
+
+
+def _make_test_png_bytes(width: int, height: int, fill_rgb: tuple[int, int, int]) -> bytes:
+    """Build a valid 8-bit RGB PNG using pure stdlib zlib/struct (zero Pillow dependency)."""
+    r, g, b = fill_rgb
+    raw_rows = bytearray()
+    for y in range(height):
+        raw_rows.append(0)  # Filter type 0 (None)
+        for x in range(width):
+            rr = (r + (x * 3) % 40) & 0xFF
+            gg = (g + (y * 2) % 40) & 0xFF
+            bb = (b + ((x + y) % 35)) & 0xFF
+            raw_rows.extend((rr, gg, bb))
+
+    def _chunk(ctype: bytes, payload: bytes) -> bytes:
+        crc = zlib.crc32(ctype + payload) & 0xFFFFFFFF
+        return struct.pack(">I", len(payload)) + ctype + payload + struct.pack(">I", crc)
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    idat = zlib.compress(bytes(raw_rows))
+    return b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", ihdr) + _chunk(b"IDAT", idat) + _chunk(b"IEND", b"")
+
+
+def test_static_security_zero_innerhtml_and_zero_cdn():
+    html = (STATIC_DIR / "helm_glass_box.html").read_text(encoding="utf-8")
+    css = (STATIC_DIR / "helm_glass_box.css").read_text(encoding="utf-8")
+    js = (STATIC_DIR / "helm_glass_box.js").read_text(encoding="utf-8")
+    py_src = (REPO_ROOT / "helm_glass_box_showcase.py").read_text(encoding="utf-8")
+
+    assert ".innerHTML" not in js
+    assert ".innerHTML" not in html
+    assert "outerHTML" not in js
+    assert "document.write" not in js
+    assert "eval(" not in js
+    assert "<script>" not in html  # CSP script-src 'self' compliance
+    assert "https://cdn" not in (html + css + js).lower()
+    assert "unpkg.com" not in (html + css + js).lower()
+    assert "subprocess" not in py_src
+    assert "boto3" not in py_src
+
+
+def test_png_decoder_and_unity_eye_v3_concert():
+    p0 = _make_test_png_bytes(160, 90, (40, 110, 180))
+    p1 = _make_test_png_bytes(160, 90, (90, 150, 210))
+    rgb0 = GBS.decode_png_to_rgb_uint8(p0)
+    assert rgb0.shape == (90, 160, 3)
+    assert rgb0.dtype == np.uint8
+
+    b64_0 = "data:image/png;base64," + base64.b64encode(p0).decode("ascii")
+    b64_1 = "data:image/png;base64," + base64.b64encode(p1).decode("ascii")
+    res = GBS.inspect_unity_eye_frame(b64_0, b64_1)
+    assert res["ok"] is True
+    assert res["feed_status"] == "LIVE"
+    assert res["frames"]["total_concert_crops"] == 11
+    assert res["frames"]["t0_sha256"] == hashlib.sha256(p0).hexdigest()
+    assert res["frames"]["t1_sha256"] == hashlib.sha256(p1).hexdigest()
+    assert res["d3_dock_edges"]["richest_border"] in ("top", "bottom", "left", "right")
+    assert res["d4_canvas_motion"]["motion_alive"] is True
+    assert res["dinov2_gpu_head"]["feed_status"] == "VERIFIED RECEIPT"
+
+
+def test_fwsp_showcase_roundtrip_both_codecs():
+    sample_state = {"gearStr": "44/16", "speed": 1.25, "wind": 0.7, "sunElev": 0.24}
+    for mode in ("gf256_mds", "gf257_wht"):
+        res = GBS.run_fwsp_showcase_roundtrip(sample_state, codec_mode=mode, test_erasure_heal=(mode == "gf256_mds"))
+        assert res["ok"] is True
+        assert res["feed_status"] == "LIVE"
+        assert res["digest_match"] is True
+        assert res["input_sha256"] == res["recalled_sha256"]
+        assert res["ephemeral_global_vault_untouched"] is True
+        assert res["neural_uri"].startswith(f"neural://glass_box/{mode}/")
+        assert res["anti_plaintext_audit"].get("plaintext_leaked") is False
+        if mode == "gf256_mds":
+            assert isinstance(res["erasure_heal"], dict)
+            assert res["erasure_heal"].get("healed") is True or res["erasure_heal"].get("ok") is True
+
+
+def test_full_5_step_app_fwsp_lifecycle_both_codecs():
+    res = GBS.run_full_app_fwsp_lifecycle(
+        STATIC_DIR,
+        session_state={"gearStr": "52/13", "speed": 1.85, "wind": 1.1, "atmosphere": "twilight", "camera": "drivetrain"},
+    )
+    assert res["ok"] is True
+    assert res["feed_status"] == "LIVE"
+    assert res["both_codecs_5_steps_passed"] is True
+
+    for mode in ("gf256_mds", "gf257_wht"):
+        c = res["codecs"][mode]
+        assert c["all_5_steps_passed"] is True
+        assert c["step2_cold_recall"]["byte_diff"] == 0
+        assert c["step2_cold_recall"]["digest_match"] is True
+        assert all(c["step2_cold_recall"]["per_file_exact"].values())
+        assert c["step3_live_organ_wiring"]["inner_html_occurrences"] == 0
+        assert c["step3_live_organ_wiring"]["live_organ_endpoint_count"] >= 8
+        assert c["step4_save_and_collapse"]["absent_after_rollback"] is True
+        assert c["step4_save_and_collapse"]["max_post_erasure_residual"] == 0.0
+        assert c["step4_save_and_collapse"]["remaining_asset_count"] == 0
+        assert c["step5_cold_reopen"]["app_exact_match"] is True
+        assert c["step5_cold_reopen"]["state_exact_match"] is True
+
+
+def test_drs_7_lock_dry_audit_scenarios():
+    for bad_sc in ("live_prod_gpu", "cpu_quant", "under_3_strikes", "bedrock_rule5", "over_cost_cap", "regression_veto"):
+        res = GBS.run_drs_dry_audit(bad_sc)
+        assert res["ok"] is True
+        assert res["feed_status"] == "LIVE"
+        assert res["permanent_v2_gpu_mutated"] is False
+        assert res["final_verdict"] == "BLOCKED_OR_VETOED_FAIL_CLOSED"
+
+    ok_res = GBS.run_drs_dry_audit("verified_case8_pass")
+    assert ok_res["ok"] is True
+    assert ok_res["permanent_v2_gpu_mutated"] is False
+    assert ok_res["final_verdict"] == "STAGED_PENDING_OWNER_REVIEW"
+
+
+def test_wide_recipe_exact_and_density_refusal():
+    drv = GBS.evaluate_wide_recipe_showcase(mode="drivetrain", chainring=44, cog=16, cadence_rpm=80)
+    assert drv["ok"] is True
+    assert drv["exact"]["gear_ratio"] == "11/4"
+    assert drv["exact"]["wheel_rpm"] == "220"
+
+    refuse = GBS.evaluate_wide_recipe_showcase(mode="unit_or_recipe", text="Add 250 mL of water and 100 g of salt")
+    assert refuse["ok"] is True
+    assert refuse["feed_status"] == "LIVE"
+    assert refuse["result"].get("refused") or refuse["result"].get("status") != "SOLVED" or "density" in str(refuse["result"]).lower() or "mismatch" in str(refuse["result"]).lower() or "undetermined" in str(refuse["result"]).lower()
+
+    feas = GBS.evaluate_wide_recipe_showcase(mode="feasibility", scope=3, specificity=3, speed=3, resources=4)
+    assert feas["ok"] is True
+    assert feas["feed_status"] == "LIVE"
+
+
+def test_fractal_cube_osc_moe_and_cjt_guard():
+    fr = GBS.evaluate_fractal_radar("1:4:7", "B")
+    assert fr["ok"] is True
+    assert set(fr["worlds_40"].keys()) == {"A", "B", "C", "D"}
+    assert len(fr["worlds_40"]["B"]) == 10
+    assert "/" in fr["blind_spot_meter"]["lacunarity_exact"]
+
+    sm = GBS.run_cube_osc_demo(action="observe", fact_text="hey how is it going")
+    assert sm["result"]["writes"] == 0
+    assert sm["result"]["small_talk_skipped"] is True
+
+    sh = GBS.run_cube_osc_demo(action="common", entity_a="pelican", entity_b="glassbox")
+    assert sh["ok"] is True
+    assert "drivetrain" in str(sh["result"])
+
+    moe = GBS.route_moe_showcase("Fix 390px phone flexbox layout overflow")
+    assert moe["ok"] is True
+    assert moe["selected_neural_uri"].startswith("neural://nested_moe/")
+
+    cjt = GBS.run_cjt_guard_and_dial(
+        preset="surgical",
+        user_text="Make the border cyan",
+        draft_reply="I updated your UI border! See https://fake-unverified.example/x",
+        action_executed=False,
+    )
+    assert cjt["ok"] is True
+    assert cjt["cjt_bank_law2"]["beta_eval"] == "1/1"
+    assert cjt["creativity_dial"]["preset"] == "surgical"
+
+
+def test_http_endpoints_and_fwsp_recalled_live_serving(monkeypatch):
+    monkeypatch.setenv("HELM_PUBLIC_MODE", "1")
+    app = create_app()
+    client = TestClient(app)
+
+    r_page = client.get("/glass-box")
+    assert r_page.status_code == 200
+    assert "HELM OS · Live Glass-Box Showcase" in r_page.text
+    assert "Content-Security-Policy" in r_page.headers
+
+    # Serve directly out of BOTH FWSP v2.1 (gf256_mds) and FWSP O4 (gf257_wht)
+    for mode in ("gf256_mds", "gf257_wht"):
+        r_rec = client.get(f"/glass-box/fwsp-recalled/{mode}")
+        assert r_rec.status_code == 200
+        assert r_rec.headers.get("X-HELM-FWSP-Codec") == mode
+        assert r_rec.headers.get("X-HELM-FWSP-Byte-Diff") == "0"
+        assert r_rec.headers.get("X-HELM-FWSP-Neural-URI", "").startswith(f"neural://glass_box_app/{mode}/")
+        assert "HELM OS · Live Glass-Box Showcase" in r_rec.text
+
+    r_tel = client.get("/api/glass_box/telemetry")
+    assert r_tel.status_code == 200
+    td = r_tel.json()
+    assert td["ok"] is True
+    assert td["gpu_sentinel"]["feed_status"] == "SIMULATED / STANDBY"
+    assert td["nested_moe"]["total_specialists"] == 108
+
+    # Live stateful save -> collapse -> reopen cycle via HTTP
+    r_save = client.post("/api/glass_box/lifecycle/state", json={"action": "save", "state": {"gearStr": "52/13", "speed": 2.0}})
+    assert r_save.status_code == 200
+    assert r_save.json()["ok"] is True
+    saved_sha = r_save.json()["state_sha256"]
+
+    r_col = client.post("/api/glass_box/lifecycle/state", json={"action": "collapse"})
+    assert r_col.status_code == 200
+    cd = r_col.json()
+    assert cd["banks"]["gf256_mds"]["absent_after_rollback"] is True
+    assert cd["banks"]["gf257_wht"]["absent_after_rollback"] is True
+
+    r_re = client.post("/api/glass_box/lifecycle/state", json={"action": "reopen"})
+    assert r_re.status_code == 200
+    rd = r_re.json()
+    assert rd["ok"] is True
+    assert rd["state_sha256"] == saved_sha
+    assert rd["state"]["gearStr"] == "52/13"
+    assert rd["banks"]["gf256_mds"]["byte_diff"] == 0
+    assert rd["banks"]["gf257_wht"]["byte_diff"] == 0
+
+    # Full 5-step dual-codec lifecycle HTTP endpoint
+    r_lc = client.post("/api/glass_box/lifecycle/run", json={"session_state": {"gearStr": "34/18", "speed": 0.9}})
+    assert r_lc.status_code == 200
+    assert r_lc.json()["both_codecs_5_steps_passed"] is True
