@@ -44,6 +44,10 @@ def test_glass_box_4_depth_unity_eye_and_guide_metaphors_present():
     assert 'id="eyeCropGallery"' in gb
     assert 'id="fractalWorldBtns"' in gb
 
+    gb_js = (STATIC / "helm_glass_box.js").read_text(encoding="utf-8")
+    assert "openDrawer(" not in gb_js
+    assert "runFractalRadar(" not in gb_js
+
     guide = (STATIC / "glass_box_guide.html").read_text(encoding="utf-8")
     assert 'id="proveBox"' in guide
     assert guide.count("What we’re proving:") >= 17

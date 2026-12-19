@@ -1880,7 +1880,7 @@ function bindControls() {
       const sel = document.getElementById("fractalWorldSel");
       if (sel) sel.value = w;
       document.querySelectorAll("[data-fworld]").forEach(x => x.classList.toggle("active", x.dataset.fworld === w));
-      runFractalRadar();
+      runFractalEval();
     });
   });
   btnFwsp.addEventListener("click", () => {
@@ -2124,25 +2124,31 @@ window.HELMGlassBoxActions = {
     const valid = ["fwsp", "eye", "drs", "wide", "moe", "fractal", "cube", "cjt", "receipts"];
     const t = String(tab || "fwsp").toLowerCase();
     if (!valid.includes(t)) return { ok: false, error: "unknown_tab" };
-    openDrawer(t);
+    toggleDrawer(true);
+    selectTab(t);
+    if (t === "fractal") runFractalEval();
+    if (t === "cube") runCubeOsc("graph");
     return { ok: true, tab: t };
   },
   closeDrawer() {
-    closeDrawer();
+    toggleDrawer(false);
     return { ok: true, drawer: "closed" };
   },
   runFwspLab() {
-    openDrawer("fwsp");
+    toggleDrawer(true);
+    selectTab("fwsp");
     runFwspLab();
     return { ok: true, triggered: "fwsp_lab" };
   },
   runLifecycle() {
-    openDrawer("fwsp");
+    toggleDrawer(true);
+    selectTab("fwsp");
     runFullLifecycleProof();
     return { ok: true, triggered: "fwsp_5step_lifecycle" };
   },
   runDrs(scenario) {
-    openDrawer("drs");
+    toggleDrawer(true);
+    selectTab("drs");
     runDrsAudit(String(scenario || "verified_case8_pass"), scenario === "regression_veto");
     return { ok: true, scenario: String(scenario || "verified_case8_pass") };
   },
@@ -2168,11 +2174,12 @@ window.HELMGlassBoxActions = {
   setFractalWorld(world) {
     const w = String(world || "B").toUpperCase();
     if (!["A", "B", "C", "D"].includes(w)) return { ok: false, error: "unknown_world" };
-    openDrawer("fractal");
+    toggleDrawer(true);
+    selectTab("fractal");
     const sel = document.getElementById("fractalWorldSel");
     if (sel) sel.value = w;
     document.querySelectorAll("[data-fworld]").forEach(x => x.classList.toggle("active", x.dataset.fworld === w));
-    runFractalRadar();
+    runFractalEval();
     return { ok: true, world: w };
   }
 };

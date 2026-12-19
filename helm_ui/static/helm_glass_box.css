@@ -229,7 +229,7 @@ html, body {
   position: absolute;
   bottom: 12px;
   left: 12px;
-  right: 12px;
+  right: 224px;
   z-index: 12;
   display: flex;
   flex-wrap: wrap;
