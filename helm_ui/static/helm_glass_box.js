@@ -775,6 +775,13 @@ function drawSceneRig(dt) {
 
   const anchorX = bodyX + 22 * scale;
   const anchorY = bodyY - 24 * scale;
+  if (!state.scarfAnchored) {
+    for (let i = 0; i < state.scarf.length; i++) {
+      state.scarf[i].x = anchorX - i * 11 * scale;
+      state.scarf[i].y = anchorY + i * 1.5 * scale;
+    }
+    state.scarfAnchored = true;
+  }
   state.scarf[0].x = anchorX;
   state.scarf[0].y = anchorY;
   for (let i = 1; i < state.scarf.length; i++) {
@@ -2116,7 +2123,7 @@ function tick(now) {
   const mRpm = document.getElementById("miniRpm");
   if (mRpm) mRpm.textContent = wheelRpm.toFixed(1);
   const mRat = document.getElementById("miniRatio");
-  if (mRat) mRat.textContent = gearFrac.str();
+  if (mRat) mRat.textContent = gearFrac.toString();
 
   requestAnimationFrame(tick);
 }

@@ -1027,7 +1027,7 @@ body.hud-tray-open .hud-cap-cta {
 }
 
 @media (max-width: 860px) {
-  .hud-bottom { right: 8px; }
+  .hud-bottom { left: 10px; right: 10px; bottom: 68px; }
   .mobile-only { display: none !important; }
   body:not(.hud-tray-open) .control-deck { display: flex; }
   body.hud-tray-open .hud-tray { max-height: 54vh; overflow-y: auto; }
