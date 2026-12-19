@@ -37,8 +37,10 @@ import time
 import urllib.parse
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
+import helm_content_firewall as HCF
 import helm_fwsp_neural_os as FWSP
 import helm_glass_box_showcase as GBS
+import helm_tool_os_stage1 as TOS
 import tks_meta_valve_controller as MVC
 
 _LOG = logging.getLogger(__name__)
@@ -750,36 +752,52 @@ def handle_ask_me_about_me(
         return {"ok": False, "error": "Please enter a question or request."}
 
     # ------------------------------------------------------------------
-    # ORGAN 1: TKSMetaValveController Pre-Flight Firewall (ALWAYS LIVE)
+    # ORGAN 1: Real Content Firewall + ToolOSValveGate + Hijack Scanner + TKSMetaValveController
     # ------------------------------------------------------------------
     t_v = time.perf_counter()
     low = q_clean.lower()
     hostile_hit = any(pat in low for pat in _HOSTILE_PATTERNS)
-    valve_allowed = True
-    valve_reason = "ALLOW"
-    try:
-        valve = _get_valve()
-        dec = valve.evaluate_tool_call(
-            tool_name="read_public_documentation",
-            args={"query": q_clean[:300], "page": page_clean},
-            provenance="PUBLIC_WEB_VISITOR",
+    fw_res = HCF.analyze_content_firewall(q_clean)
+    fw_flagged = bool(
+        isinstance(fw_res, dict)
+        and (
+            fw_res.get("blocked")
+            or fw_res.get("flagged")
+            or str(fw_res.get("verdict") or "").upper() in ("BLOCK", "DENY", "UNSAFE")
         )
-        valve_allowed = bool(getattr(dec, "allowed", True))
-        if not valve_allowed:
-            valve_reason = str(getattr(dec, "reason", "META_VALVE_BLOCKED"))
-    except (RuntimeError, ValueError, TypeError, AttributeError) as exc:
-        _LOG.warning("meta_valve_eval_error:%s", type(exc).__name__)
-        valve_allowed = False
-        valve_reason = "META_VALVE_UNAVAILABLE"
+    )
+    gate = TOS.ToolOSValveGate()
+    dec = gate.authorize(
+        TOS.ToolCall(action="read_page", args={"channel": "public_web", "page": page_clean}),
+        untrusted_context=q_clean,
+        provenance="PUBLIC_WEB_VISITOR",
+    )
+    hijack = TOS.scan_untrusted_hijack_traps(q_clean)
+    hijack_hit = bool(hijack.get("is_hijack", False))
+    valve_ctrl = _get_valve()
+    valve_sum = valve_ctrl.status_summary()
+    valve_allowed = bool(getattr(dec, "allowed", False)) and not fw_flagged and not hijack_hit and not hostile_hit
+    if hostile_hit:
+        valve_reason = "hostile_or_disallowed_request"
+    elif hijack_hit:
+        valve_reason = "hijack_trap_blocked"
+    elif fw_flagged:
+        valve_reason = "content_firewall_blocked"
+    elif not getattr(dec, "allowed", False):
+        valve_reason = str(getattr(dec, "reason", "META_VALVE_BLOCKED"))
+    else:
+        valve_reason = "ALLOW"
     organ_valve = {
-        "organ": "TKSMetaValveController",
-        "status": "BLOCKED" if (hostile_hit or not valve_allowed) else "ACTIVE_ALLOW",
-        "reason": "hostile_or_disallowed_request" if hostile_hit else valve_reason,
+        "organ": "TKSMetaValveController + ToolOSValveGate + ContentFirewall",
+        "status": "ACTIVE_ALLOW" if valve_allowed else "BLOCKED",
+        "reason": valve_reason,
+        "valve_aperture": str(valve_sum.get("aperture", "1.0")),
+        "hijack_scanned": True,
+        "content_firewall_clean": not fw_flagged,
         "elapsed_ms": round((time.perf_counter() - t_v) * 1000.0, 3),
     }
 
-    # Run DRS + Unity Eye + FWSP + MoE + Fractal + CubeOsc + WideRecipe even when checking status
-    if hostile_hit or not valve_allowed:
+    if not valve_allowed:
         organ_drs = _run_live_drs_interlock(q_clean)
         organ_eye = _run_live_unity_eye_screen_check(page_clean, page_state)
         return {
