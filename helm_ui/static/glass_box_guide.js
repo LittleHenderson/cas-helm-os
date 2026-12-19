@@ -5,6 +5,8 @@
   const player = document.querySelector('.player');
   const scene = $('scene'), pointer = $('pointer'), run = $('run');
   const termTech = $('term-tech'), termPlain = $('term-plain');
+  const voiceToggle = $('voiceToggle'), narrationAudio = $('narrationAudio');
+  const tourVideo = $('tourVideo'), videoSoundToggle = $('videoSoundToggle');
 
   // Format: [imageKey, stepHeadline, captionText, firstPointerXY, secondPointerXY, imageAlt, techTerm, plainEnglishTerm]
   // Coordinates use the exact 1400x880 desktop capture (or 390x844 for phone_hero).
@@ -42,10 +44,10 @@
     [
       'fwsp_lifecycle',
       'Pack, unload to zero, and re-open this whole app',
-      'Scroll inside Tab 1 and click Run 5-Step Dual-Codec Proof. HELM packs all 3 files of this live showcase (116,848 bytes) into BOTH MDS and O4 neural banks, launches live out of storage, saves your settings, clears active memory back to 0.0 residue, and re-opens cold.',
+      'Scroll inside Tab 1 and click Run 5-Step Dual-Codec Proof. HELM packs all 3 files of this live showcase (116,971 bytes) into BOTH MDS and O4 neural banks, launches live out of storage, saves your settings, clears active memory back to 0.0 residue, and re-opens cold.',
       [983, 325],
       [983, 460],
-      'Full-App 5-Step Dual-Codec FWSP Lifecycle showing PASSED (MDS + O4), 116,848 bytes, Collapse Residual 0, and Absent After Rollback true',
+      'Full-App 5-Step Dual-Codec FWSP Lifecycle showing PASSED (MDS + O4), Collapse Residual 0, and Absent After Rollback true',
       '5-Step Dual-Codec FWSP Lifecycle (MDS + O4)',
       'Store Whole Live App, Collapse to Zero, Re-Open Cold'
     ],
@@ -131,11 +133,79 @@
     ]
   ];
 
-  const duration = 7800;
+  const silentDuration = 7800;
   let current = 0, elapsed = 0, started = 0, timer = 0, playing = false, finished = false;
-  const src = name => '/static/glass_box_guide/' + name + '.jpg';
+  let voiceOn = false;
+  let audioManifest = null;
+  let manifestPromise = null;
 
+  const src = name => '/static/glass_box_guide/' + name + '.jpg';
   const pad2 = n => (n < 10 ? '0' + n : String(n));
+
+  function loadManifest() {
+    if (audioManifest) return Promise.resolve(audioManifest);
+    if (!manifestPromise) {
+      manifestPromise = fetch('/static/glass_box_guide/pelican-narration-manifest.json', { cache: 'no-store' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(data => {
+          if (data && Array.isArray(data.steps) && data.steps.length === tour.length) {
+            audioManifest = data;
+          }
+          return audioManifest;
+        })
+        .catch(() => null);
+    }
+    return manifestPromise;
+  }
+
+  function stepDurationMs(i) {
+    if (voiceOn && audioManifest && audioManifest.steps[i]) {
+      return Math.max(2000, Math.round(audioManifest.steps[i].duration_sec * 1000));
+    }
+    return silentDuration;
+  }
+
+  function stopNarrationAudio() {
+    if (narrationAudio && !narrationAudio.paused) {
+      narrationAudio.pause();
+    }
+  }
+
+  function syncAudioToStep(i, shouldPlay) {
+    if (!narrationAudio || !voiceOn) return;
+    loadManifest().then(man => {
+      if (!voiceOn || !man || !man.steps[i]) return;
+      const targetSec = Number(man.steps[i].start_sec) || 0;
+      const applySeekAndPlay = () => {
+        try {
+          if (Math.abs((narrationAudio.currentTime || 0) - targetSec) > 0.25) {
+            narrationAudio.currentTime = targetSec;
+          }
+        } catch (_) {}
+        if (shouldPlay && playing && voiceOn) {
+          if (tourVideo && !tourVideo.paused) tourVideo.pause();
+          const p = narrationAudio.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      };
+      if (narrationAudio.readyState >= 1) {
+        applySeekAndPlay();
+      } else {
+        narrationAudio.addEventListener('loadedmetadata', applySeekAndPlay, { once: true });
+        narrationAudio.load();
+      }
+    });
+  }
+
+  function updateVoiceUI() {
+    if (!voiceToggle) return;
+    voiceToggle.classList.toggle('active', voiceOn);
+    voiceToggle.setAttribute('aria-pressed', String(voiceOn));
+    const u = voiceToggle.querySelector('use');
+    if (u) u.setAttribute('href', voiceOn ? '#vol-on' : '#vol-off');
+    const sp = voiceToggle.querySelector('span');
+    if (sp) sp.textContent = voiceOn ? 'Voice: On (George)' : 'Voice: Muted';
+  }
 
   const segments = tour.map((step, i) => {
     const button = document.createElement('button');
@@ -156,8 +226,9 @@
 
   function updateFrame() {
     const step = tour[current];
+    const dur = stepDurationMs(current);
     const phone = step[0] === 'phone_hero';
-    const second = elapsed >= duration * 0.43;
+    const second = elapsed >= dur * 0.43;
     const name = step[0];
     if (scene.getAttribute('src') !== src(name)) {
       scene.src = src(name);
@@ -173,7 +244,7 @@
     const [x, y] = step[second ? 4 : 3];
     pointer.style.left = (phone ? 50 + (x - 195) / 844 * 880 / 14 : x / 14) + '%';
     pointer.style.top = (100 * y / (phone ? 844 : 880)) + '%';
-    segments[current].style.setProperty('--progress', (elapsed / duration * 100) + '%');
+    segments[current].style.setProperty('--progress', Math.min(100, elapsed / dur * 100) + '%');
   }
 
   function select(i) {
@@ -194,24 +265,63 @@
     pointer.hidden = !playing;
     updateFrame();
     updateRun();
+    if (voiceOn && playing) {
+      syncAudioToStep(current, true);
+    }
   }
 
   function pause() {
-    if (playing) elapsed = Math.min(duration, performance.now() - started);
+    const dur = stepDurationMs(current);
+    if (playing) elapsed = Math.min(dur, performance.now() - started);
     playing = false;
     clearInterval(timer);
+    stopNarrationAudio();
     updateRun();
   }
 
+  function startTour(seekCurrentAudio) {
+    if (finished) select(0);
+    playing = true;
+    pointer.hidden = false;
+    started = performance.now() - elapsed;
+    updateRun();
+    if (voiceOn && seekCurrentAudio) {
+      syncAudioToStep(current, true);
+    } else if (voiceOn && narrationAudio) {
+      if (tourVideo && !tourVideo.paused) tourVideo.pause();
+      const p = narrationAudio.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+    tick();
+    timer = setInterval(tick, 60);
+    if (player.getBoundingClientRect().bottom > innerHeight) player.scrollIntoView({ block: 'nearest' });
+  }
+
   function jump(index) {
+    const wasPlaying = playing;
     pause();
     select(index);
+    if (wasPlaying || voiceOn) {
+      startTour(true);
+    }
   }
 
   function tick() {
-    elapsed = Math.min(duration, performance.now() - started);
+    const dur = stepDurationMs(current);
+    if (voiceOn && audioManifest && narrationAudio && !narrationAudio.paused && narrationAudio.readyState >= 2) {
+      const st = audioManifest.steps[current];
+      if (st) {
+        const audioElapsed = (narrationAudio.currentTime - st.start_sec) * 1000;
+        if (audioElapsed >= 0) {
+          elapsed = Math.min(dur, audioElapsed);
+          started = performance.now() - elapsed;
+        }
+      }
+    } else {
+      elapsed = Math.min(dur, performance.now() - started);
+    }
     updateFrame();
-    if (elapsed < duration) return;
+    if (elapsed < dur) return;
     if (current + 1 < tour.length) {
       select(current + 1);
     } else {
@@ -223,15 +333,67 @@
 
   run.addEventListener('click', () => {
     if (playing) { pause(); return; }
-    if (finished) select(0);
-    playing = true;
-    pointer.hidden = false;
-    started = performance.now() - elapsed;
-    updateRun();
-    tick();
-    timer = setInterval(tick, 60);
-    if (player.getBoundingClientRect().bottom > innerHeight) player.scrollIntoView({ block: 'nearest' });
+    startTour(elapsed === 0);
   });
+
+  if (voiceToggle) {
+    voiceToggle.addEventListener('click', () => {
+      voiceOn = !voiceOn;
+      updateVoiceUI();
+      if (voiceOn) {
+        loadManifest().then(() => {
+          if (!voiceOn) return;
+          if (playing) {
+            elapsed = 0;
+            started = performance.now();
+            syncAudioToStep(current, true);
+          } else {
+            elapsed = 0;
+            startTour(true);
+          }
+        });
+      } else {
+        stopNarrationAudio();
+        started = performance.now() - Math.min(silentDuration, elapsed);
+      }
+    });
+    updateVoiceUI();
+  }
+
+  function updateVideoSoundUI() {
+    if (!tourVideo || !videoSoundToggle) return;
+    const unmuted = !tourVideo.muted && tourVideo.volume > 0;
+    videoSoundToggle.classList.toggle('active', unmuted);
+    videoSoundToggle.setAttribute('aria-pressed', String(unmuted));
+    const u = videoSoundToggle.querySelector('use');
+    if (u) u.setAttribute('href', unmuted ? '#vol-on' : '#vol-off');
+    const sp = videoSoundToggle.querySelector('span');
+    if (sp) sp.textContent = unmuted ? 'Mute voice' : 'Unmute voice';
+  }
+
+  if (tourVideo && videoSoundToggle) {
+    videoSoundToggle.addEventListener('click', () => {
+      const willUnmute = tourVideo.muted || tourVideo.volume === 0;
+      if (willUnmute) {
+        if (playing) pause();
+        tourVideo.muted = false;
+        if (tourVideo.volume === 0) tourVideo.volume = 1.0;
+        if (tourVideo.paused) {
+          const p = tourVideo.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      } else {
+        tourVideo.muted = true;
+      }
+      updateVideoSoundUI();
+    });
+    tourVideo.addEventListener('volumechange', updateVideoSoundUI);
+    tourVideo.addEventListener('play', () => {
+      if (!tourVideo.muted && playing) pause();
+      updateVideoSoundUI();
+    });
+    updateVideoSoundUI();
+  }
 
   $('back').addEventListener('click', () => jump(current - 1));
   $('advance').addEventListener('click', () => jump(current + 1));

@@ -8,8 +8,8 @@
   <title>Glass-Box Pelican Guide · HELM OS</title>
   <link rel="preload" href="/static/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/guide.css?v=20261213b">
-  <link rel="stylesheet" href="/static/glass_box_guide_extra.css?v=20261219a">
-  <script src="/static/glass_box_guide.js?v=20261219a" defer></script>
+  <link rel="stylesheet" href="/static/glass_box_guide_extra.css?v=20261219b">
+  <script src="/static/glass_box_guide.js?v=20261219b" defer></script>
 </head>
 <body>
 <a class="skip" href="#topics">Skip to instructions</a>
@@ -25,6 +25,8 @@
   <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
   <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="vol-off" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6m0-6 6 6"/></symbol>
+  <symbol id="vol-on" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14"/></symbol>
  </defs>
 </svg>
 
@@ -51,9 +53,16 @@
     <p class="kicker"><span class="beam"></span> Glass-Box companion guide</p>
     <h1>Get to know <span>Glass-Box Pelican.</span></h1>
     <p class="lede">Watch the live showcase operated step by step. See what every button clicks, what each HELM breakthrough is actually doing, and what every technical term means in everyday English.</p>
-    <button class="primary" id="run" type="button"><svg aria-hidden="true"><use href="#play"/></svg><span>Play tour</span></button>
-    <a class="browse" href="#topics">Browse capabilities <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-    <p class="lede-note">No computer science background required. Every technical label below is paired 1:1 with its plain-English meaning.</p>
+    <div class="hero-actions">
+     <button class="primary" id="run" type="button"><svg aria-hidden="true"><use href="#play"/></svg><span>Play tour</span></button>
+     <button class="voice-btn" id="voiceToggle" type="button" aria-pressed="false" title="Toggle HELM Neural Voice Studio narration (George)"><svg aria-hidden="true"><use href="#vol-off"/></svg><span>Voice: Muted</span></button>
+     <a class="browse" href="#topics">Browse capabilities <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+    <p class="lede-note">Starts silent by default — click <b>Voice: Muted</b> anytime to unmute HELM’s Neural Voice Studio narration synced to all 12 screens.</p>
+    <audio id="narrationAudio" preload="none" aria-label="HELM Neural Voice Studio narration track for the 12-step tour">
+     <source src="/static/glass_box_guide/pelican-narration.ogg" type="audio/ogg">
+     <source src="/static/glass_box_guide/pelican-narration.m4a" type="audio/mp4">
+    </audio>
    </div>
 
    <div class="player" role="region" aria-label="Glass-Box tour player" tabindex="0">
@@ -351,11 +360,17 @@
   </div>
 
   <figure id="movie">
-   <video controls playsinline muted preload="metadata" poster="/static/glass_box_guide/pelican-poster.jpg" width="1400" height="788" aria-label="45-second silent animated companion walkthrough of Glass-Box Pelican showing all 12 screens, cursor movements, and plain-English captions">
+   <video id="tourVideo" controls playsinline muted preload="metadata" poster="/static/glass_box_guide/pelican-poster.jpg" width="1400" height="788" aria-label="Narrated 12-screen animated companion walkthrough of Glass-Box Pelican — starts muted so you can watch silently or unmute HELM Neural Voice Studio narration">
     <source src="/static/glass_box_guide/pelican-tour.webm" type="video/webm">
     <source src="/static/glass_box_guide/pelican-tour.mp4" type="video/mp4">
    </video>
-   <figcaption><span><b>Glass-Box Pelican</b> · 45-second silent animated walkthrough</span><a href="/static/glass_box_guide/pelican-tour.mp4" download>Download MP4 <span aria-hidden="true">↓</span></a></figcaption>
+   <figcaption>
+    <span><b>Glass-Box Pelican</b> · 12-screen guided walkthrough (silent or unmute)</span>
+    <span class="movie-actions">
+     <button class="voice-btn sm" id="videoSoundToggle" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#vol-off"/></svg><span>Unmute voice</span></button>
+     <a href="/static/glass_box_guide/pelican-tour.mp4" download>Download MP4 <span aria-hidden="true">↓</span></a>
+    </span>
+   </figcaption>
   </figure>
  </section>
 

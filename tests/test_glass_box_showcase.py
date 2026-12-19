@@ -268,6 +268,7 @@ def test_glass_box_companion_guide_route_and_assets(monkeypatch):
         "unity_eye.jpg", "drs_airbag.jpg", "wide_recipe.jpg", "moe_108.jpg",
         "fractal_40.jpg", "cube_cjt.jpg", "receipts_vault.jpg", "phone_hero.jpg",
         "pelican-poster.jpg", "pelican-tour.webm", "pelican-tour.mp4",
+        "pelican-narration.ogg", "pelican-narration.m4a", "pelican-narration-manifest.json",
     ]
     is_lantern_code_snapshot = str(static_dir.resolve()).startswith("/tmp/lantern_src")
     for asset in expected_assets:
@@ -285,12 +286,26 @@ def test_glass_box_companion_guide_route_and_assets(monkeypatch):
     assert "1:1 Technical Term" in r_guide.text
     assert "/static/glass_box_guide/pelican-tour.webm" in r_guide.text
     assert "/static/glass_box_guide/pelican-tour.mp4" in r_guide.text
+    assert "/static/glass_box_guide/pelican-narration.ogg" in r_guide.text
+    assert 'id="voiceToggle"' in r_guide.text
+    assert 'id="videoSoundToggle"' in r_guide.text
+    assert 'id="narrationAudio"' in r_guide.text
+    assert 'id="tourVideo"' in r_guide.text
+    assert "speechSynthesis" not in r_guide.text
+
+    r_man = client.get("/static/glass_box_guide/pelican-narration-manifest.json")
+    assert r_man.status_code == 200
+    man = r_man.json()
+    assert man["voice_id"] == "bm_george"
+    assert man["sample_rate_hz"] == 48000
+    assert man["model_file"] == "kokoro-v1.0.onnx"
+    assert len(man["steps"]) == 12
 
     r_gb = client.get("/glass-box")
     assert r_gb.status_code == 200
     assert 'href="/glass-box/guide"' in r_gb.text
 
-    http_assets = ("pelican-tour.webm",) if is_lantern_code_snapshot else ("pelican-poster.jpg", "pelican-tour.webm", "pelican-tour.mp4", "hero.jpg", "phone_hero.jpg")
+    http_assets = ("pelican-tour.webm", "pelican-narration.ogg", "pelican-narration.m4a") if is_lantern_code_snapshot else ("pelican-poster.jpg", "pelican-tour.webm", "pelican-tour.mp4", "pelican-narration.ogg", "pelican-narration.m4a", "hero.jpg", "phone_hero.jpg")
     for asset in http_assets:
         r_m = client.get(f"/static/glass_box_guide/{asset}")
         assert r_m.status_code == 200

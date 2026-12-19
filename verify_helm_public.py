@@ -110,7 +110,7 @@ def main() -> int:
         ok("GET / -> 302 /app")
 
     # 2. All Public Pages & Static Assets (200 + Security Headers + Zero Leaks)
-    for page in ("/app", "/os", "/glass-box", "/glass-box/guide", "/glass-box/fwsp-recalled/gf256_mds", "/glass-box/fwsp-recalled/gf257_wht", "/static/helm_glass_box.js", "/static/helm_glass_box.css", "/static/glass_box_guide.js", "/static/glass_box_guide_extra.css", "/static/glass_box_guide/pelican-poster.jpg", "/spec", "/guide", "/milestones", "/manifest.webmanifest", "/sw.js", "/static/cockpit.js", "/static/app.js", "/static/helm_os.css", "/static/guide.css", "/static/manrope-latin.woff2"):
+    for page in ("/app", "/os", "/glass-box", "/glass-box/guide", "/glass-box/fwsp-recalled/gf256_mds", "/glass-box/fwsp-recalled/gf257_wht", "/static/helm_glass_box.js", "/static/helm_glass_box.css", "/static/glass_box_guide.js", "/static/glass_box_guide_extra.css", "/static/glass_box_guide/pelican-poster.jpg", "/static/glass_box_guide/pelican-narration-manifest.json", "/spec", "/guide", "/milestones", "/manifest.webmanifest", "/sw.js", "/static/cockpit.js", "/static/app.js", "/static/helm_os.css", "/static/guide.css", "/static/manrope-latin.woff2"):
         st, hdrs, raw = _req(base, "GET", page)
         if st != 200 or len(raw) < 200:
             failures.append(f"GET {page} failed: status={st}, bytes={len(raw)}")
