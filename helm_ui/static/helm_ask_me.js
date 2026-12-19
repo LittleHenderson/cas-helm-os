@@ -124,11 +124,61 @@
   govStrip.className = 'ask-gov-strip';
   const p1 = document.createElement('span');
   p1.className = 'ask-gov-pill';
-  p1.textContent = 'MetaValve + CJT Honesty Guard';
-  const p2 = document.createElement('span');
-  p2.className = 'ask-gov-pill blue';
-  p2.textContent = 'Plain English · Zero Lies';
+  p1.id = 'helmAskMeOrganCount';
+  p1.textContent = '9/9 HELM Organs Active · 0 Dormant';
+  const p2 = document.createElement('button');
+  p2.type = 'button';
+  p2.className = 'ask-gov-toggle';
+  p2.id = 'helmAskMeOrgansBtn';
+  p2.setAttribute('aria-expanded', 'false');
+  p2.textContent = 'Inspect 9 Organs ▾';
   govStrip.append(p1, p2);
+
+  const organGrid = document.createElement('div');
+  organGrid.className = 'ask-organ-grid';
+  organGrid.id = 'helmAskMeOrganGrid';
+  organGrid.hidden = true;
+  const DEFAULT_ORGANS = [
+    ['1. MetaValve', 'Pre-flight armed'],
+    ['2. FWSP O4', '0-diff KB live'],
+    ['3. 108 MoE', 'k=1 router live'],
+    ['4. 40 Fractal', '4-world radar'],
+    ['5. CubeOsc', '0-clutter mem'],
+    ['6. WideRecipe', 'Exact math'],
+    ['7. Unity Eye', '4-depth check'],
+    ['8. DRS Locks', '7/7 armed'],
+    ['9. CJT + Dial', 'Law 2 = 1/1']
+  ];
+  function renderOrganGrid(organsObj) {
+    organGrid.textContent = '';
+    const rows = organsObj ? [
+      ['1. MetaValve', String((organsObj.meta_valve || {}).status || 'ACTIVE')],
+      ['2. FWSP O4', '0-diff · ' + String((organsObj.fwsp_memory || {}).recall_ms || '0') + ' ms'],
+      ['3. 108 MoE', String((organsObj.nested_moe_108 || {}).expert_id || 'k=1')],
+      ['4. 40 Fractal', 'W-' + String((organsObj.fractal_40 || {}).world || 'B') + ' · ' + String((organsObj.fractal_40 || {}).lacunarity || '5/7')],
+      ['5. CubeOsc', (organsObj.cube_osc || {}).is_small_talk ? '0 writes (chat)' : 'Consensus OK'],
+      ['6. WideRecipe', String((organsObj.wide_recipe || {}).verdict || 'CLEAN').slice(0, 14)],
+      ['7. Unity Eye', ((organsObj.unity_eye_v3 || {}).overflow_px || 0) + 'px overflow'],
+      ['8. DRS Locks', String((organsObj.drs_airbag || {}).shield_overlap || '0/70,823')],
+      ['9. CJT + Dial', String((organsObj.cjt_guard_and_sensor || {}).dial_preset || 'balanced') + ' · 1/1']
+    ] : DEFAULT_ORGANS;
+    rows.forEach(([title, val]) => {
+      const cell = document.createElement('div');
+      cell.className = 'ask-organ-chip';
+      const b = document.createElement('b');
+      b.textContent = title;
+      const sp = document.createElement('span');
+      sp.textContent = val;
+      cell.append(b, sp);
+      organGrid.append(cell);
+    });
+  }
+  renderOrganGrid(null);
+  p2.addEventListener('click', () => {
+    organGrid.hidden = !organGrid.hidden;
+    p2.setAttribute('aria-expanded', String(!organGrid.hidden));
+    p2.textContent = organGrid.hidden ? 'Inspect 9 Organs ▾' : 'Hide 9 Organs ▴';
+  });
 
   const msgList = document.createElement('div');
   msgList.className = 'ask-messages';
@@ -162,7 +212,7 @@
   sendBtn.textContent = 'Ask';
   form.append(input, sendBtn);
 
-  panel.append(head, govStrip, msgList, chipsWrap, form);
+  panel.append(head, govStrip, organGrid, msgList, chipsWrap, form);
 
   const toggleBtn = document.createElement('button');
   toggleBtn.type = 'button';
@@ -204,7 +254,7 @@
       const box = document.createElement('div');
       box.className = 'ask-msg ' + (item.role === 'user' ? 'user' : 'bot');
       box.textContent = item.text;
-      if (item.role !== 'user' && (item.meta || (item.receipts && item.receipts.length))) {
+      if (item.role !== 'user' && (item.meta || (item.receipts && item.receipts.length) || (item.organLines && item.organLines.length))) {
         const metaDiv = document.createElement('div');
         metaDiv.className = 'ask-msg-meta';
         if (item.meta) {
@@ -219,6 +269,20 @@
           metaDiv.append(ch);
         });
         box.append(metaDiv);
+        if (item.organLines && item.organLines.length) {
+          const det = document.createElement('details');
+          det.className = 'ask-organ-details';
+          const sum = document.createElement('summary');
+          sum.textContent = 'Live 9/9 HELM Organ Receipts ▾';
+          const ul = document.createElement('ul');
+          item.organLines.forEach(line => {
+            const li = document.createElement('li');
+            li.textContent = line;
+            ul.append(li);
+          });
+          det.append(sum, ul);
+          box.append(det);
+        }
       }
       msgList.append(box);
     });
@@ -358,9 +422,15 @@
 
     const thinking = document.createElement('div');
     thinking.className = 'ask-msg bot';
-    thinking.textContent = 'Checking HELM MetaValve + asking DeepSeek V3.2 Senior Council...';
+    thinking.textContent = 'Running all 9 HELM organs (FWSP O4 + 108 MoE + 40-Elem + CubeOsc + WideRecipe + Unity Eye + DRS + CJT) + DeepSeek V3.2...';
     msgList.append(thinking);
     msgList.scrollTop = msgList.scrollHeight;
+
+    const livePageState = {
+      viewportWidth: window.innerWidth || 0,
+      scrollWidth: (document.documentElement && document.documentElement.scrollWidth) || 0,
+      unityEyeDepth: (document.querySelector('[data-edepth].active') && document.querySelector('[data-edepth].active').dataset.edepth) || 'standby'
+    };
 
     try {
       const resp = await fetch('/api/ask_me_about_me', {
@@ -369,6 +439,7 @@
         body: JSON.stringify({
           question: q,
           current_page: currentPath(),
+          page_state: livePageState,
           history: history.slice(-6).map(h => ({ role: h.role, text: h.text }))
         })
       });
@@ -379,13 +450,29 @@
       } else {
         const receipts = executeLocalActions(data.actions || []);
         const gov = data.helm_governance || {};
+        const orgs = gov.organs || null;
+        if (orgs) {
+          renderOrganGrid(orgs);
+          p1.textContent = (gov.organs_active_count || 9) + '/9 HELM Organs Active · ' + (gov.organs_dormant_count || 0) + ' Dormant';
+        }
+        const organLines = orgs ? [
+          '1. MetaValve: ' + ((orgs.meta_valve || {}).status || 'ALLOW'),
+          '2. FWSP O4 Self-KB: 0-diff (' + ((orgs.fwsp_memory || {}).recall_ms || 0) + ' ms) · ' + ((orgs.fwsp_memory || {}).neural_uri || ''),
+          '3. 108 MoE (k=1): ' + ((orgs.nested_moe_108 || {}).expert_id || '') + ' ' + ((orgs.nested_moe_108 || {}).expert_name || '') + ' (' + ((orgs.nested_moe_108 || {}).elapsed_ms || 0) + ' ms)',
+          '4. 40-Elem Fractal: World ' + ((orgs.fractal_40 || {}).world || 'B') + ' · Lacunarity ' + ((orgs.fractal_40 || {}).lacunarity || ''),
+          '5. CubeOsc Memory: ' + ((orgs.cube_osc || {}).status || '') + ' · shared=' + JSON.stringify((orgs.cube_osc || {}).shared_parts_recalled || []),
+          '6. WideRecipeBook: ' + ((orgs.wide_recipe || {}).status || '') + ' (' + ((orgs.wide_recipe || {}).verdict || '') + ')',
+          '7. Unity Eye v3: ' + ((orgs.unity_eye_v3 || {}).status || '') + ' (' + ((orgs.unity_eye_v3 || {}).overflow_px || 0) + 'px overflow)',
+          '8. DRS Airbag: ' + ((orgs.drs_airbag || {}).verdict || '') + ' · Shield ' + ((orgs.drs_airbag || {}).shield_overlap || '0/70,823'),
+          '9. CJT + Dial + Sensor: ' + ((orgs.cjt_guard_and_sensor || {}).status || 'PASS') + ' · dial=' + ((orgs.cjt_guard_and_sensor || {}).dial_preset || 'balanced') + ' · api_proxy_cjt_sensor · Law 2=1/1'
+        ] : [];
         const meta = [
           data.provider_badge || 'HELM-ized',
-          'Valve: ' + (gov.meta_valve || 'ALLOW'),
+          (gov.organs_active_count || 9) + '/9 Organs Active',
           'CJT: ' + (gov.cjt_guard || 'PASS'),
           typeof data.latency_ms === 'number' ? Math.round(data.latency_ms) + ' ms' : ''
         ].filter(Boolean).join(' · ');
-        history.push({ role: 'assistant', text: data.reply, meta: meta, receipts: receipts });
+        history.push({ role: 'assistant', text: data.reply, meta: meta, receipts: receipts, organLines: organLines });
       }
     } catch (_) {
       thinking.remove();

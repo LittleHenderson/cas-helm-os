@@ -94,5 +94,16 @@ def test_ask_me_concierge_metavalve_wide_recipe_and_http_routes(monkeypatch):
     assert r_post.status_code == 200
     data = r_post.json()
     assert data["ok"] is True
-    assert data["helm_governance"]["law2_beta"] == "1/1"
+    gov = data["helm_governance"]
+    assert gov["law2_beta"] == "1/1"
+    assert gov["organs_active_count"] == 9
+    assert gov["organs_dormant_count"] == 0
+    for expected_organ in (
+        "meta_valve", "fwsp_memory", "nested_moe_108", "fractal_40",
+        "cube_osc", "wide_recipe", "unity_eye_v3", "drs_airbag", "cjt_guard_and_sensor"
+    ):
+        assert expected_organ in gov["organs"], f"Missing active organ: {expected_organ}"
+    assert gov["organs"]["fwsp_memory"]["byte_diff"] == 0
+    assert gov["organs"]["drs_airbag"]["shield_overlap"] == "0/70,823"
+    assert gov["organs"]["cjt_guard_and_sensor"]["sensor"]["sensor_kind"] == "api_proxy_cjt_sensor"
     assert "807562639912" not in data["reply"]

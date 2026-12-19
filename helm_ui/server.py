@@ -8312,11 +8312,13 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         q = str(body.get("question") or "").strip()[:1200]
         cur_page = str(body.get("current_page") or "/glass-box/guide").strip()[:64]
         hist = body.get("history") if isinstance(body.get("history"), list) else []
+        pstate = body.get("page_state") if isinstance(body.get("page_state"), dict) else {}
         res = await asyncio.to_thread(
             _AMC.handle_ask_me_about_me,
             question=q,
             current_page=cur_page,
             history=hist,
+            page_state=pstate,
         )
         return JSONResponse(res, status_code=200 if res.get("ok") else 400, headers={"Cache-Control": "no-store"})
 
