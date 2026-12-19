@@ -296,9 +296,9 @@ def test_glass_box_companion_guide_route_and_assets(monkeypatch):
     r_man = client.get("/static/glass_box_guide/pelican-narration-manifest.json")
     assert r_man.status_code == 200
     man = r_man.json()
-    assert man["voice_id"] == "bm_george"
+    assert man["voice_id"] == "wakil_master"
     assert man["sample_rate_hz"] == 48000
-    assert man["model_file"] == "kokoro-v1.0.onnx"
+    assert "VoxCPM2" in str(man.get("voice_engine") or "")
     assert len(man["steps"]) == 12
 
     r_gb = client.get("/glass-box")

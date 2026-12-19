@@ -7619,6 +7619,86 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         res = await asyncio.to_thread(_do)
         return JSONResponse(res, status_code=200 if res.get("ok") else 400, headers={"Cache-Control": "no-store"})
 
+    @app.post("/api/ask_me_about_me/speak", dependencies=[Depends(_require_concierge_session_auth)])
+    async def api_ask_me_about_me_speak(request: Request, caller_kind: str = Depends(_require_concierge_session_auth)):
+        """Speak Ask Me About Me responses aloud using HELM's authentic BF16 VoxCPM2 Wakil voice."""
+        if caller_kind not in ("owner", "visitor"):
+            raise HTTPException(status_code=401, detail="CONCIERGE_SESSION_REQUIRED")
+        import asyncio
+        import helm_ask_me_concierge as _AMC
+        body = await _json_object(request)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Expected JSON object."}, status_code=422)
+        chunks = _AMC.split_wakil_tts_chunks(str(body.get("text") or ""), max_chunk_chars=135, max_chunks=3)
+        if not chunks:
+            return JSONResponse({"ok": False, "error": "No speakable text provided."}, status_code=422)
+        orch = _get_opt1_orch()
+        cip = _opt1_client_ip(request)
+        allow_gw = (
+            (os.environ.get("HELM_PUBLIC_MODE") != "1")
+            or _is_owner_request(request)
+            or (os.environ.get("HELM_PUBLIC_GPU_TALK_ENABLED") == "1")
+        )
+        if not _acquire_voice_slot(cip):
+            return JSONResponse(
+                {"ok": False, "error": "Wakil voice synthesis is busy; please retry shortly."},
+                status_code=429,
+                headers={"Cache-Control": "no-store", "Retry-After": "3"},
+            )
+
+        def _synth_all_chunks() -> Dict[str, Any]:
+            b64_parts: List[str] = []
+            tot_ms = 0.0
+            last_bk = ""
+            last_err: Optional[str] = None
+            last_status = 200
+            for ch_txt in chunks:
+                r_ch = orch.speak_text(text=ch_txt, voice="wakil_master", client_ip=cip, allow_gpu_gateway=allow_gw)
+                last_status = int(r_ch.get("http_status", 200))
+                last_bk = str(r_ch.get("voice_backend") or last_bk)
+                if r_ch.get("ok") and r_ch.get("audio_b64"):
+                    b64_parts.append(str(r_ch["audio_b64"]))
+                    tot_ms += float(r_ch.get("tts_ms") or 0.0)
+                else:
+                    last_err = str(r_ch.get("error") or "Wakil voice synthesis unavailable")
+                    if not b64_parts:
+                        return {"ok": False, "http_status": last_status, "voice_backend": last_bk, "error": last_err}
+                    break
+            return {
+                "ok": bool(b64_parts),
+                "http_status": 200 if b64_parts else last_status,
+                "voice_backend": last_bk,
+                "tts_ms": round(tot_ms, 2),
+                "audio_mime": "audio/wav",
+                "audio_b64": _AMC.stitch_wav_chunks_b64(b64_parts),
+                "chunks_spoken": len(b64_parts),
+                "error": None if b64_parts else last_err,
+            }
+
+        try:
+            res = await _run_voice_work(cip, 45.0, _synth_all_chunks)
+        except asyncio.TimeoutError:
+            return JSONResponse(
+                {"ok": False, "error": "Wakil voice synthesis timed out safely."},
+                status_code=504,
+                headers={"Cache-Control": "no-store"},
+            )
+        return JSONResponse(
+            {
+                "ok": bool(res.get("ok")),
+                "voice": "wakil_master",
+                "voice_label": "Wakil (104.8 Hz · BF16 VoxCPM2)",
+                "voice_backend": str(res.get("voice_backend") or ""),
+                "tts_ms": res.get("tts_ms"),
+                "chunks_spoken": res.get("chunks_spoken", 0),
+                "audio_mime": str(res.get("audio_mime") or "audio/wav"),
+                "audio_b64": str(res.get("audio_b64") or ""),
+                "error": res.get("error"),
+            },
+            status_code=int(res.get("http_status", 200)),
+            headers={"Cache-Control": "no-store"},
+        )
+
     _owner_gw_status_cache_lock = threading.Lock()
     _owner_gw_status_cache: Dict[str, Tuple[float, Dict[str, Any]]] = {}
     _owner_gw_pending: Dict[str, Future] = {}

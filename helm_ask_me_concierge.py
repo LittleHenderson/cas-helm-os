@@ -133,6 +133,7 @@ Only when the visitor explicitly asks you to navigate, show, zoom, open, switch,
 - {"type":"guide_jump_step","step":5}  (1..12)
 - {"type":"guide_play_tour","voice":true}
 - {"type":"guide_toggle_voice","enabled":true}
+- {"type":"ask_me_voice","enabled":true}
 - {"type":"guide_scroll_section","section":"plain-english"}  (sections: tour, topics, status, help, movie, plain-english)
 
 CRITICAL HONESTY RULE:
@@ -251,7 +252,7 @@ def _classify_world_and_run_fractal(question: str) -> Dict[str, Any]:
     low = question.lower()
     if any(k in low for k in ("why", "purpose", "mission", "ethics", "safe", "honest", "trust", "lie", "investor", "value")):
         world, expr = "A", "1:4:7"
-    elif any(k in low for k in ("feel", "user", "experience", "metaphor", "voice", "george", "plain", "layman", "story")):
+    elif any(k in low for k in ("feel", "user", "experience", "metaphor", "voice", "wakil", "george", "plain", "layman", "story")):
         world, expr = "C", "2:5:8"
     elif any(k in low for k in ("pixel", "screen", "phone", "zoom", "depth", "bike", "pelican", "gear", "button", "motion", "heatmap")):
         world, expr = "D", "1:3:7"
@@ -622,6 +623,8 @@ def _validate_actions(raw_actions: Any) -> List[Dict[str, Any]]:
             clean.append({"type": "guide_play_tour", "voice": bool(item.get("voice", False))})
         elif atype == "guide_toggle_voice":
             clean.append({"type": "guide_toggle_voice", "enabled": bool(item.get("enabled", True))})
+        elif atype == "ask_me_voice":
+            clean.append({"type": "ask_me_voice", "enabled": bool(item.get("enabled", True))})
         elif atype == "guide_scroll_section":
             sec = str(item.get("section") or "").strip().lower()
             if sec in ALLOWED_GUIDE_SECTIONS:
@@ -701,7 +704,7 @@ def _deterministic_grounded_fallback(question: str, current_page: str, wide_orga
             "Running the 5-step whole-app neural storage proof on Glass-Box Pelican! Think of a pop-up workshop: HELM packs all 3 files of the live showcase into unreadable math storage, runs live from it, clears active memory back to 0.0 clutter, and unfolds identically after a cold restart.",
             actions,
         )
-    if any(k in low for k in ("unmute", "george", "voiceover", "narrat", "play tour")):
+    if any(k in low for k in ("unmute", "wakil", "george", "voiceover", "narrat", "play tour")):
         if current_page != "/glass-box/guide":
             actions.append({"type": "navigate", "path": "/glass-box/guide"})
         actions.append({"type": "guide_play_tour", "voice": True})
@@ -1001,6 +1004,87 @@ def _concierge_signing_key() -> bytes:
     return hmac.new(_PROCESS_EPHEMERAL_SECRET, b"helm-concierge-visitor-session-v1", hashlib.sha256).digest()
 
 
+def clean_text_for_wakil_tts(text: str, max_chars: int = 700) -> str:
+    """Strip markdown/code clutter and trim on a clean sentence boundary for natural Wakil TTS."""
+    s = str(text or "").strip()
+    if not s:
+        return ""
+    s = re.sub(r"https?://\S+", "", s)
+    s = re.sub(r"neural://\S+", "neural address", s)
+    s = re.sub(r"```[\s\S]*?```", " ", s)
+    s = re.sub(r"[`*_#>~|]+", " ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    if len(s) <= max_chars:
+        return s
+    cut = s[:max_chars]
+    last_end = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
+    if last_end >= int(max_chars * 0.45):
+        return cut[: last_end + 1].strip()
+    sp = cut.rfind(" ")
+    return (cut[:sp].strip() + ".") if sp > 40 else cut.strip()
+
+
+def split_wakil_tts_chunks(text: str, max_chunk_chars: int = 135, max_chunks: int = 3) -> List[str]:
+    """Split clean text into short <=135-char single-clause chunks so VoxCPM2 stays fast & pitch-locked on L4."""
+    clean = clean_text_for_wakil_tts(text, max_chars=max_chunk_chars * max_chunks + 40)
+    if not clean:
+        return []
+    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", clean) if s.strip()]
+    out: List[str] = []
+    for s in sents:
+        if len(s) <= max_chunk_chars:
+            out.append(s)
+        else:
+            parts = [p.strip() for p in s.split(", ") if p.strip()]
+            cur = ""
+            for p in parts:
+                cand = f"{cur}, {p}" if cur else p
+                if cur and len(cand) > max_chunk_chars:
+                    out.append(cur)
+                    cur = p
+                else:
+                    cur = cand
+            if cur:
+                out.append(cur)
+        if len(out) >= max_chunks:
+            break
+    return out[:max_chunks]
+
+
+def stitch_wav_chunks_b64(wav_b64_list: List[str], pause_sec: float = 0.16) -> str:
+    """Concatenate mono 16-bit PCM WAV base64 chunks with a brief natural breath pause."""
+    import base64
+    import io
+    import wave
+
+    if not wav_b64_list:
+        return ""
+    if len(wav_b64_list) == 1:
+        return wav_b64_list[0]
+    frames_out: List[bytes] = []
+    sr_ref = 24000
+    ch_ref = 1
+    sw_ref = 2
+    for idx, b64s in enumerate(wav_b64_list):
+        raw = base64.b64decode(b64s)
+        with wave.open(io.BytesIO(raw), "rb") as wf:
+            if idx == 0:
+                sr_ref = wf.getframerate()
+                ch_ref = wf.getnchannels()
+                sw_ref = wf.getsampwidth()
+            frames_out.append(wf.readframes(wf.getnframes()))
+        if idx < len(wav_b64_list) - 1:
+            silence_samples = int(sr_ref * pause_sec) * ch_ref
+            frames_out.append(b"\x00" * (silence_samples * sw_ref))
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as out_wf:
+        out_wf.setnchannels(ch_ref)
+        out_wf.setsampwidth(sw_ref)
+        out_wf.setframerate(sr_ref)
+        out_wf.writeframes(b"".join(frames_out))
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
 def issue_visitor_session_token(ttl_seconds: int = 7200) -> str:
     """Issue a short-lived HMAC-SHA256 signed visitor session token."""
     exp = int(time.time()) + max(60, min(int(ttl_seconds), 86400))
@@ -1036,6 +1120,8 @@ def get_ask_me_status() -> Dict[str, Any]:
         "senior_council_seat": DEEPSEEK_MODEL_ID,
         "bedrock_region": BEDROCK_REGION,
         "deepseek_credentials_ready": creds_ready,
+        "voice_id": "wakil_master",
+        "voice_label": "Wakil (104.8 Hz · BF16 VoxCPM2)",
         "visitor_token": issue_visitor_session_token(),
         "organs_active_count": 9,
         "organs_dormant_count": 0,

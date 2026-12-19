@@ -249,6 +249,7 @@ EXPENSIVE_PUBLIC_PATHS = {
     "/api/web_explorer/search",
     "/api/fwsp_os/learn",
     "/api/ask_me_about_me",
+    "/api/ask_me_about_me/speak",
 }
 
 

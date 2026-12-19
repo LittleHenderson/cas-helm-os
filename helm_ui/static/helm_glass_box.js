@@ -1896,13 +1896,37 @@ function bindControls() {
 
   document.getElementById("btnWorkbench").addEventListener("click", () => toggleDrawer());
   document.getElementById("btnCloseDrawer").addEventListener("click", () => toggleDrawer(false));
+  function setHudTrayOpen(forceOpen) {
+    const open = (forceOpen === undefined)
+      ? !document.body.classList.contains("hud-tray-open")
+      : Boolean(forceOpen);
+    document.body.classList.toggle("hud-tray-open", open);
+    const tray = document.getElementById("hudTray");
+    const tBtn = document.getElementById("btnHudTrayToggle");
+    const cta = document.getElementById("hudTrayCta");
+    if (tray) tray.setAttribute("aria-hidden", String(!open));
+    if (tBtn) tBtn.setAttribute("aria-expanded", String(open));
+    if (cta) cta.textContent = open ? "Hide Controls ▾" : "Controls & Telemetry ▴";
+  }
+  const btnHudTray = document.getElementById("btnHudTrayToggle");
+  if (btnHudTray) btnHudTray.addEventListener("click", () => setHudTrayOpen());
+
+  const btnBrandInfo = document.getElementById("btnBrandInfo");
+  const brandDetails = document.getElementById("brandDetails");
+  const brandCapsule = document.getElementById("brandCapsule");
+  if (btnBrandInfo && brandDetails) {
+    btnBrandInfo.addEventListener("click", () => {
+      const willOpen = brandDetails.hidden;
+      brandDetails.hidden = !willOpen;
+      btnBrandInfo.setAttribute("aria-expanded", String(willOpen));
+      btnBrandInfo.textContent = willOpen ? "Hide Info ▴" : "Provenance ▾";
+      if (brandCapsule) brandCapsule.classList.toggle("expanded", willOpen);
+    });
+  }
+
   const btnMobCtrl = document.getElementById("btnMobileControls");
   if (btnMobCtrl) {
-    btnMobCtrl.addEventListener("click", () => {
-      const open = document.body.classList.toggle("mobile-controls-open");
-      btnMobCtrl.setAttribute("aria-expanded", String(open));
-      btnMobCtrl.textContent = open ? "Controls ▾" : "Controls ▴";
-    });
+    btnMobCtrl.addEventListener("click", () => setHudTrayOpen());
   }
 
   document.getElementById("drawerTabs").addEventListener("click", e => {
@@ -2089,6 +2113,10 @@ function tick(now) {
 
   const wheelRpm = (pedalOmega * ratioVal) * (60 / (Math.PI * 2));
   document.getElementById("tRpm").textContent = wheelRpm.toFixed(1);
+  const mRpm = document.getElementById("miniRpm");
+  if (mRpm) mRpm.textContent = wheelRpm.toFixed(1);
+  const mRat = document.getElementById("miniRatio");
+  if (mRat) mRat.textContent = gearFrac.str();
 
   requestAnimationFrame(tick);
 }

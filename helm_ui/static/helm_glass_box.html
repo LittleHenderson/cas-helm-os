@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>HELM OS · Live Glass-Box Showcase (Pelican on a Bike · Real Organs)</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060a14'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23fbbf24'/%3E%3C/svg%3E" />
-<link rel="stylesheet" href="/static/helm_glass_box.css?v=20261219b" />
-<link rel="stylesheet" href="/static/helm_ask_me.css?v=20261219b" />
+<link rel="stylesheet" href="/static/helm_glass_box.css?v=20261219c" />
+<link rel="stylesheet" href="/static/helm_ask_me.css?v=20261219c" />
 </head>
 <body>
 <div id="stageWrap">
@@ -15,17 +15,20 @@
   <canvas id="hudCanvas" class="stage-canvas"></canvas>
 
   <header class="hud-top">
-    <div class="glass-panel">
+    <div class="glass-panel brand-capsule" id="brandCapsule">
       <div class="brand-row">
         <span class="pulse-dot" id="statusDot"></span>
-        <span class="title-text">HELM · Live Glass-Box Showcase</span>
-        <span class="pill pill-eng" title="Showcase UI & WebGL2 harness engineered by OS Engineers; autonomous HELM receipts are explicitly badged Solo HELM.">OS Engineers · Harness</span>
+        <span class="title-text">HELM · Glass-Box</span>
+        <span class="pill pill-live" id="globalLiveBadge">LIVE</span>
+        <button id="btnBrandInfo" class="gb-btn sm info-chip" type="button" aria-expanded="false" title="Show provenance & live organ status">Provenance ▾</button>
       </div>
-      <div class="subtitle" id="subLabel">WebGL2 + GLSL Sunset · Exact-Fraction IK · Wired Directly to Real HELM Organs (0 Prompt Handcuffs · 0 Live GPU Edits)</div>
-      <div class="badge-strip">
-        <span class="pill pill-live" id="globalLiveBadge">LIVE · Real Python Organs</span>
-        <span class="pill pill-receipt">VERIFIED RECEIPT · Pinned AWS BF16</span>
-        <span class="pill pill-sim" id="gpuSentinelBadge">GPU Sentinel · Checking...</span>
+      <div class="brand-details" id="brandDetails" hidden>
+        <div class="subtitle" id="subLabel">WebGL2 + GLSL Sunset · Exact-Fraction IK · Wired Directly to Real HELM Organs (0 Prompt Handcuffs · 0 Live GPU Edits)</div>
+        <div class="badge-strip">
+          <span class="pill pill-eng" title="Showcase UI & WebGL2 harness engineered by OS Engineers; autonomous HELM receipts are explicitly badged Solo HELM.">OS Engineers · Harness</span>
+          <span class="pill pill-receipt">VERIFIED RECEIPT · Pinned AWS BF16</span>
+          <span class="pill pill-sim" id="gpuSentinelBadge">GPU Sentinel · Checking...</span>
+        </div>
       </div>
     </div>
 
@@ -57,7 +60,8 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <footer class="hud-bottom">
+  <footer class="hud-bottom" id="hudBottom">
+    <div class="hud-tray" id="hudTray" aria-hidden="true">
     <div class="glass-panel control-deck">
       <div class="ctrl">
         <label for="rngSpeed">Pedal Speed <span id="lblSpeed">1.15×</span></label>
@@ -115,6 +119,18 @@
       <div class="t-row"><span class="t-key">DRS Airbag</span><span class="t-val ok" id="tAirbag">ARMED · 7 LOCKS</span></div>
       <div class="t-row"><span class="t-key">Unity Eye d4</span><span class="t-val info" id="tMotion">READY · LIVE</span></div>
       <div class="t-row"><span class="t-key">Active Track</span><span class="t-val ok" id="tTrack">113/184 · 0ch</span></div>
+    </div>
+    </div>
+    <div class="hud-capsule" id="hudCapsule" role="region" aria-label="Compact live telemetry and controls toggle">
+      <button id="btnHudTrayToggle" class="hud-capsule-btn" type="button" aria-expanded="false" aria-controls="hudTray">
+        <span class="pulse-dot"></span>
+        <span class="hud-cap-stat"><b id="miniRatio">11/4</b></span>
+        <span class="hud-cap-sep">·</span>
+        <span class="hud-cap-stat"><b id="miniRpm">0.0</b> RPM</span>
+        <span class="hud-cap-sep">·</span>
+        <span class="hud-cap-stat ok">0/70,823 Lock</span>
+        <span class="hud-cap-cta" id="hudTrayCta">Controls &amp; Telemetry ▴</span>
+      </button>
     </div>
   </footer>
 </div>
@@ -420,6 +436,6 @@
 </div>
 
 <script src="/static/helm_glass_box.js" defer></script>
-<script src="/static/helm_ask_me.js?v=20261219b" defer></script>
+<script src="/static/helm_ask_me.js?v=20261219c" defer></script>
 </body>
 </html>

@@ -6,6 +6,7 @@
   const HIST_KEY = 'helm_ask_me_history_v1';
   const PENDING_KEY = 'helm_ask_me_pending_actions_v1';
   const OPEN_KEY = 'helm_ask_me_open_v1';
+  const VOICE_KEY = 'helm_ask_me_voice_v1';
 
   const currentPath = () => {
     const p = location.pathname.replace(/\/+$/, '') || '/';
@@ -58,7 +59,7 @@
     if (p === '/glass-box/guide') {
       return [
         'Explain HELM in 30 seconds',
-        'Turn on George voiceover',
+        'Turn on Wakil voiceover',
         'Take me to Glass-Box & sweep 4 depths',
         'Why won’t HELM add 250 mL + 100 g?'
       ];
@@ -104,6 +105,15 @@
 
   const headBtns = document.createElement('div');
   headBtns.className = 'ask-head-btns';
+  let autoVoiceOn = false;
+  try { autoVoiceOn = sessionStorage.getItem(VOICE_KEY) === '1'; } catch (_) {}
+  const voiceToggleBtn = document.createElement('button');
+  voiceToggleBtn.type = 'button';
+  voiceToggleBtn.className = 'ask-voice-toggle' + (autoVoiceOn ? ' active' : '');
+  voiceToggleBtn.id = 'helmAskMeVoiceToggle';
+  voiceToggleBtn.setAttribute('aria-pressed', String(autoVoiceOn));
+  voiceToggleBtn.title = 'Turn Wakil voice playback On or Off for Ask Me About Me responses';
+  voiceToggleBtn.textContent = autoVoiceOn ? '🔊 Wakil: On' : '🔇 Voice: Off';
   const clearBtn = document.createElement('button');
   clearBtn.type = 'button';
   clearBtn.className = 'ask-icon-btn';
@@ -117,7 +127,7 @@
   minBtn.title = 'Collapse';
   minBtn.setAttribute('aria-label', 'Collapse Ask Me About Me');
   minBtn.textContent = '−';
-  headBtns.append(clearBtn, minBtn);
+  headBtns.append(voiceToggleBtn, clearBtn, minBtn);
   head.append(headLeft, headBtns);
 
   const govStrip = document.createElement('div');
@@ -238,25 +248,146 @@
   document.body.append(wrap);
 
   let history = loadHistory();
+  let activeAudio = null;
+  let activePlayKey = '';
+  let activeTtsAbort = null;
+  const audioUrlCache = new Map();
+
+  function stopWakilPlayback() {
+    if (activeTtsAbort) {
+      try { activeTtsAbort.abort(); } catch (_) {}
+      activeTtsAbort = null;
+    }
+    if (activeAudio) {
+      try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {}
+      activeAudio = null;
+    }
+    activePlayKey = '';
+    document.querySelectorAll('.ask-play-btn').forEach(btn => {
+      btn.classList.remove('playing');
+      btn.textContent = '▶ Listen (Wakil)';
+    });
+  }
+
+  function setAutoVoice(enabled) {
+    autoVoiceOn = Boolean(enabled);
+    try { sessionStorage.setItem(VOICE_KEY, autoVoiceOn ? '1' : '0'); } catch (_) {}
+    voiceToggleBtn.classList.toggle('active', autoVoiceOn);
+    voiceToggleBtn.setAttribute('aria-pressed', String(autoVoiceOn));
+    voiceToggleBtn.textContent = autoVoiceOn ? '🔊 Wakil: On' : '🔇 Voice: Off';
+    if (!autoVoiceOn) stopWakilPlayback();
+  }
+  voiceToggleBtn.addEventListener('click', () => setAutoVoice(!autoVoiceOn));
+
+  function b64ToBlobUrl(b64, mime) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([bytes], { type: mime || 'audio/wav' }));
+  }
+
+  async function speakInWakilVoice(text, key, triggerBtn) {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    if (activePlayKey && activePlayKey === key) {
+      stopWakilPlayback();
+      return;
+    }
+    stopWakilPlayback();
+    activePlayKey = key;
+    if (triggerBtn) {
+      triggerBtn.classList.add('playing');
+      triggerBtn.textContent = '⏳ Wakil...';
+    }
+    try {
+      let blobUrl = audioUrlCache.get(key) || '';
+      if (!blobUrl) {
+        const ctrl = new AbortController();
+        activeTtsAbort = ctrl;
+        const postSpeak = async (vtok) => fetch('/api/ask_me_about_me/speak', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-HELM-CSRF': '1',
+            'X-HELM-Visitor-Token': vtok || ''
+          },
+          body: JSON.stringify({ text: clean }),
+          signal: ctrl.signal
+        });
+        let vtok = await ensureVisitorToken(false);
+        let resp = await postSpeak(vtok);
+        if (resp.status === 401) {
+          vtok = await ensureVisitorToken(true);
+          resp = await postSpeak(vtok);
+        }
+        const d = await resp.json();
+        activeTtsAbort = null;
+        if (!resp.ok || !d.ok || !d.audio_b64) {
+          if (triggerBtn) {
+            triggerBtn.classList.remove('playing');
+            triggerBtn.textContent = d.error ? '⚠ Retry Wakil' : '▶ Listen (Wakil)';
+          }
+          activePlayKey = '';
+          return;
+        }
+        blobUrl = b64ToBlobUrl(d.audio_b64, d.audio_mime || 'audio/wav');
+        audioUrlCache.set(key, blobUrl);
+      }
+      if (activePlayKey !== key) return;
+      const audio = new Audio(blobUrl);
+      activeAudio = audio;
+      if (triggerBtn) {
+        triggerBtn.classList.add('playing');
+        triggerBtn.textContent = '■ Stop (Wakil)';
+      }
+      audio.addEventListener('ended', () => {
+        if (activeAudio === audio) stopWakilPlayback();
+      });
+      audio.addEventListener('error', () => {
+        if (activeAudio === audio) stopWakilPlayback();
+      });
+      await audio.play();
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      stopWakilPlayback();
+    }
+  }
 
   function renderMessages() {
     msgList.textContent = '';
     if (!history.length) {
       const welcome = document.createElement('div');
       welcome.className = 'ask-msg bot';
-      welcome.textContent =
-        'Hi — I’m HELM’s "Ask Me About Me" guide (DeepSeek V3.2 governed by HELM’s MetaValve, exact-math co-processor, and CJT honesty guard). ' +
-        'Ask me what any organ proves in plain English with everyday metaphors, or ask me to open any page, zoom all 4 Unity Eye depths, run the 5-step collapse proof, or play George’s voiceover.';
+      const wText =
+        'Hi — I’m HELM’s "Ask Me About Me" guide (DeepSeek V3.2 governed by HELM’s 9 active cognitive organs). ' +
+        'Ask me what any organ proves in plain English with everyday metaphors, toggle Wakil Voice on to hear every reply spoken aloud, or ask me to control any page.';
+      welcome.textContent = wText;
+      const wMeta = document.createElement('div');
+      wMeta.className = 'ask-msg-meta';
+      const wPlay = document.createElement('button');
+      wPlay.type = 'button';
+      wPlay.className = 'ask-play-btn';
+      wPlay.textContent = '▶ Listen (Wakil)';
+      wPlay.addEventListener('click', () => speakInWakilVoice(wText, 'welcome', wPlay));
+      wMeta.append(wPlay);
+      welcome.append(wMeta);
       msgList.append(welcome);
       return;
     }
-    history.forEach(item => {
+    history.forEach((item, idx) => {
       const box = document.createElement('div');
       box.className = 'ask-msg ' + (item.role === 'user' ? 'user' : 'bot');
       box.textContent = item.text;
-      if (item.role !== 'user' && (item.meta || (item.receipts && item.receipts.length) || (item.organLines && item.organLines.length))) {
+      if (item.role !== 'user') {
         const metaDiv = document.createElement('div');
         metaDiv.className = 'ask-msg-meta';
+        const mKey = 'msg_' + idx + '_' + String(item.text || '').slice(0, 24);
+        const playBtn = document.createElement('button');
+        playBtn.type = 'button';
+        playBtn.className = 'ask-play-btn' + (activePlayKey === mKey ? ' playing' : '');
+        playBtn.textContent = activePlayKey === mKey ? '■ Stop (Wakil)' : '▶ Listen (Wakil)';
+        playBtn.addEventListener('click', () => speakInWakilVoice(item.text, mKey, playBtn));
+        metaDiv.append(playBtn);
         if (item.meta) {
           const sp = document.createElement('span');
           sp.textContent = item.meta;
@@ -322,6 +453,7 @@
   toggleBtn.addEventListener('click', () => setOpen(panel.hidden));
   minBtn.addEventListener('click', () => setOpen(false));
   clearBtn.addEventListener('click', () => {
+    stopWakilPlayback();
     history = [];
     saveHistory(history);
     renderMessages();
@@ -378,10 +510,13 @@
         executed.push('Jumped to Step ' + act.step);
       } else if (act.type === 'guide_play_tour' && gd) {
         gd.playTour(Boolean(act.voice));
-        executed.push(act.voice ? 'Playing tour with George voice' : 'Playing tour');
+        executed.push(act.voice ? 'Playing tour with Wakil voice' : 'Playing tour');
+      } else if (act.type === 'ask_me_voice') {
+        setAutoVoice(Boolean(act.enabled));
+        executed.push(act.enabled ? 'Wakil voice ON' : 'Wakil voice OFF');
       } else if (act.type === 'guide_toggle_voice' && gd) {
         gd.toggleVoice(Boolean(act.enabled));
-        executed.push(act.enabled ? 'Unmuted George voice' : 'Muted voice');
+        executed.push(act.enabled ? 'Unmuted Wakil voice' : 'Muted voice');
       } else if (act.type === 'guide_scroll_section' && gd) {
         gd.scrollSection(act.section);
         executed.push('Scrolled to #' + act.section);
@@ -519,6 +654,15 @@
           typeof data.latency_ms === 'number' ? Math.round(data.latency_ms) + ' ms' : ''
         ].filter(Boolean).join(' · ');
         history.push({ role: 'assistant', text: data.reply, meta: meta, receipts: receipts, organLines: organLines });
+        if (autoVoiceOn && data.reply && !receipts.some(r => r.indexOf('Navigating to') === 0)) {
+          const newIdx = history.length - 1;
+          const autoKey = 'msg_' + newIdx + '_' + String(data.reply || '').slice(0, 24);
+          setTimeout(() => {
+            const btns = msgList.querySelectorAll('.ask-play-btn');
+            const lastBtn = btns.length ? btns[btns.length - 1] : null;
+            speakInWakilVoice(data.reply, autoKey, lastBtn);
+          }, 90);
+        }
       }
     } catch (_) {
       thinking.remove();

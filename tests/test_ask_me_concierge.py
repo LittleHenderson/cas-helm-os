@@ -127,3 +127,47 @@ def test_ask_me_concierge_metavalve_wide_recipe_and_http_routes(monkeypatch):
     assert gov["organs"]["drs_airbag"]["shield_overlap"] == "0/70,823"
     assert gov["organs"]["cjt_guard_and_sensor"]["sensor"]["sensor_kind"] == "api_proxy_cjt_sensor"
     assert "807562639912" not in data["reply"]
+
+
+def test_ask_me_wakil_tts_auth_and_borderless_retractable_ui(monkeypatch):
+    monkeypatch.setenv("HELM_PUBLIC_MODE", "1")
+    assert AMC.clean_text_for_wakil_tts("**Hello** `world` https://example.com") == "Hello world"
+
+    # Retractable spatial HUD capsule & borderless pill system present
+    gb_html = (STATIC / "helm_glass_box.html").read_text(encoding="utf-8")
+    assert 'id="hudTray"' in gb_html
+    assert 'id="btnHudTrayToggle"' in gb_html
+    assert 'id="btnBrandInfo"' in gb_html
+
+    gb_css = (STATIC / "helm_glass_box.css").read_text(encoding="utf-8")
+    assert "MODERN SPATIAL-GLASS BORDERLESS PILL SYSTEM" in gb_css
+    assert "border: 0 !important;" in gb_css
+
+    ask_css = (STATIC / "helm_ask_me.css").read_text(encoding="utf-8")
+    assert "ask-voice-toggle" in ask_css
+    assert "ask-play-btn" in ask_css
+
+    ask_js = (STATIC / "helm_ask_me.js").read_text(encoding="utf-8")
+    assert "/api/ask_me_about_me/speak" in ask_js
+    assert "helmAskMeVoiceToggle" in ask_js
+    assert "George" not in ask_js
+
+    guide_js = (STATIC / "glass_box_guide.js").read_text(encoding="utf-8")
+    assert "Voice: On (Wakil)" in guide_js
+    assert "George" not in guide_js
+
+    # Fail-closed 401 without visitor token on /api/ask_me_about_me/speak
+    client = TestClient(create_app())
+    r_unauth = client.post("/api/ask_me_about_me/speak", json={"text": "Hello from Wakil voice"})
+    assert r_unauth.status_code == 401
+    r_st = client.get("/api/ask_me_about_me/status")
+    assert r_st.status_code == 200
+    st = r_st.json()
+    assert st["voice_id"] == "wakil_master"
+    vtok = st["visitor_token"]
+    r_empty = client.post(
+        "/api/ask_me_about_me/speak",
+        headers={"X-HELM-Visitor-Token": vtok},
+        json={"text": "   "},
+    )
+    assert r_empty.status_code == 422
