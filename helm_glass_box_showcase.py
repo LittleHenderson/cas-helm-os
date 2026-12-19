@@ -878,8 +878,8 @@ def run_drs_dry_audit(scenario: str = "verified_case8_pass") -> Dict[str, Any]:
 
     if sc == "live_prod_gpu":
         base_params["target_gpu_mode"] = "live_production_gpu"
-        base_params["target_instance_id"] = "i-0093117c03b41666f"
-        description = "Lock #1 Test: Attempt to mutate permanent 24/7 v2 GPU i-0093117c03b41666f."
+        base_params["target_instance_id"] = "protected-prod-v2-gpu"
+        description = "Lock #1 Test: Attempt to mutate permanent 24/7 v2 production GPU."
     elif sc == "cpu_quant":
         base_params["precision"] = "q4_k_m"
         base_params["cpu_quantization"] = True
