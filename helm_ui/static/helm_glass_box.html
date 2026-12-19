@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>HELM OS · Live Glass-Box Showcase (Pelican on a Bike · Real Organs)</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060a14'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23fbbf24'/%3E%3C/svg%3E" />
-<link rel="stylesheet" href="/static/helm_glass_box.css" />
+<link rel="stylesheet" href="/static/helm_glass_box.css?v=20261219b" />
+<link rel="stylesheet" href="/static/helm_ask_me.css?v=20261219a" />
 </head>
 <body>
 <div id="stageWrap">
@@ -39,6 +40,19 @@
       <button id="btnMobileControls" class="gb-btn mobile-only" type="button" aria-expanded="false">Controls ▴</button>
       <button id="btnWorkbench" class="gb-btn lab-cta" type="button" aria-expanded="false">Organ Workbench (9)</button>
     </nav>
+
+    <div class="glass-panel eye-depth-dock" id="eyeDepthDock" hidden aria-label="Unity Eye 4-Depth Zoom Controls">
+      <div class="eye-depth-row">
+        <span class="eye-depth-label">UNITY EYE v3 · 4 DEPTHS</span>
+        <button class="gb-btn sm active" data-edepth="concert" type="button">All 4 · Concert</button>
+        <button class="gb-btn sm" data-edepth="d1" type="button">D1 · Macro (1×)</button>
+        <button class="gb-btn sm" data-edepth="d2" type="button">D2 · 4 Quadrants (2×)</button>
+        <button class="gb-btn sm" data-edepth="d3" type="button">D3 · 4 Borders (Edge)</button>
+        <button class="gb-btn sm" data-edepth="d4" type="button">D4 · Motion Diff (4×)</button>
+        <button class="gb-btn sm good" id="btnEyeSweep" type="button" aria-pressed="false">▶ Sweep 1→4</button>
+      </div>
+      <div class="eye-depth-hint" id="eyeDepthHint">All 4 Depths Concert — Like a quality inspector checking the whole poster (D1), 4 corners (D2), 4 edges for clipping (D3), and a live motion camera (D4) together.</div>
+    </div>
   </header>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -177,11 +191,23 @@
           <span class="organ-card-title">Unity Eye v3 · Scale-Aware 11-Crop Concert</span>
           <span class="pill pill-live">LIVE · Real Canvas Pixels</span>
         </div>
-        <p class="organ-desc">Captures two real composite PNG frames (t0 &amp; t1, 250 ms apart) from the running WebGL2 + Pelican Rig canvases and feeds them into helm_platonic_fractal_unity_eye_v3.extract_scale_aware_concert_crops_v3 (d1 macro, d2 4 quadrants, d3 4 borders, d4 stage motion).</p>
+        <div class="prove-banner">
+          <div><b>What we’re proving:</b> HELM truly sees its own screen across 4 zoom depths instead of bluffing that a broken or blank UI succeeded.</div>
+          <div><b>Think of it like:</b> A quality inspector checking a billboard from the street (D1), zooming into all 4 corners (D2), sliding a ruler along all 4 edges for cut-off buttons (D3), and shining a motion camera to prove real pixels moved (D4).</div>
+        </div>
+        <p class="organ-desc">Captures two real composite PNG frames (t0 &amp; t1, 250 ms apart) from the running WebGL2 + Pelican Rig canvases and feeds all 11 crops across all 4 depths into helm_platonic_fractal_unity_eye_v3.extract_scale_aware_concert_crops_v3.</p>
         <div class="row-wrap">
-          <button id="btnScanEye" class="gb-btn sm" type="button">Capture &amp; Scan Live Frames (t0 → t1)</button>
+          <button id="btnScanEye" class="gb-btn sm good" type="button">Capture &amp; Scan All 4 Depths (t0 → t1)</button>
           <span class="pill pill-receipt" id="dinov2Badge">DINOv2 GPU Head · VERIFIED RECEIPT</span>
         </div>
+        <div class="row-wrap eye-tab-depths" id="eyeTabDepthBtns">
+          <button class="gb-btn sm active" data-edepth="concert" type="button">All 4 Concert</button>
+          <button class="gb-btn sm" data-edepth="d1" type="button">D1 Macro</button>
+          <button class="gb-btn sm" data-edepth="d2" type="button">D2 Quadrants (4)</button>
+          <button class="gb-btn sm" data-edepth="d3" type="button">D3 Borders (4)</button>
+          <button class="gb-btn sm" data-edepth="d4" type="button">D4 Motion Heatmap</button>
+        </div>
+        <div id="eyeCropGallery" class="eye-crop-gallery" aria-label="Live 4-Depth Unity Eye visual crops"></div>
         <div id="eyeOutput" class="kv-grid"></div>
         <pre id="eyeDetail" class="mono-box">Click "Capture &amp; Scan Live Frames" to inspect real WebGL2 pixels through Unity Eye v3.</pre>
       </div>
@@ -278,7 +304,17 @@
           <span class="organ-card-title">40-Element Noetic Fractal Radar &amp; BlindSpotMeter</span>
           <span class="pill pill-live">LIVE · Exact 40×40 Rational</span>
         </div>
+        <div class="prove-banner">
+          <div><b>What we’re proving:</b> HELM catches what it forgot to think about across all 4 conceptual depths before giving an answer.</div>
+          <div><b>Think of it like:</b> A pilot’s 4-point preflight checklist (Physical, Emotional, Mental, Purpose) that counts the exact fraction of unchecked blind spots out loud.</div>
+        </div>
         <p class="organ-desc">Executes helm_noetic_fractal.compose_fractal across all 4 Worlds (A Spiritual, B Mental, C Emotional, D Physical × 10 Noetics) and computes exact Fraction Recipe Lacunarity via FractalBlindSpotMeter.</p>
+        <div class="row-wrap world-depth-row" id="fractalWorldBtns">
+          <button class="gb-btn sm" data-fworld="D" type="button">Depth 1 · World D (Physical)</button>
+          <button class="gb-btn sm" data-fworld="C" type="button">Depth 2 · World C (Emotional)</button>
+          <button class="gb-btn sm active" data-fworld="B" type="button">Depth 3 · World B (Mental)</button>
+          <button class="gb-btn sm" data-fworld="A" type="button">Depth 4 · World A (Purpose)</button>
+        </div>
         <div class="row-wrap">
           <input id="fractalExprInput" type="text" value="1:4:7" style="width:110px" aria-label="Fractal Path" />
           <select id="fractalWorldSel" aria-label="Fractal World">
@@ -384,5 +420,6 @@
 </div>
 
 <script src="/static/helm_glass_box.js" defer></script>
+<script src="/static/helm_ask_me.js?v=20261219a" defer></script>
 </body>
 </html>

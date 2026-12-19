@@ -1,8 +1,22 @@
 /* Additive styles for /glass-box/guide — preserves exact /guide design system from guide.css */
+.prove-box{margin-top:9px;padding:9px 12px;border-radius:12px;background:linear-gradient(135deg,#18243d,#1a1736);border:1px solid #aadeff38;display:flex;flex-direction:column;gap:4px;font-size:12.5px;line-height:1.5}
+.prove-row{color:#eef3ff}
+.prove-row strong{color:#8eedff;font-weight:750;margin-right:4px}
+.metaphor-row{color:#dfd7ff}
+.metaphor-row strong{color:#d3beff;font-weight:750;margin-right:4px}
+
 .term-map{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;line-height:1.45}
 .term-tech{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;border:1px solid #aadeff44;background:#aadeff14;color:#d6f1ff;font-weight:700;letter-spacing:-.01em}
 .term-arrow{color:#9aa7cc;font-weight:700;font-size:12px}
 .term-plain{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;border:1px solid #c0afff44;background:#c0afff18;color:#ede6ff;font-weight:650}
+
+.prove-line{margin:10px 0 0;padding:9px 12px;border-radius:11px;background:linear-gradient(135deg,#15233c,#1a1735);border:1px solid #aadeff33;font-size:12.8px;color:#e8eeff;line-height:1.58}
+.prove-line strong{color:#9ce7ff}
+.prove-line .meta-lbl{color:#d4bfff}
+.gloss-prove{font-size:12.8px;color:#e6f6ff;line-height:1.5;margin:0;padding:7px 10px;border-radius:10px;background:#0e1b30;border:1px solid #8eedff2c}
+.gloss-prove strong{color:#8eedff}
+.gloss-meta{font-size:12.5px;color:#e5dcff;line-height:1.48;margin:0;padding:6px 10px;border-radius:10px;background:#191431;border:1px solid #c0afff2c}
+.gloss-meta strong{color:#d3beff}
 
 .lede-note{font-size:13px;color:#9ea9c7;margin:14px 0 0;max-width:390px;line-height:1.6}
 .hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}

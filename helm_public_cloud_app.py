@@ -248,6 +248,7 @@ EXPENSIVE_PUBLIC_PATHS = {
     "/api/fwsp_os/lantern/app",
     "/api/web_explorer/search",
     "/api/fwsp_os/learn",
+    "/api/ask_me_about_me",
 }
 
 

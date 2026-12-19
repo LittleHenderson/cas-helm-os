@@ -682,3 +682,79 @@ input[type="text"]:focus, textarea:focus, select:focus {
   .control-deck { max-height: 158px; overflow-y: auto; }
   .layer-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); height: 96px; }
 }
+
+/* === UNITY EYE 4-DEPTH INTERACTIVE MICROSCOPE & PROVE/METAPHOR BANNERS === */
+.eye-depth-dock {
+  margin-top: 8px;
+  padding: 9px 12px;
+  max-width: min(860px, calc(100vw - 24px));
+}
+.eye-depth-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.eye-depth-label {
+  font: 700 10px/1 ui-monospace, Menlo, monospace;
+  letter-spacing: 0.08em;
+  color: #7dd3fc;
+  margin-right: 4px;
+}
+.eye-depth-hint {
+  margin-top: 6px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+.prove-banner {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(168, 85, 247, 0.10));
+  border: 1px solid rgba(125, 211, 252, 0.30);
+  font-size: 12px;
+  line-height: 1.5;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.prove-banner b { color: #bae6fd; }
+.eye-crop-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+.eye-crop-tile {
+  background: rgba(6, 10, 20, 0.88);
+  border: 1px solid rgba(125, 211, 252, 0.25);
+  border-radius: 10px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+.eye-crop-tile.active {
+  border-color: #34d399;
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.25);
+}
+.eye-crop-tile canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  display: block;
+  background: #020617;
+}
+.eye-crop-cap {
+  font: 700 10px/1.3 ui-monospace, Menlo, monospace;
+  color: #bae6fd;
+}
+.eye-crop-sub {
+  font-size: 10.5px;
+  color: #94a3b8;
+  line-height: 1.3;
+}
+.world-depth-row { margin-bottom: 8px; }

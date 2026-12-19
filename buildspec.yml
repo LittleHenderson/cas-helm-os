@@ -22,6 +22,7 @@ phases:
       - for module in helm_ui/static/app_design/*.js; do node --check "$module" || exit 1; done
       - node --check helm_ui/static/guide.js
       - node --check helm_ui/static/glass_box_guide.js
+      - node --check helm_ui/static/helm_ask_me.js
       - node --check helm_ui/static/spec.js
       - echo "=== Installing Exact Lantern 0.11.0 + Bandit 1.9.4 + Gitleaks 8.30.1 + pip-audit 2.10.1 in AWS Cloud ==="
       - |

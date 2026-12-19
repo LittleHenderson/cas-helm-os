@@ -1,0 +1,408 @@
+(() => {
+  'use strict';
+  if (window.__HELM_ASK_ME_MOUNTED) return;
+  window.__HELM_ASK_ME_MOUNTED = true;
+
+  const HIST_KEY = 'helm_ask_me_history_v1';
+  const PENDING_KEY = 'helm_ask_me_pending_actions_v1';
+  const OPEN_KEY = 'helm_ask_me_open_v1';
+
+  const currentPath = () => {
+    const p = location.pathname.replace(/\/+$/, '') || '/';
+    return p === '/' ? '/milestones' : p;
+  };
+
+  function loadHistory() {
+    try {
+      const raw = sessionStorage.getItem(HIST_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.slice(-14) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+  function saveHistory(hist) {
+    try { sessionStorage.setItem(HIST_KEY, JSON.stringify(hist.slice(-14))); } catch (_) {}
+  }
+
+  function makeOrbSvg() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 64 64');
+    svg.setAttribute('aria-hidden', 'true');
+    const e1 = document.createElementNS(ns, 'ellipse');
+    e1.setAttribute('cx', '32'); e1.setAttribute('cy', '32'); e1.setAttribute('rx', '25'); e1.setAttribute('ry', '9.5');
+    e1.setAttribute('fill', 'none'); e1.setAttribute('stroke', '#8eedff'); e1.setAttribute('stroke-width', '2.8');
+    e1.setAttribute('transform', 'rotate(-28 32 32)');
+    const e2 = document.createElementNS(ns, 'ellipse');
+    e2.setAttribute('cx', '32'); e2.setAttribute('cy', '32'); e2.setAttribute('rx', '25'); e2.setAttribute('ry', '9.5');
+    e2.setAttribute('fill', 'none'); e2.setAttribute('stroke', '#c0afff'); e2.setAttribute('stroke-width', '2.5');
+    e2.setAttribute('transform', 'rotate(32 32 32)');
+    const c = document.createElementNS(ns, 'circle');
+    c.setAttribute('cx', '32'); c.setAttribute('cy', '32'); c.setAttribute('r', '10.5');
+    c.setAttribute('fill', '#f5f2e8');
+    svg.append(e1, e2, c);
+    return svg;
+  }
+
+  function pageStarterChips() {
+    const p = currentPath();
+    if (p === '/glass-box') {
+      return [
+        'Zoom all 4 Unity Eye depths',
+        'Run the 5-step collapse test',
+        'Explain this in plain English',
+        'Switch to Twilight & 52/13 gear'
+      ];
+    }
+    if (p === '/glass-box/guide') {
+      return [
+        'Explain HELM in 30 seconds',
+        'Turn on George voiceover',
+        'Take me to Glass-Box & sweep 4 depths',
+        'Why won’t HELM add 250 mL + 100 g?'
+      ];
+    }
+    return [
+      'Take me to Glass-Box Pelican',
+      'Open the narrated Pelican guide',
+      'Explain HELM with a metaphor',
+      'Show all 4 Unity Eye depths'
+    ];
+  }
+
+  // Build floating Ask Me About Me DOM cleanly using createElement & textContent only
+  const wrap = document.createElement('div');
+  wrap.id = 'helmAskMeWrap';
+  wrap.setAttribute('aria-label', 'Ask Me About Me — HELM-ized DeepSeek Senior Council Concierge');
+
+  const panel = document.createElement('section');
+  panel.id = 'helmAskMePanel';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', 'Ask Me About Me conversation');
+  panel.hidden = true;
+
+  const head = document.createElement('div');
+  head.className = 'ask-head';
+  const headLeft = document.createElement('div');
+  headLeft.className = 'ask-head-left';
+  const hOrb = document.createElement('span');
+  hOrb.className = 'ask-orb-shell';
+  hOrb.append(makeOrbSvg());
+  const hDot = document.createElement('span');
+  hDot.className = 'ask-live-dot';
+  hOrb.append(hDot);
+  const hTxt = document.createElement('div');
+  const hTitle = document.createElement('div');
+  hTitle.className = 'ask-title';
+  hTitle.textContent = 'Ask Me About Me';
+  const hSub = document.createElement('div');
+  hSub.className = 'ask-sub';
+  hSub.textContent = 'HELM-ized DeepSeek V3.2 · Senior Council';
+  hTxt.append(hTitle, hSub);
+  headLeft.append(hOrb, hTxt);
+
+  const headBtns = document.createElement('div');
+  headBtns.className = 'ask-head-btns';
+  const clearBtn = document.createElement('button');
+  clearBtn.type = 'button';
+  clearBtn.className = 'ask-icon-btn';
+  clearBtn.title = 'Clear chat';
+  clearBtn.setAttribute('aria-label', 'Clear conversation');
+  clearBtn.textContent = '↺';
+  const minBtn = document.createElement('button');
+  minBtn.type = 'button';
+  minBtn.className = 'ask-icon-btn';
+  minBtn.id = 'helmAskMeClose';
+  minBtn.title = 'Collapse';
+  minBtn.setAttribute('aria-label', 'Collapse Ask Me About Me');
+  minBtn.textContent = '−';
+  headBtns.append(clearBtn, minBtn);
+  head.append(headLeft, headBtns);
+
+  const govStrip = document.createElement('div');
+  govStrip.className = 'ask-gov-strip';
+  const p1 = document.createElement('span');
+  p1.className = 'ask-gov-pill';
+  p1.textContent = 'MetaValve + CJT Honesty Guard';
+  const p2 = document.createElement('span');
+  p2.className = 'ask-gov-pill blue';
+  p2.textContent = 'Plain English · Zero Lies';
+  govStrip.append(p1, p2);
+
+  const msgList = document.createElement('div');
+  msgList.className = 'ask-messages';
+  msgList.id = 'helmAskMeMessages';
+  msgList.setAttribute('aria-live', 'polite');
+
+  const chipsWrap = document.createElement('div');
+  chipsWrap.className = 'ask-chips';
+  pageStarterChips().forEach(label => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ask-chip';
+    b.textContent = label;
+    b.addEventListener('click', () => sendQuestion(label));
+    chipsWrap.append(b);
+  });
+
+  const form = document.createElement('form');
+  form.className = 'ask-form';
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'ask-input';
+  input.id = 'helmAskMeInput';
+  input.placeholder = 'Ask anything about HELM or tell me what to show...';
+  input.maxLength = 1200;
+  input.autocomplete = 'off';
+  const sendBtn = document.createElement('button');
+  sendBtn.type = 'submit';
+  sendBtn.className = 'ask-send';
+  sendBtn.id = 'helmAskMeSend';
+  sendBtn.textContent = 'Ask';
+  form.append(input, sendBtn);
+
+  panel.append(head, govStrip, msgList, chipsWrap, form);
+
+  const toggleBtn = document.createElement('button');
+  toggleBtn.type = 'button';
+  toggleBtn.id = 'helmAskMeToggle';
+  toggleBtn.setAttribute('aria-expanded', 'false');
+  toggleBtn.title = 'Ask Me About Me — Talk to HELM-ized DeepSeek V3.2 on any page';
+  const bOrb = document.createElement('span');
+  bOrb.className = 'ask-orb-shell';
+  bOrb.append(makeOrbSvg());
+  const bDot = document.createElement('span');
+  bDot.className = 'ask-live-dot';
+  bOrb.append(bDot);
+  const bLbl = document.createElement('span');
+  bLbl.className = 'ask-lbl';
+  const bMain = document.createElement('span');
+  bMain.textContent = 'Ask Me About Me';
+  const bSmall = document.createElement('small');
+  bSmall.textContent = 'HELM-ized DeepSeek';
+  bLbl.append(bMain, bSmall);
+  toggleBtn.append(bOrb, bLbl);
+
+  wrap.append(panel, toggleBtn);
+  document.body.append(wrap);
+
+  let history = loadHistory();
+
+  function renderMessages() {
+    msgList.textContent = '';
+    if (!history.length) {
+      const welcome = document.createElement('div');
+      welcome.className = 'ask-msg bot';
+      welcome.textContent =
+        'Hi — I’m HELM’s "Ask Me About Me" guide (DeepSeek V3.2 governed by HELM’s MetaValve, exact-math co-processor, and CJT honesty guard). ' +
+        'Ask me what any organ proves in plain English with everyday metaphors, or ask me to open any page, zoom all 4 Unity Eye depths, run the 5-step collapse proof, or play George’s voiceover.';
+      msgList.append(welcome);
+      return;
+    }
+    history.forEach(item => {
+      const box = document.createElement('div');
+      box.className = 'ask-msg ' + (item.role === 'user' ? 'user' : 'bot');
+      box.textContent = item.text;
+      if (item.role !== 'user' && (item.meta || (item.receipts && item.receipts.length))) {
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'ask-msg-meta';
+        if (item.meta) {
+          const sp = document.createElement('span');
+          sp.textContent = item.meta;
+          metaDiv.append(sp);
+        }
+        (item.receipts || []).forEach(r => {
+          const ch = document.createElement('span');
+          ch.className = 'ask-act-chip';
+          ch.textContent = '✓ ' + r;
+          metaDiv.append(ch);
+        });
+        box.append(metaDiv);
+      }
+      msgList.append(box);
+    });
+    msgList.scrollTop = msgList.scrollHeight;
+  }
+
+  function setOpen(open) {
+    panel.hidden = !open;
+    toggleBtn.setAttribute('aria-expanded', String(open));
+    try { sessionStorage.setItem(OPEN_KEY, open ? '1' : '0'); } catch (_) {}
+    if (open) {
+      renderMessages();
+      setTimeout(() => input.focus(), 60);
+    }
+  }
+
+  toggleBtn.addEventListener('click', () => setOpen(panel.hidden));
+  minBtn.addEventListener('click', () => setOpen(false));
+  clearBtn.addEventListener('click', () => {
+    history = [];
+    saveHistory(history);
+    renderMessages();
+  });
+
+  function executeLocalActions(actions) {
+    const executed = [];
+    const deferred = [];
+    let navTarget = null;
+    const p = currentPath();
+
+    for (const act of actions || []) {
+      if (!act || !act.type) continue;
+      if (act.type === 'navigate' && act.path) {
+        if (act.path !== p) {
+          navTarget = act.path;
+        } else {
+          executed.push('Already on ' + act.path);
+        }
+        continue;
+      }
+      if (navTarget) {
+        deferred.push(act);
+        continue;
+      }
+      const gb = window.HELMGlassBoxActions;
+      const gd = window.HELMGuideActions;
+      if (act.type === 'glassbox_mode' && gb) {
+        const r = gb.setMode(act.mode);
+        if (r && r.ok) executed.push('Glass-Box mode -> ' + act.mode);
+      } else if (act.type === 'unity_eye_depth' && gb) {
+        const r = gb.setEyeDepth(act.depth);
+        if (r && r.ok) executed.push('Unity Eye -> ' + String(act.depth).toUpperCase());
+      } else if (act.type === 'glassbox_tab' && gb) {
+        const r = gb.openTab(act.tab);
+        if (r && r.ok) executed.push('Opened Workbench Tab: ' + act.tab);
+      } else if (act.type === 'glassbox_run_fwsp' && gb) {
+        gb.runFwspLab();
+        executed.push('Ran live FWSP Pack & Heal');
+      } else if (act.type === 'glassbox_run_lifecycle' && gb) {
+        gb.runLifecycle();
+        executed.push('Ran 5-Step Dual-Codec Collapse Proof');
+      } else if (act.type === 'glassbox_run_drs' && gb) {
+        gb.runDrs(act.scenario);
+        executed.push('Ran DRS Airbag: ' + act.scenario);
+      } else if (act.type === 'glassbox_set_scene' && gb) {
+        gb.setScene(act);
+        executed.push('Updated live Pelican stage');
+      } else if (act.type === 'glassbox_fractal_world' && gb) {
+        gb.setFractalWorld(act.world);
+        executed.push('Switched Fractal to World ' + act.world);
+      } else if (act.type === 'guide_jump_step' && gd) {
+        gd.jumpStep((act.step || 1) - 1);
+        executed.push('Jumped to Step ' + act.step);
+      } else if (act.type === 'guide_play_tour' && gd) {
+        gd.playTour(Boolean(act.voice));
+        executed.push(act.voice ? 'Playing tour with George voice' : 'Playing tour');
+      } else if (act.type === 'guide_toggle_voice' && gd) {
+        gd.toggleVoice(Boolean(act.enabled));
+        executed.push(act.enabled ? 'Unmuted George voice' : 'Muted voice');
+      } else if (act.type === 'guide_scroll_section' && gd) {
+        gd.scrollSection(act.section);
+        executed.push('Scrolled to #' + act.section);
+      } else if (act.type.startsWith('glassbox_') || act.type === 'unity_eye_depth') {
+        navTarget = '/glass-box';
+        deferred.push(act);
+      } else if (act.type.startsWith('guide_')) {
+        navTarget = '/glass-box/guide';
+        deferred.push(act);
+      }
+    }
+
+    if (navTarget) {
+      try {
+        if (deferred.length) sessionStorage.setItem(PENDING_KEY, JSON.stringify(deferred));
+        sessionStorage.setItem(OPEN_KEY, '1');
+      } catch (_) {}
+      executed.push('Navigating to ' + navTarget);
+      setTimeout(() => { location.assign(navTarget); }, 450);
+    }
+    return executed;
+  }
+
+  // Drain any post-navigation queued actions cleanly on arrival
+  setTimeout(() => {
+    try {
+      const raw = sessionStorage.getItem(PENDING_KEY);
+      if (raw) {
+        sessionStorage.removeItem(PENDING_KEY);
+        const queued = JSON.parse(raw);
+        const done = executeLocalActions(queued);
+        if (done.length && history.length) {
+          const last = history[history.length - 1];
+          if (last.role !== 'user') {
+            last.receipts = (last.receipts || []).concat(done);
+            saveHistory(history);
+          }
+        }
+      }
+      if (sessionStorage.getItem(OPEN_KEY) === '1') {
+        setOpen(true);
+      }
+    } catch (_) {}
+  }, 380);
+
+  let busy = false;
+  async function sendQuestion(text) {
+    const q = String(text || '').trim();
+    if (!q || busy) return;
+    busy = true;
+    sendBtn.disabled = true;
+    input.value = '';
+    if (panel.hidden) setOpen(true);
+
+    history.push({ role: 'user', text: q });
+    saveHistory(history);
+    renderMessages();
+
+    const thinking = document.createElement('div');
+    thinking.className = 'ask-msg bot';
+    thinking.textContent = 'Checking HELM MetaValve + asking DeepSeek V3.2 Senior Council...';
+    msgList.append(thinking);
+    msgList.scrollTop = msgList.scrollHeight;
+
+    try {
+      const resp = await fetch('/api/ask_me_about_me', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-HELM-CSRF': '1' },
+        body: JSON.stringify({
+          question: q,
+          current_page: currentPath(),
+          history: history.slice(-6).map(h => ({ role: h.role, text: h.text }))
+        })
+      });
+      const data = await resp.json();
+      thinking.remove();
+      if (!resp.ok || !data.ok) {
+        history.push({ role: 'assistant', text: data.error || 'Could not reach HELM concierge right now.' });
+      } else {
+        const receipts = executeLocalActions(data.actions || []);
+        const gov = data.helm_governance || {};
+        const meta = [
+          data.provider_badge || 'HELM-ized',
+          'Valve: ' + (gov.meta_valve || 'ALLOW'),
+          'CJT: ' + (gov.cjt_guard || 'PASS'),
+          typeof data.latency_ms === 'number' ? Math.round(data.latency_ms) + ' ms' : ''
+        ].filter(Boolean).join(' · ');
+        history.push({ role: 'assistant', text: data.reply, meta: meta, receipts: receipts });
+      }
+    } catch (_) {
+      thinking.remove();
+      history.push({ role: 'assistant', text: 'Connection interrupted — please try asking again.' });
+    } finally {
+      busy = false;
+      sendBtn.disabled = false;
+      saveHistory(history);
+      renderMessages();
+      input.focus();
+    }
+  }
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    sendQuestion(input.value);
+  });
+
+  renderMessages();
+})();

@@ -8291,6 +8291,35 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             return JSONResponse(res, headers={"Cache-Control": "no-store"})
         except ValueError as exc:
             return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
+
+    @app.get("/api/ask_me_about_me/status")
+    def api_ask_me_about_me_status():
+        """Status of HELM's site-wide Ask Me About Me HELM-ized DeepSeek V3.2 Senior Council guide."""
+        import helm_ask_me_concierge as _AMC
+        return JSONResponse(_AMC.get_ask_me_status(), headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/ask_me_about_me")
+    async def api_ask_me_about_me(request: Request):
+        """HELM-ized DeepSeek V3.2 Senior Council concierge governed by MetaValve, WideRecipeBook & CJT Guard."""
+        import asyncio
+        import helm_ask_me_concierge as _AMC
+        try:
+            body = await request.json()
+        except Exception:
+            return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400)
+        if not isinstance(body, dict):
+            return JSONResponse({"ok": False, "error": "JSON object required."}, status_code=400)
+        q = str(body.get("question") or "").strip()[:1200]
+        cur_page = str(body.get("current_page") or "/glass-box/guide").strip()[:64]
+        hist = body.get("history") if isinstance(body.get("history"), list) else []
+        res = await asyncio.to_thread(
+            _AMC.handle_ask_me_about_me,
+            question=q,
+            current_page=cur_page,
+            history=hist,
+        )
+        return JSONResponse(res, status_code=200 if res.get("ok") else 400, headers={"Cache-Control": "no-store"})
+
     # === HELM PHASE 4 LIVE GLASS-BOX PELICAN SHOWCASE ROUTES END ===
     # === HELM OS V5 FWSP AI OS NEURAL VAULT & LIVE TIMER ROUTES END ===
 

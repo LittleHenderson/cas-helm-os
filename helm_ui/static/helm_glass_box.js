@@ -128,6 +128,10 @@ const state = {
   promptChars: "0",
   xray: false,
   eye: false,
+  eyeDepth: "concert",
+  eyeSweep: false,
+  eyeSweepTimer: 0,
+  eyeLastSampleTime: 0,
   vetoActive: false,
   vetoTimer: 0,
   vetoPhase: "idle",
@@ -970,18 +974,113 @@ function drawOverlays(geom) {
   }
 
   if (state.eye) {
-    hudCtx.save();
-    hudCtx.strokeStyle = "rgba(56, 189, 248, 0.7)";
-    hudCtx.lineWidth = 1.6;
-    hudCtx.strokeRect(8, 8, W - 16, H - 16);
-    hudCtx.fillStyle = "#38bdf8";
-    hudCtx.font = "700 10px ui-monospace, Menlo, monospace";
-    const eyeTag = state.lastEyeResult
-      ? "UNITY EYE v3 [LIVE SCAN] · d4 motion=" + state.lastEyeResult.d4_canvas_motion.motion_energy.toFixed(4)
-      : "UNITY EYE v3 · d1-d4 FOCUS FRAME (Click Scan for LIVE Pixel Pass)";
-    hudCtx.fillText(eyeTag, 16, 108);
+    drawUnityEye4Depths(geom, drawerOpen);
+  }
+}
 
-    hudCtx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+const EYE_DEPTH_HINTS = {
+  concert: "All 4 Depths Concert — Like a quality inspector checking the whole poster (D1), 4 corners (D2), 4 edges for clipping (D3), and a live motion camera (D4) together.",
+  d1: "Depth 1 · Macro (1× Whole Scene) — Like stepping back across the street to verify the whole screen rendered instead of a blank or broken frame.",
+  d2: "Depth 2 · 4 Quadrants (2× Zoom) — Like holding a magnifying glass over all 4 corners (TL, TR, BL, BR) to catch empty voids or layout collapse.",
+  d3: "Depth 3 · 4 Borders (Edge Seam Zoom) — Like sliding a ruler along Top, Bottom, Left & Right edges to spot cut-off buttons or overflowing docks.",
+  d4: "Depth 4 · Live Motion Diff (4× Infrared Lens) — Like a motion camera lighting up ONLY pixels that truly moved between t0 and t1 (proving the animation is alive)."
+};
+
+const _eyeSnapA = document.createElement("canvas");
+_eyeSnapA.width = 160; _eyeSnapA.height = 90;
+const _eyeCtxA = _eyeSnapA.getContext("2d", { willReadFrequently: true });
+const _eyeSnapB = document.createElement("canvas");
+_eyeSnapB.width = 160; _eyeSnapB.height = 90;
+const _eyeCtxB = _eyeSnapB.getContext("2d", { willReadFrequently: true });
+const _eyeMotionCvs = document.createElement("canvas");
+_eyeMotionCvs.width = 160; _eyeMotionCvs.height = 90;
+const _eyeMotionCtx = _eyeMotionCvs.getContext("2d");
+let _eyeHasPrev = false;
+
+function sampleLiveCompositeTo(ctx, w, h) {
+  ctx.clearRect(0, 0, w, h);
+  if (gl) ctx.drawImage(glCanvas, 0, 0, w, h);
+  ctx.drawImage(rigCanvas, 0, 0, w, h);
+}
+
+function updateLiveMotionHeatmap() {
+  if (!state.eye) return;
+  if (state.time - state.eyeLastSampleTime < 0.18 && _eyeHasPrev) return;
+  state.eyeLastSampleTime = state.time;
+  if (!_eyeHasPrev) {
+    sampleLiveCompositeTo(_eyeCtxA, 160, 90);
+    _eyeHasPrev = true;
+    return;
+  }
+  sampleLiveCompositeTo(_eyeCtxB, 160, 90);
+  const d0 = _eyeCtxA.getImageData(0, 0, 160, 90).data;
+  const d1 = _eyeCtxB.getImageData(0, 0, 160, 90).data;
+  const out = _eyeMotionCtx.createImageData(160, 90);
+  const od = out.data;
+  for (let i = 0; i < d0.length; i += 4) {
+    const dr = Math.abs(d1[i] - d0[i]);
+    const dg = Math.abs(d1[i + 1] - d0[i + 1]);
+    const db = Math.abs(d1[i + 2] - d0[i + 2]);
+    const mag = Math.min(255, Math.round((dr + dg + db) * 4.5));
+    od[i]     = Math.min(255, Math.round(dr * 9 + mag * 0.25));
+    od[i + 1] = Math.min(255, Math.round(dg * 8 + mag * 0.85));
+    od[i + 2] = Math.min(255, Math.round(db * 8 + mag * 0.55));
+    od[i + 3] = 255;
+  }
+  _eyeMotionCtx.putImageData(out, 0, 0);
+  _eyeCtxA.drawImage(_eyeSnapB, 0, 0);
+}
+
+function drawLoupeFrame(x, y, w, h, title, sub, accent, drawFn) {
+  hudCtx.save();
+  hudCtx.fillStyle = "rgba(6, 11, 22, 0.90)";
+  hudCtx.strokeStyle = accent;
+  hudCtx.lineWidth = 1.8;
+  hudCtx.beginPath();
+  if (typeof hudCtx.roundRect === "function") hudCtx.roundRect(x, y, w, h, 12);
+  else hudCtx.rect(x, y, w, h);
+  hudCtx.fill();
+  hudCtx.stroke();
+
+  hudCtx.fillStyle = accent;
+  hudCtx.font = "700 10px ui-monospace, Menlo, monospace";
+  hudCtx.fillText(title, x + 10, y + 17);
+  if (sub) {
+    hudCtx.fillStyle = "#cbd5e1";
+    hudCtx.font = "500 9.5px ui-monospace, Menlo, monospace";
+    hudCtx.fillText(sub, x + 10, y + 30);
+  }
+  const topOff = sub ? 36 : 24;
+  const ix = x + 8, iy = y + topOff, iw = w - 16, ih = h - topOff - 8;
+  hudCtx.save();
+  hudCtx.beginPath();
+  hudCtx.rect(ix, iy, iw, ih);
+  hudCtx.clip();
+  drawFn(ix, iy, iw, ih);
+  hudCtx.restore();
+  hudCtx.strokeStyle = "rgba(255,255,255,0.16)";
+  hudCtx.lineWidth = 1;
+  hudCtx.strokeRect(ix, iy, iw, ih);
+  hudCtx.restore();
+}
+
+function drawUnityEye4Depths(geom, drawerOpen) {
+  updateLiveMotionHeatmap();
+  const depth = state.eyeDepth || "concert";
+  const sub = Math.floor(state.time / 2.2) % 4;
+  const dockEl = document.getElementById("eyeDepthDock");
+  const topSafe = (dockEl && !dockEl.hidden) ? Math.min(250, dockEl.getBoundingClientRect().bottom + 12) : 132;
+  hudCtx.save();
+
+  if (depth === "concert" || depth === "d1") {
+    hudCtx.strokeStyle = depth === "d1" ? "#38bdf8" : "rgba(56, 189, 248, 0.65)";
+    hudCtx.lineWidth = depth === "d1" ? 3.0 : 1.5;
+    hudCtx.strokeRect(8, 8, W - 16, H - 16);
+  }
+
+  if (depth === "concert" || depth === "d2") {
+    hudCtx.strokeStyle = depth === "d2" ? "rgba(192, 132, 252, 0.85)" : "rgba(56, 189, 248, 0.25)";
+    hudCtx.lineWidth = depth === "d2" ? 2.0 : 1.0;
     hudCtx.setLineDash([6, 6]);
     hudCtx.beginPath();
     hudCtx.moveTo(W * 0.5, 8); hudCtx.lineTo(W * 0.5, H - 8);
@@ -989,18 +1088,166 @@ function drawOverlays(geom) {
     hudCtx.stroke();
     hudCtx.setLineDash([]);
 
+    if (depth === "d2") {
+      const qx = (sub % 2) * (W * 0.5);
+      const qy = Math.floor(sub / 2) * (H * 0.5);
+      const qLabels = ["Q1 · TOP-LEFT", "Q2 · TOP-RIGHT", "Q3 · BOTTOM-LEFT", "Q4 · BOTTOM-RIGHT"];
+      hudCtx.fillStyle = "rgba(192, 132, 252, 0.14)";
+      hudCtx.fillRect(qx + 4, qy + 4, W * 0.5 - 8, H * 0.5 - 8);
+      hudCtx.strokeStyle = "#c084fc";
+      hudCtx.lineWidth = 2.6;
+      hudCtx.strokeRect(qx + 4, qy + 4, W * 0.5 - 8, H * 0.5 - 8);
+      hudCtx.fillStyle = "#f3e8ff";
+      hudCtx.font = "700 11px ui-monospace, Menlo, monospace";
+      hudCtx.fillText("DEPTH 2 (2× ZOOM) · " + qLabels[sub], qx + 14, qy + 24);
+    }
+  }
+
+  if (depth === "concert" || depth === "d3") {
+    const borders = [
+      { x: 8, y: 8, w: W - 16, h: H * 0.18 },
+      { x: 8, y: H * 0.80, w: W - 16, h: H * 0.20 - 8 },
+      { x: 8, y: 8, w: W * 0.28, h: H - 16 },
+      { x: W * 0.72, y: 8, w: W * 0.28 - 8, h: H - 16 }
+    ];
+    borders.forEach((b, bi) => {
+      const active = depth === "d3" && bi === sub;
+      hudCtx.strokeStyle = active ? "#fbbf24" : (depth === "d3" ? "rgba(251, 191, 36, 0.35)" : "rgba(251, 191, 36, 0.18)");
+      hudCtx.lineWidth = active ? 2.6 : 1.0;
+      if (active) {
+        hudCtx.fillStyle = "rgba(251, 191, 36, 0.12)";
+        hudCtx.fillRect(b.x, b.y, b.w, b.h);
+      }
+      hudCtx.strokeRect(b.x, b.y, b.w, b.h);
+    });
+  }
+
+  if (depth === "concert" || depth === "d4") {
     const bx = geom.cx - 142 * geom.scale;
     const by = geom.roadY - 252 * geom.scale;
     const bw = 286 * geom.scale;
     const bh = 258 * geom.scale;
     const bad = state.vetoActive && state.vetoPhase === "inject";
     hudCtx.strokeStyle = bad ? "#fb7185" : "#34d399";
-    hudCtx.lineWidth = 2.0;
+    hudCtx.lineWidth = depth === "d4" ? 2.8 : 1.8;
     hudCtx.strokeRect(bx, by, bw, bh);
     hudCtx.fillStyle = bad ? "#fb7185" : "#34d399";
-    hudCtx.fillText(bad ? "d4 DEFECT · DRS VETO ARMED" : "d4 STAGE MOTION · TRACKED", bx + 6, Math.max(24, by - 7));
-    hudCtx.restore();
+    hudCtx.font = "700 10.5px ui-monospace, Menlo, monospace";
+    const mStr = state.lastEyeResult ? (" · E=" + state.lastEyeResult.d4_canvas_motion.motion_energy.toFixed(4)) : "";
+    hudCtx.fillText(bad ? "D4 DEFECT · DRS VETO ARMED" : ("D4 LIVE MOTION TRACKED" + mStr), bx + 6, Math.max(topSafe + 14, by - 8));
   }
+
+  if (!drawerOpen && W >= 620) {
+    const lw = Math.min(310, Math.max(220, W * 0.25));
+    const lx = W - lw - 16;
+    const ly = Math.max(topSafe, 112);
+
+    if (depth === "concert") {
+      drawLoupeFrame(lx, ly, lw, 226, "UNITY EYE v3 · ALL 4 DEPTHS LIVE", "D1 Macro | D2 2× Zoom | D3 Edge | D4 Motion", "#38bdf8", (ix, iy, iw, ih) => {
+        const hw = Math.floor(iw / 2) - 2, hh = Math.floor(ih / 2) - 2;
+        if (gl) hudCtx.drawImage(glCanvas, ix, iy, hw, hh);
+        hudCtx.drawImage(rigCanvas, ix, iy, hw, hh);
+        hudCtx.fillStyle = "rgba(6,11,22,0.78)"; hudCtx.fillRect(ix, iy, 58, 13);
+        hudCtx.fillStyle = "#38bdf8"; hudCtx.font = "700 8.5px monospace"; hudCtx.fillText("D1 MACRO", ix + 4, iy + 10);
+
+        if (gl) hudCtx.drawImage(glCanvas, glCanvas.width * 0.25, glCanvas.height * 0.28, glCanvas.width * 0.5, glCanvas.height * 0.5, ix + hw + 4, iy, hw, hh);
+        hudCtx.drawImage(rigCanvas, rigCanvas.width * 0.25, rigCanvas.height * 0.28, rigCanvas.width * 0.5, rigCanvas.height * 0.5, ix + hw + 4, iy, hw, hh);
+        hudCtx.fillStyle = "rgba(6,11,22,0.78)"; hudCtx.fillRect(ix + hw + 4, iy, 64, 13);
+        hudCtx.fillStyle = "#c084fc"; hudCtx.fillText("D2 2× QUAD", ix + hw + 8, iy + 10);
+
+        if (gl) hudCtx.drawImage(glCanvas, 0, glCanvas.height * 0.72, glCanvas.width, glCanvas.height * 0.28, ix, iy + hh + 4, hw, hh);
+        hudCtx.drawImage(rigCanvas, 0, rigCanvas.height * 0.72, rigCanvas.width, rigCanvas.height * 0.28, ix, iy + hh + 4, hw, hh);
+        hudCtx.fillStyle = "rgba(6,11,22,0.78)"; hudCtx.fillRect(ix, iy + hh + 4, 62, 13);
+        hudCtx.fillStyle = "#fbbf24"; hudCtx.fillText("D3 BORDER", ix + 4, iy + hh + 14);
+
+        hudCtx.drawImage(_eyeMotionCvs, ix + hw + 4, iy + hh + 4, hw, hh);
+        hudCtx.fillStyle = "rgba(6,11,22,0.78)"; hudCtx.fillRect(ix + hw + 4, iy + hh + 4, 66, 13);
+        hudCtx.fillStyle = "#34d399"; hudCtx.fillText("D4 MOTION", ix + hw + 8, iy + hh + 14);
+      });
+    } else if (depth === "d1") {
+      const mText = state.lastEyeResult ? ("Non-Blank " + (state.lastEyeResult.d1_macro.non_black_ratio * 100).toFixed(1) + "% · Full 1× Frame") : "Full-Frame Macro Overview (1×)";
+      drawLoupeFrame(lx, ly, lw, 200, "DEPTH 1 · MACRO (WHOLE SCENE)", mText, "#38bdf8", (ix, iy, iw, ih) => {
+        if (gl) hudCtx.drawImage(glCanvas, ix, iy, iw, ih);
+        hudCtx.drawImage(rigCanvas, ix, iy, iw, ih);
+      });
+    } else if (depth === "d2") {
+      const qNames = ["Top-Left (Q1)", "Top-Right (Q2)", "Bottom-Left (Q3)", "Bottom-Right (Q4)"];
+      const qxFrac = (sub % 2) * 0.5, qyFrac = Math.floor(sub / 2) * 0.5;
+      drawLoupeFrame(lx, ly, lw, 206, "DEPTH 2 · 2× QUADRANT ZOOM", "Inspecting " + qNames[sub] + " (Auto-Cycling)", "#c084fc", (ix, iy, iw, ih) => {
+        if (gl) hudCtx.drawImage(glCanvas, glCanvas.width * qxFrac, glCanvas.height * qyFrac, glCanvas.width * 0.5, glCanvas.height * 0.5, ix, iy, iw, ih);
+        hudCtx.drawImage(rigCanvas, rigCanvas.width * qxFrac, rigCanvas.height * qyFrac, rigCanvas.width * 0.5, rigCanvas.height * 0.5, ix, iy, iw, ih);
+      });
+    } else if (depth === "d3") {
+      const bSpecs = [
+        ["Top Border (18%)", 0, 0, 1, 0.22],
+        ["Bottom Border (20%)", 0, 0.78, 1, 0.22],
+        ["Left Border (28%)", 0, 0, 0.28, 1],
+        ["Right Border (28%)", 0.72, 0, 0.28, 1]
+      ];
+      const [bLabel, bxF, byF, bwF, bhF] = bSpecs[sub];
+      drawLoupeFrame(lx, ly, lw, 206, "DEPTH 3 · 4-BORDER SEAM ZOOM", "Ruler Check: " + bLabel, "#fbbf24", (ix, iy, iw, ih) => {
+        if (gl) hudCtx.drawImage(glCanvas, glCanvas.width * bxF, glCanvas.height * byF, glCanvas.width * bwF, glCanvas.height * bhF, ix, iy, iw, ih);
+        hudCtx.drawImage(rigCanvas, rigCanvas.width * bxF, rigCanvas.height * byF, rigCanvas.width * bwF, rigCanvas.height * bhF, ix, iy, iw, ih);
+      });
+    } else if (depth === "d4") {
+      const mInfo = state.lastEyeResult
+        ? ("Alive: " + (state.lastEyeResult.d4_canvas_motion.changed_pixel_ratio * 100).toFixed(2) + "% px · E=" + state.lastEyeResult.d4_canvas_motion.motion_energy.toFixed(4))
+        : "10× Amplified Real Pixel Diff (t0 → t1)";
+      drawLoupeFrame(lx, ly, lw, 206, "DEPTH 4 · LIVE MOTION HEATMAP", mInfo, "#34d399", (ix, iy, iw, ih) => {
+        hudCtx.drawImage(_eyeMotionCvs, ix, iy, iw, ih);
+      });
+    }
+  }
+  hudCtx.restore();
+}
+
+function renderEyeCropGallery() {
+  const gal = document.getElementById("eyeCropGallery");
+  if (!gal) return;
+  gal.textContent = "";
+  updateLiveMotionHeatmap();
+  const tiles = [
+    { depth: "d1", title: "D1 · Macro (1×)", sub: "Whole-frame check", draw: (c, w, h) => { if (gl) c.drawImage(glCanvas, 0, 0, w, h); c.drawImage(rigCanvas, 0, 0, w, h); } },
+    { depth: "d2", title: "D2 · 2× Pelican Quad", sub: "Corner & balance zoom", draw: (c, w, h) => { if (gl) c.drawImage(glCanvas, glCanvas.width * 0.25, glCanvas.height * 0.28, glCanvas.width * 0.5, glCanvas.height * 0.5, 0, 0, w, h); c.drawImage(rigCanvas, rigCanvas.width * 0.25, rigCanvas.height * 0.28, rigCanvas.width * 0.5, rigCanvas.height * 0.5, 0, 0, w, h); } },
+    { depth: "d3", title: "D3 · Border Edge", sub: "Clipped control scan", draw: (c, w, h) => { if (gl) c.drawImage(glCanvas, 0, glCanvas.height * 0.72, glCanvas.width, glCanvas.height * 0.28, 0, 0, w, h); c.drawImage(rigCanvas, 0, rigCanvas.height * 0.72, rigCanvas.width, rigCanvas.height * 0.28, 0, 0, w, h); } },
+    { depth: "d4", title: "D4 · Motion Diff (4×)", sub: "Real t0→t1 movement", draw: (c, w, h) => { c.drawImage(_eyeMotionCvs, 0, 0, w, h); } }
+  ];
+  tiles.forEach(t => {
+    const card = document.createElement("div");
+    card.className = "eye-crop-tile" + (state.eyeDepth === t.depth ? " active" : "");
+    const cap = document.createElement("div");
+    cap.className = "eye-crop-cap";
+    cap.textContent = t.title;
+    const sub = document.createElement("div");
+    sub.className = "eye-crop-sub";
+    sub.textContent = t.sub;
+    const cvs = document.createElement("canvas");
+    cvs.width = 180; cvs.height = 100;
+    t.draw(cvs.getContext("2d"), 180, 100);
+    card.append(cap, cvs, sub);
+    card.addEventListener("click", () => setUnityEyeDepth(t.depth, true));
+    gal.append(card);
+  });
+}
+
+function setUnityEyeDepth(depth, activateEye = true) {
+  const valid = ["concert", "d1", "d2", "d3", "d4"];
+  const clean = valid.includes(depth) ? depth : "concert";
+  state.eyeDepth = clean;
+  if (activateEye && !state.eye) {
+    state.eye = true;
+    document.getElementById("btnEye").classList.add("active");
+    document.getElementById("btnShowcase").classList.remove("active");
+  }
+  const dock = document.getElementById("eyeDepthDock");
+  if (dock) dock.hidden = !state.eye;
+  document.querySelectorAll("[data-edepth]").forEach(b => {
+    b.classList.toggle("active", b.dataset.edepth === clean);
+  });
+  const hint = document.getElementById("eyeDepthHint");
+  if (hint) hint.textContent = EYE_DEPTH_HINTS[clean] || EYE_DEPTH_HINTS.concert;
+  renderEyeCropGallery();
+  showToast("Unity Eye v3 -> " + clean.toUpperCase() + " lens active");
 }
 
 /* ============================================================================
@@ -1156,6 +1403,7 @@ async function runUnityEyeScan() {
       png_t1: png1
     });
     state.lastEyeResult = res;
+    renderEyeCropGallery();
     const tm = document.getElementById("tMotion");
     tm.textContent = (res.d4_canvas_motion.motion_alive ? "ALIVE · " : "STATIC · ") + res.d4_canvas_motion.motion_energy.toFixed(3);
     tm.className = "t-val " + (res.d4_canvas_motion.motion_alive ? "ok" : "gold");
@@ -1574,7 +1822,9 @@ function bindControls() {
   const btnVeto   = document.getElementById("btnVeto");
 
   btnSunset.addEventListener("click", () => {
-    state.xray = false; state.eye = false;
+    state.xray = false; state.eye = false; state.eyeSweep = false;
+    const dock = document.getElementById("eyeDepthDock");
+    if (dock) dock.hidden = true;
     btnSunset.classList.add("active");
     btnXray.classList.remove("active");
     btnEye.classList.remove("active");
@@ -1588,13 +1838,50 @@ function bindControls() {
   });
   btnEye.addEventListener("click", () => {
     state.eye = !state.eye;
+    if (!state.eye) state.eyeSweep = false;
     btnEye.classList.toggle("active", state.eye);
     btnSunset.classList.toggle("active", !state.xray && !state.eye);
+    const dock = document.getElementById("eyeDepthDock");
+    if (dock) dock.hidden = !state.eye;
     if (state.eye) {
+      setUnityEyeDepth(state.eyeDepth || "concert", true);
       runUnityEyeScan();
     } else {
       showToast("Unity Eye v3 Overlay OFF");
     }
+  });
+
+  document.querySelectorAll("[data-edepth]").forEach(b => {
+    b.addEventListener("click", () => {
+      state.eyeSweep = false;
+      const sw = document.getElementById("btnEyeSweep");
+      if (sw) { sw.setAttribute("aria-pressed", "false"); sw.textContent = "▶ Sweep 1→4"; }
+      setUnityEyeDepth(b.dataset.edepth, true);
+    });
+  });
+
+  const btnEyeSweep = document.getElementById("btnEyeSweep");
+  if (btnEyeSweep) {
+    btnEyeSweep.addEventListener("click", () => {
+      state.eyeSweep = !state.eyeSweep;
+      state.eyeSweepTimer = 0;
+      btnEyeSweep.setAttribute("aria-pressed", String(state.eyeSweep));
+      btnEyeSweep.textContent = state.eyeSweep ? "■ Stop Sweep" : "▶ Sweep 1→4";
+      if (state.eyeSweep) {
+        setUnityEyeDepth("d1", true);
+        showToast("Auto-sweeping Unity Eye Depths 1 -> 2 -> 3 -> 4...");
+      }
+    });
+  }
+
+  document.querySelectorAll("[data-fworld]").forEach(b => {
+    b.addEventListener("click", () => {
+      const w = b.dataset.fworld;
+      const sel = document.getElementById("fractalWorldSel");
+      if (sel) sel.value = w;
+      document.querySelectorAll("[data-fworld]").forEach(x => x.classList.toggle("active", x.dataset.fworld === w));
+      runFractalRadar();
+    });
   });
   btnFwsp.addEventListener("click", () => {
     toggleDrawer(true);
@@ -1806,3 +2093,86 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
+
+
+/* ============================================================================
+ * VERIFIED ACTION EXECUTOR FOR SITE-WIDE "ASK ME ABOUT ME" CONCIERGE
+ * ============================================================================ */
+window.HELMGlassBoxActions = {
+  setMode(mode) {
+    const m = String(mode || "").toLowerCase();
+    if (m === "sunset" || m === "artist") { document.getElementById("btnShowcase").click(); return { ok: true, mode: "sunset" }; }
+    if (m === "xray") { if (!state.xray) document.getElementById("btnXray").click(); return { ok: true, mode: "xray" }; }
+    if (m === "eye" || m === "unity_eye") { setUnityEyeDepth("concert", true); runUnityEyeScan(); return { ok: true, mode: "unity_eye", depth: "concert" }; }
+    return { ok: false, error: "unknown_mode" };
+  },
+  setEyeDepth(depth) {
+    const d = String(depth || "concert").toLowerCase();
+    if (d === "sweep") {
+      setUnityEyeDepth("d1", true);
+      state.eyeSweep = true; state.eyeSweepTimer = 0;
+      const sw = document.getElementById("btnEyeSweep");
+      if (sw) { sw.setAttribute("aria-pressed", "true"); sw.textContent = "■ Stop Sweep"; }
+      runUnityEyeScan();
+      return { ok: true, depth: "sweep_1_to_4" };
+    }
+    setUnityEyeDepth(d, true);
+    runUnityEyeScan();
+    return { ok: true, depth: state.eyeDepth };
+  },
+  openTab(tab) {
+    const valid = ["fwsp", "eye", "drs", "wide", "moe", "fractal", "cube", "cjt", "receipts"];
+    const t = String(tab || "fwsp").toLowerCase();
+    if (!valid.includes(t)) return { ok: false, error: "unknown_tab" };
+    openDrawer(t);
+    return { ok: true, tab: t };
+  },
+  closeDrawer() {
+    closeDrawer();
+    return { ok: true, drawer: "closed" };
+  },
+  runFwspLab() {
+    openDrawer("fwsp");
+    runFwspLab();
+    return { ok: true, triggered: "fwsp_lab" };
+  },
+  runLifecycle() {
+    openDrawer("fwsp");
+    runFullLifecycleProof();
+    return { ok: true, triggered: "fwsp_5step_lifecycle" };
+  },
+  runDrs(scenario) {
+    openDrawer("drs");
+    runDrsAudit(String(scenario || "verified_case8_pass"), scenario === "regression_veto");
+    return { ok: true, scenario: String(scenario || "verified_case8_pass") };
+  },
+  setScene(opts) {
+    const o = opts || {};
+    if (o.atmosphere && ATMOS_PRESETS[o.atmosphere]) {
+      const sel = document.getElementById("selAtmos");
+      if (sel) { sel.value = o.atmosphere; sel.dispatchEvent(new Event("change")); }
+    }
+    if (o.gear && /^\d+\/\d+$/.test(String(o.gear))) {
+      const selG = document.getElementById("selGear");
+      if (selG) {
+        const match = [...selG.options].find(opt => opt.value === String(o.gear));
+        if (match) { selG.value = match.value; selG.dispatchEvent(new Event("change")); }
+      }
+    }
+    if (typeof o.speed === "number" && o.speed >= 0.2 && o.speed <= 2.5) {
+      const rng = document.getElementById("rngSpeed");
+      if (rng) { rng.value = String(o.speed); rng.dispatchEvent(new Event("input")); }
+    }
+    return { ok: true, atmosphere: state.atmosphere, gear: state.gearStr, speed: state.speed };
+  },
+  setFractalWorld(world) {
+    const w = String(world || "B").toUpperCase();
+    if (!["A", "B", "C", "D"].includes(w)) return { ok: false, error: "unknown_world" };
+    openDrawer("fractal");
+    const sel = document.getElementById("fractalWorldSel");
+    if (sel) sel.value = w;
+    document.querySelectorAll("[data-fworld]").forEach(x => x.classList.toggle("active", x.dataset.fworld === w));
+    runFractalRadar();
+    return { ok: true, world: w };
+  }
+};
