@@ -48,6 +48,7 @@ _LOG = logging.getLogger(__name__)
 BEDROCK_REGION = "us-west-2"
 BEDROCK_HOST = "bedrock-runtime.us-west-2.amazonaws.com"
 DEEPSEEK_MODEL_ID = "deepseek.v3.2"
+BEDROCK_CONVERSE_PATH = "/model/deepseek.v3.2/converse"
 ECS_CRED_HOST = ".".join(("169", "254", "170", "2"))
 
 _CRED_LOCK = threading.Lock()
@@ -491,9 +492,8 @@ def call_bedrock_deepseek_converse(
     amz_date = now.strftime("%Y%m%dT%H%M%SZ")
     date_stamp = now.strftime("%Y%m%d")
 
-    encoded_model = urllib.parse.quote(DEEPSEEK_MODEL_ID, safe="-_.~")
-    canonical_uri = f"/model/{encoded_model}/converse"
-    sigv4_uri = f"/model/{urllib.parse.quote(encoded_model, safe='-_.~')}/converse"
+    canonical_uri = BEDROCK_CONVERSE_PATH
+    sigv4_uri = BEDROCK_CONVERSE_PATH
 
     headers_map: Dict[str, str] = {
         "content-type": "application/json",

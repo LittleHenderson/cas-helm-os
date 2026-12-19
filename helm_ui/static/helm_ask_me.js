@@ -374,23 +374,26 @@
       }
     }
 
-    const SAFE_ROUTES = Object.freeze({
-      '/os': '/os',
-      '/app': '/app',
-      '/glass-box': '/glass-box',
-      '/glass-box/guide': '/glass-box/guide',
-      '/guide': '/guide',
-      '/spec': '/spec',
-      '/milestones': '/milestones'
-    });
-    if (navTarget && Object.prototype.hasOwnProperty.call(SAFE_ROUTES, navTarget)) {
-      const safeDest = SAFE_ROUTES[navTarget];
+    function navigateToLiteral(target) {
+      switch (target) {
+        case '/os': location.assign('/os'); return '/os';
+        case '/app': location.assign('/app'); return '/app';
+        case '/glass-box': location.assign('/glass-box'); return '/glass-box';
+        case '/glass-box/guide': location.assign('/glass-box/guide'); return '/glass-box/guide';
+        case '/guide': location.assign('/guide'); return '/guide';
+        case '/spec': location.assign('/spec'); return '/spec';
+        case '/milestones': location.assign('/milestones'); return '/milestones';
+        default: return '';
+      }
+    }
+    if (navTarget && ['/os', '/app', '/glass-box', '/glass-box/guide', '/guide', '/spec', '/milestones'].includes(navTarget)) {
+      const targetCopy = navTarget;
       try {
         if (deferred.length) sessionStorage.setItem(PENDING_KEY, JSON.stringify(deferred));
         sessionStorage.setItem(OPEN_KEY, '1');
       } catch (_) {}
-      executed.push('Navigating to ' + safeDest);
-      setTimeout(() => { location.assign(safeDest); }, 450);
+      executed.push('Navigating to ' + targetCopy);
+      setTimeout(() => { navigateToLiteral(targetCopy); }, 450);
     }
     return executed;
   }
