@@ -222,6 +222,7 @@ html, body {
   font-size: 11px;
   border-radius: 7px;
 }
+.mobile-only { display: none; }
 
 /* ---- Bottom HUD ---- */
 .hud-bottom {
@@ -651,11 +652,14 @@ input[type="text"]:focus, textarea:focus, select:focus {
 /* ---- Mobile-First 390px & 320px Zero-Overflow Responsive Rules ---- */
 @media (max-width: 860px) {
   body.drawer-open .hud-bottom { right: 12px; }
+  .mobile-only { display: inline-flex; }
   .hud-top { top: 8px; left: 8px; right: 8px; gap: 6px; }
   .hud-bottom { bottom: 8px; left: 8px; right: 8px; gap: 6px; }
-  .glass-panel { padding: 8px 10px; border-radius: 12px; }
+  .glass-panel { padding: 7px 10px; border-radius: 12px; }
   .control-deck { width: 100%; max-width: 100%; gap: 7px 9px; }
   .telemetry-deck { width: 100%; max-width: 100%; min-width: 0; }
+  body:not(.mobile-controls-open) .control-deck { display: none; }
+  body:not(.mobile-controls-open) .telemetry-deck .t-row:nth-child(n+5) { display: none; }
   .ctrl { min-width: 0; flex: 1 1 118px; }
   input[type="range"] { width: 100%; }
   #organDrawer {
@@ -669,10 +673,12 @@ input[type="text"]:focus, textarea:focus, select:focus {
 
 @media (max-width: 480px) {
   .title-text { font-size: 13px; }
-  .subtitle { font-size: 10px; }
-  .gb-btn, .gb-link-btn { padding: 6px 8px; font-size: 11px; min-height: 36px; }
+  .subtitle { display: none; }
+  .badge-strip { margin-top: 4px; gap: 4px; }
+  .pill { font-size: 9px; padding: 2px 6px; }
+  .gb-btn, .gb-link-btn { padding: 5px 8px; font-size: 11px; min-height: 32px; }
   .kv-grid { grid-template-columns: 1fr; }
-  .telemetry-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: 10px; gap: 4px 8px; }
+  .telemetry-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: 10px; gap: 3px 8px; padding: 6px 10px; }
   .control-deck { max-height: 158px; overflow-y: auto; }
   .layer-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); height: 96px; }
 }

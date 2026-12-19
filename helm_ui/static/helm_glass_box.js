@@ -611,7 +611,10 @@ function drawSceneRig(dt) {
   const baseScale = Math.max(0.52, Math.min(1.22, Math.min(W / 920, H / 590)));
   const camMult = state.camera === "drivetrain" ? 1.42 : (state.camera === "horizon" ? 0.86 : 1.0);
   const scale = baseScale * camMult;
-  const roadY = state.camera === "drivetrain" ? H * 0.90 : (state.camera === "horizon" ? H * 0.82 : H * 0.858);
+  const isNarrowPhone = W <= 540;
+  const roadY = state.camera === "drivetrain"
+    ? H * 0.90
+    : (state.camera === "horizon" ? H * 0.82 : (isNarrowPhone ? H * 0.805 : H * 0.858));
   const wheelR = 54 * scale;
 
   let defectOffsetX = 0;
@@ -1005,8 +1008,8 @@ function drawOverlays(geom) {
  * ============================================================================ */
 function captureCompositePng() {
   const off = document.createElement("canvas");
-  off.width = 240;
-  off.height = 135;
+  off.width = 160;
+  off.height = 90;
   const ctx = off.getContext("2d");
   if (gl) {
     ctx.drawImage(glCanvas, 0, 0, off.width, off.height);
@@ -1369,13 +1372,15 @@ async function runFractalEval(exprOverride) {
   try {
     const res = await apiJson("/api/glass_box/fractal_eval", { expr: inp.value, world: world });
     drawFractalRadar(res);
+    const mirrorArr = Array.isArray(res.mirror_digits) ? res.mirror_digits : (Array.isArray(res.mirror_path) ? res.mirror_path : []);
+    const invArr = Array.isArray(res.inverted_polarity_digits) ? res.inverted_polarity_digits : (Array.isArray(res.inverted_polarity_path) ? res.inverted_polarity_path : []);
     renderKVGrid(document.getElementById("fractalOutput"), [
       ["Canonical Addr", res.canonical_address, "info"],
       ["Exact Lacunarity", res.blind_spot_meter.lacunarity_exact + " (" + res.blind_spot_meter.lacunarity_decimal.toFixed(4) + ")", "gold"],
       ["40×40 Trace", res.matrix_40_trace, "ok"],
-      ["Operator SHA-256", res.operator_sha256.slice(0, 16) + "...", "info"],
-      ["Mirror Path", res.mirror_path.join(":"), "ok"],
-      ["Inverted Polarity", res.inverted_polarity_path.join(":"), "ok"]
+      ["Operator SHA-256", String(res.operator_sha256 || "").slice(0, 16) + "...", "info"],
+      ["Mirror Digits", mirrorArr.length ? mirrorArr.join(":") : "—", "ok"],
+      ["Inverted Polarity", invArr.length ? invArr.join(":") : "—", "ok"]
     ]);
     showToast("LIVE 40-Element Fractal " + res.canonical_address + " composed (" + res.elapsed_ms.toFixed(2) + " ms)");
   } catch (err) {
@@ -1604,6 +1609,14 @@ function bindControls() {
 
   document.getElementById("btnWorkbench").addEventListener("click", () => toggleDrawer());
   document.getElementById("btnCloseDrawer").addEventListener("click", () => toggleDrawer(false));
+  const btnMobCtrl = document.getElementById("btnMobileControls");
+  if (btnMobCtrl) {
+    btnMobCtrl.addEventListener("click", () => {
+      const open = document.body.classList.toggle("mobile-controls-open");
+      btnMobCtrl.setAttribute("aria-expanded", String(open));
+      btnMobCtrl.textContent = open ? "Controls ▾" : "Controls ▴";
+    });
+  }
 
   document.getElementById("drawerTabs").addEventListener("click", e => {
     const btn = e.target.closest(".tab-btn");
