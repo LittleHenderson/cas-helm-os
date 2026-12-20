@@ -1340,6 +1340,7 @@ def collect_glass_box_telemetry(
             },
         },
         "stage14_vertical_continuum": VCR.get_global_continuum_router().get_telemetry(),
+        "neural_filing_cabinet": get_neural_filing_cabinet_coords(),
         "stage13_opu_dynamics": {
             "feed_status": "LIVE",
             "schema": S13.STAGE13_SCHEMA,
@@ -1846,6 +1847,22 @@ def get_glass_box_lifecycle_store() -> GlassBoxFWSPLiveSessionStore:
 #     & Stage 13 Batch 1 (OPU Early Loop + Shadow Sham + PCBA Operating Atlas)
 # ---------------------------------------------------------------------------
 
+
+_NEURAL_FILING_CABINET_CACHE: Optional[Dict[str, Any]] = None
+
+
+def get_neural_filing_cabinet_coords() -> Dict[str, Any]:
+    """Return verified zero-leak neural filing-cabinet coordinates (108-MoE NPZ offsets + Unity Eye Q_d1..Q_d4 offsets)."""
+    global _NEURAL_FILING_CABINET_CACHE
+    if _NEURAL_FILING_CABINET_CACHE is None:
+        cp = Path(__file__).resolve().parent / "helm_neural_filing_cabinet_coords.json"
+        if cp.is_file():
+            _NEURAL_FILING_CABINET_CACHE = json.loads(cp.read_text(encoding="utf-8"))
+        else:
+            _NEURAL_FILING_CABINET_CACHE = {"schema": "helm.neural_filing_cabinet/1", "moe_specialists": {}, "unity_eye_weights": {}}
+    return _NEURAL_FILING_CABINET_CACHE
+
+
 def inspect_unity_eye_v4_dive(
     frame_t0_b64: Optional[str] = None,
     frame_t1_b64: Optional[str] = None,
@@ -1987,4 +2004,19 @@ def run_stage13_opu_probe(mode: str = "full_batch1") -> Dict[str, Any]:
             "drs_guard_collapsed": atlas.drs_prospective_preflight_guard(c_cell),
         },
         "upgrade4_shadow_sham_proof": stat,
+        "upgrade3_reciprocal_suppression": {
+            "ui_plan_arbitration": S13.ReciprocalMutualSuppressionGate().arbitrate_unity_eye_repair_plans([
+                {"id": "mobile_max_width_100pct", "evidence_score": 0.91, "mutates_properties": ["width"], "conflicts_with": ["fixed_width_420px"]},
+                {"id": "fixed_width_420px", "evidence_score": 0.54, "mutates_properties": ["width"], "conflicts_with": ["mobile_max_width_100pct"]},
+            ]),
+            "code_invariant_arbitration": S13.ReciprocalMutualSuppressionGate().arbitrate_code_invariants([
+                {"id": "overnight_hours_0_23", "support_score": 0.92, "contradicts": ["legacy_cap_21"]},
+                {"id": "legacy_cap_21", "support_score": 0.48, "contradicts": ["overnight_hours_0_23"]},
+                {"id": "elm_destination_branch", "support_score": 0.89, "contradicts": []},
+            ]),
+            "clean_app_preserved": S13.ReciprocalMutualSuppressionGate().arbitrate_code_invariants([
+                {"id": "valid_range_0_23", "support_score": 0.94, "contradicts": []},
+                {"id": "elm_branch", "support_score": 0.91, "contradicts": []},
+            ]),
+        },
     }

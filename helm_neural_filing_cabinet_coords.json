@@ -1,0 +1,2732 @@
+{
+  "schema": "helm.neural_filing_cabinet/1",
+  "moe_vault_meta": {
+    "vault_archive": "vault://helm-assets/memory_state/nested_moe_v23/nested_moe_108_vault.npz",
+    "vault_bytes": 4961638,
+    "vault_sha256": "1977c8cb1a6462f3c64c1516a61082cbdb1ccc6b80c48bbdd0ddfa8726f15183",
+    "manifest_path": "vault://helm-assets/memory_state/nested_moe_v23/nested_moe_108_manifest.json",
+    "manifest_bytes": 58107,
+    "manifest_sha256": "5508aea37fa52e40878a539c2fccf442f5ac71b11c489e7f4c131877a4795dc4",
+    "total_specialists": 108,
+    "unpacked_bf16": {
+      "total_bytes": 65536,
+      "total_weights": 32768,
+      "dtype": "bfloat16",
+      "matrix_a": {
+        "shape": [
+          4,
+          4096
+        ],
+        "byte_range": [
+          0,
+          32767
+        ]
+      },
+      "matrix_b": {
+        "shape": [
+          4,
+          4096
+        ],
+        "byte_range": [
+          32768,
+          65535
+        ]
+      }
+    },
+    "injection_target": {
+      "model": "Qwen/Qwen3-8B",
+      "module": "model.layers[35].mlp",
+      "layer_idx": -1,
+      "alpha": 0.025
+    }
+  },
+  "moe_specialists": {
+    "C1": {
+      "expert_id": "C1",
+      "name": "OS Kernel & System Orchestrator",
+      "group": "tier1_core",
+      "tier": 1,
+      "neural_uri": "neural://nested_moe/C1",
+      "array_member": "W_C1.npy",
+      "npz_byte_offset": 0,
+      "disk_bytes": 45952,
+      "vault_bytes": 45824,
+      "zipnn_payload_bytes": 45794,
+      "zipnn_ratio": 1.431105,
+      "seed_u64": 17589909057703543337,
+      "raw_bf16_sha256": "e56d619017d143717eb30f8ae08fe38d8d4a476f3e6da4173904dae8ae59164a",
+      "router_row_wg": 0,
+      "wg_bf16_4096_byte_range": [
+        0,
+        8191
+      ],
+      "wg_bf16_768_byte_range": [
+        0,
+        1535
+      ]
+    },
+    "C2": {
+      "expert_id": "C2",
+      "name": "Systems & Full-Stack Coding Architect",
+      "group": "tier1_core",
+      "tier": 1,
+      "neural_uri": "neural://nested_moe/C2",
+      "array_member": "W_C2.npy",
+      "npz_byte_offset": 46010,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45595,
+      "zipnn_ratio": 1.437351,
+      "seed_u64": 9335054950553859255,
+      "raw_bf16_sha256": "bc0fff46790b3a64decfbd7a84606db8007529c724adadac5929098478b72695",
+      "router_row_wg": 1,
+      "wg_bf16_4096_byte_range": [
+        8192,
+        16383
+      ],
+      "wg_bf16_768_byte_range": [
+        1536,
+        3071
+      ]
+    },
+    "C3": {
+      "expert_id": "C3",
+      "name": "UI/UX Self-Morphing & Visual Designer",
+      "group": "tier1_core",
+      "tier": 1,
+      "neural_uri": "neural://nested_moe/C3",
+      "array_member": "W_C3.npy",
+      "npz_byte_offset": 91828,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45620,
+      "zipnn_ratio": 1.436563,
+      "seed_u64": 11788217034084025929,
+      "raw_bf16_sha256": "110bb240827829bfa42a2a42a2b8a90ef1411bcb70cab6a2da4e908730a83ada",
+      "router_row_wg": 2,
+      "wg_bf16_4096_byte_range": [
+        16384,
+        24575
+      ],
+      "wg_bf16_768_byte_range": [
+        3072,
+        4607
+      ]
+    },
+    "C4": {
+      "expert_id": "C4",
+      "name": "3D Graphics, Shaders & Game Engine Builder",
+      "group": "tier1_core",
+      "tier": 1,
+      "neural_uri": "neural://nested_moe/C4",
+      "array_member": "W_C4.npy",
+      "npz_byte_offset": 137646,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45604,
+      "zipnn_ratio": 1.437067,
+      "seed_u64": 17677347147959639617,
+      "raw_bf16_sha256": "c89438905e8ad46de885018ea92984ebccc03c67d9c3f76b2f9858354938c021",
+      "router_row_wg": 3,
+      "wg_bf16_4096_byte_range": [
+        24576,
+        32767
+      ],
+      "wg_bf16_768_byte_range": [
+        4608,
+        6143
+      ]
+    },
+    "C5": {
+      "expert_id": "C5",
+      "name": "Formal Math, Logic & Symbolic Reasoner",
+      "group": "tier1_core",
+      "tier": 1,
+      "neural_uri": "neural://nested_moe/C5",
+      "array_member": "W_C5.npy",
+      "npz_byte_offset": 183464,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45651,
+      "zipnn_ratio": 1.435587,
+      "seed_u64": 12933543504044191573,
+      "raw_bf16_sha256": "a7bff0fd0c2da27247bcebf7af078d165a727790e6e3fe70a40c2841a3f76808",
+      "router_row_wg": 4,
+      "wg_bf16_4096_byte_range": [
+        32768,
+        40959
+      ],
+      "wg_bf16_768_byte_range": [
+        6144,
+        7679
+      ]
+    },
+    "C6": {
+      "expert_id": "C6",
+      "name": "Cybersecurity, Lantern 0.11.0 & Privacy Guardian",
+      "group": "tier1_core",
+      "tier": 1,
+      "neural_uri": "neural://nested_moe/C6",
+      "array_member": "W_C6.npy",
+      "npz_byte_offset": 229346,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45672,
+      "zipnn_ratio": 1.434927,
+      "seed_u64": 6272211100020366054,
+      "raw_bf16_sha256": "643bb93163c6a55ba59bff2227753ebfd4f3d6735e90729728211d4aeaf9287f",
+      "router_row_wg": 5,
+      "wg_bf16_4096_byte_range": [
+        40960,
+        49151
+      ],
+      "wg_bf16_768_byte_range": [
+        7680,
+        9215
+      ]
+    },
+    "C7": {
+      "expert_id": "C7",
+      "name": "Multimodal Vision, Voice & Media Director",
+      "group": "tier1_core",
+      "tier": 1,
+      "neural_uri": "neural://nested_moe/C7",
+      "array_member": "W_C7.npy",
+      "npz_byte_offset": 275228,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45605,
+      "zipnn_ratio": 1.437035,
+      "seed_u64": 11909783817973720416,
+      "raw_bf16_sha256": "2741442c8dee2038f9fff7b72746edbd6a3f637be2b05433917d11b688be6043",
+      "router_row_wg": 6,
+      "wg_bf16_4096_byte_range": [
+        49152,
+        57343
+      ],
+      "wg_bf16_768_byte_range": [
+        9216,
+        10751
+      ]
+    },
+    "C8": {
+      "expert_id": "C8",
+      "name": "Executive Research, Strategy & Plain-English Communicator",
+      "group": "tier1_core",
+      "tier": 1,
+      "neural_uri": "neural://nested_moe/C8",
+      "array_member": "W_C8.npy",
+      "npz_byte_offset": 321046,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45726,
+      "zipnn_ratio": 1.433233,
+      "seed_u64": 5346708251988535719,
+      "raw_bf16_sha256": "c48188d8d1412da26e72b3ddfdda73d961291df5be6e746a96dbe68422ad6fda",
+      "router_row_wg": 7,
+      "wg_bf16_4096_byte_range": [
+        57344,
+        65535
+      ],
+      "wg_bf16_768_byte_range": [
+        10752,
+        12287
+      ]
+    },
+    "E001": {
+      "expert_id": "E001",
+      "name": "CUDA/PTX GPU Kernels",
+      "group": "programming_low_level",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E001",
+      "array_member": "W_E001.npy",
+      "npz_byte_offset": 366992,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45650,
+      "zipnn_ratio": 1.435619,
+      "seed_u64": 8986886212635627908,
+      "raw_bf16_sha256": "4b502bb6966701bace54f8ab01c5f0cb391c3ae0fbd218f38d6db99c7e3a31e3",
+      "router_row_wg": 8,
+      "wg_bf16_4096_byte_range": [
+        65536,
+        73727
+      ],
+      "wg_bf16_768_byte_range": [
+        12288,
+        13823
+      ]
+    },
+    "E002": {
+      "expert_id": "E002",
+      "name": "Rust & Memory-Safe Systems",
+      "group": "programming_low_level",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E002",
+      "array_member": "W_E002.npy",
+      "npz_byte_offset": 412876,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45592,
+      "zipnn_ratio": 1.437445,
+      "seed_u64": 5783535020162033428,
+      "raw_bf16_sha256": "316890db9f80fe499037ae05a139fc6813f5f20e2c0f58bbf4ebc767cc32bb1f",
+      "router_row_wg": 9,
+      "wg_bf16_4096_byte_range": [
+        73728,
+        81919
+      ],
+      "wg_bf16_768_byte_range": [
+        13824,
+        15359
+      ]
+    },
+    "E003": {
+      "expert_id": "E003",
+      "name": "C/C++ Compilers",
+      "group": "programming_low_level",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E003",
+      "array_member": "W_E003.npy",
+      "npz_byte_offset": 458696,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45602,
+      "zipnn_ratio": 1.43713,
+      "seed_u64": 5739616096734811192,
+      "raw_bf16_sha256": "0696b226679f0814f769c6c7c28663b0ce2215179500a72a5545041a10849c94",
+      "router_row_wg": 10,
+      "wg_bf16_4096_byte_range": [
+        81920,
+        90111
+      ],
+      "wg_bf16_768_byte_range": [
+        15360,
+        16895
+      ]
+    },
+    "E004": {
+      "expert_id": "E004",
+      "name": "WebAssembly",
+      "group": "programming_low_level",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E004",
+      "array_member": "W_E004.npy",
+      "npz_byte_offset": 504516,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45656,
+      "zipnn_ratio": 1.43543,
+      "seed_u64": 10804757600928658001,
+      "raw_bf16_sha256": "1cfe7a34fda076fab43cb6bff1f202f2450b398ed8d3d1b83af18dc7e340b071",
+      "router_row_wg": 11,
+      "wg_bf16_4096_byte_range": [
+        90112,
+        98303
+      ],
+      "wg_bf16_768_byte_range": [
+        16896,
+        18431
+      ]
+    },
+    "E005": {
+      "expert_id": "E005",
+      "name": "PostgreSQL/Distributed DBs",
+      "group": "programming_low_level",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E005",
+      "array_member": "W_E005.npy",
+      "npz_byte_offset": 550400,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45715,
+      "zipnn_ratio": 1.433578,
+      "seed_u64": 8542151719547225035,
+      "raw_bf16_sha256": "724b9cc4ea5b353e02d0eaa9702bba2866f1f0c768b319c455441f83a5fcdea6",
+      "router_row_wg": 12,
+      "wg_bf16_4096_byte_range": [
+        98304,
+        106495
+      ],
+      "wg_bf16_768_byte_range": [
+        18432,
+        19967
+      ]
+    },
+    "E006": {
+      "expert_id": "E006",
+      "name": "Go Microservices",
+      "group": "programming_low_level",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E006",
+      "array_member": "W_E006.npy",
+      "npz_byte_offset": 596348,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45577,
+      "zipnn_ratio": 1.437918,
+      "seed_u64": 1838681287281349118,
+      "raw_bf16_sha256": "7f77835aff28fed95aa3f0562e438635488faf134f3646270412e63c0edcbf8b",
+      "router_row_wg": 13,
+      "wg_bf16_4096_byte_range": [
+        106496,
+        114687
+      ],
+      "wg_bf16_768_byte_range": [
+        19968,
+        21503
+      ]
+    },
+    "E007": {
+      "expert_id": "E007",
+      "name": "Swift/iOS/Metal",
+      "group": "programming_low_level",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E007",
+      "array_member": "W_E007.npy",
+      "npz_byte_offset": 642168,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45634,
+      "zipnn_ratio": 1.436122,
+      "seed_u64": 9602837549708170465,
+      "raw_bf16_sha256": "d4037213fcd397ad3fd3cdf973b79006a292dff270e4b438d5249198bc6c2001",
+      "router_row_wg": 14,
+      "wg_bf16_4096_byte_range": [
+        114688,
+        122879
+      ],
+      "wg_bf16_768_byte_range": [
+        21504,
+        23039
+      ]
+    },
+    "E008": {
+      "expert_id": "E008",
+      "name": "Kotlin/Android/NDK",
+      "group": "programming_low_level",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E008",
+      "array_member": "W_E008.npy",
+      "npz_byte_offset": 688052,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45719,
+      "zipnn_ratio": 1.433452,
+      "seed_u64": 2933478282410786316,
+      "raw_bf16_sha256": "67eae65f7f741381a002e87f3faccf21f1285be1767282017fdd3d302ebd4c3a",
+      "router_row_wg": 15,
+      "wg_bf16_4096_byte_range": [
+        122880,
+        131071
+      ],
+      "wg_bf16_768_byte_range": [
+        23040,
+        24575
+      ]
+    },
+    "E009": {
+      "expert_id": "E009",
+      "name": "Assembly & Reverse Engineering",
+      "group": "programming_low_level",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E009",
+      "array_member": "W_E009.npy",
+      "npz_byte_offset": 734000,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45604,
+      "zipnn_ratio": 1.437067,
+      "seed_u64": 11032435518687525528,
+      "raw_bf16_sha256": "920cc0b9fb88845f8a1c1373e73b13fc9b723b8b3129f191902d5a162a39e59a",
+      "router_row_wg": 16,
+      "wg_bf16_4096_byte_range": [
+        131072,
+        139263
+      ],
+      "wg_bf16_768_byte_range": [
+        24576,
+        26111
+      ]
+    },
+    "E010": {
+      "expert_id": "E010",
+      "name": "Embedded/Verilog/FPGA",
+      "group": "programming_low_level",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E010",
+      "array_member": "W_E010.npy",
+      "npz_byte_offset": 779820,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45596,
+      "zipnn_ratio": 1.437319,
+      "seed_u64": 15893459525289775835,
+      "raw_bf16_sha256": "a3448adc7e5c5e37a7a95cda130a44a4975290acd4acd95b18b37c08138a35a1",
+      "router_row_wg": 17,
+      "wg_bf16_4096_byte_range": [
+        139264,
+        147455
+      ],
+      "wg_bf16_768_byte_range": [
+        26112,
+        27647
+      ]
+    },
+    "E011": {
+      "expert_id": "E011",
+      "name": "AWS IAM/VPC/EC2",
+      "group": "cloud_infra_mlops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E011",
+      "array_member": "W_E011.npy",
+      "npz_byte_offset": 825640,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45596,
+      "zipnn_ratio": 1.437319,
+      "seed_u64": 16325380717703464773,
+      "raw_bf16_sha256": "6db88c133bbb940a0b27b00b51c89dacf7fde3fd1fde4e3255cf3f02bb3028e6",
+      "router_row_wg": 18,
+      "wg_bf16_4096_byte_range": [
+        147456,
+        155647
+      ],
+      "wg_bf16_768_byte_range": [
+        27648,
+        29183
+      ]
+    },
+    "E012": {
+      "expert_id": "E012",
+      "name": "Kubernetes",
+      "group": "cloud_infra_mlops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E012",
+      "array_member": "W_E012.npy",
+      "npz_byte_offset": 871460,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45629,
+      "zipnn_ratio": 1.43628,
+      "seed_u64": 5733725394353480828,
+      "raw_bf16_sha256": "14138e317aaab51d998914e8aad0c0f1d0612a06261574ef94060dacb9c7d2b3",
+      "router_row_wg": 19,
+      "wg_bf16_4096_byte_range": [
+        155648,
+        163839
+      ],
+      "wg_bf16_768_byte_range": [
+        29184,
+        30719
+      ]
+    },
+    "E013": {
+      "expert_id": "E013",
+      "name": "Terraform IaC",
+      "group": "cloud_infra_mlops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E013",
+      "array_member": "W_E013.npy",
+      "npz_byte_offset": 917280,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45639,
+      "zipnn_ratio": 1.435965,
+      "seed_u64": 3357928852848354845,
+      "raw_bf16_sha256": "e9b2c50f8e23b54153ec9627ffa0ffbaccf9921f17428edb66a69a0dfa3098ca",
+      "router_row_wg": 20,
+      "wg_bf16_4096_byte_range": [
+        163840,
+        172031
+      ],
+      "wg_bf16_768_byte_range": [
+        30720,
+        32255
+      ]
+    },
+    "E014": {
+      "expert_id": "E014",
+      "name": "CI/CD GitOps",
+      "group": "cloud_infra_mlops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E014",
+      "array_member": "W_E014.npy",
+      "npz_byte_offset": 963164,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45647,
+      "zipnn_ratio": 1.435713,
+      "seed_u64": 12782346695700676139,
+      "raw_bf16_sha256": "46c33ecec6a728be76a335b8072a36ca4fb14c913cc87ca2239d687e4ad4a69f",
+      "router_row_wg": 21,
+      "wg_bf16_4096_byte_range": [
+        172032,
+        180223
+      ],
+      "wg_bf16_768_byte_range": [
+        32256,
+        33791
+      ]
+    },
+    "E015": {
+      "expert_id": "E015",
+      "name": "PyTorch/Triton ML Systems",
+      "group": "cloud_infra_mlops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E015",
+      "array_member": "W_E015.npy",
+      "npz_byte_offset": 1009048,
+      "disk_bytes": 45952,
+      "vault_bytes": 45824,
+      "zipnn_payload_bytes": 45771,
+      "zipnn_ratio": 1.431824,
+      "seed_u64": 4407285787893736469,
+      "raw_bf16_sha256": "205219a1f9e96171938f47c4bb37a9a6ec970f13ad73162c31594d7d41a48341",
+      "router_row_wg": 22,
+      "wg_bf16_4096_byte_range": [
+        180224,
+        188415
+      ],
+      "wg_bf16_768_byte_range": [
+        33792,
+        35327
+      ]
+    },
+    "E016": {
+      "expert_id": "E016",
+      "name": "Multi-GPU Distributed Training",
+      "group": "cloud_infra_mlops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E016",
+      "array_member": "W_E016.npy",
+      "npz_byte_offset": 1055060,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45646,
+      "zipnn_ratio": 1.435745,
+      "seed_u64": 17966778703957664290,
+      "raw_bf16_sha256": "689b95f6fb0a473e809c43410cfc20405fe6c2a167c4d87ab7df77d16092df94",
+      "router_row_wg": 23,
+      "wg_bf16_4096_byte_range": [
+        188416,
+        196607
+      ],
+      "wg_bf16_768_byte_range": [
+        35328,
+        36863
+      ]
+    },
+    "E017": {
+      "expert_id": "E017",
+      "name": "Linux Kernel/TCP",
+      "group": "cloud_infra_mlops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E017",
+      "array_member": "W_E017.npy",
+      "npz_byte_offset": 1100944,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45594,
+      "zipnn_ratio": 1.437382,
+      "seed_u64": 14225810605150930845,
+      "raw_bf16_sha256": "06d93122eca8f4af71988affbd81eae7d03d412427f13d7c305d5fac75543396",
+      "router_row_wg": 24,
+      "wg_bf16_4096_byte_range": [
+        196608,
+        204799
+      ],
+      "wg_bf16_768_byte_range": [
+        36864,
+        38399
+      ]
+    },
+    "E018": {
+      "expert_id": "E018",
+      "name": "Edge/Air-Gapped Deployments",
+      "group": "cloud_infra_mlops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E018",
+      "array_member": "W_E018.npy",
+      "npz_byte_offset": 1146764,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45620,
+      "zipnn_ratio": 1.436563,
+      "seed_u64": 5820210397369806381,
+      "raw_bf16_sha256": "b307862090612788815debfb77c7686a09aa2ff1f1acc8b31ce06b111143b42f",
+      "router_row_wg": 25,
+      "wg_bf16_4096_byte_range": [
+        204800,
+        212991
+      ],
+      "wg_bf16_768_byte_range": [
+        38400,
+        39935
+      ]
+    },
+    "E019": {
+      "expert_id": "E019",
+      "name": "SRE/Observability",
+      "group": "cloud_infra_mlops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E019",
+      "array_member": "W_E019.npy",
+      "npz_byte_offset": 1192584,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45594,
+      "zipnn_ratio": 1.437382,
+      "seed_u64": 10249309415011710809,
+      "raw_bf16_sha256": "3ba3336cb2d4ce09e3d179646863af3dc0eb5fb5794a2c10e1f520e6840cb975",
+      "router_row_wg": 26,
+      "wg_bf16_4096_byte_range": [
+        212992,
+        221183
+      ],
+      "wg_bf16_768_byte_range": [
+        39936,
+        41471
+      ]
+    },
+    "E020": {
+      "expert_id": "E020",
+      "name": "Event Streaming & Sharding",
+      "group": "cloud_infra_mlops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E020",
+      "array_member": "W_E020.npy",
+      "npz_byte_offset": 1238404,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45653,
+      "zipnn_ratio": 1.435525,
+      "seed_u64": 8073109999742189698,
+      "raw_bf16_sha256": "22603bab609861ef22f941a46015525aeca1ab39894d50f4b649a7a880ef04f6",
+      "router_row_wg": 27,
+      "wg_bf16_4096_byte_range": [
+        221184,
+        229375
+      ],
+      "wg_bf16_768_byte_range": [
+        41472,
+        43007
+      ]
+    },
+    "E021": {
+      "expert_id": "E021",
+      "name": "Forex Macro & Microstructure Quant",
+      "group": "finance_quant_ops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E021",
+      "array_member": "W_E021.npy",
+      "npz_byte_offset": 1284288,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45698,
+      "zipnn_ratio": 1.434111,
+      "seed_u64": 497399642471105555,
+      "raw_bf16_sha256": "28fec229ea0e33e9b3ea0828f36ffe3c5571d73bd414ffa2b4f54ee177f6ed22",
+      "router_row_wg": 28,
+      "wg_bf16_4096_byte_range": [
+        229376,
+        237567
+      ],
+      "wg_bf16_768_byte_range": [
+        43008,
+        44543
+      ]
+    },
+    "E022": {
+      "expert_id": "E022",
+      "name": "Algorithmic Risk Control",
+      "group": "finance_quant_ops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E022",
+      "array_member": "W_E022.npy",
+      "npz_byte_offset": 1330236,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45752,
+      "zipnn_ratio": 1.432418,
+      "seed_u64": 18300747762592580216,
+      "raw_bf16_sha256": "2563124c0c39d69526f2b0e5e157d4df7a0cbbc9912d82cf494192811323c328",
+      "router_row_wg": 29,
+      "wg_bf16_4096_byte_range": [
+        237568,
+        245759
+      ],
+      "wg_bf16_768_byte_range": [
+        44544,
+        46079
+      ]
+    },
+    "E023": {
+      "expert_id": "E023",
+      "name": "Equities/Options/Derivatives",
+      "group": "finance_quant_ops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E023",
+      "array_member": "W_E023.npy",
+      "npz_byte_offset": 1376184,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45668,
+      "zipnn_ratio": 1.435053,
+      "seed_u64": 11167826340312479207,
+      "raw_bf16_sha256": "7648b0989a6f73ae68e7a9c69ccc83b60fed636e26ce301a98812b301a62ff1e",
+      "router_row_wg": 30,
+      "wg_bf16_4096_byte_range": [
+        245760,
+        253951
+      ],
+      "wg_bf16_768_byte_range": [
+        46080,
+        47615
+      ]
+    },
+    "E024": {
+      "expert_id": "E024",
+      "name": "Startup Valuation & Pitching",
+      "group": "finance_quant_ops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E024",
+      "array_member": "W_E024.npy",
+      "npz_byte_offset": 1422068,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45744,
+      "zipnn_ratio": 1.432669,
+      "seed_u64": 18175071306402656585,
+      "raw_bf16_sha256": "63497bbd4d9e234bcc43d319aa21dd3d2fdf1b8f6fe3bbe8c488121f386b994d",
+      "router_row_wg": 31,
+      "wg_bf16_4096_byte_range": [
+        253952,
+        262143
+      ],
+      "wg_bf16_768_byte_range": [
+        47616,
+        49151
+      ]
+    },
+    "E025": {
+      "expert_id": "E025",
+      "name": "GAAP Financial Modeling",
+      "group": "finance_quant_ops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E025",
+      "array_member": "W_E025.npy",
+      "npz_byte_offset": 1468016,
+      "disk_bytes": 45696,
+      "vault_bytes": 45568,
+      "zipnn_payload_bytes": 45554,
+      "zipnn_ratio": 1.438644,
+      "seed_u64": 11897411078558143665,
+      "raw_bf16_sha256": "2b2f25ed7070c01c0fbfa9a527780040bab5323db9a3e836b32d5ff77b69f8f4",
+      "router_row_wg": 32,
+      "wg_bf16_4096_byte_range": [
+        262144,
+        270335
+      ],
+      "wg_bf16_768_byte_range": [
+        49152,
+        50687
+      ]
+    },
+    "E026": {
+      "expert_id": "E026",
+      "name": "Tax & Entity Structuring",
+      "group": "finance_quant_ops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E026",
+      "array_member": "W_E026.npy",
+      "npz_byte_offset": 1513772,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45726,
+      "zipnn_ratio": 1.433233,
+      "seed_u64": 17636435946771357337,
+      "raw_bf16_sha256": "b2ad9c675ab8ed709bb84b691f89ecd7e286a68204c12a05b1476a1f24f5c7ad",
+      "router_row_wg": 33,
+      "wg_bf16_4096_byte_range": [
+        270336,
+        278527
+      ],
+      "wg_bf16_768_byte_range": [
+        50688,
+        52223
+      ]
+    },
+    "E027": {
+      "expert_id": "E027",
+      "name": "M&A Term Sheets",
+      "group": "finance_quant_ops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E027",
+      "array_member": "W_E027.npy",
+      "npz_byte_offset": 1559720,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45755,
+      "zipnn_ratio": 1.432324,
+      "seed_u64": 3188563905455414212,
+      "raw_bf16_sha256": "69c7318d87a655e6e437d201969e862f73998dd0684a1edc646d48a99d3ac62e",
+      "router_row_wg": 34,
+      "wg_bf16_4096_byte_range": [
+        278528,
+        286719
+      ],
+      "wg_bf16_768_byte_range": [
+        52224,
+        53759
+      ]
+    },
+    "E028": {
+      "expert_id": "E028",
+      "name": "Supply Chain & OR",
+      "group": "finance_quant_ops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E028",
+      "array_member": "W_E028.npy",
+      "npz_byte_offset": 1605668,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45603,
+      "zipnn_ratio": 1.437098,
+      "seed_u64": 13591364366495488380,
+      "raw_bf16_sha256": "948f374c635c66919cfd448263d5e5d068c47f57e75b91e2b4889bf04bd6ff82",
+      "router_row_wg": 35,
+      "wg_bf16_4096_byte_range": [
+        286720,
+        294911
+      ],
+      "wg_bf16_768_byte_range": [
+        53760,
+        55295
+      ]
+    },
+    "E029": {
+      "expert_id": "E029",
+      "name": "Pricing & Unit Economics",
+      "group": "finance_quant_ops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E029",
+      "array_member": "W_E029.npy",
+      "npz_byte_offset": 1651488,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45673,
+      "zipnn_ratio": 1.434896,
+      "seed_u64": 10001799543897431254,
+      "raw_bf16_sha256": "66a76b8c6074d31d2b415d41c887b8013448cfc4ac3a3ec035025b04949bea7b",
+      "router_row_wg": 36,
+      "wg_bf16_4096_byte_range": [
+        294912,
+        303103
+      ],
+      "wg_bf16_768_byte_range": [
+        55296,
+        56831
+      ]
+    },
+    "E030": {
+      "expert_id": "E030",
+      "name": "Macroeconomics & Central Banks",
+      "group": "finance_quant_ops",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E030",
+      "array_member": "W_E030.npy",
+      "npz_byte_offset": 1697372,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45649,
+      "zipnn_ratio": 1.43565,
+      "seed_u64": 9635837000523441010,
+      "raw_bf16_sha256": "6ee71cd7fd34c2846036c5ec50a6982b2adea2f8ed65a72b1c6ea0182a18577a",
+      "router_row_wg": 37,
+      "wg_bf16_4096_byte_range": [
+        303104,
+        311295
+      ],
+      "wg_bf16_768_byte_range": [
+        56832,
+        58367
+      ]
+    },
+    "E031": {
+      "expert_id": "E031",
+      "name": "USPTO Patent Drafting",
+      "group": "law_ip_governance",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E031",
+      "array_member": "W_E031.npy",
+      "npz_byte_offset": 1743256,
+      "disk_bytes": 45696,
+      "vault_bytes": 45568,
+      "zipnn_payload_bytes": 45560,
+      "zipnn_ratio": 1.438455,
+      "seed_u64": 297256756396036981,
+      "raw_bf16_sha256": "f20673758db48c6391a390649649a01a210fe963d06306fb5d21ac6be4718801",
+      "router_row_wg": 38,
+      "wg_bf16_4096_byte_range": [
+        311296,
+        319487
+      ],
+      "wg_bf16_768_byte_range": [
+        58368,
+        59903
+      ]
+    },
+    "E032": {
+      "expert_id": "E032",
+      "name": "AI/Software IP & Licensing",
+      "group": "law_ip_governance",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E032",
+      "array_member": "W_E032.npy",
+      "npz_byte_offset": 1789012,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45728,
+      "zipnn_ratio": 1.43317,
+      "seed_u64": 15101060073089555370,
+      "raw_bf16_sha256": "05b9b69c26231e61ac490ea29b5f84ad5503249f26177d254f2f8da3d94b5718",
+      "router_row_wg": 39,
+      "wg_bf16_4096_byte_range": [
+        319488,
+        327679
+      ],
+      "wg_bf16_768_byte_range": [
+        59904,
+        61439
+      ]
+    },
+    "E033": {
+      "expert_id": "E033",
+      "name": "Commercial Contracts",
+      "group": "law_ip_governance",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E033",
+      "array_member": "W_E033.npy",
+      "npz_byte_offset": 1834960,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45638,
+      "zipnn_ratio": 1.435996,
+      "seed_u64": 4449516663696854230,
+      "raw_bf16_sha256": "1ba2ca67405c8bd34c61c9da9d472220bfa32b4fda3aabe1cbdb6388e821a2d0",
+      "router_row_wg": 40,
+      "wg_bf16_4096_byte_range": [
+        327680,
+        335871
+      ],
+      "wg_bf16_768_byte_range": [
+        61440,
+        62975
+      ]
+    },
+    "E034": {
+      "expert_id": "E034",
+      "name": "GDPR/CCPA/SOC2 Privacy",
+      "group": "law_ip_governance",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E034",
+      "array_member": "W_E034.npy",
+      "npz_byte_offset": 1880844,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45579,
+      "zipnn_ratio": 1.437855,
+      "seed_u64": 1034420842772370834,
+      "raw_bf16_sha256": "c5de1a12e69388e94cf56bfda85f6bb1322748240ac07e2c75c54333b646d029",
+      "router_row_wg": 41,
+      "wg_bf16_4096_byte_range": [
+        335872,
+        344063
+      ],
+      "wg_bf16_768_byte_range": [
+        62976,
+        64511
+      ]
+    },
+    "E035": {
+      "expert_id": "E035",
+      "name": "SEC/CFTC Regulatory Law",
+      "group": "law_ip_governance",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E035",
+      "array_member": "W_E035.npy",
+      "npz_byte_offset": 1926664,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45743,
+      "zipnn_ratio": 1.4327,
+      "seed_u64": 16231941633896623850,
+      "raw_bf16_sha256": "8fcabe53f9055792cb23e89f56f721cff841fb1d30ab54b2178856148b56ea50",
+      "router_row_wg": 42,
+      "wg_bf16_4096_byte_range": [
+        344064,
+        352255
+      ],
+      "wg_bf16_768_byte_range": [
+        64512,
+        66047
+      ]
+    },
+    "E036": {
+      "expert_id": "E036",
+      "name": "Trade & Export Controls",
+      "group": "law_ip_governance",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E036",
+      "array_member": "W_E036.npy",
+      "npz_byte_offset": 1972612,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45647,
+      "zipnn_ratio": 1.435713,
+      "seed_u64": 11206592358685823015,
+      "raw_bf16_sha256": "dd146cbaac5654161c545395feb760d4a7325948f9bba24a4c6b01a13ed323bd",
+      "router_row_wg": 43,
+      "wg_bf16_4096_byte_range": [
+        352256,
+        360447
+      ],
+      "wg_bf16_768_byte_range": [
+        66048,
+        67583
+      ]
+    },
+    "E037": {
+      "expert_id": "E037",
+      "name": "Employment & Equity Law",
+      "group": "law_ip_governance",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E037",
+      "array_member": "W_E037.npy",
+      "npz_byte_offset": 2018496,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45714,
+      "zipnn_ratio": 1.433609,
+      "seed_u64": 15003322897263878244,
+      "raw_bf16_sha256": "e5d50eb974365b1e72a482661120dcbdb51b65571eecf6cdffa81960fd21ec52",
+      "router_row_wg": 44,
+      "wg_bf16_4096_byte_range": [
+        360448,
+        368639
+      ],
+      "wg_bf16_768_byte_range": [
+        67584,
+        69119
+      ]
+    },
+    "E038": {
+      "expert_id": "E038",
+      "name": "Litigation Discovery",
+      "group": "law_ip_governance",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E038",
+      "array_member": "W_E038.npy",
+      "npz_byte_offset": 2064444,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45674,
+      "zipnn_ratio": 1.434864,
+      "seed_u64": 9323720941530991794,
+      "raw_bf16_sha256": "29b1754ee51ad66ee3e63d328a567b5b15469a4530b85dd55b50f7c8acf0b5d4",
+      "router_row_wg": 45,
+      "wg_bf16_4096_byte_range": [
+        368640,
+        376831
+      ],
+      "wg_bf16_768_byte_range": [
+        69120,
+        70655
+      ]
+    },
+    "E039": {
+      "expert_id": "E039",
+      "name": "Commercial Real Estate",
+      "group": "law_ip_governance",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E039",
+      "array_member": "W_E039.npy",
+      "npz_byte_offset": 2110328,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45748,
+      "zipnn_ratio": 1.432543,
+      "seed_u64": 18127835013361249143,
+      "raw_bf16_sha256": "d85f92bb38d0e2d6ec811969abc2d3a36ade268708cec6dc2d34e066dfa1fdcf",
+      "router_row_wg": 46,
+      "wg_bf16_4096_byte_range": [
+        376832,
+        385023
+      ],
+      "wg_bf16_768_byte_range": [
+        70656,
+        72191
+      ]
+    },
+    "E040": {
+      "expert_id": "E040",
+      "name": "Open-Source License Audits",
+      "group": "law_ip_governance",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E040",
+      "array_member": "W_E040.npy",
+      "npz_byte_offset": 2156276,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45590,
+      "zipnn_ratio": 1.437508,
+      "seed_u64": 7257744147196153698,
+      "raw_bf16_sha256": "b788f6a06cdf96c4b839dfcc73cc9aa48d8e5314c3e35dde44111f4aff5a020e",
+      "router_row_wg": 47,
+      "wg_bf16_4096_byte_range": [
+        385024,
+        393215
+      ],
+      "wg_bf16_768_byte_range": [
+        72192,
+        73727
+      ]
+    },
+    "E041": {
+      "expert_id": "E041",
+      "name": "Information & Coding Theory (GF(2^8)/LDPC/AC)",
+      "group": "math_physics_hard_sciences",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E041",
+      "array_member": "W_E041.npy",
+      "npz_byte_offset": 2202096,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45658,
+      "zipnn_ratio": 1.435367,
+      "seed_u64": 17553044802404912832,
+      "raw_bf16_sha256": "322632cd6d1551cdc6c647665cec0c6cfcffa2c7f7f605e4722ac34df79d7437",
+      "router_row_wg": 48,
+      "wg_bf16_4096_byte_range": [
+        393216,
+        401407
+      ],
+      "wg_bf16_768_byte_range": [
+        73728,
+        75263
+      ]
+    },
+    "E042": {
+      "expert_id": "E042",
+      "name": "Applied Cryptography & ZK",
+      "group": "math_physics_hard_sciences",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E042",
+      "array_member": "W_E042.npy",
+      "npz_byte_offset": 2247980,
+      "disk_bytes": 45696,
+      "vault_bytes": 45568,
+      "zipnn_payload_bytes": 45547,
+      "zipnn_ratio": 1.438865,
+      "seed_u64": 16051563488994133036,
+      "raw_bf16_sha256": "95b2917a633dec6411e63b47b07dd1b4721b0cafe586f6de9d754f710a2ecf3c",
+      "router_row_wg": 49,
+      "wg_bf16_4096_byte_range": [
+        401408,
+        409599
+      ],
+      "wg_bf16_768_byte_range": [
+        75264,
+        76799
+      ]
+    },
+    "E043": {
+      "expert_id": "E043",
+      "name": "Lean 4 Formal Theorem Proving",
+      "group": "math_physics_hard_sciences",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E043",
+      "array_member": "W_E043.npy",
+      "npz_byte_offset": 2293736,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45746,
+      "zipnn_ratio": 1.432606,
+      "seed_u64": 8587794241868307110,
+      "raw_bf16_sha256": "07d3521a67915210e4590ba8e3c726c2d7a796342aa62c0034c0d51c97fcaeee",
+      "router_row_wg": 50,
+      "wg_bf16_4096_byte_range": [
+        409600,
+        417791
+      ],
+      "wg_bf16_768_byte_range": [
+        76800,
+        78335
+      ]
+    },
+    "E044": {
+      "expert_id": "E044",
+      "name": "Quantum Computing/Info",
+      "group": "math_physics_hard_sciences",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E044",
+      "array_member": "W_E044.npy",
+      "npz_byte_offset": 2339684,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45722,
+      "zipnn_ratio": 1.433358,
+      "seed_u64": 407573701059144585,
+      "raw_bf16_sha256": "8788ec3e87537a37de51fe37cd200e61023ea2684bfbc9d633a236803526cfb2",
+      "router_row_wg": 51,
+      "wg_bf16_4096_byte_range": [
+        417792,
+        425983
+      ],
+      "wg_bf16_768_byte_range": [
+        78336,
+        79871
+      ]
+    },
+    "E045": {
+      "expert_id": "E045",
+      "name": "Theoretical Physics & EM",
+      "group": "math_physics_hard_sciences",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E045",
+      "array_member": "W_E045.npy",
+      "npz_byte_offset": 2385632,
+      "disk_bytes": 45952,
+      "vault_bytes": 45824,
+      "zipnn_payload_bytes": 45767,
+      "zipnn_ratio": 1.431949,
+      "seed_u64": 5420549333181872248,
+      "raw_bf16_sha256": "93e081ba4f9410e8dd9fdb10e1d154f6077bf1f03684ef7d2a966d8c9fee04a9",
+      "router_row_wg": 52,
+      "wg_bf16_4096_byte_range": [
+        425984,
+        434175
+      ],
+      "wg_bf16_768_byte_range": [
+        79872,
+        81407
+      ]
+    },
+    "E046": {
+      "expert_id": "E046",
+      "name": "Organic Chemistry & Cheminformatics",
+      "group": "math_physics_hard_sciences",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E046",
+      "array_member": "W_E046.npy",
+      "npz_byte_offset": 2431644,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45598,
+      "zipnn_ratio": 1.437256,
+      "seed_u64": 1486010939606383880,
+      "raw_bf16_sha256": "c717f9df3d3be065474699d2c51901315abb4d377309164adf2f9c208c159a2d",
+      "router_row_wg": 53,
+      "wg_bf16_4096_byte_range": [
+        434176,
+        442367
+      ],
+      "wg_bf16_768_byte_range": [
+        81408,
+        82943
+      ]
+    },
+    "E047": {
+      "expert_id": "E047",
+      "name": "Structural Biology & Folding",
+      "group": "math_physics_hard_sciences",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E047",
+      "array_member": "W_E047.npy",
+      "npz_byte_offset": 2477464,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45652,
+      "zipnn_ratio": 1.435556,
+      "seed_u64": 13623563351982013306,
+      "raw_bf16_sha256": "73ec1e0048910bca40ae5c9673854763290c23ead5b491ee4fc739bb68c2b8d9",
+      "router_row_wg": 54,
+      "wg_bf16_4096_byte_range": [
+        442368,
+        450559
+      ],
+      "wg_bf16_768_byte_range": [
+        82944,
+        84479
+      ]
+    },
+    "E048": {
+      "expert_id": "E048",
+      "name": "Genomics & Bioinformatics",
+      "group": "math_physics_hard_sciences",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E048",
+      "array_member": "W_E048.npy",
+      "npz_byte_offset": 2523348,
+      "disk_bytes": 45952,
+      "vault_bytes": 45824,
+      "zipnn_payload_bytes": 45761,
+      "zipnn_ratio": 1.432137,
+      "seed_u64": 16930893436652887012,
+      "raw_bf16_sha256": "0cabbb0eeb3ca662dca82fc6edc421fdf0334be02b33251a298dfb4d418506e6",
+      "router_row_wg": 55,
+      "wg_bf16_4096_byte_range": [
+        450560,
+        458751
+      ],
+      "wg_bf16_768_byte_range": [
+        84480,
+        86015
+      ]
+    },
+    "E049": {
+      "expert_id": "E049",
+      "name": "Mechanical CAD & FEA",
+      "group": "math_physics_hard_sciences",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E049",
+      "array_member": "W_E049.npy",
+      "npz_byte_offset": 2569360,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45651,
+      "zipnn_ratio": 1.435587,
+      "seed_u64": 3802565929614290982,
+      "raw_bf16_sha256": "8bc61eebe5b2452a2bcd9aa086a11439b77b4760681bc9abafed3ac40d5d562d",
+      "router_row_wg": 56,
+      "wg_bf16_4096_byte_range": [
+        458752,
+        466943
+      ],
+      "wg_bf16_768_byte_range": [
+        86016,
+        87551
+      ]
+    },
+    "E050": {
+      "expert_id": "E050",
+      "name": "Electrical, RF & PCB Design",
+      "group": "math_physics_hard_sciences",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E050",
+      "array_member": "W_E050.npy",
+      "npz_byte_offset": 2615244,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45650,
+      "zipnn_ratio": 1.435619,
+      "seed_u64": 10538982645681532742,
+      "raw_bf16_sha256": "03d3560defedda8256a279d469a1cab2b0ec142e585306185c588a08bf141f0b",
+      "router_row_wg": 57,
+      "wg_bf16_4096_byte_range": [
+        466944,
+        475135
+      ],
+      "wg_bf16_768_byte_range": [
+        87552,
+        89087
+      ]
+    },
+    "E051": {
+      "expert_id": "E051",
+      "name": "Clinical Triage Support",
+      "group": "medicine_biotech",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E051",
+      "array_member": "W_E051.npy",
+      "npz_byte_offset": 2661128,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45655,
+      "zipnn_ratio": 1.435462,
+      "seed_u64": 386890171322908593,
+      "raw_bf16_sha256": "4e2d060196a1c6242f0ef40fd32ea1a400f6fd78e929b4e38d01203eec0f6f5b",
+      "router_row_wg": 58,
+      "wg_bf16_4096_byte_range": [
+        475136,
+        483327
+      ],
+      "wg_bf16_768_byte_range": [
+        89088,
+        90623
+      ]
+    },
+    "E052": {
+      "expert_id": "E052",
+      "name": "Pharmacology & Interactions",
+      "group": "medicine_biotech",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E052",
+      "array_member": "W_E052.npy",
+      "npz_byte_offset": 2707012,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45621,
+      "zipnn_ratio": 1.436531,
+      "seed_u64": 17505529250490511175,
+      "raw_bf16_sha256": "e5c81bded78510853b6314b773b5ff2e18ec5303f5e4376224a48ec23177fc82",
+      "router_row_wg": 59,
+      "wg_bf16_4096_byte_range": [
+        483328,
+        491519
+      ],
+      "wg_bf16_768_byte_range": [
+        90624,
+        92159
+      ]
+    },
+    "E053": {
+      "expert_id": "E053",
+      "name": "Medical Imaging Triage",
+      "group": "medicine_biotech",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E053",
+      "array_member": "W_E053.npy",
+      "npz_byte_offset": 2752832,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45696,
+      "zipnn_ratio": 1.434174,
+      "seed_u64": 4610054983381825445,
+      "raw_bf16_sha256": "c99ee089f2ce98bc3a0c8267fd775c53f4537e8ed8c9e20373560cc7655c05aa",
+      "router_row_wg": 60,
+      "wg_bf16_4096_byte_range": [
+        491520,
+        499711
+      ],
+      "wg_bf16_768_byte_range": [
+        92160,
+        93695
+      ]
+    },
+    "E054": {
+      "expert_id": "E054",
+      "name": "Cardiology & Internal Med",
+      "group": "medicine_biotech",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E054",
+      "array_member": "W_E054.npy",
+      "npz_byte_offset": 2798716,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45702,
+      "zipnn_ratio": 1.433985,
+      "seed_u64": 11144133359139302281,
+      "raw_bf16_sha256": "458628b6f88a2629ca125c7eb382e5d3a53c3d06794c5337b65f98ce068939fb",
+      "router_row_wg": 61,
+      "wg_bf16_4096_byte_range": [
+        499712,
+        507903
+      ],
+      "wg_bf16_768_byte_range": [
+        93696,
+        95231
+      ]
+    },
+    "E055": {
+      "expert_id": "E055",
+      "name": "Neuroscience",
+      "group": "medicine_biotech",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E055",
+      "array_member": "W_E055.npy",
+      "npz_byte_offset": 2844664,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45722,
+      "zipnn_ratio": 1.433358,
+      "seed_u64": 6974898616539483346,
+      "raw_bf16_sha256": "c100db855400bf91bd3798eba7bdb1f20096d915e9abd4c1a734f526f26c9666",
+      "router_row_wg": 62,
+      "wg_bf16_4096_byte_range": [
+        507904,
+        516095
+      ],
+      "wg_bf16_768_byte_range": [
+        95232,
+        96767
+      ]
+    },
+    "E056": {
+      "expert_id": "E056",
+      "name": "Epidemiology & Clinical Trials",
+      "group": "medicine_biotech",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E056",
+      "array_member": "W_E056.npy",
+      "npz_byte_offset": 2890612,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45727,
+      "zipnn_ratio": 1.433201,
+      "seed_u64": 16123531895469987956,
+      "raw_bf16_sha256": "6fc909d7c01c8e146b257659800b00048187fdda7d674127b5d24167f802fd74",
+      "router_row_wg": 63,
+      "wg_bf16_4096_byte_range": [
+        516096,
+        524287
+      ],
+      "wg_bf16_768_byte_range": [
+        96768,
+        98303
+      ]
+    },
+    "E057": {
+      "expert_id": "E057",
+      "name": "FDA Medical Devices",
+      "group": "medicine_biotech",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E057",
+      "array_member": "W_E057.npy",
+      "npz_byte_offset": 2936560,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45675,
+      "zipnn_ratio": 1.434833,
+      "seed_u64": 9486880440489099616,
+      "raw_bf16_sha256": "29c74c940ce4edf54239f6cb8f59bd594e622e61c694a6d03952338e665c9c43",
+      "router_row_wg": 64,
+      "wg_bf16_4096_byte_range": [
+        524288,
+        532479
+      ],
+      "wg_bf16_768_byte_range": [
+        98304,
+        99839
+      ]
+    },
+    "E058": {
+      "expert_id": "E058",
+      "name": "Nutrition & Metabolism",
+      "group": "medicine_biotech",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E058",
+      "array_member": "W_E058.npy",
+      "npz_byte_offset": 2982444,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45680,
+      "zipnn_ratio": 1.434676,
+      "seed_u64": 14390719048587566623,
+      "raw_bf16_sha256": "db06f73ef584bee47649ef7bfe48e9c103f3874822ab0b166ac359149496fe90",
+      "router_row_wg": 65,
+      "wg_bf16_4096_byte_range": [
+        532480,
+        540671
+      ],
+      "wg_bf16_768_byte_range": [
+        99840,
+        101375
+      ]
+    },
+    "E059": {
+      "expert_id": "E059",
+      "name": "Behavioral Health Education",
+      "group": "medicine_biotech",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E059",
+      "array_member": "W_E059.npy",
+      "npz_byte_offset": 3028328,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45651,
+      "zipnn_ratio": 1.435587,
+      "seed_u64": 9683655223897936635,
+      "raw_bf16_sha256": "528b75a8345cd67562e2072f7581c3422b0701c9e36bf7d64ff983e6a9056903",
+      "router_row_wg": 66,
+      "wg_bf16_4096_byte_range": [
+        540672,
+        548863
+      ],
+      "wg_bf16_768_byte_range": [
+        101376,
+        102911
+      ]
+    },
+    "E060": {
+      "expert_id": "E060",
+      "name": "Biomedical Literature Curation",
+      "group": "medicine_biotech",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E060",
+      "array_member": "W_E060.npy",
+      "npz_byte_offset": 3074212,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45699,
+      "zipnn_ratio": 1.43408,
+      "seed_u64": 4521521273244000238,
+      "raw_bf16_sha256": "3e6df9ab9434deef65f7f150254fab6f0a559bafae9efb799f8372ba144a1b5b",
+      "router_row_wg": 67,
+      "wg_bf16_4096_byte_range": [
+        548864,
+        557055
+      ],
+      "wg_bf16_768_byte_range": [
+        102912,
+        104447
+      ]
+    },
+    "E061": {
+      "expert_id": "E061",
+      "name": "Blender 3D Modeling/Rigging",
+      "group": "creative_studio_3d_media",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E061",
+      "array_member": "W_E061.npy",
+      "npz_byte_offset": 3120160,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45642,
+      "zipnn_ratio": 1.43587,
+      "seed_u64": 13697808841974690397,
+      "raw_bf16_sha256": "33ee4c433972583c327c7369816823d2f0a6886fb83ee3bb1aaa3e341df971dc",
+      "router_row_wg": 68,
+      "wg_bf16_4096_byte_range": [
+        557056,
+        565247
+      ],
+      "wg_bf16_768_byte_range": [
+        104448,
+        105983
+      ]
+    },
+    "E062": {
+      "expert_id": "E062",
+      "name": "Unreal/Unity/Godot Engines",
+      "group": "creative_studio_3d_media",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E062",
+      "array_member": "W_E062.npy",
+      "npz_byte_offset": 3166044,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45637,
+      "zipnn_ratio": 1.436028,
+      "seed_u64": 16485747098903264072,
+      "raw_bf16_sha256": "ff3be6b44338258882fd58884af9fee628a95eddfc61847de112823b224734a3",
+      "router_row_wg": 69,
+      "wg_bf16_4096_byte_range": [
+        565248,
+        573439
+      ],
+      "wg_bf16_768_byte_range": [
+        105984,
+        107519
+      ]
+    },
+    "E063": {
+      "expert_id": "E063",
+      "name": "Procedural WebAudio Synthesis",
+      "group": "creative_studio_3d_media",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E063",
+      "array_member": "W_E063.npy",
+      "npz_byte_offset": 3211928,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45632,
+      "zipnn_ratio": 1.436185,
+      "seed_u64": 4190831384503918486,
+      "raw_bf16_sha256": "923ab693f3adb6f25c8e7e0c733cbe5393d3de5e593a892fc33cfed1162f3f9a",
+      "router_row_wg": 70,
+      "wg_bf16_4096_byte_range": [
+        573440,
+        581631
+      ],
+      "wg_bf16_768_byte_range": [
+        107520,
+        109055
+      ]
+    },
+    "E064": {
+      "expert_id": "E064",
+      "name": "Mixing & Mastering",
+      "group": "creative_studio_3d_media",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E064",
+      "array_member": "W_E064.npy",
+      "npz_byte_offset": 3257748,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45585,
+      "zipnn_ratio": 1.437666,
+      "seed_u64": 5929098357018066692,
+      "raw_bf16_sha256": "62d44036ebc5cb7c194a8db1811917d5987838215d3fcd54b96936ec195d0b3a",
+      "router_row_wg": 71,
+      "wg_bf16_4096_byte_range": [
+        581632,
+        589823
+      ],
+      "wg_bf16_768_byte_range": [
+        109056,
+        110591
+      ]
+    },
+    "E065": {
+      "expert_id": "E065",
+      "name": "Screenwriting & Worldbuilding",
+      "group": "creative_studio_3d_media",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E065",
+      "array_member": "W_E065.npy",
+      "npz_byte_offset": 3303568,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45614,
+      "zipnn_ratio": 1.436752,
+      "seed_u64": 1315866296033333638,
+      "raw_bf16_sha256": "def061a53ac6af792c3040877ae9368db8e31307cf773bc975bf14c84fdc978e",
+      "router_row_wg": 72,
+      "wg_bf16_4096_byte_range": [
+        589824,
+        598015
+      ],
+      "wg_bf16_768_byte_range": [
+        110592,
+        112127
+      ]
+    },
+    "E066": {
+      "expert_id": "E066",
+      "name": "4K Cinematography & Color",
+      "group": "creative_studio_3d_media",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E066",
+      "array_member": "W_E066.npy",
+      "npz_byte_offset": 3349388,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45600,
+      "zipnn_ratio": 1.437193,
+      "seed_u64": 16843159032274551848,
+      "raw_bf16_sha256": "04aa3f087cf9eadcba450fff0146c7dd1762e3b3000481347eaad830366a8d33",
+      "router_row_wg": 73,
+      "wg_bf16_4096_byte_range": [
+        598016,
+        606207
+      ],
+      "wg_bf16_768_byte_range": [
+        112128,
+        113663
+      ]
+    },
+    "E067": {
+      "expert_id": "E067",
+      "name": "Brand Identity & Typography",
+      "group": "creative_studio_3d_media",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E067",
+      "array_member": "W_E067.npy",
+      "npz_byte_offset": 3395208,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45702,
+      "zipnn_ratio": 1.433985,
+      "seed_u64": 12218687155671945065,
+      "raw_bf16_sha256": "d4687be404f5819a93f174ce64f388267e04a73764babbbeba370ac06f29442e",
+      "router_row_wg": 74,
+      "wg_bf16_4096_byte_range": [
+        606208,
+        614399
+      ],
+      "wg_bf16_768_byte_range": [
+        113664,
+        115199
+      ]
+    },
+    "E068": {
+      "expert_id": "E068",
+      "name": "Motion Graphics & SVG/CSS",
+      "group": "creative_studio_3d_media",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E068",
+      "array_member": "W_E068.npy",
+      "npz_byte_offset": 3441156,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45716,
+      "zipnn_ratio": 1.433546,
+      "seed_u64": 7138392937234878365,
+      "raw_bf16_sha256": "94258184238585a93a34a0a390161fe55f5e4329b0ae10d4b1cdb16373b33861",
+      "router_row_wg": 75,
+      "wg_bf16_4096_byte_range": [
+        614400,
+        622591
+      ],
+      "wg_bf16_768_byte_range": [
+        115200,
+        116735
+      ]
+    },
+    "E069": {
+      "expert_id": "E069",
+      "name": "UX Accessibility Audits",
+      "group": "creative_studio_3d_media",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E069",
+      "array_member": "W_E069.npy",
+      "npz_byte_offset": 3487104,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45673,
+      "zipnn_ratio": 1.434896,
+      "seed_u64": 10181667981885925048,
+      "raw_bf16_sha256": "db45470f8acf317afd7d3f36a7b7ff0767d805025147c9169fdf22078b3cf4b7",
+      "router_row_wg": 76,
+      "wg_bf16_4096_byte_range": [
+        622592,
+        630783
+      ],
+      "wg_bf16_768_byte_range": [
+        116736,
+        118271
+      ]
+    },
+    "E070": {
+      "expert_id": "E070",
+      "name": "Voice Cloning & Prosody (VoxCPM2)",
+      "group": "creative_studio_3d_media",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E070",
+      "array_member": "W_E070.npy",
+      "npz_byte_offset": 3532988,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45688,
+      "zipnn_ratio": 1.434425,
+      "seed_u64": 5380747595338688741,
+      "raw_bf16_sha256": "d84aabb769f5d03b792cd5ef3aa1180bcebc5f6c3d1b75c6ec00d56bf82c043c",
+      "router_row_wg": 77,
+      "wg_bf16_4096_byte_range": [
+        630784,
+        638975
+      ],
+      "wg_bf16_768_byte_range": [
+        118272,
+        119807
+      ]
+    },
+    "E071": {
+      "expert_id": "E071",
+      "name": "Web/API Pentesting",
+      "group": "cybersecurity_forensics",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E071",
+      "array_member": "W_E071.npy",
+      "npz_byte_offset": 3578872,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45725,
+      "zipnn_ratio": 1.433264,
+      "seed_u64": 17938440792106272245,
+      "raw_bf16_sha256": "80a8b31faff5804fbbc8f3bdcbb53c049703c927cbb9bb0cef2805fed6b28695",
+      "router_row_wg": 78,
+      "wg_bf16_4096_byte_range": [
+        638976,
+        647167
+      ],
+      "wg_bf16_768_byte_range": [
+        119808,
+        121343
+      ]
+    },
+    "E072": {
+      "expert_id": "E072",
+      "name": "Protocol/Contract Audits",
+      "group": "cybersecurity_forensics",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E072",
+      "array_member": "W_E072.npy",
+      "npz_byte_offset": 3624820,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45655,
+      "zipnn_ratio": 1.435462,
+      "seed_u64": 6798548223214273003,
+      "raw_bf16_sha256": "34f6ea197fbe723f65eab24c570ffb8e492ace88d6f5de72a9f26800b0168038",
+      "router_row_wg": 79,
+      "wg_bf16_4096_byte_range": [
+        647168,
+        655359
+      ],
+      "wg_bf16_768_byte_range": [
+        121344,
+        122879
+      ]
+    },
+    "E073": {
+      "expert_id": "E073",
+      "name": "Cloud Security/IAM",
+      "group": "cybersecurity_forensics",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E073",
+      "array_member": "W_E073.npy",
+      "npz_byte_offset": 3670704,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45715,
+      "zipnn_ratio": 1.433578,
+      "seed_u64": 9899573764176281646,
+      "raw_bf16_sha256": "acc36062f9053d929840b50d085eb30584174190ac4e9ee953c7c5ef8b6a8032",
+      "router_row_wg": 80,
+      "wg_bf16_4096_byte_range": [
+        655360,
+        663551
+      ],
+      "wg_bf16_768_byte_range": [
+        122880,
+        124415
+      ]
+    },
+    "E074": {
+      "expert_id": "E074",
+      "name": "Malware Sandboxing",
+      "group": "cybersecurity_forensics",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E074",
+      "array_member": "W_E074.npy",
+      "npz_byte_offset": 3716652,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45569,
+      "zipnn_ratio": 1.438171,
+      "seed_u64": 9477214648109010206,
+      "raw_bf16_sha256": "8d98aa9b81b17e720b56f99704b9904221fff349551b598d3b363ca4fc18490b",
+      "router_row_wg": 81,
+      "wg_bf16_4096_byte_range": [
+        663552,
+        671743
+      ],
+      "wg_bf16_768_byte_range": [
+        124416,
+        125951
+      ]
+    },
+    "E075": {
+      "expert_id": "E075",
+      "name": "Packet/Network Forensics",
+      "group": "cybersecurity_forensics",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E075",
+      "array_member": "W_E075.npy",
+      "npz_byte_offset": 3762472,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45646,
+      "zipnn_ratio": 1.435745,
+      "seed_u64": 13234657966786146579,
+      "raw_bf16_sha256": "8ebc2030151c3d4570189bdbf2c194304a2e96cb82a8280e23442d2f138fa544",
+      "router_row_wg": 82,
+      "wg_bf16_4096_byte_range": [
+        671744,
+        679935
+      ],
+      "wg_bf16_768_byte_range": [
+        125952,
+        127487
+      ]
+    },
+    "E076": {
+      "expert_id": "E076",
+      "name": "Supply-Chain/Lockfiles",
+      "group": "cybersecurity_forensics",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E076",
+      "array_member": "W_E076.npy",
+      "npz_byte_offset": 3808356,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45710,
+      "zipnn_ratio": 1.433734,
+      "seed_u64": 3355678853533508769,
+      "raw_bf16_sha256": "dc29c330cf4e0e48ffa0274db302e21376a0991038892344f68f225421b15bce",
+      "router_row_wg": 83,
+      "wg_bf16_4096_byte_range": [
+        679936,
+        688127
+      ],
+      "wg_bf16_768_byte_range": [
+        127488,
+        129023
+      ]
+    },
+    "E077": {
+      "expert_id": "E077",
+      "name": "AI Red-Teaming",
+      "group": "cybersecurity_forensics",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E077",
+      "array_member": "W_E077.npy",
+      "npz_byte_offset": 3854304,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45654,
+      "zipnn_ratio": 1.435493,
+      "seed_u64": 1915229944652702684,
+      "raw_bf16_sha256": "f21c6d05678f33c95cf83852adb72c56d9b5bf3d06a12a7c79a552760fb4a87d",
+      "router_row_wg": 84,
+      "wg_bf16_4096_byte_range": [
+        688128,
+        696319
+      ],
+      "wg_bf16_768_byte_range": [
+        129024,
+        130559
+      ]
+    },
+    "E078": {
+      "expert_id": "E078",
+      "name": "Cryptographic Engineering",
+      "group": "cybersecurity_forensics",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E078",
+      "array_member": "W_E078.npy",
+      "npz_byte_offset": 3900188,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45646,
+      "zipnn_ratio": 1.435745,
+      "seed_u64": 2785326009357833187,
+      "raw_bf16_sha256": "f6b0abdc494565952294b7ce751e08265783a580bc67ac1da902853e4cd0162b",
+      "router_row_wg": 85,
+      "wg_bf16_4096_byte_range": [
+        696320,
+        704511
+      ],
+      "wg_bf16_768_byte_range": [
+        130560,
+        132095
+      ]
+    },
+    "E079": {
+      "expert_id": "E079",
+      "name": "Incident Response & Zero-Residue",
+      "group": "cybersecurity_forensics",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E079",
+      "array_member": "W_E079.npy",
+      "npz_byte_offset": 3946072,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45571,
+      "zipnn_ratio": 1.438108,
+      "seed_u64": 13557658089320541533,
+      "raw_bf16_sha256": "eb15c5176919c5c062dca8227ebe0afb0dc3e10f8639a9846c3958e4b0e4169a",
+      "router_row_wg": 86,
+      "wg_bf16_4096_byte_range": [
+        704512,
+        712703
+      ],
+      "wg_bf16_768_byte_range": [
+        132096,
+        133631
+      ]
+    },
+    "E080": {
+      "expert_id": "E080",
+      "name": "Side-Channel Defense",
+      "group": "cybersecurity_forensics",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E080",
+      "array_member": "W_E080.npy",
+      "npz_byte_offset": 3991892,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45593,
+      "zipnn_ratio": 1.437414,
+      "seed_u64": 7638058854769851308,
+      "raw_bf16_sha256": "f4d7e3bd03c41200cfca3adef1f32b74fd9965cb580197962d59f8fd4f57a7aa",
+      "router_row_wg": 87,
+      "wg_bf16_4096_byte_range": [
+        712704,
+        720895
+      ],
+      "wg_bf16_768_byte_range": [
+        133632,
+        135167
+      ]
+    },
+    "E081": {
+      "expert_id": "E081",
+      "name": "Spanish",
+      "group": "global_languages",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E081",
+      "array_member": "W_E081.npy",
+      "npz_byte_offset": 4037712,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45731,
+      "zipnn_ratio": 1.433076,
+      "seed_u64": 7912252066451945716,
+      "raw_bf16_sha256": "fe3fe1660f2962c80625d604d0e8282709d53549b384ddefb72c272831c9de4e",
+      "router_row_wg": 88,
+      "wg_bf16_4096_byte_range": [
+        720896,
+        729087
+      ],
+      "wg_bf16_768_byte_range": [
+        135168,
+        136703
+      ]
+    },
+    "E082": {
+      "expert_id": "E082",
+      "name": "Mandarin Chinese",
+      "group": "global_languages",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E082",
+      "array_member": "W_E082.npy",
+      "npz_byte_offset": 4083660,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45694,
+      "zipnn_ratio": 1.434236,
+      "seed_u64": 187704892675867525,
+      "raw_bf16_sha256": "6f6227ffc25bcf329d01740e3db17f8c83861a9603c48a99c8a8d505bbd7f7e6",
+      "router_row_wg": 89,
+      "wg_bf16_4096_byte_range": [
+        729088,
+        737279
+      ],
+      "wg_bf16_768_byte_range": [
+        136704,
+        138239
+      ]
+    },
+    "E083": {
+      "expert_id": "E083",
+      "name": "Arabic",
+      "group": "global_languages",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E083",
+      "array_member": "W_E083.npy",
+      "npz_byte_offset": 4129544,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45710,
+      "zipnn_ratio": 1.433734,
+      "seed_u64": 2814940073530605416,
+      "raw_bf16_sha256": "917fac62ca9b77617d17d33215f135884225ea44cc1e313338e45c6c220a47c9",
+      "router_row_wg": 90,
+      "wg_bf16_4096_byte_range": [
+        737280,
+        745471
+      ],
+      "wg_bf16_768_byte_range": [
+        138240,
+        139775
+      ]
+    },
+    "E084": {
+      "expert_id": "E084",
+      "name": "French",
+      "group": "global_languages",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E084",
+      "array_member": "W_E084.npy",
+      "npz_byte_offset": 4175492,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45664,
+      "zipnn_ratio": 1.435179,
+      "seed_u64": 3380432245427610273,
+      "raw_bf16_sha256": "220c2f4cfef14e2b80df170d249bda8f99f82982eb4545509702725b370e7d22",
+      "router_row_wg": 91,
+      "wg_bf16_4096_byte_range": [
+        745472,
+        753663
+      ],
+      "wg_bf16_768_byte_range": [
+        139776,
+        141311
+      ]
+    },
+    "E085": {
+      "expert_id": "E085",
+      "name": "German",
+      "group": "global_languages",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E085",
+      "array_member": "W_E085.npy",
+      "npz_byte_offset": 4221376,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45657,
+      "zipnn_ratio": 1.435399,
+      "seed_u64": 16513742235040782114,
+      "raw_bf16_sha256": "e726911427dd9e006e71972ec50dcd1d37a3504a084217da9b98e4a3842c5f4e",
+      "router_row_wg": 92,
+      "wg_bf16_4096_byte_range": [
+        753664,
+        761855
+      ],
+      "wg_bf16_768_byte_range": [
+        141312,
+        142847
+      ]
+    },
+    "E086": {
+      "expert_id": "E086",
+      "name": "Japanese",
+      "group": "global_languages",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E086",
+      "array_member": "W_E086.npy",
+      "npz_byte_offset": 4267260,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45650,
+      "zipnn_ratio": 1.435619,
+      "seed_u64": 12066467900885145290,
+      "raw_bf16_sha256": "6252cbac6c6dd9ad95f33e61a2ec5ce49004b2c216e1f31af2f6bc75a8a4c496",
+      "router_row_wg": 93,
+      "wg_bf16_4096_byte_range": [
+        761856,
+        770047
+      ],
+      "wg_bf16_768_byte_range": [
+        142848,
+        144383
+      ]
+    },
+    "E087": {
+      "expert_id": "E087",
+      "name": "Korean",
+      "group": "global_languages",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E087",
+      "array_member": "W_E087.npy",
+      "npz_byte_offset": 4313144,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45649,
+      "zipnn_ratio": 1.43565,
+      "seed_u64": 11742243819576580905,
+      "raw_bf16_sha256": "55c1493b9f5b2a607892d6c3b84d14f48fa656dc4aef3f9cd5a6afc10436cadd",
+      "router_row_wg": 94,
+      "wg_bf16_4096_byte_range": [
+        770048,
+        778239
+      ],
+      "wg_bf16_768_byte_range": [
+        144384,
+        145919
+      ]
+    },
+    "E088": {
+      "expert_id": "E088",
+      "name": "Portuguese",
+      "group": "global_languages",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E088",
+      "array_member": "W_E088.npy",
+      "npz_byte_offset": 4359028,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45644,
+      "zipnn_ratio": 1.435808,
+      "seed_u64": 16894880188633055844,
+      "raw_bf16_sha256": "9a6ccb8cd28cc8c7ac1802721864ac64db4d94d6146d10cfc786924d513ce89a",
+      "router_row_wg": 95,
+      "wg_bf16_4096_byte_range": [
+        778240,
+        786431
+      ],
+      "wg_bf16_768_byte_range": [
+        145920,
+        147455
+      ]
+    },
+    "E089": {
+      "expert_id": "E089",
+      "name": "Hindi/South Asian",
+      "group": "global_languages",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E089",
+      "array_member": "W_E089.npy",
+      "npz_byte_offset": 4404912,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45700,
+      "zipnn_ratio": 1.434048,
+      "seed_u64": 8812516561301897905,
+      "raw_bf16_sha256": "d910b852c2638b8efbd2ea21b18822e386ff443ad0c79fcf547ae710575ea004",
+      "router_row_wg": 96,
+      "wg_bf16_4096_byte_range": [
+        786432,
+        794623
+      ],
+      "wg_bf16_768_byte_range": [
+        147456,
+        148991
+      ]
+    },
+    "E090": {
+      "expert_id": "E090",
+      "name": "Real-Time Localization",
+      "group": "global_languages",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E090",
+      "array_member": "W_E090.npy",
+      "npz_byte_offset": 4450860,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45643,
+      "zipnn_ratio": 1.435839,
+      "seed_u64": 11912511320620749931,
+      "raw_bf16_sha256": "7dee52ad782c90d892928474548d6847a4c45351a8e6352cde1440f56631224f",
+      "router_row_wg": 97,
+      "wg_bf16_4096_byte_range": [
+        794624,
+        802815
+      ],
+      "wg_bf16_768_byte_range": [
+        148992,
+        150527
+      ]
+    },
+    "E091": {
+      "expert_id": "E091",
+      "name": "Academic/Grant Writing",
+      "group": "executive_os_sovereign",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E091",
+      "array_member": "W_E091.npy",
+      "npz_byte_offset": 4496744,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45622,
+      "zipnn_ratio": 1.4365,
+      "seed_u64": 18214188884848725421,
+      "raw_bf16_sha256": "fab745939474e95e44b708a9373cc5f4f912685f1e24fe74d6d233a502ee1755",
+      "router_row_wg": 98,
+      "wg_bf16_4096_byte_range": [
+        802816,
+        811007
+      ],
+      "wg_bf16_768_byte_range": [
+        150528,
+        152063
+      ]
+    },
+    "E092": {
+      "expert_id": "E092",
+      "name": "Market Intelligence",
+      "group": "executive_os_sovereign",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E092",
+      "array_member": "W_E092.npy",
+      "npz_byte_offset": 4542564,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45629,
+      "zipnn_ratio": 1.43628,
+      "seed_u64": 10656379725205996886,
+      "raw_bf16_sha256": "b42ad24c80971b2c07a65e31d0883853e5318bb90e2578fa34f74bfe0aa81e7a",
+      "router_row_wg": 99,
+      "wg_bf16_4096_byte_range": [
+        811008,
+        819199
+      ],
+      "wg_bf16_768_byte_range": [
+        152064,
+        153599
+      ]
+    },
+    "E093": {
+      "expert_id": "E093",
+      "name": "Chief-of-Staff Scheduling",
+      "group": "executive_os_sovereign",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E093",
+      "array_member": "W_E093.npy",
+      "npz_byte_offset": 4588384,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45717,
+      "zipnn_ratio": 1.433515,
+      "seed_u64": 12911580269185364300,
+      "raw_bf16_sha256": "562e437fc87872e4b0622b7eb0ab505ee45055ec2c627664d5f5a72d5299e3f1",
+      "router_row_wg": 100,
+      "wg_bf16_4096_byte_range": [
+        819200,
+        827391
+      ],
+      "wg_bf16_768_byte_range": [
+        153600,
+        155135
+      ]
+    },
+    "E094": {
+      "expert_id": "E094",
+      "name": "Socratic Tutor & Curriculum",
+      "group": "executive_os_sovereign",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E094",
+      "array_member": "W_E094.npy",
+      "npz_byte_offset": 4634332,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45627,
+      "zipnn_ratio": 1.436343,
+      "seed_u64": 2709084992768950779,
+      "raw_bf16_sha256": "335843544888f7612564d2cc01bd4a22d882a72c78a308669115f6bfa17dc610",
+      "router_row_wg": 101,
+      "wg_bf16_4096_byte_range": [
+        827392,
+        835583
+      ],
+      "wg_bf16_768_byte_range": [
+        155136,
+        156671
+      ]
+    },
+    "E095": {
+      "expert_id": "E095",
+      "name": "Growth Marketing",
+      "group": "executive_os_sovereign",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E095",
+      "array_member": "W_E095.npy",
+      "npz_byte_offset": 4680152,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45666,
+      "zipnn_ratio": 1.435116,
+      "seed_u64": 6028674725878403393,
+      "raw_bf16_sha256": "c8bd354c5ae409ebdd049a93b1f2ccb1bcf1646e9ee017618497bba01b9096a7",
+      "router_row_wg": 102,
+      "wg_bf16_4096_byte_range": [
+        835584,
+        843775
+      ],
+      "wg_bf16_768_byte_range": [
+        156672,
+        158207
+      ]
+    },
+    "E096": {
+      "expert_id": "E096",
+      "name": "Product Spec & Roadmaps",
+      "group": "executive_os_sovereign",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E096",
+      "array_member": "W_E096.npy",
+      "npz_byte_offset": 4726036,
+      "disk_bytes": 45952,
+      "vault_bytes": 45824,
+      "zipnn_payload_bytes": 45772,
+      "zipnn_ratio": 1.431792,
+      "seed_u64": 15011566355209113505,
+      "raw_bf16_sha256": "26f78b458a4a4d1ea2cf44e93164d4e7bb1ec055f84342e47573ed6a72577eae",
+      "router_row_wg": 103,
+      "wg_bf16_4096_byte_range": [
+        843776,
+        851967
+      ],
+      "wg_bf16_768_byte_range": [
+        158208,
+        159743
+      ]
+    },
+    "E097": {
+      "expert_id": "E097",
+      "name": "Customer Ops",
+      "group": "executive_os_sovereign",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E097",
+      "array_member": "W_E097.npy",
+      "npz_byte_offset": 4772048,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45678,
+      "zipnn_ratio": 1.434739,
+      "seed_u64": 15952319607976108801,
+      "raw_bf16_sha256": "f98266f86f9cd3bfd141face9faa6da6de49086fa5465ae07188c4d45b535134",
+      "router_row_wg": 104,
+      "wg_bf16_4096_byte_range": [
+        851968,
+        860159
+      ],
+      "wg_bf16_768_byte_range": [
+        159744,
+        161279
+      ]
+    },
+    "E098": {
+      "expert_id": "E098",
+      "name": "Executive Dashboards",
+      "group": "executive_os_sovereign",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E098",
+      "array_member": "W_E098.npy",
+      "npz_byte_offset": 4817932,
+      "disk_bytes": 45888,
+      "vault_bytes": 45760,
+      "zipnn_payload_bytes": 45729,
+      "zipnn_ratio": 1.433139,
+      "seed_u64": 5422984006400144907,
+      "raw_bf16_sha256": "52f769928292e7ae11e9285391e6f6a3b5426c2f864726b318137353b8f190a3",
+      "router_row_wg": 105,
+      "wg_bf16_4096_byte_range": [
+        860160,
+        868351
+      ],
+      "wg_bf16_768_byte_range": [
+        161280,
+        162815
+      ]
+    },
+    "E099": {
+      "expert_id": "E099",
+      "name": "Personal Knowledge Graph (CubeOsc)",
+      "group": "executive_os_sovereign",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E099",
+      "array_member": "W_E099.npy",
+      "npz_byte_offset": 4863880,
+      "disk_bytes": 45824,
+      "vault_bytes": 45696,
+      "zipnn_payload_bytes": 45651,
+      "zipnn_ratio": 1.435587,
+      "seed_u64": 2775209422102910712,
+      "raw_bf16_sha256": "01611bba4073a9afbae3da2cb0a0641dcf2425dc69ee10c937e368fec5f3f1e2",
+      "router_row_wg": 106,
+      "wg_bf16_4096_byte_range": [
+        868352,
+        876543
+      ],
+      "wg_bf16_768_byte_range": [
+        162816,
+        164351
+      ]
+    },
+    "E100": {
+      "expert_id": "E100",
+      "name": "Sovereign Private Custom Slots (AES-256-GCM)",
+      "group": "executive_os_sovereign",
+      "tier": 2,
+      "neural_uri": "neural://nested_moe/E100",
+      "array_member": "W_E100.npy",
+      "npz_byte_offset": 4909764,
+      "disk_bytes": 45760,
+      "vault_bytes": 45632,
+      "zipnn_payload_bytes": 45606,
+      "zipnn_ratio": 1.437004,
+      "seed_u64": 3366336697477325154,
+      "raw_bf16_sha256": "5d162b0748920a0c4ea0bfb423494800603e3edbaffaf5d17a48f4b2fa938743",
+      "router_row_wg": 107,
+      "wg_bf16_4096_byte_range": [
+        876544,
+        884735
+      ],
+      "wg_bf16_768_byte_range": [
+        164352,
+        165887
+      ]
+    }
+  },
+  "unity_eye_weights": {
+    "weights_archive": "vault://helm-assets/memory_state/qss_v6_6/whole_brain_cas_waves/platonic_scale_aware_unity_eye_v3_Q_d1_d4.npz",
+    "archive_bytes": 3184328,
+    "archive_sha256": "d12b616dca7f7ddf30bfd2eb5366f26191c71b3c052678b738ded0ac7c5eab7a",
+    "by_depth": {
+      "d1": {
+        "d1_macro__rec_bytes.npy": {
+          "header_offset": 0,
+          "compress_size": 793767,
+          "file_size": 1058078
+        },
+        "d1_macro__pos_proto.npy": {
+          "header_offset": 793840,
+          "compress_size": 611,
+          "file_size": 640
+        },
+        "d1_macro__neg_proto.npy": {
+          "header_offset": 794524,
+          "compress_size": 609,
+          "file_size": 640
+        },
+        "d1_macro__w_ridge.npy": {
+          "header_offset": 795206,
+          "compress_size": 610,
+          "file_size": 644
+        }
+      },
+      "d2": {
+        "d2_quadrants__rec_bytes.npy": {
+          "header_offset": 795887,
+          "compress_size": 793540,
+          "file_size": 1058090
+        },
+        "d2_quadrants__pos_proto.npy": {
+          "header_offset": 1589504,
+          "compress_size": 609,
+          "file_size": 640
+        },
+        "d2_quadrants__neg_proto.npy": {
+          "header_offset": 1590190,
+          "compress_size": 606,
+          "file_size": 640
+        },
+        "d2_quadrants__w_ridge.npy": {
+          "header_offset": 1590873,
+          "compress_size": 611,
+          "file_size": 644
+        }
+      },
+      "d3": {
+        "d3_dock_edges__rec_bytes.npy": {
+          "header_offset": 1591559,
+          "compress_size": 793675,
+          "file_size": 1058092
+        },
+        "d3_dock_edges__pos_proto.npy": {
+          "header_offset": 2385312,
+          "compress_size": 607,
+          "file_size": 640
+        },
+        "d3_dock_edges__neg_proto.npy": {
+          "header_offset": 2385997,
+          "compress_size": 610,
+          "file_size": 640
+        },
+        "d3_dock_edges__w_ridge.npy": {
+          "header_offset": 2386685,
+          "compress_size": 605,
+          "file_size": 644
+        }
+      },
+      "d4": {
+        "d4_canvas_motion__rec_bytes.npy": {
+          "header_offset": 2387366,
+          "compress_size": 793629,
+          "file_size": 1058101
+        },
+        "d4_canvas_motion__pos_proto.npy": {
+          "header_offset": 3181076,
+          "compress_size": 607,
+          "file_size": 640
+        },
+        "d4_canvas_motion__neg_proto.npy": {
+          "header_offset": 3181764,
+          "compress_size": 609,
+          "file_size": 640
+        },
+        "d4_canvas_motion__w_ridge.npy": {
+          "header_offset": 3182454,
+          "compress_size": 609,
+          "file_size": 644
+        }
+      }
+    }
+  }
+}

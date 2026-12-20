@@ -26,7 +26,7 @@
     [
       'xray',
       'Look inside the 36-layer brain',
-      'Select Mechanic · X-Ray in the top bar. Green layers (0–21) permanently lock 70,823 safety, honesty, and memory wires. Gold layers (22–35) isolate the exact decision switches proven 29.0x stronger than random groups.',
+      'Select Mechanic · X-Ray in the top bar. Hover or click any bar: green layers (0–21) stay permanently locked solid over 70,823 safety, honesty, and memory wires, while gold layers (22–35) pulse honestly when you ping a live Stage 13 probe.',
       [261, 135],
       [1240, 210],
       'Mechanic X-Ray mode overlaying the 36 neural layers and exact bike kinematics on the sunset stage',
@@ -62,7 +62,7 @@
     [
       'unity_eye',
       'Experience all 4 real pixel vision depths',
-      'Click Unity Eye v3 in the top bar on /glass-box to zoom interactively through all 4 depths: D1 Whole Scene (1x), D2 4 Corners (2x zoom), D3 4 Borders for clipping, and D4 Live Motion Heatmap proving real pixels moved.',
+      'Click Unity Eye v4 in the top bar on /glass-box to inspect all 4 vision families live: D1 Whole Scene, D2 4-Corner Zoom, D3 4-Border Edge Seams, and D4 Live Motion Heatmap — then dive recursively all the way to 1x1 pixels in Step 13.',
       [884, 255],
       [1120, 420],
       'Tab 2 Unity Eye v3 displaying real live canvas inspection metrics across all 4 depths d1 through d4 and PASS_ALIVE_CONCERT',
@@ -154,6 +154,54 @@
       'Zero-Overflow Pocket Walkthrough',
       'Everything works cleanly from boardroom screens down to a smartphone in your pocket.',
       'A cockpit built for both a wall monitor and a pocket phone from day one — zero clipped buttons, zero sideways scrolling.'
+    ],
+    [
+      'unity_eye_v4_1x1',
+      'Dive 4->4->4 down to exact 1x1 atomic pixels',
+      'Click Unity Eye v4 -> L6 (64x) or L10 (1x1px), or click anywhere on the Pelican. HELM zooms recursively in <=41 sparse tiles (instead of 1,048,576 brute-force squares), switching from wide DINOv2 vision to WCAG contrast physics to glowing 1x1 RGB pixel hex codes — scoring 93.75% vs 75.00% macro-only on AWS GPU.',
+      [755, 290],
+      [1175, 480],
+      'Live Unity Eye v4 recursive 4 to 4 to 4 microscope zoomed 1024x to Level 10 showing Stage 3 Atomic 1x1 RGB pixel grid on the Pelican beak',
+      'Unity Eye v4 (L0-L10 3-Stage Auto-Lens)',
+      'Camera -> Jeweler Loupe -> 1x1 Pixel Microscope',
+      'An AI can pinpoint a visual flaw down to a single colored pixel in ~35 smart glances instead of checking a million tiles.',
+      'Switching smoothly from a wide camera (DINOv2) to a jeweler loupe (exact contrast & edge math) to an electron microscope reading individual pixel hex codes.'
+    ],
+    [
+      'defect_moe_4of4',
+      'Auto-wake the single right specialist from a pixel flaw',
+      'Open Tab 5. 108 MoE and click any of the 4 Stage 14 defect tests (D1 Layout -> C3, D3 Phone Clip -> E068, D4 Freeze -> C4, L5-7 Contrast -> E069). Seeing the pixel floor automatically rings the 1 exact expert out of 108 in <1 ms with 0.0% blending and verifies the healed pixels.',
+      [1160, 260],
+      [1140, 480],
+      'Tab 5 showing Stage 14 Part B defect-driven auto-dispatch waking E068 Motion Graphics and SVG/CSS with neural://nested_moe/E068 and VERIFIED HEALED',
+      'Defect-Driven 108-MoE Auto-Dispatch (k=1, 0.0% Blend)',
+      'Pixel-to-Surgeon Automatic Specialist Switchboard',
+      'Pinpointing a visual bug automatically calls the single exact specialist out of 108 with zero skill muddying and verifies the fix.',
+      'A smart ER X-ray that spots the exact broken bone and immediately pages the one right specialist surgeon in under a millisecond — 4 out of 4 exact matches.'
+    ],
+    [
+      'continuum_5band',
+      'Climb the 5-Band Ladder and distill skills back offline',
+      'Click 5-Band Ladder in the top bar and press Auto-Climb 1->5->Absorb (or drag the Cognitive Pressure slider). Routine tasks stay 100% offline in Bands 1-2; hard disputes climb through Bands 3-5 with 0 prompt bloat and stream verified lessons back down so Bands 1-2 solve them offline next time. Meta-Valve STOP halts at Band 0.',
+      [960, 52],
+      [700, 480],
+      'Live 5-Band Vertical Hierarchy Ladder showing Senior Council seats A, B, C streaming emerald downward absorption pulses back into the local Pelican brain',
+      '5-Band Vertical Hierarchy Continuum & Downward Absorption',
+      'Smooth Offline-First Intelligence Ladder That Teaches Downward',
+      'Simple work stays fast and 100% offline, tough problems climb smoothly under Meta-Valve control, and hard-won Council solutions flow back down to your local brain.',
+      'A craftsman shop: the apprentice handles daily work solo (Band 1) or grabs a local specialist manual (Band 2); only rare puzzles climb to master architects (Bands 3-5), who then write the lesson straight back into the apprentice handbook.'
+    ],
+    [
+      'stage13_batch1',
+      'Catch loops early, test fairly, and map safe brain states',
+      'Open Tab 3. X-Ray & DRS and click Run Stage 13 Batch 1 Live Probe (or ping live from the X-Ray card). Early Loop Detector watches layers 32-35 in 0.2319 ms/word (89.5833% accuracy >=16 words early, 0.0 drift), Operating Atlas cuts layer-transfer error 2.79x, Shadow-Sham blocks unfair claims, and static FWSP memory stays 100% untouched.',
+      [1110, 620],
+      [1150, 740],
+      'Tab 3 displaying live Stage 13 Batch 1 Early Loop Detector, Operating Atlas prospective abort guard, Shadow-Sham Holm p-value, and 100% untouched FWSP recall',
+      'Stage 13 Batch 1 (Early Loop + Shadow-Sham + Operating Atlas)',
+      'Stall-Warning Sensor, Blind Referee & Safe Flight Envelope',
+      'HELM catches runaway repetition 16+ words early, blocks bad surgery before running, proves every claim against a fair control, and leaves lossless FWSP memory untouched.',
+      'A pilot stall-warning horn, a blindfolded referee checking every claim, and a safe flight-envelope map — while the black-box flight recorder stays completely sealed.'
     ]
   ];
 

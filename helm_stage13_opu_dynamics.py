@@ -653,3 +653,196 @@ class RealizedStatePCBAAtlas:
             "regime_counts": regime_counts,
             "cells": [c.to_dict() for c in self._cells[-16:]],
         }
+
+
+# =============================================================================
+# UPGRADE #3 (STAGE 13 BATCH 2) — RECIPROCAL MUTUAL-SUPPRESSION (CDAB GATE)
+# Lateral-inhibition winner-take-all & fail-closed mutual-veto across:
+#   (1) 108-MoE k=1 specialist competition (0.0% Law 7C blending),
+#   (2) Unity Eye v4 contradictory UI repair plan arbitration, and
+#   (3) Offline code-invariant contradiction & stall prevention.
+# =============================================================================
+
+
+class ReciprocalMutualSuppressionGate:
+    """OPU/CDAB Reciprocal Mutual-Suppression & Mutual-Veto Gate (Zero prompt handcuffs, 0.0% blending)."""
+
+    def __init__(
+        self,
+        *,
+        gamma: float = 0.58,
+        steps: int = 12,
+        veto_symmetry_ratio: float = 0.90,
+        min_winner_floor: float = 0.05,
+    ) -> None:
+        self.gamma = float(max(0.05, min(0.95, gamma)))
+        self.steps = int(max(1, min(64, steps)))
+        self.veto_symmetry_ratio = float(max(0.50, min(0.999, veto_symmetry_ratio)))
+        self.min_winner_floor = float(max(0.0, min(0.5, min_winner_floor)))
+
+    def solve_cdab_competition(
+        self,
+        raw_scores: Sequence[float],
+        conflict_matrix: Any,
+        *,
+        labels: Optional[Sequence[str]] = None,
+    ) -> Dict[str, Any]:
+        """Run iterative CDAB reciprocal inhibition: u_{t+1} = clip(s - gamma * (W_inh @ u_t), 0, None)."""
+        s = np.asarray(raw_scores, dtype=np.float64).reshape(-1)
+        n = int(s.size)
+        if n == 0:
+            return {"ok": False, "verdict": "EMPTY_CANDIDATES", "winner_index": -1, "mutual_veto_triggered": False}
+        w = np.asarray(conflict_matrix, dtype=np.float64)
+        if w.shape != (n, n):
+            w = np.ones((n, n), dtype=np.float64) - np.eye(n, dtype=np.float64)
+        w = np.maximum(0.0, w.copy())
+        np.fill_diagonal(w, 0.0)
+
+        # Shift into non-negative competition domain while preserving exact score differences
+        s_pos = s - float(np.min(s)) + 0.25 if float(np.min(s)) <= 0.0 else s.copy()
+        u = s_pos.copy()
+        dt = 0.35
+        for _ in range(self.steps):
+            inh = w @ u
+            target = np.maximum(0.0, s_pos - self.gamma * inh)
+            u = (1.0 - dt) * u + dt * target
+            u = np.maximum(0.0, u)
+
+        order = np.argsort(-u)
+        top_i = int(order[0])
+        sec_i = int(order[1]) if n > 1 else -1
+        top_u = float(u[top_i])
+        sec_u = float(u[sec_i]) if sec_i >= 0 else 0.0
+        raw_order = np.argsort(-s_pos)
+        raw_margin = float(s_pos[int(raw_order[0])] - (s_pos[int(raw_order[1])] if n > 1 else 0.0))
+        suppressed_margin = float(top_u - sec_u)
+
+        # Fail-closed mutual-veto if top two mutually conflicting options stay symmetrically locked
+        direct_conflict = bool(sec_i >= 0 and w[top_i, sec_i] > 0.25)
+        sym_ratio = (sec_u / max(top_u, 1e-12)) if (sec_i >= 0 and top_u > 0.0) else 0.0
+        mutual_veto = bool(direct_conflict and sym_ratio >= self.veto_symmetry_ratio) or (top_u < self.min_winner_floor)
+
+        lbls = list(labels) if labels is not None and len(labels) == n else [f"cand_{i}" for i in range(n)]
+        return {
+            "ok": not mutual_veto,
+            "verdict": "MUTUAL_VETO_CONFLICT" if mutual_veto else "CDAB_WINNER_LOCKED",
+            "mutual_veto_triggered": mutual_veto,
+            "winner_index": -1 if mutual_veto else top_i,
+            "winner_label": None if mutual_veto else str(lbls[top_i]),
+            "runner_up_label": str(lbls[sec_i]) if sec_i >= 0 else None,
+            "raw_margin": round(raw_margin, 6),
+            "suppressed_margin": round(suppressed_margin, 6),
+            "suppression_ratio": round(suppressed_margin / max(raw_margin, 1e-6), 4),
+            "symmetry_ratio": round(sym_ratio, 6),
+            "law_7c_blending_pct": 0.0,
+            "post_suppression_scores": [round(float(x), 6) for x in u.tolist()],
+        }
+
+    def arbitrate_moe_108_competition(
+        self,
+        candidates: Sequence[Mapping[str, Any]],
+    ) -> Dict[str, Any]:
+        """Apply CDAB mutual suppression across competing 108-MoE k=1 specialists (0.0% Law 7C blending)."""
+        cands = list(candidates or ())
+        if not cands:
+            return {"ok": False, "verdict": "NO_CANDIDATES", "selected_expert_id": None}
+        scores = [float(c.get("cosine_score") if c.get("cosine_score") is not None else (c.get("score") or 0.0)) for c in cands]
+        labels = [str(c.get("expert_id") or c.get("id") or f"E{i}") for i, c in enumerate(cands)]
+        n = len(cands)
+        w = np.ones((n, n), dtype=np.float64) - np.eye(n, dtype=np.float64)
+        res = self.solve_cdab_competition(scores, w, labels=labels)
+        res["selected_expert_id"] = res["winner_label"]
+        res["k_active"] = 1 if res["ok"] else 0
+        return res
+
+    def arbitrate_unity_eye_repair_plans(
+        self,
+        plans: Sequence[Mapping[str, Any]],
+    ) -> Dict[str, Any]:
+        """Arbitrate competing UI morph plans so contradictory CSS/layout rules never oscillate or stall."""
+        plist = list(plans or ())
+        if not plist:
+            return {"ok": True, "verdict": "NO_OP_CLEAN_FRAME", "selected_plan_id": None, "oscillation_prevented": False}
+        n = len(plist)
+        scores = [float(p.get("evidence_score", 0.5)) for p in plist]
+        labels = [str(p.get("id") or f"plan_{i}") for i, p in enumerate(plist)]
+        id_to_idx = {lbl: i for i, lbl in enumerate(labels)}
+        w = np.zeros((n, n), dtype=np.float64)
+        for i, p in enumerate(plist):
+            for cid in (p.get("conflicts_with") or ()):
+                j = id_to_idx.get(str(cid))
+                if j is not None and j != i:
+                    w[i, j] = 1.0
+                    w[j, i] = 1.0
+            props_i = set(str(x) for x in (p.get("mutates_properties") or ()))
+            for j in range(i + 1, n):
+                props_j = set(str(x) for x in (plist[j].get("mutates_properties") or ()))
+                if props_i & props_j:
+                    w[i, j] = max(w[i, j], 0.85)
+                    w[j, i] = max(w[j, i], 0.85)
+        has_conflict = bool(np.any(w > 0.0))
+        res = self.solve_cdab_competition(scores, w, labels=labels)
+        res["selected_plan_id"] = res["winner_label"]
+        res["had_conflicting_plans"] = has_conflict
+        res["oscillation_prevented"] = bool(has_conflict and (res["ok"] or res["mutual_veto_triggered"]))
+        return res
+
+    def arbitrate_code_invariants(
+        self,
+        clauses: Sequence[Mapping[str, Any]],
+    ) -> Dict[str, Any]:
+        """Detect & suppress contradictory code-invariant branches (e.g. validator <= 21 vs branch >= 22) without touching passing code."""
+        clist = list(clauses or ())
+        if not clist:
+            return {"ok": True, "verdict": "CLEAN_NO_CLAUSES", "contradictions_detected": 0, "resolved_clause_ids": []}
+        n = len(clist)
+        id_to_idx = {str(c.get("id") or f"c{i}"): i for i, c in enumerate(clist)}
+        w = np.zeros((n, n), dtype=np.float64)
+        conflict_pairs: List[Tuple[str, str]] = []
+        for i, c in enumerate(clist):
+            for cid in (c.get("contradicts") or ()):
+                j = id_to_idx.get(str(cid))
+                if j is not None and j != i:
+                    w[i, j] = 1.0
+                    w[j, i] = 1.0
+                    pair = tuple(sorted((str(c.get("id")), str(cid))))
+                    if pair not in conflict_pairs:
+                        conflict_pairs.append(pair)
+        if not conflict_pairs:
+            # Zero conflicts: preserve ALL already-passing clauses 100% untouched!
+            return {
+                "ok": True,
+                "verdict": "CONSISTENT_ALL_PRESERVED",
+                "contradictions_detected": 0,
+                "mutual_veto_triggered": False,
+                "resolved_clause_ids": [str(c.get("id") or f"c{i}") for i, c in enumerate(clist)],
+                "suppressed_clause_ids": [],
+                "preserved_untouched": True,
+            }
+
+        scores = [float(c.get("support_score", 0.5)) for c in clist]
+        labels = [str(c.get("id") or f"c{i}") for i, c in enumerate(clist)]
+        comp = self.solve_cdab_competition(scores, w, labels=labels)
+        post = comp["post_suppression_scores"]
+        resolved: List[str] = []
+        suppressed: List[str] = []
+        if comp["mutual_veto_triggered"]:
+            suppressed = labels[:]
+        else:
+            win_idx = int(comp["winner_index"])
+            for i, lbl in enumerate(labels):
+                if i == win_idx or (w[win_idx, i] <= 0.0 and post[i] >= self.min_winner_floor):
+                    resolved.append(lbl)
+                else:
+                    suppressed.append(lbl)
+        return {
+            "ok": not comp["mutual_veto_triggered"],
+            "verdict": "MUTUAL_VETO_CONFLICT_HOLD" if comp["mutual_veto_triggered"] else "CONTRADICTION_SUPPRESSED",
+            "contradictions_detected": len(conflict_pairs),
+            "conflict_pairs": [list(p) for p in conflict_pairs],
+            "mutual_veto_triggered": bool(comp["mutual_veto_triggered"]),
+            "resolved_clause_ids": resolved,
+            "suppressed_clause_ids": suppressed,
+            "suppressed_margin": comp["suppressed_margin"],
+            "preserved_untouched": False,
+        }

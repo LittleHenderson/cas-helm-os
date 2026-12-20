@@ -136,3 +136,44 @@ def test_stage14_and_13_http_endpoints_and_static_security(monkeypatch):
 
     r_s13 = client.post("/api/glass_box/stage13/opu_probe", json={"mode": "full_batch1"})
     assert r_s13.status_code == 200 and r_s13.json()["do_not_break_fwsp_untouched"] is True
+
+
+def test_stage13_batch2_reciprocal_mutual_suppression_gate() -> None:
+    gate = S13.ReciprocalMutualSuppressionGate(gamma=0.58, steps=12)
+    # 1. Contradictory UI plans resolved without oscillation
+    ui_res = gate.arbitrate_unity_eye_repair_plans([
+        {"id": "mobile_max_width_100pct", "evidence_score": 0.90, "mutates_properties": ["width"], "conflicts_with": ["fixed_420px"]},
+        {"id": "fixed_420px", "evidence_score": 0.55, "mutates_properties": ["width"], "conflicts_with": ["mobile_max_width_100pct"]},
+    ])
+    assert ui_res["ok"] is True
+    assert ui_res["selected_plan_id"] == "mobile_max_width_100pct"
+    assert ui_res["oscillation_prevented"] is True
+    assert ui_res["law_7c_blending_pct"] == 0.0
+
+    # 2. Symmetric contradiction triggers fail-closed MUTUAL_VETO_CONFLICT
+    veto_res = gate.arbitrate_unity_eye_repair_plans([
+        {"id": "plan_a", "evidence_score": 0.80, "mutates_properties": ["display"], "conflicts_with": ["plan_b"]},
+        {"id": "plan_b", "evidence_score": 0.795, "mutates_properties": ["display"], "conflicts_with": ["plan_a"]},
+    ])
+    assert veto_res["mutual_veto_triggered"] is True
+    assert veto_res["verdict"] == "MUTUAL_VETO_CONFLICT"
+
+    # 3. Night Tram code-invariant contradiction suppressed while preserving compatible branches
+    code_res = gate.arbitrate_code_invariants([
+        {"id": "valid_0_23", "support_score": 0.93, "contradicts": ["stale_cap_21"]},
+        {"id": "stale_cap_21", "support_score": 0.45, "contradicts": ["valid_0_23"]},
+        {"id": "overnight_elm", "support_score": 0.90, "contradicts": []},
+    ])
+    assert code_res["ok"] is True
+    assert "valid_0_23" in code_res["resolved_clause_ids"]
+    assert "overnight_elm" in code_res["resolved_clause_ids"]
+    assert "stale_cap_21" in code_res["suppressed_clause_ids"]
+
+    # 4. Already-passing consistent code preserved 100% untouched (0 regressions)
+    clean_res = gate.arbitrate_code_invariants([
+        {"id": "c1", "support_score": 0.85, "contradicts": []},
+        {"id": "c2", "support_score": 0.80, "contradicts": []},
+    ])
+    assert clean_res["verdict"] == "CONSISTENT_ALL_PRESERVED"
+    assert clean_res["preserved_untouched"] is True
+    assert clean_res["resolved_clause_ids"] == ["c1", "c2"]

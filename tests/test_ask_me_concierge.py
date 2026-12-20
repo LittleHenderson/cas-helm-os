@@ -173,3 +173,50 @@ def test_ask_me_wakil_tts_auth_and_borderless_retractable_ui(monkeypatch):
         json={"text": "   "},
     )
     assert r_empty.status_code == 422
+
+
+def test_glass_box_neural_filing_cabinet_coords_and_clickable_pills() -> None:
+    import json
+    from pathlib import Path
+    import helm_glass_box_showcase as GBS
+
+    tel = GBS.collect_glass_box_telemetry(owner_authorized=False)
+    cab = tel.get("neural_filing_cabinet") or {}
+    meta = cab.get("moe_vault_meta") or {}
+    specs = cab.get("moe_specialists") or {}
+    ue = cab.get("unity_eye_weights") or {}
+
+    assert meta.get("vault_bytes") == 4961638
+    assert meta.get("vault_sha256") == "1977c8cb1a6462f3c64c1516a61082cbdb1ccc6b80c48bbdd0ddfa8726f15183"
+    assert meta.get("manifest_bytes") == 58107
+    assert len(specs) == 108
+
+    c3 = specs["C3"]
+    assert c3["neural_uri"] == "neural://nested_moe/C3"
+    assert c3["array_member"] == "W_C3.npy"
+    assert c3["npz_byte_offset"] == 91828
+    assert c3["disk_bytes"] == 45760
+    assert c3["vault_bytes"] == 45632
+    assert c3["zipnn_payload_bytes"] == 45620
+    assert c3["router_row_wg"] == 2
+    assert c3["wg_bf16_4096_byte_range"] == [16384, 24575]
+    assert c3["wg_bf16_768_byte_range"] == [3072, 4607]
+    assert c3["raw_bf16_sha256"] == "110bb240827829bfa42a2a42a2b8a90ef1411bcb70cab6a2da4e908730a83ada"
+
+    assert ue.get("archive_bytes") == 3184328
+    assert ue.get("archive_sha256") == "d12b616dca7f7ddf30bfd2eb5366f26191c71b3c052678b738ded0ac7c5eab7a"
+    assert ue["by_depth"]["d1"]["d1_macro__rec_bytes.npy"]["header_offset"] == 0
+    assert ue["by_depth"]["d2"]["d2_quadrants__rec_bytes.npy"]["header_offset"] == 795887
+    assert ue["by_depth"]["d3"]["d3_dock_edges__rec_bytes.npy"]["header_offset"] == 1591559
+    assert ue["by_depth"]["d4"]["d4_canvas_motion__w_ridge.npy"]["header_offset"] == 3182454
+
+    # Strict zero-leak check across full serialized coordinate payload (0 AWS account/S3/EC2 leaks)
+    import re
+    dumped = json.dumps(cab)
+    assert re.search(r"amazonaws\.com|arn:aws:|s3://|i-0[0-9a-f]{8,}", dumped) is None
+    assert "vault://helm-assets/" in dumped
+
+    # Verify both pills are accessible clickable <button type="button"> elements
+    gb_html = (Path(__file__).resolve().parent.parent / "helm_ui/static/helm_glass_box.html").read_text(encoding="utf-8")
+    assert '<button type="button" class="pill pill-eng clickable-neural-pill" id="eyeStageAddr"' in gb_html
+    assert '<button type="button" class="pill pill-solo clickable-neural-pill" id="eyeStageMoe"' in gb_html
