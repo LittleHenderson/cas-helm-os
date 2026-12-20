@@ -8400,6 +8400,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     @app.post("/api/glass_box/unity_eye_v4/dive", dependencies=[Depends(_require_sandbox_session)])
     async def api_glass_box_unity_eye_v4_dive(request: Request):
+        _validate_same_origin_csrf(request)
         import asyncio
         import helm_glass_box_showcase as _GBS
         body = await _json_object(request)
@@ -8441,6 +8442,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     @app.post("/api/glass_box/stage14/defect_demo", dependencies=[Depends(_require_sandbox_session)])
     async def api_glass_box_stage14_defect_demo(request: Request):
+        _validate_same_origin_csrf(request)
         import asyncio
         import helm_glass_box_showcase as _GBS
         body = await _json_object(request)
@@ -8455,6 +8457,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     @app.post("/api/glass_box/stage14/continuum_route", dependencies=[Depends(_require_sandbox_session)])
     async def api_glass_box_stage14_continuum_route(request: Request):
+        _validate_same_origin_csrf(request)
         import asyncio
         import helm_glass_box_showcase as _GBS
         body = await _json_object(request)
@@ -8468,6 +8471,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     @app.post("/api/glass_box/stage13/opu_probe", dependencies=[Depends(_require_sandbox_session)])
     async def api_glass_box_stage13_opu_probe(request: Request):
+        _validate_same_origin_csrf(request)
         import asyncio
         import helm_glass_box_showcase as _GBS
         body = await _json_object(request)

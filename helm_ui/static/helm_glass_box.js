@@ -2258,19 +2258,14 @@ window.HELMGlassBoxActions = {
         await new Promise((r) => setTimeout(r, 120));
         f1 = captureCompositePngDataUrl();
       }
-      const resp = await fetch("/api/glass_box/unity_eye_v4/dive", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-HELM-CSRF": "1" },
-        body: JSON.stringify({
-          frame_t0_png_b64: f0,
-          frame_t1_png_b64: f1,
-          depth: v4Depth,
-          path_indices: v4Path,
-          auto_dive_to_floor: Boolean(opts && opts.autoFloor),
-        }),
+      const d = await apiJson("/api/glass_box/unity_eye_v4/dive", {
+        frame_t0_png_b64: f0,
+        frame_t1_png_b64: f1,
+        depth: v4Depth,
+        path_indices: v4Path,
+        auto_dive_to_floor: Boolean(opts && opts.autoFloor),
       });
-      const d = await resp.json();
-      if (!resp.ok || !d.ok) throw new Error(d.error || "v4 dive failed");
+      if (!d.ok) throw new Error(d.error || "v4 dive failed");
       if (Array.isArray(d.path_indices)) v4Path = d.path_indices.slice();
       const lens = d.active_lens || {};
       if (badge) badge.textContent = "LIVE · Stage " + (lens.stage || 1) + ": " + (lens.lens_label || "Auto-Lens");
@@ -2359,13 +2354,8 @@ window.HELMGlassBoxActions = {
     const det = document.getElementById("s14DefectDetail");
     if (det) det.textContent = "Running sandboxed Stage 14 defect -> Unity Eye v4 -> 108-MoE k=1 demo...";
     try {
-      const resp = await fetch("/api/glass_box/stage14/defect_demo", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-HELM-CSRF": "1" },
-        body: JSON.stringify({ scenario }),
-      });
-      const d = await resp.json();
-      if (!resp.ok || !d.ok) throw new Error(d.error || "defect demo failed");
+      const d = await apiJson("/api/glass_box/stage14/defect_demo", { scenario });
+      if (!d.ok) throw new Error(d.error || "defect demo failed");
       const m = d.moe_dispatch || {};
       setKV(outKv, [
         ["Defect Address", d.before_fractal_address || "D3"],
@@ -2389,12 +2379,7 @@ window.HELMGlassBoxActions = {
     const det = document.getElementById("continuumDetail");
     if (det) det.textContent = "Routing task through Meta-Valve 5-Band Vertical Hierarchy Continuum...";
     try {
-      const resp = await fetch("/api/glass_box/stage14/continuum_route", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-HELM-CSRF": "1" },
-        body: JSON.stringify({ preset }),
-      });
-      const d = await resp.json();
+      const d = await apiJson("/api/glass_box/stage14/continuum_route", { preset });
       setKV(outKv, [
         ["Meta-Valve", d.meta_valve_decision || "ALLOW"],
         ["Selected Band", "Band " + String(d.selected_band) + " · " + ((d.band_spec || {}).name || "BLOCKED")],
@@ -2419,12 +2404,7 @@ window.HELMGlassBoxActions = {
       const det = document.getElementById("stage13Detail");
       if (det) det.textContent = "Running Stage 13 Batch 1 OPU Circuit & Dynamics Probe...";
       try {
-        const resp = await fetch("/api/glass_box/stage13/opu_probe", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "X-HELM-CSRF": "1" },
-          body: JSON.stringify({ mode: "full_batch1" }),
-        });
-        const d = await resp.json();
+        const d = await apiJson("/api/glass_box/stage13/opu_probe", { mode: "full_batch1" });
         const u2 = d.upgrade2_early_loop || {};
         const u1 = d.upgrade1_pcba_atlas || {};
         const u4 = d.upgrade4_shadow_sham_proof || {};

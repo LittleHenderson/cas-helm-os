@@ -75,7 +75,7 @@ def compute_exact_wcag_contrast(crop: np.ndarray) -> Dict[str, Any]:
     """Deterministic WCAG 2.1 contrast ratio as exact Fraction between 95th and 5th luminance percentiles."""
     lum = _relative_luminance_map(crop).reshape(-1)
     if lum.size == 0:
-        return {"contrast_exact": "1/1", "contrast_float": 1.0, "wcag_aa_pass": False, "l_bright": 0.0, "l_dark": 0.0}
+        return {"contrast_exact": "1/1", "contrast_float": 1.0, "wcag_aa_pass": bool(0), "l_bright": 0.0, "l_dark": 0.0}
     if lum.size <= 4:
         l_hi = float(np.max(lum))
         l_lo = float(np.min(lum))
