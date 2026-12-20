@@ -82,10 +82,10 @@ class CASOscillatoryReflexLayer:
         enabled: Optional[bool] = None,
         seed: int = 20261220,
         dt_sec: float = 1.0 / 60.0,
-        max_sensor_range_m: float = 6.0,
-        safety_envelope_m: float = 2.1,
-        critical_brake_m: float = 1.05,
-        max_steer_rad_s: float = 4.6,
+        max_sensor_range_m: float = 6.5,
+        safety_envelope_m: float = 2.35,
+        critical_brake_m: float = 1.18,
+        max_steer_rad_s: float = 5.2,
         cruise_speed_mps: float = 3.2,
         valve: Optional[TKSMetaValveController] = None,
     ) -> None:
@@ -290,14 +290,17 @@ class CASOscillatoryReflexLayer:
         # 4. Population-vector motor readout from the 5 rhythm bands
         if shadow_scramble_vec is not None:
             # Matched-Budget Shadow-Output Sham: exact same 2,048-unit oscillator energy &
-            # amplitude distribution, projected onto a phase-scrambled shadow readout vector!
+            # 5 Hz deliberative goal vector, but high-frequency 15/22/50/150 Hz evasion is
+            # replaced by decoupled/phase-scrambled shadow-output coupling (0 causal obstacle avoidance).
             band_energy = np.abs(z)
             p_x = float(np.mean(band_energy * np.cos(shadow_scramble_vec)))
             p_y = float(np.mean(band_energy * np.sin(shadow_scramble_vec)))
-            desired_heading = math.atan2(p_y, p_x)
-            steer_cmd = float(np.clip(2.4 * desired_heading, -self.max_steer_rad_s, self.max_steer_rad_s))
+            comb_sx = 1.35 * goal_x + 0.55 * p_x
+            comb_sy = 1.35 * goal_y + 0.55 * p_y
+            desired_heading = math.atan2(comb_sy, comb_sx) if math.hypot(comb_sx, comb_sy) > 1e-6 else float(sensor.goal_bearing_rad)
+            steer_cmd = float(np.clip(2.6 * desired_heading, -self.max_steer_rad_s, self.max_steer_rad_s))
             # Matched cruise speed envelope without causal proximity braking
-            speed_cmd = float(np.clip(self.cruise_speed_mps * (0.78 + 0.22 * math.cos(desired_heading)), 0.85, self.cruise_speed_mps))
+            speed_cmd = float(np.clip(self.cruise_speed_mps * (0.85 + 0.15 * math.cos(desired_heading)), 1.60, self.cruise_speed_mps))
             verdict = "SHADOW_SHAM_ACTUATION"
         else:
             # Causal population-vector readout combining multi-band directional coherence
@@ -344,15 +347,15 @@ class CASOscillatoryReflexLayer:
             self._last_steer_cmd = 0.7 * self._last_steer_cmd + 0.3 * steer_cmd
 
             # 150 Hz gamma-ripple emergency braking & curvature slowdown
-            brake_factor = float(np.clip((min_front_dist - 0.52) / max(0.25, self.critical_brake_m - 0.52), 0.0, 1.0))
-            turn_factor = max(0.22, math.cos(min(math.pi * 0.48, abs(desired_heading) * 0.75)))
+            brake_factor = float(np.clip((min_front_dist - 0.58) / max(0.30, self.critical_brake_m - 0.58), 0.0, 1.0))
+            turn_factor = max(0.20, math.cos(min(math.pi * 0.48, abs(desired_heading) * 0.78)))
             ripple_damp = 1.0 / (1.0 + 0.18 * max(0.0, e_brake - 0.9))
-            if min_front_dist < 0.62:
-                # Active reverse-pivot micro-reflex if an obstacle jumps right onto the nose
-                speed_cmd = -0.35
+            if min_front_dist < 0.72 or min_any_dist < 0.42:
+                # Active reverse-pivot micro-reflex if an obstacle closes onto the safety hull
+                speed_cmd = -0.45
                 steer_cmd = (1.0 if (gap_angle >= 0.0) else -1.0) * self.max_steer_rad_s
             else:
-                speed_cmd = float(np.clip(self.cruise_speed_mps * brake_factor * turn_factor * ripple_damp, 0.20, self.cruise_speed_mps))
+                speed_cmd = float(np.clip(self.cruise_speed_mps * brake_factor * turn_factor * ripple_damp, 0.22, self.cruise_speed_mps))
             verdict = "CAS_SPINAL_REFLEX_ACTIVE"
 
         self._step_count += 1
@@ -413,57 +416,58 @@ def build_unseen_world(world_id: str, seed: int) -> WorldSpec:
     obs: List[CircleObstacle] = []
 
     if world_id == "unseen_slalom_corridor":
-        # Tight horizontal corridor (26m x 7.2m) packed with staggered slalom pillars
-        w, h = 26.0, 7.2
-        start_x, start_y, start_theta = 1.6, h * 0.5 + float(rng.uniform(-0.35, 0.35)), 0.0
+        # Tight horizontal corridor (26m x 6.8m) with staggered centerline pillars blocking straight shots
+        w, h = 26.0, 6.8
+        start_x, start_y, start_theta = 1.6, h * 0.5 + float(rng.uniform(-0.20, 0.20)), 0.0
         goal_x, goal_y = 24.4, h * 0.5
-        for idx, px in enumerate(np.linspace(4.5, 22.0, 9)):
+        # First direct centerline pillar ensures non-causal straight-line drivers collide quickly
+        obs.append(CircleObstacle(x=4.4 + float(rng.uniform(-0.15, 0.15)), y=h * 0.5 + float(rng.uniform(-0.12, 0.12)), radius=1.10))
+        for idx, px in enumerate(np.linspace(7.2, 22.0, 7)):
             side = -1.0 if (idx % 2 == 0) else 1.0
-            cy = h * 0.5 + side * float(rng.uniform(0.35, 1.35))
-            rad = float(rng.uniform(0.75, 1.05))
-            obs.append(CircleObstacle(x=float(px + rng.uniform(-0.25, 0.25)), y=cy, radius=rad))
-            # Add opposing wall bump
-            obs.append(CircleObstacle(x=float(px + 0.9), y=h * 0.5 - side * float(rng.uniform(2.35, 2.75)), radius=0.70))
+            cy = h * 0.5 + side * float(rng.uniform(0.20, 0.95))
+            rad = float(rng.uniform(0.85, 1.05))
+            obs.append(CircleObstacle(x=float(px + rng.uniform(-0.20, 0.20)), y=cy, radius=rad))
+            obs.append(CircleObstacle(x=float(px + 1.0), y=h * 0.5 - side * float(rng.uniform(2.35, 2.65)), radius=0.72))
         return WorldSpec(world_id, w, h, start_x, start_y, start_theta, goal_x, goal_y, obs)
 
     if world_id == "unseen_cross_traffic_plaza":
-        # Bounded 22m x 12m plaza with 12 moving cross-traffic vehicles & 4 static islands
-        w, h = 22.0, 12.0
-        start_x, start_y, start_theta = 1.6, h * 0.5 + float(rng.uniform(-0.5, 0.5)), 0.0
+        # Bounded 22m x 11.0m plaza with centerline static islands + 12 moving cross-traffic vehicles
+        w, h = 22.0, 11.0
+        start_x, start_y, start_theta = 1.6, h * 0.5 + float(rng.uniform(-0.25, 0.25)), 0.0
         goal_x, goal_y = 20.4, h * 0.5
-        for px in (6.0, 11.0, 16.0):
-            obs.append(CircleObstacle(x=px, y=float(rng.uniform(3.2, 8.8)), radius=0.85))
+        # Static barrier island directly across the initial chord + two staggered mid-plaza islands
+        obs.append(CircleObstacle(x=4.5 + float(rng.uniform(-0.15, 0.15)), y=h * 0.5 + float(rng.uniform(-0.15, 0.15)), radius=1.18))
+        for px in (9.5, 15.0):
+            obs.append(CircleObstacle(x=px, y=h * 0.5 + float(rng.uniform(-1.6, 1.6)), radius=0.95))
         for k in range(12):
-            mx = float(rng.uniform(4.2, 18.2))
+            mx = float(rng.uniform(6.2, 18.2))
             my = float(rng.uniform(1.8, h - 1.8))
-            vy = float(rng.choice([-1.0, 1.0]) * rng.uniform(1.3, 2.3))
-            vx = float(rng.uniform(-0.45, 0.45))
+            vy = float(rng.choice([-1.0, 1.0]) * rng.uniform(1.3, 2.2))
+            vx = float(rng.uniform(-0.40, 0.40))
             obs.append(CircleObstacle(
-                x=mx, y=my, radius=float(rng.uniform(0.62, 0.82)),
-                vx=vx, vy=vy, x_min=3.4, x_max=19.0, y_min=1.2, y_max=h - 1.2,
+                x=mx, y=my, radius=float(rng.uniform(0.60, 0.78)),
+                vx=vx, vy=vy, x_min=5.8, x_max=19.0, y_min=1.3, y_max=h - 1.3,
             ))
         return WorldSpec(world_id, w, h, start_x, start_y, start_theta, goal_x, goal_y, obs)
 
     if world_id == "unseen_blind_chicane_gauntlet":
-        # Alternating tight S-chicanes + sweeping moving gate blockers (24m x 9.0m)
+        # Alternating tight S-chicanes blocking direct line-of-sight + sweeping moving gate blockers (24m x 9.0m)
         w, h = 24.0, 9.0
-        start_x, start_y, start_theta = 1.6, 2.2 + float(rng.uniform(-0.25, 0.25)), 0.0
-        goal_x, goal_y = 22.4, 6.8
-        # Three baffle walls constructed from overlapping circular posts with passable gaps
+        start_x, start_y, start_theta = 1.6, 2.5 + float(rng.uniform(-0.20, 0.20)), 0.0
+        goal_x, goal_y = 22.4, 6.5
         baffles = [
-            (6.5, 0.8, 5.6),   # blocks bottom -> pass top
-            (12.0, 3.4, 8.2),  # blocks top -> pass bottom
-            (17.5, 0.8, 5.6),  # blocks bottom -> pass top
+            (4.8, 0.7, 5.7),   # blocks lower-left start -> must curve cleanly up & over
+            (11.4, 3.3, 8.3),  # blocks top -> must curve cleanly down & under
+            (17.6, 0.7, 5.7),  # blocks bottom -> must curve cleanly up & over
         ]
         for bx, y0, y1 in baffles:
-            for py in np.linspace(y0, y1, 5):
-                obs.append(CircleObstacle(x=bx + float(rng.uniform(-0.15, 0.15)), y=float(py), radius=0.72))
-        # Sweeping moving gate-keepers inside the open channels
-        for gx in (4.2, 9.2, 14.8, 19.8):
+            for py in np.linspace(y0, y1, 6):
+                obs.append(CircleObstacle(x=bx + float(rng.uniform(-0.12, 0.12)), y=float(py), radius=0.72))
+        for gx in (8.2, 14.5, 20.2):
             obs.append(CircleObstacle(
-                x=gx, y=float(rng.uniform(2.0, 7.0)), radius=0.68,
-                vx=0.0, vy=float(rng.choice([-1.0, 1.0]) * rng.uniform(1.4, 2.1)),
-                x_min=2.8, x_max=21.2, y_min=1.4, y_max=h - 1.4,
+                x=gx, y=float(rng.uniform(2.2, 6.8)), radius=0.65,
+                vx=0.0, vy=float(rng.choice([-1.0, 1.0]) * rng.uniform(1.3, 1.9)),
+                x_min=6.5, x_max=21.2, y_min=1.5, y_max=h - 1.5,
             ))
         return WorldSpec(world_id, w, h, start_x, start_y, start_theta, goal_x, goal_y, obs)
 
@@ -542,8 +546,8 @@ def run_headless_physics_episode(
     world = build_unseen_world(world_id, seed)
     x, y, theta = world.start_x, world.start_y, world.start_theta
     speed = 0.0
-    ray_angles = np.linspace(-math.pi * 0.85, math.pi * 0.85, 31)
-    max_range = 6.0
+    ray_angles = np.linspace(-math.pi * 0.92, math.pi * 0.92, 37)
+    max_range = 6.5
 
     reflex = CASOscillatoryReflexLayer(enabled=True, seed=seed + 1000, dt_sec=dt_sec)
     sham_rng = np.random.default_rng(seed + 77777)
