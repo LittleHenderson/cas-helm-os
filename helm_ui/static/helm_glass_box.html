@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>HELM OS · Live Glass-Box Showcase (Pelican on a Bike · Real Organs)</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060a14'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23fbbf24'/%3E%3C/svg%3E" />
-<link rel="stylesheet" href="/static/helm_glass_box.css?v=20261220b" />
-<link rel="stylesheet" href="/static/helm_ask_me.css?v=20261220b" />
+<link rel="stylesheet" href="/static/helm_glass_box.css?v=20261220c" />
+<link rel="stylesheet" href="/static/helm_ask_me.css?v=20261220c" />
 </head>
 <body>
 <div id="stageWrap">
@@ -25,6 +25,10 @@
         <button id="btnAppQuickFix" class="gb-btn sm good" type="button">⚡ HELM Surgical Fix</button>
         <button id="btnAppSaveFwsp" class="gb-btn sm" type="button">Save App → FWSP</button>
       </div>
+    </div>
+    <div id="appFixReceiptBar" class="universal-app-receipt glass-panel" hidden>
+      <div id="appFixBadges" class="badge-strip"></div>
+      <div id="appFixSummary" class="universal-app-receipt-text"></div>
     </div>
     <div class="universal-app-frame-host desktop" id="universalAppHost">
       <iframe id="universalAppFrame" sandbox="allow-scripts" referrerpolicy="no-referrer" title="HELM Sandboxed Live App Stage"></iframe>
@@ -663,7 +667,7 @@
   </div>
 </div>
 
-<script src="/static/helm_glass_box.js?v=20261220b" defer></script>
-<script src="/static/helm_ask_me.js?v=20261220b" defer></script>
+<script src="/static/helm_glass_box.js?v=20261220c" defer></script>
+<script src="/static/helm_ask_me.js?v=20261220c" defer></script>
 </body>
 </html>

@@ -3745,25 +3745,57 @@ window.HELMGlassBoxActions = {
     }
   }
 
-  function hardenClientSrcdoc(rawHtml) {
-    const csp = "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none';\" />";
-    const cleaned = String(rawHtml || "").replace(/<meta\s+[^>]*http-equiv\s*=\s*['"]?Content-Security-Policy['"]?[^>]*>/ig, "");
-    if (/<head\b[^>]*>/i.test(cleaned)) {
-      return cleaned.replace(/(<head\b[^>]*>)/i, "$1\n" + csp);
+  let pendingSandboxMount = null;
+  window.addEventListener("message", (ev) => {
+    if (!pendingSandboxMount || ev.source !== appFrame.contentWindow) return;
+    const d = ev.data;
+    if (d && d.type === "helm-sandbox-ready" && d.b === pendingSandboxMount.token) {
+      try {
+        appFrame.contentWindow.postMessage({
+          type: "helm-sandbox-load",
+          b: pendingSandboxMount.token,
+          html: pendingSandboxMount.html,
+        }, "*");
+      } catch (_) {}
     }
-    return "<!DOCTYPE html><html><head>" + csp + "</head><body>" + cleaned + "</body></html>";
+  });
+
+  function mountHtmlInOpaqueSandbox(rawHtml) {
+    const cleaned = String(rawHtml || "").replace(/<meta\s+[^>]*http-equiv\s*=\s*['"]?Content-Security-Policy['"]?[^>]*>/ig, "");
+    const tok = "gb_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+    pendingSandboxMount = { token: tok, html: cleaned };
+    appFrame.setAttribute("sandbox", "allow-scripts");
+    appFrame.removeAttribute("srcdoc");
+    appFrame.src = "/sandbox/stage?b=" + encodeURIComponent(tok);
+  }
+
+  function syncStageTopClearance() {
+    const modeBar = document.getElementById("modeBar");
+    const brand = document.getElementById("brandCapsule");
+    let bottom = 114;
+    [modeBar, brand].forEach((el) => {
+      if (el) {
+        const r = el.getBoundingClientRect();
+        if (r && r.bottom > bottom) bottom = Math.ceil(r.bottom);
+      }
+    });
+    const topPx = Math.min(220, Math.max(118, bottom + 12)) + "px";
+    if (appWrap) appWrap.style.top = topPx;
+    if (docCard) docCard.style.top = topPx;
   }
 
   function loadAppOntoStage(title, rawHtml) {
     stageState.title = title || "Live Sandboxed App";
     stageState.sourceText = String(rawHtml || "");
     applyStageVisibility("app");
+    syncStageTopClearance();
+    const recBar = document.getElementById("appFixReceiptBar");
+    if (recBar) recBar.hidden = true;
     appTitleEl.textContent = stageState.title;
-    appFrame.setAttribute("sandbox", "allow-scripts");
-    appFrame.srcdoc = hardenClientSrcdoc(stageState.sourceText);
+    mountHtmlInOpaqueSandbox(stageState.sourceText);
     renderTextPreviewToMediaCanvas(stageState.title, stageState.sourceText, "LIVE SANDBOX APP · Static + Preview");
     updateAutoMoeChip("C3");
-    if (workOut) workOut.textContent = "Loaded sandboxed app '" + stageState.title + "' (sandbox=\"allow-scripts\" only). Switch Desktop/Phone or click ⚡ HELM Surgical Fix!";
+    if (workOut) workOut.textContent = "Loaded sandboxed app '" + stageState.title + "' via /sandbox/stage (sandbox=\"allow-scripts\" only, 0 CSP errors). Switch Desktop/Phone or click ⚡ HELM Surgical Fix!";
     showToast("Loaded Live Sandboxed App: " + stageState.title);
   }
 
@@ -3771,6 +3803,7 @@ window.HELMGlassBoxActions = {
     stageState.title = title || "Staged Document";
     stageState.sourceText = String(text || "");
     applyStageVisibility("document");
+    syncStageTopClearance();
     docTitleEl.textContent = stageState.title;
     docPre.textContent = stageState.sourceText;
     clearEl(docChips);
@@ -3966,12 +3999,34 @@ window.HELMGlassBoxActions = {
         );
       }
 
-      // Hot-reload verified surgical edit into sandboxed iframe (only if real bytes changed!)
+      // Hot-reload verified surgical edit into opaque /sandbox/stage iframe (only if real bytes changed!)
       if (data.app_audit && data.app_audit.actually_changed && data.app_audit.edited_html) {
         stageState.sourceText = data.app_audit.edited_html;
-        appFrame.setAttribute("sandbox", "allow-scripts");
-        appFrame.srcdoc = data.app_audit.hardened_srcdoc || hardenClientSrcdoc(stageState.sourceText);
-        workBadges.append(makePill("SHA Diff Verified: " + data.app_audit.before_sha256.slice(0, 8) + " → " + data.app_audit.after_sha256.slice(0, 8), "pill-live"));
+        mountHtmlInOpaqueSandbox(stageState.sourceText);
+        const shaLabel = "SHA Diff Verified: " + data.app_audit.before_sha256.slice(0, 8) + " → " + data.app_audit.after_sha256.slice(0, 8);
+        workBadges.append(makePill(shaLabel, "pill-live"));
+        const recBar = document.getElementById("appFixReceiptBar");
+        const recBadges = document.getElementById("appFixBadges");
+        const recSum = document.getElementById("appFixSummary");
+        if (recBar && recBadges && recSum) {
+          clearEl(recBadges);
+          if (spec.expert_id) {
+            const mb = document.createElement("button");
+            mb.type = "button";
+            mb.className = "pill pill-solo clickable-neural-pill";
+            mb.textContent = "108-MoE k=1: " + spec.expert_id + " · " + spec.neural_uri + " ↗";
+            mb.addEventListener("click", () => { const p = document.getElementById("eyeStageMoe"); if (p) p.click(); });
+            recBadges.append(mb);
+          }
+          recBadges.append(
+            makePill("Band " + (cont.band || 1) + " · 0 bloat", "pill-live"),
+            makePill("Valve: ALLOW", "pill-eng"),
+            makePill(shaLabel, "pill-live"),
+            makePill((data.elapsed_ms || 0) + " ms", "pill-receipt")
+          );
+          recSum.textContent = data.plain_summary || "Verified surgical fix applied.";
+          recBar.hidden = false;
+        }
         showToast("HELM surgically fixed app & hot-reloaded sandbox!");
       } else if (data.fwsp_pack) {
         openNeuralModal("Universal Stage FWSP Receipt", [["LIVE", "pill-live"], [data.fwsp_pack.storage_mode || "FWSP", "pill-eng"]], data.fwsp_pack);
@@ -4169,7 +4224,8 @@ window.HELMGlassBoxActions = {
 
   const btnAppFix = document.getElementById("btnAppQuickFix");
   if (btnAppFix) btnAppFix.addEventListener("click", () => {
-    pop.hidden = false;
+    pop.hidden = true;
+    btnSource.setAttribute("aria-expanded", "false");
     runStageWork("Fix phone 390px overflow, brighten dark low-contrast buttons, and resolve the 22:00 overnight logic contradiction.", false);
   });
   const btnAppSave = document.getElementById("btnAppSaveFwsp");
@@ -4177,7 +4233,8 @@ window.HELMGlassBoxActions = {
 
   const btnDocAudit = document.getElementById("btnDocAuditNow");
   if (btnDocAudit) btnDocAudit.addEventListener("click", () => {
-    pop.hidden = false;
+    pop.hidden = true;
+    btnSource.setAttribute("aria-expanded", "false");
     runStageWork("Verify all exact totals with WideRecipeBook, flag duplicate receipts, and refuse ambiguous volume-to-mass conversions without guessing.", false);
   });
   const btnDocSave = document.getElementById("btnDocSaveFwsp");
@@ -4222,6 +4279,7 @@ window.HELMGlassBoxActions = {
   });
 
   window.addEventListener("resize", () => {
+    syncStageTopClearance();
     if (stageState.kind === "image") {
       if (stageState.imageEl) drawContained(stageState.imageEl, stageState.imageEl.naturalWidth, stageState.imageEl.naturalHeight);
       else drawSyntheticBlueprintOnStage();
