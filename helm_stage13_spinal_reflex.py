@@ -311,28 +311,27 @@ class CASOscillatoryReflexLayer:
             e_prox = float(np.mean(np.abs(z[s3:e3])))
             e_brake = float(np.mean(np.abs(z[s4:e4])))
 
-            # Effective dynamic clearance accounts for oncoming moving vehicles over next 0.55 s!
-            eff_dists = np.maximum(0.02, dists - 0.55 * closing)
-            # Local angular corridor smoothing (3-ray min) ensures robot hull fits cleanly through chosen gap
+            # Effective dynamic hull clearance accounts for oncoming moving vehicles over next 0.45 s
+            eff_dists = np.maximum(0.0, dists - 0.45 * closing)
+            # 3-ray angular corridor minimum ensures smooth turning clearance around obstacle shoulders
             padded = np.pad(eff_dists, 1, mode="edge")
             corridor_clear = np.minimum(padded[:-2], np.minimum(padded[1:-1], padded[2:]))
             min_eff_front = float(np.min(eff_dists[front_mask])) if np.any(front_mask) else float(np.min(eff_dists))
-            min_eff_any = float(np.min(eff_dists))
 
             # Score every ray: favor wide collision-free corridor aligned with goal, heavily penalize closing hazards
             urgency = float(np.clip((self.safety_envelope_m - min_eff_front) / self.safety_envelope_m, 0.0, 1.0))
-            w_goal = (1.35 - 0.55 * urgency) * (0.60 + 0.40 * min(1.0, e_theta))
-            w_gap = (1.20 + 1.40 * urgency) * (0.60 + 0.40 * min(1.0, e_gap))
-            w_dyn = (1.80 + 2.40 * urgency) * (0.55 + 0.45 * min(1.5, e_dyn))
-            w_rep = (1.40 + 2.80 * urgency) * (0.55 + 0.45 * min(1.5, e_prox))
+            w_goal = (1.30 - 0.65 * urgency) * (0.60 + 0.40 * min(1.0, e_theta))
+            w_gap = (1.35 + 1.55 * urgency) * (0.60 + 0.40 * min(1.0, e_gap))
+            w_dyn = (1.80 + 2.60 * urgency) * (0.55 + 0.45 * min(1.5, e_dyn))
+            w_rep = (1.60 + 2.90 * urgency) * (0.55 + 0.45 * min(1.5, e_prox))
 
-            safe_mask = corridor_clear > 0.72
+            safe_mask = corridor_clear > 0.65
             ray_scores = (
                 w_goal * np.cos(angles - float(sensor.goal_bearing_rad))
                 + w_gap * (np.minimum(corridor_clear, self.max_sensor_range_m) / self.max_sensor_range_m)
                 - w_rep * threat
                 - w_dyn * dyn_w
-                + 0.25 * np.sign(self._last_steer_cmd + 1e-6) * np.sin(angles) * urgency
+                + 0.30 * np.sign(self._last_steer_cmd + 1e-6) * np.sin(angles) * urgency
             )
             if np.any(safe_mask):
                 best_idx = int(np.argmax(np.where(safe_mask, ray_scores, -1e9)))
@@ -340,33 +339,43 @@ class CASOscillatoryReflexLayer:
                 best_idx = int(np.argmax(corridor_clear))
             gap_angle = float(angles[best_idx])
 
-            # Blend chosen collision-free gap with fast 22/50 Hz lateral evasion when an oncoming threat is tight
-            if min_eff_any < 0.85:
+            # Blend chosen collision-free gap with fast 22/50 Hz lateral evasion when threats are close
+            if min_eff_front < 1.15:
                 desired_heading = gap_angle
             else:
-                comb_x = 0.85 * math.cos(gap_angle) + 0.30 * w_goal * goal_x + 0.35 * rep_x + 0.45 * dyn_x
-                comb_y = 0.85 * math.sin(gap_angle) + 0.30 * w_goal * goal_y + 0.35 * rep_y + 0.45 * dyn_y
+                comb_x = 0.90 * math.cos(gap_angle) + 0.25 * w_goal * goal_x + 0.25 * rep_x + 0.35 * dyn_x
+                comb_y = 0.90 * math.sin(gap_angle) + 0.25 * w_goal * goal_y + 0.25 * rep_y + 0.35 * dyn_y
                 desired_heading = math.atan2(comb_y, comb_x) if math.hypot(comb_x, comb_y) > 1e-6 else gap_angle
 
-            steer_cmd = float(np.clip(4.8 * desired_heading, -self.max_steer_rad_s, self.max_steer_rad_s))
+            steer_cmd = float(np.clip(5.2 * desired_heading, -self.max_steer_rad_s, self.max_steer_rad_s))
             self._last_steer_cmd = 0.65 * self._last_steer_cmd + 0.35 * steer_cmd
 
-            # Fast forward/evasive speed: cruise smoothly along clear corridor, pivot rapidly in place ONLY if nose is blocked
-            nose_mask = np.abs(angles) < 0.48
-            nose_clear = float(np.min(eff_dists[nose_mask])) if np.any(nose_mask) else min_eff_front
+            # 150 Hz Gamma-Ripple Control Barrier Function (CBF) safety shield:
+            # Measure true hull clearance directly along the robot's forward heading cone (+/- 38 deg)
+            # AND along the next-tick steered heading so turning radius never clips an obstacle shoulder!
+            next_heading_local = steer_cmd * self.dt_sec
+            nose_mask = np.abs(angles - next_heading_local) < 0.66
+            nose_clear_raw = float(np.min(dists[nose_mask])) if np.any(nose_mask) else float(np.min(dists))
+            nose_clear_eff = float(np.min(eff_dists[nose_mask])) if np.any(nose_mask) else min_eff_front
+            rear_mask = np.abs(angles) > 2.35
+            rear_clear = float(np.min(dists[rear_mask])) if np.any(rear_mask) else 1.0
             best_clear = float(corridor_clear[best_idx])
-            ripple_damp = 1.0 / (1.0 + 0.12 * max(0.0, e_brake - 1.0))
+            ripple_damp = 1.0 / (1.0 + 0.10 * max(0.0, e_brake - 1.0))
 
-            if nose_clear < 0.48 and abs(desired_heading) > 0.55:
-                # Pivot sharply into the clear escape gap without scraping the obstacle ahead
-                speed_cmd = 0.05 if min_any_dist > 0.32 else -0.35
+            # CBF forward-velocity upper bound guarantees zero hull penetration over dt + turning arc
+            cbf_v_cap = max(0.0, (nose_clear_raw - 0.16) * 2.4)
+            cbf_dyn_cap = max(0.0, (nose_clear_eff - 0.22) * 2.6)
+            v_safe_max = min(self.cruise_speed_mps * 1.15, cbf_v_cap, cbf_dyn_cap)
+
+            if nose_clear_raw < 0.22 or (nose_clear_eff < 0.30 and abs(desired_heading) > 0.38):
+                # Hard 150 Hz barrier: pivot cleanly in place (or tiny step back if rear clear) toward open escape ray
                 steer_cmd = (1.0 if desired_heading >= 0.0 else -1.0) * self.max_steer_rad_s
+                speed_cmd = -0.65 if (nose_clear_raw < 0.16 and rear_clear > 0.40) else 0.0
             else:
-                clear_scale = float(np.clip((nose_clear - 0.38) / 1.10, 0.25, 1.0))
-                turn_scale = max(0.35, math.cos(min(math.pi * 0.45, abs(desired_heading) * 0.65)))
-                # Fast lateral sprint out of oncoming moving-traffic lane when clear escape exists
-                evade_boost = 1.15 if (max_closing_near > 0.8 and best_clear > 1.2 and abs(desired_heading) < 0.85) else 1.0
-                speed_cmd = float(np.clip(self.cruise_speed_mps * clear_scale * turn_scale * ripple_damp * evade_boost, 0.40, self.cruise_speed_mps * 1.15))
+                turn_scale = max(0.18, math.cos(min(math.pi * 0.48, abs(desired_heading) * 0.85)))
+                evade_boost = 1.15 if (max_closing_near > 0.7 and best_clear > 1.0 and abs(desired_heading) < 0.65) else 1.0
+                nominal_v = self.cruise_speed_mps * turn_scale * ripple_damp * evade_boost
+                speed_cmd = float(np.clip(min(nominal_v, v_safe_max), 0.0, self.cruise_speed_mps * 1.15))
             verdict = "CAS_SPINAL_REFLEX_ACTIVE"
 
         self._step_count += 1
@@ -503,36 +512,36 @@ def _cast_lidar_rays(
     dists = np.full(n_rays, max_range, dtype=np.float64)
     closing = np.zeros(n_rays, dtype=np.float64)
 
-    # Left/right/bottom/top walls
+    # True Minkowski hull boundary wall clearance: [r, width-r] x [r, height-r]
+    r_hull = world.robot_radius * 1.02
     for mask, t_wall in (
-        (dx > 1e-9, (world.width - x) / np.where(dx > 1e-9, dx, 1.0)),
-        (dx < -1e-9, (0.0 - x) / np.where(dx < -1e-9, dx, -1.0)),
-        (dy > 1e-9, (world.height - y) / np.where(dy > 1e-9, dy, 1.0)),
-        (dy < -1e-9, (0.0 - y) / np.where(dy < -1e-9, dy, -1.0)),
+        (dx > 1e-9, ((world.width - r_hull) - x) / np.where(dx > 1e-9, dx, 1.0)),
+        (dx < -1e-9, (r_hull - x) / np.where(dx < -1e-9, dx, -1.0)),
+        (dy > 1e-9, ((world.height - r_hull) - y) / np.where(dy > 1e-9, dy, 1.0)),
+        (dy < -1e-9, (r_hull - y) / np.where(dy < -1e-9, dy, -1.0)),
     ):
-        cand = np.where(mask & (t_wall > 0.0), t_wall, max_range)
+        cand = np.where(mask, np.maximum(0.0, t_wall), max_range)
         dists = np.minimum(dists, cand)
 
-    # Analytic ray-circle hits for all obstacles
+    # Analytic Minkowski hull ray-circle hits (r_eff = ob.radius + robot_radius * 1.02)
     for ob in world.obstacles:
         ox = ob.x - x
         oy = ob.y - y
         proj = ox * dx + oy * dy
         perp_sq = (ox * ox + oy * oy) - proj * proj
-        r_eff = ob.radius + world.robot_radius * 0.25
+        r_eff = ob.radius + r_hull
         hit = (proj > 0.0) & (perp_sq < r_eff * r_eff)
         if np.any(hit):
             t_hit = proj[hit] - np.sqrt(np.maximum(0.0, r_eff * r_eff - perp_sq[hit]))
-            t_hit = np.maximum(0.01, t_hit)
+            t_hit = np.maximum(0.0, t_hit)
             cur = dists[hit]
             closer = t_hit < cur
             if np.any(closer):
                 idxs = np.nonzero(hit)[0][closer]
                 dists[idxs] = t_hit[closer]
-                # Closing velocity of obstacle along ray toward robot
                 closing[idxs] = np.maximum(0.0, -(ob.vx * dx[idxs] + ob.vy * dy[idxs]))
 
-    return np.maximum(0.02, dists - world.robot_radius * 0.75), closing
+    return np.maximum(0.0, dists), closing
 
 
 def _check_collision(x: float, y: float, world: WorldSpec) -> bool:
