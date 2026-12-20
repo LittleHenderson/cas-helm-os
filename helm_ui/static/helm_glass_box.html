@@ -7,6 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060a14'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23fbbf24'/%3E%3C/svg%3E" />
 <link rel="stylesheet" href="/static/helm_glass_box.css?v=20261220c" />
 <link rel="stylesheet" href="/static/helm_ask_me.css?v=20261220c" />
+<link rel="stylesheet" href="/static/helm_platonic_showcase.css?v=20261220e" />
 </head>
 <body>
 <div id="stageWrap">
@@ -83,6 +84,7 @@
       <button id="btnFwspSave" class="gb-btn good" type="button">FWSP Pack/Recall</button>
       <button id="btnVeto" class="gb-btn warn" type="button">DRS Airbag</button>
       <button id="btnMobileControls" class="gb-btn mobile-only" type="button" aria-expanded="false">Controls ▴</button>
+      <button id="btnPlatonicMap" class="gb-btn platonic-cta" type="button" title="Open Platonic Concept Mileage Chart, Executable CAS Unpacker, and 7B-to-70B Scaling Law">Platonic Map · 90%+</button>
       <button id="btnWorkbench" class="gb-btn lab-cta" type="button" aria-expanded="false">Organ Workbench (9)</button>
     </nav>
 
@@ -312,6 +314,7 @@
     <button class="tab-btn" data-tab="cube" type="button" role="tab">7. CubeOsc</button>
     <button class="tab-btn" data-tab="cjt" type="button" role="tab">8. CJT &amp; Dial</button>
     <button class="tab-btn" data-tab="receipts" type="button" role="tab">9. Receipts Vault</button>
+    <button class="tab-btn" data-tab="platonic" type="button" role="tab">10. Platonic Map</button>
   </div>
 
   <div class="drawer-body">
@@ -652,6 +655,120 @@
         <div id="specialistsReceiptsWrap"></div>
       </div>
     </section>
+    <!-- TAB 10: STAGE 16C.1 + 16D PLATONIC MILEAGE-CHART, EXECUTABLE CAS UNPACKER & 7B->70B SCALING LAW -->
+    <section class="tab-pane" data-pane="platonic">
+      <div class="organ-card">
+        <div class="organ-card-head">
+          <span class="organ-card-title">Platonic Concept Mileage Chart &amp; Scaling Law</span>
+          <span class="pill pill-receipt">VERIFIED RECEIPT · Pinned AWS BF16</span>
+        </div>
+        <div class="badge-strip">
+          <span class="pill pill-eng" id="platReceiptMeta">CTT-v2.1 · 0 Edits · Full BF16</span>
+          <span class="pill pill-live">LIVE MATH PROOF (Browser CKA)</span>
+        </div>
+        <p class="organ-desc">Every AI brain builds its own internal dictionary, yet completely different families (Qwen, Mistral, Llama) from 7.25B to 70.6B draw nearly the exact same concept mileage chart — read by ONE frozen 24.26M translator with zero retraining and 24/24 0-bit Switch-Off.</p>
+
+        <div class="plat-subnav" role="tablist" aria-label="Platonic Showcase Panels">
+          <button id="platSubA" class="gb-btn active" type="button">A. Mileage Chart (0.000000 Drift)</button>
+          <button id="platSubB" class="gb-btn" type="button">B. Oven / Ship / Hospital CAS</button>
+          <button id="platSubC" class="gb-btn" type="button">C. 7B → 70B Scaling Law</button>
+        </div>
+
+        <!-- PANEL A -->
+        <div id="platPanelA">
+          <div class="plat-metaphor-box">
+            <strong>Everyday Metaphor (Road Atlas Mileage Table):</strong> Flip a map upside down, rotate it sideways, or switch miles to kilometers — every raw coordinate scrambles, yet the relative distances between every pair of cities stay <strong>100% identical (0.000000000000 drift)</strong>.
+          </div>
+
+          <div class="plat-controls-row">
+            <select id="platSelectLeft" class="plat-select" aria-label="Left AI Brain"></select>
+            <select id="platSelectRight" class="plat-select" aria-label="Right AI Brain"></select>
+            <button id="btnPlatViewSide" class="gb-btn sm active" type="button">Side-by-Side</button>
+            <button id="btnPlatViewOverlay" class="gb-btn sm" type="button">Overlay Split</button>
+          </div>
+
+          <div id="platHeatmapGrid" class="plat-heatmap-grid">
+            <div class="plat-map-card">
+              <div id="platMapTitleLeft" class="plat-map-title">Brain A</div>
+              <canvas id="platCanvasLeft" class="plat-map-canvas"></canvas>
+            </div>
+            <div class="plat-map-card" id="platMapCardRight">
+              <div id="platMapTitleRight" class="plat-map-title">Brain B</div>
+              <canvas id="platCanvasRight" class="plat-map-canvas"></canvas>
+            </div>
+          </div>
+
+          <div class="plat-invariance-bar">
+            <button id="btnPlatFlip" class="gb-btn sm" type="button">Flip Upside Down (-1×)</button>
+            <button id="btnPlatRotate" class="gb-btn sm" type="button">Rotate Map Randomly (Orthogonal Q)</button>
+            <button id="btnPlatScale" class="gb-btn sm" type="button">Miles ↔ Kilometers (1.609344×)</button>
+            <button id="btnPlatReset" class="gb-btn sm" type="button">Reset Axes</button>
+          </div>
+
+          <div class="plat-metrics-strip">
+            <div class="plat-metric-tile">
+              <div class="plat-metric-lbl">Pinned 400×400 Alignment (CKA)</div>
+              <div id="platCkaMeter" class="plat-metric-val">Loading...</div>
+            </div>
+            <div class="plat-metric-tile">
+              <div class="plat-metric-lbl">Live Transform Drift</div>
+              <div id="platDriftMeter" class="plat-metric-val">0.000000000000 drift</div>
+            </div>
+          </div>
+          <pre id="platCoordSample" class="plat-coord-box">Loading verified mileage-chart coordinates...</pre>
+        </div>
+
+        <!-- PANEL B -->
+        <div id="platPanelB" hidden>
+          <div class="plat-metaphor-box">
+            <strong>Everyday Metaphor (Same Plumbing, Different Job):</strong> An Oven, a Cargo Ship, and a Hospital all receive a load, process it inside a container, deliver a result, and use feedback to stay safe — yet CAS splits them cleanly by purpose (Material F6 vs. Life F3) and nested action cycle.
+          </div>
+
+          <div class="plat-invariance-bar">
+            <button class="gb-btn sm active" data-cas-obj="oven" type="button">Oven</button>
+            <button class="gb-btn sm" data-cas-obj="cargo_ship" type="button">Cargo Ship</button>
+            <button class="gb-btn sm" data-cas-obj="hospital" type="button">Hospital</button>
+          </div>
+
+          <p id="platCasPlain" class="organ-desc"></p>
+          <pre id="platCasFormula" class="plat-coord-box"></pre>
+          <div id="platCasObjMeta" class="organ-desc"></div>
+
+          <div class="plat-slider-wrap">
+            <div class="plat-slider-head">
+              <span class="pill pill-eng">Conceptual Fractal Zoom (L0 → L4) ↔ Unity Eye v4 (1× → 1024×)</span>
+            </div>
+            <input id="platFractalSlider" class="plat-range" type="range" min="0" max="4" step="1" value="4" aria-label="Conceptual Fractal Zoom Level 0 to 4" />
+            <div id="platZoomReadout" class="organ-desc"></div>
+            <canvas id="platSharpnessCanvas" class="plat-chart-canvas"></canvas>
+          </div>
+
+          <div class="plat-metaphor-box">
+            <strong>Clickable CAS PCBA Closed-Loop Diagram:</strong> Click any block below to inspect how this everyday object runs a self-correcting circuit.
+          </div>
+          <div id="platPcbaChain" class="plat-pcba-chain"></div>
+          <div id="platPcbaDetail" class="plat-coord-box"></div>
+        </div>
+
+        <!-- PANEL C -->
+        <div id="platPanelC" hidden>
+          <div class="plat-metaphor-box">
+            <strong>Everyday Metaphor (One Pocket Compass for Every Ship Size):</strong> Whether you step onto a 7-billion-weight harbor boat or a 70-billion-weight ocean liner, the exact same frozen 24.26M pocket translator (only 0.034% the size of 70B!) still reads the brain with zero retraining and zero edits.
+          </div>
+
+          <canvas id="platScalingCanvas" class="plat-chart-canvas"></canvas>
+          <div id="platScalingSummary" class="plat-coord-box"></div>
+
+          <table class="plat-ladder-table" aria-label="Verified BF16 Platonic Scaling Ladder">
+            <thead>
+              <tr><th>BF16 Brain</th><th>CTT Size</th><th>Bench B CKA</th><th>Zero-Seen 5H</th></tr>
+            </thead>
+            <tbody id="platScalingRows"></tbody>
+          </table>
+          <div id="platRung4Notice" class="plat-not-run-box"></div>
+        </div>
+      </div>
+    </section>
   </div>
 </aside>
 
@@ -669,5 +786,6 @@
 
 <script src="/static/helm_glass_box.js?v=20261220c" defer></script>
 <script src="/static/helm_ask_me.js?v=20261220c" defer></script>
+<script src="/static/helm_platonic_showcase.js?v=20261220e" defer></script>
 </body>
 </html>

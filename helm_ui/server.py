@@ -8196,6 +8196,17 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             },
         )
 
+
+    @app.get("/api/glass_box/platonic_showcase")
+    async def api_glass_box_platonic_showcase():
+        """Serve signed Stage 16C.1 + Stage 16D read-only Platonic Mileage-Chart & Scaling Law receipts."""
+        import json as _json
+        data_path = STATIC / "stage16_platonic_showcase_data.json"
+        if not data_path.is_file():
+            return JSONResponse({"ok": False, "error": "Platonic showcase receipt bundle unavailable."}, status_code=404)
+        payload = _json.loads(data_path.read_text(encoding="utf-8"))
+        return JSONResponse(payload, headers={"Cache-Control": "no-store"})
+
     @app.get("/api/glass_box/telemetry")
     async def api_glass_box_telemetry(request: Request):
         import asyncio

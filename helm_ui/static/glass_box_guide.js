@@ -587,3 +587,72 @@
   if ('ResizeObserver' in window) new ResizeObserver(paint).observe(canvas);
   else paint();
 })();
+
+// Stage 16E: Neural voice narration for the Platonic Concept Mileage Chart walkthrough card (Isabella, zero robot TTS)
+(() => {
+  const btn = document.getElementById('platonicGuideVoiceBtn');
+  if (!btn) return;
+  let activeAudio = null;
+  let activeUrl = null;
+  const scriptText =
+    'Imagine five mapmakers from different countries drawing road maps of the same cities. ' +
+    'Even if one flips the page upside down, tilts it sideways, or switches miles to kilometers, the mileage chart between every pair of cities stays identical to zero drift. ' +
+    'Our full-precision experiments show that completely different AI brains from seven billion up to seventy billion weights organize ideas on that exact same shared mileage chart, ' +
+    'so one tiny frozen pocket translator reads all of them cleanly without editing a single brain weight.';
+
+  function setPlayingUI(isPlaying) {
+    btn.classList.toggle('active', isPlaying);
+    btn.setAttribute('aria-pressed', String(isPlaying));
+    const u = btn.querySelector('use');
+    if (u) u.setAttribute('href', isPlaying ? '#vol-on' : '#vol-off');
+    const sp = btn.querySelector('span');
+    if (sp) sp.textContent = isPlaying ? 'Stop walkthrough voice (Isabella)' : 'Listen to plain-English walkthrough (Isabella)';
+  }
+
+  function stopAudio() {
+    if (activeAudio) {
+      try { activeAudio.pause(); } catch (_) {}
+      activeAudio = null;
+    }
+    if (activeUrl) {
+      try { URL.revokeObjectURL(activeUrl); } catch (_) {}
+      activeUrl = null;
+    }
+    setPlayingUI(false);
+  }
+
+  btn.addEventListener('click', async () => {
+    if (activeAudio) {
+      stopAudio();
+      return;
+    }
+    const sp = btn.querySelector('span');
+    if (sp) sp.textContent = 'Synthesizing Isabella neural voice...';
+    try {
+      const stRes = await fetch('/api/ask_me_about_me/status', { cache: 'no-store' });
+      const stData = stRes.ok ? await stRes.json() : {};
+      const tok = stData.visitor_token || '';
+      const spRes = await fetch('/api/ask_me_about_me/speak', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-HELM-Visitor-Token': tok },
+        body: JSON.stringify({ text: scriptText }),
+      });
+      if (!spRes.ok) throw new Error('speak failed');
+      const spData = await spRes.json();
+      const b64 = spData.audio_b64 || (Array.isArray(spData.audio_b64_chunks) ? spData.audio_b64_chunks[0] : '');
+      if (!b64) throw new Error('empty audio');
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: 'audio/wav' });
+      activeUrl = URL.createObjectURL(blob);
+      activeAudio = new Audio(activeUrl);
+      activeAudio.addEventListener('ended', stopAudio);
+      activeAudio.addEventListener('error', stopAudio);
+      setPlayingUI(true);
+      await activeAudio.play();
+    } catch (_) {
+      stopAudio();
+    }
+  });
+})();

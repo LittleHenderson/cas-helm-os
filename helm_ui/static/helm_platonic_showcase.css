@@ -1,0 +1,283 @@
+/* Stage 16E: Interactive Platonic Mileage-Chart, Executable CAS Unpacker & 7B->70B Scaling Law Showcase
+ * Strict Owner UI Spec:
+ *   - ZERO outline borders on pills, chips, or buttons (border: 0 !important; softly blended shadows)
+ *   - Uncluttered retractable tab inside #organDrawer + top dock launcher #btnPlatonicMap
+ *   - Responsive Desktop (1400px) & Phone (390px / 320px) with zero horizontal overflow
+ */
+
+.gb-btn.platonic-cta {
+  background: linear-gradient(135deg, rgba(16, 62, 86, 0.96), rgba(34, 30, 82, 0.96));
+  color: #e0f2fe;
+}
+.gb-btn.platonic-cta:hover,
+.gb-btn.platonic-cta.active {
+  background: linear-gradient(135deg, rgba(22, 86, 118, 0.98), rgba(48, 40, 112, 0.98));
+  color: #ffffff;
+}
+
+.plat-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.plat-subnav .gb-btn {
+  flex: 1 1 auto;
+  justify-content: center;
+  font-size: 11px;
+  padding: 6px 10px;
+}
+
+.plat-metaphor-box {
+  background: linear-gradient(135deg, rgba(15, 29, 52, 0.86), rgba(11, 20, 38, 0.90));
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 8px 0 10px;
+  font-size: 12px;
+  line-height: 1.48;
+  color: #dbeafe;
+  box-shadow: 0 8px 18px -6px rgba(4, 12, 30, 0.16);
+}
+
+.plat-metaphor-box strong {
+  color: #7dd3fc;
+}
+
+.plat-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+
+.plat-select {
+  appearance: none;
+  border: 0 !important;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(20, 32, 56, 0.95), rgba(14, 22, 40, 0.95));
+  color: #e2e8f0;
+  padding: 6px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: 0 6px 14px -4px rgba(4, 12, 30, 0.14);
+  cursor: pointer;
+  max-width: 100%;
+}
+
+.plat-heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 8px 0 10px;
+}
+
+.plat-heatmap-grid.overlay-mode {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.plat-map-card {
+  background: rgba(9, 15, 28, 0.88);
+  border: 0;
+  border-radius: 12px;
+  padding: 8px;
+  text-align: center;
+  box-shadow: 0 8px 18px -6px rgba(4, 12, 30, 0.18);
+  min-width: 0;
+}
+
+.plat-map-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+
+.plat-map-canvas {
+  width: 100%;
+  max-width: 240px;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  border-radius: 8px;
+  display: block;
+  margin: 0 auto;
+  image-rendering: pixelated;
+}
+
+.plat-heatmap-grid.overlay-mode .plat-map-canvas {
+  max-width: 310px;
+}
+
+.plat-invariance-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.plat-metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.plat-metric-tile {
+  background: rgba(11, 20, 38, 0.88);
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 10px;
+  box-shadow: 0 6px 14px -4px rgba(4, 12, 30, 0.14);
+  min-width: 0;
+}
+
+.plat-metric-lbl {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  margin-bottom: 2px;
+}
+
+.plat-metric-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: #6ee7b7;
+  overflow-wrap: anywhere;
+}
+
+.plat-coord-box {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  background: rgba(8, 14, 26, 0.90);
+  color: #bae6fd;
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-top: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  box-shadow: inset 0 2px 6px rgba(2, 6, 18, 0.25);
+}
+
+.plat-slider-wrap {
+  margin: 10px 0;
+  background: rgba(10, 18, 34, 0.84);
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 6px 14px -4px rgba(4, 12, 30, 0.14);
+}
+
+.plat-slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.plat-range {
+  width: 100%;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+
+.plat-chart-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+  background: rgba(7, 13, 25, 0.92);
+  box-shadow: 0 8px 18px -6px rgba(4, 12, 30, 0.18);
+  margin: 8px 0;
+}
+
+.plat-pcba-chain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 8px 0;
+}
+
+.plat-pcba-node {
+  border: 0 !important;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #e2e8f0;
+  background: linear-gradient(135deg, rgba(22, 36, 62, 0.95), rgba(14, 24, 44, 0.95));
+  box-shadow: 0 6px 14px -4px rgba(4, 12, 30, 0.16);
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.16s ease;
+}
+
+.plat-pcba-node:hover {
+  transform: translateY(-1px);
+  color: #ffffff;
+}
+
+.plat-pcba-node.active {
+  background: linear-gradient(135deg, rgba(14, 78, 108, 0.98), rgba(18, 56, 94, 0.98));
+  color: #ffffff;
+  box-shadow: 0 8px 18px -4px rgba(56, 189, 248, 0.28);
+}
+
+.plat-pcba-arrow {
+  color: #38bdf8;
+  font-size: 12px;
+  font-weight: 700;
+  user-select: none;
+}
+
+.plat-ladder-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  margin: 8px 0;
+}
+
+.plat-ladder-table th,
+.plat-ladder-table td {
+  padding: 6px 6px;
+  text-align: left;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.plat-ladder-table th {
+  color: #94a3b8;
+  font-weight: 600;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.plat-ladder-table td {
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.plat-not-run-box {
+  background: linear-gradient(135deg, rgba(30, 41, 62, 0.90), rgba(18, 26, 44, 0.92));
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #cbd5e1;
+  margin-top: 8px;
+  box-shadow: 0 6px 14px -4px rgba(4, 12, 30, 0.14);
+}
+
+@media (max-width: 520px) {
+  .plat-heatmap-grid,
+  .plat-metrics-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
