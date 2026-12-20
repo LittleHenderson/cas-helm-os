@@ -8398,6 +8398,88 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         except ValueError as exc:
             return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
 
+    @app.post("/api/glass_box/unity_eye_v4/dive", dependencies=[Depends(_require_sandbox_session)])
+    async def api_glass_box_unity_eye_v4_dive(request: Request):
+        import asyncio
+        import helm_glass_box_showcase as _GBS
+        body = await _json_object(request)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Expected JSON object."}, status_code=422)
+        f0 = str(body.get("frame_t0_png_b64") or body.get("png_t0") or "") or None
+        f1 = str(body.get("frame_t1_png_b64") or body.get("png_t1") or "") or None
+        depth = str(body.get("depth") or "d2").strip().lower()
+        raw_path = body.get("path_indices") if isinstance(body.get("path_indices"), list) else []
+        path_idx = []
+        for x in raw_path[:12]:
+            try:
+                iv = int(x)
+                if 1 <= iv <= 4:
+                    path_idx.append(iv)
+            except (TypeError, ValueError):
+                pass
+        auto_floor = bool(body.get("auto_dive_to_floor", False))
+        raw_xy = body.get("target_xy")
+        target_xy = None
+        if isinstance(raw_xy, (list, tuple)) and len(raw_xy) == 2:
+            try:
+                target_xy = (int(raw_xy[0]), int(raw_xy[1]))
+            except (TypeError, ValueError):
+                target_xy = None
+        try:
+            res = await asyncio.to_thread(
+                _GBS.inspect_unity_eye_v4_dive,
+                f0,
+                f1,
+                depth=depth,
+                path_indices=path_idx,
+                auto_dive_to_floor=auto_floor,
+                target_xy=target_xy,
+            )
+            return JSONResponse(res, headers={"Cache-Control": "no-store"})
+        except ValueError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
+
+    @app.post("/api/glass_box/stage14/defect_demo", dependencies=[Depends(_require_sandbox_session)])
+    async def api_glass_box_stage14_defect_demo(request: Request):
+        import asyncio
+        import helm_glass_box_showcase as _GBS
+        body = await _json_object(request)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Expected JSON object."}, status_code=422)
+        sc = str(body.get("scenario") or "d3_mobile_edge_clip").strip()[:64]
+        try:
+            res = await asyncio.to_thread(_GBS.run_stage14_defect_dispatch_demo, sc)
+            return JSONResponse(res, headers={"Cache-Control": "no-store"})
+        except ValueError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
+
+    @app.post("/api/glass_box/stage14/continuum_route", dependencies=[Depends(_require_sandbox_session)])
+    async def api_glass_box_stage14_continuum_route(request: Request):
+        import asyncio
+        import helm_glass_box_showcase as _GBS
+        body = await _json_object(request)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Expected JSON object."}, status_code=422)
+        try:
+            res = await asyncio.to_thread(_GBS.run_stage14_continuum_route, body)
+            return JSONResponse(res, headers={"Cache-Control": "no-store"})
+        except ValueError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
+
+    @app.post("/api/glass_box/stage13/opu_probe", dependencies=[Depends(_require_sandbox_session)])
+    async def api_glass_box_stage13_opu_probe(request: Request):
+        import asyncio
+        import helm_glass_box_showcase as _GBS
+        body = await _json_object(request)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Expected JSON object."}, status_code=422)
+        mode = str(body.get("mode") or "full_batch1").strip()[:48]
+        try:
+            res = await asyncio.to_thread(_GBS.run_stage13_opu_probe, mode)
+            return JSONResponse(res, headers={"Cache-Control": "no-store"})
+        except ValueError as exc:
+            return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
+
     @app.get("/api/ask_me_about_me/status")
     def api_ask_me_about_me_status():
         """Status of HELM's site-wide Ask Me About Me HELM-ized DeepSeek V3.2 Senior Council guide."""

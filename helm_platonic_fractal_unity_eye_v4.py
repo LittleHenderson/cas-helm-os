@@ -359,13 +359,19 @@ def _score_tile_for_anomaly(
     # Compute anomaly salience depending on active depth (higher = more interesting/anomalous to dive into!)
     d = str(depth or "d2").lower()
     defect_flags: List[str] = []
-    if lens["stage"] == 2 and (not wcag["wcag_aa_pass"]) and 0.05 < lac["lacunarity_float"] < 0.95 and (wcag["l_bright"] - wcag["l_dark"]) > 0.003:
+    if (
+        d in ("d1", "d2")
+        and lens["stage"] == 2
+        and (not wcag["wcag_aa_pass"])
+        and wcag["contrast_float"] >= 1.22
+        and (wcag["l_bright"] - wcag["l_dark"]) >= 0.005
+    ):
         defect_flags.append("LOW_CONTRAST_WCAG_AA")
     if edge["edge_clip_detected"]:
         defect_flags.append("D3_EDGE_CLIP_OR_OVERFLOW")
     if mot["has_t1"] and not mot["motion_alive"] and d == "d4":
         defect_flags.append("D4_STATIC_OR_FROZEN_REGION")
-    if lac["lacunarity_float"] >= 0.875 and w >= 56 and h >= 56:
+    if level == 0 and lac["lacunarity_float"] >= 0.875 and w >= 56 and h >= 56:
         defect_flags.append("D1_SPARSE_OR_BLANK_COLLAPSE")
 
     if d == "d3":
@@ -651,7 +657,8 @@ def _classify_primary_defect(depth: str, trail: Sequence[Dict[str, Any]], cur_ti
             "fractal_address": last["fractal_address"],
             "recommended_expert_hint": "E068",
         }
-    if depth == "d1" and ("D1_SPARSE_OR_BLANK_COLLAPSE" in all_flags or root["visual_lacunarity"]["lacunarity_float"] >= 0.875):
+    root_flags = set(str(f) for f in (root.get("defect_flags") or []))
+    if depth == "d1" and ("D1_SPARSE_OR_BLANK_COLLAPSE" in root_flags or root["visual_lacunarity"]["lacunarity_float"] >= 0.875):
         return {
             "defect_class": "d1_macro_layout_collapse",
             "severity": "HIGH",
@@ -659,19 +666,26 @@ def _classify_primary_defect(depth: str, trail: Sequence[Dict[str, Any]], cur_ti
             "fractal_address": last["fractal_address"],
             "recommended_expert_hint": "C3",
         }
-    # Check Stage-2 (Levels 5-7, 8..55px widget tiles!) WCAG AA contrast failure (NEVER false-alarm on 1x1 single pixel!)
-    stage2_low_c = [n for n in trail if n["lens"]["stage"] == 2 and (not n["wcag"]["wcag_aa_pass"]) and (n["wcag"]["l_bright"] - n["wcag"]["l_dark"]) > 0.003]
-    root_low_c = (not root["wcag"]["wcag_aa_pass"]) and (root["wcag"]["l_bright"] - root["wcag"]["l_dark"]) > 0.003
-    if "LOW_CONTRAST_WCAG_AA" in all_flags or (stage2_low_c and root_low_c):
-        cn = stage2_low_c[-1] if stage2_low_c else root
-        return {
-            "defect_class": "l5_7_low_wcag_contrast",
-            "severity": "MEDIUM",
-            "summary": f"WCAG AA contrast failure ({cn['wcag']['contrast_float']}:1 < 4.5:1) isolated at {cn['fractal_address']} via Stage-2 physics lens.",
-            "fractal_address": cn["fractal_address"],
-            "recommended_expert_hint": "E069",
-        }
-    if "D1_SPARSE_OR_BLANK_COLLAPSE" in all_flags:
+    # Check Stage-2 (Levels 5-7, 8..55px widget tiles!) WCAG AA contrast failure (NEVER false-alarm on 1x1 pixel or D3/D4 strips!)
+    if depth in ("d1", "d2"):
+        stage2_low_c = [
+            n for n in trail
+            if n["lens"]["stage"] == 2
+            and (not n["wcag"]["wcag_aa_pass"])
+            and n["wcag"]["contrast_float"] >= 1.22
+            and (n["wcag"]["l_bright"] - n["wcag"]["l_dark"]) >= 0.005
+        ]
+        root_low_c = (not root["wcag"]["wcag_aa_pass"]) and (root["wcag"]["l_bright"] - root["wcag"]["l_dark"]) >= 0.005
+        if "LOW_CONTRAST_WCAG_AA" in all_flags or root_low_c or stage2_low_c:
+            cn = stage2_low_c[-1] if stage2_low_c else root
+            return {
+                "defect_class": "l5_7_low_wcag_contrast",
+                "severity": "MEDIUM",
+                "summary": f"WCAG AA contrast failure ({cn['wcag']['contrast_float']}:1 < 4.5:1) isolated at {cn['fractal_address']} via Stage-2 physics lens.",
+                "fractal_address": cn["fractal_address"],
+                "recommended_expert_hint": "E069",
+            }
+    if "D1_SPARSE_OR_BLANK_COLLAPSE" in root_flags:
         return {
             "defect_class": "d1_macro_layout_collapse",
             "severity": "HIGH",
