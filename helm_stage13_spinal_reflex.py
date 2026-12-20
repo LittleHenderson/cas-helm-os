@@ -238,8 +238,8 @@ class CASOscillatoryReflexLayer:
         rep_x = float(-np.sum(threat * ray_cos))
         rep_y = float(-np.sum(threat * ray_sin))
 
-        # Dynamic closing threat vector (points perpendicular/away from approaching moving obstacles)
-        dyn_w = np.clip((self.safety_envelope_m * 1.35 - dists) / (self.safety_envelope_m * 1.35), 0.0, 1.0) * closing
+        # Dynamic closing threat vector (22 Hz beta-high: tangential + radial dodge away from fast oncoming traffic)
+        dyn_w = np.clip((self.safety_envelope_m * 1.65 - dists) / (self.safety_envelope_m * 1.65), 0.0, 1.0) * closing
         dyn_x = float(-np.sum(dyn_w * ray_cos))
         dyn_y = float(-np.sum(dyn_w * ray_sin))
 
@@ -250,20 +250,21 @@ class CASOscillatoryReflexLayer:
         # Assemble per-band open-equation drive current I_sensor (real + imag directional coupling)
         drive = np.empty(self.n_units, dtype=np.complex128)
         s0, e0, _ = self.band_slices["theta_5hz_corridor"]
-        drive[s0:e0] = (goal_x * self.cos_pref[s0:e0] + goal_y * self.sin_pref[s0:e0]) * 1.15
+        drive[s0:e0] = (goal_x * self.cos_pref[s0:e0] + goal_y * self.sin_pref[s0:e0]) * 1.25
 
         s1, e1, _ = self.band_slices["beta_low_15hz_gap"]
         c_norm = max(1e-6, math.hypot(clear_x, clear_y))
-        drive[s1:e1] = ((clear_x / c_norm) * self.cos_pref[s1:e1] + (clear_y / c_norm) * self.sin_pref[s1:e1]) * 1.45
+        drive[s1:e1] = ((clear_x / c_norm) * self.cos_pref[s1:e1] + (clear_y / c_norm) * self.sin_pref[s1:e1]) * 1.55
 
         s2, e2, _ = self.band_slices["beta_high_22hz_dynamic"]
-        drive[s2:e2] = (dyn_x * self.cos_pref[s2:e2] + dyn_y * self.sin_pref[s2:e2]) * 1.85
+        drive[s2:e2] = (dyn_x * self.cos_pref[s2:e2] + dyn_y * self.sin_pref[s2:e2]) * 2.20
 
         s3, e3, _ = self.band_slices["gamma_low_50hz_proximity"]
-        drive[s3:e3] = (rep_x * self.cos_pref[s3:e3] + rep_y * self.sin_pref[s3:e3]) * 2.60
+        drive[s3:e3] = (rep_x * self.cos_pref[s3:e3] + rep_y * self.sin_pref[s3:e3]) * 2.75
 
         s4, e4, _ = self.band_slices["gamma_ripple_150hz_braking"]
-        imminent = max(0.0, (self.critical_brake_m - min_front_dist) / self.critical_brake_m)
+        max_closing_near = float(np.max(closing[dists < 2.2])) if np.any(dists < 2.2) else 0.0
+        imminent = max(0.0, (self.critical_brake_m - min_front_dist) / self.critical_brake_m) + 0.35 * min(1.0, max_closing_near / 2.0)
         drive[s4:e4] = (rep_x * self.cos_pref[s4:e4] + rep_y * self.sin_pref[s4:e4]) * (1.2 + 3.8 * imminent) + 1j * (2.5 * imminent)
 
         # 3. Sub-stepped explicit Stuart-Landau integration (4 sub-steps => stable even at 150 Hz!)
@@ -303,59 +304,69 @@ class CASOscillatoryReflexLayer:
             speed_cmd = float(np.clip(self.cruise_speed_mps * (0.85 + 0.15 * math.cos(desired_heading)), 1.60, self.cruise_speed_mps))
             verdict = "SHADOW_SHAM_ACTUATION"
         else:
-            # Causal population-vector readout combining multi-band directional coherence
-            # Real part of z aligned with unit preferred angle recovers directional consensus
-            # while band magnitude weights urgency across 5 -> 15 -> 22 -> 50 -> 150 Hz.
+            # Causal multi-band clearance + dynamic velocity-obstacle horizon (0.45 s lookahead)
             e_theta = float(np.mean(np.abs(z[s0:e0])))
             e_gap = float(np.mean(np.abs(z[s1:e1])))
             e_dyn = float(np.mean(np.abs(z[s2:e2])))
             e_prox = float(np.mean(np.abs(z[s3:e3])))
             e_brake = float(np.mean(np.abs(z[s4:e4])))
 
-            # Urgent proximity shifts authority automatically from 5 Hz goal -> 15/22/50/150 Hz evasion
-            urgency = float(np.clip((self.safety_envelope_m - min_front_dist) / self.safety_envelope_m, 0.0, 1.0))
-            w_goal = (1.0 - 0.88 * (urgency ** 1.3)) * (0.55 + 0.45 * min(1.0, e_theta))
-            w_gap = (0.85 + 1.15 * urgency) * (0.55 + 0.45 * min(1.0, e_gap))
-            w_dyn = (1.25 + 1.65 * urgency) * (0.50 + 0.50 * min(1.5, e_dyn))
-            w_rep = (1.90 + 4.20 * (urgency ** 1.2)) * (0.55 + 0.45 * min(1.5, e_prox))
+            # Effective dynamic clearance accounts for oncoming moving vehicles over next 0.55 s!
+            eff_dists = np.maximum(0.02, dists - 0.55 * closing)
+            # Local angular corridor smoothing (3-ray min) ensures robot hull fits cleanly through chosen gap
+            padded = np.pad(eff_dists, 1, mode="edge")
+            corridor_clear = np.minimum(padded[:-2], np.minimum(padded[1:-1], padded[2:]))
+            min_eff_front = float(np.min(eff_dists[front_mask])) if np.any(front_mask) else float(np.min(eff_dists))
+            min_eff_any = float(np.min(eff_dists))
 
-            # Clear-gap ray selection (select widest collision-free corridor ray blended with goal)
-            safe_mask = dists > max(0.75, min_front_dist * 0.85)
+            # Score every ray: favor wide collision-free corridor aligned with goal, heavily penalize closing hazards
+            urgency = float(np.clip((self.safety_envelope_m - min_eff_front) / self.safety_envelope_m, 0.0, 1.0))
+            w_goal = (1.35 - 0.55 * urgency) * (0.60 + 0.40 * min(1.0, e_theta))
+            w_gap = (1.20 + 1.40 * urgency) * (0.60 + 0.40 * min(1.0, e_gap))
+            w_dyn = (1.80 + 2.40 * urgency) * (0.55 + 0.45 * min(1.5, e_dyn))
+            w_rep = (1.40 + 2.80 * urgency) * (0.55 + 0.45 * min(1.5, e_prox))
+
+            safe_mask = corridor_clear > 0.72
             ray_scores = (
                 w_goal * np.cos(angles - float(sensor.goal_bearing_rad))
-                + w_gap * (np.minimum(dists, self.max_sensor_range_m) / self.max_sensor_range_m)
+                + w_gap * (np.minimum(corridor_clear, self.max_sensor_range_m) / self.max_sensor_range_m)
                 - w_rep * threat
                 - w_dyn * dyn_w
+                + 0.25 * np.sign(self._last_steer_cmd + 1e-6) * np.sin(angles) * urgency
             )
             if np.any(safe_mask):
                 best_idx = int(np.argmax(np.where(safe_mask, ray_scores, -1e9)))
             else:
-                best_idx = int(np.argmax(dists))
+                best_idx = int(np.argmax(corridor_clear))
             gap_angle = float(angles[best_idx])
 
-            # Combine oscillator field repulsion vector with gap heading
-            comb_x = w_goal * goal_x + w_gap * math.cos(gap_angle) + w_rep * rep_x + w_dyn * dyn_x
-            comb_y = w_goal * goal_y + w_gap * math.sin(gap_angle) + w_rep * rep_y + w_dyn * dyn_y
-            desired_heading = math.atan2(comb_y, comb_x) if math.hypot(comb_x, comb_y) > 1e-6 else gap_angle
-
-            # Symmetrical head-on tie-break using persistent turn-sign hysteresis (no oscillation stall)
-            if abs(desired_heading) > 2.65 and min_front_dist < self.critical_brake_m:
-                turn_sign = 1.0 if self._last_steer_cmd >= 0.0 else -1.0
-                desired_heading = turn_sign * 1.75
-
-            steer_cmd = float(np.clip(3.2 * desired_heading, -self.max_steer_rad_s, self.max_steer_rad_s))
-            self._last_steer_cmd = 0.7 * self._last_steer_cmd + 0.3 * steer_cmd
-
-            # 150 Hz gamma-ripple emergency braking & curvature slowdown
-            brake_factor = float(np.clip((min_front_dist - 0.58) / max(0.30, self.critical_brake_m - 0.58), 0.0, 1.0))
-            turn_factor = max(0.20, math.cos(min(math.pi * 0.48, abs(desired_heading) * 0.78)))
-            ripple_damp = 1.0 / (1.0 + 0.18 * max(0.0, e_brake - 0.9))
-            if min_front_dist < 0.72 or min_any_dist < 0.42:
-                # Active reverse-pivot micro-reflex if an obstacle closes onto the safety hull
-                speed_cmd = -0.45
-                steer_cmd = (1.0 if (gap_angle >= 0.0) else -1.0) * self.max_steer_rad_s
+            # Blend chosen collision-free gap with fast 22/50 Hz lateral evasion when an oncoming threat is tight
+            if min_eff_any < 0.85:
+                desired_heading = gap_angle
             else:
-                speed_cmd = float(np.clip(self.cruise_speed_mps * brake_factor * turn_factor * ripple_damp, 0.22, self.cruise_speed_mps))
+                comb_x = 0.85 * math.cos(gap_angle) + 0.30 * w_goal * goal_x + 0.35 * rep_x + 0.45 * dyn_x
+                comb_y = 0.85 * math.sin(gap_angle) + 0.30 * w_goal * goal_y + 0.35 * rep_y + 0.45 * dyn_y
+                desired_heading = math.atan2(comb_y, comb_x) if math.hypot(comb_x, comb_y) > 1e-6 else gap_angle
+
+            steer_cmd = float(np.clip(4.8 * desired_heading, -self.max_steer_rad_s, self.max_steer_rad_s))
+            self._last_steer_cmd = 0.65 * self._last_steer_cmd + 0.35 * steer_cmd
+
+            # Fast forward/evasive speed: cruise smoothly along clear corridor, pivot rapidly in place ONLY if nose is blocked
+            nose_mask = np.abs(angles) < 0.48
+            nose_clear = float(np.min(eff_dists[nose_mask])) if np.any(nose_mask) else min_eff_front
+            best_clear = float(corridor_clear[best_idx])
+            ripple_damp = 1.0 / (1.0 + 0.12 * max(0.0, e_brake - 1.0))
+
+            if nose_clear < 0.48 and abs(desired_heading) > 0.55:
+                # Pivot sharply into the clear escape gap without scraping the obstacle ahead
+                speed_cmd = 0.05 if min_any_dist > 0.32 else -0.35
+                steer_cmd = (1.0 if desired_heading >= 0.0 else -1.0) * self.max_steer_rad_s
+            else:
+                clear_scale = float(np.clip((nose_clear - 0.38) / 1.10, 0.25, 1.0))
+                turn_scale = max(0.35, math.cos(min(math.pi * 0.45, abs(desired_heading) * 0.65)))
+                # Fast lateral sprint out of oncoming moving-traffic lane when clear escape exists
+                evade_boost = 1.15 if (max_closing_near > 0.8 and best_clear > 1.2 and abs(desired_heading) < 0.85) else 1.0
+                speed_cmd = float(np.clip(self.cruise_speed_mps * clear_scale * turn_scale * ripple_damp * evade_boost, 0.40, self.cruise_speed_mps * 1.15))
             verdict = "CAS_SPINAL_REFLEX_ACTIVE"
 
         self._step_count += 1
