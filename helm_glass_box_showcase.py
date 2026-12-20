@@ -1345,7 +1345,9 @@ def collect_glass_box_telemetry(
             "feed_status": "LIVE",
             "schema": S13.STAGE13_SCHEMA,
             "do_not_break_fwsp_static_lossless": True,
+            "upgrade5_spinal_reflex_default_off": _get_stage13_batch3_snapshot(),
         },
+        "universal_stage_samples": _get_universal_stage_samples(),
         "verified_receipts": VERIFIED_AWS_RECEIPTS,
     }
 
@@ -1851,6 +1853,16 @@ def get_glass_box_lifecycle_store() -> GlassBoxFWSPLiveSessionStore:
 _NEURAL_FILING_CABINET_CACHE: Optional[Dict[str, Any]] = None
 
 
+def _get_universal_stage_samples() -> List[Dict[str, Any]]:
+    import helm_glass_box_stage_work as _S15
+    return _S15.get_universal_stage_samples()
+
+
+def _get_stage13_batch3_snapshot() -> Dict[str, Any]:
+    import helm_stage13_spinal_reflex as _S13SR
+    return _S13SR.run_live_spinal_reflex_status_snapshot()
+
+
 def get_neural_filing_cabinet_coords() -> Dict[str, Any]:
     """Return verified zero-leak neural filing-cabinet coordinates (108-MoE NPZ offsets + Unity Eye Q_d1..Q_d4 offsets)."""
     global _NEURAL_FILING_CABINET_CACHE
@@ -2019,4 +2031,5 @@ def run_stage13_opu_probe(mode: str = "full_batch1") -> Dict[str, Any]:
                 {"id": "elm_branch", "support_score": 0.91, "contradicts": []},
             ]),
         },
+        "upgrade5_spinal_reflex": _get_stage13_batch3_snapshot(),
     }

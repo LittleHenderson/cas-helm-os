@@ -619,9 +619,23 @@ def _validate_actions(raw_actions: Any) -> List[Dict[str, Any]]:
             w = str(item.get("world") or "B").strip().upper()
             if w in ALLOWED_WORLDS:
                 clean.append({"type": "glassbox_fractal_world", "world": w})
+        elif atype == "glassbox_stage_source":
+            src = str(item.get("source") or "pelican").strip().lower()
+            if src in {"pelican", "image", "video", "app", "document"}:
+                clean.append({"type": "glassbox_stage_source", "source": src})
+        elif atype == "glassbox_load_sample":
+            sid = str(item.get("sample_id") or "").strip()
+            if sid in {"sample_blueprint", "sample_motion_video", "sample_buggy_app", "sample_receipt_csv"}:
+                clean.append({"type": "glassbox_load_sample", "sample_id": sid})
+        elif atype == "glassbox_app_viewport":
+            vp = str(item.get("viewport") or "desktop").strip().lower()
+            if vp in {"desktop", "phone"}:
+                clean.append({"type": "glassbox_app_viewport", "viewport": vp})
+        elif atype == "glassbox_pack_active_stage":
+            clean.append({"type": "glassbox_pack_active_stage"})
         elif atype == "guide_jump_step":
             st = item.get("step")
-            if isinstance(st, int) and 1 <= st <= 12:
+            if isinstance(st, int) and 1 <= st <= 16:
                 clean.append({"type": "guide_jump_step", "step": st})
         elif atype == "guide_play_tour":
             clean.append({"type": "guide_play_tour", "voice": bool(item.get("voice", False))})
@@ -886,6 +900,14 @@ def handle_ask_me_about_me(
     ctx_lines = [
         f"[Current page: {page_clean} | Viewport overflow: {organ_eye['overflow_px']}px | Active specialist (1/108): {organ_moe['expert_id']} ({organ_moe['expert_name']}) | 4-World Fractal: World {organ_fractal['world']} (Lacunarity {organ_fractal['lacunarity']}) | CubeOsc shared parts: {organ_cube['shared_parts_recalled']} | DRS 7-Locks: {organ_drs['verdict']}]"
     ]
+    if isinstance(page_state, Mapping) and page_state.get("stageKind"):
+        st_kind = str(page_state.get("stageKind") or "pelican")[:32]
+        st_title = str(page_state.get("stageTitle") or "")[:120]
+        st_dims = str(page_state.get("stageDimensions") or "")[:40]
+        st_addr = str(page_state.get("unityEyeAddress") or "")[:64]
+        st_moe = str(page_state.get("activeMoeExpert") or "")[:32]
+        st_ex = str(page_state.get("stageExcerpt") or "")[:320]
+        ctx_lines.append(f"[Active Universal Glass-Box Stage: kind={st_kind} | title={st_title} | dims={st_dims} | eye_addr={st_addr} | moe={st_moe} | excerpt={st_ex}]")
     if organ_wide.get("triggered"):
         ctx_lines.append(f"[HELM WideRecipeBook verified receipt: {json.dumps(organ_wide)} — honor this exact math/refusal strictly!]")
     ctx_lines.append(f"Visitor asks: {q_clean}")

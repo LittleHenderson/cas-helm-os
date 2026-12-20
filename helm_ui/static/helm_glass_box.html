@@ -5,13 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>HELM OS · Live Glass-Box Showcase (Pelican on a Bike · Real Organs)</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060a14'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23fbbf24'/%3E%3C/svg%3E" />
-<link rel="stylesheet" href="/static/helm_glass_box.css?v=20261220a" />
-<link rel="stylesheet" href="/static/helm_ask_me.css?v=20261220a" />
+<link rel="stylesheet" href="/static/helm_glass_box.css?v=20261220b" />
+<link rel="stylesheet" href="/static/helm_ask_me.css?v=20261220b" />
 </head>
 <body>
 <div id="stageWrap">
   <canvas id="glCanvas" class="stage-canvas"></canvas>
   <canvas id="rigCanvas" class="stage-canvas"></canvas>
+  <canvas id="mediaStageCanvas" class="stage-canvas universal-stage-canvas" hidden></canvas>
+  <video id="stageVideoEl" class="sr-only-video" playsinline muted loop crossorigin="anonymous" preload="metadata"></video>
+
+  <div id="universalAppWrap" class="universal-app-wrap" hidden>
+    <div class="universal-app-bar glass-panel">
+      <span class="pill pill-live" id="appCaptureBadge">LIVE SANDBOX APP · Static + Preview</span>
+      <span class="universal-app-title" id="appStageTitle">Interactive App</span>
+      <div class="universal-app-btns">
+        <button id="btnAppDesktop" class="gb-btn sm active" type="button">Desktop 1400×880</button>
+        <button id="btnAppPhone" class="gb-btn sm" type="button">Phone 390×844</button>
+        <button id="btnAppQuickFix" class="gb-btn sm good" type="button">⚡ HELM Surgical Fix</button>
+        <button id="btnAppSaveFwsp" class="gb-btn sm" type="button">Save App → FWSP</button>
+      </div>
+    </div>
+    <div class="universal-app-frame-host desktop" id="universalAppHost">
+      <iframe id="universalAppFrame" sandbox="allow-scripts" referrerpolicy="no-referrer" title="HELM Sandboxed Live App Stage"></iframe>
+    </div>
+  </div>
+
+  <div id="docStageCard" class="universal-doc-card glass-panel" hidden>
+    <div class="universal-doc-head">
+      <span class="pill pill-live" id="docStageBadge">DOCUMENT · EXACT MATH</span>
+      <span class="universal-app-title" id="docStageTitle">Document</span>
+      <div class="universal-app-btns">
+        <button id="btnDocAuditNow" class="gb-btn sm good" type="button">Run WideRecipe + CubeOsc</button>
+        <button id="btnDocSaveFwsp" class="gb-btn sm" type="button">Pack → FWSP</button>
+      </div>
+    </div>
+    <div id="docAuditChips" class="badge-strip"></div>
+    <pre id="docStagePre" class="universal-doc-pre"></pre>
+  </div>
+
+  <div id="stageDropOverlay" class="stage-drop-overlay" hidden>
+    <div class="stage-drop-card">Drop any Picture, Video, Live App (.html), or Document onto the Glass-Box Stage</div>
+  </div>
+
   <canvas id="hudCanvas" class="stage-canvas"></canvas>
 
   <header class="hud-top">
@@ -35,6 +71,7 @@
     <nav class="glass-panel mode-bar" id="modeBar" aria-label="Glass-Box Controls">
       <a class="gb-link-btn" href="/os" title="Return to HELM OS">← /os</a>
       <a class="gb-link-btn" href="/glass-box/guide" title="Watch the animated plain-English companion guide">? Guide</a>
+      <button id="btnStageSource" class="gb-btn stage-source-pill" type="button" aria-expanded="false" aria-haspopup="true" title="Switch Glass-Box Stage: Pelican, Picture, Video, Live App, Document, or Vault">Stage: Pelican ▾</button>
       <button id="btnShowcase" class="gb-btn active" type="button">Artist · Sunset</button>
       <button id="btnXray" class="gb-btn" type="button">Mechanic · X-Ray</button>
       <button id="btnEye" class="gb-btn" type="button">Unity Eye v4</button>
@@ -44,6 +81,61 @@
       <button id="btnMobileControls" class="gb-btn mobile-only" type="button" aria-expanded="false">Controls ▴</button>
       <button id="btnWorkbench" class="gb-btn lab-cta" type="button" aria-expanded="false">Organ Workbench (9)</button>
     </nav>
+
+    <div class="glass-panel stage-source-popover" id="stageSourcePopover" hidden role="region" aria-label="Universal Glass-Box Stage Switcher">
+      <div class="stage-pop-head">
+        <span class="eye-depth-label">UNIVERSAL GLASS-BOX STAGE · ALL 9+ HELM ORGANS</span>
+        <div class="stage-pop-tabs">
+          <button id="btnPopTabModes" class="gb-btn sm active" type="button">5 Stage Modes</button>
+          <button id="btnPopTabVault" class="gb-btn sm" type="button">From Vault / Shelf</button>
+          <button id="btnCloseStagePop" class="gb-btn sm" type="button" aria-label="Close Stage Switcher">×</button>
+        </div>
+      </div>
+
+      <div id="stageModesPane">
+        <div class="stage-mode-grid" id="stageModeChips">
+          <button class="gb-btn sm active" data-stage-mode="pelican" type="button">Pelican Preset</button>
+          <button class="gb-btn sm" data-stage-mode="image" type="button">Picture / Blueprint</button>
+          <button class="gb-btn sm" data-stage-mode="video" type="button">Movie / Video (1080p/4K/8K)</button>
+          <button class="gb-btn sm" data-stage-mode="app" type="button">Live Interactive App</button>
+          <button class="gb-btn sm" data-stage-mode="document" type="button">Document / Receipt / Code</button>
+        </div>
+
+        <div class="stage-upload-bar">
+          <input id="stageFileInput" type="file" hidden accept="image/*,video/*,.html,.htm,.txt,.md,.csv,.json,.py,.js" />
+          <button id="btnStageUpload" class="gb-btn sm good" type="button">Upload File / Drop on Stage</button>
+          <button id="btnSampleBlueprint" class="gb-btn sm" type="button">Sample: Blueprint PNG</button>
+          <button id="btnSampleVideo" class="gb-btn sm" type="button">Sample: Real H.264 MP4</button>
+          <button id="btnSampleApp" class="gb-btn sm" type="button">Sample: Night Tram App</button>
+          <button id="btnSampleDoc" class="gb-btn sm" type="button">Sample: Receipt CSV</button>
+        </div>
+
+        <div id="stagePasteWrap" class="stage-paste-wrap" hidden>
+          <textarea id="stagePasteInput" class="stage-paste-input" rows="3" placeholder="Paste self-contained HTML app or CSV / receipt / document text..."></textarea>
+          <div class="stage-paste-actions">
+            <button id="btnLoadPastedStage" class="gb-btn sm good" type="button">Load Pasted onto Stage</button>
+            <span class="pill pill-eng" id="stagePasteHint">Sandboxed &amp; Meta-Valve Gated</span>
+          </div>
+        </div>
+
+        <div class="stage-work-box">
+          <div class="stage-work-row">
+            <input id="stageWorkInput" class="stage-work-input" type="text" placeholder="Ask HELM to inspect, audit exact totals, or surgically fix what is on stage..." />
+            <button id="btnStageWorkRun" class="gb-btn sm good" type="button">Run HELM Organs</button>
+          </div>
+          <div id="stageWorkBadges" class="badge-strip"></div>
+          <div id="stageWorkOutput" class="stage-work-output">Loaded: Pelican Preset (default). Pick any Picture, Movie, Live App, Document, or drop a file anywhere on screen.</div>
+        </div>
+      </div>
+
+      <div id="stageVaultPane" hidden>
+        <div class="stage-vault-head">
+          <span class="pill pill-eng" id="stageVaultStatus">Loading Vault &amp; Shelf...</span>
+          <button id="btnRefreshStageVault" class="gb-btn sm" type="button">Refresh</button>
+        </div>
+        <div id="stageVaultList" class="stage-vault-list"></div>
+      </div>
+    </div>
 
     <div class="glass-panel eye-depth-dock" id="eyeDepthDock" hidden aria-label="Unity Eye v4 Recursive 4 to 4 to 4 Microscope Controls">
       <div class="eye-depth-row">
@@ -115,6 +207,14 @@
 
   <footer class="hud-bottom" id="hudBottom">
     <div class="hud-tray" id="hudTray" aria-hidden="true">
+    <div class="glass-panel stage-video-bar" id="stageVideoBar" hidden>
+      <button id="btnStageVidPlay" class="gb-btn sm good" type="button">⏸ Pause</button>
+      <input id="rngStageVidSeek" class="stage-vid-seek" type="range" min="0" max="100" step="0.2" value="0" aria-label="Video timeline scrub" />
+      <span class="pill pill-eng" id="lblStageVidTime">0:00 / 0:00</span>
+      <button id="btnStageVidMute" class="gb-btn sm" type="button">🔇 Muted</button>
+      <span class="pill pill-live" id="lblStageVidMotion">D4 Motion · LIVE</span>
+    </div>
+
     <div class="glass-panel control-deck">
       <div class="ctrl">
         <label for="rngSpeed">Pedal Speed <span id="lblSpeed">1.15×</span></label>
@@ -563,7 +663,7 @@
   </div>
 </div>
 
-<script src="/static/helm_glass_box.js" defer></script>
-<script src="/static/helm_ask_me.js?v=20261220a" defer></script>
+<script src="/static/helm_glass_box.js?v=20261220b" defer></script>
+<script src="/static/helm_ask_me.js?v=20261220b" defer></script>
 </body>
 </html>

@@ -1303,7 +1303,7 @@ def create_app(
         _req_pth = request.url.path or ""
         if _req_pth in ("/api/fwsp_os/vault/action", "/api/fwsp_os/vault/multipart/chunk") and (_is_owner_request(request) or _unfettered_access_enabled()):
             max_b = 6_291_456
-        elif _req_pth in ("/api/glass_box/unity_eye_inspect", "/api/glass_box/unity_eye_v4/dive"):
+        elif _req_pth in ("/api/glass_box/unity_eye_inspect", "/api/glass_box/unity_eye_v4/dive", "/api/glass_box/stage/work", "/api/glass_box/fwsp_roundtrip"):
             max_b = 524_288
         else:
             max_b = 131_072
@@ -8227,11 +8227,25 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             return JSONResponse({"ok": False, "error": "Expected JSON object."}, status_code=422)
         codec = str(body.get("codec_mode") or "gf256_mds")
         heal = bool(body.get("test_erasure_heal", True))
+        stage_asset = body.get("stage_asset") if isinstance(body.get("stage_asset"), dict) else None
         st_obj = body.get("state") if isinstance(body.get("state"), dict) else {"demo": "pelican_glass_box"}
         try:
-            res = await asyncio.to_thread(
-                _GBS.run_fwsp_showcase_roundtrip, st_obj, codec_mode=codec, test_erasure_heal=heal
-            )
+            if stage_asset is not None:
+                import helm_glass_box_stage_work as _S15
+                res = await asyncio.to_thread(
+                    _S15.pack_universal_stage_asset_fwsp,
+                    stage_kind=str(stage_asset.get("stage_kind") or "document"),
+                    title=str(stage_asset.get("title") or "Staged Asset"),
+                    codec_mode=codec,
+                    raw_text=str(stage_asset.get("raw_text") or "") if stage_asset.get("raw_text") is not None else None,
+                    data_b64=str(stage_asset.get("data_b64") or "") if stage_asset.get("data_b64") is not None else None,
+                    declared_size_bytes=int(stage_asset.get("size_bytes") or 0),
+                    test_erasure_heal=heal,
+                )
+            else:
+                res = await asyncio.to_thread(
+                    _GBS.run_fwsp_showcase_roundtrip, st_obj, codec_mode=codec, test_erasure_heal=heal
+                )
             return JSONResponse(res, headers={"Cache-Control": "no-store"})
         except ValueError as exc:
             return JSONResponse({"ok": False, "error": str(exc)}, status_code=422)
@@ -8489,6 +8503,18 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         """Status of HELM's site-wide Ask Me About Me HELM-ized DeepSeek V3.2 Senior Council guide."""
         import helm_ask_me_concierge as _AMC
         return JSONResponse(_AMC.get_ask_me_status(), headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/glass_box/stage/work", dependencies=[Depends(_require_concierge_session_auth)])
+    async def api_glass_box_stage_work(request: Request, caller_kind: str = Depends(_require_concierge_session_auth)):
+        """Fail-closed Stage 15 Universal Live Glass-Box organ worker (requires owner or signed HMAC visitor token)."""
+        import asyncio
+        import helm_glass_box_stage_work as _S15
+        body = await _json_object(request)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Expected JSON object."}, status_code=422)
+        res = await asyncio.to_thread(_S15.run_universal_stage_work, body)
+        status_code = 403 if res.get("blocked") else (200 if res.get("ok") else 400)
+        return JSONResponse(res, status_code=status_code, headers={"Cache-Control": "no-store"})
 
     @app.post("/api/ask_me_about_me", dependencies=[Depends(_require_concierge_session_auth)])
     async def api_ask_me_about_me(request: Request, caller_kind: str = Depends(_require_concierge_session_auth)):

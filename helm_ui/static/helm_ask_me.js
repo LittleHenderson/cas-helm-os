@@ -508,6 +508,18 @@
       } else if (act.type === 'glassbox_fractal_world' && gb) {
         gb.setFractalWorld(act.world);
         executed.push('Switched Fractal to World ' + act.world);
+      } else if (act.type === 'glassbox_stage_source' && gb && gb.setStageSource) {
+        gb.setStageSource(act.source);
+        executed.push('Switched Glass-Box Stage -> ' + act.source);
+      } else if (act.type === 'glassbox_load_sample' && gb && gb.loadSampleIntoStage) {
+        gb.loadSampleIntoStage(act.sample_id);
+        executed.push('Loaded Sample -> ' + act.sample_id);
+      } else if (act.type === 'glassbox_app_viewport' && gb && gb.toggleAppViewport) {
+        gb.toggleAppViewport(act.viewport);
+        executed.push('App Viewport -> ' + act.viewport);
+      } else if (act.type === 'glassbox_pack_active_stage' && gb && gb.packActiveStageToFwsp) {
+        gb.packActiveStageToFwsp();
+        executed.push('Packed Active Stage -> FWSP');
       } else if (act.type === 'guide_jump_step' && gd) {
         gd.jumpStep((act.step || 1) - 1);
         executed.push('Jumped to Step ' + act.step);
@@ -597,11 +609,12 @@
     msgList.append(thinking);
     msgList.scrollTop = msgList.scrollHeight;
 
-    const livePageState = {
+    const _stageMeta = (window.HELMGlassBoxActions && typeof window.HELMGlassBoxActions.getStageState === 'function') ? window.HELMGlassBoxActions.getStageState() : {};
+    const livePageState = Object.assign({
       viewportWidth: window.innerWidth || 0,
       scrollWidth: (document.documentElement && document.documentElement.scrollWidth) || 0,
       unityEyeDepth: (document.querySelector('[data-edepth].active') && document.querySelector('[data-edepth].active').dataset.edepth) || 'standby'
-    };
+    }, _stageMeta);
 
     try {
       const reqPayload = JSON.stringify({

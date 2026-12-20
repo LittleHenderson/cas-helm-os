@@ -250,6 +250,7 @@ EXPENSIVE_PUBLIC_PATHS = {
     "/api/fwsp_os/learn",
     "/api/ask_me_about_me",
     "/api/ask_me_about_me/speak",
+    "/api/glass_box/stage/work",
 }
 
 

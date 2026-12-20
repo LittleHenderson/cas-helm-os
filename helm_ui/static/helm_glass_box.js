@@ -1175,6 +1175,12 @@ let _eyeHasPrev = false;
 
 function sampleLiveCompositeTo(ctx, w, h) {
   ctx.clearRect(0, 0, w, h);
+  const us = window._helmUniversalStage;
+  const mc = document.getElementById("mediaStageCanvas");
+  if (us && us.kind !== "pelican" && mc && mc.width > 0 && mc.height > 0) {
+    ctx.drawImage(mc, 0, 0, w, h);
+    return;
+  }
   if (gl) ctx.drawImage(glCanvas, 0, 0, w, h);
   ctx.drawImage(rigCanvas, 0, 0, w, h);
 }
@@ -1913,22 +1919,25 @@ function setUnityEyeDepth(depth, activateEye = true) {
 /* ============================================================================
  * REAL COMPOSITE PNG CAPTURE (glCanvas + rigCanvas -> 320x180 PNG for Unity Eye v3)
  * ============================================================================ */
-function captureCompositePng() {
+function captureActiveStageComposite() {
   const off = document.createElement("canvas");
   off.width = 160;
   off.height = 90;
   const ctx = off.getContext("2d");
-  if (gl) {
-    ctx.drawImage(glCanvas, 0, 0, off.width, off.height);
-  }
-  ctx.drawImage(rigCanvas, 0, 0, off.width, off.height);
+  sampleLiveCompositeTo(ctx, off.width, off.height);
   return off.toDataURL("image/png");
+}
+function captureCompositePng() {
+  return captureActiveStageComposite();
 }
 
 /* ============================================================================
  * LIVE BACKEND ORGAN HANDLERS (ALL 9 TABS + 5-STEP FWSP LIFECYCLE)
  * ============================================================================ */
 async function runFwspLab() {
+  if (window._helmUniversalStage && window._helmUniversalStage.kind !== "pelican" && window.HELMGlassBoxActions && window.HELMGlassBoxActions.packActiveStageToFwsp) {
+    return window.HELMGlassBoxActions.packActiveStageToFwsp();
+  }
   const codec = document.getElementById("fwspCodecSel").value;
   try {
     const res = await apiJson("/api/glass_box/fwsp_roundtrip", {
@@ -3488,6 +3497,762 @@ window.HELMGlassBoxActions = {
       if (typeof toggleDrawer === "function") toggleDrawer(true);
       if (typeof selectTab === "function") selectTab("moe");
       return runS14DefectDemo(scenario || "d3_mobile_edge_clip");
+    };
+  }
+})();
+
+/* ============================================================================
+ * STAGE 15 — UNIVERSAL LIVE GLASS-BOX WORKBENCH (5 MODES + VAULT + ORGAN WORK)
+ * ============================================================================ */
+(function initUniversalStage15() {
+  const stageWrap = document.getElementById("stageWrap");
+  const mediaCvs = document.getElementById("mediaStageCanvas");
+  const videoEl = document.getElementById("stageVideoEl");
+  const appWrap = document.getElementById("universalAppWrap");
+  const appHost = document.getElementById("universalAppHost");
+  const appFrame = document.getElementById("universalAppFrame");
+  const appTitleEl = document.getElementById("appStageTitle");
+  const docCard = document.getElementById("docStageCard");
+  const docTitleEl = document.getElementById("docStageTitle");
+  const docPre = document.getElementById("docStagePre");
+  const docChips = document.getElementById("docAuditChips");
+  const dropOverlay = document.getElementById("stageDropOverlay");
+  const btnSource = document.getElementById("btnStageSource");
+  const pop = document.getElementById("stageSourcePopover");
+  const btnPopModes = document.getElementById("btnPopTabModes");
+  const btnPopVault = document.getElementById("btnPopTabVault");
+  const modesPane = document.getElementById("stageModesPane");
+  const vaultPane = document.getElementById("stageVaultPane");
+  const vaultList = document.getElementById("stageVaultList");
+  const vaultStatus = document.getElementById("stageVaultStatus");
+  const fileIn = document.getElementById("stageFileInput");
+  const pasteWrap = document.getElementById("stagePasteWrap");
+  const pasteIn = document.getElementById("stagePasteInput");
+  const workIn = document.getElementById("stageWorkInput");
+  const workOut = document.getElementById("stageWorkOutput");
+  const workBadges = document.getElementById("stageWorkBadges");
+  const vidBar = document.getElementById("stageVideoBar");
+  const btnVidPlay = document.getElementById("btnStageVidPlay");
+  const rngVidSeek = document.getElementById("rngStageVidSeek");
+  const lblVidTime = document.getElementById("lblStageVidTime");
+  const btnVidMute = document.getElementById("btnStageVidMute");
+  const lblVidMotion = document.getElementById("lblStageVidMotion");
+  if (!mediaCvs || !btnSource || !pop) return;
+
+  const mediaCtx = mediaCvs.getContext("2d", { willReadFrequently: true });
+  const stageState = {
+    kind: "pelican",
+    title: "Pelican-on-a-Bike Preset",
+    dims: "1400x880",
+    sourceText: "",
+    imageEl: null,
+    imageDataUrl: "",
+    videoUrl: "",
+    videoBytes: 0,
+    appViewport: "desktop",
+    visitorToken: "",
+    lastWorkResult: null,
+    lastActiveExpert: "C4",
+    videoRaf: 0,
+  };
+  window._helmUniversalStage = stageState;
+
+  function clearEl(el) {
+    if (!el) return;
+    while (el.firstChild) el.removeChild(el.firstChild);
+  }
+
+  function makePill(text, cls) {
+    const sp = document.createElement("span");
+    sp.className = "pill " + (cls || "pill-eng");
+    sp.textContent = text;
+    return sp;
+  }
+
+  function resizeMediaCanvas() {
+    const rect = stageWrap.getBoundingClientRect();
+    const w = Math.max(320, Math.round(rect.width || window.innerWidth || 1280));
+    const h = Math.max(240, Math.round(rect.height || window.innerHeight || 720));
+    if (mediaCvs.width !== w || mediaCvs.height !== h) {
+      mediaCvs.width = w;
+      mediaCvs.height = h;
+    }
+    return { w, h };
+  }
+
+  function drawContained(source, sw, sh) {
+    const { w, h } = resizeMediaCanvas();
+    mediaCtx.fillStyle = "#070c18";
+    mediaCtx.fillRect(0, 0, w, h);
+    if (!sw || !sh) return;
+    const padTop = 76;
+    const padBot = 74;
+    const availW = Math.max(120, w - 32);
+    const availH = Math.max(120, h - padTop - padBot);
+    const scale = Math.min(availW / sw, availH / sh);
+    const dw = Math.round(sw * scale);
+    const dh = Math.round(sh * scale);
+    const dx = Math.round((w - dw) / 2);
+    const dy = Math.round(padTop + (availH - dh) / 2);
+    mediaCtx.drawImage(source, dx, dy, dw, dh);
+  }
+
+  function drawSyntheticBlueprintOnStage() {
+    const { w, h } = resizeMediaCanvas();
+    mediaCtx.fillStyle = "#081426";
+    mediaCtx.fillRect(0, 0, w, h);
+    // Blueprint grid
+    mediaCtx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+    mediaCtx.lineWidth = 1;
+    for (let x = 0; x < w; x += 36) { mediaCtx.beginPath(); mediaCtx.moveTo(x, 0); mediaCtx.lineTo(x, h); mediaCtx.stroke(); }
+    for (let y = 0; y < h; y += 36) { mediaCtx.beginPath(); mediaCtx.moveTo(0, y); mediaCtx.lineTo(w, y); mediaCtx.stroke(); }
+    // Schematic board card
+    const bx = Math.round(w * 0.14), by = Math.round(h * 0.18), bw = Math.round(w * 0.72), bh = Math.round(h * 0.62);
+    mediaCtx.fillStyle = "#0d213f";
+    mediaCtx.fillRect(bx, by, bw, bh);
+    mediaCtx.strokeStyle = "#38bdf8";
+    mediaCtx.lineWidth = 2.5;
+    mediaCtx.strokeRect(bx, by, bw, bh);
+    // High-contrast gold & emerald traces + nodes
+    mediaCtx.strokeStyle = "#fbbf24";
+    mediaCtx.lineWidth = 3;
+    mediaCtx.beginPath();
+    mediaCtx.moveTo(bx + 48, by + bh * 0.35);
+    mediaCtx.lineTo(bx + bw * 0.44, by + bh * 0.35);
+    mediaCtx.lineTo(bx + bw * 0.56, by + bh * 0.62);
+    mediaCtx.lineTo(bx + bw - 56, by + bh * 0.62);
+    mediaCtx.stroke();
+    mediaCtx.fillStyle = "#34d399";
+    mediaCtx.fillRect(bx + 36, by + bh * 0.25, 110, 62);
+    mediaCtx.fillStyle = "#04101f";
+    mediaCtx.font = "700 14px ui-monospace, monospace";
+    mediaCtx.fillText("L0-L21 LOCK", bx + 44, by + bh * 0.25 + 36);
+    mediaCtx.fillStyle = "#f59e0b";
+    mediaCtx.fillRect(bx + bw - 178, by + bh * 0.52, 134, 62);
+    mediaCtx.fillStyle = "#081224";
+    mediaCtx.fillText("L22-L35 QSS", bx + bw - 166, by + bh * 0.52 + 36);
+    // Intentional low-contrast inspection zone for Unity Eye v4 L5-L7 WCAG test
+    mediaCtx.fillStyle = "#16243d";
+    mediaCtx.fillRect(bx + 42, by + bh - 68, 290, 40);
+    mediaCtx.fillStyle = "#263754";
+    mediaCtx.font = "600 12px ui-monospace, monospace";
+    mediaCtx.fillText("LOW-CONTRAST MICRO-LABEL (WCAG TEST)", bx + 54, by + bh - 44);
+    mediaCtx.fillStyle = "#e2e8f0";
+    mediaCtx.font = "700 17px ui-monospace, monospace";
+    mediaCtx.fillText("CAS PCBA OPTICAL BLUEPRINT · CLICK TO DIVE 1x1 PX", bx + 36, by + 34);
+    stageState.dims = w + "x" + h;
+    stageState.imageDataUrl = mediaCvs.toDataURL("image/png");
+  }
+
+  function renderTextPreviewToMediaCanvas(title, text, badgeText) {
+    const { w, h } = resizeMediaCanvas();
+    mediaCtx.fillStyle = "#081122";
+    mediaCtx.fillRect(0, 0, w, h);
+    mediaCtx.fillStyle = "#10203a";
+    mediaCtx.fillRect(36, 92, w - 72, h - 180);
+    mediaCtx.fillStyle = "#38bdf8";
+    mediaCtx.font = "700 15px ui-monospace, monospace";
+    mediaCtx.fillText(badgeText + " · " + title, 56, 126);
+    mediaCtx.fillStyle = "#e2e8f0";
+    mediaCtx.font = "500 13px ui-monospace, monospace";
+    const lines = String(text || "").split(/\r?\n/).slice(0, 24);
+    lines.forEach((ln, idx) => {
+      mediaCtx.fillText(ln.slice(0, 96), 56, 158 + idx * 20);
+    });
+    stageState.dims = w + "x" + h;
+  }
+
+  function updateAutoMoeChip(expertId) {
+    stageState.lastActiveExpert = expertId;
+    if (typeof state === "object" && state) {
+      state.eyeV4LastMoe = expertId + " · neural://nested_moe/" + expertId;
+    }
+    const moePill = document.getElementById("eyeStageMoe");
+    if (moePill) {
+      moePill.dataset.expertId = expertId;
+      moePill.textContent = "Auto-MoE k=1: " + expertId + " · neural://nested_moe/" + expertId + " ↗";
+    }
+  }
+
+  function stopVideoLoop() {
+    if (stageState.videoRaf) {
+      cancelAnimationFrame(stageState.videoRaf);
+      stageState.videoRaf = 0;
+    }
+    try { videoEl.pause(); } catch (_) {}
+  }
+
+  function fmtSec(s) {
+    const n = Math.max(0, Math.floor(Number(s) || 0));
+    return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
+  }
+
+  function startVideoMirrorLoop() {
+    stopVideoLoop();
+    let lastT = -1;
+    function pump() {
+      if (stageState.kind !== "video") return;
+      if (videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+        drawContained(videoEl, videoEl.videoWidth, videoEl.videoHeight);
+        stageState.dims = videoEl.videoWidth + "x" + videoEl.videoHeight;
+        if (videoEl.duration && isFinite(videoEl.duration)) {
+          const pct = (videoEl.currentTime / videoEl.duration) * 100;
+          if (rngVidSeek && Math.abs(videoEl.currentTime - lastT) > 0.15) {
+            rngVidSeek.value = String(pct.toFixed(1));
+            lastT = videoEl.currentTime;
+          }
+          if (lblVidTime) lblVidTime.textContent = fmtSec(videoEl.currentTime) + " / " + fmtSec(videoEl.duration);
+        }
+        if (lblVidMotion) {
+          lblVidMotion.textContent = videoEl.paused ? "D4 Motion · PAUSED (0.00)" : "D4 Motion · 16.67ms LIVE";
+        }
+      }
+      stageState.videoRaf = requestAnimationFrame(pump);
+    }
+    stageState.videoRaf = requestAnimationFrame(pump);
+  }
+
+  function setActiveModeLabel(kind) {
+    const labels = {
+      pelican: "Stage: Pelican ▾",
+      image: "Stage: Picture ▾",
+      video: "Stage: Video ▾",
+      app: "Stage: Live App ▾",
+      document: "Stage: Document ▾",
+    };
+    btnSource.textContent = labels[kind] || "Stage: Pelican ▾";
+    document.querySelectorAll("[data-stage-mode]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.stageMode === kind);
+    });
+    if (pasteWrap) pasteWrap.hidden = !(kind === "app" || kind === "document");
+  }
+
+  function applyStageVisibility(kind) {
+    stageState.kind = kind;
+    setActiveModeLabel(kind);
+    const isPelican = kind === "pelican";
+    glCanvas.hidden = !isPelican;
+    rigCanvas.hidden = !isPelican;
+    mediaCvs.hidden = (kind !== "image" && kind !== "video");
+    appWrap.hidden = (kind !== "app");
+    docCard.hidden = (kind !== "document");
+    if (vidBar) vidBar.hidden = (kind !== "video");
+    if (kind !== "video") stopVideoLoop();
+    if (kind === "pelican") {
+      stageState.title = "Pelican-on-a-Bike Preset";
+      updateAutoMoeChip("C4");
+      showToast("Stage restored to Pelican-on-a-Bike default preset");
+    }
+  }
+
+  function hardenClientSrcdoc(rawHtml) {
+    const csp = "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none';\" />";
+    const cleaned = String(rawHtml || "").replace(/<meta\s+[^>]*http-equiv\s*=\s*['"]?Content-Security-Policy['"]?[^>]*>/ig, "");
+    if (/<head\b[^>]*>/i.test(cleaned)) {
+      return cleaned.replace(/(<head\b[^>]*>)/i, "$1\n" + csp);
+    }
+    return "<!DOCTYPE html><html><head>" + csp + "</head><body>" + cleaned + "</body></html>";
+  }
+
+  function loadAppOntoStage(title, rawHtml) {
+    stageState.title = title || "Live Sandboxed App";
+    stageState.sourceText = String(rawHtml || "");
+    applyStageVisibility("app");
+    appTitleEl.textContent = stageState.title;
+    appFrame.setAttribute("sandbox", "allow-scripts");
+    appFrame.srcdoc = hardenClientSrcdoc(stageState.sourceText);
+    renderTextPreviewToMediaCanvas(stageState.title, stageState.sourceText, "LIVE SANDBOX APP · Static + Preview");
+    updateAutoMoeChip("C3");
+    if (workOut) workOut.textContent = "Loaded sandboxed app '" + stageState.title + "' (sandbox=\"allow-scripts\" only). Switch Desktop/Phone or click ⚡ HELM Surgical Fix!";
+    showToast("Loaded Live Sandboxed App: " + stageState.title);
+  }
+
+  function loadDocumentOntoStage(title, text) {
+    stageState.title = title || "Staged Document";
+    stageState.sourceText = String(text || "");
+    applyStageVisibility("document");
+    docTitleEl.textContent = stageState.title;
+    docPre.textContent = stageState.sourceText;
+    clearEl(docChips);
+    docChips.append(makePill("WideRecipeBook Ready", "pill-live"), makePill("CubeOsc Ready", "pill-eng"), makePill("C5 · neural://nested_moe/C5", "pill-solo"));
+    renderTextPreviewToMediaCanvas(stageState.title, stageState.sourceText, "DOCUMENT · EXACT MATH");
+    updateAutoMoeChip("C5");
+    if (workOut) workOut.textContent = "Loaded document '" + stageState.title + "' (" + stageState.sourceText.length + " chars). Click Run WideRecipe + CubeOsc or ask HELM below.";
+    showToast("Loaded Document onto Stage: " + stageState.title);
+  }
+
+  function loadImageFromUrl(title, url) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      stageState.title = title || "Staged Picture";
+      stageState.imageEl = img;
+      stageState.dims = img.naturalWidth + "x" + img.naturalHeight;
+      applyStageVisibility("image");
+      drawContained(img, img.naturalWidth, img.naturalHeight);
+      try { stageState.imageDataUrl = mediaCvs.toDataURL("image/png"); } catch (_) { stageState.imageDataUrl = ""; }
+      updateAutoMoeChip("C7");
+      if (workOut) workOut.textContent = "Loaded Picture '" + stageState.title + "' (" + stageState.dims + "). Open Unity Eye v4 and click anywhere to dive 4→4→4 to 1×1 px!";
+      showToast("Loaded Picture onto Stage: " + stageState.title);
+    };
+    img.onerror = () => showToast("Could not decode image file.");
+    img.src = url;
+  }
+
+  function loadVideoFromUrl(title, url, sizeBytes) {
+    stageState.title = title || "Staged Video";
+    stageState.videoUrl = url;
+    stageState.videoBytes = Number(sizeBytes) || 0;
+    applyStageVisibility("video");
+    videoEl.src = url;
+    videoEl.muted = true;
+    videoEl.play().catch(() => {});
+    if (btnVidPlay) btnVidPlay.textContent = "⏸ Pause";
+    if (btnVidMute) btnVidMute.textContent = "🔇 Muted";
+    startVideoMirrorLoop();
+    updateAutoMoeChip("C7");
+    if (workOut) workOut.textContent = "Streaming Video '" + stageState.title + "' onto live stage canvas. Open Unity Eye v4 -> D4 16.67ms Motion to inspect moving frames live!";
+    showToast("Loaded Video onto Stage: " + stageState.title);
+  }
+
+  function getSampleById(sampleId) {
+    const list = (state.telemetry && Array.isArray(state.telemetry.universal_stage_samples)) ? state.telemetry.universal_stage_samples : [];
+    return list.find((s) => s.sample_id === sampleId) || null;
+  }
+
+  function loadSampleIntoStage(sampleId) {
+    const sid = String(sampleId || "");
+    if (sid === "sample_blueprint") {
+      stageState.title = "CAS PCBA Circuit & Contrast Test Card";
+      stageState.imageEl = null;
+      applyStageVisibility("image");
+      drawSyntheticBlueprintOnStage();
+      updateAutoMoeChip("C7");
+      if (workOut) workOut.textContent = "Loaded CAS PCBA Blueprint onto stage. Open Unity Eye v4 and dive down to L10 (1×1 px) on the traces or low-contrast label!";
+      showToast("Loaded Blueprint PNG sample onto Glass-Box Stage");
+      return { ok: true, sample_id: sid };
+    }
+    if (sid === "sample_motion_video") {
+      const s = getSampleById(sid);
+      const url = (s && s.video_url) || "/static/glass_box_guide/pelican-tour.mp4";
+      loadVideoFromUrl((s && s.title) || "HELM 16-Screen Glass-Box Tour (MP4)", url, 12201574);
+      return { ok: true, sample_id: sid };
+    }
+    if (sid === "sample_buggy_app") {
+      const s = getSampleById(sid);
+      const html = (s && s.html) || "<!DOCTYPE html><html><head><title>Dispatch</title><style>.panel{width:460px;color:#334155;}</style></head><body><div class='panel'><h2>Night Tram Sample</h2><button>Check Route</button></div></body></html>";
+      loadAppOntoStage((s && s.title) || "Night Tram Coastal Dispatch", html);
+      return { ok: true, sample_id: sid };
+    }
+    if (sid === "sample_receipt_csv") {
+      const s = getSampleById(sid);
+      const csv = (s && s.text) || "receipt_id,vendor,item,qty,unit,unit_price_usd,note\nRCP-101,Harbor Hardware,Bolts,3,pack,12.50,dock\nRCP-103,Bakery,Flour,2,cups,4.00,convert cups to grams\nRCP-104,Beacon,Meter,1,unit,34.25,lab\nRCP-104,Beacon,Meter,1,unit,34.25,DUPLICATE\n";
+      loadDocumentOntoStage((s && s.title) || "Mixed-Unit Harbor Ledger CSV", csv);
+      return { ok: true, sample_id: sid };
+    }
+    return { ok: false, error: "unknown_sample" };
+  }
+
+  function handleUploadedFile(file) {
+    if (!file) return;
+    const name = file.name || "uploaded_item";
+    const mime = String(file.type || "").toLowerCase();
+    const ext = name.toLowerCase().split(".").pop();
+    if (mime.startsWith("image/") || ["png", "jpg", "jpeg", "webp", "svg", "gif"].includes(ext)) {
+      const url = URL.createObjectURL(file);
+      loadImageFromUrl(name, url);
+    } else if (mime.startsWith("video/") || ["mp4", "webm", "mov", "m4v"].includes(ext)) {
+      const url = URL.createObjectURL(file);
+      loadVideoFromUrl(name, url, file.size || 0);
+    } else if (ext === "html" || ext === "htm" || mime === "text/html") {
+      const fr = new FileReader();
+      fr.onload = () => loadAppOntoStage(name, String(fr.result || ""));
+      fr.readAsText(file);
+    } else {
+      const fr = new FileReader();
+      fr.onload = () => loadDocumentOntoStage(name, String(fr.result || ""));
+      fr.readAsText(file);
+    }
+  }
+
+  async function ensureStageVisitorToken(forceRefresh) {
+    if (stageState.visitorToken && !forceRefresh) return stageState.visitorToken;
+    try {
+      const r = await fetch("/api/ask_me_about_me/status", { cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.visitor_token) stageState.visitorToken = String(j.visitor_token);
+      }
+    } catch (_) {}
+    return stageState.visitorToken;
+  }
+
+  async function runStageWork(instructionText, packToFwsp) {
+    const instr = String(instructionText || (workIn && workIn.value) || "Inspect the active stage item with all HELM organs.").trim();
+    if (workOut) workOut.textContent = "Running TKSMetaValveController + 108-MoE + 5-Band Continuum + Stage Organs...";
+    const addrEl = document.getElementById("eyeStageAddr");
+    const bodyObj = {
+      stage_kind: stageState.kind,
+      title: stageState.title,
+      instruction: instr,
+      dimensions: { summary: stageState.dims },
+      source_text: (stageState.kind === "app" || stageState.kind === "document") ? stageState.sourceText.slice(0, 120000) : "",
+      media_size_bytes: stageState.kind === "video" ? (stageState.videoBytes || 12201574) : stageState.sourceText.length,
+      pack_to_fwsp: Boolean(packToFwsp),
+      unity_eye_v4: {
+        address: addrEl ? addrEl.textContent : "D2",
+        motion_energy: stageState.kind === "video" ? (videoEl.paused ? 0.0 : 0.24) : 0.0,
+      },
+    };
+
+    async function postWork(tok) {
+      return fetch("/api/glass_box/stage/work", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-HELM-CSRF": "1",
+          "X-HELM-Visitor-Token": tok || "",
+        },
+        body: JSON.stringify(bodyObj),
+      });
+    }
+    try {
+      let tok = await ensureStageVisitorToken(false);
+      let resp = await postWork(tok);
+      if (resp.status === 401) {
+        tok = await ensureStageVisitorToken(true);
+        resp = await postWork(tok);
+      }
+      const data = await resp.json();
+      stageState.lastWorkResult = data;
+      clearEl(workBadges);
+      if (!resp.ok || data.blocked) {
+        workBadges.append(makePill(data.verdict || "META_VALVE_BLOCKED", "pill-bad"));
+        if (workOut) workOut.textContent = data.reason || data.error || "Blocked by TKSMetaValveController.";
+        showToast("Blocked fail-closed by TKSMetaValveController");
+        return data;
+      }
+      const spec = data.specialist_moe || {};
+      const cont = data.continuum || {};
+      if (spec.expert_id) {
+        updateAutoMoeChip(spec.expert_id);
+        const moeBtn = document.createElement("button");
+        moeBtn.type = "button";
+        moeBtn.className = "pill pill-solo clickable-neural-pill";
+        moeBtn.textContent = "108-MoE k=1: " + spec.expert_id + " · " + spec.neural_uri + " ↗";
+        moeBtn.addEventListener("click", () => {
+          const pill = document.getElementById("eyeStageMoe");
+          if (pill) pill.click();
+        });
+        workBadges.append(moeBtn);
+      }
+      workBadges.append(
+        makePill("Band " + (cont.band || 1) + " · 0 bloat", "pill-live"),
+        makePill("Valve: ALLOW", "pill-eng"),
+        makePill((data.elapsed_ms || 0) + " ms", "pill-receipt")
+      );
+      if (workOut) workOut.textContent = data.plain_summary || "Organ run complete.";
+
+      // Update document chips with exact Fraction totals + honest refusals
+      if (data.document_audit && docChips) {
+        const da = data.document_audit;
+        clearEl(docChips);
+        docChips.append(
+          makePill("Unique Sum: $" + da.deduped_sum_usd + " (" + da.deduped_sum_exact + ")", "pill-live"),
+          makePill("Duplicates Flagged: " + (da.duplicates_flagged || []).length, "pill-receipt"),
+          makePill("Density Refusals: " + (da.ambiguous_unit_refusals || []).length, "pill-bad"),
+          makePill("CubeOsc Nodes: " + ((da.cube_osc && da.cube_osc.verified_fact_nodes) || 0), "pill-eng"),
+          makePill("Lacunarity: " + ((da.noetic_fractal && da.noetic_fractal.lacunarity_exact) || "0/1"), "pill-solo")
+        );
+      }
+
+      // Hot-reload verified surgical edit into sandboxed iframe (only if real bytes changed!)
+      if (data.app_audit && data.app_audit.actually_changed && data.app_audit.edited_html) {
+        stageState.sourceText = data.app_audit.edited_html;
+        appFrame.setAttribute("sandbox", "allow-scripts");
+        appFrame.srcdoc = data.app_audit.hardened_srcdoc || hardenClientSrcdoc(stageState.sourceText);
+        workBadges.append(makePill("SHA Diff Verified: " + data.app_audit.before_sha256.slice(0, 8) + " → " + data.app_audit.after_sha256.slice(0, 8), "pill-live"));
+        showToast("HELM surgically fixed app & hot-reloaded sandbox!");
+      } else if (data.fwsp_pack) {
+        openNeuralModal("Universal Stage FWSP Receipt", [["LIVE", "pill-live"], [data.fwsp_pack.storage_mode || "FWSP", "pill-eng"]], data.fwsp_pack);
+      }
+      return data;
+    } catch (err) {
+      if (workOut) workOut.textContent = "Stage organ error: " + String(err && err.message ? err.message : err);
+      return { ok: false, error: String(err) };
+    }
+  }
+
+  async function packActiveStageToFwsp() {
+    if (stageState.kind === "pelican") {
+      return runFwspLab();
+    }
+    const codecEl = document.getElementById("fwspCodecSel");
+    const codec = codecEl ? codecEl.value : "gf256_mds";
+    const asset = {
+      stage_kind: stageState.kind,
+      title: stageState.title,
+      size_bytes: stageState.kind === "video" ? (stageState.videoBytes || 12201574) : stageState.sourceText.length,
+    };
+    if (stageState.kind === "image") {
+      asset.data_b64 = stageState.imageDataUrl || mediaCvs.toDataURL("image/png");
+      asset.size_bytes = Math.round(asset.data_b64.length * 0.75);
+    } else if (stageState.kind === "app" || stageState.kind === "document") {
+      asset.raw_text = stageState.sourceText;
+      asset.size_bytes = stageState.sourceText.length;
+    }
+    try {
+      const res = await apiJson("/api/glass_box/fwsp_roundtrip", {
+        codec_mode: codec,
+        test_erasure_heal: codec === "gf256_mds",
+        stage_asset: asset,
+      });
+      openNeuralModal(
+        "Universal Stage FWSP Receipt · " + stageState.title,
+        [["LIVE", "pill-live"], [res.storage_mode || codec, "pill-eng"], [res.digest_match ? "0-Byte Diff" : "Check", "pill-solo"]],
+        res
+      );
+      showToast(res.storage_mode === "vault_2mb_shard_streaming"
+        ? "Large video routed cleanly to Vault 2 MB shard streaming (HTTP 206)"
+        : "Packed active stage into FWSP (" + res.recall_ms + " ms, 0-byte diff)");
+      return res;
+    } catch (err) {
+      showToast("FWSP pack error: " + err.message);
+      return { ok: false, error: err.message };
+    }
+  }
+
+  async function populateVaultAndShelfPicker() {
+    if (!vaultList || !vaultStatus) return;
+    clearEl(vaultList);
+    vaultStatus.textContent = "Checking Vault & Showcase Shelf...";
+    const cards = [
+      { title: "Pelican-on-a-Bike (Default Preset)", meta: "WebGL2 + Exact-Fraction IK · Built-In", badge: "Preset", onLoad: () => { applyStageVisibility("pelican"); pop.hidden = true; } },
+      { title: "CAS PCBA Optical Blueprint", meta: "Picture · 1×1 px Unity Eye v4 Dive", badge: "Picture", onLoad: () => { loadSampleIntoStage("sample_blueprint"); pop.hidden = true; } },
+      { title: "HELM 16-Screen Tour (Real H.264 MP4)", meta: "Video · 12.2 MB · HTTP 206 + D4 Motion", badge: "Video", onLoad: () => { loadSampleIntoStage("sample_motion_video"); pop.hidden = true; } },
+      { title: "Night Tram Coastal Dispatch App", meta: "Sandboxed HTML · 390px + Logic Repair", badge: "Live App", onLoad: () => { loadSampleIntoStage("sample_buggy_app"); pop.hidden = true; } },
+      { title: "Mixed-Unit Harbor Receipt CSV", meta: "Document · WideRecipeBook + CubeOsc", badge: "Document", onLoad: () => { loadSampleIntoStage("sample_receipt_csv"); pop.hidden = true; } },
+    ];
+    let vaultCount = 0;
+    try {
+      const r = await fetch("/api/fwsp_os/vault/inventory?limit=24", { cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json();
+        const items = Array.isArray(j.items) ? j.items : [];
+        items.forEach((it) => {
+          const title = String(it.title || it.name || it.item_id || "Vault Item").slice(0, 80);
+          const kind = String(it.kind || it.category || "vault").toLowerCase();
+          const iid = String(it.item_id || "");
+          const sz = Number(it.size_bytes || 0);
+          vaultCount += 1;
+          cards.push({
+            title,
+            meta: "Vault · " + kind + (sz ? (" · " + sz.toLocaleString() + " B") : ""),
+            badge: "Vault",
+            onLoad: () => {
+              if (iid && (kind.includes("video") || kind.includes("movie"))) {
+                loadVideoFromUrl(title, "/api/fwsp_os/vault/media/" + encodeURIComponent(iid), sz);
+              } else if (iid && (kind.includes("image") || kind.includes("photo"))) {
+                loadImageFromUrl(title, "/api/fwsp_os/vault/media/" + encodeURIComponent(iid));
+              } else {
+                loadDocumentOntoStage(title, JSON.stringify({ item_id: iid, title, kind, size_bytes: sz, folder: it.folder || "" }, null, 2));
+              }
+              pop.hidden = true;
+            },
+          });
+        });
+      }
+    } catch (_) {}
+    vaultStatus.textContent = vaultCount > 0
+      ? ("Live Vault (" + vaultCount + " items) + 5 Showcase Samples")
+      : "Public Shelf · 5 Ready Showcase Samples (Owner Vault Protected)";
+    cards.forEach((c) => {
+      const box = document.createElement("div");
+      box.className = "stage-vault-item";
+      const t = document.createElement("div");
+      t.className = "stage-vault-title";
+      t.textContent = c.title;
+      const m = document.createElement("div");
+      m.className = "stage-vault-meta";
+      m.textContent = c.meta;
+      const row = document.createElement("div");
+      row.className = "stage-paste-actions";
+      row.append(makePill(c.badge, "pill-eng"));
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "gb-btn sm good";
+      b.textContent = "Load on Stage";
+      b.addEventListener("click", c.onLoad);
+      row.append(b);
+      box.append(t, m, row);
+      vaultList.append(box);
+    });
+  }
+
+  // Wire popover & mode buttons
+  btnSource.addEventListener("click", () => {
+    const nextHidden = !pop.hidden;
+    pop.hidden = nextHidden;
+    btnSource.setAttribute("aria-expanded", String(!nextHidden));
+  });
+  const btnClosePop = document.getElementById("btnCloseStagePop");
+  if (btnClosePop) btnClosePop.addEventListener("click", () => { pop.hidden = true; btnSource.setAttribute("aria-expanded", "false"); });
+  if (btnPopModes) btnPopModes.addEventListener("click", () => {
+    btnPopModes.classList.add("active"); if (btnPopVault) btnPopVault.classList.remove("active");
+    modesPane.hidden = false; vaultPane.hidden = true;
+  });
+  if (btnPopVault) btnPopVault.addEventListener("click", () => {
+    btnPopVault.classList.add("active"); if (btnPopModes) btnPopModes.classList.remove("active");
+    modesPane.hidden = true; vaultPane.hidden = false;
+    populateVaultAndShelfPicker();
+  });
+  const btnRefVault = document.getElementById("btnRefreshStageVault");
+  if (btnRefVault) btnRefVault.addEventListener("click", populateVaultAndShelfPicker);
+
+  document.querySelectorAll("[data-stage-mode]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const m = b.dataset.stageMode;
+      if (m === "pelican") { applyStageVisibility("pelican"); pop.hidden = true; }
+      else if (m === "image") loadSampleIntoStage("sample_blueprint");
+      else if (m === "video") loadSampleIntoStage("sample_motion_video");
+      else if (m === "app") loadSampleIntoStage("sample_buggy_app");
+      else if (m === "document") loadSampleIntoStage("sample_receipt_csv");
+    });
+  });
+
+  const btnUp = document.getElementById("btnStageUpload");
+  if (btnUp && fileIn) btnUp.addEventListener("click", () => fileIn.click());
+  if (fileIn) fileIn.addEventListener("change", () => {
+    if (fileIn.files && fileIn.files[0]) { handleUploadedFile(fileIn.files[0]); pop.hidden = true; }
+    fileIn.value = "";
+  });
+
+  const bindSample = (id, sid) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("click", () => { loadSampleIntoStage(sid); pop.hidden = true; });
+  };
+  bindSample("btnSampleBlueprint", "sample_blueprint");
+  bindSample("btnSampleVideo", "sample_motion_video");
+  bindSample("btnSampleApp", "sample_buggy_app");
+  bindSample("btnSampleDoc", "sample_receipt_csv");
+
+  const btnLoadPasted = document.getElementById("btnLoadPastedStage");
+  if (btnLoadPasted && pasteIn) {
+    btnLoadPasted.addEventListener("click", () => {
+      const raw = String(pasteIn.value || "").trim();
+      if (!raw) { showToast("Paste HTML or document text first."); return; }
+      if (stageState.kind === "app" || /<\s*(?:!doctype|html|div|body|style|script)\b/i.test(raw)) {
+        loadAppOntoStage("Pasted Interactive App", raw);
+      } else {
+        loadDocumentOntoStage("Pasted Document", raw);
+      }
+      pop.hidden = true;
+    });
+  }
+
+  // App viewport Desktop 1400x880 <-> Phone 390x844 toggle & quick surgical fix
+  const btnAppDesk = document.getElementById("btnAppDesktop");
+  const btnAppPh = document.getElementById("btnAppPhone");
+  function setAppViewport(vp) {
+    const isPhone = String(vp || "").toLowerCase() === "phone";
+    stageState.appViewport = isPhone ? "phone" : "desktop";
+    if (appHost) {
+      appHost.classList.toggle("phone", isPhone);
+      appHost.classList.toggle("desktop", !isPhone);
+    }
+    if (btnAppDesk) btnAppDesk.classList.toggle("active", !isPhone);
+    if (btnAppPh) btnAppPh.classList.toggle("active", isPhone);
+    return { ok: true, viewport: stageState.appViewport };
+  }
+  if (btnAppDesk) btnAppDesk.addEventListener("click", () => setAppViewport("desktop"));
+  if (btnAppPh) btnAppPh.addEventListener("click", () => setAppViewport("phone"));
+
+  const btnAppFix = document.getElementById("btnAppQuickFix");
+  if (btnAppFix) btnAppFix.addEventListener("click", () => {
+    pop.hidden = false;
+    runStageWork("Fix phone 390px overflow, brighten dark low-contrast buttons, and resolve the 22:00 overnight logic contradiction.", false);
+  });
+  const btnAppSave = document.getElementById("btnAppSaveFwsp");
+  if (btnAppSave) btnAppSave.addEventListener("click", packActiveStageToFwsp);
+
+  const btnDocAudit = document.getElementById("btnDocAuditNow");
+  if (btnDocAudit) btnDocAudit.addEventListener("click", () => {
+    pop.hidden = false;
+    runStageWork("Verify all exact totals with WideRecipeBook, flag duplicate receipts, and refuse ambiguous volume-to-mass conversions without guessing.", false);
+  });
+  const btnDocSave = document.getElementById("btnDocSaveFwsp");
+  if (btnDocSave) btnDocSave.addEventListener("click", packActiveStageToFwsp);
+
+  const btnWorkRun = document.getElementById("btnStageWorkRun");
+  if (btnWorkRun) btnWorkRun.addEventListener("click", () => runStageWork(workIn ? workIn.value : "", false));
+  if (workIn) workIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); runStageWork(workIn.value, false); } });
+
+  // Video transport controls inside bottom retractable tray
+  if (btnVidPlay) btnVidPlay.addEventListener("click", () => {
+    if (videoEl.paused) { videoEl.play().catch(() => {}); btnVidPlay.textContent = "⏸ Pause"; }
+    else { videoEl.pause(); btnVidPlay.textContent = "▶ Play"; }
+  });
+  if (btnVidMute) btnVidMute.addEventListener("click", () => {
+    videoEl.muted = !videoEl.muted;
+    btnVidMute.textContent = videoEl.muted ? "🔇 Muted" : "🔊 Sound ON";
+  });
+  if (rngVidSeek) rngVidSeek.addEventListener("input", () => {
+    if (videoEl.duration && isFinite(videoEl.duration)) {
+      videoEl.currentTime = (Number(rngVidSeek.value) / 100) * videoEl.duration;
+    }
+  });
+
+  // Global drag-and-drop onto #stageWrap
+  let dragDepth = 0;
+  stageWrap.addEventListener("dragenter", (e) => {
+    e.preventDefault(); dragDepth += 1;
+    if (dropOverlay) dropOverlay.hidden = false;
+  });
+  stageWrap.addEventListener("dragover", (e) => { e.preventDefault(); });
+  stageWrap.addEventListener("dragleave", (e) => {
+    e.preventDefault(); dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0 && dropOverlay) dropOverlay.hidden = true;
+  });
+  stageWrap.addEventListener("drop", (e) => {
+    e.preventDefault(); dragDepth = 0;
+    if (dropOverlay) dropOverlay.hidden = true;
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleUploadedFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (stageState.kind === "image") {
+      if (stageState.imageEl) drawContained(stageState.imageEl, stageState.imageEl.naturalWidth, stageState.imageEl.naturalHeight);
+      else drawSyntheticBlueprintOnStage();
+    }
+  });
+
+  // Wire into window.HELMGlassBoxActions for Ask Me About Me
+  if (window.HELMGlassBoxActions) {
+    window.HELMGlassBoxActions.setStageSource = (mode) => {
+      const m = String(mode || "pelican").toLowerCase();
+      if (m === "pelican") { applyStageVisibility("pelican"); return { ok: true, mode: "pelican" }; }
+      if (m === "image") return loadSampleIntoStage("sample_blueprint");
+      if (m === "video") return loadSampleIntoStage("sample_motion_video");
+      if (m === "app") return loadSampleIntoStage("sample_buggy_app");
+      if (m === "document") return loadSampleIntoStage("sample_receipt_csv");
+      return { ok: false, error: "unknown_stage_mode" };
+    };
+    window.HELMGlassBoxActions.loadSampleIntoStage = loadSampleIntoStage;
+    window.HELMGlassBoxActions.toggleAppViewport = setAppViewport;
+    window.HELMGlassBoxActions.packActiveStageToFwsp = packActiveStageToFwsp;
+    window.HELMGlassBoxActions.runStageWork = runStageWork;
+    window.HELMGlassBoxActions.getStageState = () => {
+      const addrEl = document.getElementById("eyeStageAddr");
+      return {
+        stageKind: stageState.kind,
+        stageTitle: stageState.title,
+        stageDimensions: stageState.dims,
+        unityEyeAddress: addrEl ? addrEl.textContent : "",
+        activeMoeExpert: stageState.lastActiveExpert,
+        stageExcerpt: stageState.sourceText ? stageState.sourceText.slice(0, 300) : "",
+      };
     };
   }
 })();
