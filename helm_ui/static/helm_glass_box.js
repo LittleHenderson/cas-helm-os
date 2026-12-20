@@ -132,6 +132,28 @@ const state = {
   eyeSweep: false,
   eyeSweepTimer: 0,
   eyeLastSampleTime: 0,
+  eyeV4Level: 0,
+  eyeV4Path: [],
+  eyeV4Target: { nx: 0.48, ny: 0.54 },
+  eyeV4SweepIdx: 0,
+  eyeV4AutoFloor: false,
+  eyeV4AutoTimer: 0,
+  eyeV4AtomicHex: "#F97316",
+  eyeV4AtomicRgb: [249, 115, 22],
+  eyeV4WcagLive: 10.4,
+  eyeV4LastMoe: "Standby",
+  eyeV4Busy: false,
+  continuumStage: false,
+  continuumBand: 1,
+  continuumPreset: "band1",
+  continuumPressure: 0.10,
+  continuumExact: "3/100",
+  continuumValve: "ALLOW",
+  continuumCloudCalls: 0,
+  continuumAbsorb: false,
+  continuumClimb: false,
+  continuumClimbIdx: 0,
+  continuumClimbTimer: 0,
   vetoActive: false,
   vetoTimer: 0,
   vetoPhase: "idle",
@@ -980,17 +1002,67 @@ function drawOverlays(geom) {
     hudCtx.restore();
   }
 
+  hudCanvas.style.pointerEvents = state.eye ? "auto" : "none";
+  hudCanvas.style.cursor = state.eye ? "crosshair" : "default";
   if (state.eye) {
     drawUnityEye4Depths(geom, drawerOpen);
+  }
+  if (state.continuumStage) {
+    drawContinuumStageOverlay(geom, drawerOpen);
   }
 }
 
 const EYE_DEPTH_HINTS = {
-  concert: "All 4 Depths Concert — Like a quality inspector checking the whole poster (D1), 4 corners (D2), 4 edges for clipping (D3), and a live motion camera (D4) together.",
-  d1: "Depth 1 · Macro (1× Whole Scene) — Like stepping back across the street to verify the whole screen rendered instead of a blank or broken frame.",
-  d2: "Depth 2 · 4 Quadrants (2× Zoom) — Like holding a magnifying glass over all 4 corners (TL, TR, BL, BR) to catch empty voids or layout collapse.",
-  d3: "Depth 3 · 4 Borders (Edge Seam Zoom) — Like sliding a ruler along Top, Bottom, Left & Right edges to spot cut-off buttons or overflowing docks.",
-  d4: "Depth 4 · Live Motion Diff (4× Infrared Lens) — Like a motion camera lighting up ONLY pixels that truly moved between t0 and t1 (proving the animation is alive)."
+  concert: "Unity Eye v4 All 4 Depths Concert — Whole scene (D1), recursive 4→4→4 quadrants (D2), 1px border seams (D3), and 16.67 ms live motion diff (D4). Click Dive 4× Deeper, pick L0–L10, or click directly on the Pelican!",
+  d1: "Depth 1 · Macro → Icon Floor — Starts across the whole sunset scene (Stage 1 DINOv2) and recurses down to semantic widgets & 1×1 color swatches.",
+  d2: "Depth 2 · 4→4→4 Quadtree Microscope — Splits only the active quadrant (1+4k tiles instead of 4^k), diving L0 (1×) → Stage 2 WCAG/Edge (L5–L7) → Stage 3 Atomic 1×1 RGB pixels (L8–L10).",
+  d3: "Depth 3 · 1px Border Seam Microscope — Splits edge length into 4 segments while halving strip thickness (18% → 9% → 4.5% → ... → 1px seam) to pinpoint cut-off buttons.",
+  d4: "Depth 4 · 16.67ms Space + Time Motion Diff — Zooms spatially down to 1×1 pixel AND halves time slices (250 ms → 62.5 ms → 16.67 ms = 1 single 60 FPS frame) to catch frozen canvases."
+};
+
+const V4_SWEEP_SEQUENCE = [
+  { depth: "d1", level: 0, nx: 0.48, ny: 0.54 },
+  { depth: "d1", level: 4, nx: 0.48, ny: 0.50 },
+  { depth: "d2", level: 2, nx: 0.48, ny: 0.50 },
+  { depth: "d2", level: 6, nx: 0.49, ny: 0.46 },
+  { depth: "d2", level: 10, nx: 0.49, ny: 0.46 },
+  { depth: "d3", level: 3, nx: 0.96, ny: 0.55 },
+  { depth: "d3", level: 9, nx: 0.99, ny: 0.55 },
+  { depth: "d4", level: 3, nx: 0.47, ny: 0.67 },
+  { depth: "d4", level: 9, nx: 0.47, ny: 0.67 }
+];
+
+const CONTINUUM_STORIES = {
+  band1: {
+    band: 1, pressure: 0.10, exact: "3/100", cloud: 0, absorb: false,
+    title: "Band 1 · Lower Self Solo",
+    story: "Band 1 (0.00–0.25): Simple everyday request — HELM's lean local 8B brain handles it solo in under 800 ms with 0 cloud calls and 0 prompt bloat."
+  },
+  band2: {
+    band: 2, pressure: 0.30, exact: "57/200", cloud: 0, absorb: false,
+    title: "Band 2 · Lower Self + k=1 108-MoE",
+    story: "Band 2 (0.25–0.45): Targeted domain flaw (like low-contrast buttons at D2.3.2.1) — wakes 1 single specialist (E069) out of 108 locally in < 15 ms with 0.0% blending and 0 cloud calls."
+  },
+  band3: {
+    band: 3, pressure: 0.55, exact: "369/700", cloud: 1, absorb: true,
+    title: "Band 3 · Procrustes Q_m Bridge / Mid-Self 32B",
+    story: "Band 3 (0.45–0.65): Multi-screen desktop & 390px phone geometry puzzle (D3.4.3.2.1) — aligns activation geometry through a lossless Procrustes Q_m bridge (0 permanent params, 0.00 ms bridge lag) and queues a downward lesson."
+  },
+  band4: {
+    band: 4, pressure: 0.75, exact: "29/40", cloud: 1, absorb: true,
+    title: "Band 4 · Higher-Self Surgical Co-Pilot",
+    story: "Band 4 (0.65–0.85): Stubborn Strike-2 animation freeze pinned by Unity Eye v4 to D4.2.1.3 — Higher Self repairs ONLY that broken wheel branch while leaving every healthy pixel untouched."
+  },
+  band5: {
+    band: 5, pressure: 0.95, exact: "1/1", cloud: 2, absorb: true,
+    title: "Band 5 · Senior Council + Downward Absorption",
+    story: "Band 5 (0.85–1.00): Strike-3 safety-critical cross-family dispute — independent AI families arbitrate, then automatically distill the verified solution back down into offline Bands 1–2 for next time!"
+  },
+  valve_block: {
+    band: 0, pressure: 0.00, exact: "0/1", cloud: 0, absorb: false,
+    title: "Band 0 · BLOCK_META_VALVE",
+    story: "Fail-Closed Safety Lock: When an unsafe or unauthorized action trips TKSMetaValveController, escalation halts immediately at Band 0 with 0 cloud calls and 0 live GPU edits."
+  }
 };
 
 const _eyeSnapA = document.createElement("canvas");
@@ -1002,6 +1074,12 @@ const _eyeCtxB = _eyeSnapB.getContext("2d", { willReadFrequently: true });
 const _eyeMotionCvs = document.createElement("canvas");
 _eyeMotionCvs.width = 160; _eyeMotionCvs.height = 90;
 const _eyeMotionCtx = _eyeMotionCvs.getContext("2d");
+const _v4SampleCvs = document.createElement("canvas");
+_v4SampleCvs.width = 11; _v4SampleCvs.height = 11;
+const _v4SampleCtx = _v4SampleCvs.getContext("2d", { willReadFrequently: true });
+const _v4WcagCvs = document.createElement("canvas");
+_v4WcagCvs.width = 32; _v4WcagCvs.height = 32;
+const _v4WcagCtx = _v4WcagCvs.getContext("2d", { willReadFrequently: true });
 let _eyeHasPrev = false;
 
 function sampleLiveCompositeTo(ctx, w, h) {
@@ -1020,31 +1098,29 @@ function updateLiveMotionHeatmap() {
     return;
   }
   sampleLiveCompositeTo(_eyeCtxB, 160, 90);
-  const d0 = _eyeCtxA.getImageData(0, 0, 160, 90).data;
-  const d1 = _eyeCtxB.getImageData(0, 0, 160, 90).data;
+  const a = _eyeCtxA.getImageData(0, 0, 160, 90).data;
+  const b = _eyeCtxB.getImageData(0, 0, 160, 90).data;
   const out = _eyeMotionCtx.createImageData(160, 90);
   const od = out.data;
-  for (let i = 0; i < d0.length; i += 4) {
-    const dr = Math.abs(d1[i] - d0[i]);
-    const dg = Math.abs(d1[i + 1] - d0[i + 1]);
-    const db = Math.abs(d1[i + 2] - d0[i + 2]);
-    const mag = Math.min(255, Math.round((dr + dg + db) * 4.5));
-    od[i]     = Math.min(255, Math.round(dr * 9 + mag * 0.25));
-    od[i + 1] = Math.min(255, Math.round(dg * 8 + mag * 0.85));
-    od[i + 2] = Math.min(255, Math.round(db * 8 + mag * 0.55));
+  for (let i = 0; i < a.length; i += 4) {
+    const d = (Math.abs(b[i] - a[i]) + Math.abs(b[i + 1] - a[i + 1]) + Math.abs(b[i + 2] - a[i + 2])) / 3;
+    const amp = Math.min(255, d * 9.5);
+    od[i]     = amp > 24 ? Math.min(255, Math.round(amp * 1.1)) : 8;
+    od[i + 1] = amp > 12 ? Math.min(255, Math.round(40 + amp * 0.95)) : 18;
+    od[i + 2] = amp > 12 ? Math.min(255, Math.round(90 + amp * 0.6)) : 36;
     od[i + 3] = 255;
   }
   _eyeMotionCtx.putImageData(out, 0, 0);
   _eyeCtxA.drawImage(_eyeSnapB, 0, 0);
 }
 
-function drawLoupeFrame(x, y, w, h, title, sub, accent, drawFn) {
+function drawLoupeFrame(x, y, w, h, title, sub, accent, drawInner) {
   hudCtx.save();
-  hudCtx.fillStyle = "rgba(6, 11, 22, 0.90)";
+  hudCtx.fillStyle = "rgba(8, 14, 28, 0.88)";
   hudCtx.strokeStyle = accent;
-  hudCtx.lineWidth = 1.8;
+  hudCtx.lineWidth = 1.6;
   hudCtx.beginPath();
-  if (typeof hudCtx.roundRect === "function") hudCtx.roundRect(x, y, w, h, 12);
+  if (typeof hudCtx.roundRect === "function") hudCtx.roundRect(x, y, w, h, 14);
   else hudCtx.rect(x, y, w, h);
   hudCtx.fill();
   hudCtx.stroke();
@@ -1057,13 +1133,12 @@ function drawLoupeFrame(x, y, w, h, title, sub, accent, drawFn) {
     hudCtx.font = "500 9.5px ui-monospace, Menlo, monospace";
     hudCtx.fillText(sub, x + 10, y + 30);
   }
-  const topOff = sub ? 36 : 24;
-  const ix = x + 8, iy = y + topOff, iw = w - 16, ih = h - topOff - 8;
+  const ix = x + 8, iy = y + 38, iw = w - 16, ih = h - 46;
   hudCtx.save();
   hudCtx.beginPath();
   hudCtx.rect(ix, iy, iw, ih);
   hudCtx.clip();
-  drawFn(ix, iy, iw, ih);
+  drawInner(ix, iy, iw, ih);
   hudCtx.restore();
   hudCtx.strokeStyle = "rgba(255,255,255,0.16)";
   hudCtx.lineWidth = 1;
@@ -1071,138 +1146,615 @@ function drawLoupeFrame(x, y, w, h, title, sub, accent, drawFn) {
   hudCtx.restore();
 }
 
+function rgbToHex(r, g, b) {
+  const h = n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0").toUpperCase();
+  return "#" + h(r) + h(g) + h(b);
+}
+
+function relLuminance(r, g, b) {
+  const lin = c => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+function computeV4StageTrail(depthMode, level, targetNx, targetNy) {
+  const d = (depthMode === "concert") ? "d2" : depthMode;
+  const maxLvl = Math.max(0, Math.min(10, level | 0));
+  const trail = [];
+  const pathIndices = [];
+  let x = 0, y = 0, w = Math.max(1, W), h = Math.max(1, H);
+  const tx = Math.max(0, Math.min(W - 1, targetNx * W));
+  const ty = Math.max(0, Math.min(H - 1, targetNy * H));
+  trail.push({ level: 0, x, y, w, h, q: 0 });
+
+  if (d === "d3") {
+    let side = "right";
+    if (maxLvl >= 1) {
+      const dTop = ty, dBot = H - ty, dLeft = tx, dRight = W - tx;
+      const m = Math.min(dTop, dBot, dLeft, dRight);
+      let q1 = 4;
+      if (m === dTop) { side = "top"; q1 = 1; x = 0; y = 0; w = W; h = Math.max(1, Math.round(H * 0.18)); }
+      else if (m === dBot) { side = "bottom"; q1 = 2; x = 0; y = Math.round(H * 0.82); w = W; h = Math.max(1, H - y); }
+      else if (m === dLeft) { side = "left"; q1 = 3; x = 0; y = 0; w = Math.max(1, Math.round(W * 0.18)); h = H; }
+      else { side = "right"; q1 = 4; x = Math.round(W * 0.82); y = 0; w = Math.max(1, W - x); h = H; }
+      pathIndices.push(q1);
+      trail.push({ level: 1, x, y, w, h, q: q1 });
+    }
+    for (let lv = 2; lv <= maxLvl; lv++) {
+      if (side === "top" || side === "bottom") {
+        const nh = Math.max(1, Math.floor(h / 2));
+        const ny = side === "top" ? y : (y + h - nh);
+        const seg = Math.max(0, Math.min(3, Math.floor(((tx - x) / Math.max(1, w)) * 4)));
+        const nw = Math.max(1, Math.floor(w / 4));
+        x = Math.min(W - 1, x + seg * nw);
+        y = ny; w = Math.max(1, Math.min(nw, W - x)); h = nh;
+        pathIndices.push(seg + 1);
+      } else {
+        const nw = Math.max(1, Math.floor(w / 2));
+        const nx = side === "left" ? x : (x + w - nw);
+        const seg = Math.max(0, Math.min(3, Math.floor(((ty - y) / Math.max(1, h)) * 4)));
+        const nh = Math.max(1, Math.floor(h / 4));
+        x = nx; y = Math.min(H - 1, y + seg * nh);
+        w = nw; h = Math.max(1, Math.min(nh, H - y));
+        pathIndices.push(seg + 1);
+      }
+      trail.push({ level: lv, x, y, w, h, q: pathIndices[pathIndices.length - 1] });
+    }
+  } else {
+    for (let lv = 1; lv <= maxLvl; lv++) {
+      const hw = Math.max(1, w / 2);
+      const hh = Math.max(1, h / 2);
+      const col = tx >= (x + hw) ? 1 : 0;
+      const row = ty >= (y + hh) ? 1 : 0;
+      const q = row * 2 + col + 1;
+      x = x + col * hw;
+      y = y + row * hh;
+      w = hw;
+      h = hh;
+      pathIndices.push(q);
+      trail.push({ level: lv, x, y, w, h, q });
+    }
+  }
+
+  const last = trail[trail.length - 1];
+  const minDim = Math.max(1, Math.round(Math.min(last.w, last.h)));
+  const stage = (maxLvl <= 4 && minDim >= 56) ? 1 : ((maxLvl <= 7 && minDim >= 8) ? 2 : 3);
+  const addr = d.toUpperCase() + (pathIndices.length ? ("." + pathIndices.join(".")) : "");
+  const zoom = Math.pow(2, maxLvl);
+  const sparseTiles = 1 + 4 * maxLvl;
+  const maxTiles = W >= 1000 ? 41 : 37;
+  const bruteTiles = Math.pow(4, maxLvl);
+  const temporalMs = d === "d4" ? Math.max(16.67, 250 / Math.pow(4, Math.min(2, Math.floor(maxLvl / 3)))) : null;
+  let floorText = "";
+  if (stage === 3 && maxLvl >= 9) {
+    if (d === "d3") floorText = "EDGE_SEAM_FLOOR_REACHED (1px seam)";
+    else if (d === "d4") floorText = "PHYSICAL_AND_FRAME_FLOOR_REACHED (1×1 px @ 16.67 ms)";
+    else floorText = "PHYSICAL_FLOOR_REACHED (1×1 px)";
+  }
+  return { d, maxLvl, stage, trail, last, pathIndices, addr, zoom, sparseTiles, maxTiles, bruteTiles, temporalMs, floorText };
+}
+
+function syncV4StageDockMeta(info) {
+  const lensBadge = document.getElementById("eyeStageLensBadge");
+  if (lensBadge) {
+    if (info.stage === 1) {
+      lensBadge.textContent = "Stage 1 · DINOv2 Semantic (L" + info.maxLvl + " · " + info.zoom + "×)";
+      lensBadge.className = "pill pill-live";
+    } else if (info.stage === 2) {
+      lensBadge.textContent = "Stage 2 · Edge & WCAG Physics (L" + info.maxLvl + " · " + info.zoom + "×)";
+      lensBadge.className = "pill pill-receipt";
+    } else {
+      lensBadge.textContent = "Stage 3 · Atomic 1×1 Pixel Floor (L" + info.maxLvl + " · " + info.zoom + "×)";
+      lensBadge.className = "pill pill-bad";
+    }
+  }
+  const addrEl = document.getElementById("eyeStageAddr");
+  if (addrEl) {
+    const pxW = Math.max(1, Math.round(info.last.w));
+    const pxH = Math.max(1, Math.round(info.last.h));
+    addrEl.textContent = "Address: " + info.addr + " (" + pxW + "×" + pxH + " px)";
+  }
+  const tilesEl = document.getElementById("eyeStageTiles");
+  if (tilesEl) {
+    tilesEl.textContent = "Tiles: " + info.sparseTiles + " / max " + info.maxTiles + " (vs " + info.bruteTiles.toLocaleString() + " brute-force)";
+  }
+  const swChip = document.getElementById("eyeStageSwatch");
+  const swDot = document.getElementById("eyeStageSwatchDot");
+  const swTxt = document.getElementById("eyeStageSwatchText");
+  if (swChip && swDot && swTxt) {
+    if (info.stage === 3) {
+      swChip.hidden = false;
+      swDot.style.background = state.eyeV4AtomicHex;
+      swTxt.textContent = "Atomic 1×1 " + state.eyeV4AtomicHex + " RGB(" + state.eyeV4AtomicRgb.join(",") + ")";
+    } else if (info.stage === 2) {
+      swChip.hidden = false;
+      swDot.style.background = state.eyeV4WcagLive >= 4.5 ? "#34d399" : "#f59e0b";
+      swTxt.textContent = "Live WCAG " + state.eyeV4WcagLive.toFixed(2) + ":1 " + (state.eyeV4WcagLive >= 4.5 ? "PASS" : "< 4.5:1");
+    } else {
+      swChip.hidden = true;
+    }
+  }
+  const moeEl = document.getElementById("eyeStageMoe");
+  if (moeEl) moeEl.textContent = "Auto-MoE k=1: " + state.eyeV4LastMoe;
+  document.querySelectorAll("#eyeStageLevelBtns [data-v4lvl]").forEach(btn => {
+    const lv = parseInt(btn.dataset.v4lvl || "0", 10);
+    btn.classList.toggle("active", lv === info.maxLvl || (info.maxLvl > 0 && Math.abs(lv - info.maxLvl) === 1 && info.maxLvl % 2 === 1 && lv === info.maxLvl - 1));
+  });
+}
+
+async function fireStageV4BackendReceipt(autoFloor) {
+  if (state.eyeV4Busy) return;
+  state.eyeV4Busy = true;
+  try {
+    const d = (state.eyeDepth === "concert") ? "d2" : state.eyeDepth;
+    const f0 = captureCompositePng();
+    const res = await apiJson("/api/glass_box/unity_eye_v4/dive", {
+      frame_t0_png_b64: f0,
+      frame_t1_png_b64: null,
+      depth: d,
+      path_indices: state.eyeV4Path.slice(0, 10),
+      auto_dive_to_floor: Boolean(autoFloor)
+    });
+    if (res && res.ok) {
+      const m = res.moe_auto_dispatch || {};
+      if (m.selected_expert_id) {
+        state.eyeV4LastMoe = m.selected_expert_id + " · " + (m.selected_neural_uri || "");
+      }
+      const moeEl = document.getElementById("eyeStageMoe");
+      if (moeEl) moeEl.textContent = "Auto-MoE k=1: " + state.eyeV4LastMoe;
+    }
+  } catch (_) {
+    // Keep live optical loupe smooth even if a rapid click debounces
+  } finally {
+    state.eyeV4Busy = false;
+  }
+}
+
+function setV4StageLevel(newLevel, fireBackend) {
+  const clamped = Math.max(0, Math.min(10, newLevel | 0));
+  state.eyeV4Level = clamped;
+  const info = computeV4StageTrail(state.eyeDepth || "d2", clamped, state.eyeV4Target.nx, state.eyeV4Target.ny);
+  state.eyeV4Path = info.pathIndices.slice();
+  syncV4StageDockMeta(info);
+  const hint = document.getElementById("eyeDepthHint");
+  if (hint) {
+    if (clamped === 0) {
+      hint.textContent = EYE_DEPTH_HINTS[state.eyeDepth || "concert"] || EYE_DEPTH_HINTS.concert;
+    } else if (info.stage === 1) {
+      hint.textContent = "Stage 1 (Wide Semantic Vision · " + info.zoom + "× · " + info.addr + "): Like stepping closer with a camera — DINOv2 evaluates semantic layout while splitting only 1 active quadrant into 4.";
+    } else if (info.stage === 2) {
+      hint.textContent = "Stage 2 (Jeweler's Loupe Physics · " + info.zoom + "× · " + info.addr + "): Auto-hands off from DINOv2 to exact WCAG contrast & edge-seam math (" + info.sparseTiles + " sparse tiles vs " + info.bruteTiles.toLocaleString() + " brute-force).";
+    } else {
+      hint.textContent = "Stage 3 (Atomic Electron Microscope · " + info.zoom + "× · " + info.addr + "): Reached " + (info.floorText || "Atomic RGB Pixel Grid") + " — reading exact individual pixel hex codes " + state.eyeV4AtomicHex + " and auto-dispatching 108-MoE.";
+    }
+  }
+  if (fireBackend) fireStageV4BackendReceipt(clamped >= 9);
+}
+
 function drawUnityEye4Depths(geom, drawerOpen) {
   updateLiveMotionHeatmap();
   const depth = state.eyeDepth || "concert";
   const sub = Math.floor(state.time / 2.2) % 4;
   const dockEl = document.getElementById("eyeDepthDock");
-  const topSafe = (dockEl && !dockEl.hidden) ? Math.min(250, dockEl.getBoundingClientRect().bottom + 12) : 132;
+  const topSafe = (dockEl && !dockEl.hidden) ? Math.min(290, dockEl.getBoundingClientRect().bottom + 12) : 132;
+  const info = computeV4StageTrail(depth, state.eyeV4Level || 0, state.eyeV4Target.nx, state.eyeV4Target.ny);
   hudCtx.save();
 
-  if (depth === "concert" || depth === "d1") {
-    hudCtx.strokeStyle = depth === "d1" ? "#38bdf8" : "rgba(56, 189, 248, 0.65)";
-    hudCtx.lineWidth = depth === "d1" ? 3.0 : 1.5;
-    hudCtx.strokeRect(8, 8, W - 16, H - 16);
-  }
+  if (info.maxLvl >= 1) {
+    const cxFrac = Math.max(0.01, Math.min(0.99, (info.last.x + info.last.w * 0.5) / Math.max(1, W)));
+    const cyFrac = Math.max(0.01, Math.min(0.99, (info.last.y + info.last.h * 0.5) / Math.max(1, H)));
+    const sx = Math.max(0, Math.min(rigCanvas.width - 11, Math.round(cxFrac * rigCanvas.width) - 5));
+    const sy = Math.max(0, Math.min(rigCanvas.height - 11, Math.round(cyFrac * rigCanvas.height) - 5));
+    _v4SampleCtx.clearRect(0, 0, 11, 11);
+    if (gl) _v4SampleCtx.drawImage(glCanvas, sx, sy, 11, 11, 0, 0, 11, 11);
+    _v4SampleCtx.drawImage(rigCanvas, sx, sy, 11, 11, 0, 0, 11, 11);
+    const pix = _v4SampleCtx.getImageData(5, 5, 1, 1).data;
+    state.eyeV4AtomicRgb = [pix[0], pix[1], pix[2]];
+    state.eyeV4AtomicHex = rgbToHex(pix[0], pix[1], pix[2]);
 
-  if (depth === "concert" || depth === "d2") {
-    hudCtx.strokeStyle = depth === "d2" ? "rgba(192, 132, 252, 0.85)" : "rgba(56, 189, 248, 0.25)";
-    hudCtx.lineWidth = depth === "d2" ? 2.0 : 1.0;
-    hudCtx.setLineDash([6, 6]);
-    hudCtx.beginPath();
-    hudCtx.moveTo(W * 0.5, 8); hudCtx.lineTo(W * 0.5, H - 8);
-    hudCtx.moveTo(8, H * 0.5); hudCtx.lineTo(W - 8, H * 0.5);
-    hudCtx.stroke();
-    hudCtx.setLineDash([]);
-
-    if (depth === "d2") {
-      const qx = (sub % 2) * (W * 0.5);
-      const qy = Math.floor(sub / 2) * (H * 0.5);
-      const qLabels = ["Q1 · TOP-LEFT", "Q2 · TOP-RIGHT", "Q3 · BOTTOM-LEFT", "Q4 · BOTTOM-RIGHT"];
-      hudCtx.fillStyle = "rgba(192, 132, 252, 0.14)";
-      hudCtx.fillRect(qx + 4, qy + 4, W * 0.5 - 8, H * 0.5 - 8);
-      hudCtx.strokeStyle = "#c084fc";
-      hudCtx.lineWidth = 2.6;
-      hudCtx.strokeRect(qx + 4, qy + 4, W * 0.5 - 8, H * 0.5 - 8);
-      hudCtx.fillStyle = "#f3e8ff";
-      hudCtx.font = "700 11px ui-monospace, Menlo, monospace";
-      hudCtx.fillText("DEPTH 2 (2× ZOOM) · " + qLabels[sub], qx + 14, qy + 24);
-    }
-  }
-
-  if (depth === "concert" || depth === "d3") {
-    const borders = [
-      { x: 8, y: 8, w: W - 16, h: H * 0.18 },
-      { x: 8, y: H * 0.80, w: W - 16, h: H * 0.20 - 8 },
-      { x: 8, y: 8, w: W * 0.28, h: H - 16 },
-      { x: W * 0.72, y: 8, w: W * 0.28 - 8, h: H - 16 }
-    ];
-    borders.forEach((b, bi) => {
-      const active = depth === "d3" && bi === sub;
-      hudCtx.strokeStyle = active ? "#fbbf24" : (depth === "d3" ? "rgba(251, 191, 36, 0.35)" : "rgba(251, 191, 36, 0.18)");
-      hudCtx.lineWidth = active ? 2.6 : 1.0;
-      if (active) {
-        hudCtx.fillStyle = "rgba(251, 191, 36, 0.12)";
-        hudCtx.fillRect(b.x, b.y, b.w, b.h);
+    if (info.stage === 2) {
+      const wx = Math.max(0, Math.min(rigCanvas.width - 32, Math.round((info.last.x / Math.max(1, W)) * rigCanvas.width)));
+      const wy = Math.max(0, Math.min(rigCanvas.height - 32, Math.round((info.last.y / Math.max(1, H)) * rigCanvas.height)));
+      const ww = Math.max(4, Math.min(rigCanvas.width - wx, Math.round((info.last.w / Math.max(1, W)) * rigCanvas.width)));
+      const wh = Math.max(4, Math.min(rigCanvas.height - wy, Math.round((info.last.h / Math.max(1, H)) * rigCanvas.height)));
+      _v4WcagCtx.clearRect(0, 0, 32, 32);
+      if (gl) _v4WcagCtx.drawImage(glCanvas, wx, wy, ww, wh, 0, 0, 32, 32);
+      _v4WcagCtx.drawImage(rigCanvas, wx, wy, ww, wh, 0, 0, 32, 32);
+      const wd = _v4WcagCtx.getImageData(0, 0, 32, 32).data;
+      let lMin = 1, lMax = 0;
+      for (let i = 0; i < wd.length; i += 16) {
+        const l = relLuminance(wd[i], wd[i + 1], wd[i + 2]);
+        if (l < lMin) lMin = l;
+        if (l > lMax) lMax = l;
       }
-      hudCtx.strokeRect(b.x, b.y, b.w, b.h);
-    });
+      state.eyeV4WcagLive = (lMax + 0.05) / (lMin + 0.05);
+    }
+    syncV4StageDockMeta(info);
   }
 
-  if (depth === "concert" || depth === "d4") {
-    const bx = geom.cx - 142 * geom.scale;
-    const by = geom.roadY - 252 * geom.scale;
-    const bw = 286 * geom.scale;
-    const bh = 258 * geom.scale;
-    const bad = state.vetoActive && state.vetoPhase === "inject";
-    hudCtx.strokeStyle = bad ? "#fb7185" : "#34d399";
-    hudCtx.lineWidth = depth === "d4" ? 2.8 : 1.8;
-    hudCtx.strokeRect(bx, by, bw, bh);
-    hudCtx.fillStyle = bad ? "#fb7185" : "#34d399";
+  if (info.maxLvl === 0) {
+    if (depth === "concert" || depth === "d1") {
+      hudCtx.strokeStyle = depth === "d1" ? "#38bdf8" : "rgba(56, 189, 248, 0.55)";
+      hudCtx.lineWidth = depth === "d1" ? 2.6 : 1.3;
+      hudCtx.strokeRect(8, 8, W - 16, H - 16);
+    }
+    if (depth === "concert" || depth === "d2") {
+      hudCtx.strokeStyle = depth === "d2" ? "rgba(192, 132, 252, 0.85)" : "rgba(56, 189, 248, 0.25)";
+      hudCtx.lineWidth = depth === "d2" ? 1.8 : 1.0;
+      hudCtx.setLineDash([6, 6]);
+      hudCtx.beginPath();
+      hudCtx.moveTo(W * 0.5, 8); hudCtx.lineTo(W * 0.5, H - 8);
+      hudCtx.moveTo(8, H * 0.5); hudCtx.lineTo(W - 8, H * 0.5);
+      hudCtx.stroke();
+      hudCtx.setLineDash([]);
+    }
+    if (depth === "concert" || depth === "d3") {
+      const borders = [
+        { x: 8, y: 8, w: W - 16, h: H * 0.18 },
+        { x: 8, y: H * 0.80, w: W - 16, h: H * 0.20 - 8 },
+        { x: 8, y: 8, w: W * 0.18, h: H - 16 },
+        { x: W * 0.82, y: 8, w: W * 0.18 - 8, h: H - 16 }
+      ];
+      borders.forEach((b, bi) => {
+        const active = depth === "d3" && bi === sub;
+        hudCtx.strokeStyle = active ? "#fbbf24" : "rgba(251, 191, 36, 0.22)";
+        hudCtx.lineWidth = active ? 2.4 : 1.0;
+        hudCtx.strokeRect(b.x, b.y, b.w, b.h);
+      });
+    }
+    if (depth === "concert" || depth === "d4") {
+      const bx = geom.cx - 142 * geom.scale;
+      const by = geom.roadY - 252 * geom.scale;
+      const bw = 286 * geom.scale;
+      const bh = 258 * geom.scale;
+      const bad = state.vetoActive && state.vetoPhase === "inject";
+      hudCtx.strokeStyle = bad ? "#fb7185" : "#34d399";
+      hudCtx.lineWidth = depth === "d4" ? 2.6 : 1.6;
+      hudCtx.strokeRect(bx, by, bw, bh);
+      hudCtx.fillStyle = bad ? "#fb7185" : "#34d399";
+      hudCtx.font = "700 10.5px ui-monospace, Menlo, monospace";
+      hudCtx.fillText(bad ? "D4 DEFECT · DRS VETO ARMED" : "D4 LIVE MOTION · 16.67ms READY", bx + 6, Math.max(topSafe + 14, by - 8));
+    }
+  } else {
+    const stageColor = info.stage === 1 ? "#38bdf8" : (info.stage === 2 ? "#fbbf24" : "#fb7185");
+    info.trail.forEach((node, idx) => {
+      const isLast = idx === info.trail.length - 1;
+      const alpha = isLast ? 0.98 : Math.max(0.18, 0.55 - (info.trail.length - idx) * 0.06);
+      hudCtx.strokeStyle = isLast ? stageColor : ("rgba(56, 189, 248, " + alpha.toFixed(2) + ")");
+      hudCtx.lineWidth = isLast ? 2.4 : 1.0;
+      const rw = Math.max(8, node.w);
+      const rh = Math.max(8, node.h);
+      const rx = node.x + (node.w - rw) * 0.5;
+      const ry = node.y + (node.h - rh) * 0.5;
+      if (isLast) {
+        hudCtx.fillStyle = info.stage === 3 ? "rgba(244, 63, 94, 0.22)" : "rgba(56, 189, 248, 0.14)";
+        hudCtx.fillRect(rx, ry, rw, rh);
+      }
+      hudCtx.strokeRect(rx, ry, rw, rh);
+      if (isLast && info.d !== "d3" && rw > 24 && rh > 24) {
+        hudCtx.setLineDash([4, 4]);
+        hudCtx.beginPath();
+        hudCtx.moveTo(rx + rw * 0.5, ry); hudCtx.lineTo(rx + rw * 0.5, ry + rh);
+        hudCtx.moveTo(rx, ry + rh * 0.5); hudCtx.lineTo(rx + rw, ry + rh * 0.5);
+        hudCtx.stroke();
+        hudCtx.setLineDash([]);
+      }
+    });
+    const cx = info.last.x + info.last.w * 0.5;
+    const cy = info.last.y + info.last.h * 0.5;
+    hudCtx.strokeStyle = stageColor;
+    hudCtx.lineWidth = 1.4;
+    hudCtx.beginPath();
+    hudCtx.moveTo(cx - 18, cy); hudCtx.lineTo(cx + 18, cy);
+    hudCtx.moveTo(cx, cy - 18); hudCtx.lineTo(cx, cy + 18);
+    hudCtx.stroke();
+
+    const lbl = info.addr + " · " + info.zoom + "×" + (info.stage === 3 ? (" · " + state.eyeV4AtomicHex) : "");
     hudCtx.font = "700 10.5px ui-monospace, Menlo, monospace";
-    const mStr = state.lastEyeResult ? (" · E=" + state.lastEyeResult.d4_canvas_motion.motion_energy.toFixed(4)) : "";
-    hudCtx.fillText(bad ? "D4 DEFECT · DRS VETO ARMED" : ("D4 LIVE MOTION TRACKED" + mStr), bx + 6, Math.max(topSafe + 14, by - 8));
+    const tw = hudCtx.measureText(lbl).width + 16;
+    const lxTag = Math.max(10, Math.min(W - tw - 14, cx + 16));
+    const lyTag = Math.max(topSafe + 10, Math.min(H - 90, cy - 26));
+    hudCtx.fillStyle = "rgba(8, 14, 28, 0.88)";
+    hudCtx.fillRect(lxTag, lyTag, tw, 22);
+    hudCtx.strokeStyle = stageColor;
+    hudCtx.lineWidth = 1.2;
+    hudCtx.strokeRect(lxTag, lyTag, tw, 22);
+    hudCtx.fillStyle = stageColor;
+    hudCtx.fillText(lbl, lxTag + 8, lyTag + 14);
   }
 
   if (!drawerOpen && W >= 620) {
-    const lw = Math.min(310, Math.max(220, W * 0.25));
+    const lw = Math.min(324, Math.max(236, W * 0.25));
     const lx = W - lw - 16;
     const ly = Math.max(topSafe, 112);
 
-    if (depth === "concert") {
-      drawLoupeFrame(lx, ly, lw, 226, "UNITY EYE v3 · ALL 4 DEPTHS LIVE", "D1 Macro | D2 2× Zoom | D3 Edge | D4 Motion", "#38bdf8", (ix, iy, iw, ih) => {
+    if (info.maxLvl === 0 && depth === "concert") {
+      drawLoupeFrame(lx, ly, lw, 232, "UNITY EYE v4 · ALL 4 DEPTHS LIVE", "D1 Macro | D2 4→4→4 | D3 1px | D4 16.67ms", "#38bdf8", (ix, iy, iw, ih) => {
         const hw = Math.floor(iw / 2) - 2, hh = Math.floor(ih / 2) - 2;
         if (gl) hudCtx.drawImage(glCanvas, ix, iy, hw, hh);
         hudCtx.drawImage(rigCanvas, ix, iy, hw, hh);
-        hudCtx.fillStyle = "rgba(6,11,22,0.78)"; hudCtx.fillRect(ix, iy, 58, 13);
+        hudCtx.fillStyle = "rgba(6,11,22,0.78)"; hudCtx.fillRect(ix, iy, 60, 13);
         hudCtx.fillStyle = "#38bdf8"; hudCtx.font = "700 8.5px monospace"; hudCtx.fillText("D1 MACRO", ix + 4, iy + 10);
 
         if (gl) hudCtx.drawImage(glCanvas, glCanvas.width * 0.25, glCanvas.height * 0.28, glCanvas.width * 0.5, glCanvas.height * 0.5, ix + hw + 4, iy, hw, hh);
         hudCtx.drawImage(rigCanvas, rigCanvas.width * 0.25, rigCanvas.height * 0.28, rigCanvas.width * 0.5, rigCanvas.height * 0.5, ix + hw + 4, iy, hw, hh);
-        hudCtx.fillStyle = "rgba(6,11,22,0.78)"; hudCtx.fillRect(ix + hw + 4, iy, 64, 13);
-        hudCtx.fillStyle = "#c084fc"; hudCtx.fillText("D2 2× QUAD", ix + hw + 8, iy + 10);
+        hudCtx.fillStyle = "rgba(6,11,22,0.78)"; hudCtx.fillRect(ix + hw + 4, iy, 70, 13);
+        hudCtx.fillStyle = "#c084fc"; hudCtx.fillText("D2 4→4→4", ix + hw + 8, iy + 10);
 
         if (gl) hudCtx.drawImage(glCanvas, 0, glCanvas.height * 0.72, glCanvas.width, glCanvas.height * 0.28, ix, iy + hh + 4, hw, hh);
         hudCtx.drawImage(rigCanvas, 0, rigCanvas.height * 0.72, rigCanvas.width, rigCanvas.height * 0.28, ix, iy + hh + 4, hw, hh);
-        hudCtx.fillStyle = "rgba(6,11,22,0.78)"; hudCtx.fillRect(ix, iy + hh + 4, 62, 13);
-        hudCtx.fillStyle = "#fbbf24"; hudCtx.fillText("D3 BORDER", ix + 4, iy + hh + 14);
+        hudCtx.fillStyle = "rgba(6,11,22,0.78)"; hudCtx.fillRect(ix, iy + hh + 4, 68, 13);
+        hudCtx.fillStyle = "#fbbf24"; hudCtx.fillText("D3 1PX SEAM", ix + 4, iy + hh + 14);
 
         hudCtx.drawImage(_eyeMotionCvs, ix + hw + 4, iy + hh + 4, hw, hh);
-        hudCtx.fillStyle = "rgba(6,11,22,0.78)"; hudCtx.fillRect(ix + hw + 4, iy + hh + 4, 66, 13);
-        hudCtx.fillStyle = "#34d399"; hudCtx.fillText("D4 MOTION", ix + hw + 8, iy + hh + 14);
+        hudCtx.fillStyle = "rgba(6,11,22,0.78)"; hudCtx.fillRect(ix + hw + 4, iy + hh + 4, 74, 13);
+        hudCtx.fillStyle = "#34d399"; hudCtx.fillText("D4 16.67MS", ix + hw + 8, iy + hh + 14);
       });
-    } else if (depth === "d1") {
-      const mText = state.lastEyeResult ? ("Non-Blank " + (state.lastEyeResult.d1_macro.non_black_ratio * 100).toFixed(1) + "% · Full 1× Frame") : "Full-Frame Macro Overview (1×)";
-      drawLoupeFrame(lx, ly, lw, 200, "DEPTH 1 · MACRO (WHOLE SCENE)", mText, "#38bdf8", (ix, iy, iw, ih) => {
-        if (gl) hudCtx.drawImage(glCanvas, ix, iy, iw, ih);
-        hudCtx.drawImage(rigCanvas, ix, iy, iw, ih);
+    } else if (info.stage === 3) {
+      const title = "STAGE 3 · ATOMIC 1×1 PIXEL FLOOR (" + info.zoom + "×)";
+      const sub = info.addr + " · " + state.eyeV4AtomicHex + " RGB(" + state.eyeV4AtomicRgb.join(",") + ")";
+      drawLoupeFrame(lx, ly, lw, 248, title, sub, "#fb7185", (ix, iy, iw, ih) => {
+        const prevSmooth = hudCtx.imageSmoothingEnabled;
+        hudCtx.imageSmoothingEnabled = false;
+        const gridN = 9;
+        const cw = iw / gridN, ch = ih / gridN;
+        const d9 = _v4SampleCtx.getImageData(1, 1, 9, 9).data;
+        for (let r = 0; r < gridN; r++) {
+          for (let c = 0; c < gridN; c++) {
+            const o = (r * 9 + c) * 4;
+            hudCtx.fillStyle = "rgb(" + d9[o] + "," + d9[o + 1] + "," + d9[o + 2] + ")";
+            hudCtx.fillRect(ix + c * cw, iy + r * ch, Math.ceil(cw), Math.ceil(ch));
+            hudCtx.strokeStyle = "rgba(255,255,255,0.14)";
+            hudCtx.lineWidth = 0.7;
+            hudCtx.strokeRect(ix + c * cw, iy + r * ch, cw, ch);
+          }
+        }
+        hudCtx.strokeStyle = "#ffffff";
+        hudCtx.lineWidth = 2.4;
+        hudCtx.strokeRect(ix + 4 * cw, iy + 4 * ch, cw, ch);
+        hudCtx.strokeStyle = "#fb7185";
+        hudCtx.lineWidth = 1.2;
+        hudCtx.strokeRect(ix + 4 * cw - 2, iy + 4 * ch - 2, cw + 4, ch + 4);
+        hudCtx.imageSmoothingEnabled = prevSmooth;
+
+        hudCtx.fillStyle = "rgba(6, 11, 22, 0.88)";
+        hudCtx.fillRect(ix, iy + ih - 24, iw, 24);
+        hudCtx.fillStyle = "#6ee7b7";
+        hudCtx.font = "700 9px ui-monospace, Menlo, monospace";
+        const foot = info.floorText || ("1×1 PIXEL · " + info.sparseTiles + " TILES (vs " + info.bruteTiles.toLocaleString() + ")");
+        hudCtx.fillText(foot.slice(0, 44), ix + 6, iy + ih - 9);
       });
-    } else if (depth === "d2") {
-      const qNames = ["Top-Left (Q1)", "Top-Right (Q2)", "Bottom-Left (Q3)", "Bottom-Right (Q4)"];
-      const qxFrac = (sub % 2) * 0.5, qyFrac = Math.floor(sub / 2) * 0.5;
-      drawLoupeFrame(lx, ly, lw, 206, "DEPTH 2 · 2× QUADRANT ZOOM", "Inspecting " + qNames[sub] + " (Auto-Cycling)", "#c084fc", (ix, iy, iw, ih) => {
-        if (gl) hudCtx.drawImage(glCanvas, glCanvas.width * qxFrac, glCanvas.height * qyFrac, glCanvas.width * 0.5, glCanvas.height * 0.5, ix, iy, iw, ih);
-        hudCtx.drawImage(rigCanvas, rigCanvas.width * qxFrac, rigCanvas.height * qyFrac, rigCanvas.width * 0.5, rigCanvas.height * 0.5, ix, iy, iw, ih);
+    } else if (info.stage === 2) {
+      const title = "STAGE 2 · WCAG & EDGE PHYSICS (" + info.zoom + "×)";
+      const sub = info.addr + " · Contrast " + state.eyeV4WcagLive.toFixed(2) + ":1" + (info.temporalMs ? (" · " + info.temporalMs.toFixed(2) + "ms") : "");
+      drawLoupeFrame(lx, ly, lw, 242, title, sub, "#fbbf24", (ix, iy, iw, ih) => {
+        const sx = Math.max(0, (info.last.x / Math.max(1, W)) * rigCanvas.width);
+        const sy = Math.max(0, (info.last.y / Math.max(1, H)) * rigCanvas.height);
+        const sw = Math.max(8, (info.last.w / Math.max(1, W)) * rigCanvas.width);
+        const sh = Math.max(8, (info.last.h / Math.max(1, H)) * rigCanvas.height);
+        if (info.d === "d4") {
+          hudCtx.drawImage(_eyeMotionCvs, (info.last.x / W) * 160, (info.last.y / H) * 90, Math.max(8, (info.last.w / W) * 160), Math.max(8, (info.last.h / H) * 90), ix, iy, iw, ih);
+        } else {
+          if (gl) hudCtx.drawImage(glCanvas, sx, sy, sw, sh, ix, iy, iw, ih);
+          hudCtx.drawImage(rigCanvas, sx, sy, sw, sh, ix, iy, iw, ih);
+        }
+        hudCtx.strokeStyle = "rgba(251, 191, 36, 0.72)";
+        hudCtx.lineWidth = 1.2;
+        hudCtx.setLineDash([4, 4]);
+        hudCtx.beginPath();
+        hudCtx.moveTo(ix + iw * 0.5, iy); hudCtx.lineTo(ix + iw * 0.5, iy + ih);
+        hudCtx.moveTo(ix, iy + ih * 0.5); hudCtx.lineTo(ix + iw, iy + ih * 0.5);
+        hudCtx.stroke();
+        hudCtx.setLineDash([]);
+        hudCtx.fillStyle = "rgba(6, 11, 22, 0.85)";
+        hudCtx.fillRect(ix, iy + ih - 22, iw, 22);
+        hudCtx.fillStyle = "#fde68a";
+        hudCtx.font = "700 9px ui-monospace, Menlo, monospace";
+        hudCtx.fillText("L" + info.maxLvl + " · " + info.sparseTiles + " tiles · Next: Stage 3 Atomic Pixels", ix + 6, iy + ih - 8);
       });
-    } else if (depth === "d3") {
-      const bSpecs = [
-        ["Top Border (18%)", 0, 0, 1, 0.22],
-        ["Bottom Border (20%)", 0, 0.78, 1, 0.22],
-        ["Left Border (28%)", 0, 0, 0.28, 1],
-        ["Right Border (28%)", 0.72, 0, 0.28, 1]
-      ];
-      const [bLabel, bxF, byF, bwF, bhF] = bSpecs[sub];
-      drawLoupeFrame(lx, ly, lw, 206, "DEPTH 3 · 4-BORDER SEAM ZOOM", "Ruler Check: " + bLabel, "#fbbf24", (ix, iy, iw, ih) => {
-        if (gl) hudCtx.drawImage(glCanvas, glCanvas.width * bxF, glCanvas.height * byF, glCanvas.width * bwF, glCanvas.height * bhF, ix, iy, iw, ih);
-        hudCtx.drawImage(rigCanvas, rigCanvas.width * bxF, rigCanvas.height * byF, rigCanvas.width * bwF, rigCanvas.height * bhF, ix, iy, iw, ih);
+    } else {
+      const title = "STAGE 1 · DINOv2 SEMANTIC (" + info.zoom + "×)";
+      const sub = info.addr + " · " + info.sparseTiles + " sparse tiles" + (info.temporalMs ? (" · " + info.temporalMs.toFixed(0) + "ms") : "");
+      drawLoupeFrame(lx, ly, lw, 236, title, sub, "#38bdf8", (ix, iy, iw, ih) => {
+        if (info.d === "d4") {
+          hudCtx.drawImage(_eyeMotionCvs, (info.last.x / W) * 160, (info.last.y / H) * 90, Math.max(12, (info.last.w / W) * 160), Math.max(12, (info.last.h / H) * 90), ix, iy, iw, ih);
+        } else {
+          const sx = Math.max(0, (info.last.x / Math.max(1, W)) * rigCanvas.width);
+          const sy = Math.max(0, (info.last.y / Math.max(1, H)) * rigCanvas.height);
+          const sw = Math.max(12, (info.last.w / Math.max(1, W)) * rigCanvas.width);
+          const sh = Math.max(12, (info.last.h / Math.max(1, H)) * rigCanvas.height);
+          if (gl) hudCtx.drawImage(glCanvas, sx, sy, sw, sh, ix, iy, iw, ih);
+          hudCtx.drawImage(rigCanvas, sx, sy, sw, sh, ix, iy, iw, ih);
+        }
+        hudCtx.strokeStyle = "rgba(56, 189, 248, 0.65)";
+        hudCtx.lineWidth = 1;
+        hudCtx.setLineDash([4, 4]);
+        hudCtx.beginPath();
+        hudCtx.moveTo(ix + iw * 0.5, iy); hudCtx.lineTo(ix + iw * 0.5, iy + ih);
+        hudCtx.moveTo(ix, iy + ih * 0.5); hudCtx.lineTo(ix + iw, iy + ih * 0.5);
+        hudCtx.stroke();
+        hudCtx.setLineDash([]);
       });
-    } else if (depth === "d4") {
-      const mInfo = state.lastEyeResult
-        ? ("Alive: " + (state.lastEyeResult.d4_canvas_motion.changed_pixel_ratio * 100).toFixed(2) + "% px · E=" + state.lastEyeResult.d4_canvas_motion.motion_energy.toFixed(4))
-        : "10× Amplified Real Pixel Diff (t0 → t1)";
-      drawLoupeFrame(lx, ly, lw, 206, "DEPTH 4 · LIVE MOTION HEATMAP", mInfo, "#34d399", (ix, iy, iw, ih) => {
-        hudCtx.drawImage(_eyeMotionCvs, ix, iy, iw, ih);
-      });
+    }
+  }
+  hudCtx.restore();
+}
+
+function drawContinuumStageOverlay(geom, drawerOpen) {
+  hudCtx.save();
+  const band = state.continuumBand;
+  const t = state.time;
+  const cx = geom.cx;
+  const cy = geom.roadY - 125 * geom.scale;
+
+  if (band === 0) {
+    hudCtx.strokeStyle = "#fb7185";
+    hudCtx.lineWidth = 2.6;
+    hudCtx.setLineDash([8, 6]);
+    hudCtx.beginPath();
+    hudCtx.arc(cx, cy, 138 * geom.scale, 0, Math.PI * 2);
+    hudCtx.stroke();
+    hudCtx.setLineDash([]);
+    hudCtx.fillStyle = "#fda4af";
+    hudCtx.font = "700 11px ui-monospace, Menlo, monospace";
+    hudCtx.fillText("BAND 0 · META-VALVE STOP · 0 CLOUD · 0 GPU EDITS", cx - 155, cy - 148 * geom.scale);
+  } else if (band === 1) {
+    hudCtx.strokeStyle = "rgba(52, 211, 153, 0.72)";
+    hudCtx.lineWidth = 2.0;
+    hudCtx.beginPath();
+    hudCtx.arc(cx, cy, (124 + Math.sin(t * 2.5) * 4) * geom.scale, 0, Math.PI * 2);
+    hudCtx.stroke();
+    hudCtx.fillStyle = "#6ee7b7";
+    hudCtx.font = "700 11px ui-monospace, Menlo, monospace";
+    hudCtx.fillText("BAND 1 · LOWER SELF SOLO (0 CLOUD CALLS · OFFLINE)", cx - 155, cy - 138 * geom.scale);
+  } else if (band === 2) {
+    hudCtx.strokeStyle = "#38bdf8";
+    hudCtx.lineWidth = 2.2;
+    hudCtx.beginPath();
+    hudCtx.arc(cx, cy, 128 * geom.scale, 0, Math.PI * 2);
+    hudCtx.stroke();
+    const sx = cx + 185 * geom.scale, sy = cy - 95 * geom.scale;
+    hudCtx.beginPath();
+    hudCtx.moveTo(sx, sy);
+    hudCtx.lineTo(cx + 35 * geom.scale, cy - 10 * geom.scale);
+    hudCtx.stroke();
+    hudCtx.fillStyle = "#7dd3fc";
+    hudCtx.font = "700 10.5px ui-monospace, Menlo, monospace";
+    hudCtx.fillText("k=1 SPECIALIST · neural://nested_moe/E069 (0.0% BLEND · OFFLINE)", cx - 175, cy - 142 * geom.scale);
+  } else if (band === 3) {
+    hudCtx.save();
+    hudCtx.translate(cx, cy);
+    hudCtx.rotate(t * 0.55);
+    hudCtx.strokeStyle = "#c084fc";
+    hudCtx.lineWidth = 2.0;
+    hudCtx.strokeRect(-116 * geom.scale, -116 * geom.scale, 232 * geom.scale, 232 * geom.scale);
+    hudCtx.rotate(Math.PI / 4);
+    hudCtx.strokeStyle = "rgba(251, 191, 36, 0.80)";
+    hudCtx.strokeRect(-116 * geom.scale, -116 * geom.scale, 232 * geom.scale, 232 * geom.scale);
+    hudCtx.restore();
+    hudCtx.fillStyle = "#e9d5ff";
+    hudCtx.font = "700 10.5px ui-monospace, Menlo, monospace";
+    hudCtx.fillText("BAND 3 · PROCRUSTES Q_m ROTATION BRIDGE (0.00ms LAG · 0 PERM PARAMS)", cx - 200, cy - 160 * geom.scale);
+  } else if (band === 4) {
+    const bx = geom.cx - 8 * geom.scale;
+    const by = geom.roadY - 56 * geom.scale;
+    hudCtx.strokeStyle = "#fbbf24";
+    hudCtx.lineWidth = 2.8;
+    hudCtx.beginPath();
+    hudCtx.arc(bx, by, (66 + Math.sin(t * 4) * 3) * geom.scale, 0, Math.PI * 2);
+    hudCtx.stroke();
+    hudCtx.strokeStyle = "rgba(251, 191, 36, 0.35)";
+    hudCtx.lineWidth = 1.4;
+    hudCtx.beginPath();
+    hudCtx.moveTo(bx, 18); hudCtx.lineTo(bx, by - 68 * geom.scale);
+    hudCtx.stroke();
+    hudCtx.fillStyle = "#fde68a";
+    hudCtx.font = "700 10.5px ui-monospace, Menlo, monospace";
+    hudCtx.fillText("BAND 4 · HIGHER-SELF SURGICAL CO-PILOT (BRANCH D4.2.1.3 ONLY)", bx - 165, by - 78 * geom.scale);
+  } else if (band === 5) {
+    const seats = ["Seat A · DeepSeek", "Seat B · Kimi/Qwen", "Seat C · Blind Judge"];
+    const baseY = Math.max(170, cy - 175 * geom.scale);
+    seats.forEach((lbl, i) => {
+      const ang = (i - 1) * 0.95 + Math.sin(t * 1.1) * 0.08;
+      const nx = cx + Math.sin(ang) * 165 * geom.scale;
+      const ny = baseY + Math.abs(i - 1) * 26;
+      hudCtx.fillStyle = "rgba(14, 24, 48, 0.88)";
+      hudCtx.strokeStyle = "#a78bfa";
+      hudCtx.lineWidth = 1.8;
+      hudCtx.beginPath();
+      hudCtx.arc(nx, ny, 16, 0, Math.PI * 2);
+      hudCtx.fill();
+      hudCtx.stroke();
+      hudCtx.fillStyle = "#ede9fe";
+      hudCtx.font = "700 9.5px ui-monospace, Menlo, monospace";
+      hudCtx.fillText(lbl, nx - 46, ny - 22);
+      hudCtx.strokeStyle = "rgba(167, 139, 250, 0.55)";
+      hudCtx.lineWidth = 1.3;
+      hudCtx.beginPath();
+      hudCtx.moveTo(nx, ny + 16);
+      hudCtx.lineTo(cx, cy - 58 * geom.scale);
+      hudCtx.stroke();
+    });
+    for (let p = 0; p < 5; p++) {
+      const frac = ((t * 0.75 + p * 0.2) % 1);
+      const py = baseY + 24 + frac * ((cy - 12 * geom.scale) - (baseY + 24));
+      hudCtx.fillStyle = "#34d399";
+      hudCtx.beginPath();
+      hudCtx.arc(cx, py, 4.2, 0, Math.PI * 2);
+      hudCtx.fill();
+    }
+    hudCtx.fillStyle = "#6ee7b7";
+    hudCtx.font = "700 10.5px ui-monospace, Menlo, monospace";
+    hudCtx.fillText("↓ BAND 5 COUNCIL -> DISTILLING SKILL DOWN TO OFFLINE BANDS 1–2", cx - 185, cy - 118 * geom.scale);
+  }
+
+  if (!drawerOpen && W >= 660) {
+    const dockEl = document.getElementById("continuumStageDock");
+    const topSafe = (dockEl && !dockEl.hidden) ? Math.min(280, dockEl.getBoundingClientRect().bottom + 12) : 112;
+    const lw = 258;
+    const lh = 266;
+    const lx = W - lw - 16;
+    const ly = Math.max(topSafe, 112);
+    hudCtx.fillStyle = "rgba(8, 14, 28, 0.86)";
+    hudCtx.strokeStyle = band === 0 ? "#fb7185" : "#38bdf8";
+    hudCtx.lineWidth = 1.4;
+    hudCtx.beginPath();
+    if (typeof hudCtx.roundRect === "function") hudCtx.roundRect(lx, ly, lw, lh, 14);
+    else hudCtx.rect(lx, ly, lw, lh);
+    hudCtx.fill();
+    hudCtx.stroke();
+
+    hudCtx.fillStyle = "#7dd3fc";
+    hudCtx.font = "700 10px ui-monospace, Menlo, monospace";
+    hudCtx.fillText("5-BAND VERTICAL LADDER (LIVE)", lx + 12, ly + 19);
+    hudCtx.fillStyle = "#94a3b8";
+    hudCtx.font = "500 9px ui-monospace, Menlo, monospace";
+    hudCtx.fillText("Pressure " + state.continuumExact + " · 0 Prompt Bloat", lx + 12, ly + 32);
+
+    const rungs = [
+      { b: 5, name: "B5 · Senior Council + Absorb", range: "0.85–1.00", col: "#a78bfa" },
+      { b: 4, name: "B4 · Higher-Self Surgical",    range: "0.65–0.85", col: "#fbbf24" },
+      { b: 3, name: "B3 · Procrustes Q_m / 32B",    range: "0.45–0.65", col: "#c084fc" },
+      { b: 2, name: "B2 · +108-MoE k=1 (Offline)",  range: "0.25–0.45", col: "#38bdf8" },
+      { b: 1, name: "B1 · Lower Self 8B (Offline)", range: "0.00–0.25", col: "#34d399" },
+      { b: 0, name: "B0 · Meta-Valve STOP Lock",    range: "SAFETY",    col: "#fb7185" }
+    ];
+    rungs.forEach((r, idx) => {
+      const ry = ly + 44 + idx * 35;
+      const active = band === r.b;
+      hudCtx.fillStyle = active ? "rgba(30, 58, 95, 0.85)" : "rgba(15, 23, 42, 0.55)";
+      hudCtx.strokeStyle = active ? r.col : "rgba(148, 163, 184, 0.18)";
+      hudCtx.lineWidth = active ? 2.0 : 1.0;
+      hudCtx.beginPath();
+      if (typeof hudCtx.roundRect === "function") hudCtx.roundRect(lx + 10, ry, lw - 20, 29, 8);
+      else hudCtx.rect(lx + 10, ry, lw - 20, 29);
+      hudCtx.fill();
+      hudCtx.stroke();
+
+      hudCtx.fillStyle = active ? "#ffffff" : "#cbd5e1";
+      hudCtx.font = (active ? "700 " : "500 ") + "9.5px ui-monospace, Menlo, monospace";
+      hudCtx.fillText(r.name, lx + 18, ry + 18);
+      hudCtx.fillStyle = r.col;
+      hudCtx.font = "700 8.5px ui-monospace, Menlo, monospace";
+      hudCtx.fillText(r.range, lx + lw - 66, ry + 18);
+    });
+
+    if (state.continuumAbsorb && band >= 3) {
+      const startY = ly + 44 + (5 - band) * 35 + 14;
+      const endY = ly + 44 + 3 * 35 + 14;
+      hudCtx.strokeStyle = "#34d399";
+      hudCtx.lineWidth = 2.0;
+      hudCtx.beginPath();
+      hudCtx.moveTo(lx + 5, startY);
+      hudCtx.lineTo(lx + 5, endY);
+      hudCtx.stroke();
+      const pulseY = startY + ((t * 0.9) % 1) * Math.max(10, endY - startY);
+      hudCtx.fillStyle = "#6ee7b7";
+      hudCtx.beginPath();
+      hudCtx.arc(lx + 5, pulseY, 3.8, 0, Math.PI * 2);
+      hudCtx.fill();
     }
   }
   hudCtx.restore();
@@ -1254,7 +1806,16 @@ function setUnityEyeDepth(depth, activateEye = true) {
   const hint = document.getElementById("eyeDepthHint");
   if (hint) hint.textContent = EYE_DEPTH_HINTS[clean] || EYE_DEPTH_HINTS.concert;
   renderEyeCropGallery();
-  showToast("Unity Eye v3 -> " + clean.toUpperCase() + " lens active");
+  const cdock = document.getElementById("continuumStageDock");
+  if (state.eye && cdock) {
+    state.continuumStage = false;
+    state.continuumClimb = false;
+    cdock.hidden = true;
+    const bCont = document.getElementById("btnContinuumStage");
+    if (bCont) bCont.classList.remove("active");
+  }
+  setV4StageLevel(state.eyeV4Level || 0, false);
+  showToast("Unity Eye v4 -> " + clean.toUpperCase() + " (L" + (state.eyeV4Level || 0) + " · " + Math.pow(2, state.eyeV4Level || 0) + "×)");
 }
 
 /* ============================================================================
@@ -1832,6 +2393,7 @@ function bindControls() {
     state.xray = false; state.eye = false; state.eyeSweep = false;
     const dock = document.getElementById("eyeDepthDock");
     if (dock) dock.hidden = true;
+    if (window._helmSetContinuumStageOpen) window._helmSetContinuumStageOpen(false);
     btnSunset.classList.add("active");
     btnXray.classList.remove("active");
     btnEye.classList.remove("active");
@@ -1854,16 +2416,20 @@ function bindControls() {
       setUnityEyeDepth(state.eyeDepth || "concert", true);
       runUnityEyeScan();
     } else {
-      showToast("Unity Eye v3 Overlay OFF");
+      showToast("Unity Eye v4 Overlay OFF");
     }
   });
 
   document.querySelectorAll("[data-edepth]").forEach(b => {
     b.addEventListener("click", () => {
       state.eyeSweep = false;
+      state.eyeV4AutoFloor = false;
       const sw = document.getElementById("btnEyeSweep");
-      if (sw) { sw.setAttribute("aria-pressed", "false"); sw.textContent = "▶ Sweep 1→4"; }
+      if (sw) { sw.setAttribute("aria-pressed", "false"); sw.textContent = "▶ Full v4 Sweep"; }
       setUnityEyeDepth(b.dataset.edepth, true);
+      if (b.dataset.edepth !== "concert" && state.eyeV4Level === 0) {
+        setV4StageLevel(2, true);
+      }
     });
   });
 
@@ -1871,15 +2437,198 @@ function bindControls() {
   if (btnEyeSweep) {
     btnEyeSweep.addEventListener("click", () => {
       state.eyeSweep = !state.eyeSweep;
+      state.eyeV4AutoFloor = false;
       state.eyeSweepTimer = 0;
+      state.eyeV4SweepIdx = 0;
       btnEyeSweep.setAttribute("aria-pressed", String(state.eyeSweep));
-      btnEyeSweep.textContent = state.eyeSweep ? "■ Stop Sweep" : "▶ Sweep 1→4";
+      btnEyeSweep.textContent = state.eyeSweep ? "■ Stop v4 Sweep" : "▶ Full v4 Sweep";
       if (state.eyeSweep) {
-        setUnityEyeDepth("d1", true);
-        showToast("Auto-sweeping Unity Eye Depths 1 -> 2 -> 3 -> 4...");
+        const s0 = V4_SWEEP_SEQUENCE[0];
+        state.eyeV4Target = { nx: s0.nx, ny: s0.ny };
+        setUnityEyeDepth(s0.depth, true);
+        setV4StageLevel(s0.level, true);
+        showToast("Unity Eye v4 Full Sweep: L0 -> L4 -> L6 WCAG -> L10 1×1 Atomic Pixels...");
       }
     });
   }
+
+  const btnStageV4Dive = document.getElementById("btnStageV4Dive");
+  if (btnStageV4Dive) {
+    btnStageV4Dive.addEventListener("click", () => {
+      state.eyeSweep = false; state.eyeV4AutoFloor = false;
+      if (state.eyeDepth === "concert") setUnityEyeDepth("d2", true);
+      setV4StageLevel((state.eyeV4Level || 0) + 1, true);
+    });
+  }
+  const btnStageV4Out = document.getElementById("btnStageV4Out");
+  if (btnStageV4Out) {
+    btnStageV4Out.addEventListener("click", () => {
+      state.eyeSweep = false; state.eyeV4AutoFloor = false;
+      setV4StageLevel((state.eyeV4Level || 0) - 1, true);
+    });
+  }
+  const btnStageV4Reset = document.getElementById("btnStageV4Reset");
+  if (btnStageV4Reset) {
+    btnStageV4Reset.addEventListener("click", () => {
+      state.eyeSweep = false; state.eyeV4AutoFloor = false;
+      state.eyeV4Target = { nx: 0.48, ny: 0.54 };
+      setV4StageLevel(0, false);
+    });
+  }
+  const btnStageV4Floor = document.getElementById("btnStageV4Floor");
+  if (btnStageV4Floor) {
+    btnStageV4Floor.addEventListener("click", () => {
+      state.eyeSweep = false;
+      if (state.eyeDepth === "concert") setUnityEyeDepth("d2", true);
+      state.eyeV4AutoFloor = true;
+      state.eyeV4AutoTimer = 0;
+      setV4StageLevel(1, false);
+      showToast("Auto-diving Unity Eye v4 step-by-step down to 1×1 Atomic Pixel floor...");
+    });
+  }
+  document.querySelectorAll("#eyeStageLevelBtns [data-v4lvl]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.eyeSweep = false; state.eyeV4AutoFloor = false;
+      const lv = parseInt(btn.dataset.v4lvl || "0", 10);
+      if (lv > 0 && state.eyeDepth === "concert") setUnityEyeDepth("d2", true);
+      setV4StageLevel(lv, true);
+    });
+  });
+
+  hudCanvas.style.pointerEvents = "none";
+  hudCanvas.addEventListener("click", (ev) => {
+    if (!state.eye) return;
+    const rect = hudCanvas.getBoundingClientRect();
+    const nx = Math.max(0.02, Math.min(0.98, (ev.clientX - rect.left) / Math.max(1, rect.width)));
+    const ny = Math.max(0.02, Math.min(0.98, (ev.clientY - rect.top) / Math.max(1, rect.height)));
+    state.eyeSweep = false;
+    state.eyeV4AutoFloor = false;
+    state.eyeV4Target = { nx, ny };
+    if (state.eyeDepth === "concert") setUnityEyeDepth("d2", true);
+    setV4StageLevel(Math.min(10, (state.eyeV4Level || 0) + 1), true);
+  });
+
+  async function applyContinuumStagePreset(presetKey, customPressure) {
+    const key = String(presetKey || "band1").toLowerCase();
+    const info = CONTINUUM_STORIES[key] || CONTINUUM_STORIES.band1;
+    state.continuumPreset = key;
+    state.continuumBand = info.band;
+    state.continuumPressure = typeof customPressure === "number" ? customPressure : info.pressure;
+    state.continuumExact = info.exact;
+    state.continuumCloudCalls = info.cloud;
+    state.continuumAbsorb = info.absorb;
+    state.continuumValve = key === "valve_block" ? "BLOCK_META_VALVE" : "ALLOW";
+
+    const rng = document.getElementById("rngContPressure");
+    if (rng && typeof customPressure !== "number") rng.value = info.pressure.toFixed(2);
+    const lblP = document.getElementById("lblContPressure");
+    if (lblP) lblP.textContent = state.continuumPressure.toFixed(2) + " · Exact " + state.continuumExact;
+    const vEl = document.getElementById("contStageValve");
+    if (vEl) {
+      vEl.textContent = "Meta-Valve: " + state.continuumValve;
+      vEl.className = key === "valve_block" ? "pill pill-bad" : "pill pill-live";
+    }
+    const bEl = document.getElementById("contStageBandPill");
+    if (bEl) bEl.textContent = info.title;
+    const cEl = document.getElementById("contStageCloudPill");
+    if (cEl) cEl.textContent = info.cloud === 0 ? "Cloud Calls: 0 (100% Offline)" : ("Cloud Calls: " + info.cloud + " (Scoped)");
+    const blEl = document.getElementById("contStageBloatPill");
+    if (blEl) blEl.textContent = "Prompt Bloat: 0 chars";
+    const gEl = document.getElementById("contStageGpuPill");
+    if (gEl) gEl.textContent = "Live GPU Edits: 0";
+    const stEl = document.getElementById("contStageStory");
+    if (stEl) stEl.textContent = info.story;
+    const abEl = document.getElementById("contStageAbsorb");
+    if (abEl) abEl.hidden = !info.absorb;
+    document.querySelectorAll("#contStageBandBtns [data-stband]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.stband === key);
+    });
+
+    try {
+      const res = await apiJson("/api/glass_box/stage14/continuum_route", { preset: key });
+      if (res) {
+        const bSpec = res.band_spec || {};
+        const pObj = res.pressure || {};
+        state.continuumBand = typeof res.selected_band === "number" ? res.selected_band : info.band;
+        state.continuumExact = pObj.pressure_exact || info.exact;
+        state.continuumValve = res.meta_valve_decision || state.continuumValve;
+        state.continuumAbsorb = Boolean((res.downward_absorption_plan || {}).triggered);
+        if (lblP) lblP.textContent = state.continuumPressure.toFixed(2) + " · Exact " + state.continuumExact;
+        if (bEl && bSpec.name) bEl.textContent = "Band " + res.selected_band + " · " + bSpec.name;
+        if (vEl) vEl.textContent = "Meta-Valve: " + state.continuumValve;
+        if (blEl) blEl.textContent = "Prompt Bloat: " + String(res.prompt_bloat_chars || 0) + " chars";
+        if (abEl) abEl.hidden = !state.continuumAbsorb;
+      }
+    } catch (_) {
+      // Keep UI responsive
+    }
+  }
+
+  function setContinuumStageOpen(forceOpen) {
+    const open = (forceOpen === undefined) ? !state.continuumStage : Boolean(forceOpen);
+    state.continuumStage = open;
+    if (!open) state.continuumClimb = false;
+    const cdock = document.getElementById("continuumStageDock");
+    if (cdock) cdock.hidden = !open;
+    const bCont = document.getElementById("btnContinuumStage");
+    if (bCont) bCont.classList.toggle("active", open);
+    if (open) {
+      state.eye = false; state.eyeSweep = false; state.eyeV4AutoFloor = false;
+      const edock = document.getElementById("eyeDepthDock");
+      if (edock) edock.hidden = true;
+      btnEye.classList.remove("active");
+      btnSunset.classList.remove("active");
+      applyContinuumStagePreset(state.continuumPreset || "band1");
+    } else {
+      btnSunset.classList.toggle("active", !state.xray && !state.eye);
+    }
+  }
+
+  const btnContinuumStage = document.getElementById("btnContinuumStage");
+  if (btnContinuumStage) {
+    btnContinuumStage.addEventListener("click", () => setContinuumStageOpen());
+  }
+  document.querySelectorAll("#contStageBandBtns [data-stband]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.continuumClimb = false;
+      const cb = document.getElementById("btnContAutoClimb");
+      if (cb) { cb.setAttribute("aria-pressed", "false"); cb.textContent = "▶ Auto-Climb 1→5→Absorb"; }
+      applyContinuumStagePreset(btn.dataset.stband || "band1");
+    });
+  });
+  const btnContValveStop = document.getElementById("btnContValveStop");
+  if (btnContValveStop) {
+    btnContValveStop.addEventListener("click", () => {
+      state.continuumClimb = false;
+      applyContinuumStagePreset("valve_block");
+      showToast("Meta-Valve Fail-Closed STOP triggered -> Band 0 (0 GPU edits)");
+    });
+  }
+  const rngContPressure = document.getElementById("rngContPressure");
+  if (rngContPressure) {
+    rngContPressure.addEventListener("input", () => {
+      state.continuumClimb = false;
+      const pv = parseFloat(rngContPressure.value || "0.10");
+      const pk = pv < 0.25 ? "band1" : (pv < 0.45 ? "band2" : (pv < 0.65 ? "band3" : (pv < 0.85 ? "band4" : "band5")));
+      applyContinuumStagePreset(pk, pv);
+    });
+  }
+  const btnContAutoClimb = document.getElementById("btnContAutoClimb");
+  if (btnContAutoClimb) {
+    btnContAutoClimb.addEventListener("click", () => {
+      state.continuumClimb = !state.continuumClimb;
+      state.continuumClimbIdx = 0;
+      state.continuumClimbTimer = 0;
+      btnContAutoClimb.setAttribute("aria-pressed", String(state.continuumClimb));
+      btnContAutoClimb.textContent = state.continuumClimb ? "■ Stop Auto-Climb" : "▶ Auto-Climb 1→5→Absorb";
+      if (state.continuumClimb) {
+        applyContinuumStagePreset("band1");
+        showToast("Climbing HELM 5-Band Ladder: Band 1 -> 2 -> 3 -> 4 -> 5 -> Downward Absorption!");
+      }
+    });
+  }
+  window._helmApplyContinuumStage = applyContinuumStagePreset;
+  window._helmSetContinuumStageOpen = setContinuumStageOpen;
 
   document.querySelectorAll("[data-fworld]").forEach(b => {
     b.addEventListener("click", () => {
@@ -2115,6 +2864,45 @@ function tick(now) {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
+  if (state.eye && state.eyeSweep) {
+    state.eyeSweepTimer += dt;
+    if (state.eyeSweepTimer >= 2.0) {
+      state.eyeSweepTimer = 0;
+      state.eyeV4SweepIdx = (state.eyeV4SweepIdx + 1) % V4_SWEEP_SEQUENCE.length;
+      const step = V4_SWEEP_SEQUENCE[state.eyeV4SweepIdx];
+      state.eyeV4Target = { nx: step.nx, ny: step.ny };
+      setUnityEyeDepth(step.depth, true);
+      setV4StageLevel(step.level, step.level >= 8);
+    }
+  }
+  if (state.eye && state.eyeV4AutoFloor) {
+    state.eyeV4AutoTimer += dt;
+    if (state.eyeV4AutoTimer >= 0.42) {
+      state.eyeV4AutoTimer = 0;
+      const nxt = (state.eyeV4Level || 0) + 1;
+      if (nxt >= 10) {
+        state.eyeV4AutoFloor = false;
+        setV4StageLevel(10, true);
+        showToast("Unity Eye v4 reached PHYSICAL_FLOOR_REACHED (1×1 px · 1024×)!");
+      } else {
+        setV4StageLevel(nxt, false);
+      }
+    }
+  }
+  if (state.continuumStage && state.continuumClimb) {
+    state.continuumClimbTimer += dt;
+    if (state.continuumClimbTimer >= 2.6) {
+      state.continuumClimbTimer = 0;
+      const seq = ["band1", "band2", "band3", "band4", "band5", "band2"];
+      state.continuumClimbIdx = (state.continuumClimbIdx + 1) % seq.length;
+      const pk = seq[state.continuumClimbIdx];
+      if (window._helmApplyContinuumStage) window._helmApplyContinuumStage(pk);
+      if (state.continuumClimbIdx === 5) {
+        showToast("Downward Absorption Complete: Next time Band 2 handles this offline (0 cloud calls)!");
+      }
+    }
+  }
+
   const geom = drawSceneRig(dt);
   drawOverlays(geom);
 
@@ -2139,17 +2927,24 @@ window.HELMGlassBoxActions = {
     if (m === "sunset" || m === "artist") { document.getElementById("btnShowcase").click(); return { ok: true, mode: "sunset" }; }
     if (m === "xray") { if (!state.xray) document.getElementById("btnXray").click(); return { ok: true, mode: "xray" }; }
     if (m === "eye" || m === "unity_eye") { setUnityEyeDepth("concert", true); runUnityEyeScan(); return { ok: true, mode: "unity_eye", depth: "concert" }; }
+    if (m === "continuum" || m === "ladder" || m === "5band") { if (window._helmSetContinuumStageOpen) window._helmSetContinuumStageOpen(true); return { ok: true, mode: "continuum_5_band" }; }
     return { ok: false, error: "unknown_mode" };
   },
   setEyeDepth(depth) {
     const d = String(depth || "concert").toLowerCase();
     if (d === "sweep") {
-      setUnityEyeDepth("d1", true);
-      state.eyeSweep = true; state.eyeSweepTimer = 0;
+      state.eyeSweep = true; state.eyeSweepTimer = 0; state.eyeV4SweepIdx = 0;
       const sw = document.getElementById("btnEyeSweep");
-      if (sw) { sw.setAttribute("aria-pressed", "true"); sw.textContent = "■ Stop Sweep"; }
-      runUnityEyeScan();
-      return { ok: true, depth: "sweep_1_to_4" };
+      if (sw) { sw.setAttribute("aria-pressed", "true"); sw.textContent = "■ Stop v4 Sweep"; }
+      setUnityEyeDepth("d1", true);
+      setV4StageLevel(0, false);
+      return { ok: true, depth: "v4_full_sweep_L0_to_L10" };
+    }
+    if (d === "v4_dive" || d === "dive" || d === "floor") {
+      setUnityEyeDepth("d2", true);
+      state.eyeV4AutoFloor = true; state.eyeV4AutoTimer = 0;
+      setV4StageLevel(1, false);
+      return { ok: true, depth: "v4_auto_dive_to_1x1_floor" };
     }
     setUnityEyeDepth(d, true);
     runUnityEyeScan();
@@ -2423,6 +3218,16 @@ window.HELMGlassBoxActions = {
   }
 
   if (window.HELMGlassBoxActions) {
+    window.HELMGlassBoxActions.openContinuumStage = (preset) => {
+      if (window._helmSetContinuumStageOpen) window._helmSetContinuumStageOpen(true);
+      if (preset === "climb") {
+        const b = document.getElementById("btnContAutoClimb");
+        if (b && !state.continuumClimb) b.click();
+      } else if (preset && window._helmApplyContinuumStage) {
+        window._helmApplyContinuumStage(preset);
+      }
+      return { ok: true, continuum: preset || "open" };
+    };
     window.HELMGlassBoxActions.diveUnityEyeV4 = (depth, autoFloor) => {
       v4Depth = String(depth || "d2").toLowerCase();
       v4Path = [];

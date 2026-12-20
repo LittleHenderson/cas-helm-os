@@ -50,7 +50,7 @@
 .gloss-jump:after{content:" ↗"}
 .gloss-jump:hover{text-decoration:underline}
 
-.plain-story{padding:34px 36px;border-radius:24px;background:linear-gradient(125deg,#181d31,#111524 72%) padding-box,linear-gradient(115deg,#a8e6ff5c,#c0c6ff22 50%,#c0afff5c) border-box;border:1px solid transparent;box-shadow:0 16px 33px #0000004a}
+.plain-story{padding:34px 36px;border-radius:24px;background:linear-gradient(125deg,#181d31,#111524 72%) padding-box,linear-gradient(115deg,#a8e6ff5c,#c0c6ff22 50%,#c0afff5c) border-box;border:1px solid transparent;box-shadow:0 6px 16px #0000004a}
 .plain-story h2{margin-bottom:14px}
 .story-lead{font-size:clamp(12px,1.35vw,15px);line-height:1.72;color:#eef2ff;font-weight:520;max-width:860px;margin-bottom:22px}
 .story-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:24px}
@@ -94,8 +94,8 @@
 .map-line {
   border: 0 !important;
   box-shadow:
-    0 12px 18px -6px rgba(0, 2, 10, 0.38),
-    0 4px 10px -2px rgba(0, 0, 0, 0.34);
+    0 12px 18px -6px rgba(4, 12, 30, 0.08),
+    0 4px 10px -2px rgba(4, 12, 30, 0.07);
 }
 .term-tech { background: linear-gradient(135deg, rgba(18, 46, 72, 0.94), rgba(14, 32, 54, 0.94)); }
 .term-plain { background: linear-gradient(135deg, rgba(44, 34, 78, 0.94), rgba(28, 22, 56, 0.94)); }
@@ -104,6 +104,6 @@
 .voice-btn.active {
   background: linear-gradient(125deg, #123e40, #1a2a4d);
   box-shadow:
-    0 12px 19px -5px rgba(0, 2, 10, 0.40),
+    0 12px 19px -5px rgba(4, 12, 30, 0.09),
     0 0 16px -4px rgba(99, 231, 198, 0.24);
 }

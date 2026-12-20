@@ -50,10 +50,10 @@
     const p = currentPath();
     if (p === '/glass-box') {
       return [
-        'Zoom all 4 Unity Eye depths',
+        'Dive Unity Eye v4 to 1×1 pixel',
         'Run the 5-step collapse test',
         'Explain this in plain English',
-        'Switch to Twilight & 52/13 gear'
+        'Show the 5-Band Hierarchy live'
       ];
     }
     if (p === '/glass-box/guide') {
@@ -486,7 +486,10 @@
         if (r && r.ok) executed.push('Glass-Box mode -> ' + act.mode);
       } else if (act.type === 'unity_eye_depth' && gb) {
         const r = gb.setEyeDepth(act.depth);
-        if (r && r.ok) executed.push('Unity Eye -> ' + String(act.depth).toUpperCase());
+        if (r && r.ok) executed.push('Unity Eye v4 -> ' + String(act.depth).toUpperCase());
+      } else if (act.type === 'glassbox_continuum' && gb && gb.openContinuumStage) {
+        const r = gb.openContinuumStage(act.preset || 'climb');
+        if (r && r.ok) executed.push('5-Band Continuum -> ' + String(act.preset || 'climb').toUpperCase());
       } else if (act.type === 'glassbox_tab' && gb) {
         const r = gb.openTab(act.tab);
         if (r && r.ok) executed.push('Opened Workbench Tab: ' + act.tab);

@@ -78,8 +78,8 @@ ALLOWED_PAGES = {
     "/milestones",
 }
 ALLOWED_GB_TABS = {"fwsp", "eye", "drs", "wide", "moe", "fractal", "cube", "cjt", "receipts"}
-ALLOWED_EYE_DEPTHS = {"concert", "d1", "d2", "d3", "d4", "sweep"}
-ALLOWED_GB_MODES = {"sunset", "xray", "eye"}
+ALLOWED_EYE_DEPTHS = {"concert", "d1", "d2", "d3", "d4", "sweep", "v4_dive"}
+ALLOWED_GB_MODES = {"sunset", "xray", "eye", "continuum"}
 ALLOWED_ATMOS = {"golden", "twilight", "night"}
 ALLOWED_WORLDS = {"A", "B", "C", "D"}
 ALLOWED_GUIDE_SECTIONS = {"tour", "topics", "status", "help", "movie", "plain-english"}
@@ -594,6 +594,10 @@ def _validate_actions(raw_actions: Any) -> List[Dict[str, Any]]:
                 clean.append({"type": "glassbox_tab", "tab": tab})
         elif atype in ("glassbox_run_fwsp", "glassbox_run_lifecycle"):
             clean.append({"type": atype})
+        elif atype == "glassbox_continuum":
+            pr = str(item.get("preset") or "climb").strip().lower()
+            if pr in {"band1", "band2", "band3", "band4", "band5", "valve_block", "climb"}:
+                clean.append({"type": "glassbox_continuum", "preset": pr})
         elif atype == "glassbox_run_drs":
             scen = str(item.get("scenario") or "verified_case8_pass").strip()
             if scen in ALLOWED_DRS_SCENARIOS:
@@ -686,6 +690,22 @@ def _deterministic_grounded_fallback(question: str, current_page: str, wide_orga
         actions.append({"type": "unity_eye_depth", "depth": "d1"})
         return (
             "Switching Unity Eye to Depth 1 (Macro 1x)! Think of stepping back across the street to verify the entire scene rendered cleanly with zero blank frame.",
+            actions,
+        )
+    if any(k in low for k in ("5-band", "5 band", "five band", "continuum", "hierarchy", "ladder")):
+        if current_page != "/glass-box":
+            actions.append({"type": "navigate", "path": "/glass-box"})
+        actions.append({"type": "glassbox_continuum", "preset": "climb"})
+        return (
+            "Opening the live 5-Band Vertical Hierarchy Ladder on Glass-Box Pelican! Watch HELM climb smoothly from Band 1 (offline local 8B solo) and Band 2 (local 108-specialist hot-swap, still 0 cloud calls) up through Band 3 (Procrustes Q_m bridge), Band 4 (surgical Higher-Self repair on one exact branch), and Band 5 (Senior Council arbitration) — and then stream the verified lesson right back down into offline Bands 1–2!",
+            actions,
+        )
+    if any(k in low for k in ("1x1", "1×1", "atomic pixel", "v4", "recursive", "4->4", "4→4", "dive")):
+        if current_page != "/glass-box":
+            actions.append({"type": "navigate", "path": "/glass-box"})
+        actions.append({"type": "unity_eye_depth", "depth": "v4_dive"})
+        return (
+            "Launching the live Stage 14 Unity Eye v4 recursive 4→4→4 microscope dive right on the Pelican! Watch HELM telescope smoothly from Stage 1 wide vision (L0–L4) into Stage 2 exact edge and contrast math (L5–L7) and all the way down to Stage 3 atomic 1×1 RGB pixel color codes (L8–L10) in just ~35 sparse tiles instead of over a million!",
             actions,
         )
     if any(k in low for k in ("all 4 depth", "four depth", "sweep", "unity eye", "4 depth")):

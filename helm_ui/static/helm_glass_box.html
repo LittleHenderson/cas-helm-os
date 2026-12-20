@@ -38,23 +38,76 @@
       <button id="btnShowcase" class="gb-btn active" type="button">Artist · Sunset</button>
       <button id="btnXray" class="gb-btn" type="button">Mechanic · X-Ray</button>
       <button id="btnEye" class="gb-btn" type="button">Unity Eye v4</button>
+      <button id="btnContinuumStage" class="gb-btn" type="button">5-Band Ladder</button>
       <button id="btnFwspSave" class="gb-btn good" type="button">FWSP Pack/Recall</button>
       <button id="btnVeto" class="gb-btn warn" type="button">DRS Airbag</button>
       <button id="btnMobileControls" class="gb-btn mobile-only" type="button" aria-expanded="false">Controls ▴</button>
       <button id="btnWorkbench" class="gb-btn lab-cta" type="button" aria-expanded="false">Organ Workbench (9)</button>
     </nav>
 
-    <div class="glass-panel eye-depth-dock" id="eyeDepthDock" hidden aria-label="Unity Eye 4-Depth Zoom Controls">
+    <div class="glass-panel eye-depth-dock" id="eyeDepthDock" hidden aria-label="Unity Eye v4 Recursive 4 to 4 to 4 Microscope Controls">
       <div class="eye-depth-row">
-        <span class="eye-depth-label">UNITY EYE v3 · 4 DEPTHS</span>
+        <span class="eye-depth-label">UNITY EYE v4 · RECURSIVE 4→4→4</span>
+        <span class="pill pill-live" id="eyeStageLensBadge">Stage 1 · DINOv2 (L0–L4)</span>
         <button class="gb-btn sm active" data-edepth="concert" type="button">All 4 · Concert</button>
-        <button class="gb-btn sm" data-edepth="d1" type="button">D1 · Macro (1×)</button>
-        <button class="gb-btn sm" data-edepth="d2" type="button">D2 · 4 Quadrants (2×)</button>
-        <button class="gb-btn sm" data-edepth="d3" type="button">D3 · 4 Borders (Edge)</button>
-        <button class="gb-btn sm" data-edepth="d4" type="button">D4 · Motion Diff (4×)</button>
-        <button class="gb-btn sm good" id="btnEyeSweep" type="button" aria-pressed="false">▶ Sweep 1→4</button>
+        <button class="gb-btn sm" data-edepth="d1" type="button">D1 · Macro → Icon</button>
+        <button class="gb-btn sm" data-edepth="d2" type="button">D2 · 4→4→4 Quadtree</button>
+        <button class="gb-btn sm" data-edepth="d3" type="button">D3 · 1px Seam</button>
+        <button class="gb-btn sm" data-edepth="d4" type="button">D4 · 16.67ms Motion</button>
+        <button class="gb-btn sm good" id="btnEyeSweep" type="button" aria-pressed="false">▶ Full v4 Sweep</button>
       </div>
-      <div class="eye-depth-hint" id="eyeDepthHint">All 4 Depths Concert — Like a quality inspector checking the whole poster (D1), 4 corners (D2), 4 edges for clipping (D3), and a live motion camera (D4) together.</div>
+      <div class="eye-v4-subrow">
+        <button class="gb-btn sm good" id="btnStageV4Dive" type="button">Dive 4× Deeper</button>
+        <button class="gb-btn sm" id="btnStageV4Out" type="button">Step Out (÷4)</button>
+        <button class="gb-btn sm good" id="btnStageV4Floor" type="button">Auto-Dive to 1×1 Floor</button>
+        <button class="gb-btn sm" id="btnStageV4Reset" type="button">Reset L0</button>
+        <div class="eye-v4-levels" id="eyeStageLevelBtns" aria-label="Direct Recursive Zoom Levels">
+          <button class="gb-btn sm active" data-v4lvl="0" type="button">L0 · 1×</button>
+          <button class="gb-btn sm" data-v4lvl="2" type="button">L2 · 4×</button>
+          <button class="gb-btn sm" data-v4lvl="4" type="button">L4 · 16×</button>
+          <button class="gb-btn sm" data-v4lvl="6" type="button">L6 · 64×</button>
+          <button class="gb-btn sm" data-v4lvl="8" type="button">L8 · 256×</button>
+          <button class="gb-btn sm" data-v4lvl="10" type="button">L10 · 1×1px</button>
+        </div>
+      </div>
+      <div class="eye-v4-meta-strip">
+        <span class="pill pill-eng" id="eyeStageAddr">Address: D2 (L0 · 1×)</span>
+        <span class="pill pill-sim" id="eyeStageTiles">Tiles: 1 / max 41 (vs 1,048,576 brute-force)</span>
+        <span class="eye-v4-swatch-chip" id="eyeStageSwatch" hidden><span class="eye-v4-swatch-dot" id="eyeStageSwatchDot"></span><span id="eyeStageSwatchText">Atomic Pixel</span></span>
+        <span class="pill pill-solo" id="eyeStageMoe">Auto-MoE k=1: Standby</span>
+      </div>
+      <div class="eye-depth-hint" id="eyeDepthHint">Click any Depth, any Level (L0 → L10 1×1 px), or click directly on the Pelican scene to dive 4→4→4 from wide vision (Stage 1) → edge &amp; contrast physics (Stage 2) → exact 1×1 RGB pixels (Stage 3).</div>
+    </div>
+
+    <div class="glass-panel continuum-stage-dock" id="continuumStageDock" hidden aria-label="Stage 14 5-Band Vertical Hierarchy Continuum Showcase">
+      <div class="continuum-head-row">
+        <span class="eye-depth-label">STAGE 14 · 5-BAND VERTICAL HIERARCHY CONTINUUM</span>
+        <div class="eye-depth-row">
+          <span class="pill pill-live" id="contStageValve">Meta-Valve: ALLOW</span>
+          <button class="gb-btn sm good" id="btnContAutoClimb" type="button" aria-pressed="false">▶ Auto-Climb 1→5→Absorb</button>
+          <button class="gb-btn sm warn" id="btnContValveStop" type="button">Meta-Valve STOP (Band 0)</button>
+        </div>
+      </div>
+      <div class="continuum-slider-row">
+        <label for="rngContPressure" class="eye-depth-label">Cognitive Pressure</label>
+        <input id="rngContPressure" type="range" min="0.00" max="1.00" step="0.05" value="0.10" />
+        <span class="pill pill-eng" id="lblContPressure">0.10 · Exact 3/100</span>
+      </div>
+      <div class="continuum-band-row" id="contStageBandBtns">
+        <button class="gb-btn sm active" data-stband="band1" type="button">Band 1 · Solo 8B (Offline)</button>
+        <button class="gb-btn sm" data-stband="band2" type="button">Band 2 · +108-MoE (Offline)</button>
+        <button class="gb-btn sm" data-stband="band3" type="button">Band 3 · Q_m / 32B Bridge</button>
+        <button class="gb-btn sm" data-stband="band4" type="button">Band 4 · Higher-Self Surgical</button>
+        <button class="gb-btn sm" data-stband="band5" type="button">Band 5 · Senior Council + Absorb</button>
+      </div>
+      <div class="continuum-readout-row">
+        <span class="pill pill-live" id="contStageBandPill">Band 1 · Lower Self Solo</span>
+        <span class="pill pill-eng" id="contStageCloudPill">Cloud Calls: 0 (100% Offline)</span>
+        <span class="pill pill-sim" id="contStageBloatPill">Prompt Bloat: 0 chars</span>
+        <span class="pill pill-receipt" id="contStageGpuPill">Live GPU Edits: 0</span>
+      </div>
+      <div class="continuum-story" id="contStageStory">Band 1 (0.00–0.25): Simple everyday request — HELM's lean local 8B brain handles it solo in under 800 ms with 0 cloud calls and 0 prompt bloat.</div>
+      <div class="continuum-absorb-banner" id="contStageAbsorb" hidden>↓ DOWNWARD ABSORPTION QUEUED: Senior Council's verified solution is distilled back down into offline Bands 1–2 so local HELM solves it with 0 cloud calls next time.</div>
     </div>
   </header>
 
