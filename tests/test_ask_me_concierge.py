@@ -52,8 +52,8 @@ def test_glass_box_4_depth_unity_eye_and_guide_metaphors_present():
     assert 'id="proveBox"' in guide
     assert guide.count("What we’re proving:") >= 17
     assert guide.count("Think of it like:") >= 17
-    assert guide.count("<strong>Proving:</strong>") == 12
-    assert guide.count("<strong>Metaphor:</strong>") == 12
+    assert guide.count("<strong>Proving:</strong>") == 16
+    assert guide.count("<strong>Metaphor:</strong>") == 16
 
 
 def test_ask_me_concierge_metavalve_wide_recipe_and_http_routes(monkeypatch):

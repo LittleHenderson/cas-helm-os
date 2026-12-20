@@ -267,6 +267,7 @@ def test_glass_box_companion_guide_route_and_assets(monkeypatch):
         "hero.jpg", "xray.jpg", "fwsp_lab.jpg", "fwsp_lifecycle.jpg",
         "unity_eye.jpg", "drs_airbag.jpg", "wide_recipe.jpg", "moe_108.jpg",
         "fractal_40.jpg", "cube_cjt.jpg", "receipts_vault.jpg", "phone_hero.jpg",
+        "unity_eye_v4_1x1.jpg", "defect_moe_4of4.jpg", "continuum_5band.jpg", "stage13_batch1.jpg",
         "pelican-poster.jpg", "pelican-tour.webm", "pelican-tour.mp4",
         "pelican-narration.ogg", "pelican-narration.m4a", "pelican-narration-manifest.json",
     ]
@@ -299,7 +300,7 @@ def test_glass_box_companion_guide_route_and_assets(monkeypatch):
     assert man["voice_id"] == "bf_isabella"
     assert man["sample_rate_hz"] == 48000
     assert "Kokoro-82M" in str(man.get("voice_engine") or "")
-    assert len(man["steps"]) == 12
+    assert len(man["steps"]) == 16
 
     r_gb = client.get("/glass-box")
     assert r_gb.status_code == 200
