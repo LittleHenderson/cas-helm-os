@@ -63,7 +63,7 @@
       const r = await fetch("/api/ask_me_about_me/status");
       if (r.ok) {
         const d = await r.json();
-        if (d.session_token) A.scanSessionToken = d.session_token;
+        if (d.visitor_token) A.scanSessionToken = d.visitor_token;
       }
     } catch (_) {}
     return A.scanSessionToken;
@@ -935,7 +935,7 @@
     try {
       const r = await fetch("/api/glass_box/live_scan_schematic", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-HELM-Concierge-Token": tok || "" },
+        headers: { "Content-Type": "application/json", "X-HELM-Visitor-Token": tok || "" },
         body: JSON.stringify({
           prompt: prompt,
           question_id: qid || "",
@@ -967,7 +967,7 @@
       ensureVisitorToken().then(tok => {
         fetch("/api/glass_box/live_scan_schematic", {
           method: "POST",
-          headers: { "Content-Type": "application/json", "X-HELM-Concierge-Token": tok || "" },
+          headers: { "Content-Type": "application/json", "X-HELM-Visitor-Token": tok || "" },
           body: JSON.stringify({ prompt: g[0].prompt, question_id: g[0].id, selected_models: A.selectedModels, framing_bias_stress: false }),
         }).then(r => r.ok ? r.json() : null).then(d => {
           if (d && d.ok) {

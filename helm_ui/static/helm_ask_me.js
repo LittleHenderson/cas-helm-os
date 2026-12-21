@@ -790,9 +790,7 @@
     }
 
     // Slide open cleanly without blocking the 3D stage
-    if (!panel.classList.contains('open')) {
-      panel.classList.add('open');
-    }
+    setOpen(true);
   });
 
   renderMessages();

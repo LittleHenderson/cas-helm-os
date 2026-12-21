@@ -65,7 +65,7 @@ def test_stage17_routes_auth_and_deep_links():
     tok = AMC.issue_visitor_session_token()
     r_ok = c.post(
         "/api/glass_box/live_scan_schematic",
-        headers={"X-HELM-Concierge-Token": tok},
+        headers={"X-HELM-Visitor-Token": tok},
         json={"prompt": "Explain safe surgical robot guardrails.", "selected_models": ["deepseek-v32-api"]},
     )
     assert r_ok.status_code == 200
