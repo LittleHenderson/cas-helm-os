@@ -1,6 +1,7 @@
-"""Stage 16E Unit & Static-Security Contract Tests:
-Verifies Platonic Mileage-Chart, Executable CAS Unpacker, 7B->70B Scaling Law Showcase,
-and Companion /glass-box/guide card (0 .innerHTML, 0 leaks, 0 legacy TKS, 0 speechSynthesis).
+"""Stage 16E + Stage 16D-Ultra Unit & Static-Security Contract Tests:
+Verifies Platonic Mileage-Chart, Executable CAS Unpacker, 7.25B->2.78T (13-Brain, 6-Maker) Scaling Law Showcase,
+Companion /glass-box/guide card, and live /spec Section 8 proof table
+(0 .innerHTML, 0 leaks, 0 legacy TKS, 0 speechSynthesis).
 """
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ def test_stage16e_static_security_zero_leaks_and_zero_tks():
         "helm_glass_box.html",
         "glass_box_guide.html",
         "glass_box_guide.js",
+        "spec.html",
     ):
         txt = (STATIC_DIR / fname).read_text(encoding="utf-8")
         assert ".innerHTML" not in txt, f"innerHTML forbidden in {fname}"
@@ -38,10 +40,10 @@ def test_stage16e_static_security_zero_leaks_and_zero_tks():
     assert "TKS" not in data_txt and "legacy_tks" not in data_txt
     assert "s3://" not in data_txt
     data = json.loads(data_txt)
-    assert data["feed_status"] == "VERIFIED RECEIPT · Pinned AWS BF16"
+    assert data["feed_status"].startswith("VERIFIED RECEIPT · Pinned AWS BF16")
     assert len(data["everyday_objects_cas"]) == 3
     assert all(obj["compiler_valid"] is True for obj in data["everyday_objects_cas"])
-    assert len(data["scaling_ladder_7b_to_70b"]) == 5
+    assert len(data["scaling_ladder_7b_to_70b"]) == 13
     assert data["frozen_translator"]["zero_retraining_verified"] is True
 
 
@@ -52,9 +54,12 @@ def test_stage16e_http_endpoint_and_dom_hooks(monkeypatch):
     r_api = client.get("/api/glass_box/platonic_showcase")
     assert r_api.status_code == 200
     body = r_api.json()
-    assert body["schema"] == "helm.stage16e.platonic_glassbox_showcase/1"
+    assert body["schema"] == "helm.stage16e.platonic_glassbox_showcase/2"
     assert "M1_Qwen3_8B" in body["mileage_charts_64x64"]
     assert "R3_Llama33_70B" in body["mileage_charts_64x64"]
+    assert "R7A_Amazon_Ergo_1_1T" in body["mileage_charts_64x64"]
+    assert "R8A_Qwen38_2_4T_A95B" in body["mileage_charts_64x64"]
+    assert "R8B_Kimi_K3_2_8T" in body["mileage_charts_64x64"]
 
     r_gb = client.get("/glass-box")
     assert r_gb.status_code == 200
@@ -70,3 +75,10 @@ def test_stage16e_http_endpoint_and_dom_hooks(monkeypatch):
     assert r_guide.status_code == 200
     assert 'id="platonicMileageGuideCard"' in r_guide.text
     assert 'id="platonicGuideVoiceBtn"' in r_guide.text
+
+    r_spec = client.get("/spec")
+    assert r_spec.status_code == 200
+    assert 'id="sec-master-20261221"' in r_spec.text
+    assert "2,779,931,834,976" in r_spec.text
+    assert "114,573.97:1" in r_spec.text
+    assert "live multi-node P99 millisecond serving latency is NOT measured here" in r_spec.text
