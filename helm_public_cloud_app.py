@@ -251,6 +251,7 @@ EXPENSIVE_PUBLIC_PATHS = {
     "/api/ask_me_about_me",
     "/api/ask_me_about_me/speak",
     "/api/glass_box/stage/work",
+    "/api/glass_box/live_scan_schematic",
 }
 
 

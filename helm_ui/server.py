@@ -8168,6 +8168,18 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
     def helm_glass_box_guide_page():
         return FileResponse(STATIC / "glass_box_guide.html", headers={"Cache-Control": "no-store"})
 
+    @app.get("/glass-box/war-room")
+    def helm_glass_box_war_room_page():
+        return FileResponse(STATIC / "helm_glass_box.html", headers={"Cache-Control": "no-store"})
+
+    @app.get("/glass-box/proofs")
+    def helm_glass_box_proofs_page():
+        return FileResponse(STATIC / "helm_glass_box.html", headers={"Cache-Control": "no-store"})
+
+    @app.get("/glass-box/atlas")
+    def helm_glass_box_atlas_page():
+        return FileResponse(STATIC / "helm_glass_box.html", headers={"Cache-Control": "no-store"})
+
     @app.get("/glass-box/fwsp-recalled/{codec}")
     async def helm_glass_box_fwsp_recalled(codec: str):
         """Serve the live-wired Pelican showcase HTML recalled cold directly out of FWSP v2.1 (gf256_mds) or O4 (gf257_wht)."""
@@ -8196,6 +8208,62 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             },
         )
 
+
+    
+    @app.get("/api/glass_box/stage17/manifest")
+    async def api_glass_box_stage17_manifest():
+        """Serve Stage 17A-17E manifest: Golden 18, 250-Probe Enterprise Audit tree, PhD Proofs & Tier 3 BF16 models."""
+        import helm_stage17_engine as _S17
+        return JSONResponse(_S17.get_stage17_manifest(), headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/glass_box/live_scan_schematic", dependencies=[Depends(_require_concierge_session_auth)])
+    async def api_glass_box_live_scan_schematic(request: Request):
+        """Stage 17E Cost-Safe 3-Tier Multi-Model Live CAS PCBA & 3D Neural-Coordinate Scanner (0 weight edits)."""
+        import asyncio
+        import helm_ask_me_concierge as _AMC
+        import helm_stage17_engine as _S17
+        body = await _json_object(request)
+        if body is None:
+            return JSONResponse({"ok": False, "error": "Invalid JSON object."}, status_code=400, headers={"Cache-Control": "no-store"})
+        prompt_txt = str(body.get("prompt") or "").strip()
+        qid = str(body.get("question_id") or "").strip()
+        raw_models = body.get("selected_models")
+        models = [str(m) for m in raw_models[:4]] if isinstance(raw_models, list) else ["qwen3-8b", "llama-33-70b"]
+        framing = bool(body.get("framing_bias_stress", False))
+
+        # Check optional owner bearer token for Tier 2 daily cap bypass (never required for public visitors!)
+        owner_ok = False
+        auth_h = str(request.headers.get("authorization") or "").strip()
+        owner_tok = os.environ.get("HELM_OWNER_TOKEN", "").strip()
+        if owner_tok and auth_h == f"Bearer {owner_tok}":
+            owner_ok = True
+
+        gw_url = os.environ.get("HELM_OPT1_GPU_GATEWAY_URL", "").strip().rstrip("/")
+        gw_tok = os.environ.get("HELM_OPT1_GPU_GATEWAY_TOKEN", "").strip()
+
+        def _gpu_trace(p_in: str, t_in: str):
+            if not (gw_url and gw_tok):
+                return {"ok": False, "error": "GPU gateway not configured"}
+            return _get_opt1_orch()._post_json(
+                f"{gw_url}/vault_action",
+                gw_tok,
+                {"action": "trace_topic_circuit", "prompt": p_in, "topic_title": t_in[:80]},
+                timeout=35.0,
+                owner_authorized=True,
+            )
+
+        res = await asyncio.to_thread(
+            _S17.run_live_scan_schematic,
+            prompt=prompt_txt,
+            question_id=qid,
+            selected_models=models,
+            framing_bias_stress=framing,
+            owner_authorized=owner_ok,
+            gpu_trace_fn=_gpu_trace if (gw_url and gw_tok) else None,
+            bedrock_call_fn=_AMC.call_bedrock_deepseek_converse,
+        )
+        status_code = 200 if res.get("ok") else (403 if "META_VALVE" in str(res.get("error", "")) else 400)
+        return JSONResponse(res, status_code=status_code, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
     @app.get("/api/glass_box/platonic_showcase")
     async def api_glass_box_platonic_showcase():

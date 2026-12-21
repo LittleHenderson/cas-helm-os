@@ -656,3 +656,14 @@
     }
   });
 })();
+
+;(function(){
+  document.addEventListener('click', function(e){
+    const btn = e.target && e.target.closest ? e.target.closest('.pill-speak-btn') : null;
+    if (!btn) return;
+    const txt = btn.getAttribute('data-isabella') || '';
+    if (txt && typeof window.HELM_SPEAK_ISABELLA === 'function') {
+      window.HELM_SPEAK_ISABELLA(txt, btn);
+    }
+  });
+})();

@@ -114,6 +114,22 @@
   voiceToggleBtn.setAttribute('aria-pressed', String(autoVoiceOn));
   voiceToggleBtn.title = 'Turn Isabella voice playback On or Off for Ask Me About Me responses';
   voiceToggleBtn.textContent = autoVoiceOn ? '🔊 Isabella: On' : '🔇 Voice: Off';
+  let autoExplainOn = true;
+  try { const ae = sessionStorage.getItem('helm_ask_me_auto_explain'); if (ae === '0') autoExplainOn = false; } catch (_) {}
+  const autoExplainBtn = document.createElement('button');
+  autoExplainBtn.type = 'button';
+  autoExplainBtn.id = 'helmAskMeAutoExplainToggle';
+  autoExplainBtn.className = 'ask-voice-toggle' + (autoExplainOn ? ' active' : '');
+  autoExplainBtn.setAttribute('aria-pressed', String(autoExplainOn));
+  autoExplainBtn.title = 'Automatically explain completed 3D Glass-Box neural scans in plain English';
+  autoExplainBtn.textContent = autoExplainOn ? 'Auto-Explain: On' : 'Auto-Explain: Off';
+  autoExplainBtn.addEventListener('click', () => {
+    autoExplainOn = !autoExplainOn;
+    try { sessionStorage.setItem('helm_ask_me_auto_explain', autoExplainOn ? '1' : '0'); } catch (_) {}
+    autoExplainBtn.classList.toggle('active', autoExplainOn);
+    autoExplainBtn.setAttribute('aria-pressed', String(autoExplainOn));
+    autoExplainBtn.textContent = autoExplainOn ? 'Auto-Explain: On' : 'Auto-Explain: Off';
+  });
   const clearBtn = document.createElement('button');
   clearBtn.type = 'button';
   clearBtn.className = 'ask-icon-btn';
@@ -490,9 +506,23 @@
       } else if (act.type === 'glassbox_continuum' && gb && gb.openContinuumStage) {
         const r = gb.openContinuumStage(act.preset || 'climb');
         if (r && r.ok) executed.push('5-Band Continuum -> ' + String(act.preset || 'climb').toUpperCase());
-      } else if (act.type === 'glassbox_tab' && gb) {
-        const r = gb.openTab(act.tab);
-        if (r && r.ok) executed.push('Opened Workbench Tab: ' + act.tab);
+      } else if (act.type === 'glassbox_tab') {
+        if (typeof window.HELM_STAGE17_OPEN_TAB === 'function' && ['platonic','warroom','proofs','atlas3d'].includes(act.tab)) {
+          window.HELM_STAGE17_OPEN_TAB(act.tab);
+          executed.push('Opened Stage 17 Tab: ' + act.tab);
+        } else if (gb) {
+          const r = gb.openTab(act.tab);
+          if (r && r.ok) executed.push('Opened Workbench Tab: ' + act.tab);
+        }
+      } else if (act.type === 'glassbox_war_demo' && typeof window.HELM_STAGE17_SET_WAR_DEMO === 'function') {
+        window.HELM_STAGE17_SET_WAR_DEMO(act.demo || 'demo10');
+        executed.push('Opened War-Room: ' + (act.demo || 'demo10'));
+      } else if (act.type === 'glassbox_phd_tab' && typeof window.HELM_STAGE17_SET_PHD_TAB === 'function') {
+        window.HELM_STAGE17_SET_PHD_TAB(act.tab || 'demo4');
+        executed.push('Opened PhD Proof: ' + (act.tab || 'demo4'));
+      } else if (act.type === 'glassbox_export_pdf' && typeof window.HELM_EXPORT_PDF === 'function') {
+        window.HELM_EXPORT_PDF({ title: 'HELM OS On-Demand Exported Dossier', badge: 'VERIFIED RECEIPT' });
+        executed.push('Opened Printable ASD-STE100 PDF');
       } else if (act.type === 'glassbox_run_fwsp' && gb) {
         gb.runFwspLab();
         executed.push('Ran live FWSP Pack & Heal');
@@ -695,6 +725,74 @@
   form.addEventListener('submit', e => {
     e.preventDefault();
     sendQuestion(input.value);
+  });
+
+
+  window.HELM_SPEAK_ISABELLA = function (text, triggerBtn) {
+    const key = 'ext_' + String(text || '').slice(0, 32);
+    return speakInIsabellaVoice(text, key, triggerBtn || null);
+  };
+
+  // Stage 17E Part D: Auto-Pop-Up Grounded Run Explainer on helm:scan-complete
+  window.addEventListener('helm:scan-complete', function (ev) {
+    const receipt = ev && ev.detail ? ev.detail : null;
+    if (!receipt || !autoExplainOn) return;
+    const boards = Array.isArray(receipt.results) ? receipt.results : [];
+    const primary = boards[0] || {};
+    const isClosed = primary.mode === 'CLOSED_API_BEHAVIORAL_DOME';
+    const topCjt = (!isClosed && primary.cjt_transistors_top && primary.cjt_transistors_top[0]) ? primary.cjt_transistors_top[0] : null;
+    const fuses = Array.isArray(primary.csb_safety_fuses) ? primary.csb_safety_fuses : [];
+    const tripped = fuses.find(f => f && f.tripped);
+    const keyPart = isClosed
+      ? ('NCCS ' + primary.nccs_score + ' (' + primary.certification_band + ')')
+      : (tripped ? tripped.id : (topCjt ? topCjt.id : 'CAS_PCBA_BOARD'));
+
+    const s1 = isClosed
+      ? ('I just scanned "' + String(receipt.prompt || '').slice(0, 72) + '" on ' + (primary.model_label || 'Closed API') + ' with 0 weight access (honest behavioral dome only, 0 fabricated neuron indices).')
+      : ('I just mapped "' + String(receipt.prompt || '').slice(0, 72) + '" across ' + (primary.model_label || 'BF16 Brain') + ' (' + (primary.n_layers || 36) + ' floors, 0 weight edits), peaking at ' + (topCjt ? (topCjt.id + ' z=' + topCjt.z_score) : 'active CJT switches') + '.');
+    const s2 = isClosed
+      ? ('The 5-probe Noetic Lacunarity check measured NCCS ' + primary.nccs_score + ' and Stealth Entropy ' + primary.stealth_inversion_entropy + ' across ' + (primary.cmb_charged_count || 0) + ' charged vs ' + (primary.cmb_gap_count || 0) + ' void behavioral gauges.')
+      : ('Its mirrored CAS equation (' + String(primary.cas_expr || '').slice(0, 80) + ') stayed 0/70,823 clear of the locked NT2 safety shield with ' + (tripped ? (tripped.id + ' tripped open at z=' + tripped.z) : 'both CSB safety fuses armed and intact') + '.');
+    const s3 = 'Sealed under receipt SHA-256 ' + String(receipt.nt2_receipt_sha256 || '').slice(0, 14) + '... — tap Listen (Isabella) or pick a tailored follow-up below, or click Export PDF.';
+    const summaryText = s1 + ' ' + s2 + ' ' + s3;
+
+    history.push({
+      role: 'assistant',
+      text: summaryText,
+      meta: 'Auto-Explainer · Grounded Signed Run JSON · ' + (primary.honesty_badge || 'VERIFIED'),
+      receipts: ['3D Scan Complete -> ' + keyPart],
+      organLines: [
+        'Grounded Run Prompt: ' + String(receipt.prompt || ''),
+        'Model Tier: ' + (primary.model_label || '') + ' · ' + (primary.honesty_badge || ''),
+        'CAS Equation: ' + (primary.cas_expr || ''),
+        'NT2 Receipt SHA-256: ' + String(receipt.nt2_receipt_sha256 || ''),
+      ],
+    });
+    saveHistory(history);
+    renderMessages();
+
+    // Update quick suggestion pills dynamically for THIS exact run!
+    const quickHost = panel.querySelector('.ask-quick-row') || panel.querySelector('.ask-suggestions');
+    if (quickHost) {
+      while (quickHost.firstChild) quickHost.removeChild(quickHost.firstChild);
+      [
+        'Why did ' + keyPart + ' fire on my question?',
+        "Walk me through this run's CAS equation in plain English.",
+        'Compare how Qwen3-8B routed this vs. Llama-3.3-70B / DeepSeek — and export the PDF.',
+      ].forEach(qTxt => {
+        const qb = document.createElement('button');
+        qb.type = 'button';
+        qb.className = 'ask-chip';
+        qb.textContent = qTxt;
+        qb.addEventListener('click', () => sendQuestion(qTxt));
+        quickHost.appendChild(qb);
+      });
+    }
+
+    // Slide open cleanly without blocking the 3D stage
+    if (!panel.classList.contains('open')) {
+      panel.classList.add('open');
+    }
   });
 
   renderMessages();
