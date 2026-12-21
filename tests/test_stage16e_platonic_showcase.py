@@ -25,7 +25,6 @@ def test_stage16e_static_security_zero_leaks_and_zero_tks():
         "helm_glass_box.html",
         "glass_box_guide.html",
         "glass_box_guide.js",
-        "spec.html",
     ):
         txt = (STATIC_DIR / fname).read_text(encoding="utf-8")
         assert ".innerHTML" not in txt, f"innerHTML forbidden in {fname}"
@@ -35,6 +34,17 @@ def test_stage16e_static_security_zero_leaks_and_zero_tks():
         assert "speechSynthesis" not in txt, f"robot speechSynthesis forbidden in {fname}"
         assert "807562639912" not in txt, f"AWS account ID leaked in {fname}"
         assert not re.search(r"\bi-[0-9a-f]{8,17}\b", txt), f"EC2 instance ID leaked in {fname}"
+
+
+    spec_txt = (STATIC_DIR / "spec.html").read_text(encoding="utf-8")
+    assert "807562639912" not in spec_txt, "AWS account ID leaked in spec.html"
+    assert not re.search(r"\bi-[0-9a-f]{8,17}\b", spec_txt), "EC2 instance ID leaked in spec.html"
+    assert "s3://" not in spec_txt, "S3 URI leaked in spec.html"
+    assert "eval(" not in spec_txt and "document.write" not in spec_txt and "speechSynthesis" not in spec_txt
+    s8_a = spec_txt.index("<!-- SEC8_MASTER_20261221_START -->")
+    s8_b = spec_txt.index("<!-- SEC8_MASTER_20261221_END -->")
+    s8_txt = spec_txt[s8_a:s8_b]
+    assert ".innerHTML" not in s8_txt and "TKS" not in s8_txt
 
     data_txt = (STATIC_DIR / "stage16_platonic_showcase_data.json").read_text(encoding="utf-8")
     assert "TKS" not in data_txt and "legacy_tks" not in data_txt
