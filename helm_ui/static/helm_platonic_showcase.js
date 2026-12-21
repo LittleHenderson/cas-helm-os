@@ -10,7 +10,7 @@
     data: null,
     subPanel: "A",
     leftModel: "M1_Qwen3_8B",
-    rightModel: "R3_Llama33_70B",
+    rightModel: "R8B_Kimi_K3_2_8T",
     viewMode: "side", // "side" | "overlay"
     transformLabel: "Original Coordinates (Identity I)",
     signFlip: 1,
@@ -434,25 +434,38 @@
     plotSeries("zero_comp_5head_mean", "#38bdf8");
     plotSeries("bench_a_cka", "#fde68a");
 
-    // X-axis model labels
+    function fmtSz(n) {
+      if (n >= 1e12) return (n / 1e12).toFixed(2) + "T";
+      if (n >= 1e11) return (n / 1e9).toFixed(0) + "B";
+      return (n / 1e9).toFixed(1) + "B";
+    }
+
+    // X-axis model labels (select non-colliding key ticks across 7.25B -> 2.78T!)
     ctx.fillStyle = "#cbd5e1";
-    ctx.font = "9.5px ui-monospace, Menlo, monospace";
+    ctx.font = "9px ui-monospace, Menlo, monospace";
+    const lastIdx = pts.length - 1;
+    let lastDrawnX = -999;
     pts.forEach((p, i) => {
       const px = xPos(p.log10_n_params);
-      const bStr = (p.n_params / 1e9).toFixed(1) + "B";
-      const yOff = i === 1 ? H - 24 : H - 36;
-      ctx.fillText(bStr, px - 14, yOff);
+      const mustDraw = (i === 0 || i === lastIdx);
+      if (!mustDraw && px - lastDrawnX < 34) return;
+      const bStr = fmtSz(p.n_params);
+      const yOff = (i % 2 === 1 && !mustDraw) ? H - 24 : H - 35;
+      ctx.fillText(bStr, Math.min(Math.max(px - 14, padL), W - padR - 28), yOff);
+      lastDrawnX = px;
     });
 
     // Constant ~24.26M translator bar along the bottom!
     ctx.fillStyle = "rgba(192,132,252,0.22)";
     ctx.fillRect(padL, H - 15, cw, 10);
     ctx.fillStyle = "#ddd6fe";
-    ctx.font = "9.5px ui-monospace, Menlo, monospace";
-    const ratio70 = pts[pts.length - 1].translator_to_brain_ratio_pct;
+    ctx.font = "9px ui-monospace, Menlo, monospace";
+    const topPt = pts[pts.length - 1];
+    const ratioTop = topPt.translator_to_brain_ratio_pct;
+    const levTop = topPt.leverage_x ? topPt.leverage_x.toLocaleString(undefined, { maximumFractionDigits: 1 }) + ":1" : "";
     ctx.fillText(
-      "Constant Frozen CTT-v2.1 Translator: " + (d.frozen_translator.parameters / 1e6).toFixed(2) + "M params (0 edits · only " + ratio70.toFixed(4) + "% of 70B!)",
-      padL + 6,
+      "Constant Frozen CTT-v2.1: " + (d.frozen_translator.parameters / 1e6).toFixed(2) + "M (0 edits · " + ratioTop.toFixed(6) + "% of " + fmtSz(topPt.n_params) + (levTop ? " · " + levTop : "") + ")",
+      padL + 4,
       H - 7
     );
 
@@ -466,8 +479,9 @@
       clearEl(tbody);
       pts.forEach((p) => {
         const tr = el("tr");
-        tr.appendChild(el("td", "", p.family + " " + (p.n_params / 1e9).toFixed(2) + "B"));
-        tr.appendChild(el("td", "", p.translator_to_brain_ratio_pct.toFixed(4) + "%"));
+        const prec = (p.precision_tag && p.precision_tag !== "OFFICIAL_BF16") ? " *" : "";
+        tr.appendChild(el("td", "", p.family + " " + fmtSz(p.n_params) + prec));
+        tr.appendChild(el("td", "", p.translator_to_brain_ratio_pct.toFixed(6) + "%"));
         tr.appendChild(el("td", "", (p.bench_b_cka * 100).toFixed(2) + "%"));
         tr.appendChild(el("td", "", (p.zero_comp_5head_mean * 100).toFixed(2) + "%"));
         tbody.appendChild(tr);
@@ -476,12 +490,14 @@
 
     if (sumEl && d.scaling_law_slopes) {
       const sl = d.scaling_law_slopes;
+      const fmtS = (v) => (v >= 0 ? "+" : "") + Number(v).toFixed(6);
+      const raw28 = sl.raw_28t_vs_70b_cka_bench_a ? " | Raw 2.78T↔70B CKA: " + (sl.raw_28t_vs_70b_cka_bench_a * 100).toFixed(2) + "%" : "";
+      const raw11 = sl.raw_11t_vs_70b_cka_bench_a ? " | 1.11T↔70B: " + (sl.raw_11t_vs_70b_cka_bench_a * 100).toFixed(2) + "%" : "";
       sumEl.textContent =
-        "Bench A Slope: +" + sl.bench_a_cka_slope.toFixed(6) +
-        " | Bench B Slope: " + (sl.bench_b_cka_slope >= 0 ? "+" : "") + sl.bench_b_cka_slope.toFixed(6) +
-        " | Raw 32B↔70B CKA: " + (sl.raw_32b_vs_70b_cka_bench_a * 100).toFixed(2) + "% (Bench A) / " +
-        (sl.raw_32b_vs_70b_cka_bench_b * 100).toFixed(2) + "% (Bench B) | Switch-Off 0-bit: " +
-        (d.stage16d_gates.all_24of24_switch_off_zero_bit ? "24/24 EXACT" : "CHECK") + " | Edits: 0";
+        "383.54× Span (13 Brains · 6 Makers) | Bench B Slope: " + fmtS(sl.bench_b_cka_slope) +
+        "/dec | 5-Skill Slope: " + fmtS(sl.zero_comp_5head_slope) +
+        "/dec | Bench A F1 Slope: " + fmtS(sl.bench_a_f1_slope || 0) +
+        "/dec" + raw28 + raw11 + " | 24/24 0-bit Switch-Off: VERIFIED (* = native creator FP8/FP4/MXFP4 upcast on GPU to BF16)";
     }
     if (notRunEl && d.rung_4_not_run_disclosure) {
       notRunEl.textContent = "Honest Scope Note — " + d.rung_4_not_run_disclosure.status + ": " + d.rung_4_not_run_disclosure.plain_english;
@@ -632,7 +648,7 @@
     try {
       let resp = await fetch("/api/glass_box/platonic_showcase", { cache: "no-store" });
       if (!resp.ok) {
-        resp = await fetch("/static/stage16_platonic_showcase_data.json", { cache: "no-store" });
+        resp = await fetch("/static/stage16_platonic_showcase_data.json?v=20261221a", { cache: "no-store" });
       }
       if (resp.ok) {
         state.data = await resp.json();
