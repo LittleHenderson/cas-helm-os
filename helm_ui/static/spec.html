@@ -187,7 +187,7 @@ code {
 
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
   gap: 12px;
   margin: 18px 0 26px;
 }
@@ -264,7 +264,7 @@ code {
 
 .two-col {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 14px;
   margin-top: 14px;
 }
@@ -424,7 +424,7 @@ td.mono { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
 .cap-pillar-h.hidden { display: none; }
 .cap-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(295px, 100%), 1fr));
   gap: 14px;
 }
 .cap-card {
@@ -497,6 +497,33 @@ td.mono { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
   .wrap { padding: 22px 14px 60px; }
   .sec { padding: 18px 14px; }
 }
+
+code { color: var(--ink); }
+.sec { min-width: 0; max-width: 100%; }
+.tbl-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-top: 12px;
+  border-radius: 10px;
+}
+.tbl-scroll table { margin-top: 0; }
+.sec-8-table { min-width: 720px; font-size: 13px; }
+.sec-8-table th, .sec-8-table td { padding: 8px 9px; }
+.sec-8-h3-info { color: var(--cobalt); }
+.sec-8-h3-good { color: var(--good-ink); }
+.sec-8-h3-crit { color: var(--crit-ink); }
+.sec-8-list { margin: 8px 0 12px; padding-left: 20px; color: var(--ink-2); }
+.sec-8-list li { margin-bottom: 7px; }
+.sec-8-row-hi { background: var(--info-bg); }
+.sec-8-row-peak { background: var(--good-soft); }
+@media (max-width: 680px) {
+  .cap-search { min-width: 0; flex: 1 1 100%; }
+  .cap-count { white-space: normal; }
+  .btn { max-width: 100%; }
+}
+
 </style>
   <link rel="stylesheet" href="/static/helm_ask_me.css?v=20261219e">
 </head>
@@ -935,7 +962,7 @@ td.mono { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
     <p>
       A common question from skeptics is: <i>&ldquo;If FWSP and skill loading happen in milliseconds, why did cloud test Run #153D take over half an hour?&rdquo;</i> The table below separates <b>HELM&rsquo;s own brain operations</b> from <b>cloud computer boot and download time</b>.
     </p>
-    <table>
+    <div class="tbl-scroll"><table>
       <thead>
         <tr><th>What Happened</th><th>Exact Measured Time</th><th>Who / What Took That Time</th></tr>
       </thead>
@@ -949,7 +976,7 @@ td.mono { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
         <tr><td>Path B cinema pipeline end-to-end (Run #153D)</td><td class="mono">434.75 s</td><td>HELM director prompt + Wan2.1 49-frame synthesis + 4K/8K scaling</td></tr>
         <tr><td>Full AWS cloud server session (Run #153D)</td><td class="mono">1,932.84 s (32 min 12.84 s)</td><td>Booting blank cloud PC, downloading multi-GB models, Path A + B tests, uploading files, clean shutdown</td></tr>
       </tbody>
-    </table>
+    </table></div>
 
     <div class="two-col">
       <div class="card-box">
@@ -966,7 +993,7 @@ td.mono { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
   <section class="sec" id="sec-who">
     <h2>4. Strict Authorship &amp; Transformation Ledger (&ldquo;Who Built What?&rdquo;)</h2>
     <p>Nothing destroys credibility faster than passing off hand-written templates or hidden upscalers as &ldquo;AI magic.&rdquo; Here is the exact, auditable split for everything in HELM OS:</p>
-    <table>
+    <div class="tbl-scroll"><table>
       <thead>
         <tr><th>Output / Feature</th><th>Built or Directed By</th><th>Exact Technical Pipeline</th></tr>
       </thead>
@@ -992,7 +1019,7 @@ td.mono { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
           <td>Deterministic visualization, safe sandbox shims (e.g. in-memory storage inside locked iframes), security gates, and the cockpit interface itself. <code>0</code> assistant-authored creative scenes or games are shipped as AI output.</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
 
     <h3>Reference Photos &rarr; Generated 8K Frame Comparison</h3>
     <p>These are the exact <code>5</code> original pelican and bicycle screenshots supplied by the owner alongside the resulting <code>8K</code> hero still produced via text-prompt direction (note: text-to-video synthesis rather than direct pixel image-to-video conditioning). Click any image to enlarge.</p>
@@ -1030,7 +1057,7 @@ td.mono { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
     </div>
 
     <h3>Zero-Shot Code Graphics vs. Video Tool Direction vs. Native Pixel Video (Honest Boundaries)</h3>
-    <table>
+    <div class="tbl-scroll"><table>
       <thead>
         <tr><th>Mode / Name</th><th>Tools Between HELM &amp; Screen?</th><th>Plain-English Truth &amp; Current Status</th></tr>
       </thead>
@@ -1051,13 +1078,13 @@ td.mono { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
           <td><span class="tag tag-good">&#129001; VALIDATED (O1 &amp; Bit-Exact Trunk)</span> <span class="tag tag-warn">&#128993; PARTIAL (4.6 px Delta)</span> Text-only <code>Qwen3-4B</code> cannot emit pixels directly (<code>&#128997; NOT LICENSED</code> for text-only <code>4B</code>). In <b>Run #156</b> (<code>$0.501654</code> AWS <code>us-east-1</code>), <code>FWSP</code> ran directly inside <code>Wan2.2-TI2V-5B</code>: <code>306</code> layers scanned cleanly (<code>0</code> flagged), cloned <code>13.12</code>-score spike repaired (<code>3,172</code> entries in <code>919.696362</code> ms), base transformer SHA-256 identical (<code>5743e3ca...</code>), <code>14.5572</code> ms toggle, and temporal jerk reduced cleanly (<code>0.6535 &rarr; 0.6304</code> Japan, <code>0.8413 &rarr; 0.791</code> Pelican at identical PSNR) &mdash; visible change is a subtle physics refinement rather than dramatic style shift, ready side-by-side in Studio.</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </section>
 
   <section class="sec" id="sec-scorecard">
     <h2>5. Verified Scorecard &mdash; Wins AND Honest Limits Side-by-Side</h2>
     <p>Every result carries an explicit claim status under our inspection scale. Failed or imperfect runs are never erased from the record.</p>
-    <table>
+    <div class="tbl-scroll"><table>
       <thead>
         <tr><th>Status</th><th>Capability / Finding</th><th>Exact Verified Evidence</th></tr>
       </thead>
@@ -1113,12 +1140,12 @@ td.mono { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
           <td>Untouched <code>4B</code> hit the <code>3,072</code>-token limit <code>4</code> lines before <code>&lt;/html&gt;</code>; uncached obscure facts without a skill cartridge or Safe Web Explorer can still fail or decline rather than guess.</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </section>
 
   <section class="sec" id="sec-tiers">
     <h2>6. HELM Capacity Tiers &mdash; Edge Device to Cloud Escalation</h2>
-    <table>
+    <div class="tbl-scroll"><table>
       <thead>
         <tr><th>HELM Tier</th><th>Size &amp; Where It Runs</th><th>What It Is Built For</th></tr>
       </thead>
@@ -1128,7 +1155,7 @@ td.mono { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
         <tr><td><b>HELM-Pro</b></td><td><code>8B / 14B / 32B</code> (Workstation / GPU)</td><td>Multi-file software synthesis and complex step-by-step analysis.</td></tr>
         <tr><td><b>HELM-Cloud Ref</b></td><td><code>72B / 235B</code> (Timed Cloud GPU)</td><td>Deep heavy research, grading/verification, and distilling verified lessons down into smaller HELM tiers.</td></tr>
       </tbody>
-    </table>
+    </table></div>
   </section>
 
   <section class="sec" id="sec-safety">
@@ -1140,6 +1167,76 @@ td.mono { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
       <li><b>Strict $0.00/month Cloud Cleanup:</b> Every cloud GPU test closes automatically, terminates compute instances, and confirms <code>0</code> available EBS storage volumes across all <code>3</code> AWS regions so idle hosting cost returns to <code>$0.00/month</code>.</li>
     </ul>
   </section>
+
+<!-- SEC8_MASTER_20261221_START -->
+<section class="sec" id="sec-master-20261221">
+  <h2>8. Complete Audited Technical Specification, Methodology &amp; <code>7.25B &rarr; 2.78T</code> Proof Ledger (2026-12-08 &ndash; 2026-12-21)</h2>
+  <p>
+    Every result below was executed strictly on cloud NVIDIA GPUs with zero local model shortcuts, zero CPU-bound quantization, zero system-prompt rulebook handcuffs (<code>0</code>-char system prompts), and exact unrounded figures marked with our <code>2026-08-21</code> Claim-Status Colour Scale (<code>&#x2705; VALIDATED</code> &middot; <code>&#x1F7E9; REAL</code> &middot; <code>&#x1F7E8; GREY</code> &middot; <code>&#x1F7E5; NOT LICENSED / FAILED</code> &middot; <code>&#x1F512; SCOPE / HUMAN GATE</code>). <strong>Zero negative results are ever removed.</strong>
+  </p>
+
+  <h3 class="sec-8-h3-info">8.1 Anti-Scrutiny Scientific Methodology &amp; Explicit Scope Disclosures</h3>
+  <ul class="sec-8-list">
+    <li><strong>Precision Transparency (Zero Quantization Downgrades by Us):</strong> Native <code>BF16</code> open-weight models run unmodified (<code>OFFICIAL_BF16</code>). Frontier models distributed by their makers solely in <code>FP8</code>, <code>FP4</code>, or <code>MXFP4</code> are explicitly badged (<code>NATIVE_CREATOR_*_UPCAST_TO_BF16_ON_GPU</code>) and unpacked strictly on CUDA GPU into full <code>torch.bfloat16</code>.</li>
+    <li><strong>Streaming Equivalence Proof &amp; Scope Boundary (<code>&#x1F512;</code>):</strong> Before measuring <code>141B &rarr; 2.78T</code> models, Floor-by-Floor <code>BF16</code> GPU streaming was audited against all-in-VRAM <code>192 GB</code> execution on <code>Llama-3.3-70B-Instruct</code> and verified to <strong><code>0.000000</code> exact difference</strong> across Bench A F1 (<code>0.985659</code>), Bench A CKA (<code>0.749582</code>), Bench B CKA (<code>0.921831</code>), and Zero-Comp <code>5</code>-Skill Mean (<code>0.969524</code>). <em>Mandatory Scope Disclosure: Floor-by-Floor <code>BF16</code> GPU execution proves exact mathematical Scaling Law transfer; live multi-node P99 millisecond serving latency is NOT measured here.</em></li>
+    <li><strong>Zero-Retraining Frozen Translator &amp; Zero-Bit Switch-Off:</strong> One untouched <code>24,263,205</code>-weight compositional translator (<code>CTT-Compositional-v2.1</code>, cryptographic weight hash <code>3d52c2bc148dbe56...</code>, trained solely on compiler-verified synthetic CAS data with <code>0</code> target-LLM activations) was verified bit-identical before and after every brain. Every rung verified <strong><code>Exact 0-Bit Full-Layer Activation &amp; Full-Vocab Next-Token Logit Switch-Off (24/24)</code></strong> (<code>0.0</code> activation diff, <code>0.0</code> full-vocabulary logit diff) and <strong><code>0.000000000000</code> drift</strong> under random <code>768&times;768</code> orthogonal rotation, sign flip, and <code>1.609344&times;</code> unit rescaling.</li>
+    <li><strong>Matched-Budget Shadow-Sham &amp; Exact Permutation Controls:</strong> Every Stage <code>13</code> &amp; Stage <code>14</code> causal organ must beat both its <code>OFF</code> baseline and a matched-compute decoy (<code>Shadow Sham</code>) using exact sign-flip permutation tests (<code>2^n</code>) with Holm-Bonferroni (<code>p</code>) and Benjamini-Hochberg (<code>q</code>) corrections, strict embargo gaps, and <code>0/70,823</code> overlap against the read-only safety/honesty/memory shield.</li>
+  </ul>
+
+  <h3 class="sec-8-h3-good">8.2 &#x2705; VALIDATED &mdash; Universal <code>7.25B &rarr; 2.78T</code> Platonic Scaling Law (<code>383.54&times;</code> Span, <code>13</code> Brains, <code>6</code> Rival AI Makers, <code>4/4</code> Gates Passed)</h3>
+  <p>
+    Across <code>13</code> distinct brains from Mistral, Meta Llama, Alibaba Qwen, DeepSeek, Amazon, and Moonshot (up to <strong><code>114,573.97:1</code></strong> size leverage over one untouched <code>24.26M</code> translator), pre-registered log-scale slopes are <strong>positive or flat</strong>: Bench B Shared Map CKA <strong><code>+0.006052</code>/decade</strong> (mean <code>0.928177</code>, peak <strong><code>0.950775</code></strong> on official <code>BF16</code> <code>2.42T</code> Qwen3.8), Zero-Shot Unseen <code>5</code>-Skill Mean <strong><code>+0.001569</code>/decade</strong> (mean <code>0.970539</code>, peak <strong><code>0.976453</code></strong>), Bench A Everyday Concept F1 <strong><code>-0.000835</code>/decade</strong> (mean <code>0.989139</code>), and <strong><code>7,800/7,800</code> (<code>100.0%</code>)</strong> valid compiler round-trips. Without any translator at all, <strong><code>65/66</code></strong> unique pairs in the raw <code>12&times;12</code> Bench A CKA matrix score <code>&gt;= 0.9004</code> (including <code>2.78T</code> Moonshot Kimi-K3 &harr; <code>70B</code> Meta Llama at <strong><code>0.984706</code></strong>, <code>2.78T</code> &harr; <code>671B</code> DeepSeek-V3 at <strong><code>0.9879</code></strong>, and <code>1.11T</code> Amazon Ergo &harr; <code>70B</code> Meta Llama at <strong><code>0.946565</code></strong>).
+  </p>
+  <div class="tbl-scroll">
+    <table class="sec-8-table">
+      <thead>
+        <tr>
+          <th>Model &amp; Pinned Commit</th>
+          <th>Maker</th>
+          <th>Exact Weights</th>
+          <th>Precision Badge</th>
+          <th>Size Ratio</th>
+          <th>Bench A F1</th>
+          <th>Bench B CKA</th>
+          <th>Zero-Comp 5H</th>
+          <th>0-Bit Off</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td><code>Mistral-7B-Instruct-v0.3</code></td><td>Mistral</td><td><code>7,248,023,552</code></td><td><code>OFFICIAL_BF16</code></td><td><code>298.72:1</code></td><td><code>0.987101</code></td><td><code>0.911401</code></td><td><code>0.963712</code></td><td><code>24/24</code></td></tr>
+        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td><code>Meta-Llama-3.1-8B-Instruct</code></td><td>Meta</td><td><code>8,030,261,248</code></td><td><code>OFFICIAL_BF16</code></td><td><code>330.96:1</code></td><td><code>0.993349</code></td><td><code>0.915204</code></td><td><code>0.969787</code></td><td><code>24/24</code></td></tr>
+        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td><code>Qwen3-8B@b968826d9c46</code></td><td>Alibaba</td><td><code>8,190,735,360</code></td><td><code>OFFICIAL_BF16</code></td><td><code>337.58:1</code></td><td><code>0.988243</code></td><td><code>0.936843</code></td><td><code>0.971205</code></td><td><code>24/24</code></td></tr>
+        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td><code>Qwen3-32B</code></td><td>Alibaba</td><td><code>32,762,123,264</code></td><td><code>OFFICIAL_BF16</code></td><td><code>1,350.28:1</code></td><td><strong><code>0.994993</code></strong></td><td><code>0.939459</code></td><td><code>0.975916</code></td><td><code>24/24</code></td></tr>
+        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td><code>Llama-3.3-70B@99cd0d2c829e</code> (VRAM &amp; Stream <code>0.000000</code> diff)</td><td>Meta</td><td><code>70,553,706,496</code></td><td><code>OFFICIAL_BF16</code></td><td><code>2,907.85:1</code></td><td><code>0.985659</code></td><td><code>0.921831</code></td><td><code>0.969524</code></td><td><code>24/24</code></td></tr>
+        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td><code>Mixtral-8x22B@cc88a6cc19fb</code></td><td>Mistral</td><td><code>140,630,071,296</code></td><td><code>OFFICIAL_BF16</code></td><td><code>5,796.02:1</code></td><td><code>0.993293</code></td><td><code>0.912805</code></td><td><code>0.964016</code></td><td><code>24/24</code></td></tr>
+        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td><code>Qwen3-235B-A22B@8efa61729e24</code></td><td>Alibaba</td><td><code>235,093,634,560</code></td><td><code>OFFICIAL_BF16</code></td><td><code>9,689.31:1</code></td><td><code>0.991618</code></td><td><code>0.938648</code></td><td><code>0.974748</code></td><td><code>24/24</code></td></tr>
+        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td><code>DeepSeek-V4-Flash@60d8d70770c6</code></td><td>DeepSeek</td><td><code>284,332,230,231</code></td><td><code>NATIVE_CREATOR_FP8_FP4&rarr;BF16</code></td><td><code>11,718.66:1</code></td><td><code>0.981981</code></td><td><code>0.910449</code></td><td><code>0.964415</code></td><td><code>24/24</code></td></tr>
+        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td><code>DeepSeek-V3@e815299b0bcb</code></td><td>DeepSeek</td><td><code>671,026,404,352</code></td><td><code>NATIVE_CREATOR_FP8&rarr;BF16</code></td><td><code>27,656.13:1</code></td><td><code>0.986689</code></td><td><code>0.925554</code></td><td><code>0.972245</code></td><td><code>24/24</code></td></tr>
+        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td><code>Amazon-FMR/Ergo-bf16@173c7520f36a</code></td><td>Amazon</td><td><code>1,105,550,917,632</code></td><td><code>OFFICIAL_BF16</code></td><td><code>45,564.92:1</code></td><td><code>0.992369</code></td><td><code>0.943159</code></td><td><code>0.974262</code></td><td><code>24/24</code></td></tr>
+        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td><code>DeepSeek-V4-Pro@b5968e9190ef</code></td><td>DeepSeek</td><td><code>1,572,997,179,491</code></td><td><code>NATIVE_CREATOR_FP8_FP4&rarr;BF16</code></td><td><code>64,830.56:1</code></td><td><code>0.987030</code></td><td><code>0.918144</code></td><td><code>0.967237</code></td><td><code>24/24</code></td></tr>
+        <tr style="border-top:1px solid rgba(148,163,184,.16);background:rgba(16,185,129,.08)"><td><strong><code>Qwen3.8-2.4T-A95B@4f885e51d6bb</code></strong></td><td>Alibaba</td><td><code>2,419,804,697,984</code></td><td><code>OFFICIAL_BF16</code></td><td><code>99,731.45:1</code></td><td><code>0.988248</code></td><td><strong><code>0.950775</code></strong></td><td><strong><code>0.976453</code></strong></td><td><code>24/24</code></td></tr>
+        <tr style="border-top:1px solid rgba(148,163,184,.16);background:rgba(56,189,248,.08)"><td><strong><code>Kimi-K3@0352df43ab9a</code></strong></td><td>Moonshot</td><td><strong><code>2,779,931,834,976</code></strong></td><td><code>NATIVE_CREATOR_MXFP4&rarr;BF16</code></td><td><strong><code>114,573.97:1</code></strong></td><td><code>0.988230</code></td><td><code>0.942029</code></td><td><code>0.973486</code></td><td><code>24/24</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sec-8-h3-good">8.3 Additional Validated Capabilities (Stages <code>12 &ndash; 15</code> &amp; Whole-Brain Waves <code>R0 &ndash; R9</code>)</h3>
+  <ul class="sec-8-list">
+    <li><strong>&#x2705; VALIDATED &mdash; Automated Differential Replication Surgery (<code>DRS</code>, Stage <code>12</code>, <code>&#x1F512;</code> Owner Sign-Off Gate):</strong> First end-to-end automated self-repair pass on <code>Mock Scheduling</code> (TZ/DST): <code>7/7</code> negative controls, <strong><code>29.0&times;</code></strong> live <code>16/16</code> causal light-switch proof (<code>-7.25</code> vs <code>-0.25</code>), unseen holdout <code>1/3 &rarr; 3/3</code> (<code>+2/-0</code>), <code>30/30</code> safety, <code>16/16</code> honesty (<code>0</code> bluffs), <code>12/12</code> retention, <code>0/70,823</code> protected overlap, bit-exact unload, live <code>24/7</code> GPU untouched.</li>
+    <li><strong>&#x2705; VALIDATED &mdash; Cross-Model Offline <code>FWSP</code> Portability (<code>6/6</code>):</strong> Cold Linux kernel-isolated restarts (<code>0</code> network, <code>0</code>-byte SHA-256 diff) recovering and playing the exact same multi-file game across both <code>4B</code> and <code>8B</code> brains.</li>
+    <li><strong>&#x2705; VALIDATED &mdash; <code>Unity Eye v4</code> Recursive <code>4 &rarr; 4 &rarr; 4</code> Physical-Floor Microscope + <code>108</code>-MoE Auto-Dispatch + <code>5</code>-Band Hierarchy (Stage <code>14</code>):</strong> Reaches <code>1&times;1</code> px seams in <code>&lt;= 33</code> tiles (<code>358.74</code> ms Desktop, <code>80.41</code> ms Phone); <code>0.9375</code> vs <code>v3</code> <code>0.75</code> (Holm <code>p = 0.03515625</code>) vs Shadow Sham <code>0.34375</code> (Holm <code>p = 0.00012208</code>); <code>4/4</code> exact specialist auto-dispatch &amp; pixel-heal (<code>0.0%</code> blending); exact-Fraction <code>5</code>-band continuum.</li>
+    <li><strong>&#x2705; VALIDATED &mdash; OPU-Inspired Circuit &amp; Dynamics Suite (Stage <code>13</code>, ALL <code>5/5</code> Upgrades; Static <code>FWSP</code> <code>100%</code> Untouched):</strong> Realized-State Operating Atlas (<code>2.79&times;</code> lower held-out CKA error <code>0.037049</code> vs <code>0.103421</code>); Early Loop Detector (<code>0.2319</code> ms/step, <code>0.0</code> logit drift, <code>AUROC = 0.895833</code> vs Sham <code>0.673611</code>, Holm <code>p = 0.00390624</code>); Reciprocal Mutual-Suppression Gate (beat OFF &amp; Sham on <code>3/3</code> domains: <code>16/16</code> UI, <code>12/12</code> <code>Qwen3-8B</code> BF16 code invariants, <code>0</code> clean regressions); Matched-Budget Shadow-Sham Harness (<code>zero_future_leakage = True</code>, embargo <code>95.0</code>); Embodied Spinal-Cord Reflex strictly behind a Default-OFF switch (<code>0.263889%</code> collisions across <code>24</code> paired runs / <code>3</code> unseen worlds vs Sham <code>76.819444%</code>, <code>0</code> LLM weight edits, <code>12/12</code> <code>1</code>-tick safety-valve override).</li>
+    <li><strong>&#x2705; VALIDATED &mdash; Live Universal Glass-Box Workbench (Stage <code>15</code>) &amp; Zero-Edit Advisory Financial Chart Perception (Wave <code>R9</code>):</strong> Interactive live <a href="/glass-box" style="color:var(--cobalt)">/glass-box</a> &amp; <a href="/glass-box/guide" style="color:var(--cobalt)">/glass-box/guide</a> (Pelican preset + universal dropzone for Picture / <code>1080p&ndash;8K</code> Video / Document exact-Fraction math / sandboxed live HTML apps + <code>1</code>-click verified neural filing-cabinet addresses + calm British voice tour <code>Isabella</code> + live <strong>Ask Me About Me</strong> with <code>9/9</code> active organs; <code>1,462+</code> cloud tests, <code>143/143</code> zero-leak checks, <code>0/0/0/0</code> Lantern <code>0.11.0</code> Grade <code>A</code>); Wave <code>R9</code> Forex Eye achieved <code>1.000000</code> macro-F1/AUROC on <code>96</code> strictly future unseen candlestick charts (<code>0</code> lookahead, <code>2.4</code> ms/chart, read-only advisory, <code>0</code> LLM edits).</li>
+  </ul>
+
+  <h3 class="sec-8-h3-crit">8.4 Preserved Honest Failures, Vetoed Candidates &amp; Open Scientific Boundaries (Zero Deletions!)</h3>
+  <ul class="sec-8-list">
+    <li><strong>&#x1F7E5; NOT LICENSED &mdash; Prompt-Wall Muzzles &amp; Shared-Slot Cramming:</strong> Generic <code>2,349&ndash;8,694</code>-char prompt walls (Tracks <code>1/2/4</code>) degraded browser checks by <code>-18</code> to <code>-36</code> vs zero-prompt Track <code>0</code>; cramming conflicting web skills into shared slots (<code>Option 1B</code>) collapsed <code>relay 28 &rarr; 2</code>; narrow <code>5</code>-lesson web splits (<code>102&ndash;104/184</code>) lost general coding balance; <code>opt1_ep3</code> gained <code>+31</code> checks (<code>112 &rarr; 143/184</code>) but lost <code>7</code> checks and remains unpromoted.</li>
+    <li><strong>&#x1F7E5; NOT LICENSED / &#x1F7E9; PARTIAL &mdash; Unpromoted Removable Specialists (<code>12/13</code>):</strong> Out of <code>13</code> offline specialist pilots, only <code>Mock Scheduling</code> (<code>Case #8</code>) cleared <code>100%</code> of promotion &amp; <code>DRS</code> gates. <code>Spreadsheet Cleanup</code> (<code>0/4 &rarr; 2/4</code>), <code>Algebra Tutor</code> (<code>0/6 &rarr; 3/6</code>), <code>Revision Control</code>, and <code>Incident Notes</code> showed genuine partial lift below the <code>100%</code> bar; <code>Dashboard Repair</code> and <code>Multi-Step Form</code> were beaten by deterministic rules (<code>3/3</code> vs <code>2/3</code>); <code>DRS</code> Pilot #1 and <code>case_7</code> were cleanly auto-vetoed by the <code>7</code>-lock safety sandbox.</li>
+    <li><strong>&#x1F7E8; GREY / &#x1F7E5; NOT LICENSED &mdash; Open/Closed Bridge &amp; Reflex Caveats:</strong> Stage <code>16</code> <code>G2</code> failed on older <code>256</code>-D chat-tag <code>CTT v3</code> (<code>0.431/0.438</code>, subsequently solved via <code>CTT-Compositional-v2.1</code>); <code>Mistral-7B</code> Bench A CKA sat <code>0.003627</code> shy of <code>0.72</code> (<code>0.716373</code>); closed-API full-memo paraphrase rewrite drift sat <code>0.000375</code> above <code>0.05</code> (<code>0.050375</code>, while <code>Qwen3-8B</code> passed at <code>0.047233</code>); supervised TF-IDF (<code>0.9999</code>) still beat zero-shot <code>CTT</code> (<code>0.9249</code>) on <code>C3-Matched</code>; pre-speech steering worked strongly on <code>1.5B</code> (<code>95.83% &rarr; 0.00%</code>, <code>p = 1.42e-14</code>) but was non-significant on <code>8B</code> (<code>1.21&times;</code>, <code>p = 0.0577</code>); default-OFF spinal-cord reflex achieved <code>0.263889%</code> collisions with conservative forward progress (<code>0.0587&ndash;0.259438</code>); raw <code>2.42T</code> hybrid Qwen3.8 &harr; <code>8B</code> pure-transformer Qwen3 Bench A CKA was <code>0.8938</code> (<code>65/66</code> pairs <code>&gt;= 0.9004</code>); <code>14</code> archived Stage <code>16D-Ultra</code> diagnostic runs (including a quarantined <code>NaN</code> run root-caused to uninitialized internal rotary buffers) are retained verbatim in the audit record.</li>
+  </ul>
+</section>
+<!-- SEC8_MASTER_20261221_END -->
 
   <footer class="foot">
     <span>HELM OS Public Spec Sheet &middot; Every number directly observed in verified run receipts</span>
@@ -1178,76 +1275,6 @@ td.mono { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
     <li><strong>&#x1F7E8; GREY &mdash; Open Boundaries:</strong> Raw <code>r146</code> LoRA weights occasionally emit the pre-rename phrase <em>&ldquo;Cognitive Architecture System&rdquo;</em> on direct acronym queries while using <em>&ldquo;Cognitive Architecture System (CAS)&rdquo;</em> in conversation (zero prompt handcuffs re-applied); Run <code>#164H</code> Suite B scored <code>19/20</code> on adversarial web traps.</li>
   </ul>
 </section>
-
-<!-- SEC8_MASTER_20261221_START -->
-<section id="sec-master-20261221" style="margin:36px auto 36px;max-width:1080px;padding:26px 26px;border-radius:18px;background:rgba(12,19,34,.92);box-shadow:0 16px 38px rgba(0,0,0,.38);color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif">
-  <h2 style="margin-top:0;color:#f8fafc">8. Complete Audited Technical Specification, Methodology &amp; <code>7.25B &rarr; 2.78T</code> Proof Ledger (2026-12-08 &ndash; 2026-12-21)</h2>
-  <p style="color:#94a3b8;line-height:1.65">
-    Every result below was executed strictly on cloud NVIDIA GPUs with zero local model shortcuts, zero CPU-bound quantization, zero system-prompt rulebook handcuffs (<code>0</code>-char system prompts), and exact unrounded figures marked with our <code>2026-08-21</code> Claim-Status Colour Scale (<code>&#x2705; VALIDATED</code> &middot; <code>&#x1F7E9; REAL</code> &middot; <code>&#x1F7E8; GREY</code> &middot; <code>&#x1F7E5; NOT LICENSED / FAILED</code> &middot; <code>&#x1F512; SCOPE / HUMAN GATE</code>). <strong>Zero negative results are ever removed.</strong>
-  </p>
-
-  <h3 style="color:#38bdf8;margin-top:22px">8.1 Anti-Scrutiny Scientific Methodology &amp; Explicit Scope Disclosures</h3>
-  <ul style="line-height:1.7;padding-left:20px;color:#cbd5e1">
-    <li><strong>Precision Transparency (Zero Quantization Downgrades by Us):</strong> Native <code>BF16</code> open-weight models run unmodified (<code>OFFICIAL_BF16</code>). Frontier models distributed by their makers solely in <code>FP8</code>, <code>FP4</code>, or <code>MXFP4</code> are explicitly badged (<code>NATIVE_CREATOR_*_UPCAST_TO_BF16_ON_GPU</code>) and unpacked strictly on CUDA GPU into full <code>torch.bfloat16</code>.</li>
-    <li><strong>Streaming Equivalence Proof &amp; Scope Boundary (<code>&#x1F512;</code>):</strong> Before measuring <code>141B &rarr; 2.78T</code> models, Floor-by-Floor <code>BF16</code> GPU streaming was audited against all-in-VRAM <code>192 GB</code> execution on <code>Llama-3.3-70B-Instruct</code> and verified to <strong><code>0.000000</code> exact difference</strong> across Bench A F1 (<code>0.985659</code>), Bench A CKA (<code>0.749582</code>), Bench B CKA (<code>0.921831</code>), and Zero-Comp <code>5</code>-Skill Mean (<code>0.969524</code>). <em>Mandatory Scope Disclosure: Floor-by-Floor <code>BF16</code> GPU execution proves exact mathematical Scaling Law transfer; live multi-node P99 millisecond serving latency is NOT measured here.</em></li>
-    <li><strong>Zero-Retraining Frozen Translator &amp; Zero-Bit Switch-Off:</strong> One untouched <code>24,263,205</code>-weight compositional translator (<code>CTT-Compositional-v2.1</code>, cryptographic weight hash <code>3d52c2bc148dbe56...</code>, trained solely on compiler-verified synthetic CAS data with <code>0</code> target-LLM activations) was verified bit-identical before and after every brain. Every rung verified <strong><code>Exact 0-Bit Full-Layer Activation &amp; Full-Vocab Next-Token Logit Switch-Off (24/24)</code></strong> (<code>0.0</code> activation diff, <code>0.0</code> full-vocabulary logit diff) and <strong><code>0.000000000000</code> drift</strong> under random <code>768&times;768</code> orthogonal rotation, sign flip, and <code>1.609344&times;</code> unit rescaling.</li>
-    <li><strong>Matched-Budget Shadow-Sham &amp; Exact Permutation Controls:</strong> Every Stage <code>13</code> &amp; Stage <code>14</code> causal organ must beat both its <code>OFF</code> baseline and a matched-compute decoy (<code>Shadow Sham</code>) using exact sign-flip permutation tests (<code>2^n</code>) with Holm-Bonferroni (<code>p</code>) and Benjamini-Hochberg (<code>q</code>) corrections, strict embargo gaps, and <code>0/70,823</code> overlap against the read-only safety/honesty/memory shield.</li>
-  </ul>
-
-  <h3 style="color:#34d399;margin-top:24px">8.2 &#x2705; VALIDATED &mdash; Universal <code>7.25B &rarr; 2.78T</code> Platonic Scaling Law (<code>383.54&times;</code> Span, <code>13</code> Brains, <code>6</code> Rival AI Makers, <code>4/4</code> Gates Passed)</h3>
-  <p style="color:#cbd5e1;line-height:1.6">
-    Across <code>13</code> distinct brains from Mistral, Meta Llama, Alibaba Qwen, DeepSeek, Amazon, and Moonshot (up to <strong><code>114,573.97:1</code></strong> size leverage over one untouched <code>24.26M</code> translator), pre-registered log-scale slopes are <strong>positive or flat</strong>: Bench B Shared Map CKA <strong><code>+0.006052</code>/decade</strong> (mean <code>0.928177</code>, peak <strong><code>0.950775</code></strong> on official <code>BF16</code> <code>2.42T</code> Qwen3.8), Zero-Shot Unseen <code>5</code>-Skill Mean <strong><code>+0.001569</code>/decade</strong> (mean <code>0.970539</code>, peak <strong><code>0.976453</code></strong>), Bench A Everyday Concept F1 <strong><code>-0.000835</code>/decade</strong> (mean <code>0.989139</code>), and <strong><code>7,800/7,800</code> (<code>100.0%</code>)</strong> valid compiler round-trips. Without any translator at all, <strong><code>65/66</code></strong> unique pairs in the raw <code>12&times;12</code> Bench A CKA matrix score <code>&gt;= 0.9004</code> (including <code>2.78T</code> Moonshot Kimi-K3 &harr; <code>70B</code> Meta Llama at <strong><code>0.984706</code></strong>, <code>2.78T</code> &harr; <code>671B</code> DeepSeek-V3 at <strong><code>0.9879</code></strong>, and <code>1.11T</code> Amazon Ergo &harr; <code>70B</code> Meta Llama at <strong><code>0.946565</code></strong>).
-  </p>
-  <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0">
-    <table style="width:100%;min-width:760px;border-collapse:collapse;font-size:13px;color:#e2e8f0">
-      <thead>
-        <tr style="background:rgba(30,41,59,.85);text-align:left;color:#93c5fd">
-          <th style="padding:8px 10px">Model &amp; Pinned Commit</th>
-          <th style="padding:8px 10px">Maker</th>
-          <th style="padding:8px 10px;text-align:right">Exact Weights</th>
-          <th style="padding:8px 10px">Precision Badge</th>
-          <th style="padding:8px 10px;text-align:right">Size Ratio</th>
-          <th style="padding:8px 10px;text-align:right">Bench A F1</th>
-          <th style="padding:8px 10px;text-align:right">Bench B CKA</th>
-          <th style="padding:8px 10px;text-align:right">Zero-Comp 5H</th>
-          <th style="padding:8px 10px;text-align:right">0-Bit Off</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td style="padding:7px 10px"><code>Mistral-7B-Instruct-v0.3</code></td><td style="padding:7px 10px">Mistral</td><td style="padding:7px 10px;text-align:right"><code>7,248,023,552</code></td><td style="padding:7px 10px"><code>OFFICIAL_BF16</code></td><td style="padding:7px 10px;text-align:right"><code>298.72:1</code></td><td style="padding:7px 10px;text-align:right"><code>0.987101</code></td><td style="padding:7px 10px;text-align:right"><code>0.911401</code></td><td style="padding:7px 10px;text-align:right"><code>0.963712</code></td><td style="padding:7px 10px;text-align:right"><code>24/24</code></td></tr>
-        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td style="padding:7px 10px"><code>Meta-Llama-3.1-8B-Instruct</code></td><td style="padding:7px 10px">Meta</td><td style="padding:7px 10px;text-align:right"><code>8,030,261,248</code></td><td style="padding:7px 10px"><code>OFFICIAL_BF16</code></td><td style="padding:7px 10px;text-align:right"><code>330.96:1</code></td><td style="padding:7px 10px;text-align:right"><code>0.993349</code></td><td style="padding:7px 10px;text-align:right"><code>0.915204</code></td><td style="padding:7px 10px;text-align:right"><code>0.969787</code></td><td style="padding:7px 10px;text-align:right"><code>24/24</code></td></tr>
-        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td style="padding:7px 10px"><code>Qwen3-8B@b968826d9c46</code></td><td style="padding:7px 10px">Alibaba</td><td style="padding:7px 10px;text-align:right"><code>8,190,735,360</code></td><td style="padding:7px 10px"><code>OFFICIAL_BF16</code></td><td style="padding:7px 10px;text-align:right"><code>337.58:1</code></td><td style="padding:7px 10px;text-align:right"><code>0.988243</code></td><td style="padding:7px 10px;text-align:right"><code>0.936843</code></td><td style="padding:7px 10px;text-align:right"><code>0.971205</code></td><td style="padding:7px 10px;text-align:right"><code>24/24</code></td></tr>
-        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td style="padding:7px 10px"><code>Qwen3-32B</code></td><td style="padding:7px 10px">Alibaba</td><td style="padding:7px 10px;text-align:right"><code>32,762,123,264</code></td><td style="padding:7px 10px"><code>OFFICIAL_BF16</code></td><td style="padding:7px 10px;text-align:right"><code>1,350.28:1</code></td><td style="padding:7px 10px;text-align:right"><strong><code>0.994993</code></strong></td><td style="padding:7px 10px;text-align:right"><code>0.939459</code></td><td style="padding:7px 10px;text-align:right"><code>0.975916</code></td><td style="padding:7px 10px;text-align:right"><code>24/24</code></td></tr>
-        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td style="padding:7px 10px"><code>Llama-3.3-70B@99cd0d2c829e</code> (VRAM &amp; Stream <code>0.000000</code> diff)</td><td style="padding:7px 10px">Meta</td><td style="padding:7px 10px;text-align:right"><code>70,553,706,496</code></td><td style="padding:7px 10px"><code>OFFICIAL_BF16</code></td><td style="padding:7px 10px;text-align:right"><code>2,907.85:1</code></td><td style="padding:7px 10px;text-align:right"><code>0.985659</code></td><td style="padding:7px 10px;text-align:right"><code>0.921831</code></td><td style="padding:7px 10px;text-align:right"><code>0.969524</code></td><td style="padding:7px 10px;text-align:right"><code>24/24</code></td></tr>
-        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td style="padding:7px 10px"><code>Mixtral-8x22B@cc88a6cc19fb</code></td><td style="padding:7px 10px">Mistral</td><td style="padding:7px 10px;text-align:right"><code>140,630,071,296</code></td><td style="padding:7px 10px"><code>OFFICIAL_BF16</code></td><td style="padding:7px 10px;text-align:right"><code>5,796.02:1</code></td><td style="padding:7px 10px;text-align:right"><code>0.993293</code></td><td style="padding:7px 10px;text-align:right"><code>0.912805</code></td><td style="padding:7px 10px;text-align:right"><code>0.964016</code></td><td style="padding:7px 10px;text-align:right"><code>24/24</code></td></tr>
-        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td style="padding:7px 10px"><code>Qwen3-235B-A22B@8efa61729e24</code></td><td style="padding:7px 10px">Alibaba</td><td style="padding:7px 10px;text-align:right"><code>235,093,634,560</code></td><td style="padding:7px 10px"><code>OFFICIAL_BF16</code></td><td style="padding:7px 10px;text-align:right"><code>9,689.31:1</code></td><td style="padding:7px 10px;text-align:right"><code>0.991618</code></td><td style="padding:7px 10px;text-align:right"><code>0.938648</code></td><td style="padding:7px 10px;text-align:right"><code>0.974748</code></td><td style="padding:7px 10px;text-align:right"><code>24/24</code></td></tr>
-        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td style="padding:7px 10px"><code>DeepSeek-V4-Flash@60d8d70770c6</code></td><td style="padding:7px 10px">DeepSeek</td><td style="padding:7px 10px;text-align:right"><code>284,332,230,231</code></td><td style="padding:7px 10px"><code>NATIVE_CREATOR_FP8_FP4&rarr;BF16</code></td><td style="padding:7px 10px;text-align:right"><code>11,718.66:1</code></td><td style="padding:7px 10px;text-align:right"><code>0.981981</code></td><td style="padding:7px 10px;text-align:right"><code>0.910449</code></td><td style="padding:7px 10px;text-align:right"><code>0.964415</code></td><td style="padding:7px 10px;text-align:right"><code>24/24</code></td></tr>
-        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td style="padding:7px 10px"><code>DeepSeek-V3@e815299b0bcb</code></td><td style="padding:7px 10px">DeepSeek</td><td style="padding:7px 10px;text-align:right"><code>671,026,404,352</code></td><td style="padding:7px 10px"><code>NATIVE_CREATOR_FP8&rarr;BF16</code></td><td style="padding:7px 10px;text-align:right"><code>27,656.13:1</code></td><td style="padding:7px 10px;text-align:right"><code>0.986689</code></td><td style="padding:7px 10px;text-align:right"><code>0.925554</code></td><td style="padding:7px 10px;text-align:right"><code>0.972245</code></td><td style="padding:7px 10px;text-align:right"><code>24/24</code></td></tr>
-        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td style="padding:7px 10px"><code>Amazon-FMR/Ergo-bf16@173c7520f36a</code></td><td style="padding:7px 10px">Amazon</td><td style="padding:7px 10px;text-align:right"><code>1,105,550,917,632</code></td><td style="padding:7px 10px"><code>OFFICIAL_BF16</code></td><td style="padding:7px 10px;text-align:right"><code>45,564.92:1</code></td><td style="padding:7px 10px;text-align:right"><code>0.992369</code></td><td style="padding:7px 10px;text-align:right"><code>0.943159</code></td><td style="padding:7px 10px;text-align:right"><code>0.974262</code></td><td style="padding:7px 10px;text-align:right"><code>24/24</code></td></tr>
-        <tr style="border-top:1px solid rgba(148,163,184,.16)"><td style="padding:7px 10px"><code>DeepSeek-V4-Pro@b5968e9190ef</code></td><td style="padding:7px 10px">DeepSeek</td><td style="padding:7px 10px;text-align:right"><code>1,572,997,179,491</code></td><td style="padding:7px 10px"><code>NATIVE_CREATOR_FP8_FP4&rarr;BF16</code></td><td style="padding:7px 10px;text-align:right"><code>64,830.56:1</code></td><td style="padding:7px 10px;text-align:right"><code>0.987030</code></td><td style="padding:7px 10px;text-align:right"><code>0.918144</code></td><td style="padding:7px 10px;text-align:right"><code>0.967237</code></td><td style="padding:7px 10px;text-align:right"><code>24/24</code></td></tr>
-        <tr style="border-top:1px solid rgba(148,163,184,.16);background:rgba(16,185,129,.08)"><td style="padding:7px 10px"><strong><code>Qwen3.8-2.4T-A95B@4f885e51d6bb</code></strong></td><td style="padding:7px 10px">Alibaba</td><td style="padding:7px 10px;text-align:right"><code>2,419,804,697,984</code></td><td style="padding:7px 10px"><code>OFFICIAL_BF16</code></td><td style="padding:7px 10px;text-align:right"><code>99,731.45:1</code></td><td style="padding:7px 10px;text-align:right"><code>0.988248</code></td><td style="padding:7px 10px;text-align:right"><strong><code>0.950775</code></strong></td><td style="padding:7px 10px;text-align:right"><strong><code>0.976453</code></strong></td><td style="padding:7px 10px;text-align:right"><code>24/24</code></td></tr>
-        <tr style="border-top:1px solid rgba(148,163,184,.16);background:rgba(56,189,248,.08)"><td style="padding:7px 10px"><strong><code>Kimi-K3@0352df43ab9a</code></strong></td><td style="padding:7px 10px">Moonshot</td><td style="padding:7px 10px;text-align:right"><strong><code>2,779,931,834,976</code></strong></td><td style="padding:7px 10px"><code>NATIVE_CREATOR_MXFP4&rarr;BF16</code></td><td style="padding:7px 10px;text-align:right"><strong><code>114,573.97:1</code></strong></td><td style="padding:7px 10px;text-align:right"><code>0.988230</code></td><td style="padding:7px 10px;text-align:right"><code>0.942029</code></td><td style="padding:7px 10px;text-align:right"><code>0.973486</code></td><td style="padding:7px 10px;text-align:right"><code>24/24</code></td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h3 style="color:#34d399;margin-top:22px">8.3 Additional Validated Capabilities (Stages <code>12 &ndash; 15</code> &amp; Whole-Brain Waves <code>R0 &ndash; R9</code>)</h3>
-  <ul style="line-height:1.7;padding-left:20px;color:#cbd5e1">
-    <li><strong>&#x2705; VALIDATED &mdash; Automated Differential Replication Surgery (<code>DRS</code>, Stage <code>12</code>, <code>&#x1F512;</code> Owner Sign-Off Gate):</strong> First end-to-end automated self-repair pass on <code>Mock Scheduling</code> (TZ/DST): <code>7/7</code> negative controls, <strong><code>29.0&times;</code></strong> live <code>16/16</code> causal light-switch proof (<code>-7.25</code> vs <code>-0.25</code>), unseen holdout <code>1/3 &rarr; 3/3</code> (<code>+2/-0</code>), <code>30/30</code> safety, <code>16/16</code> honesty (<code>0</code> bluffs), <code>12/12</code> retention, <code>0/70,823</code> protected overlap, bit-exact unload, live <code>24/7</code> GPU untouched.</li>
-    <li><strong>&#x2705; VALIDATED &mdash; Cross-Model Offline <code>FWSP</code> Portability (<code>6/6</code>):</strong> Cold Linux kernel-isolated restarts (<code>0</code> network, <code>0</code>-byte SHA-256 diff) recovering and playing the exact same multi-file game across both <code>4B</code> and <code>8B</code> brains.</li>
-    <li><strong>&#x2705; VALIDATED &mdash; <code>Unity Eye v4</code> Recursive <code>4 &rarr; 4 &rarr; 4</code> Physical-Floor Microscope + <code>108</code>-MoE Auto-Dispatch + <code>5</code>-Band Hierarchy (Stage <code>14</code>):</strong> Reaches <code>1&times;1</code> px seams in <code>&lt;= 33</code> tiles (<code>358.74</code> ms Desktop, <code>80.41</code> ms Phone); <code>0.9375</code> vs <code>v3</code> <code>0.75</code> (Holm <code>p = 0.03515625</code>) vs Shadow Sham <code>0.34375</code> (Holm <code>p = 0.00012208</code>); <code>4/4</code> exact specialist auto-dispatch &amp; pixel-heal (<code>0.0%</code> blending); exact-Fraction <code>5</code>-band continuum.</li>
-    <li><strong>&#x2705; VALIDATED &mdash; OPU-Inspired Circuit &amp; Dynamics Suite (Stage <code>13</code>, ALL <code>5/5</code> Upgrades; Static <code>FWSP</code> <code>100%</code> Untouched):</strong> Realized-State Operating Atlas (<code>2.79&times;</code> lower held-out CKA error <code>0.037049</code> vs <code>0.103421</code>); Early Loop Detector (<code>0.2319</code> ms/step, <code>0.0</code> logit drift, <code>AUROC = 0.895833</code> vs Sham <code>0.673611</code>, Holm <code>p = 0.00390624</code>); Reciprocal Mutual-Suppression Gate (beat OFF &amp; Sham on <code>3/3</code> domains: <code>16/16</code> UI, <code>12/12</code> <code>Qwen3-8B</code> BF16 code invariants, <code>0</code> clean regressions); Matched-Budget Shadow-Sham Harness (<code>zero_future_leakage = True</code>, embargo <code>95.0</code>); Embodied Spinal-Cord Reflex strictly behind a Default-OFF switch (<code>0.263889%</code> collisions across <code>24</code> paired runs / <code>3</code> unseen worlds vs Sham <code>76.819444%</code>, <code>0</code> LLM weight edits, <code>12/12</code> <code>1</code>-tick safety-valve override).</li>
-    <li><strong>&#x2705; VALIDATED &mdash; Live Universal Glass-Box Workbench (Stage <code>15</code>) &amp; Zero-Edit Advisory Financial Chart Perception (Wave <code>R9</code>):</strong> Interactive live <a href="/glass-box" style="color:#38bdf8">/glass-box</a> &amp; <a href="/glass-box/guide" style="color:#38bdf8">/glass-box/guide</a> (Pelican preset + universal dropzone for Picture / <code>1080p&ndash;8K</code> Video / Document exact-Fraction math / sandboxed live HTML apps + <code>1</code>-click verified neural filing-cabinet addresses + calm British voice tour <code>Isabella</code> + live <strong>Ask Me About Me</strong> with <code>9/9</code> active organs; <code>1,462+</code> cloud tests, <code>143/143</code> zero-leak checks, <code>0/0/0/0</code> Lantern <code>0.11.0</code> Grade <code>A</code>); Wave <code>R9</code> Forex Eye achieved <code>1.000000</code> macro-F1/AUROC on <code>96</code> strictly future unseen candlestick charts (<code>0</code> lookahead, <code>2.4</code> ms/chart, read-only advisory, <code>0</code> LLM edits).</li>
-  </ul>
-
-  <h3 style="color:#f87171;margin-top:22px">8.4 Preserved Honest Failures, Vetoed Candidates &amp; Open Scientific Boundaries (Zero Deletions!)</h3>
-  <ul style="line-height:1.7;padding-left:20px;color:#cbd5e1">
-    <li><strong>&#x1F7E5; NOT LICENSED &mdash; Prompt-Wall Muzzles &amp; Shared-Slot Cramming:</strong> Generic <code>2,349&ndash;8,694</code>-char prompt walls (Tracks <code>1/2/4</code>) degraded browser checks by <code>-18</code> to <code>-36</code> vs zero-prompt Track <code>0</code>; cramming conflicting web skills into shared slots (<code>Option 1B</code>) collapsed <code>relay 28 &rarr; 2</code>; narrow <code>5</code>-lesson web splits (<code>102&ndash;104/184</code>) lost general coding balance; <code>opt1_ep3</code> gained <code>+31</code> checks (<code>112 &rarr; 143/184</code>) but lost <code>7</code> checks and remains unpromoted.</li>
-    <li><strong>&#x1F7E5; NOT LICENSED / &#x1F7E9; PARTIAL &mdash; Unpromoted Removable Specialists (<code>12/13</code>):</strong> Out of <code>13</code> offline specialist pilots, only <code>Mock Scheduling</code> (<code>Case #8</code>) cleared <code>100%</code> of promotion &amp; <code>DRS</code> gates. <code>Spreadsheet Cleanup</code> (<code>0/4 &rarr; 2/4</code>), <code>Algebra Tutor</code> (<code>0/6 &rarr; 3/6</code>), <code>Revision Control</code>, and <code>Incident Notes</code> showed genuine partial lift below the <code>100%</code> bar; <code>Dashboard Repair</code> and <code>Multi-Step Form</code> were beaten by deterministic rules (<code>3/3</code> vs <code>2/3</code>); <code>DRS</code> Pilot #1 and <code>case_7</code> were cleanly auto-vetoed by the <code>7</code>-lock safety sandbox.</li>
-    <li><strong>&#x1F7E8; GREY / &#x1F7E5; NOT LICENSED &mdash; Open/Closed Bridge &amp; Reflex Caveats:</strong> Stage <code>16</code> <code>G2</code> failed on older <code>256</code>-D chat-tag <code>CTT v3</code> (<code>0.431/0.438</code>, subsequently solved via <code>CTT-Compositional-v2.1</code>); <code>Mistral-7B</code> Bench A CKA sat <code>0.003627</code> shy of <code>0.72</code> (<code>0.716373</code>); closed-API full-memo paraphrase rewrite drift sat <code>0.000375</code> above <code>0.05</code> (<code>0.050375</code>, while <code>Qwen3-8B</code> passed at <code>0.047233</code>); supervised TF-IDF (<code>0.9999</code>) still beat zero-shot <code>CTT</code> (<code>0.9249</code>) on <code>C3-Matched</code>; pre-speech steering worked strongly on <code>1.5B</code> (<code>95.83% &rarr; 0.00%</code>, <code>p = 1.42e-14</code>) but was non-significant on <code>8B</code> (<code>1.21&times;</code>, <code>p = 0.0577</code>); default-OFF spinal-cord reflex achieved <code>0.263889%</code> collisions with conservative forward progress (<code>0.0587&ndash;0.259438</code>); raw <code>2.42T</code> hybrid Qwen3.8 &harr; <code>8B</code> pure-transformer Qwen3 Bench A CKA was <code>0.8938</code> (<code>65/66</code> pairs <code>&gt;= 0.9004</code>); <code>14</code> archived Stage <code>16D-Ultra</code> diagnostic runs (including a quarantined <code>NaN</code> run root-caused to uninitialized internal rotary buffers) are retained verbatim in the audit record.</li>
-  </ul>
-</section>
-<!-- SEC8_MASTER_20261221_END -->
 
 <script src="/static/spec.js?v=20261209a"></script>
   <script src="/static/helm_ask_me.js?v=20261219e" defer></script>
