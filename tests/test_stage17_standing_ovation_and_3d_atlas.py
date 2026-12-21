@@ -14,7 +14,7 @@ STATIC = Path(__file__).resolve().parent.parent / "helm_ui" / "static"
 
 
 def _client() -> TestClient:
-    return TestClient(SRV.app)
+    return TestClient(SRV.create_app())
 
 
 def test_stage17_manifest_and_250_probe_tree():
