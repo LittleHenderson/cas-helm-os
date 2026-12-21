@@ -1521,5 +1521,5 @@ body.hud-tray-open .hud-cap-cta {
 .s17-pdf-btn { border: 0 !important; background: rgba(16, 185, 129, 0.22); color: #6ee7b7; box-shadow: 0 4px 12px rgba(3, 8, 18, 0.26); }
 @media (min-width: 700px) and (max-width: 960px) {
   /* Samsung Fold unfolded crease-safe right workbench pane */
-  #workbenchDrawer { width: min(44vw, 420px); max-width: 46vw; }
+  #organDrawer { width: min(44vw, 420px); max-width: 46vw; }
 }

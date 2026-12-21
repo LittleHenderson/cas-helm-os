@@ -1075,10 +1075,16 @@
    * BOOTSTRAP & PUBLIC HOOKS FOR ASK ME ABOUT ME + DEEP LINKS
    * ========================================================================= */
   function openStage17Tab(tabKey) {
-    const wb = document.getElementById("workbenchDrawer");
+    const drawer = document.getElementById("organDrawer");
     const btnWb = document.getElementById("btnWorkbench");
-    if (wb && wb.classList.contains("collapsed")) {
-      if (btnWb) btnWb.click();
+    if (drawer && !drawer.classList.contains("open")) {
+      if (btnWb) {
+        btnWb.click();
+      } else {
+        drawer.classList.add("open");
+        drawer.setAttribute("aria-hidden", "false");
+        document.body.classList.add("drawer-open");
+      }
     }
     const tabBtn = document.querySelector('.tab-btn[data-tab="' + tabKey + '"]');
     if (tabBtn) tabBtn.click();

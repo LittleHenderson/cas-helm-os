@@ -3208,7 +3208,7 @@ window.HELMGlassBoxActions = {
     return { ok: true, depth: state.eyeDepth };
   },
   openTab(tab) {
-    const valid = ["fwsp", "eye", "drs", "wide", "moe", "fractal", "cube", "cjt", "receipts"];
+    const valid = ["fwsp", "eye", "drs", "wide", "moe", "fractal", "cube", "cjt", "receipts", "platonic", "warroom", "proofs", "atlas3d"];
     const t = String(tab || "fwsp").toLowerCase();
     if (!valid.includes(t)) return { ok: false, error: "unknown_tab" };
     toggleDrawer(true);
