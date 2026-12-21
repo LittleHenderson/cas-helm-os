@@ -17,6 +17,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import logging
 import math
 import os
 import re
@@ -27,6 +28,8 @@ from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 import helm_content_firewall as HCF
 import tks_meta_valve_controller as MVC
+
+_LOG = logging.getLogger(__name__)
 
 _STATIC_DIR = Path(__file__).resolve().parent / "helm_ui" / "static"
 _CCDL_LIB_PATH = _STATIC_DIR / "stage17e_multiscale_ccdl_library.json"
@@ -268,8 +271,8 @@ def load_ccdl_library() -> Dict[str, Any]:
             try:
                 _CCDL_CACHE = json.loads(_CCDL_LIB_PATH.read_text(encoding="utf-8"))
                 return _CCDL_CACHE
-            except Exception:
-                pass
+            except Exception as exc:
+                _LOG.debug("stage17_cache_load_skipped: %s", type(exc).__name__)
         return {"schema": "helm.stage17e.multiscale_ccdl_library/0", "golden_18": [], "models": {}, "boards": {}, "framing_shifts_po005": {}}
 
 
@@ -282,8 +285,8 @@ def load_platonic_data() -> Dict[str, Any]:
             try:
                 _PLATONIC_CACHE = json.loads(_PLATONIC_DATA_PATH.read_text(encoding="utf-8"))
                 return _PLATONIC_CACHE
-            except Exception:
-                pass
+            except Exception as exc:
+                _LOG.debug("stage17_cache_load_skipped: %s", type(exc).__name__)
         return {}
 
 
