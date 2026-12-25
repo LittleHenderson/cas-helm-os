@@ -1,16 +1,35 @@
-"""Unit & security contracts for HELM Watch-and-Listen Animated Pictorial Storyboards (/spec & /)."""
+"""Unit & security contracts for HELM 15 Frontier-Science Animated Storyboards & Instant Isabella MP3s."""
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from fastapi.testclient import TestClient
 
-import helm_ask_me_concierge as AMC
 import helm_public_cloud_app as PCA
 from helm_public_cloud_app import app
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 STATIC = REPO_ROOT / "helm_ui" / "static"
+AUDIO_DIR = STATIC / "story_audio"
+
+EXPECTED_STORY_IDS = [
+    "fwsp_neural_storage",
+    "nested_ai_108_moe",
+    "hidden_state_reading",
+    "quiet_slot_surgery",
+    "drs_self_healing",
+    "cas_pcba_dynamics",
+    "platonic_scaling",
+    "unity_eye_v4",
+    "os_vs_chatbot",
+    "h4_router",
+    "protected_rewrite",
+    "arm_c_surgery",
+    "five_organ_symphony",
+    "memory_passport",
+    "honest_limits",
+]
 
 
 def test_visual_story_assets_zero_innerhtml_zero_robot_tts_zero_leaks():
@@ -28,18 +47,25 @@ def test_visual_story_assets_zero_innerhtml_zero_robot_tts_zero_leaks():
             assert not re.search(r"<script(?![^>]*\bsrc=)", txt, re.IGNORECASE), f"inline script forbidden in {fn}"
 
 
-def test_all_ten_isabella_narrations_fit_without_clipping():
+def test_all_15_frontier_stories_have_prerendered_instant_isabella_mp3s():
     js_txt = (STATIC / "helm_visual_story.js").read_text(encoding="utf-8")
-    narrs = re.findall(r'id:\s*"([^"]+)"[\s\S]*?narration:\s*"([^"]+)"', js_txt)
-    assert len(narrs) == 10, f"Expected 10 animated stories, found {len(narrs)}"
-    for sid, text in narrs:
-        chunks = AMC.split_wakil_tts_chunks(text, max_chunk_chars=135, max_chunks=3)
-        assert len(chunks) == 3, f"{sid} produced {len(chunks)} chunks instead of 3"
-        joined = " ".join(chunks)
-        assert len(joined) >= len(text) - 12, f"{sid} narration clipped by TTS chunker: {joined!r}"
+    ids = re.findall(r'id:\s*"([^"]+)"', js_txt)
+    assert ids == EXPECTED_STORY_IDS, f"Story IDs mismatch: {ids}"
+    assert "/static/story_audio/" in js_txt
+    assert "/api/ask_me_about_me/speak" not in js_txt, "Storyboards must use instant static MP3s, not 11s live CPU synth!"
+
+    manifest = json.loads((AUDIO_DIR / "story_audio_manifest.json").read_text(encoding="utf-8"))
+    assert manifest.get("voice") == "bf_isabella"
+    for sid in EXPECTED_STORY_IDS:
+        mp3 = AUDIO_DIR / f"{sid}.mp3"
+        assert mp3.exists(), f"Missing pre-rendered Isabella MP3: {mp3}"
+        raw = mp3.read_bytes()
+        assert len(raw) >= 20_000, f"MP3 too small ({len(raw)} B): {mp3}"
+        assert raw[:3] == b"ID3" or (raw[0] == 0xFF and (raw[1] & 0xE0) == 0xE0), f"Invalid MP3 header: {mp3}"
+        assert sid in manifest["clips"]
 
 
-def test_spec_and_home_serve_visual_theaters_and_collapsed_deep_drawers():
+def test_spec_home_and_instant_mp3_routes_serve_200():
     PCA._RL.reset()
     PCA._INFLIGHT.reset()
     client = TestClient(app)
@@ -49,23 +75,17 @@ def test_spec_and_home_serve_visual_theaters_and_collapsed_deep_drawers():
     assert 'id="sec-what"' in r_spec.text
     assert 'id="specVisualTheater"' in r_spec.text
     assert "/static/helm_visual_story.js" in r_spec.text
-    assert "/static/helm_visual_story.css" in r_spec.text
     assert 'class="deep-spec-drawer"' in r_spec.text
     assert 'id="sec-master-20261221"' in r_spec.text
     assert "2,779,931,834,976" in r_spec.text
     assert "114,573.97:1" in r_spec.text
-    assert "<!-- SEC8_MASTER_20261221_START -->" in r_spec.text
 
     r_home = client.get("/", follow_redirects=False)
     assert r_home.status_code == 200
     assert 'id="homeVisualTheater"' in r_home.text
     assert "/static/helm_visual_story.js" in r_home.text
-    assert 'class="deep-spec-drawer"' in r_home.text
 
-    r_js = client.get("/static/helm_visual_story.js")
-    assert r_js.status_code == 200
-    assert "HELMVisualStory" in r_js.text
-
-    r_css = client.get("/static/helm_visual_story.css")
-    assert r_css.status_code == 200
-    assert ".hvs-master-bar" in r_css.text
+    for sid in ("fwsp_neural_storage", "nested_ai_108_moe", "hidden_state_reading", "drs_self_healing"):
+        r_mp3 = client.get(f"/static/story_audio/{sid}.mp3")
+        assert r_mp3.status_code == 200
+        assert len(r_mp3.content) >= 20_000

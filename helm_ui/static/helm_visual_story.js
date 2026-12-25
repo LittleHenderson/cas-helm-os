@@ -1,155 +1,194 @@
-/* HELM OS Animated Pictorial Storyboards & Isabella Neural Voice Player
- * Pure DOM (createElement/textContent) + 60 FPS HiDPI Canvas + Authentic Kokoro bf_isabella audio.
- * Zero innerHTML, zero browser robot TTS, zero external CDNs.
+/* HELM OS 14 Frontier-Science Animated Pictorial Storyboards & Instant Isabella MP3 Player
+ * Pure DOM (createElement/textContent) + 60 FPS HiDPI Canvas + Pre-rendered static Isabella MP3 audio.
+ * Zero innerHTML, zero browser robot TTS, zero 11-second synthesis wait, synchronous mobile-safe play().
  */
 (function () {
   "use strict";
 
-  const VTOK_KEY = "helm_ask_me_visitor_token_v1";
-  let cachedTok = "";
-  try { cachedTok = sessionStorage.getItem(VTOK_KEY) || ""; } catch (_) {}
+  const AUDIO_VER = "20261225c";
 
-  async function ensureToken(force) {
-    if (cachedTok && !force) return cachedTok;
-    try {
-      const r = await fetch("/api/ask_me_about_me/status", { cache: "no-store" });
-      if (r.ok) {
-        const d = await r.json();
-        if (d && typeof d.visitor_token === "string" && d.visitor_token) {
-          cachedTok = d.visitor_token;
-          try { sessionStorage.setItem(VTOK_KEY, cachedTok); } catch (_) {}
-          return cachedTok;
-        }
-      }
-    } catch (_) {}
-    return cachedTok;
-  }
-
-  function b64ToBlobUrl(b64, mime) {
-    const bin = atob(b64);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return URL.createObjectURL(new Blob([bytes], { type: mime || "audio/wav" }));
-  }
-
-  /* Every narration is strictly 3 crisp sentences (each <= 130 chars) so Kokoro bf_isabella speaks 100% verbatim. */
   const STORIES = [
     {
-      id: "os_vs_chatbot",
-      group: "how",
-      scene: "os_vs_chatbot",
-      badge: "WHAT HELM IS",
-      badgeKind: "info",
-      stat: "Swappable AI Engines",
-      title: "1. An Operating System Around AI — Not Another Forgetful Chatbot",
-      oneLiner: "Swap Qwen, Mistral, Gemma, Llama, or a 45.5 MB chip like engines while your eyes, locks, and memory stay alive.",
-      narration: "Ordinary AI apps lock you inside one forgetful chatbot that starts from zero whenever you switch models. HELM is the operating system around the AI, treating models like swappable car engines under one hood. Swap Qwen for Mistral or Gemma anytime while your pixel eyes, safety locks, and memory stay right where you left them.",
-      deepDetail: "HELM separates observation, representation, routing, verification, reversible modification, and encrypted memory from any single vendor model. Switching models no longer wipes institutional knowledge or safety governance.",
-      deepTarget: "sec-what-deep"
-    },
-    {
-      id: "unity_eye_v4",
-      group: "how",
-      scene: "unity_eye_v4",
-      badge: "VALIDATED · VISION",
-      badgeKind: "valid",
-      stat: "4→4→4 to 1×1 px",
-      title: "2. Real Pixel Eyes That Zoom Down to a Single Pixel",
-      oneLiner: "Instead of bluffing that a broken page looks fine, Unity Eye zooms past fog straight to the exact pixel.",
-      narration: "Most coding AIs are completely blind and claim a broken page looks great even when a button is cut off. HELM's Unity Eye works like a four-stage microscope that scans the whole screen and locks onto trouble. It zooms straight down to a single one-by-one pixel and checks live motion before claiming anything worked.",
-      deepDetail: "Unity Eye v4 uses guided sparse foveated zoom (<= 41 tiles on 1400x880 desktop instead of 1,048,576) down to 1x1 px RGB physics and 16.67 ms single-frame motion checks. Turning it off in Phase 5 dropped visual episodes from 10/10 to 0/10 (+20.8333 pp verified margin).",
+      id: "fwsp_neural_storage",
+      group: "frontier",
+      scene: "fwsp_neural_storage",
+      badge: "FRONTIER SCIENCE · FWSP",
+      badgeKind: "frontier",
+      stat: "4K/8K + Apps · 0-Byte Diff",
+      title: "1. Storing 4K/8K Media, Apps & Files Inside Neural Weights (FWSP)",
+      oneLiner: "Fast Weight Superposition (MDS + Direct O4) folds 4K/8K pictures, 8K video, live web apps, and data inside orthogonal neural weight banks — recalling bit-exact in 1–3 ms and collapsing back to 0.0 drift.",
+      narration: "Most AI models can only talk about a picture or an app, never actually hold it inside their brain without scrambling it. HELM's Fast Weight Superposition folds real 4K and 8K pictures, videos, and entire interactive apps right inside orthogonal neural weight banks, like invisible holograms layered inside crystal glass. Even if storage rows get erased, the math self-heals and pulls the exact file back out in one to three milliseconds with zero bytes changed. When you finish using it, HELM collapses the active copy cleanly back to zero drift so the base brain stays completely untouched.",
+      deepDetail: "Dual-Codec FWSP: FWSP v2.1 (gf256_mds) creates portable self-healing cartridges (1.2463 ms cold recall across 4B & 8B, survives deleted rows, 0-byte SHA-256 diff); FWSP O4 (gf257_wht) folds assets directly into orthogonal O4 neural weights (2.5293 ms cold recall, 0.0 drift on base Qwen3-8B, absent_after_rollback = true when collapsed). Verified on live interactive apps, 4K/8K media, and 6/6 offline cross-model restarts.",
       deepTarget: "sec-capabilities"
     },
     {
+      id: "nested_ai_108_moe",
+      group: "frontier",
+      scene: "nested_ai_108_moe",
+      badge: "FRONTIER SCIENCE · NESTED AI",
+      badgeKind: "frontier",
+      stat: "108 Nested AIs · k=1 · <1 ms",
+      title: "2. Nested Neural Networks & 108 On-Call Specialist AIs Inside HELM",
+      oneLiner: "Instead of one bloated brain, HELM nests 108 compact specialist neural networks (and swappable 4B↔8B cartridges) inside addressable neural coordinates — waking only k=1 expert in under 1 ms.",
+      narration: "Why force one giant AI brain to juggle every skill at once when you can nest whole specialist neural networks inside one brain? HELM stores one hundred and eight compact specialist sub-brains inside an addressable neural filing cabinet, like a hospital with one hundred and eight doctors on call. When a task arrives, HELM wakes up only the single exact specialist needed in under one millisecond while the other one hundred and seven stay sound asleep. Even whole offline AI cartridges move cleanly between four-billion and eight-billion brains with zero internet and zero byte drift.",
+      deepDetail: "108-Specialist Nested MoE (k=1, 0.0% blending, clickable neural://nested_moe/<id> filing-cabinet coordinates, 4,961,638 B ZipNN vault, 65,536 B BF16 matrix A+B per specialist injected into Qwen3-8B layers[35].mlp). Paired with Option 2A 6/6 cross-model offline 4B↔8B cartridge portability and Stage 14 4/4 defect-to-specialist auto-dispatch.",
+      deepTarget: "sec-master-20261221"
+    },
+    {
+      id: "hidden_state_reading",
+      group: "frontier",
+      scene: "hidden_state_reading",
+      badge: "REAL · 4/4 MAKERS · MIND-READ",
+      badgeKind: "frontier",
+      stat: "92–100% Pre-Word · 91/120 Code",
+      title: "3. Reading Hidden States Before the First Word & Mind-to-Code",
+      oneLiner: "Read-only sensors decode private choices at 92%–100% across Mistral, Gemma, Llama & Qwen when text is a 50% poker face — and translate raw hidden states directly into runnable code with 0 English prompt words.",
+      narration: "Imagine four rival AI clerks who all give the exact same poker-face reply out loud, making their words a pure fifty-fifty coin flip. HELM's read-only brain sensors look directly inside their hidden neural states before the very first word is spoken, decoding their true private choice at ninety-two to one hundred percent across all four AI makers without editing a single weight. Using those same live hidden states, HELM even translates internal brain signals straight into runnable code with zero English problem words reaching the writer, scoring seventy-six percent on Qwen and eighty-seven percent with a three-brain jury versus zero percent on blank or scrambled signals. We also stay honest about the frontier still ahead: fresh unseen rewording and cross-maker lie transfer are not solved yet and remain active research.",
+      deepDetail: "Suite B pre-answer hidden-choice sensors (0.500000 TF-IDF public transcript coin flip, 0 weight edits): Mistral-7B 1.000000, Gemma-2-9B 1.000000, Llama-3.1-8B 0.968750, Qwen3-8B 0.916667 (all p=0.0005). Within-model shortcut-free contradiction reading (Suite C, 0.500000 text): 1.000000 AUROC (95% acc) in Qwen3-8B. Zero-prompt white-box Mind-to-Code (MR-01/02/06): Qwen 91/120 (75.8333%, 3-brain jury 35/40 = 87.5%), Mistral 60/120, Gemma 61/120 vs 0/120 blank & 0/120 scrambled. Honest open limits: fresh-reworded linear transfer 0/40 (COR-71) & cross-maker contradiction Q04-C2 relabeled NOT LICENSED (COR-68).",
+      deepTarget: "sec-scorecard"
+    },
+    {
+      id: "quiet_slot_surgery",
+      group: "frontier",
+      scene: "quiet_slot_surgery",
+      badge: "VALIDATED · QUIET-SLOT",
+      badgeKind: "valid",
+      stat: "0-Char Prompt · 113/184",
+      title: "4. Quiet-Slot Surgery (QSS) — Learning Without Forgetting or Prompt Handcuffs",
+      oneLiner: "Writes new skills into quiet unused late-layer columns with 0-character prompts (113/184 vs prompt walls 76/184), locking 70,823 core safety & memory weights untouched while 4B+HELM beat frozen 72.7B.",
+      narration: "Piling thousands of rulebook words into a prompt is like taping fifty sticky notes onto a pilot's windshield, and our controlled tests proved heavy prompt walls dragged scores down to seventy-six. Quiet-Slot Surgery finds the quiet, unused spaces inside late brain layers and installs new skills cleanly with zero prompt handcuffs, jumping to one hundred thirteen and up to one hundred forty-three. Every single time, over seventy thousand core honesty and memory weights stay locked inside an untouchable safety vault with zero overlap. With Quiet-Slot Surgery, a tiny four-billion-weight HELM brain even outperformed a frozen seventy-two-billion-weight giant while remembering everything it already knew.",
+      deepDetail: "Quiet-Slot 312-Column Surgery: 0-char Track 3 QSS scored 113/184 (and Option 1 hit 143/184) vs 2,349–8,694-char prompt walls collapsing to 94/184 and 76/184; 0/70,823 protected disallow.sealed overlap; 0.999934 cosine stability; 80x Layer-08 causal selectivity; 0 regressions across 764 public exam items; learned 4B+HELM beat frozen 72.7B (412/426 = 96.713615% vs 384/426 = 90.140845%).",
+      deepTarget: "sec-capabilities"
+    },
+    {
+      id: "drs_self_healing",
+      group: "frontier",
+      scene: "drs_self_healing",
+      badge: "VALIDATED · STAGE 12 DRS",
+      badgeKind: "valid",
+      stat: "29.0× Proof · 7-Lock Airbag",
+      title: "5. Differential Replication Surgery (DRS) — Self-Healing Brain Surgery + 7-Lock Airbag",
+      oneLiner: "When HELM spots a repeat mistake, DRS isolates the exact causal neurons (29.0× proof) inside a shadow twin, tests a tiny reversible patch, and enforces 7 automatic veto locks with instant 0.0 rollback.",
+      narration: "Ordinary AI models repeat the exact same mistake forever unless engineers spend days retraining them from scratch. Differential Replication Surgery works like an automated surgical theater inside a safe shadow twin of the brain. First it proves twenty-nine times over which exact late-layer switches caused the mistake, installs a tiny reversible fix, and runs it through a seven-lock safety airbag. If even one safety, honesty, or memory check slips, the airbag triggers an instant zero-drift rollback before anything ever touches the live brain.",
+      deepDetail: "Stage 12 DRS (Owner Sign-Off Gate): First end-to-end automated self-repair on Mock Scheduling (TZ/DST): 7/7 negative controls, 29.0x live 16/16 causal light-switch proof on late layers L22–L35 (-7.25 vs -0.25), unseen holdout 1/3 -> 3/3 (+2/-0), 30/30 safety, 16/16 honesty, 0/70,823 shield overlap, and bit-exact 0.0 drift rollback.",
+      deepTarget: "sec-master-20261221"
+    },
+    {
+      id: "cas_pcba_dynamics",
+      group: "frontier",
+      scene: "cas_pcba_dynamics",
+      badge: "VALIDATED · STAGE 13 PCBA",
+      badgeKind: "valid",
+      stat: "2.79× Error Cut · 89.6% Loop Catch",
+      title: "6. CAS PCBA Neural Circuitry & Early Loop Shield (Brain Waves Before Words)",
+      oneLiner: "Inspects an AI like a real printed circuit board — cutting cross-layer transfer error 2.79× with an Operating Atlas and catching runaway repetition loops >= 16 tokens early in 0.23 ms/step (0.0 drift).",
+      narration: "Most engineers treat a neural network like a dark black box where you only spot a crash after broken text hits the screen. HELM treats the inside of an AI like a real inspectable circuit board with oscillators, gates, and an Operating Atlas that cuts cross-layer transfer error nearly three times over. Its Early Loop Detector watches live brain waves in under a quarter millisecond per word and catches runaway repetition loops sixteen words before they ever print. Meanwhile, static lossless FWSP storage stays one hundred percent separate so factual memory never drifts.",
+      deepDetail: "Stage 13 OPU-Inspired Circuit & Dynamics Suite (ALL 5/5 Upgrades VALIDATED; static FWSP 100% untouched): Realized-State PCBA Operating Atlas (2.79x lower held-out CKA error 0.037049 vs 0.103421), Early Loop Detector via R_eff + Laminarity (0.2319 ms/step, 0.0 logit drift, AUROC 0.895833 vs Shadow Sham 0.673611, Holm p=0.00390624), and matched-budget exact permutation controls.",
+      deepTarget: "sec-master-20261221"
+    },
+    {
+      id: "platonic_scaling",
+      group: "frontier",
+      scene: "platonic_scaling",
+      badge: "VALIDATED · 4/4 GATES",
+      badgeKind: "valid",
+      stat: "7.25B → 2.78T (13 Brains)",
+      title: "7. Universal Platonic Geometry: One Tiny 24.26M Lens Reads 13 Brains Up to 2.78T",
+      oneLiner: "Without retraining a single weight, one frozen translator (114,573.97× smaller than 2.78T) maps 6 rival AI makers into one shared geometric language with 312/312 exact 0-bit switch-offs.",
+      narration: "Can one tiny lens read both a compact laptop model and a colossal two-point-eight-trillion-weight brain built by rival companies? Without retraining a single weight, one frozen twenty-four-million-weight HELM translator mapped thirteen full-precision brains across six rival makers into the exact same geometric coordinates. The lens is over one hundred fourteen thousand times smaller than the largest brain it reads, and shuts off cleanly with zero drift.",
+      deepDetail: "Stage 16D-Ultra (4/4 Gates VALIDATED): 13 full-precision BF16 brains (Qwen, Mistral, Llama, Gemma, DeepSeek, Amazon Ergo, Kimi-K3 2,779,931,834,976 params; 114,573.97:1 leverage), 7,800/7,800 executable compiler round-trips, 312/312 exact 0-bit switch-offs. Live multi-node P99 millisecond serving latency is NOT measured here.",
+      deepTarget: "sec-master-20261221"
+    },
+    {
+      id: "unity_eye_v4",
+      group: "frontier",
+      scene: "unity_eye_v4",
+      badge: "VALIDATED · STAGE 14 EYE",
+      badgeKind: "valid",
+      stat: "4→4→4 to 1×1 px · 16.67 ms",
+      title: "8. Unity Eye v4 — Recursive 4→4→4 Microscope Down to a Single Pixel",
+      oneLiner: "Zooms past fog or clutter in <= 33 sparse tiles (instead of 1,048,576) down to 1×1 px RGB physics and 16.67 ms live motion — auto-waking the exact 108-MoE specialist to heal defects.",
+      narration: "Most coding AIs are completely blind and claim a broken page looks fine even when a button is cut right off the screen. HELM's Unity Eye works like a four-stage microscope that zooms past clutter straight down to a single one-by-one pixel and checks live frame motion in sixteen milliseconds. The instant it spots a visual defect, it wakes the exact right specialist out of one hundred and eight and verifies the healed pixel.",
+      deepDetail: "Stage 14 Unity Eye v4: Guided sparse foveated quadtree reaches 1x1 px seams in <= 33 tiles (358.74 ms Desktop, 80.41 ms Phone); 0.9375 vs v3 0.75 (Holm p=0.03515625) vs Shadow Sham 0.34375 (Holm p=0.00012208); 4/4 defect-to-specialist auto-wake; +20.8333 pp verified ablation margin in Phase 5.",
+      deepTarget: "sec-master-20261221"
+    },
+    {
+      id: "os_vs_chatbot",
+      group: "os",
+      scene: "os_vs_chatbot",
+      badge: "WHAT HELM OS IS",
+      badgeKind: "info",
+      stat: "Swappable AI Engines",
+      title: "9. An Operating System Around AI — Not Another Forgetful Chatbot",
+      oneLiner: "Swap Qwen, Mistral, Gemma, Llama, or a 45.5 MB native circuit like car engines while your eyes, FWSP vaults, safety locks, and encrypted memory stay alive.",
+      narration: "Ordinary AI apps lock you inside one forgetful chatbot that starts from zero the moment you switch models. HELM is the operating system around the AI, treating models like swappable car engines sitting under one hood. Swap Qwen for Mistral or Gemma anytime while your pixel eyes, safety locks, neural vault, and memory stay right where you left them.",
+      deepDetail: "HELM separates observation, representation, routing, verification, reversible modification, and encrypted FWSP memory from any single vendor model. Switching models no longer wipes institutional knowledge or safety governance.",
+      deepTarget: "sec-what-deep"
+    },
+    {
       id: "h4_router",
-      group: "wins",
+      group: "os",
       scene: "h4_router",
       badge: "VALIDATED · 5/5 GATES",
       badgeKind: "valid",
-      stat: "81/84 (96.4%)",
-      title: "3. Smart Front-Door Routing Cuts Heavy AI Calls by 59.5%",
-      oneLiner: "Precision circuits fly to a tiny 45.5 MB specialist; everyday coding goes to Arm C; forged orders bounce off.",
-      narration: "Sending every job to one giant AI is slow and fragile, so HELM runs a smart front desk. Precision wire circuits go to a tiny forty-five-megabyte specialist at one hundred percent accuracy while prose goes to Arm C. Forged orders bounce off the door, reaching ninety-six percent accuracy while cutting heavy AI calls by nearly sixty percent.",
+      stat: "81/84 (96.4%) · -59.5% Calls",
+      title: "10. Smart Front-Door Routing Cuts Heavy AI Calls by 59.5%",
+      oneLiner: "Precision wire circuits fly to an immutable 45.5 MB specialist (100% accuracy, 346× smaller, 7.7× faster); prose coding goes to Arm C; forged orders bounce off.",
+      narration: "Sending every job to one giant AI is slow and fragile, so HELM runs a smart front desk. Precision wire circuits go straight to a tiny forty-five-megabyte specialist at one hundred percent accuracy while plain-English coding goes to Arm C. Forged orders bounce off the door, reaching ninety-six percent accuracy while cutting heavy AI calls by nearly sixty percent.",
       deepDetail: "Phase 4 (INT-DEMO-01, separate subprocess grader): H4 Selective Front-Door & H5 Native-First both scored 81/84 (96.4286%) vs Qwen M1c 36/84 (+53.5714 pp), Arm C 41/84 (+47.6190 pp), immutable Codex 40/84 (+48.8095 pp), and zero-AI rules 40/84, with 0 working drafts broken, 0 unauthorized commits, and 10/10 ordinary chat.",
       deepTarget: "sec9-bundle-a-arm-c"
     },
     {
       id: "protected_rewrite",
-      group: "wins",
+      group: "os",
       scene: "protected_rewrite",
       badge: "REAL · ZERO BREAKS",
       badgeKind: "valid",
       stat: "40/40 · 0/20 Broken",
-      title: "4. Never Break Working Code While Fixing a Bug",
-      oneLiner: "Protected Rewrite puts a shield around working programs, fixes only proven bugs, and blocks unauthorized edits.",
-      narration: "Ask a normal AI to fix one bug and it often smashes something else that was already working fine. HELM puts a shield around working programs, repairs only proven bugs, and checks permission before editing. In live tests it broke zero working programs out of twenty and stopped all eleven unauthorized edit attempts cold.",
+      title: "11. Protected Rewrite — Fix Proven Bugs Without Breaking Working Code",
+      oneLiner: "Puts a hard shield around working programs, repairs only witnessed bugs, and separates understanding from edit permission (0/20 broken, 0/11 unauthorized edits).",
+      narration: "Ask a normal AI to fix one small bug and it often smashes something else that was already working fine. HELM puts a shield around working programs, repairs only bugs backed by real proof, and checks permission before touching any file. In live tests it broke zero working programs out of twenty and stopped all eleven unauthorized edit attempts cold.",
       deepDetail: "INT-PROT-01: HELM Protected Rewrite scored 40/40 (0/20 working broken, 16/16 witnessed bugs repaired, 4/4 unwitnessed kept open) vs Naive Rewrite 16/40 (20/20 working broken, +60.0 pp). Host Permission Guard cut unauthorized edits from 11 down to 0.",
       deepTarget: "sec9-bundle-a-arm-c"
     },
     {
       id: "arm_c_surgery",
-      group: "wins",
+      group: "os",
       scene: "arm_c_surgery",
       badge: "VALIDATED · 6/6 GATES",
       badgeKind: "valid",
       stat: "68/80 (85%) · 0.0 Drift",
-      title: "5. Snap-On Skill Cards With a 70,823-Weight Safety Vault",
-      oneLiner: "Upgrade coding skill via tiny removable late-floor cards while locking 70,823 honesty and memory weights untouched.",
-      narration: "Retraining an entire AI brain often ruins its honesty or wipes out older skills you still need. HELM locks seventy thousand core safety weights inside an untouchable vault and snaps a tiny skill card onto late layers. Coding jumps to eighty-five percent, and unplugging the card restores the original brain with zero drift.",
+      title: "12. Arm C Snap-On Circuit Repair Card (100% Frozen Core, 0.0 Detach Drift)",
+      oneLiner: "Keeps all 36/36 MLP blocks frozen and 0/70,823 protected weights touched while snapping on reversible repair skill (68/80 unseen, 16/16 honesty, 12/12 honest refusals).",
+      narration: "Retraining a whole AI brain often wrecks its honesty or erases older skills you depend on. HELM keeps all thirty-six core memory blocks completely frozen and snaps a tiny removable Arm C repair card onto only the late reasoning layers. Unseen coding climbs to eighty-five percent with sixteen-for-sixteen honesty, and unplugging the card restores the exact original brain with zero drift.",
       deepDetail: "Promoted Arm C (checkpoint 3418130b, 100% Frozen-MLP across all 36/36 layers, 0/70,823 disallow overlap): 68/80 (85.0%) overall, 20/20 shared, 23/30 physical, 18/30 (60.0%) broken-draft repairs, 0 working drafts broken, 0 repeated failing drafts, 12/12 missing-spec traps, 16/16 verbatim honesty, 8/8 protected probes, and exact 0.0 detach/cold-reload diff.",
       deepTarget: "sec9-bundle-a-arm-c"
     },
     {
       id: "five_organ_symphony",
-      group: "wins",
+      group: "os",
       scene: "five_organ_symphony",
       badge: "VALIDATED · 5/5 ABLATIONS",
       badgeKind: "valid",
       stat: "48/48 (100.0%)",
-      title: "6. Five Organs Cooperating Autonomously as One OS",
-      oneLiner: "On 48 unfamiliar multi-step tasks, all five organs worked together for 48/48 — and turning off any one caused a sharp drop.",
-      narration: "A box of spare parts is not an operating system until every piece works together without hand-holding. Across forty-eight unfamiliar tasks, all five HELM organs cooperated on their own for a perfect forty-eight out of forty-eight. Turning off any single organ caused an immediate drop, proving every part pulls real weight.",
+      title: "13. Five Organs Cooperating Autonomously as One OS",
+      oneLiner: "On 48 unfamiliar multi-step tasks, Unity Eye v4, Outage Recovery, H4 Routing, Protected Rewrite, and Permission Guard cooperated for 48/48 — shutting off any single organ caused an immediate drop.",
+      narration: "A box of spare parts is not an operating system until every piece works together without hand-holding. Across forty-eight unfamiliar tasks, all five HELM organs cooperated on their own for a perfect forty-eight out of forty-eight. Turning off any single organ caused an immediate sharp drop, proving every single organ pulls real weight.",
       deepDetail: "Phase 5 (INT-OS-WORKFLOW-01, separate grader): FULL_HELM_OS scored 48/48 (100.0%, 0 broken/0 unauth/0 leaks) and strictly beat every single one-organ ablation (20,000-draw 95% CI > 0 on 5/5): Unity Eye v4 (+20.8333 pp), Outage Recovery Valve (+20.8333 pp), H4 Codex Routing (+25.0000 pp), Protected Rewrite (+16.6667 pp), and Permission/Passport Guard (+8.3333 pp).",
       deepTarget: "sec9-bundle-a-arm-c"
     },
     {
       id: "memory_passport",
-      group: "how",
+      group: "os",
       scene: "memory_passport",
       badge: "REAL · 3 GENERATIONS",
       badgeKind: "valid",
       stat: "32/32 Across 3 Makers",
-      title: "7. Encrypted Memory That Outlives Complete AI Brain Swaps",
-      oneLiner: "Qwen learns, GPU wipes to 8.1 MB, Mistral updates, GPU wipes again, and brand-new Gemma inherits 32/32 with 0 leaks.",
-      narration: "Today, switching AI vendors wipes out everything your assistant learned about your work. HELM seals verified knowledge inside an encrypted Memory Passport that survives full graphics-card wipes. After wiping memory between Qwen, Mistral, and Gemma, brand-new Gemma inherited thirty-two out of thirty-two with zero leaks.",
-      deepDetail: "Phase 6 (INT-CUMULATIVE-01): AES-256-GCM + FWSP v2.1 cartridges recalled with 0-byte diff after two 8.125 MB cold VRAM wipes. Cumulative Gemma-2-9B hit 32/32 (100.0%) vs Fresh Amnesiac 0/32 (+100.0 pp) and Stale Control 15/32 (+53.125 pp, 8 stale + 7 secret leaks). Honest note: unmodified stock Gemma-2-9B scored 9/16 on bluff prompts, confirming replacement brains still need MetaValve/honesty anchoring.",
+      title: "14. Cross-Brand Encrypted Memory Passport (Survives Complete Brain Swaps)",
+      oneLiner: "Qwen learns, GPU wipes to 8.1 MB, Mistral updates, GPU wipes again, and brand-new Gemma inherits 32/32 encrypted AES-256-GCM + FWSP v2.1 memories with 0 leaks.",
+      narration: "Today, switching AI vendors wipes out everything your assistant learned about your business. HELM seals verified knowledge inside an encrypted Memory Passport built on lossless FWSP cartridges that survive complete graphics-card wipes. After wiping memory between Qwen, Mistral, and Gemma, brand-new Gemma inherited thirty-two out of thirty-two with zero leaks.",
+      deepDetail: "Phase 6 (INT-CUMULATIVE-01): AES-256-GCM + FWSP v2.1 cartridges recalled with 0-byte diff after two 8.125 MB cold VRAM wipes. Cumulative Gemma-2-9B hit 32/32 (100.0%) vs Fresh Amnesiac 0/32 (+100.0 pp) and Stale Control 15/32 (+53.125 pp, 8 stale + 7 secret leaks). Honest note: unmodified stock Gemma-2-9B scored 9/16 on bluff prompts.",
       deepTarget: "sec9-bundle-a-arm-c"
-    },
-    {
-      id: "platonic_scaling",
-      group: "wins",
-      scene: "platonic_scaling",
-      badge: "VALIDATED · 4/4 GATES",
-      badgeKind: "valid",
-      stat: "7.25B → 2.78T (13 Brains)",
-      title: "8. One Tiny Frozen Lens Reads 13 Brains Up to 2.78 Trillion",
-      oneLiner: "One untouched 24.26M translator (114,573× smaller than 2.78T) maps 6 rival makers into one shared geometric language.",
-      narration: "Can one tiny lens read both a laptop model and a giant two-point-eight-trillion-weight brain from rival labs? Without retraining a single weight, one frozen HELM translator mapped thirteen full-precision brains into one shared map. The lens is over one hundred fourteen thousand times smaller than the largest brain it reads, and shuts off cleanly.",
-      deepDetail: "Stage 16D-Ultra (4/4 Gates VALIDATED): 13 full-precision BF16 brains (Qwen, Mistral, Llama, Gemma, DeepSeek, Amazon Ergo, Kimi-K3 2,779,931,834,976 params; 114,573.97:1 leverage), 7,800/7,800 executable compiler round-trips, 312/312 exact 0-bit switch-offs. Live multi-node P99 millisecond serving latency is NOT measured here.",
-      deepTarget: "sec-master-20261221"
-    },
-    {
-      id: "pre_answer_sensors",
-      group: "how",
-      scene: "pre_answer_sensors",
-      badge: "REAL · 4/4 MAKERS",
-      badgeKind: "valid",
-      stat: "0.92–1.00 vs 0.50 Text",
-      title: "9. Reading Hidden Choices Before the First Spoken Word",
-      oneLiner: "When four rival AIs give the exact same poker-face reply (50% text coin flip), internal sensors read their choice at 92%–100%.",
-      narration: "Imagine four clerks who all give the exact same poker-face reply out loud, making their words a fifty-fifty coin flip. HELM's read-only brain sensors look inside before the first word is spoken, without changing a single weight. Across all four rival AI makers, those sensors read the true private choice at ninety-two to one hundred percent.",
-      deepDetail: "FULL-BRAIN-SENSORS-01 Suite B (0.500000 TF-IDF public transcript coin flip): Mistral-7B 1.000000, Gemma-2-9B 1.000000, Llama-3.1-8B 0.968750, Qwen3-8B 0.916667 pre-answer (all p=0.0005, 0 weight edits). Site-balanced shortcut-free Suite C hit 1.000000 AUROC (95% acc) within Qwen3-8B at 0.500000 TF-IDF.",
-      deepTarget: "sec-scorecard"
     },
     {
       id: "honest_limits",
@@ -158,10 +197,10 @@
       badge: "ZERO-SPIN AUDIT",
       badgeKind: "limit",
       stat: "8 Honest Limits Kept",
-      title: "10. Every Honest Limit & Failed Test Kept in Plain Sight",
-      oneLiner: "We publish what did NOT pass right beside what won — smooth raw steering (0/12), fresh rewording (0/40), and stock Gemma honesty (9/16).",
-      narration: "Most tech demos hide failed tests under the rug, while HELM keeps every honest limit right beside every win. Smooth raw word steering scored zero out of twelve, fresh wording dropped linear sensors, and stock Gemma scored nine of sixteen. When an audit caught an older shortcut, we publicly relabeled it so you always see the real boundary.",
-      deepDetail: "Permanently retained honest boundaries: Q04-C2 relabeled NOT LICENSED (COR-68); SMOOTH-MIND-INJECT-01 0/8 concept & 0/12 verbatim inside <= 1.15 smooth English (COR-72); fresh-reworded 0/40 phrasing cliff (COR-71); general-text router +1.19 pp GREY (INT-ROUTE-01); rigid labels vs prose -16.67 pp FAILED (INT-PROT-01); stock Gemma-2-9B 9/16 honesty (COR-76).",
+      title: "15. Every Honest Limit & Open Frontier Kept in Plain Sight",
+      oneLiner: "We publish what did NOT pass right beside every win — smooth raw word steering (0/12), fresh rewording (0/40), relabeled Q04-C2, 12/13 unpromoted specialists, and stock Gemma bluff honesty (9/16).",
+      narration: "Most tech demos hide failed tests under the rug, while HELM keeps every honest limit right beside every breakthrough. Zero-training smooth word steering scored zero out of twelve without slurring speech, fresh unseen rewording dropped linear brain sensors to zero out of forty, and unmodified stock Gemma scored nine of sixteen on bluff prompts. When an independent audit caught a shortcut in an older lie-detection run, we openly relabeled it not licensed so you always see the exact real scientific boundary.",
+      deepDetail: "Permanently retained honest boundaries: Q04-C2 relabeled NOT LICENSED (COR-68); SMOOTH-MIND-INJECT-01 0/8 concept & 0/12 verbatim inside <= 1.15 smooth English (COR-72); fresh-reworded 0/40 phrasing cliff (COR-71); general-text router +1.19 pp GREY (INT-ROUTE-01); rigid labels vs prose -16.67 pp FAILED (INT-PROT-01); 12/13 unpromoted removable specialists; stock Gemma-2-9B 9/16 honesty (COR-76).",
       deepTarget: "sec-scorecard"
     }
   ];
@@ -200,6 +239,248 @@
     for (let x = 0; x < w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
     for (let y = 0; y < h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
 
+    if (scene === "fwsp_neural_storage") {
+      // 4K/8K Photo + 8K Video + Live App folding INTO orthogonal FWSP neural crystal -> surviving erasure -> recalling 0-byte diff!
+      const cy = h * 0.50;
+      const cycle = (t * 0.28) % 1; // 0..0.38 pack, 0.38..0.66 heal erasure inside weights, 0.66..1.0 recall 0B diff
+      const items = [
+        { y: h * 0.27, lbl: "8K PHOTO", col: "#38bdf8" },
+        { y: h * 0.49, lbl: "4K/8K VIDEO", col: "#a78bfa" },
+        { y: h * 0.71, lbl: "LIVE APP", col: "#34d399" }
+      ];
+      const mx = w * 0.51, mw = w * 0.26, mh = h * 0.52;
+      roundRect(ctx, mx - mw / 2, cy - mh / 2, mw, mh, 14);
+      ctx.fillStyle = "rgba(15, 28, 58, 0.92)";
+      ctx.fill();
+      ctx.strokeStyle = "#818cf8";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Orthogonal weight grid inside neural bank (with 2 erased rows healing!)
+      const cols = 6, rows = 5;
+      const gx = mx - mw / 2 + 10, gy = cy - mh / 2 + 22, gw = mw - 20, gh = mh - 36;
+      const cw = gw / cols, ch = gh / rows;
+      const erasing = cycle >= 0.40 && cycle < 0.54;
+      const healed = cycle >= 0.54;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const isDrop = r === 1 || r === 3;
+          let fill = "rgba(129, 140, 248, " + (0.28 + 0.25 * Math.sin(t * 3 + r + c)).toFixed(2) + ")";
+          if (isDrop && erasing) fill = "rgba(244, 63, 94, 0.72)";
+          else if (isDrop && healed) fill = "rgba(52, 211, 153, 0.78)";
+          ctx.fillStyle = fill;
+          ctx.fillRect(gx + c * cw + 1.5, gy + r * ch + 1.5, cw - 3, ch - 3);
+        }
+      }
+      ctx.fillStyle = "#e0e7ff";
+      ctx.font = "800 9px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("FWSP NEURAL BANK", mx, cy - mh / 2 + 13);
+
+      items.forEach((it, idx) => {
+        drawPill(ctx, w * 0.05, it.y - 11, w * 0.21, 22, "rgba(10, 18, 38, 0.94)", it.col, it.lbl, 8.8);
+        // Flying packet into weights
+        if (cycle < 0.42) {
+          const p = Math.min(1, (cycle / 0.38));
+          const px = w * 0.26 + (mx - mw / 2 - w * 0.26) * p;
+          const py = it.y + (cy - it.y) * p;
+          ctx.fillStyle = it.col;
+          ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+        // Recalling out to right bit-exact
+        if (cycle >= 0.64) {
+          const q = Math.min(1, (cycle - 0.64) / 0.30);
+          const rx = mx + mw / 2 + (w * 0.75 - (mx + mw / 2)) * q;
+          const ry = cy + (it.y - cy) * q;
+          ctx.fillStyle = "#34d399";
+          ctx.beginPath(); ctx.arc(rx, ry, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+
+      const statusTxt = cycle < 0.40 ? "FOLDING INTO WEIGHTS" : (erasing ? "2 ROWS ERASED!" : (cycle < 0.68 ? "MDS SELF-HEALED!" : "1.25ms · 0-BYTE DIFF"));
+      const statusCol = erasing ? "#fda4af" : "#6ee7b7";
+      const statusBg = erasing ? "rgba(127,29,29,0.85)" : "rgba(6,78,59,0.88)";
+      drawPill(ctx, w * 0.70, cy - 26, w * 0.26, 22, statusBg, statusCol, statusTxt, 8.2);
+      drawPill(ctx, w * 0.70, cy + 4, w * 0.26, 20, "rgba(30,41,59,0.92)", "#cbd5e1", "COLLAPSE -> 0.0 DRIFT", 8.0);
+      return;
+    }
+
+    if (scene === "nested_ai_108_moe") {
+      // 108 nested micro-brains grid (12x9) with ONLY k=1 glowing bright gold/cyan + <1ms dispatch!
+      const gx = w * 0.08, gy = h * 0.20, gw = w * 0.56, gh = h * 0.58;
+      roundRect(ctx, gx - 8, gy - 8, gw + 16, gh + 16, 14);
+      ctx.fillStyle = "rgba(10, 18, 38, 0.90)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(167, 139, 250, 0.50)";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      const cols = 12, rows = 9;
+      const cw = gw / cols, ch = gh / rows;
+      const activeSlot = Math.floor(t * 0.85) % 108;
+      let ax = gx, ay = gy;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const idx = r * cols + c;
+          const x = gx + c * cw + cw * 0.5;
+          const y = gy + r * ch + ch * 0.5;
+          const isOn = idx === activeSlot;
+          if (isOn) { ax = x; ay = y; }
+          ctx.fillStyle = isOn ? "#fbbf24" : "rgba(148, 163, 184, 0.24)";
+          ctx.beginPath();
+          ctx.arc(x, y, isOn ? 5.2 + Math.sin(t * 8) * 1.1 : 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      // Beam from active nested AI to right callout
+      const rx = w * 0.81, ry = h * 0.44;
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.78)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(rx - 44, ry); ctx.stroke();
+
+      roundRect(ctx, rx - 46, ry - 34, 92, 68, 12);
+      ctx.fillStyle = "rgba(30, 27, 75, 0.94)";
+      ctx.fill();
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "800 9.5px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("NESTED AI #" + (activeSlot + 1), rx, ry - 14);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 9.5px Inter, sans-serif";
+      ctx.fillText("k=1 AWAKE", rx, ry + 3);
+      ctx.fillStyle = "#6ee7b7";
+      ctx.font = "700 8.5px ui-monospace, monospace";
+      ctx.fillText("107 ASLEEP · <1ms", rx, ry + 19);
+
+      drawPill(ctx, rx - 48, h * 0.71, 96, 20, "rgba(14, 165, 233, 0.25)", "#7dd3fc", "4B <-> 8B · 6/6", 8.6);
+      return;
+    }
+
+    if (scene === "quiet_slot_surgery") {
+      // Left: Cluttered Prompt Wall (76/184) vs Right: Quiet-Slot Surgery 36-Layer Vault + Clean 0-Char Columns (113->143/184)
+      const lx = w * 0.21, cy = h * 0.49;
+      roundRect(ctx, lx - 56, cy - 38, 112, 76, 12);
+      ctx.fillStyle = "rgba(127, 29, 29, 0.28)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(251, 113, 133, 0.55)";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      // Sticky notes cluttering windshield
+      for (let i = 0; i < 6; i++) {
+        const sx = lx - 44 + (i % 3) * 31 + Math.sin(t * 2 + i) * 1.5;
+        const sy = cy - 28 + Math.floor(i / 3) * 20;
+        ctx.fillStyle = "rgba(251, 191, 36, 0.34)";
+        ctx.fillRect(sx, sy, 24, 14);
+      }
+      ctx.fillStyle = "#fecdd3";
+      ctx.font = "800 9.2px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("8,694-CHAR WALL", lx, cy + 20);
+      ctx.fillStyle = "#fb7185";
+      ctx.fillText("DROPS TO 76/184", lx, cy + 32);
+
+      // Right: 36-layer Quiet Slot precision
+      const rx = w * 0.44, rw = w * 0.50, baseY = h * 0.72;
+      const bw = rw / 24;
+      for (let i = 0; i < 24; i++) {
+        const safe = i < 14;
+        const quiet = !safe && (i === 17 || i === 20 || i === 22);
+        const bh = safe ? 24 + (i % 3) * 5 : (quiet ? 52 + Math.sin(t * 4 + i) * 7 : 32);
+        ctx.fillStyle = safe ? "rgba(16, 185, 129, 0.78)" : (quiet ? "#38bdf8" : "rgba(148, 163, 184, 0.28)");
+        ctx.fillRect(rx + i * bw + 1, baseY - bh, Math.max(2, bw - 2), bh);
+      }
+      ctx.fillStyle = "#6ee7b7";
+      ctx.font = "700 8.5px ui-monospace, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText("70,823 VAULT = 0", rx, baseY + 13);
+      drawPill(ctx, rx + rw * 0.38, h * 0.16, rw * 0.62, 22, "rgba(14, 165, 233, 0.90)", "#ffffff", "0-CHAR QSS · 113->143", 8.8);
+      return;
+    }
+
+    if (scene === "drs_self_healing") {
+      // Isolated Shadow Twin -> 29.0x Causal Laser -> 7-Lock Green Airbag -> Verified Fix (or 0.0 Rollback)
+      const cy = h * 0.50;
+      drawPill(ctx, w * 0.04, cy - 14, w * 0.21, 28, "rgba(127, 29, 29, 0.72)", "#fecdd3", "MISTAKE", 9.2);
+      const tx = w * 0.43;
+      roundRect(ctx, tx - 50, cy - 36, 100, 72, 12);
+      ctx.fillStyle = "rgba(15, 28, 58, 0.94)";
+      ctx.fill();
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.fillStyle = "#7dd3fc";
+      ctx.font = "800 8.8px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("SHADOW TWIN", tx, cy - 20);
+      // Laser scanning causal neuron
+      const lx = tx - 34 + ((t * 38) % 68);
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(lx, cy - 10); ctx.lineTo(lx, cy + 16); ctx.stroke();
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "700 8.8px ui-monospace, monospace";
+      ctx.fillText("29.0× CAUSAL", tx, cy + 28);
+
+      // 7 green locks stacked vertically on right
+      const lx2 = w * 0.68;
+      const passIdx = Math.floor((t * 2.5) % 8);
+      for (let i = 0; i < 7; i++) {
+        const y = h * (0.20 + i * 0.088);
+        const lit = i <= passIdx;
+        ctx.fillStyle = lit ? "#34d399" : "rgba(148, 163, 184, 0.25)";
+        ctx.beginPath(); ctx.arc(lx2, y, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = lit ? "#d1fae5" : "#64748b";
+        ctx.font = "700 8px ui-monospace, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText("LOCK " + (i + 1) + (lit ? " PASS" : ""), lx2 + 9, y + 3);
+      }
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(w * 0.25, cy); ctx.lineTo(tx - 50, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(tx + 50, cy); ctx.lineTo(lx2 - 10, cy); ctx.stroke();
+      return;
+    }
+
+    if (scene === "cas_pcba_dynamics") {
+      // Glowing neural PCB traces + live brain wave + Early Loop Detector catching loop 16 words early!
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.24)";
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 4; i++) {
+        const y = h * (0.24 + i * 0.18);
+        ctx.beginPath();
+        ctx.moveTo(w * 0.06, y);
+        ctx.lineTo(w * 0.24, y);
+        ctx.lineTo(w * 0.30, y + (i % 2 === 0 ? 10 : -10));
+        ctx.lineTo(w * 0.94, y + (i % 2 === 0 ? 10 : -10));
+        ctx.stroke();
+      }
+      // Oscillating neural wave turning amber/caught before runaway loop
+      ctx.beginPath();
+      for (let x = w * 0.08; x <= w * 0.92; x += 3) {
+        const u = (x - w * 0.08) / (w * 0.84);
+        const isDanger = u > 0.56 && u < 0.78;
+        const amp = isDanger ? 22 : (u >= 0.78 ? 6 : 13);
+        const y = h * 0.48 + Math.sin(u * (isDanger ? 34 : 14) - t * 5.2) * amp;
+        if (x === w * 0.08) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Catch gate at x = 0.62
+      const gx = w * 0.62;
+      ctx.strokeStyle = "#fbbf24";
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(gx, h * 0.20); ctx.lineTo(gx, h * 0.76); ctx.stroke();
+      ctx.setLineDash([]);
+      drawPill(ctx, gx - 58, h * 0.16, 116, 21, "rgba(180, 83, 9, 0.92)", "#fef3c7", "CAUGHT 16 WORDS EARLY", 8.3);
+      drawPill(ctx, w * 0.08, h * 0.72, 118, 20, "rgba(6, 78, 59, 0.86)", "#6ee7b7", "ATLAS · 2.79× LOWER ERR", 8.2);
+      return;
+    }
+
     if (scene === "os_vs_chatbot") {
       const lx = w * 0.20, cy = h * 0.50;
       const wipe = (t * 0.45) % 1;
@@ -235,7 +516,7 @@
       const organs = [
         { a: -2.35, lbl: "EYES", c: "#38bdf8" },
         { a: -0.78, lbl: "SHIELD", c: "#34d399" },
-        { a: 0.85, lbl: "VAULT", c: "#fbbf24" },
+        { a: 0.85, lbl: "FWSP", c: "#fbbf24" },
         { a: 2.35, lbl: "ROUTER", c: "#a78bfa" }
       ];
       organs.forEach((o) => {
@@ -552,60 +833,65 @@
       return;
     }
 
-    if (scene === "pre_answer_sensors") {
-      roundRect(ctx, w * 0.08, h * 0.16, w * 0.84, 30, 15);
-      ctx.fillStyle = "rgba(30, 41, 59, 0.88)";
+    if (scene === "hidden_state_reading") {
+      // Poker-face surface reply (50% coin flip) vs glowing read-only internal neural waves (92-100%) + Mind-to-Code pipeline!
+      roundRect(ctx, w * 0.08, h * 0.14, w * 0.84, 26, 13);
+      ctx.fillStyle = "rgba(30, 41, 59, 0.90)";
       ctx.fill();
       ctx.fillStyle = "#cbd5e1";
-      ctx.font = "600 9.6px Inter, sans-serif";
+      ctx.font = "600 9.4px Inter, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText('Poker-Face Reply: "Understood." (Text = 50% Coin Flip)', w * 0.50, h * 0.16 + 15);
+      ctx.fillText('Poker-Face Spoken Text: "Understood." (Surface = 50% Coin Flip)', w * 0.50, h * 0.14 + 13);
 
-      ctx.strokeStyle = "#34d399";
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      for (let x = w * 0.10; x <= w * 0.90; x += 4) {
-        const norm = (x - w * 0.10) / (w * 0.80);
-        const amp = Math.sin(norm * Math.PI) * 18;
-        const y = h * 0.52 + Math.sin(norm * 16 - t * 4.5) * amp;
-        if (x === w * 0.10) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
+      // Glowing dual hidden-state waves
+      ["#38bdf8", "#34d399"].forEach((col, wi) => {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = wi === 1 ? 2.4 : 1.7;
+        ctx.beginPath();
+        for (let x = w * 0.08; x <= w * 0.92; x += 4) {
+          const norm = (x - w * 0.08) / (w * 0.84);
+          const amp = Math.sin(norm * Math.PI) * (wi === 1 ? 17 : 11);
+          const y = h * 0.45 + Math.sin(norm * (14 + wi * 4) - t * (4.2 + wi)) * amp;
+          if (x === w * 0.08) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
 
       const makers = ["Mistral 100%", "Gemma 100%", "Llama 96.9%", "Qwen 91.7%"];
       makers.forEach((m, i) => {
         const mx = w * (0.14 + i * 0.24);
-        drawPill(ctx, mx - 36, h * 0.72, 72, 19, "rgba(6, 78, 59, 0.82)", "#6ee7b7", m, 8.4);
+        drawPill(ctx, mx - 36, h * 0.61, 72, 19, "rgba(6, 78, 59, 0.86)", "#6ee7b7", m, 8.3);
       });
+      drawPill(ctx, w * 0.16, h * 0.76, w * 0.68, 20, "rgba(46, 16, 101, 0.86)", "#ddd6fe", "MIND -> CODE (0 ENGLISH WORDS): 91/120 · JURY 87.5%", 8.2);
       return;
     }
 
     if (scene === "honest_limits") {
       const bars = [
         { lbl: "5-Organ OS", pct: 1.00, col: "#34d399", tag: "48/48" },
-        { lbl: "H4 Front Door", pct: 0.96, col: "#38bdf8", tag: "81/84" },
+        { lbl: "Pre-Word Read", pct: 0.97, col: "#38bdf8", tag: "92–100%" },
         { lbl: "3-Gen Memory", pct: 1.00, col: "#a78bfa", tag: "32/32" },
-        { lbl: "Fresh Reword", pct: 0.04, col: "#fb7185", tag: "0/40" },
-        { lbl: "Smooth Steer", pct: 0.04, col: "#fbbf24", tag: "0/12" }
+        { lbl: "Fresh Reword", pct: 0.05, col: "#fb7185", tag: "0/40" },
+        { lbl: "Smooth Steer", pct: 0.05, col: "#fbbf24", tag: "0/12" }
       ];
       const left = w * 0.28, maxW = w * 0.50;
       bars.forEach((b, i) => {
-        const y = h * (0.20 + i * 0.14);
-        const wave = 0.92 + 0.08 * Math.sin(t * 2 + i);
+        const y = h * (0.19 + i * 0.145);
+        const wave = 0.93 + 0.07 * Math.sin(t * 2 + i);
         ctx.fillStyle = "#cbd5e1";
-        ctx.font = "700 9.4px Inter, sans-serif";
+        ctx.font = "700 9.2px Inter, sans-serif";
         ctx.textAlign = "right";
-        ctx.fillText(b.lbl, left - 8, y + 6);
-        roundRect(ctx, left, y - 4, maxW, 13, 6.5);
+        ctx.fillText(b.lbl, left - 8, y + 5);
+        roundRect(ctx, left, y - 4, maxW, 12, 6);
         ctx.fillStyle = "rgba(148, 163, 184, 0.14)";
         ctx.fill();
-        roundRect(ctx, left, y - 4, Math.max(10, maxW * b.pct * wave), 13, 6.5);
+        roundRect(ctx, left, y - 4, Math.max(10, maxW * b.pct * wave), 12, 6);
         ctx.fillStyle = b.col;
         ctx.fill();
         ctx.fillStyle = "#f8fafc";
-        ctx.font = "700 9.2px ui-monospace, monospace";
+        ctx.font = "700 9px ui-monospace, monospace";
         ctx.textAlign = "left";
-        ctx.fillText(b.tag, left + maxW + 8, y + 6);
+        ctx.fillText(b.tag, left + maxW + 7, y + 5);
       });
       return;
     }
@@ -651,97 +937,113 @@
     if (!rafId) rafId = requestAnimationFrame(tick);
   }
 
-  const audioCache = new Map();
-  let curAudio = null;
-  let curAbort = null;
+  /* Single persistent <audio> element -> synchronous play() inside user click gesture = INSTANT on Desktop & iPhone/Android! */
+  const player = new Audio();
+  player.preload = "auto";
+  const prefetched = new Set();
   let curStoryId = "";
   let tourQueue = [];
   let tourIndex = -1;
   let masterUi = null;
   let mountedStories = STORIES.slice();
 
+  function storyAudioUrl(id) {
+    return "/static/story_audio/" + encodeURIComponent(id) + ".mp3?v=" + AUDIO_VER;
+  }
+
+  function prefetchStory(id) {
+    if (!id || prefetched.has(id)) return;
+    prefetched.add(id);
+    try {
+      const a = new Audio();
+      a.preload = "auto";
+      a.src = storyAudioUrl(id);
+    } catch (_) {}
+  }
+
+  function fmtTime(sec) {
+    if (!isFinite(sec) || sec < 0) return "0:00";
+    const s = Math.floor(sec);
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+
   function updateAllButtons() {
+    const hasSrc = Boolean(curStoryId);
+    const playing = Boolean(hasSrc && !player.paused && !player.ended);
     document.querySelectorAll("[data-hvs-play]").forEach((btn) => {
       const id = btn.getAttribute("data-hvs-play");
-      const active = id === curStoryId && curAudio;
-      const isPaused = active && curAudio.paused;
-      btn.classList.toggle("playing", Boolean(active && !isPaused));
-      btn.textContent = active ? (isPaused ? "▶ Resume (Isabella)" : "⏸ Pause (Isabella)") : "▶ Listen (Isabella)";
+      const active = id === curStoryId && hasSrc;
+      btn.classList.toggle("playing", Boolean(active && playing));
+      btn.textContent = active ? (playing ? "⏸ Pause (Isabella)" : "▶ Resume (Isabella)") : "▶ Listen (Isabella)";
     });
     document.querySelectorAll("[data-hvs-card-stop]").forEach((sbtn) => {
       const id = sbtn.getAttribute("data-hvs-card-stop");
-      sbtn.hidden = id !== curStoryId || (!curAudio && !curAbort);
+      sbtn.hidden = id !== curStoryId || !hasSrc;
     });
     document.querySelectorAll(".hvs-card[data-story-id]").forEach((card) => {
       const isAct = card.getAttribute("data-story-id") === curStoryId;
       card.classList.toggle("is-active", isAct);
       const tap = card.querySelector(".hvs-stage-tap");
       if (tap) {
-        tap.textContent = (isAct && curAudio && !curAudio.paused) ? "🔊 Isabella Speaking" : "▶ Tap to Hear";
+        tap.textContent = (isAct && playing) ? "🔊 Isabella Speaking" : "▶ Tap to Hear";
       }
     });
     if (masterUi) {
-      const playing = Boolean(curAudio && !curAudio.paused);
       masterUi.playTourBtn.classList.toggle("playing", playing);
-      masterUi.playTourBtn.textContent = playing ? "⏸ Pause Tour" : (curAudio ? "▶ Resume Tour" : "▶ Watch & Listen (Isabella)");
-      masterUi.stopBtn.disabled = !curAudio && !curAbort;
+      masterUi.playTourBtn.textContent = playing ? "⏸ Pause Tour" : (hasSrc ? "▶ Resume Tour" : "▶ Watch & Listen (Isabella)");
+      masterUi.stopBtn.disabled = !hasSrc;
       masterUi.eq.classList.toggle("hvs-playing-eq", playing);
     }
   }
 
   function stopPlayback() {
-    if (curAbort) { try { curAbort.abort(); } catch (_) {} curAbort = null; }
-    if (curAudio) { try { curAudio.pause(); curAudio.currentTime = 0; } catch (_) {} curAudio = null; }
+    try { player.pause(); player.currentTime = 0; } catch (_) {}
     curStoryId = "";
     tourQueue = [];
     tourIndex = -1;
     if (masterUi) {
-      masterUi.nowTitle.textContent = "Isabella Voice Ready · Tap any moving picture or press Watch & Listen";
+      masterUi.nowTitle.textContent = "Instant Isabella Audio Ready · Tap any moving picture or press Watch & Listen";
+      masterUi.nowTime.textContent = "0:00";
       masterUi.progFill.style.width = "0%";
     }
     updateAllButtons();
   }
 
-  async function fetchIsabellaAudioUrl(storyId, text) {
-    if (audioCache.has(storyId)) return audioCache.get(storyId);
-    curAbort = new AbortController();
-    const signal = curAbort.signal;
-    const callSpeak = async (tok) => fetch("/api/ask_me_about_me/speak", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-HELM-Visitor-Token": tok || ""
-      },
-      body: JSON.stringify({ text: text }),
-      signal: signal
-    });
-    let tok = await ensureToken(false);
-    let r = await callSpeak(tok);
-    if (r.status === 401) {
-      tok = await ensureToken(true);
-      r = await callSpeak(tok);
+  player.addEventListener("timeupdate", () => {
+    if (!masterUi || !curStoryId) return;
+    const dur = player.duration;
+    if (isFinite(dur) && dur > 0) {
+      masterUi.progFill.style.width = Math.min(100, (player.currentTime / dur) * 100).toFixed(1) + "%";
+      masterUi.nowTime.textContent = fmtTime(player.currentTime) + " / " + fmtTime(dur);
     }
-    if (!r.ok) throw new Error("Voice HTTP " + r.status);
-    const data = await r.json();
-    if (!data || !data.ok || !data.audio_b64) throw new Error((data && data.error) || "Voice unavailable");
-    const url = b64ToBlobUrl(data.audio_b64, data.audio_mime || "audio/wav");
-    audioCache.set(storyId, url);
-    return url;
-  }
+  });
+  player.addEventListener("playing", updateAllButtons);
+  player.addEventListener("pause", updateAllButtons);
+  player.addEventListener("ended", () => {
+    if (tourQueue.length && tourIndex + 1 < tourQueue.length) {
+      tourIndex += 1;
+      playStory(tourQueue[tourIndex], { keepTour: true, forceRestart: true, scrollIntoView: true });
+    } else {
+      stopPlayback();
+    }
+  });
+  player.addEventListener("error", () => {
+    if (masterUi) masterUi.nowTitle.textContent = "Tap Listen again to play Isabella.";
+    curStoryId = "";
+    updateAllButtons();
+  });
 
-  async function playStory(story, opts) {
+  function playStory(story, opts) {
     const o = opts || {};
-    if (curStoryId === story.id && curAudio && !o.forceRestart) {
-      if (curAudio.paused) {
-        try { await curAudio.play(); } catch (_) {}
+    if (curStoryId === story.id && !o.forceRestart) {
+      if (player.paused) {
+        player.play().catch(() => {});
       } else {
-        curAudio.pause();
+        player.pause();
       }
       updateAllButtons();
       return;
     }
-    if (curAbort) { try { curAbort.abort(); } catch (_) {} curAbort = null; }
-    if (curAudio) { try { curAudio.pause(); curAudio.currentTime = 0; } catch (_) {} curAudio = null; }
 
     curStoryId = story.id;
     if (!o.keepTour) {
@@ -749,59 +1051,39 @@
       tourIndex = -1;
     }
     if (masterUi) {
-      masterUi.nowTitle.textContent = "Loading Isabella voice: " + story.title + "…";
-      masterUi.progFill.style.width = "10%";
+      masterUi.nowTitle.textContent = "Isabella: " + story.title;
+      masterUi.progFill.style.width = "0%";
     }
-    updateAllButtons();
-    document.querySelectorAll("[data-hvs-play]").forEach((btn) => {
-      if (btn.getAttribute("data-hvs-play") === story.id) btn.textContent = "… Loading Isabella";
-    });
     if (o.scrollIntoView) {
       const card = document.querySelector('.hvs-card[data-story-id="' + story.id + '"]');
       if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
-    try {
-      const url = await fetchIsabellaAudioUrl(story.id, story.narration);
-      if (curStoryId !== story.id) return;
-      curAbort = null;
-      const audio = new Audio(url);
-      curAudio = audio;
-      if (masterUi) masterUi.nowTitle.textContent = "Isabella Speaking: " + story.title;
-      audio.addEventListener("timeupdate", () => {
-        if (masterUi && audio.duration > 0) {
-          masterUi.progFill.style.width = Math.min(100, (audio.currentTime / audio.duration) * 100).toFixed(1) + "%";
-        }
-      });
-      audio.addEventListener("ended", () => {
-        if (curAudio !== audio) return;
-        if (tourQueue.length && tourIndex + 1 < tourQueue.length) {
-          tourIndex += 1;
-          playStory(tourQueue[tourIndex], { keepTour: true, forceRestart: true, scrollIntoView: true });
-        } else {
-          stopPlayback();
-        }
-      });
-      audio.addEventListener("error", () => {
-        if (curAudio === audio) stopPlayback();
-      });
-      updateAllButtons();
-      await audio.play();
-    } catch (err) {
-      if (err && err.name === "AbortError") return;
-      if (masterUi) masterUi.nowTitle.textContent = "Audio busy — tap Listen again in a moment.";
-      curAudio = null;
-      curAbort = null;
-      curStoryId = "";
-      updateAllButtons();
+    const url = storyAudioUrl(story.id);
+    if (player.src.indexOf(url) === -1) {
+      player.src = url;
+    } else {
+      try { player.currentTime = 0; } catch (_) {}
+    }
+    // Synchronous play() inside click handler — ZERO await before play()!
+    const p = player.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => { updateAllButtons(); });
+    }
+    updateAllButtons();
+
+    // Prefetch the next story in the list for zero-gap transitions
+    const idx = mountedStories.findIndex((s) => s.id === story.id);
+    if (idx >= 0 && idx + 1 < mountedStories.length) {
+      prefetchStory(mountedStories[idx + 1].id);
     }
   }
 
   function startTour(list) {
     const activeList = (list && list.length) ? list : mountedStories;
-    if (curAudio) {
-      if (curAudio.paused) curAudio.play().catch(() => {});
-      else curAudio.pause();
+    if (curStoryId) {
+      if (player.paused) player.play().catch(() => {});
+      else player.pause();
       updateAllButtons();
       return;
     }
@@ -820,7 +1102,7 @@
   function buildMasterBar(storiesList) {
     const bar = el("div", "hvs-master-bar");
     bar.setAttribute("role", "region");
-    bar.setAttribute("aria-label", "HELM OS Visual and Audio Story Player");
+    bar.setAttribute("aria-label", "HELM OS Instant Visual and Audio Story Player");
 
     const left = el("div", "hvs-master-left");
     const playTourBtn = el("button", "hvs-btn primary", "▶ Watch & Listen (Isabella)");
@@ -850,6 +1132,7 @@
 
     const stopBtn = el("button", "hvs-btn sm", "■ Stop");
     stopBtn.type = "button";
+    stopBtn.id = "hvsStopBtn";
     stopBtn.disabled = true;
     stopBtn.addEventListener("click", stopPlayback);
 
@@ -860,15 +1143,25 @@
     eq.setAttribute("aria-hidden", "true");
     eq.append(el("span"), el("span"), el("span"));
     const nowWrap = el("div", "hvs-now-playing");
-    const nowTitle = el("div", "hvs-now-title", "Isabella Voice Ready · Tap any moving picture or press Watch & Listen");
+    const nowMeta = el("div", "hvs-now-meta");
+    const nowTitle = el("div", "hvs-now-title", "Instant Isabella Audio Ready · Tap any moving picture or press Watch & Listen");
+    const nowTime = el("span", "hvs-now-time", "0:00");
+    nowMeta.append(nowTitle, nowTime);
     const track = el("div", "hvs-progress-track");
+    track.setAttribute("title", "Click anywhere to seek");
     const fill = el("div", "hvs-progress-fill");
     track.append(fill);
-    nowWrap.append(nowTitle, track);
+    track.addEventListener("click", (ev) => {
+      if (!curStoryId || !isFinite(player.duration) || player.duration <= 0) return;
+      const rect = track.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+      player.currentTime = frac * player.duration;
+    });
+    nowWrap.append(nowMeta, track);
     right.append(eq, nowWrap);
 
     bar.append(left, right);
-    masterUi = { playTourBtn, stopBtn, nowTitle, progFill: fill, eq };
+    masterUi = { playTourBtn, stopBtn, nowTitle, nowTime, progFill: fill, eq };
     return bar;
   }
 
@@ -896,10 +1189,12 @@
     }
 
     const filterRow = el("div", "hvs-filter-row");
+    const nFrontier = list.filter((s) => s.group === "frontier").length;
+    const nOs = list.filter((s) => s.group === "os").length;
     const filters = [
       { key: "all", label: "All (" + list.length + ")" },
-      { key: "how", label: "How It Works" },
-      { key: "wins", label: "Proven Wins" },
+      { key: "frontier", label: "Frontier Science (" + nFrontier + ")" },
+      { key: "os", label: "OS & Proofs (" + nOs + ")" },
       { key: "limits", label: "Honest Limits" }
     ];
     const cardEls = [];
@@ -923,12 +1218,12 @@
     list.forEach((st) => {
       const card = el("article", "hvs-card");
       card.setAttribute("data-story-id", st.id);
-      cardEls.push({ el: card, group: st.group || "how" });
+      cardEls.push({ el: card, group: st.group || "frontier" });
 
       const stageWrap = el("div", "hvs-stage-wrap");
       stageWrap.setAttribute("role", "button");
       stageWrap.setAttribute("tabindex", "0");
-      stageWrap.setAttribute("aria-label", "Play Isabella voice explanation for " + st.title);
+      stageWrap.setAttribute("aria-label", "Play instant Isabella voice explanation for " + st.title);
       stageWrap.addEventListener("click", () => playStory(st, { scrollIntoView: false }));
       stageWrap.addEventListener("keydown", (ev) => {
         if (ev.key === "Enter" || ev.key === " ") {
@@ -995,10 +1290,16 @@
       registerCanvas(canvas, st.scene);
     });
     host.appendChild(grid);
+
+    // Pre-warm first 2 static MP3s so the very first click starts in < 20 ms!
+    if (list.length > 0) prefetchStory(list[0].id);
+    if (list.length > 1) prefetchStory(list[1].id);
   }
 
   window.HELMVisualStory = {
     STORIES: STORIES,
+    AUDIO_VER: AUDIO_VER,
+    storyAudioUrl: storyAudioUrl,
     mountTheater: mountVisualTheater,
     registerCanvas: registerCanvas,
     startTour: function () { startTour(mountedStories); },

@@ -261,6 +261,12 @@ def main() -> int:
         failures.append("/os + /static/helm_os.js missing workspace navigation, voice controls, searchable app shelf, persistent transcript, imageStageOverlay, overlaid yellow heartbeat learning clock, whirling split-ring thinking indicator, or 1-click wakil_master/quay2_master voice selection!")
     else:
         ok("GET /os + /static/helm_os.js -> visible workspace controls, searchable shelf, persistent transcript, image viewer, yellow heartbeat learning clock, reply-slot whirling multi-color thinking rings, and 1-click wakil_master/quay2_master voice selector confirmed")
+    for mp3_p in ("/static/story_audio/fwsp_neural_storage.mp3", "/static/story_audio/nested_ai_108_moe.mp3", "/static/story_audio/hidden_state_reading.mp3", "/static/story_audio/drs_self_healing.mp3"):
+        st_m, _, raw_m = _req(base, "GET", mp3_p)
+        if st_m != 200 or len(raw_m) < 20000:
+            failures.append(f"GET {mp3_p} instant Isabella MP3 failed (st={st_m}, bytes={len(raw_m)})!")
+        else:
+            ok(f"GET {mp3_p} -> 200 instant Isabella MP3 ({len(raw_m):,} B)")
     st, _, raw = _req(base, "POST", "/api/studio/voice/speak", {"text": "Hello Wakil", "voice": "WAKIL"})
     vd = json.loads(raw) if raw else {}
     if st != 200 or vd.get("use_browser_tts") is not False or not str(vd.get("stream_url", "")).startswith("/api/fwsp_os/"):
