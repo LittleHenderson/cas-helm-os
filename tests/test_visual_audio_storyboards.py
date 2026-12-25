@@ -109,3 +109,10 @@ def test_all_15_storyboards_have_live_demo_links_and_return_pill():
     assert "initOsStoryReturnPill" in os_js
     assert "helmStoryReturnPill" in os_js
     assert ".innerHTML" not in os_js
+
+
+def test_all_15_storyboards_include_individual_enterprise_and_researcher_scenarios():
+    js_txt = (STATIC / "helm_visual_story.js").read_text(encoding="utf-8")
+    assert len(re.findall(r'useIndividual:\s*"[^"]+"', js_txt)) == 15
+    assert len(re.findall(r'useEnterprise:\s*"[^"]+"', js_txt)) == 15
+    assert len(re.findall(r'useResearcher:\s*"[^"]+"', js_txt)) == 15

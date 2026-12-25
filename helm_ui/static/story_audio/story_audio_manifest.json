@@ -1,97 +1,97 @@
 {
   "voice": "bf_isabella",
   "backend": "kokoro_82m_aws_codebuild_prerendered",
-  "codebuild_id": "helm-os-public-build:dc69bf04-759d-492b-b984-f2ed5589c97b",
+  "codebuild_id": "helm-os-public-build:2bace745-a133-47b1-9b57-3beee79f5aa8",
   "clips": {
     "fwsp_neural_storage": {
       "url": "/static/story_audio/fwsp_neural_storage.mp3",
-      "bytes": 307628,
-      "duration_sec": 38.356,
-      "sha256": "ab50cf8d406719b8692e31a1b44bed342fef5caa088f9372362fc94292b81bdc"
+      "bytes": 666284,
+      "duration_sec": 83.197,
+      "sha256": "0ccbbf7300a1fcfda2c0bfbc4bfbc932df0f646c92172caaf43fc9e160996e1d"
     },
     "nested_ai_108_moe": {
       "url": "/static/story_audio/nested_ai_108_moe.mp3",
-      "bytes": 283820,
-      "duration_sec": 35.391,
-      "sha256": "b87a9f08c56303bc56ea08a02e7f31c1a4597280d91182c0ee469cf0b1ddaacd"
+      "bytes": 601196,
+      "duration_sec": 75.069,
+      "sha256": "154f2532d404c771206e2bd946925627299c164afc7f737d28900b47d861511b"
     },
     "hidden_state_reading": {
       "url": "/static/story_audio/hidden_state_reading.mp3",
-      "bytes": 420332,
-      "duration_sec": 52.457,
-      "sha256": "3c131240b77f76276bd9676cb5171f6dafd645507ad02027cdd98e7dff1e820c"
+      "bytes": 757676,
+      "duration_sec": 94.611,
+      "sha256": "fdd91de088ac2e164e41772dfcd0cde6af020131fecf03aef0b9ec8096398a14"
     },
     "quiet_slot_surgery": {
       "url": "/static/story_audio/quiet_slot_surgery.mp3",
-      "bytes": 352364,
-      "duration_sec": 43.945,
-      "sha256": "fb02010ac63020969c8b6ee1067eea219484d55676622566187aa8b3fc8af4b1"
+      "bytes": 664556,
+      "duration_sec": 82.984,
+      "sha256": "886657a4daa33c9df0b9d00e150b226c4e5abfb9b6ad7c0650fd9edc907da9bd"
     },
     "drs_self_healing": {
       "url": "/static/story_audio/drs_self_healing.mp3",
-      "bytes": 281708,
-      "duration_sec": 35.113,
-      "sha256": "adb3ca42e2a0a3c980fe83801f91af15bc604010a09973b67e31ddedec666b60"
+      "bytes": 617900,
+      "duration_sec": 77.139,
+      "sha256": "fd2dd91a96e6f5e3400618eb0df48f7d7f2158757576c2e1ba8ac7b0cc9b2f4b"
     },
     "cas_pcba_dynamics": {
       "url": "/static/story_audio/cas_pcba_dynamics.mp3",
-      "bytes": 288428,
-      "duration_sec": 35.967,
-      "sha256": "b0392e6f9cd3dcbc1ee610ebe26b288c34fead18c51150f03614f5f3d476a6b1"
+      "bytes": 621740,
+      "duration_sec": 77.629,
+      "sha256": "1939630c44fdb3703de0ec4c131606961ef491735e5e2aba3211afa40efdbdc2"
     },
     "platonic_scaling": {
       "url": "/static/story_audio/platonic_scaling.mp3",
-      "bytes": 227180,
-      "duration_sec": 28.301,
-      "sha256": "8b2ca3c6c5e734d55a24c333ceac767bac4143ee2950d0a7fcde1394244c2c33"
+      "bytes": 529580,
+      "duration_sec": 66.103,
+      "sha256": "fff651f108609bb83b9d2edc55b31c533f80aa0adb3746e44c3520e76268a6a8"
     },
     "unity_eye_v4": {
       "url": "/static/story_audio/unity_eye_v4.mp3",
-      "bytes": 206828,
-      "duration_sec": 25.763,
-      "sha256": "7212e7a2e3519279613422ae4a060beef4f96c613c0e47d413a3c0cf6cc9f422"
+      "bytes": 550316,
+      "duration_sec": 68.705,
+      "sha256": "e27e3cf0ffbaca66bc4005aa2830ee511ad50cf4695f8e6e98318502c2bd8d73"
     },
     "os_vs_chatbot": {
       "url": "/static/story_audio/os_vs_chatbot.mp3",
-      "bytes": 173228,
-      "duration_sec": 21.56,
-      "sha256": "04d74c5cee22a2ff1947447c120de5b83e8fc96509a60c8195b384cbc12d5aa4"
+      "bytes": 507884,
+      "duration_sec": 63.393,
+      "sha256": "9f04e271f7baeb477104d4ccf5f554adab31ee2b73019757d1772b653d79f6ce"
     },
     "h4_router": {
       "url": "/static/story_audio/h4_router.mp3",
-      "bytes": 187820,
-      "duration_sec": 23.395,
-      "sha256": "d536de4739b7e35de8d5f92ebc022508a73f268b4f2f66aeeb424231d472ef5e"
+      "bytes": 505196,
+      "duration_sec": 63.052,
+      "sha256": "ddd77ab547c79101749adfc7f00708290219adbd28a010b8f2ad878fd68ac1f3"
     },
     "protected_rewrite": {
       "url": "/static/story_audio/protected_rewrite.mp3",
-      "bytes": 175532,
-      "duration_sec": 21.859,
-      "sha256": "0721a0a07b38913f51ba86cb99e42f8942ec3aa4cdb66f17e081dbd759dd5373"
+      "bytes": 483884,
+      "duration_sec": 60.385,
+      "sha256": "1dc2081a65b3092a28b95678796c9b8ddf9432aef6d7b55103014a5068c98ad9"
     },
     "arm_c_surgery": {
       "url": "/static/story_audio/arm_c_surgery.mp3",
-      "bytes": 198188,
-      "duration_sec": 24.696,
-      "sha256": "c6c614e1f67fc046796d413bf515f0a80cf4df08d37e6b01947b16049a3994df"
+      "bytes": 524396,
+      "duration_sec": 65.463,
+      "sha256": "d7eb8065a507ac75eaeb782c4ad1dddcd4dbba755c6529ea3c60fb53ee4c7ca7"
     },
     "five_organ_symphony": {
       "url": "/static/story_audio/five_organ_symphony.mp3",
-      "bytes": 159980,
-      "duration_sec": 19.917,
-      "sha256": "74afc7be57583a4d692b1ba5ddd6159304424d8fd26d5418c81c22e1464455cc"
+      "bytes": 476588,
+      "duration_sec": 59.489,
+      "sha256": "a1c5ad92f0fa3ed3ef3fe4daea41ae8a2e3469104cf7eaf3e6c202db8c3558c7"
     },
     "memory_passport": {
       "url": "/static/story_audio/memory_passport.mp3",
-      "bytes": 186476,
-      "duration_sec": 23.224,
-      "sha256": "fb926f01317dfe9acda61f4f88153e26d56ed3a279a160d757a66e3d45ce360b"
+      "bytes": 521900,
+      "duration_sec": 65.143,
+      "sha256": "d476895e5b5c0bfab35dc6574cfeced8d1ec4678de99071a97c81ceabf918af4"
     },
     "honest_limits": {
       "url": "/static/story_audio/honest_limits.mp3",
-      "bytes": 244268,
-      "duration_sec": 30.435,
-      "sha256": "84b06d0e4c5d65fe1762ccfe4a0cf640e32770e91e2dfefd7741fde85cf99b32"
+      "bytes": 525356,
+      "duration_sec": 65.569,
+      "sha256": "73482cc82ab6d6d41b21eff74a0115b0f55ed99bf293827d8526114ce6cdb403"
     }
   }
 }

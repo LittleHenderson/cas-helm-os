@@ -312,6 +312,8 @@
 .hvs-details[hidden] { display: none; }
 .hvs-details p { margin: 0 0 8px; }
 .hvs-details p:last-child { margin-bottom: 0; }
+.hvs-use-lbl { color: #7dd3fc; }
+[data-theme="light"] .hvs-use-lbl { color: #0369a1; }
 .hvs-jump-link {
   display: inline-flex;
   align-items: center;
