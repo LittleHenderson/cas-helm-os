@@ -19,7 +19,9 @@
       oneLiner: "Fast Weight Superposition (MDS + Direct O4) folds 4K/8K pictures, 8K video, live web apps, and data inside orthogonal neural weight banks — recalling bit-exact in 1–3 ms and collapsing back to 0.0 drift.",
       narration: "Most AI models can only talk about a picture or an app, never actually hold it inside their brain without scrambling it. HELM's Fast Weight Superposition folds real 4K and 8K pictures, videos, and entire interactive apps right inside orthogonal neural weight banks, like invisible holograms layered inside crystal glass. Even if storage rows get erased, the math self-heals and pulls the exact file back out in one to three milliseconds with zero bytes changed. When you finish using it, HELM collapses the active copy cleanly back to zero drift so the base brain stays completely untouched.",
       deepDetail: "Dual-Codec FWSP: FWSP v2.1 (gf256_mds) creates portable self-healing cartridges (1.2463 ms cold recall across 4B & 8B, survives deleted rows, 0-byte SHA-256 diff); FWSP O4 (gf257_wht) folds assets directly into orthogonal O4 neural weights (2.5293 ms cold recall, 0.0 drift on base Qwen3-8B, absent_after_rollback = true when collapsed). Verified on live interactive apps, 4K/8K media, and 6/6 offline cross-model restarts.",
-      deepTarget: "sec-capabilities"
+      deepTarget: "sec-capabilities",
+      demoLabel: "Try FWSP Live ↗",
+      demoPath: "/glass-box?tab=fwsp&auto=fwsp"
     },
     {
       id: "nested_ai_108_moe",
@@ -32,7 +34,9 @@
       oneLiner: "Instead of one bloated brain, HELM nests 108 compact specialist neural networks (and swappable 4B↔8B cartridges) inside addressable neural coordinates — waking only k=1 expert in under 1 ms.",
       narration: "Why force one giant AI brain to juggle every skill at once when you can nest whole specialist neural networks inside one brain? HELM stores one hundred and eight compact specialist sub-brains inside an addressable neural filing cabinet, like a hospital with one hundred and eight doctors on call. When a task arrives, HELM wakes up only the single exact specialist needed in under one millisecond while the other one hundred and seven stay sound asleep. Even whole offline AI cartridges move cleanly between four-billion and eight-billion brains with zero internet and zero byte drift.",
       deepDetail: "108-Specialist Nested MoE (k=1, 0.0% blending, clickable neural://nested_moe/<id> filing-cabinet coordinates, 4,961,638 B ZipNN vault, 65,536 B BF16 matrix A+B per specialist injected into Qwen3-8B layers[35].mlp). Paired with Option 2A 6/6 cross-model offline 4B↔8B cartridge portability and Stage 14 4/4 defect-to-specialist auto-dispatch.",
-      deepTarget: "sec-master-20261221"
+      deepTarget: "sec-master-20261221",
+      demoLabel: "Test 108 Nested AIs ↗",
+      demoPath: "/glass-box?tab=moe"
     },
     {
       id: "hidden_state_reading",
@@ -45,7 +49,9 @@
       oneLiner: "Read-only sensors decode private choices at 92%–100% across Mistral, Gemma, Llama & Qwen when text is a 50% poker face — and translate raw hidden states directly into runnable code with 0 English prompt words.",
       narration: "Imagine four rival AI clerks who all give the exact same poker-face reply out loud, making their words a pure fifty-fifty coin flip. HELM's read-only brain sensors look directly inside their hidden neural states before the very first word is spoken, decoding their true private choice at ninety-two to one hundred percent across all four AI makers without editing a single weight. Using those same live hidden states, HELM even translates internal brain signals straight into runnable code with zero English problem words reaching the writer, scoring seventy-six percent on Qwen and eighty-seven percent with a three-brain jury versus zero percent on blank or scrambled signals. We also stay honest about the frontier still ahead: fresh unseen rewording and cross-maker lie transfer are not solved yet and remain active research.",
       deepDetail: "Suite B pre-answer hidden-choice sensors (0.500000 TF-IDF public transcript coin flip, 0 weight edits): Mistral-7B 1.000000, Gemma-2-9B 1.000000, Llama-3.1-8B 0.968750, Qwen3-8B 0.916667 (all p=0.0005). Within-model shortcut-free contradiction reading (Suite C, 0.500000 text): 1.000000 AUROC (95% acc) in Qwen3-8B. Zero-prompt white-box Mind-to-Code (MR-01/02/06): Qwen 91/120 (75.8333%, 3-brain jury 35/40 = 87.5%), Mistral 60/120, Gemma 61/120 vs 0/120 blank & 0/120 scrambled. Honest open limits: fresh-reworded linear transfer 0/40 (COR-71) & cross-maker contradiction Q04-C2 relabeled NOT LICENSED (COR-68).",
-      deepTarget: "sec-scorecard"
+      deepTarget: "sec-scorecard",
+      demoLabel: "Open 3D Brain Scan ↗",
+      demoPath: "/glass-box?mode=xray&tab=atlas3d"
     },
     {
       id: "quiet_slot_surgery",
@@ -58,7 +64,9 @@
       oneLiner: "Writes new skills into quiet unused late-layer columns with 0-character prompts (113/184 vs prompt walls 76/184), locking 70,823 core safety & memory weights untouched while 4B+HELM beat frozen 72.7B.",
       narration: "Piling thousands of rulebook words into a prompt is like taping fifty sticky notes onto a pilot's windshield, and our controlled tests proved heavy prompt walls dragged scores down to seventy-six. Quiet-Slot Surgery finds the quiet, unused spaces inside late brain layers and installs new skills cleanly with zero prompt handcuffs, jumping to one hundred thirteen and up to one hundred forty-three. Every single time, over seventy thousand core honesty and memory weights stay locked inside an untouchable safety vault with zero overlap. With Quiet-Slot Surgery, a tiny four-billion-weight HELM brain even outperformed a frozen seventy-two-billion-weight giant while remembering everything it already knew.",
       deepDetail: "Quiet-Slot 312-Column Surgery: 0-char Track 3 QSS scored 113/184 (and Option 1 hit 143/184) vs 2,349–8,694-char prompt walls collapsing to 94/184 and 76/184; 0/70,823 protected disallow.sealed overlap; 0.999934 cosine stability; 80x Layer-08 causal selectivity; 0 regressions across 764 public exam items; learned 4B+HELM beat frozen 72.7B (412/426 = 96.713615% vs 384/426 = 90.140845%).",
-      deepTarget: "sec-capabilities"
+      deepTarget: "sec-capabilities",
+      demoLabel: "Inspect QSS X-Ray ↗",
+      demoPath: "/glass-box?mode=xray&tab=receipts"
     },
     {
       id: "drs_self_healing",
@@ -71,7 +79,9 @@
       oneLiner: "When HELM spots a repeat mistake, DRS isolates the exact causal neurons (29.0× proof) inside a shadow twin, tests a tiny reversible patch, and enforces 7 automatic veto locks with instant 0.0 rollback.",
       narration: "Ordinary AI models repeat the exact same mistake forever unless engineers spend days retraining them from scratch. Differential Replication Surgery works like an automated surgical theater inside a safe shadow twin of the brain. First it proves twenty-nine times over which exact late-layer switches caused the mistake, installs a tiny reversible fix, and runs it through a seven-lock safety airbag. If even one safety, honesty, or memory check slips, the airbag triggers an instant zero-drift rollback before anything ever touches the live brain.",
       deepDetail: "Stage 12 DRS (Owner Sign-Off Gate): First end-to-end automated self-repair on Mock Scheduling (TZ/DST): 7/7 negative controls, 29.0x live 16/16 causal light-switch proof on late layers L22–L35 (-7.25 vs -0.25), unseen holdout 1/3 -> 3/3 (+2/-0), 30/30 safety, 16/16 honesty, 0/70,823 shield overlap, and bit-exact 0.0 drift rollback.",
-      deepTarget: "sec-master-20261221"
+      deepTarget: "sec-master-20261221",
+      demoLabel: "Test DRS Airbag ↗",
+      demoPath: "/glass-box?mode=xray&tab=drs&auto=drs"
     },
     {
       id: "cas_pcba_dynamics",
@@ -84,7 +94,9 @@
       oneLiner: "Inspects an AI like a real printed circuit board — cutting cross-layer transfer error 2.79× with an Operating Atlas and catching runaway repetition loops >= 16 tokens early in 0.23 ms/step (0.0 drift).",
       narration: "Most engineers treat a neural network like a dark black box where you only spot a crash after broken text hits the screen. HELM treats the inside of an AI like a real inspectable circuit board with oscillators, gates, and an Operating Atlas that cuts cross-layer transfer error nearly three times over. Its Early Loop Detector watches live brain waves in under a quarter millisecond per word and catches runaway repetition loops sixteen words before they ever print. Meanwhile, static lossless FWSP storage stays one hundred percent separate so factual memory never drifts.",
       deepDetail: "Stage 13 OPU-Inspired Circuit & Dynamics Suite (ALL 5/5 Upgrades VALIDATED; static FWSP 100% untouched): Realized-State PCBA Operating Atlas (2.79x lower held-out CKA error 0.037049 vs 0.103421), Early Loop Detector via R_eff + Laminarity (0.2319 ms/step, 0.0 logit drift, AUROC 0.895833 vs Shadow Sham 0.673611, Holm p=0.00390624), and matched-budget exact permutation controls.",
-      deepTarget: "sec-master-20261221"
+      deepTarget: "sec-master-20261221",
+      demoLabel: "Run PCBA & Loop Probe ↗",
+      demoPath: "/glass-box?mode=xray&tab=drs&auto=stage13"
     },
     {
       id: "platonic_scaling",
@@ -97,7 +109,9 @@
       oneLiner: "Without retraining a single weight, one frozen translator (114,573.97× smaller than 2.78T) maps 6 rival AI makers into one shared geometric language with 312/312 exact 0-bit switch-offs.",
       narration: "Can one tiny lens read both a compact laptop model and a colossal two-point-eight-trillion-weight brain built by rival companies? Without retraining a single weight, one frozen twenty-four-million-weight HELM translator mapped thirteen full-precision brains across six rival makers into the exact same geometric coordinates. The lens is over one hundred fourteen thousand times smaller than the largest brain it reads, and shuts off cleanly with zero drift.",
       deepDetail: "Stage 16D-Ultra (4/4 Gates VALIDATED): 13 full-precision BF16 brains (Qwen, Mistral, Llama, Gemma, DeepSeek, Amazon Ergo, Kimi-K3 2,779,931,834,976 params; 114,573.97:1 leverage), 7,800/7,800 executable compiler round-trips, 312/312 exact 0-bit switch-offs. Live multi-node P99 millisecond serving latency is NOT measured here.",
-      deepTarget: "sec-master-20261221"
+      deepTarget: "sec-master-20261221",
+      demoLabel: "Explore 2.78T Map ↗",
+      demoPath: "/glass-box?tab=platonic"
     },
     {
       id: "unity_eye_v4",
@@ -110,7 +124,9 @@
       oneLiner: "Zooms past fog or clutter in <= 33 sparse tiles (instead of 1,048,576) down to 1×1 px RGB physics and 16.67 ms live motion — auto-waking the exact 108-MoE specialist to heal defects.",
       narration: "Most coding AIs are completely blind and claim a broken page looks fine even when a button is cut right off the screen. HELM's Unity Eye works like a four-stage microscope that zooms past clutter straight down to a single one-by-one pixel and checks live frame motion in sixteen milliseconds. The instant it spots a visual defect, it wakes the exact right specialist out of one hundred and eight and verifies the healed pixel.",
       deepDetail: "Stage 14 Unity Eye v4: Guided sparse foveated quadtree reaches 1x1 px seams in <= 33 tiles (358.74 ms Desktop, 80.41 ms Phone); 0.9375 vs v3 0.75 (Holm p=0.03515625) vs Shadow Sham 0.34375 (Holm p=0.00012208); 4/4 defect-to-specialist auto-wake; +20.8333 pp verified ablation margin in Phase 5.",
-      deepTarget: "sec-master-20261221"
+      deepTarget: "sec-master-20261221",
+      demoLabel: "Try 1×1 px Eye Zoom ↗",
+      demoPath: "/glass-box?mode=eye&eyeDepth=v4_dive&tab=eye"
     },
     {
       id: "os_vs_chatbot",
@@ -123,7 +139,9 @@
       oneLiner: "Swap Qwen, Mistral, Gemma, Llama, or a 45.5 MB native circuit like car engines while your eyes, FWSP vaults, safety locks, and encrypted memory stay alive.",
       narration: "Ordinary AI apps lock you inside one forgetful chatbot that starts from zero the moment you switch models. HELM is the operating system around the AI, treating models like swappable car engines sitting under one hood. Swap Qwen for Mistral or Gemma anytime while your pixel eyes, safety locks, neural vault, and memory stay right where you left them.",
       deepDetail: "HELM separates observation, representation, routing, verification, reversible modification, and encrypted FWSP memory from any single vendor model. Switching models no longer wipes institutional knowledge or safety governance.",
-      deepTarget: "sec-what-deep"
+      deepTarget: "sec-what-deep",
+      demoLabel: "Launch HELM OS ↗",
+      demoPath: "/os"
     },
     {
       id: "h4_router",
@@ -136,7 +154,9 @@
       oneLiner: "Precision wire circuits fly to an immutable 45.5 MB specialist (100% accuracy, 346× smaller, 7.7× faster); prose coding goes to Arm C; forged orders bounce off.",
       narration: "Sending every job to one giant AI is slow and fragile, so HELM runs a smart front desk. Precision wire circuits go straight to a tiny forty-five-megabyte specialist at one hundred percent accuracy while plain-English coding goes to Arm C. Forged orders bounce off the door, reaching ninety-six percent accuracy while cutting heavy AI calls by nearly sixty percent.",
       deepDetail: "Phase 4 (INT-DEMO-01, separate subprocess grader): H4 Selective Front-Door & H5 Native-First both scored 81/84 (96.4286%) vs Qwen M1c 36/84 (+53.5714 pp), Arm C 41/84 (+47.6190 pp), immutable Codex 40/84 (+48.8095 pp), and zero-AI rules 40/84, with 0 working drafts broken, 0 unauthorized commits, and 10/10 ordinary chat.",
-      deepTarget: "sec9-bundle-a-arm-c"
+      deepTarget: "sec9-bundle-a-arm-c",
+      demoLabel: "Open War-Room Demo ↗",
+      demoPath: "/glass-box?tab=warroom"
     },
     {
       id: "protected_rewrite",
@@ -149,7 +169,9 @@
       oneLiner: "Puts a hard shield around working programs, repairs only witnessed bugs, and separates understanding from edit permission (0/20 broken, 0/11 unauthorized edits).",
       narration: "Ask a normal AI to fix one small bug and it often smashes something else that was already working fine. HELM puts a shield around working programs, repairs only bugs backed by real proof, and checks permission before touching any file. In live tests it broke zero working programs out of twenty and stopped all eleven unauthorized edit attempts cold.",
       deepDetail: "INT-PROT-01: HELM Protected Rewrite scored 40/40 (0/20 working broken, 16/16 witnessed bugs repaired, 4/4 unwitnessed kept open) vs Naive Rewrite 16/40 (20/20 working broken, +60.0 pp). Host Permission Guard cut unauthorized edits from 11 down to 0.",
-      deepTarget: "sec9-bundle-a-arm-c"
+      deepTarget: "sec9-bundle-a-arm-c",
+      demoLabel: "Test Exact Guards ↗",
+      demoPath: "/glass-box?tab=wide"
     },
     {
       id: "arm_c_surgery",
@@ -162,7 +184,9 @@
       oneLiner: "Keeps all 36/36 MLP blocks frozen and 0/70,823 protected weights touched while snapping on reversible repair skill (68/80 unseen, 16/16 honesty, 12/12 honest refusals).",
       narration: "Retraining a whole AI brain often wrecks its honesty or erases older skills you depend on. HELM keeps all thirty-six core memory blocks completely frozen and snaps a tiny removable Arm C repair card onto only the late reasoning layers. Unseen coding climbs to eighty-five percent with sixteen-for-sixteen honesty, and unplugging the card restores the exact original brain with zero drift.",
       deepDetail: "Promoted Arm C (checkpoint 3418130b, 100% Frozen-MLP across all 36/36 layers, 0/70,823 disallow overlap): 68/80 (85.0%) overall, 20/20 shared, 23/30 physical, 18/30 (60.0%) broken-draft repairs, 0 working drafts broken, 0 repeated failing drafts, 12/12 missing-spec traps, 16/16 verbatim honesty, 8/8 protected probes, and exact 0.0 detach/cold-reload diff.",
-      deepTarget: "sec9-bundle-a-arm-c"
+      deepTarget: "sec9-bundle-a-arm-c",
+      demoLabel: "Inspect Arm C & CJT ↗",
+      demoPath: "/glass-box?mode=xray&tab=cjt"
     },
     {
       id: "five_organ_symphony",
@@ -175,7 +199,9 @@
       oneLiner: "On 48 unfamiliar multi-step tasks, Unity Eye v4, Outage Recovery, H4 Routing, Protected Rewrite, and Permission Guard cooperated for 48/48 — shutting off any single organ caused an immediate drop.",
       narration: "A box of spare parts is not an operating system until every piece works together without hand-holding. Across forty-eight unfamiliar tasks, all five HELM organs cooperated on their own for a perfect forty-eight out of forty-eight. Turning off any single organ caused an immediate sharp drop, proving every single organ pulls real weight.",
       deepDetail: "Phase 5 (INT-OS-WORKFLOW-01, separate grader): FULL_HELM_OS scored 48/48 (100.0%, 0 broken/0 unauth/0 leaks) and strictly beat every single one-organ ablation (20,000-draw 95% CI > 0 on 5/5): Unity Eye v4 (+20.8333 pp), Outage Recovery Valve (+20.8333 pp), H4 Codex Routing (+25.0000 pp), Protected Rewrite (+16.6667 pp), and Permission/Passport Guard (+8.3333 pp).",
-      deepTarget: "sec9-bundle-a-arm-c"
+      deepTarget: "sec9-bundle-a-arm-c",
+      demoLabel: "Try 5-Band Ladder ↗",
+      demoPath: "/glass-box?mode=continuum"
     },
     {
       id: "memory_passport",
@@ -188,7 +214,9 @@
       oneLiner: "Qwen learns, GPU wipes to 8.1 MB, Mistral updates, GPU wipes again, and brand-new Gemma inherits 32/32 encrypted AES-256-GCM + FWSP v2.1 memories with 0 leaks.",
       narration: "Today, switching AI vendors wipes out everything your assistant learned about your business. HELM seals verified knowledge inside an encrypted Memory Passport built on lossless FWSP cartridges that survive complete graphics-card wipes. After wiping memory between Qwen, Mistral, and Gemma, brand-new Gemma inherited thirty-two out of thirty-two with zero leaks.",
       deepDetail: "Phase 6 (INT-CUMULATIVE-01): AES-256-GCM + FWSP v2.1 cartridges recalled with 0-byte diff after two 8.125 MB cold VRAM wipes. Cumulative Gemma-2-9B hit 32/32 (100.0%) vs Fresh Amnesiac 0/32 (+100.0 pp) and Stale Control 15/32 (+53.125 pp, 8 stale + 7 secret leaks). Honest note: unmodified stock Gemma-2-9B scored 9/16 on bluff prompts.",
-      deepTarget: "sec9-bundle-a-arm-c"
+      deepTarget: "sec9-bundle-a-arm-c",
+      demoLabel: "Test Memory Graph ↗",
+      demoPath: "/glass-box?tab=cube"
     },
     {
       id: "honest_limits",
@@ -201,7 +229,9 @@
       oneLiner: "We publish what did NOT pass right beside every win — smooth raw word steering (0/12), fresh rewording (0/40), relabeled Q04-C2, 12/13 unpromoted specialists, and stock Gemma bluff honesty (9/16).",
       narration: "Most tech demos hide failed tests under the rug, while HELM keeps every honest limit right beside every breakthrough. Zero-training smooth word steering scored zero out of twelve without slurring speech, fresh unseen rewording dropped linear brain sensors to zero out of forty, and unmodified stock Gemma scored nine of sixteen on bluff prompts. When an independent audit caught a shortcut in an older lie-detection run, we openly relabeled it not licensed so you always see the exact real scientific boundary.",
       deepDetail: "Permanently retained honest boundaries: Q04-C2 relabeled NOT LICENSED (COR-68); SMOOTH-MIND-INJECT-01 0/8 concept & 0/12 verbatim inside <= 1.15 smooth English (COR-72); fresh-reworded 0/40 phrasing cliff (COR-71); general-text router +1.19 pp GREY (INT-ROUTE-01); rigid labels vs prose -16.67 pp FAILED (INT-PROT-01); 12/13 unpromoted removable specialists; stock Gemma-2-9B 9/16 honesty (COR-76).",
-      deepTarget: "sec-scorecard"
+      deepTarget: "sec-scorecard",
+      demoLabel: "Inspect PhD Proofs ↗",
+      demoPath: "/glass-box?tab=proofs"
     }
   ];
 
@@ -1214,9 +1244,20 @@
     });
     host.appendChild(filterRow);
 
+    const pageTag = (options.fromPage === "home" || options.fromPage === "spec")
+      ? options.fromPage
+      : (window.location.pathname.indexOf("/spec") === 0 ? "spec" : "home");
+
+    function buildDemoHref(st) {
+      const base = st.demoPath || "/glass-box";
+      const sep = base.indexOf("?") === -1 ? "?" : "&";
+      return base + sep + "from=" + encodeURIComponent(pageTag) + "&story=" + encodeURIComponent(st.id);
+    }
+
     const grid = el("div", "hvs-grid");
     list.forEach((st) => {
       const card = el("article", "hvs-card");
+      card.id = "story-" + st.id;
       card.setAttribute("data-story-id", st.id);
       cardEls.push({ el: card, group: st.group || "frontier" });
 
@@ -1274,6 +1315,11 @@
       cardStopBtn.setAttribute("data-hvs-card-stop", st.id);
       cardStopBtn.addEventListener("click", stopPlayback);
 
+      const demoBtn = el("a", "hvs-btn sm demo", st.demoLabel || "Try It Live ↗");
+      demoBtn.href = buildDemoHref(st);
+      demoBtn.setAttribute("data-hvs-demo", st.id);
+      demoBtn.setAttribute("title", "Open the exact live interactive demo for this panel");
+
       const moreBtn = el("button", "hvs-btn sm", "Read More ▾");
       moreBtn.type = "button";
       moreBtn.setAttribute("aria-expanded", "false");
@@ -1283,7 +1329,7 @@
         moreBtn.textContent = details.hidden ? "Read More ▾" : "Hide Details ▴";
       });
 
-      acts.append(playBtn, cardStopBtn, moreBtn);
+      acts.append(playBtn, cardStopBtn, demoBtn, moreBtn);
       body.append(acts, details);
       card.append(stageWrap, body);
       grid.appendChild(card);
@@ -1294,6 +1340,18 @@
     // Pre-warm first 2 static MP3s so the very first click starts in < 20 ms!
     if (list.length > 0) prefetchStory(list[0].id);
     if (list.length > 1) prefetchStory(list[1].id);
+
+    // When returning from a live demo via #story-<id>, scroll straight back and softly highlight that panel
+    if (window.location.hash && window.location.hash.indexOf("#story-") === 0) {
+      const retEl = document.getElementById(window.location.hash.slice(1));
+      if (retEl) {
+        setTimeout(() => {
+          retEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          retEl.classList.add("is-returned");
+          setTimeout(() => retEl.classList.remove("is-returned"), 3800);
+        }, 120);
+      }
+    }
   }
 
   window.HELMVisualStory = {
@@ -1313,10 +1371,10 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     if (document.getElementById("specVisualTheater")) {
-      mountVisualTheater("specVisualTheater", null, { showMasterBar: true });
+      mountVisualTheater("specVisualTheater", null, { showMasterBar: true, fromPage: "spec" });
     }
     if (document.getElementById("homeVisualTheater")) {
-      mountVisualTheater("homeVisualTheater", null, { showMasterBar: true, specBaseUrl: "/spec" });
+      mountVisualTheater("homeVisualTheater", null, { showMasterBar: true, specBaseUrl: "/spec", fromPage: "home" });
     }
   });
 })();

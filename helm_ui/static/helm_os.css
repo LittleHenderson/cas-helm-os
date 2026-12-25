@@ -442,3 +442,44 @@ body.helm-browser-open #calmCanvas *:not(#orbBtn) { pointer-events:none !importa
 @media (max-width:520px) {
   #mediaStage .media-actions :is(button,a) { width:100% }
 }
+
+/* Borderless floating return pill when arriving from a narrated /spec or / storyboard panel */
+.helm-story-return-pill {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 0;
+  text-decoration: none;
+  font: 700 13px/1.15 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  color: #ecfdf5;
+  background: linear-gradient(135deg, rgba(10, 26, 46, 0.94), rgba(13, 86, 78, 0.94));
+  box-shadow: 0 14px 32px -8px rgba(2, 6, 18, 0.52), 0 4px 12px -3px rgba(16, 185, 129, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: transform 0.16s ease, background 0.16s ease;
+  white-space: nowrap;
+}
+.helm-story-return-pill:hover {
+  transform: translateX(-50%) translateY(-2px);
+  background: linear-gradient(135deg, #0284c7, #0d9488);
+  color: #ffffff;
+}
+@media (max-width: 680px) {
+  .helm-story-return-pill {
+    bottom: 78px;
+    left: 14px;
+    transform: none;
+    padding: 8px 14px;
+    font-size: 12px;
+  }
+  .helm-story-return-pill:hover {
+    transform: translateY(-2px);
+  }
+}

@@ -8155,3 +8155,27 @@
     };
 
   })();
+
+
+/* Optional floating 'Back to Narrated Story' pill when arriving on /os from /spec or / */
+(function initOsStoryReturnPill() {
+  function mount() {
+    let qs;
+    try { qs = new URLSearchParams(window.location.search || ""); } catch (_) { return; }
+    const fromKey = String(qs.get("from") || "").toLowerCase();
+    const storyId = String(qs.get("story") || "").toLowerCase();
+    if (fromKey !== "spec" && fromKey !== "home") return;
+    if (document.getElementById("helmStoryReturnPill")) return;
+    const safeStory = /^[a-z0-9_]{2,40}$/.test(storyId) ? storyId : "";
+    const base = fromKey === "spec" ? "/spec" : "/";
+    const a = document.createElement("a");
+    a.id = "helmStoryReturnPill";
+    a.className = "helm-story-return-pill";
+    a.href = base + (safeStory ? "#story-" + safeStory : "#sec-what");
+    a.textContent = "← Back to Narrated Story";
+    a.setAttribute("aria-label", "Return to the narrated storyboard panel you came from");
+    document.body.appendChild(a);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
+  else mount();
+})();

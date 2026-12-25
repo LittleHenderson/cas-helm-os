@@ -89,3 +89,23 @@ def test_spec_home_and_instant_mp3_routes_serve_200():
         r_mp3 = client.get(f"/static/story_audio/{sid}.mp3")
         assert r_mp3.status_code == 200
         assert len(r_mp3.content) >= 20_000
+
+
+def test_all_15_storyboards_have_live_demo_links_and_return_pill():
+    js_txt = (STATIC / "helm_visual_story.js").read_text(encoding="utf-8")
+    labels = re.findall(r'demoLabel:\s*"([^"]+)"', js_txt)
+    paths = re.findall(r'demoPath:\s*"([^"]+)"', js_txt)
+    assert len(labels) == 15, f"Expected 15 demoLabel entries, got {len(labels)}"
+    assert len(paths) == 15, f"Expected 15 demoPath entries, got {len(paths)}"
+    for dp in paths:
+        assert dp.startswith(("/glass-box", "/os")), f"Unexpected demoPath: {dp}"
+
+    gb_js = (STATIC / "helm_glass_box.js").read_text(encoding="utf-8")
+    assert "initStoryDeepLinkAndReturnPill" in gb_js
+    assert "helmStoryReturnPill" in gb_js
+    assert ".innerHTML" not in gb_js
+
+    os_js = (STATIC / "helm_os.js").read_text(encoding="utf-8")
+    assert "initOsStoryReturnPill" in os_js
+    assert "helmStoryReturnPill" in os_js
+    assert ".innerHTML" not in os_js

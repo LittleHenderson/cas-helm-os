@@ -4319,3 +4319,98 @@ window.HELMGlassBoxActions = {
     };
   }
 })();
+
+
+/* ============================================================================
+ * DIRECT DEEP-LINK AUTO-LAUNCHER + 'BACK TO NARRATED STORY' RETURN PILL
+ * Strictly allowlisted query params (?tab, ?mode, ?eyeDepth, ?auto, ?from, ?story).
+ * Zero innerHTML, zero open-redirect risk.
+ * ============================================================================ */
+(function initStoryDeepLinkAndReturnPill() {
+  const VALID_TABS = new Set(["fwsp", "eye", "drs", "wide", "moe", "fractal", "cube", "cjt", "receipts", "platonic", "warroom", "proofs", "atlas3d"]);
+  const STORY_LABELS = {
+    fwsp_neural_storage: "Panel #1 · FWSP Neural Storage",
+    nested_ai_108_moe: "Panel #2 · 108 Nested AIs",
+    hidden_state_reading: "Panel #3 · Hidden-State Reading",
+    quiet_slot_surgery: "Panel #4 · Quiet-Slot Surgery",
+    drs_self_healing: "Panel #5 · DRS Self-Healing",
+    cas_pcba_dynamics: "Panel #6 · CAS PCBA & Loop Shield",
+    platonic_scaling: "Panel #7 · 2.78T Platonic Geometry",
+    unity_eye_v4: "Panel #8 · Unity Eye v4 (1×1 px)",
+    os_vs_chatbot: "Panel #9 · HELM OS",
+    h4_router: "Panel #10 · H4 Front-Door Routing",
+    protected_rewrite: "Panel #11 · Protected Rewrite",
+    arm_c_surgery: "Panel #12 · Arm C Snap-On Card",
+    five_organ_symphony: "Panel #13 · 5-Organ Symphony",
+    memory_passport: "Panel #14 · Memory Passport",
+    honest_limits: "Panel #15 · Honest Limits & Proofs"
+  };
+
+  function mountReturnPill(fromKey, storyId) {
+    if (fromKey !== "spec" && fromKey !== "home") return;
+    if (document.getElementById("helmStoryReturnPill")) return;
+    const safeStory = /^[a-z0-9_]{2,40}$/.test(storyId) ? storyId : "";
+    const base = fromKey === "spec" ? "/spec" : "/";
+    const href = base + (safeStory ? "#story-" + safeStory : "#sec-what");
+    const a = document.createElement("a");
+    a.id = "helmStoryReturnPill";
+    a.className = "helm-story-return-pill";
+    a.href = href;
+    a.textContent = "← Back to " + (STORY_LABELS[safeStory] || "Narrated Story");
+    a.setAttribute("aria-label", "Return to the narrated storyboard panel you came from");
+    document.body.appendChild(a);
+  }
+
+  function applyDeepLink() {
+    let qs;
+    try { qs = new URLSearchParams(window.location.search || ""); } catch (_) { return; }
+    const fromKey = String(qs.get("from") || "").toLowerCase();
+    const storyId = String(qs.get("story") || "").toLowerCase();
+    const tab = String(qs.get("tab") || "").toLowerCase();
+    const mode = String(qs.get("mode") || "").toLowerCase();
+    const eyeDepth = String(qs.get("eyeDepth") || "").toLowerCase();
+    const auto = String(qs.get("auto") || "").toLowerCase();
+
+    if (fromKey === "spec" || fromKey === "home") {
+      mountReturnPill(fromKey, storyId);
+    }
+
+    const actions = window.HELMGlassBoxActions;
+    if (!actions) return;
+
+    if (mode === "xray" || mode === "eye" || mode === "continuum" || mode === "sunset") {
+      actions.setMode(mode);
+    }
+    if (eyeDepth === "v4_dive" || eyeDepth === "sweep" || eyeDepth === "d1" || eyeDepth === "d2" || eyeDepth === "d3" || eyeDepth === "d4") {
+      actions.setEyeDepth(eyeDepth);
+    }
+
+    if (tab && VALID_TABS.has(tab)) {
+      if (typeof toggleDrawer === "function") toggleDrawer(true);
+      const tabBtn = document.querySelector('#drawerTabs .tab-btn[data-tab="' + tab + '"]') || document.querySelector('.tab-btn[data-tab="' + tab + '"]');
+      if (tabBtn) {
+        tabBtn.click();
+      } else {
+        actions.openTab(tab);
+      }
+      if (tab === "fractal" && typeof runFractalEval === "function") runFractalEval();
+      if (tab === "cube" && typeof runCubeOsc === "function") runCubeOsc("graph");
+    }
+
+    if (auto === "fwsp" && typeof actions.runFwspLab === "function") {
+      setTimeout(() => actions.runFwspLab(), 260);
+    } else if (auto === "drs" && typeof actions.runDrs === "function") {
+      setTimeout(() => actions.runDrs("verified_case8_pass"), 260);
+    } else if (auto === "stage13") {
+      setTimeout(() => {
+        const b13 = document.getElementById("btnStage13Run");
+        if (b13) b13.click();
+        if (typeof window._helmRunLiveXrayPulse === "function") window._helmRunLiveXrayPulse();
+      }, 280);
+    }
+  }
+
+  window.addEventListener("load", () => {
+    setTimeout(applyDeepLink, 220);
+  });
+})();
