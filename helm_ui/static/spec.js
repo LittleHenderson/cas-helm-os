@@ -11,7 +11,7 @@
   var saved = null;
   try { saved = localStorage.getItem("helm_guide_theme"); } catch (_) {}
   if (saved === "dark" || saved === "light") setTheme(saved);
-  else setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  else setTheme("dark");
   if (btnT) btnT.addEventListener("click", function () {
     setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
   });

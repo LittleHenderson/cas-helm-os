@@ -959,10 +959,12 @@ function drawOverlays(geom) {
 
   state.xrayBoxRect = null;
   if (state.xray && !drawerOpen) {
-    const stripW = Math.min(290, Math.max(210, W * 0.28));
+    const hudTopEl = document.querySelector(".hud-top");
+    const safeTop = hudTopEl ? Math.ceil(hudTopEl.getBoundingClientRect().bottom) + 12 : 104;
+    const stripW = Math.min(290, Math.max(196, Math.min(W - 24, W * 0.28)));
     const stripH = 228;
-    const x0 = Math.max(12, W - stripW - 16);
-    const y0 = 104;
+    const x0 = Math.max(12, Math.min(W - stripW - 12, W - stripW - 16));
+    const y0 = Math.max(104, Math.min(safeTop, Math.max(104, H - stripH - 78)));
     const barX = x0 + 10;
     const barAreaW = stripW - 20;
     const bw = barAreaW / 36;
@@ -1089,7 +1091,9 @@ function drawOverlays(geom) {
     hudCtx.setLineDash([]);
     hudCtx.fillStyle = "#fbbf24";
     hudCtx.font = "700 10px ui-monospace, Menlo, monospace";
-    hudCtx.fillText("EXACT IK LOCK · " + gearFrac.toString(), bbx + 36 * geom.scale, bby - 4);
+    const ikLabelX = W < 540 ? Math.max(12, geom.cx - 72) : Math.max(12, bbx - 56 * geom.scale);
+    const ikLabelY = W < 540 ? Math.min(H - 86, geom.roadY + 24) : (bby - 42 * geom.scale);
+    hudCtx.fillText("EXACT IK LOCK · " + gearFrac.toString(), ikLabelX, ikLabelY);
     hudCtx.restore();
   }
 
@@ -2063,7 +2067,7 @@ async function runLifecycleStateAction(action) {
 
 async function runUnityEyeScan() {
   try {
-    showToast("Capturing real t0 -> t1 WebGL2 frames for Unity Eye v3...");
+    showToast("Capturing real t0 -> t1 WebGL2 frames for Unity Eye v4...");
     const png0 = captureCompositePng();
     await new Promise(r => setTimeout(r, 250));
     const png1 = captureCompositePng();
@@ -2094,7 +2098,7 @@ async function runUnityEyeScan() {
       d4_canvas_motion: res.d4_canvas_motion,
       dinov2_gpu_head: res.dinov2_gpu_head
     }, null, 2);
-    showToast("LIVE Unity Eye v3: 11 crops scanned in " + res.elapsed_ms.toFixed(2) + " ms · " + res.verdict);
+    showToast("LIVE Unity Eye v4: 11 crops scanned in " + res.elapsed_ms.toFixed(2) + " ms · " + res.verdict);
   } catch (err) {
     showToast("Unity Eye error: " + err.message, true);
   }
@@ -2599,7 +2603,7 @@ function bindControls() {
   const btnEyeStageMoe = document.getElementById("eyeStageMoe");
   if (btnEyeStageMoe) {
     btnEyeStageMoe.addEventListener("click", () => {
-      const eid = String(state.eyeV4ActiveExpertId || "C3");
+      const eid = String((btnEyeStageMoe && btnEyeStageMoe.dataset && btnEyeStageMoe.dataset.expertId) || state.eyeV4ActiveExpertId || "C3");
       const cab = (state.telemetry && state.telemetry.neural_filing_cabinet) || {};
       const meta = cab.moe_vault_meta || {};
       const spec = (cab.moe_specialists && cab.moe_specialists[eid]) || null;
@@ -2999,7 +3003,7 @@ function bindControls() {
   document.getElementById("btnStateCollapse").addEventListener("click", () => runLifecycleStateAction("collapse"));
   document.getElementById("btnStateReopen").addEventListener("click", () => runLifecycleStateAction("reopen"));
 
-  // Tab 2: Unity Eye v3
+  // Tab 2: Unity Eye v4
   document.getElementById("btnScanEye").addEventListener("click", runUnityEyeScan);
 
   // Tab 3: DRS 7-Lock buttons
@@ -3665,6 +3669,7 @@ window.HELMGlassBoxActions = {
   function updateAutoMoeChip(expertId) {
     stageState.lastActiveExpert = expertId;
     if (typeof state === "object" && state) {
+      state.eyeV4ActiveExpertId = String(expertId || "C3");
       state.eyeV4LastMoe = expertId + " · neural://nested_moe/" + expertId;
     }
     const moePill = document.getElementById("eyeStageMoe");

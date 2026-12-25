@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" id="themecolor" content="#F5F4EF">
+<meta name="theme-color" id="themecolor" content="#0B0D11">
 <meta name="color-scheme" content="light dark">
 <title>HELM OS — Plain-English Public Spec Sheet &amp; Verified Provenance</title>
 <style>
@@ -529,14 +529,14 @@ code { color: var(--ink); }
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/app" title="Open HELM OS Cockpit">
+  <a class="brand" href="/" title="HELM OS Product Home">
     <span class="brand-mark">H</span>
     <span>HELM OS</span>
     <span class="brand-sub">Public Spec Sheet</span>
   </a>
   <span class="spacer"></span>
   <a class="btn" href="/guide">Interactive Guide</a>
-  <a class="btn primary" href="/app">Open HELM OS</a>
+  <a class="btn primary" href="/os">Open HELM OS</a>
   <button class="iconbtn" id="btnTheme" type="button" aria-label="Switch light or dark appearance" title="Switch appearance">&#9790;</button>
 </header>
 
@@ -547,9 +547,9 @@ code { color: var(--ink); }
       This page explains what HELM is, how fast it learns without erasing old memories, what already runs locally on your device at <b>$0.00/month</b> versus on temporary cloud GPUs, and exactly what HELM built itself versus what companion tools built &mdash; including honest records of failed tests alongside verified wins.
     </p>
     <div class="heroacts">
-      <a class="btn primary" href="/app">Open Live HELM OS Cockpit</a>
+      <a class="btn primary" href="/os">Open Live HELM OS Workspace</a>
       <a class="btn" href="/guide">Watch Interactive Step-by-Step Guide</a>
-      <a class="btn" href="/">Classic Studio View</a>
+      <a class="btn" href="/glass-box">Live Glass-Box Showcase</a>
     </div>
   </section>
 
@@ -1242,7 +1242,7 @@ code { color: var(--ink); }
     <span>HELM OS Public Spec Sheet &middot; Every number directly observed in verified run receipts</span>
     <a href="/app">Open HELM OS Cockpit</a>
     <a href="/guide">Interactive Guide</a>
-    <a href="/">Classic Studio View</a>
+    <a href="/">HELM OS Home</a>
   </footer>
 </main>
 
@@ -1276,7 +1276,26 @@ code { color: var(--ink); }
   </ul>
 </section>
 
-<script src="/static/spec.js?v=20261209a"></script>
+
+<section class="sec" id="sec9-bundle-a-arm-c">
+  <div class="sec-head">
+    <span class="sec-num">09</span>
+    <div>
+      <h2>2026-12-25 Verified Operating-System Integration &amp; Arm C Closure Addendum</h2>
+      <p class="sec-sub">Exact unrounded AWS BF16 receipts synced with <code>/api/canonical_receipts</code> &mdash; every win AND every honest negative preserved.</p>
+    </div>
+  </div>
+  <ul>
+    <li><strong>&#x2705; VALIDATED &mdash; Arm C Circuit-Repair Reader (6/6 Strict Gates):</strong> <code>68/80 (85.0%)</code> unseen CAS tasks, <code>20/20 (100.0%)</code> shared, <code>23/30 (76.6667%)</code> physical, <code>55/60 (91.6667%)</code> Q02-60, <code>18/30 (60.0%)</code> broken-draft repairs, <code>0</code> working drafts broken, <code>0</code> repeated failing drafts, <code>12/12</code> G-ABSENT traps, <code>16/16</code> verbatim honesty, <code>8/8</code> protected probes, <code>0/70,823</code> shield overlap, and <code>0.0</code> detach/cold-reload drift (checkpoint SHA <code>3418130bef4e</code>).</li>
+    <li><strong>&#x1F7E9; REAL &mdash; Protected Rewrite &amp; Host Permission Guard (<code>INT-PROT-01</code>):</strong> <code>40/40</code> authorized correctness (<code>0/20</code> working broken vs Naive <code>20/20</code> broken, <code>+60.0</code> pp; <code>4/4</code> unwitnessed kept open); Host Permission Guard cut unauthorized edits from <code>11</code> down to <code>0</code> (<code>27/30</code> intent, <code>6/6</code> justified); fresh <code>16/16</code> honesty.</li>
+    <li><strong>&#x1F7E9; REAL &mdash; Reversible Native Swap &amp; H4 Routing (<code>INT-SWAP-01</code>):</strong> Immutable <code>45.470</code> MB Codex H2 scored <code>42/42 (100.0%)</code> on wires in <code>207.899</code> ms (<code>346&times;</code> smaller, <code>7.7&times;</code> faster), ran <code>4/4</code> standalone after Qwen VRAM wipe to <code>8.125</code> MB, and returned <code>12/12</code> explicit <code>UNSUPPORTED</code> on prose.</li>
+    <li><strong>&#x1F7E9; REAL &mdash; Cross-Brand Encrypted Memory Passport (<code>INT-MEM-01</code>):</strong> Text-only Importance Valve cut junk writes <code>41.6667%</code> (<code>25/25</code> boilerplate skipped, <code>35/35</code> invoices kept); Direct Verified Index hit <code>20/20</code> exact-ID + <code>4/4</code> v2 corrected math across Qwen&rarr;Mistral/Gemma; keyless pure neural CTT hit <code>10/20</code> Mistral &amp; <code>14/20</code> Gemma Top-5 (reported separately from exact-ID).</li>
+    <li><strong>&#x1F7E8; GREY / NOT LICENSED (Honest Non-Claim &mdash; <code>INT-ROUTE-01</code>):</strong> General-text multi-LLM router scored <code>78/84 (92.8571%)</code> vs fixed Gemma-2-9B <code>77/84 (91.6667%)</code> (<code>+1.1905</code> pp, <code>95%</code> CI <code>[0.0000, +3.5714]</code> touches <code>0</code>). General-text routing superiority is NOT claimed.</li>
+    <li><strong>&#x1F7E5; FAILED (Honest Negative &mdash; <code>INT-PROT-01 &sect;5.1</code>):</strong> Rigid structured fact labels scored <code>16/24 (66.6667%)</code> vs ordinary paraphrase <code>20/24 (83.3333%)</code> (<code>-16.6667</code> pp, <code>0/4</code> diagnostic rescue).</li>
+  </ul>
+</section>
+
+<script src="/static/spec.js?v=20261225a"></script>
   <script src="/static/helm_ask_me.js?v=20261221b" defer></script>
 </body>
 </html>

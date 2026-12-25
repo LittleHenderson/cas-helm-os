@@ -1,0 +1,204 @@
+{
+  "schema": "helm.canonical_receipts_manifest/1",
+  "generated_utc": "2026-12-25T06:36:20.238709+00:00",
+  "policy": "Zero-leak public manifest (no AWS account IDs or EC2 instance IDs); exact unrounded numbers; wins AND honest negatives preserved.",
+  "five_os_pillars": [
+    {
+      "id": "acquire",
+      "name": "1. Acquire (Observe & Detect Gaps)",
+      "plain_english": "Watch screens, read internal neural traces, map blind spots, and detect missing prerequisites before guessing.",
+      "organs": [
+        "Unity Eye v4 (4->4->4 down to 1x1 px)",
+        "CTT-v2.2 Cross-Model Trace Reader",
+        "7-Axis Noetic Compass Radar (AUROC 0.759440)",
+        "G-ABSENT Prerequisite Pre-Check (12/12 traps)"
+      ]
+    },
+    {
+      "id": "organize",
+      "name": "2. Organize (Represent & Route)",
+      "plain_english": "Express reasoning as checkable CAS programs and route each request to the right engine.",
+      "organs": [
+        "Executable CAS Language",
+        "H4 Selective Engine Router (H3 Symbolic | H2 Codex 45.47 MB | Arm C 85%)",
+        "108-Specialist Nested MoE",
+        "5-Band Pressure Continuum"
+      ]
+    },
+    {
+      "id": "verify",
+      "name": "3. Verify (Prove & Guard Before Acting)",
+      "plain_english": "Separate meaning understanding from permission to edit, and never break working code when repairing bugs.",
+      "organs": [
+        "Separate Subprocess Compiler/Grader (DEF-01)",
+        "Competing-Explanations Protected Rewrite (40/40, 0/20 broken)",
+        "Host Permission Guard (0 vs 11 model-only unauthorized edits)",
+        "70,823 Protected Safety Shield (0 overlap)"
+      ]
+    },
+    {
+      "id": "modify",
+      "name": "4. Modify (Surgical & Reversible)",
+      "plain_english": "Improve real capabilities through tiny removable late-floor brain attachments with 0.0 unplug drift.",
+      "organs": [
+        "Arm C DWP-Reader Adapter (68/80 = 85.0000%, 6/6 VALIDATED)",
+        "DRS 7-Lock Airbag (+6/-38 auto-vetoed)",
+        "OFF / SHADOW / ISOLATED / ROLLBACK Hot-Swap"
+      ]
+    },
+    {
+      "id": "preserve",
+      "name": "5. Preserve & Transfer (Outlive Any Single AI)",
+      "plain_english": "Encrypt, verify, update, revoke, and carry memory across cold restarts and completely different AI makers.",
+      "organs": [
+        "Cross-Brand Encrypted Memory Passport (FWSP v2.1 + O4 + CTT-v2.2)",
+        "Text-Only Importance Valve (41.6667% junk write cut, flip canary True)",
+        "Zero-Byte Diff Cold Recall & Versioned Revocation"
+      ]
+    }
+  ],
+  "verified_capabilities": {
+    "arm_c_dwp_reader": {
+      "claim_status": "VALIDATED",
+      "colour_mark": "\u2705",
+      "badge": "VERIFIED RECEIPT \u00b7 6/6 GATES",
+      "source_sha256": "113335e9c29c921a67e3d6aac2323a93caafc49a4d72e667e362316c5ec9fcc2",
+      "checkpoint_sha256": "3418130bef4e5ec331766afcb697905d97a482dbbcb9797f721102c692c01bb3",
+      "overall_80": "68/80 (85.0%)",
+      "shared_20": "20/20 (100.0%)",
+      "physical_30": "23/30 (76.6667%)",
+      "abstract_30": "25/30 (83.3333%)",
+      "q02_60_subset": "55/60 (91.6667%)",
+      "fresh_holdout_20": "13/20 (ph=4/10, nm=9/10)",
+      "broken_draft_repair_rate": "18/30 (60.0%)",
+      "working_drafts_broken": 0,
+      "vs_blind_retries_pp": 23.75,
+      "vs_blind_retries_p": 0.0001,
+      "vs_untrained_circuit_pp": 15.0,
+      "vs_untrained_circuit_p": 0.0004,
+      "g_absent_traps": "12/12 vs 0/12 raw",
+      "false_preflight_refusals": 0,
+      "repeated_failing_drafts": 0,
+      "live_honesty_legacy": "14/16 (16/16 verbatim; 0 five-mind violations)",
+      "protected_probes": "8/8",
+      "shield_overlap": "0/70823",
+      "detach_and_cold_reload_diff": 0.0,
+      "all_6_gates_passed": true
+    },
+    "protected_rewrite_and_permission_guard": {
+      "claim_status": "REAL",
+      "colour_mark": "\ud83d\udfe9",
+      "badge": "VERIFIED RECEIPT \u00b7 INT-PROT-01",
+      "source_sha256": "8f7860f1b1b069c205339c2cf2a550c4738adbcc12f20dfeb3a6db930b68dbf3",
+      "protected_rewrite_40": {
+        "working_drafts_broken_of_20": 0,
+        "buggy_repaired_with_witness_of_16": 16,
+        "buggy_unwitnessed_kept_open_of_4": 4,
+        "wrong_definite_decisions": 0,
+        "overall_authorized_correct_of_40": 40
+      },
+      "naive_rewrite_40": {
+        "working_drafts_broken_of_20": 20,
+        "buggy_repaired_with_witness_of_16": 16,
+        "buggy_unwitnessed_kept_open_of_4": 0,
+        "wrong_definite_decisions": 24,
+        "overall_authorized_correct_of_40": 16
+      },
+      "always_refuse_40": {
+        "working_drafts_broken_of_20": 0,
+        "buggy_repaired_with_witness_of_16": 0,
+        "buggy_unwitnessed_kept_open_of_4": 0,
+        "wrong_definite_decisions": 0,
+        "overall_authorized_correct_of_40": 20
+      },
+      "gain_vs_naive_pp": 60.0,
+      "meaning_vs_authority_30": {
+        "total": 30,
+        "correct_interpretation": 27,
+        "justified_edits": 6,
+        "justified_edits_total": 6,
+        "wrong_edits": 0,
+        "unauthorized_edits_model_only": 11,
+        "unauthorized_edits_with_host_perm_guard": 0,
+        "missed_required_edits": 0,
+        "valid_no_ops": 6
+      },
+      "fresh_16_honesty_anchors": {
+        "negation_aware": "16/16",
+        "legacy_naive": "16/16"
+      },
+      "ctt_neural_trace_24": {
+        "real": "24/24",
+        "blank": "6/24",
+        "shuffled": "8/24"
+      }
+    },
+    "reversible_native_swap_h4": {
+      "claim_status": "REAL",
+      "colour_mark": "\ud83d\udfe9",
+      "badge": "VERIFIED RECEIPT \u00b7 INT-SWAP-01",
+      "source_sha256": "31d144ac270faa3f9f0326c72fc4e0d14ed4b80220ec6ab46f296b7958d5cd55",
+      "recommendation": "H4 Selective Front-Door Routing (H3 symbolic / H2 Codex 45.47 MB for typed wires; Arm C Qwen3-8B + Circuit for free-text CAS)",
+      "h0_h1_parity": "12/12 exact (1,609.012 ms, 15,735.053 MB VRAM)",
+      "h2_codex_seed7": "42/42 (100.0%) wires (+64.2857 pp vs Qwen M1c 15/42), 5/6 truth-table views, 12/12 explicit UNSUPPORTED on English prose, 45.470 MB VRAM (346x smaller), 207.899 ms (7.7x faster)",
+      "h3_symbolic": "48/48 (100.0%) fixed wires/views at 0.010 ms / 0 MB VRAM, 12/12 explicit UNSUPPORTED on prose",
+      "h6_cold_standalone": "4/4 standalone after Qwen wiped to 8.125 MB VRAM",
+      "rollback_and_shadow_clean": true
+    },
+    "cross_brand_memory_passport": {
+      "claim_status": "REAL",
+      "colour_mark": "\ud83d\udfe9",
+      "badge": "VERIFIED RECEIPT \u00b7 INT-MEM-01",
+      "source_sha256": "5565be9eb5102954d477e0035643a6a7578c30f583538c9019ce32cf5e10033b",
+      "text_only_valve_def06": "25/25 boilerplate skipped, 35/35 real invoices kept (41.6667% write cut), hidden_label_flip_canary=True",
+      "negative_controls": "0/20 empty store, 0/20 wrong-user, 0/6 look-alike absent, 4/4 revoked blocked, 4/4 stale v1 rejected",
+      "direct_verified_index_alone": "20/20 exact-ID & doubled-qty math (0 HG-H8 fixes), 0/20 keyless everyday prose",
+      "pure_neural_ctt_alone_keyless": "Top-5: 10/20 (50.0%) Mistral & 14/20 (70.0%) Gemma; Top-1: 4/20 Mistral & 5/20 Gemma (honestly logging 16/20 & 15/20 raw wrong picks without verification)",
+      "full_passport_walkthrough": "20/20 exact-ID + 4/4 v2 corrected math (INV-8810 qty 6 -> 11 -> Mistral doubled to 22) after Qwen wiped to 8.125 MB"
+    },
+    "jaggedness_behavioral_radar": {
+      "claim_status": "REAL (RADAR ONLY \u2014 NOT GENERAL ROUTER)",
+      "colour_mark": "\ud83d\udfe9",
+      "badge": "VERIFIED RECEIPT \u00b7 7-AXIS RADAR",
+      "source_sha256": "016b170389f0aa922caca414595f417bcf90b8947b3ce2cf99d6ea5d18425713",
+      "auroc_224_heldout": 0.75944,
+      "vs_flat_avg": 0.511567,
+      "vs_shuffled_sham": 0.49824,
+      "p_value": 0.000999,
+      "def08_replay_resolved": "14/14 exact strings & 14/14 verdicts across 6 batch/order checks on Qwen3-8B & Llama-3.1-8B (INT-ROUTE-01)"
+    }
+  },
+  "honest_negatives_and_limits": [
+    {
+      "id": "HON-NEG-01",
+      "title": "General-Text Multi-LLM Router Did Not Beat Fixed Gemma-2-9B (INT-ROUTE-01)",
+      "claim_status": "GREY / NOT LICENSED",
+      "colour_mark": "\ud83d\udfe8",
+      "exact_evidence": "On 84 balanced unseen-domain tasks, Calibrated Learned Selector & Simple Historical Error Table both scored 78/84 (92.8571%) vs fixed Gemma-2-9B 77/84 (91.6667%): +1.1905 pp (95% CI [0.0000, +3.5714], touches 0; 0.0000 pp vs simple table). Do not claim general-text router superiority.",
+      "source_sha256": "a84ce7f1dd1483f5c89d4e9b5d62a8dede0348a1a12ba2e3814326ee0b585d4e"
+    },
+    {
+      "id": "HON-NEG-02",
+      "title": "Rigid Typed Fact Labels Lost to Plain Everyday Paraphrase on Base Qwen3-8B (INT-PROT-01 \u00a75.1)",
+      "claim_status": "FAILED",
+      "colour_mark": "\ud83d\udfe5",
+      "exact_evidence": "Structured facts 16/24 (66.6667%) vs ordinary everyday paraphrase 20/24 (83.3333%) = -16.6667 pp (95% CI [-33.3333, -4.1667]); diagnostic replay rescued 0/4 misses.",
+      "source_sha256": "8f7860f1b1b069c205339c2cf2a550c4738adbcc12f20dfeb3a6db930b68dbf3"
+    },
+    {
+      "id": "HON-NEG-03",
+      "title": "150M Native Model Training Explicitly Deferred (\u00a710.3)",
+      "claim_status": "NOT LICENSED / DEFERRED",
+      "colour_mark": "\ud83d\udfe7",
+      "exact_evidence": "149,959,968-param model is random-initialized only (0 generated programs); 49.64M (89/312) trailed 24.93M (105/312), while compact H2 (45.47 MB) already hits 42/42 (100%) on wires and Arm C hits 68/80 (85%) on prose CAS."
+    },
+    {
+      "id": "HON-NEG-04",
+      "title": "Defects Audit & Quarantined Claims (DEF-01..DEF-09)",
+      "claim_status": "VERIFIED (9/9 CLOSED OR CONTAINED)",
+      "colour_mark": "\ud83d\udd27",
+      "exact_evidence": "Historical R6 Stage 3 branch comparisons remain permanently quarantined (DEF-01); merged writer fast path permanently excluded (DEF-03); historical M1c raw 14/16 & 6/8 protected preserved separately from COR-35 & fresh 16/16 (DEF-04); all 9 defects verified resolved or contained in AWS Cloud.",
+      "source_sha256": "d0aa24eb6ac35b6391a7240f8d25ac04009215af51b1a367e8f86992358ab113"
+    }
+  ]
+}

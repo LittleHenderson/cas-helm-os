@@ -1124,16 +1124,30 @@
     renderWarRoom();
     renderPhdConsole();
 
-    // Respect deep-link routes (/glass-box/war-room, /glass-box/proofs, /glass-box/atlas, or ?open=...)
-    const path = (window.location.pathname || "").toLowerCase();
+    // Respect deep-link routes (/glass-box/war-room, /glass-box/proofs, /glass-box/atlas, or ?open=...) reliably
+    const path = (window.location.pathname || "").toLowerCase().replace(/\/+$/, "");
     const params = new URLSearchParams(window.location.search || "");
     const openParam = (params.get("open") || "").toLowerCase();
+    function forceOpenDeepLink(tabKey, postRender) {
+      const fire = () => {
+        try {
+          if (window.HELMGlassBox && typeof window.HELMGlassBox.openTab === "function") {
+            window.HELMGlassBox.openTab(tabKey);
+          }
+        } catch (_) {}
+        openStage17Tab(tabKey);
+        if (typeof postRender === "function") postRender();
+      };
+      fire();
+      setTimeout(fire, 180);
+      setTimeout(fire, 420);
+    }
     if (path.endsWith("/war-room") || openParam === "warroom") {
-      setTimeout(() => { openStage17Tab("warroom"); renderWarRoom(); }, 250);
+      forceOpenDeepLink("warroom", renderWarRoom);
     } else if (path.endsWith("/proofs") || openParam === "proofs") {
-      setTimeout(() => { openStage17Tab("proofs"); renderPhdConsole(); }, 250);
+      forceOpenDeepLink("proofs", renderPhdConsole);
     } else if (path.endsWith("/atlas") || openParam === "atlas3d") {
-      setTimeout(() => { openStage17Tab("atlas3d"); }, 250);
+      forceOpenDeepLink("atlas3d");
     }
   }
 

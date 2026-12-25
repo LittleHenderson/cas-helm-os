@@ -445,3 +445,22 @@ body.drawer-open #helmAskMeWrap { right: min(444px, calc(100vw - 16px)); }
   .ask-lbl small { display: none; }
   #helmAskMePanel { width: calc(100vw - 20px); max-height: 76dvh; }
 }
+
+
+/* PHASE 2 GLOBAL BUTTON-CLEARANCE RULES (2026-12-25) */
+#helmAskMeWrap {
+  right: 14px;
+  bottom: 14px;
+}
+#helmAskMeToggle {
+  padding: 6px 13px 6px 7px;
+  font-size: 12px;
+}
+body:not(.drawer-open) #helmAskMePanel {
+  max-height: min(520px, calc(100dvh - 110px));
+}
+@media (max-width: 650px) {
+  #helmAskMeWrap { right: 8px; bottom: 8px; }
+  #helmAskMeToggle .ask-lbl { display: none; }
+  #helmAskMeToggle { padding: 6px; }
+}

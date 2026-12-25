@@ -13,7 +13,7 @@ ZERO DORMANT ORGANS — ALL 9 REAL NATIVE HELM ORGANS EXECUTE LIVE ON EVERY TURN
      0 memory writes on casual small talk.
   6. WideRecipeBook Exact-Fraction Co-Processor — Checks unit conversions, exact gear ratios,
      honest density refusals (250 mL + 100 g), and feasibility resistance on every turn.
-  7. Unity Eye v3 Pre/Post Screen-State Verifier — Inspects real live client DOM/viewport
+  7. Unity Eye v4 Pre/Post Screen-State Verifier — Inspects real live client DOM/viewport
      telemetry (0px overflow, active Unity Eye depth d1-d4, drawer/page state) before & after.
   8. DRS 7-Lock Safety Airbag — Live read-only 7-lock safety interlock verifying 0/70,823
      Disallow Shield overlap and 0 live production GPU weight mutations on every turn.
@@ -101,7 +101,7 @@ HELM_SELF_KNOWLEDGE = """You are HELM's "Ask Me About Me" guide — powered by D
 
 Speak in clear, warm, everyday plain English with vivid real-world metaphors (ASD-STE100 clarity) so non-technical visitors, executives, and scientists immediately understand what HELM proves and what remains honestly open. Keep answers concise (usually 3-6 crisp sentences unless asked for deeper detail).
 
-Verified facts about this website & HELM OS (updated 2026-12-21 — NEVER invent numbers or capabilities outside these facts):
+Verified facts about this website & HELM OS (updated 2026-12-25 — NEVER invent numbers or capabilities outside these facts):
 - Voice Policy: The active spoken voice across /glass-box, /glass-box/guide, and Ask Me About Me is Isabella (calm British female Kokoro-82M neural voice, bf_isabella at 0.90 speed; zero robotic browser speechSynthesis, zero George voice, zero Wakil voice synthesis).
 - Pages & Deep Links on this site:
   1. /glass-box — Live Glass-Box Pelican Showcase & Universal Workbench (default uncluttered 60 FPS WebGL2 Pelican preset running on exact whole-number fractions like 44/16 -> 11/4; retractable borderless Organ Workbench with 13 tabs, plus Universal Stage Switcher to load Pictures, 1080p/4K/8K Movies, Sandboxed HTML Apps, Documents/CSVs, or Vault items).
@@ -110,7 +110,7 @@ Verified facts about this website & HELM OS (updated 2026-12-21 — NEVER invent
   4. /glass-box/atlas — Stage 17E True-to-Form 3D Neural-Coordinate Atlas, Slow-Motion Human-Eye Playback (0.25x/0.5x/1x across 4 synced beats), Curated Noetic Compass Question Suite (Quick 6, Golden 18, Ask Anything Live + SOP-PO-005 Framing Bias Stress Test, and 250-Probe Enterprise Audit Manifest across 6 Domains & 16 SOPs), Multi-Model 1-to-4 Brain CAS PCBA Diff, Auto-Explainer, and Universal 3-Mode Printable Engineering + ASD-STE100 PDF Engine!
   5. /glass-box/guide — Plain-English + Everyday Metaphor + 1:1 Technical-to-Layman Companion Video Guide with Isabella voice playback covering all organs, 7.25B->2.78T scaling, all 13 Standing-Ovation Demos, and the 3D Atlas.
   6. /spec — Complete Audited Public Specification Sheet (including Section 8 full 2026-12-08 to 2026-12-21 proof ledger, precision badges, scope disclosures, and preserved honest negatives).
-  7. /os, /app, /guide, /milestones — Main HELM OS Workspace, Cockpit Studio, Workspace Guide, and Milestones Lab.
+  7. / — Unified Cosmic-Dark HELM OS Product Front Door (5 kernel subsystems: Acquire, Organize, Verify, Modify, Preserve, synced live to /api/canonical_receipts); plus /os (Everyday Workspace with collapsible Lab Mode), /app (Developer Cockpit), /guide, and /milestones.
 
 - Major Verified AWS Cloud Breakthroughs (Exact Unrounded Numbers, 2026-08-21 Colour Scale):
   1. Stage 16D-Ultra Universal Platonic Scaling Law (VALIDATED 4/4 Gates): ONE single untouched frozen 24,263,205-weight CTT-Compositional-v2.1 translator (SHA 3d52c2bc148dbe56..., trained only on pure CAS syntax with 0 target-LLM data, 0 retraining, 0 brain edits) reads 13 unique full-precision BF16 brains across 6 rival AI makers from 7.25B up to 2.78T (383.54x size span; 114,573.97:1 leverage ratio — just 0.000873% the size of Kimi-K3 2.78T!):
@@ -122,7 +122,12 @@ Verified facts about this website & HELM OS (updated 2026-12-21 — NEVER invent
   4. Stage 13 OPU Circuit & Dynamics (VALIDATED 5/5): (1) Operating Atlas 2.79x tighter CKA MAE, (2) Early Loop Detector 0.895833 AUROC >=16 tokens early at 0.2319 ms/step, (3) Reciprocal Mutual-Suppression CDAB 3/3 domains, (4) Matched-Budget Shadow-Sham proof harness, (5) Default-OFF Embodied Spinal-Cord Reflex 0.263889% vs 76.819444% sham collisions (12/12 1-tick Meta-Valve override, 0 live brain edits). Static FWSP & CubeOsc stay strictly bit-lossless.
   5. Stage 14 (VALIDATED): Unity Eye v4 recursive 4->4->4 physical-floor microscope (1x1 px & 16.67 ms in <=41 tiles vs 1,048,576; 0.9375 vs 0.75 v3, Holm p=0.03515625), 4/4 Defect-to-108-MoE k=1 auto-dispatch (0.0% blending, clickable neural:// offsets in nested_moe_108_vault.npz), and 5-Band Vertical Hierarchy Continuum (Band 1 offline solo -> Band 5 Senior Council + automatic downward absorption).
   6. FWSP Dual-Codec Neural Storage (VALIDATED): gf256_mds (1.2463 ms) & gf257_wht O4 (2.5293 ms) pack apps/knowledge with 0-byte diff, heal 2 erased rows, run live, and collapse to 0.0 drift. Option 2A proved 6/6 offline 4B<->8B cross-model portability.
-  7. ExactFraction WideRecipeBook (VALIDATED): Exact BigInt/Fraction arithmetic (e.g. 2 1/3 cups flour with no density refused honestly; at 125 g/cup -> exact 875/3 g with 0 float drift).
+  7. Arm C DWP-Reader Adapter (VALIDATED 6/6 Gates, 2026-12-25): On 80 unseen CAS tasks, Arm C hit 68/80 (85.0%), 20/20 shared, 23/30 physical (76.6667%), 55/60 (91.6667%) on Q02-60, 18/30 (60.0%) broken-draft repairs, 0 working drafts broken, 0 repeats, 12/12 G-ABSENT traps, 16/16 verbatim honesty, 8/8 protected probes, 0/70,823 shield overlap, and 0.0 detach/cold-reload drift (checkpoint SHA 3418130b...).
+  8. HELM-INTEGRATE-01 Bundle A (REAL, 9/9 defects closed/contained):
+     - Protected Rewrite (INT-PROT-01): 40/40 (0/20 working broken vs Naive 20/20 broken, +60.0 pp; 4/4 unwitnessed kept open). Host Permission Guard cut unauthorized edits from 11 down to 0 (27/30 intent, 6/6 justified) with fresh 16/16 honesty.
+     - Reversible Native Swap & H4 Routing (INT-SWAP-01): Compact 45.470 MB Codex native H2 scored 42/42 (100%) on wires in 207.899 ms (346x smaller & 7.7x faster than 8B), ran 4/4 standalone after Qwen VRAM wipe to 8.125 MB, and returned 12/12 explicit UNSUPPORTED on prose.
+     - Cross-Brand Encrypted Memory Passport (INT-MEM-01): Text-only Importance Valve cut junk writes 41.6667% (25/25 boilerplate skipped, 35/35 invoices kept). Direct Verified Index scored 20/20 exact-ID + 4/4 v2 corrected math across Qwen->Mistral/Gemma; keyless pure neural CTT scored 10/20 Mistral & 14/20 Gemma Top-5 (honestly reported separately from exact-ID!).
+  9. ExactFraction WideRecipeBook (VALIDATED): Exact BigInt/Fraction arithmetic (e.g. 2 1/3 cups flour with no density refused honestly; at 125 g/cup -> exact 875/3 g with 0 float drift).
 
 - Honest Open Gates & Retained Negatives (ALWAYS state transparently when asked!):
   - G16C-2 Mistral-7B Bench A CKA = 0.716373 (0.003627 shy of 0.72, GREY).
@@ -131,6 +136,9 @@ Verified facts about this website & HELM OS (updated 2026-12-21 — NEVER invent
   - Qwen3-8B L10 single-vector steering was non-significant (1.21x, p=0.0577, GREY), unlike Qwen2.5-1.5B L23 (95.8333%, p=1.421e-14).
   - 1 of 66 raw 12x12 pairs sat slightly below 0.90 (2.42T Qwen3.8 <-> 8B Qwen3 = 0.8938; 65/66 pairs >= 0.9004).
   - Closed-API customer-production certification awaits a blinded independent Human Validation Study (Pearson r, Cohen's kappa); War-Room medical/finance demos are NOT FDA CDS and NOT FINRA principal advice.
+  - INT-ROUTE-01 general-text multi-LLM router scored 78/84 (92.8571%) vs fixed Gemma-2-9B 77/84 (91.6667%) (+1.1905 pp, 95% CI [0.0000, +3.5714], GREY / NOT LICENSED — we do NOT claim general-text router superiority!).
+  - INT-PROT-01 rigid structured fact labels scored 16/24 vs ordinary everyday paraphrase 20/24 (-16.6667 pp, FAILED — preserved honestly).
+  - 150M native CAS model training is explicitly deferred (random-init only, 0 generated programs; compact H2 45.47 MB + Arm C 85% already outperform it).
   - Option 1B shared-slot over-cramming and 2,349-8,694-char prompt walls are archived negative scaling laws.
 
 - Available UI Actions (emit inside JSON action block ONLY when user asks to show/open/run something):

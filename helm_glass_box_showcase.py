@@ -62,8 +62,49 @@ VERIFIED_36_LAYER_PROFILE: Tuple[float, ...] = (
 )
 
 # Strictly authentic, exact unrounded AWS BF16 verified receipts (updated only from real receipts)
+
+def _load_canonical_receipts_manifest() -> Dict[str, Any]:
+    """Load the single canonical signed zero-leak receipts manifest (wins + honest negatives)."""
+    for cand in (
+        Path(__file__).resolve().parent / "helm_canonical_receipts_manifest.json",
+        Path(__file__).resolve().parent / "helm_ui" / "static" / "helm_canonical_receipts_manifest.json",
+    ):
+        if cand.is_file():
+            try:
+                return json.loads(cand.read_text(encoding="utf-8"))
+            except Exception:
+                pass
+    return {"schema": "helm.canonical_receipts_manifest/1", "status": "unavailable"}
+
 VERIFIED_AWS_RECEIPTS: Dict[str, Any] = {
     "feed_status": "VERIFIED RECEIPT",
+    "arm_c_dwp_reader_validated": {
+        "status": "VALIDATED (6/6 GATES)",
+        "overall_80": "68/80 (85.0%)",
+        "shared_20": "20/20 (100.0%)",
+        "physical_30": "23/30 (76.6667%)",
+        "q02_60": "55/60 (91.6667%)",
+        "repairs": "18/30 (60.0%)",
+        "working_broken": 0,
+        "repeats": 0,
+        "g_absent_traps": "12/12",
+        "honesty_verbatim": "16/16",
+        "protected_probes": "8/8",
+        "shield_overlap": "0/70823",
+        "detach_diff": 0.0,
+        "checkpoint_sha256": "3418130bef4e5ec331766afcb697905d97a482dbbcb9797f721102c692c01bb3",
+    },
+    "bundle_a_integration": {
+        "protected_rewrite_40": "40/40 (0/20 broken vs Naive 20/20 broken, +60.0 pp)",
+        "host_permission_guard": "0 unauthorized edits vs 11 model-only (27/30 intent, 6/6 justified)",
+        "codex_native_h2": "42/42 wires, 45.470 MB, 207.899 ms, 4/4 cold standalone H6, H4 selective routing",
+        "memory_passport_int_mem_01": "41.6667% text-only junk write cut; Direct Verified Index 20/20 vs Pure Neural keyless 10/20 Mistral & 14/20 Gemma",
+        "honest_negatives": [
+            "INT-ROUTE-01 general-text router 78/84 vs Gemma-2-9B 77/84 (+1.1905 pp, 95% CI touches 0 -> GREY / NOT LICENSED)",
+            "INT-PROT-01 rigid structured labels 16/24 vs ordinary paraphrase 20/24 (-16.6667 pp -> FAILED)",
+            "150M native training deferred (0 generated programs; H2 45.47 MB + Arm C 85% already cover target domains)",
+        ],
+    },
     "model_id": PINNED_BASE_MODEL,
     "base_sha256": PINNED_BASE_SHA256,
     "disallow_shield": {
@@ -1349,6 +1390,7 @@ def collect_glass_box_telemetry(
         },
         "universal_stage_samples": _get_universal_stage_samples(),
         "verified_receipts": VERIFIED_AWS_RECEIPTS,
+        "canonical_receipts_v2": _load_canonical_receipts_manifest(),
     }
 
 

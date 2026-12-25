@@ -1523,3 +1523,57 @@ body.hud-tray-open .hud-cap-cta {
   /* Samsung Fold unfolded crease-safe right workbench pane */
   #organDrawer { width: min(44vw, 420px); max-width: 46vw; }
 }
+
+
+/* PHASE 2 COHESIVE MOBILE + KV-GRID + TOAST DOCK FIXES (2026-12-25) */
+.kv-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: rgba(7, 12, 24, 0.72);
+  min-width: 0;
+}
+.kv-k, .kv-v {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.toast {
+  top: auto !important;
+  bottom: 72px !important;
+  z-index: 45;
+}
+.continuum-absorb-banner,
+.prove-banner {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+@media (max-width: 860px) {
+  .hud-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .mode-bar {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    max-width: calc(100vw - 16px) !important;
+    border-radius: 16px !important;
+    padding: 6px 8px !important;
+  }
+  .mode-bar::-webkit-scrollbar { display: none; }
+  .mode-bar .gb-btn,
+  .mode-bar .gb-link-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 6px 10px;
+    min-height: 32px;
+    font-size: 11.5px;
+  }
+}

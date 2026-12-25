@@ -8275,6 +8275,16 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         payload = _json.loads(data_path.read_text(encoding="utf-8"))
         return JSONResponse(payload, headers={"Cache-Control": "no-store"})
 
+    @app.get("/api/canonical_receipts")
+    def api_canonical_receipts():
+        """Serve the single signed zero-leak canonical receipts manifest (wins + honest negatives)."""
+        mp = STATIC / "helm_canonical_receipts_manifest.json"
+        if not mp.is_file():
+            mp = REPO_ROOT / "helm_canonical_receipts_manifest.json"
+        if not mp.is_file():
+            raise HTTPException(status_code=404, detail="Canonical receipts manifest not found")
+        return FileResponse(mp, media_type="application/json", headers={"Cache-Control": "no-store"})
+
     @app.get("/api/glass_box/telemetry")
     async def api_glass_box_telemetry(request: Request):
         import asyncio
@@ -8647,7 +8657,8 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
 
     @app.get("/")
     def index():
-        return FileResponse(STATIC / "index.html")
+        hp = STATIC / "helm_home.html"
+        return FileResponse(hp if hp.is_file() else (STATIC / "index.html"), headers={"Cache-Control": "no-store"})
 
     app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
     return app
