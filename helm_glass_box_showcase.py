@@ -14,6 +14,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import logging
 import math
 import re
 import struct
@@ -72,8 +73,8 @@ def _load_canonical_receipts_manifest() -> Dict[str, Any]:
         if cand.is_file():
             try:
                 return json.loads(cand.read_text(encoding="utf-8"))
-            except Exception:
-                pass
+            except (OSError, ValueError) as exc:
+                logging.getLogger(__name__).debug("Canonical receipts manifest unreadable at %s: %s", cand, exc)
     return {"schema": "helm.canonical_receipts_manifest/1", "status": "unavailable"}
 
 VERIFIED_AWS_RECEIPTS: Dict[str, Any] = {
