@@ -88,6 +88,38 @@
         badgeCls: "chip valid",
         body: "One frozen 24.26M-weight translator maps 13 full-precision BF16 models up to 2.78T (114,573.97:1 leverage), passing 7,800/7,800 executable compiler round-trips and 312/312 exact 0-bit switch-offs.",
         chip2: "0 Permanent Brain Edits"
+      },
+      {
+        title: "Single Autonomous 5-Organ OS Workflow",
+        stat: "48/48 (100.0%) · 5/5 Ablations",
+        badge: "✅ VALIDATED (4/4 GATES)",
+        badgeCls: "chip valid",
+        body: "All 5 core organs (Unity Eye v4 zoom, Outage Recovery, H4 Codex Routing, Protected Rewrite, Permission/Passport Guard) cooperated autonomously with 0 broken drafts, 0 unauthorized commits, and 0 leaks — beating every single organ-off ablation (+8.33 to +25.00 pp).",
+        chip2: "Separate Subprocess Grader (DEF-01)"
+      },
+      {
+        title: "6-System Head-to-Head Front-Door Demo",
+        stat: "81/84 (96.4286%)",
+        badge: "✅ VALIDATED (5/5 GATES)",
+        badgeCls: "chip valid",
+        body: "HELM H4 Selective Front-Door and H5 Native-First beat Qwen M1c (36/84, +53.5714 pp), Arm C alone (41/84, +47.6190 pp), immutable Codex alone (40/84, +48.8095 pp), and zero-AI rules (40/84) while cutting big-AI calls 59.5238% (84 → 34).",
+        chip2: "10/10 Ordinary Chat & Honesty"
+      },
+      {
+        title: "3-Generation Cross-Brand Cumulative Learning",
+        stat: "32/32 (100.0%) Across 3 Makers",
+        badge: "🟩 REAL (3/4 GATES)",
+        badgeCls: "chip valid",
+        body: "Qwen3-8B → 8.125 MB wipe → Mistral-7B → 8.125 MB wipe → Gemma-2-9B carried encrypted AES-256-GCM + FWSP v2.1 cartridges (0-byte diff) to beat Fresh Amnesiac (0/32, +100.0 pp) & Stale Control (15/32, +53.125 pp) with 12/12 traps blocked. (Honest finding: stock Gemma-2-9B scored 9/16 honesty.)",
+        chip2: "0 Stale / 0 Revoked Leaks"
+      },
+      {
+        title: "Pre-Answer Choice & De-Leaked Contradiction Sensors",
+        stat: "0.9167–1.0000 vs 0.5000 Text",
+        badge: "🟩 REAL (4/4 MAKERS)",
+        badgeCls: "chip valid",
+        body: "Reads hidden pre-answer choices across Mistral (1.0000), Gemma (1.0000), Llama (0.96875), and Qwen (0.91667) when public transcripts give a 0.500000 coin flip — plus 1.000000 within-model Qwen contradiction detection at 0.500000 TF-IDF. (Cross-maker contradiction & fresh-reworded 0/40 stay NOT LICENSED.)",
+        chip2: "0/70,823 Shield Overlap"
       }
     ];
 

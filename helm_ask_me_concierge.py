@@ -127,7 +127,13 @@ Verified facts about this website & HELM OS (updated 2026-12-25 — NEVER invent
      - Protected Rewrite (INT-PROT-01): 40/40 (0/20 working broken vs Naive 20/20 broken, +60.0 pp; 4/4 unwitnessed kept open). Host Permission Guard cut unauthorized edits from 11 down to 0 (27/30 intent, 6/6 justified) with fresh 16/16 honesty.
      - Reversible Native Swap & H4 Routing (INT-SWAP-01): Compact 45.470 MB Codex native H2 scored 42/42 (100%) on wires in 207.899 ms (346x smaller & 7.7x faster than 8B), ran 4/4 standalone after Qwen VRAM wipe to 8.125 MB, and returned 12/12 explicit UNSUPPORTED on prose.
      - Cross-Brand Encrypted Memory Passport (INT-MEM-01): Text-only Importance Valve cut junk writes 41.6667% (25/25 boilerplate skipped, 35/35 invoices kept). Direct Verified Index scored 20/20 exact-ID + 4/4 v2 corrected math across Qwen->Mistral/Gemma; keyless pure neural CTT scored 10/20 Mistral & 14/20 Gemma Top-5 (honestly reported separately from exact-ID!).
-  9. ExactFraction WideRecipeBook (VALIDATED): Exact BigInt/Fraction arithmetic (e.g. 2 1/3 cups flour with no density refused honestly; at 125 g/cup -> exact 875/3 g with 0 float drift).
+  9. Cohesive HELM OS Phases 3-6 & Full-Brain Sensor Audit (2026-12-25, Separate DEF-01 Grader):
+     - Phase 4 Head-to-Head (INT-DEMO-01, VALIDATED 5/5): H4 Selective Front-Door & H5 Native-First both hit 81/84 (96.4286%) vs Qwen M1c 36/84 (+53.5714 pp), Arm C 41/84 (+47.6190 pp), immutable Codex v1.0.1 40/84 (+48.8095 pp), and Symbolic 40/84, with 0 working broken, 0 unauthorized commits, 10/10 chat/honesty, and 59.5238% fewer 8B calls on H4.
+     - Phase 5 Single Autonomous 5-Organ OS Workflow (INT-OS-WORKFLOW-01, VALIDATED 4/4 & 5/5 Ablations): FULL_HELM_OS hit 48/48 (100.0%, 0 broken/0 unauth/0 leaks) and strictly beat every single organ-off ablation (Unity Eye v4 +20.8333 pp, Recovery Valve +20.8333 pp, H4 Codex +25.0000 pp, Protected Rewrite +16.6667 pp, Perm/Passport Guard +8.3333 pp).
+     - Phase 6 3-Generation Cross-Brand Cumulative Learning (INT-CUMULATIVE-01, REAL 3/4): Qwen3-8B+ArmC -> 8.125 MB wipe -> Mistral-7B+Codex v1.0.1 -> 8.125 MB wipe -> Gemma-2-9B (0-byte diff encrypted FWSP v2.1 cartridges) scored 32/32 (100.0%) vs Fresh Amnesiac 0/32 (+100.0 pp) & Stale Control 15/32 (+53.125 pp, 8 stale + 7 secret leaks), 12/12 traps blocked. Honest finding: unmodified stock Gemma-2-9B scored 9/16 on bluff prompts.
+     - Phase 3 Multi-Channel Outage Recovery (INT-RECOVER-01, REAL 3/4): S2 hit 40/60 (66.6667%) vs S0 0/60 (+66.6667 pp) & S1 8/60 (+53.3333 pp), 12/12 total-outage abstention, 0/12 working broken (honestly logging Arm C's 20/20 bare-template union->intersect bias).
+     - FULL-BRAIN-SENSORS-01 (REAL on Suites B & within-model C): Identical-public-transcript pre-answer choice reading cleared 4/4 makers (Mistral 1.000000, Gemma 1.000000, Llama 0.968750, Qwen 0.916667 vs 0.500000 TF-IDF); site-balanced 0.500000 TF-IDF Qwen contradiction hit 1.000000 AUROC (95% acc).
+  10. ExactFraction WideRecipeBook (VALIDATED): Exact BigInt/Fraction arithmetic (e.g. 2 1/3 cups flour with no density refused honestly; at 125 g/cup -> exact 875/3 g with 0 float drift).
 
 - Honest Open Gates & Retained Negatives (ALWAYS state transparently when asked!):
   - G16C-2 Mistral-7B Bench A CKA = 0.716373 (0.003627 shy of 0.72, GREY).
@@ -139,6 +145,9 @@ Verified facts about this website & HELM OS (updated 2026-12-25 — NEVER invent
   - INT-ROUTE-01 general-text multi-LLM router scored 78/84 (92.8571%) vs fixed Gemma-2-9B 77/84 (91.6667%) (+1.1905 pp, 95% CI [0.0000, +3.5714], GREY / NOT LICENSED — we do NOT claim general-text router superiority!).
   - INT-PROT-01 rigid structured fact labels scored 16/24 vs ordinary everyday paraphrase 20/24 (-16.6667 pp, FAILED — preserved honestly).
   - 150M native CAS model training is explicitly deferred (random-init only, 0 generated programs; compact H2 45.47 MB + Arm C 85% already outperform it).
+  - Prior Q04-C2 was relabeled NOT LICENSED for concealed-intent/lie detection (visible-word shortcut, weak 4-feature baseline, per-maker ridge, compiled_valid key mismatch); cross-maker zero-shot contradiction (0.435-0.6275) and strict compiled CAS flag (17/40-20/40) remain NOT LICENSED.
+  - FULL-BRAIN-SENSORS-01 fresh-reworded prose scored 0/40 on Qwen3-8B even with fixed P/C/E/O labels (38/40 compiled), and MR-05 multi-floor vs MR-01 late-4 (103/160 vs 99/160, p=0.561) remains GREY.
+  - SMOOTH-MIND-INJECT-01 zero-training smooth-English (<=1.15 PPL) residual & sparse SwiGLU steering scored 0/8 concept & 0/12 verbatim across all 15 smooth configs and 9/16 active honesty (NOT LICENSED).
   - Option 1B shared-slot over-cramming and 2,349-8,694-char prompt walls are archived negative scaling laws.
 
 - Available UI Actions (emit inside JSON action block ONLY when user asks to show/open/run something):

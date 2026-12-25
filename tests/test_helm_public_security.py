@@ -36,10 +36,15 @@ def test_health_and_headers():
     assert r.headers.get("access-control-allow-origin") is None
 
 
-def test_root_redirects_to_app():
+def test_root_serves_unified_helm_home():
     r = client.get("/", follow_redirects=False)
-    assert r.status_code == 302
-    assert r.headers.get("location") == "/app"
+    assert r.status_code == 200
+    assert "helm_home.js" in r.text
+    assert "Content-Security-Policy" in r.headers
+    assert r.headers.get("x-content-type-options") == "nosniff"
+    r_man = client.get("/api/canonical_receipts")
+    assert r_man.status_code == 200
+    assert r_man.json().get("schema") == "helm.canonical_receipts_manifest/1"
 
 
 def test_dangerous_routes_blocked_403():

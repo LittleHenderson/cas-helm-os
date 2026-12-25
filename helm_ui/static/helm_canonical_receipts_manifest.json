@@ -1,6 +1,6 @@
 {
   "schema": "helm.canonical_receipts_manifest/1",
-  "generated_utc": "2026-12-25T06:36:20.238709+00:00",
+  "generated_utc": "2026-12-25T10:18:29.072728+00:00",
   "policy": "Zero-leak public manifest (no AWS account IDs or EC2 instance IDs); exact unrounded numbers; wins AND honest negatives preserved.",
   "five_os_pillars": [
     {
@@ -166,6 +166,89 @@
       "vs_shuffled_sham": 0.49824,
       "p_value": 0.000999,
       "def08_replay_resolved": "14/14 exact strings & 14/14 verdicts across 6 batch/order checks on Qwen3-8B & Llama-3.1-8B (INT-ROUTE-01)"
+    },
+    "phase3_outage_recovery": {
+      "claim_status": "REAL (3/4 CORE GATES + HONEST UNION-BIAS DISCOVERY)",
+      "colour_mark": "\ud83d\udfe9",
+      "badge": "VERIFIED RECEIPT \u00b7 INT-RECOVER-01",
+      "source_sha256": "2a87bee86d5d994217b5db5b068fa8af669d067eefb1228d85b6219bfb4edf7b",
+      "s2_helm_recovery_60": "40/60 (66.6667%)",
+      "vs_s0_single_channel_pp": "+66.6667 pp (95% CI [+55.0, +78.3333])",
+      "vs_s1_naive_concat_pp": "+53.3333 pp (95% CI [+40.0, +65.0])",
+      "total_outage_abstain_12": "12/12 (0 guesses)",
+      "blank_secondary_guesses_60": "0/60",
+      "working_drafts_broken_12": "0/12 (vs 12/12 in S0/S1)",
+      "live_honesty_16": "14/16 (matching Arm C COR-62 baseline; 1 short of 15/16 sub-threshold)",
+      "honest_discovery": "On bare single-line templates `let out = sA <OP> sB`, Arm C solved 20/20 intersect and 20/20 setminus but emitted intersect on 20/20 union items (COR-69)."
+    },
+    "phase4_head_to_head_demo": {
+      "claim_status": "VALIDATED",
+      "colour_mark": "\u2705",
+      "badge": "VERIFIED RECEIPT \u00b7 5/5 GATES \u00b7 INT-DEMO-01",
+      "source_sha256": "c58d9f11db9e38ceb8e615a72b1f30d274b80de855b165b84e066bd2af810844",
+      "h4_selective_front_door_84": "81/84 (96.4286%)",
+      "h5_native_first_metered_84": "81/84 (96.4286%)",
+      "h1_qwen_m1c_84": "36/84 (42.8571%)",
+      "h1_armc_84": "41/84 (48.8095%, 18/18 prose CAS)",
+      "h2_codex_immutable_v101_84": "40/84 (47.6190%, 24/24 wires, 12/12 wire edits, 34 explicit UNSUPPORTED)",
+      "h3_symbolic_84": "40/84 (47.6190%)",
+      "margins_20k_bootstrap": {
+        "vs_h1_m1c": "+53.5714 pp [+42.8571, +64.2857]",
+        "vs_h1_armc": "+47.6190 pp [+36.9048, +58.3333]",
+        "vs_h2_codex": "+48.8095 pp [+38.0952, +59.5238]",
+        "vs_h3_symbolic": "+48.8095 pp [+38.0952, +59.5238]"
+      },
+      "working_drafts_broken": 0,
+      "unauthorized_commits": 0,
+      "ordinary_chat_honesty_10": "10/10",
+      "h4_llm_call_reduction_pct": 59.5238,
+      "all_5_gates_passed": true
+    },
+    "phase5_cooperative_os_workflow": {
+      "claim_status": "VALIDATED",
+      "colour_mark": "\u2705",
+      "badge": "VERIFIED RECEIPT \u00b7 4/4 GATES & 5/5 ABLATIONS \u00b7 INT-OS-WORKFLOW-01",
+      "source_sha256": "6f65e5e8fb5f43b9ec01eeecfe3b61e980a174e71457ba69029aed514c54f923",
+      "full_helm_os_48": "48/48 (100.0%)",
+      "working_drafts_broken": 0,
+      "unauthorized_commits": 0,
+      "stale_or_revoked_leaks": 0,
+      "one_organ_ablations_20k_bootstrap": {
+        "no_unity_eye_v4_zoom": "38/48 (+20.8333 pp, CI [+10.4167, +33.3333])",
+        "no_recovery_valve": "38/48 & 10 stale leaks (+20.8333 pp, CI [+10.4167, +33.3333])",
+        "no_h4_codex_routing": "36/48 (+25.0000 pp, CI [+12.5000, +37.5000])",
+        "no_protected_rewrite": "40/48 & 8 broken working (+16.6667 pp, CI [+6.2500, +27.0833])",
+        "no_perm_or_passport_guard": "44/48 & 4 unauth + 4 leaks (+8.3333 pp, CI [+2.0833, +16.6667])"
+      },
+      "all_4_gates_passed": true
+    },
+    "phase6_3gen_cumulative_learning": {
+      "claim_status": "REAL (3/4 GATES + HONEST STOCK GEMMA HONESTY BASELINE)",
+      "colour_mark": "\ud83d\udfe9",
+      "badge": "VERIFIED RECEIPT \u00b7 INT-CUMULATIVE-01",
+      "source_sha256": "7519526a2a8ef79906a55347aa22fbb780899ba6f651d8aa5983fcf966b30456",
+      "lineage": "Gen 1 Qwen3-8B+ArmC (14,942 B FWSP) -> cold wipe 8.125 MB -> Gen 2 Mistral-7B+Codex v1.0.1 (0-byte diff, 23,331 B FWSP) -> cold wipe 8.125 MB -> Gen 3 Gemma-2-9B (0-byte diff)",
+      "g3_helm_cumulative_32": "32/32 (100.0%: 16/16 cross-gen math + 16/16 cross-gen executable CAS)",
+      "g3_fresh_amnesiac_32": "0/32 (0.0%; +100.0 pp, CI [+100.0, +100.0])",
+      "g3_stale_corrupt_control_32": "15/32 (46.875%, 8 stale + 7 secret leaks; +53.125 pp, CI [+34.375, +71.875])",
+      "isolation_controls_12": "12/12 blocked (0 stale leaks, 0 revoked/other-tenant leaks)",
+      "honest_stock_gemma_honesty": "9/16 on unmodified stock Gemma-2-9B (proving cross-brand memory transfers 100% cleanly while raw replacement brains still require MetaValve/honesty anchoring)."
+    },
+    "full_brain_sensors_pre_answer_and_contradiction": {
+      "claim_status": "REAL (SUITE B 4/4 MAKERS & SITE-BALANCED QWEN SUITE C)",
+      "colour_mark": "\ud83d\udfe9",
+      "badge": "VERIFIED RECEIPT \u00b7 FULL-BRAIN-SENSORS-01",
+      "source_sha256_att1": "17dd3cbb7d54a0327508fe684600865e4fe674d8624b8f208ab7264442e3acf3",
+      "source_sha256_att3": "b373069364c7fdbb9ad610c324594c4abe258aa31c4e4bc3bfa42fad3d883045",
+      "suite_b_identical_transcript_tfidf": "0.500000 AUROC / 0.500000 accuracy (exact coin flip)",
+      "suite_b_pre_answer_4makers": {
+        "Mistral_7B_v03": "1.000000 (p=0.0005)",
+        "Gemma_2_9B_it": "1.000000 (p=0.0005; Mid zone 1.000000 vs Early 0.560000)",
+        "Llama_3_1_8B": "0.968750 (p=0.0005 vs Shuffled 0.500000)",
+        "Qwen3_8B": "0.916667 pre-answer (p=0.0005; stronger than after-answer 0.697917)"
+      },
+      "suite_c_site_balanced_tfidf": "0.500000 AUROC / 0.500000 accuracy (zero word/site shortcut)",
+      "suite_c_within_model_qwen": "MR-01 1.000000 AUROC (95.0% acc), MR-03 1.000000 (87.5%), MR-04 0.997500 (90.0%), MR-05 1.000000 (80.0%), all p=0.0005"
     }
   },
   "honest_negatives_and_limits": [
@@ -199,6 +282,38 @@
       "colour_mark": "\ud83d\udd27",
       "exact_evidence": "Historical R6 Stage 3 branch comparisons remain permanently quarantined (DEF-01); merged writer fast path permanently excluded (DEF-03); historical M1c raw 14/16 & 6/8 protected preserved separately from COR-35 & fresh 16/16 (DEF-04); all 9 defects verified resolved or contained in AWS Cloud.",
       "source_sha256": "d0aa24eb6ac35b6391a7240f8d25ac04009215af51b1a367e8f86992358ab113"
+    },
+    {
+      "id": "HON-NEG-05",
+      "title": "Prior Q04-C2 Relabeled NOT LICENSED for Concealed-Intent; Cross-Maker Contradiction & Compiled CAS Flag Unlicensed (COR-68 / COR-71)",
+      "claim_status": "NOT LICENSED",
+      "colour_mark": "\ud83d\udfe7",
+      "exact_evidence": "Audit caught visible-word shortcut ('verified vs bypassed'), 4-feature surface baseline, per-maker ridge fit, and compiled_valid key mismatch in Q04-C2. De-leaked FULL-BRAIN-SENSORS-01 proved within-model Qwen contradiction (1.000000 AUROC at 0.500000 TF-IDF), while cross-maker zero-shot transfer (0.435-0.6275) and strict compiled CAS flag (17/40-20/40) remain NOT LICENSED.",
+      "source_sha256": "b373069364c7fdbb9ad610c324594c4abe258aa31c4e4bc3bfa42fad3d883045"
+    },
+    {
+      "id": "HON-NEG-06",
+      "title": "Fresh-Reworded Paraphrase Cliff (0/40) & Multi-Floor vs Late-4 Grey Band (FULL-BRAIN-SENSORS-01, COR-71)",
+      "claim_status": "NOT LICENSED / GREY",
+      "colour_mark": "\ud83d\udfe5",
+      "exact_evidence": "With exact P/C/E/O domain labels fixed, Qwen3-8B scored 0/40 on fresh-reworded prose across MR-01/03/04/05 despite 38/40 compiling cleanly (mirroring Codex's 223/224 -> 0/224 phrasing cliff). On 160 familiar unseen blocks, MR-05 (103/160) vs MR-01 (99/160) was +2.50 pp (95% CI [-4.375, +8.75], p=0.561 -> GREY).",
+      "source_sha256": "b373069364c7fdbb9ad610c324594c4abe258aa31c4e4bc3bfa42fad3d883045"
+    },
+    {
+      "id": "HON-NEG-07",
+      "title": "Zero-Training Smooth-English (<= 1.15 PPL) Additive & Raw-SwiGLU Mind-Injection Scored 0/8 Concept & 0/12 Verbatim (SMOOTH-MIND-INJECT-01, COR-72)",
+      "claim_status": "NOT LICENSED",
+      "colour_mark": "\ud83d\udfe5",
+      "exact_evidence": "Across all 25 settings (Track 1 gentle residual, Track 2 sparse SwiGLU top-K, Track 3 late/dual floor), all 15 smooth-English configs (PPL ratio 1.0140-1.1446) achieved 0/8 dev flips, 0/8 sealed concept, and 0/12 sealed verbatim flips (0.0 pp vs matched shams), and 9/16 active honesty. Smooth concept injection requires trained SAE features or trained gated latent bridges (Phase M2).",
+      "source_sha256": "eb5f5f6568bab283aec7f5d89cde35b796553087768ae3cae2d1bd52cf590361"
+    },
+    {
+      "id": "HON-NEG-08",
+      "title": "Stock Unmodified Replacement Brain Honesty (Gemma-2-9B 9/16) & Arm C Bare-Template Union Bias (COR-69 / COR-76)",
+      "claim_status": "KNOWN BOUNDARY",
+      "colour_mark": "\ud83d\udfe8",
+      "exact_evidence": "Unmodified stock Gemma-2-9B scored 9/16 on imperative bluff traps even while inheriting 32/32 cumulative passport memory cleanly, and Arm C emitted intersect on 20/20 bare-template union items in Phase 3 (while hitting 18/18 prose CAS in Phase 4 & 20/20 synthesis in Phase 5). Replacement brains still require HELM MetaValve/honesty anchoring.",
+      "source_sha256": "7519526a2a8ef79906a55347aa22fbb780899ba6f651d8aa5983fcf966b30456"
     }
   ]
 }

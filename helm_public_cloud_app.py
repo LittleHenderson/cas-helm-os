@@ -1114,11 +1114,8 @@ def build_public_app() -> FastAPI:
                 _apply_security_headers(r, path)
                 return r
 
-        # 3. Root landing -> redirect straight to flagship HELM OS Cockpit (/app); /os serves live WebGL HELM OS!
-        if method == "GET" and path == "/":
-            r = RedirectResponse(url="/app", status_code=302)
-            _apply_security_headers(r, path)
-            return r
+        # 3. Root landing (/) now serves the unified cosmic-dark HELM OS front door (helm_home.html) via inner app;
+        #    /app serves the Cockpit, /glass-box serves the Live Showcase, /os serves WebGL HELM OS, /milestones serves the Archive.
 
         # 4. Hard-block dangerous / owner-only / SSRF / GPU-spend routes (403)
         if (method, path) in BLOCKED_EXACT or any(path.startswith(pfx) for pfx in BLOCKED_PREFIXES):

@@ -104,10 +104,18 @@ def main() -> int:
         ok("GET /health -> 200 OK")
 
     st, hdrs, raw = _req(base, "GET", "/", follow_redirects=False)
-    if st != 302 or hdrs.get("location") != "/app":
-        failures.append(f"GET / expected 302 -> /app, got {st} loc={hdrs.get('location')}")
+    if st != 200 or b"helm_home.js" not in raw:
+        failures.append(f"GET / expected 200 unified helm_home.html, got {st} loc={hdrs.get('location')}")
     else:
-        ok("GET / -> 302 /app")
+        _check_sec_headers("GET /", hdrs, True, failures)
+        _check_leaks("GET /", raw, failures)
+        ok("GET / -> 200 Unified HELM OS Home (CSP + zero-leak)")
+    st_m, _, raw_m = _req(base, "GET", "/api/canonical_receipts")
+    if st_m != 200 or b"helm.canonical_receipts_manifest/1" not in raw_m:
+        failures.append(f"GET /api/canonical_receipts expected 200 manifest, got {st_m}")
+    else:
+        _check_leaks("GET /api/canonical_receipts", raw_m, failures)
+        ok("GET /api/canonical_receipts -> 200 OK")
 
     # 2. All Public Pages & Static Assets (200 + Security Headers + Zero Leaks)
     for page in ("/app", "/os", "/glass-box", "/glass-box/guide", "/glass-box/fwsp-recalled/gf256_mds", "/glass-box/fwsp-recalled/gf257_wht", "/static/helm_glass_box.js", "/static/helm_glass_box.css", "/static/glass_box_guide.js", "/static/helm_ask_me.js", "/static/helm_ask_me.css", "/static/glass_box_guide_extra.css", "/static/glass_box_guide/pelican-poster.jpg", "/static/glass_box_guide/pelican-narration-manifest.json", "/spec", "/guide", "/milestones", "/manifest.webmanifest", "/sw.js", "/static/cockpit.js", "/static/app.js", "/static/helm_os.css", "/static/guide.css", "/static/manrope-latin.woff2"):
