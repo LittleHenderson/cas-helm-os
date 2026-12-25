@@ -235,7 +235,7 @@ def main() -> int:
 
     # 3b. Verify ZERO Microsoft/Browser speechSynthesis robot voices in live JS/HTML assets & POST /api/studio/voice/speak
     os_bundle_parts = []
-    for asset_p in ("/static/cockpit.js", "/static/guide.html", "/static/guide.js", "/static/glass_box_guide.html", "/static/glass_box_guide.js", "/static/helm_ask_me.js", "/static/spec.js", "/os", "/static/helm_os.js"):
+    for asset_p in ("/static/cockpit.js", "/static/guide.html", "/static/guide.js", "/static/glass_box_guide.html", "/static/glass_box_guide.js", "/static/helm_ask_me.js", "/static/spec.js", "/static/helm_visual_story.js", "/static/helm_visual_story.css", "/static/helm_home.js", "/os", "/static/helm_os.js"):
         st, _, raw = _req(base, "GET", asset_p)
         txt_a = raw.decode("utf-8", errors="ignore")
         if st != 200 or "speechSynthesis" in txt_a or "SpeechSynthesis" in txt_a:

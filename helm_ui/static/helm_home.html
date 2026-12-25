@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#060a14">
   <title>HELM OS — Operating System for Machine Intelligence</title>
   <link rel="stylesheet" href="/static/helm_ask_me.css?v=20261225a">
+  <link rel="stylesheet" href="/static/helm_visual_story.css?v=20261225b">
   <style>
     :root {
       --bg: #060a14;
@@ -82,7 +83,10 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
+    .nav-links::-webkit-scrollbar { display: none; }
     .pill-btn {
       display: inline-flex;
       align-items: center;
@@ -307,79 +311,92 @@
 
     <main>
       <section class="hero">
-        <div class="kicker-pill">Operating System for Machine Intelligence · Verified AWS BF16 Receipts</div>
-        <h1>An Operating System That <span>Observes, Verifies, Repairs &amp; Preserves</span> AI Intelligence</h1>
+        <span class="kicker-pill">Watch &amp; Listen First &middot; One Operating System Around Any AI Engine</span>
+        <h1>See &amp; Hear HELM OS in Motion &mdash; Zero Textbook Reading Required.</h1>
         <p>
-          Ordinary AI tools lock you into one black-box chatbot that starts from scratch every session.
-          HELM OS separates the <strong>operating system</strong> from the <strong>model</strong> — treating Qwen, Mistral, Gemma, Llama, and compact 45.5 MB native circuits as swappable processors governed by real pixel eyes, permission locks, reversible surgery, and encrypted cross-brand memory.
+          Press play to watch <strong>10 short animated visuals</strong> narrated in plain English by Isabella, or jump straight into the live Glass-Box and Workspace. Every full audit table stays 1 click away underneath.
         </p>
         <div class="hero-cta">
-          <a class="pill-btn primary" href="/os">Launch HELM Workspace</a>
+          <button class="pill-btn primary" id="btnHomeStartTour" type="button">&#9654; Watch &amp; Listen (Isabella Tour)</button>
           <a class="pill-btn emerald" href="/glass-box">Explore Live Glass-Box</a>
-          <a class="pill-btn" href="/spec">Read Audited Proof &amp; Limits</a>
+          <a class="pill-btn" href="/os">Launch HELM Workspace</a>
+          <a class="pill-btn" href="/spec#sec-what">Full Visual Spec</a>
         </div>
-        <div class="hero-note" id="manifestMetaLine">Loading signed canonical proof manifest…</div>
+        <div class="hero-note" id="manifestMetaLine">Loading signed canonical proof manifest&hellip;</div>
       </section>
 
-      <section class="section" aria-labelledby="pillarsHeading">
+      <section class="section" id="visual-tour" aria-labelledby="visualTourHeading">
         <div class="sec-head">
-          <h2 id="pillarsHeading">Five Kernel Subsystems of HELM OS</h2>
-          <span class="sec-sub">Acquire · Organize · Verify · Modify · Preserve</span>
+          <h2 id="visualTourHeading">Watch &amp; Listen: How HELM OS Works (10 Animated Visuals)</h2>
+          <span class="sec-sub">Tap any moving picture or press Play &middot; Plain English + analogies</span>
         </div>
-        <div class="grid-5" id="pillarsGrid"></div>
-      </section>
-
-      <section class="section" aria-labelledby="proofsHeading">
-        <div class="sec-head">
-          <h2 id="proofsHeading">Independently Verified Capabilities (Unrounded AWS Cloud Receipts)</h2>
-          <span class="sec-sub">Every number pulled live from /api/canonical_receipts</span>
-        </div>
-        <div class="grid-3" id="verifiedGrid"></div>
-      </section>
-
-      <section class="section" aria-labelledby="limitsHeading">
-        <div class="sec-head">
-          <h2 id="limitsHeading">Honest Negatives &amp; Open Boundaries (Never Erased)</h2>
-          <span class="sec-sub">What failed, what stayed grey, and what we explicitly do not claim</span>
-        </div>
-        <div class="grid-2" id="honestLimitsGrid"></div>
+        <div id="homeVisualTheater"></div>
       </section>
 
       <section class="section" aria-labelledby="journeysHeading">
         <div class="sec-head">
-          <h2 id="journeysHeading">Choose Your Entry Point</h2>
+          <h2 id="journeysHeading">Try HELM Live</h2>
           <span class="sec-sub">One unified dark spatial-glass platform</span>
         </div>
         <div class="grid-3">
           <article class="card">
-            <h3>1. Everyday Workspace (/os)</h3>
-            <p>Talk or type to HELM, open verified apps from your shelf, store encrypted Vault files, and flip Lab Mode ON whenever you want deep PCBA and Valve engineering controls.</p>
+            <h3>1. Interactive Glass-Box (/glass-box)</h3>
+            <p>Watch live 60 FPS physics, Unity Eye v4 zooming to 1&times;1 px, the 36-Layer X-Ray shield, War-Room crises, PhD proofs, and 3D brain scans.</p>
+            <div class="journey-links">
+              <a class="pill-btn emerald" href="/glass-box">Open Glass-Box</a>
+              <a class="pill-btn subtle" href="/glass-box/guide">Animated Guide</a>
+              <a class="pill-btn subtle" href="/glass-box/war-room">War-Room</a>
+              <a class="pill-btn subtle" href="/glass-box/atlas">3D Atlas</a>
+            </div>
+          </article>
+          <article class="card">
+            <h3>2. Everyday Workspace (/os)</h3>
+            <p>Talk or type to HELM, open verified apps from your shelf, store encrypted Vault files, and flip Lab Mode ON anytime for engineering controls.</p>
             <div class="journey-links">
               <a class="pill-btn primary" href="/os">Open /os</a>
               <a class="pill-btn subtle" href="/guide">Workspace Guide</a>
             </div>
           </article>
           <article class="card">
-            <h3>2. Interactive Glass-Box (/glass-box)</h3>
-            <p>See live 60 FPS WebGL2 physics, Unity Eye v4 zooming down to 1×1 px, the 36-Layer X-Ray shield, Fortune 500 War-Room crises, PhD proofs, and 3D brain scans.</p>
+            <h3>3. Audited Proof &amp; Developer Lab</h3>
+            <p>Inspect exact cryptographic digests, negative controls, defect registers, and the classic developer cockpit whenever you want deep details.</p>
             <div class="journey-links">
-              <a class="pill-btn emerald" href="/glass-box">Open Glass-Box</a>
-              <a class="pill-btn subtle" href="/glass-box/war-room">War-Room</a>
-              <a class="pill-btn subtle" href="/glass-box/proofs">PhD Proofs</a>
-              <a class="pill-btn subtle" href="/glass-box/atlas">3D Atlas</a>
-            </div>
-          </article>
-          <article class="card">
-            <h3>3. Audited Spec &amp; Developer Lab</h3>
-            <p>Inspect exact cryptographic digests, negative controls, defect closure registers, and the classic developer cockpit for power users.</p>
-            <div class="journey-links">
-              <a class="pill-btn" href="/spec">Public Spec Sheet</a>
-              <a class="pill-btn subtle" href="/app">Developer Cockpit (/app)</a>
+              <a class="pill-btn" href="/spec#sec-what">Visual Spec Sheet</a>
+              <a class="pill-btn subtle" href="/app">Developer Cockpit</a>
               <a class="pill-btn subtle" href="/milestones">Milestones</a>
             </div>
           </article>
         </div>
       </section>
+
+      <div class="deep-spec-banner" id="homeDeepBanner">
+        <div>
+          <h2>Want the Full Written Numbers &amp; Honest-Failure Cards?</h2>
+          <p>All live data from <code>/api/canonical_receipts</code> is loaded inside these optional drawers &mdash; tucked away by default so the page stays calm and uncluttered.</p>
+        </div>
+        <button class="hvs-btn sm" id="btnToggleHomeDeep" type="button">Expand All Written Proof &#9662;</button>
+      </div>
+
+      <details class="deep-spec-drawer">
+        <summary>Five Kernel Subsystems of HELM OS (Acquire &middot; Organize &middot; Verify &middot; Modify &middot; Preserve)</summary>
+        <div class="deep-drawer-body">
+          <div class="grid-5" id="pillarsGrid"></div>
+        </div>
+      </details>
+
+      <details class="deep-spec-drawer">
+        <summary>Independently Verified Capabilities (10 Unrounded AWS Cloud Receipt Cards)</summary>
+        <div class="deep-drawer-body">
+          <div class="grid-3" id="verifiedGrid"></div>
+        </div>
+      </details>
+
+      <details class="deep-spec-drawer">
+        <summary>Honest Negatives &amp; Open Boundaries (Every Failed &amp; Grey Result Preserved)</summary>
+        <div class="deep-drawer-body">
+          <div class="grid-2" id="honestLimitsGrid"></div>
+        </div>
+      </details>
     </main>
 
     <footer>
@@ -394,7 +411,8 @@
     </footer>
   </div>
 
-  <script src="/static/helm_home.js?v=20261225a" defer></script>
+  <script src="/static/helm_visual_story.js?v=20261225b" defer></script>
+  <script src="/static/helm_home.js?v=20261225b" defer></script>
   <script src="/static/helm_ask_me.js?v=20261225a" defer></script>
 </body>
 </html>

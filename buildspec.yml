@@ -25,6 +25,7 @@ phases:
       - node --check helm_ui/static/helm_ask_me.js
       - node --check helm_ui/static/spec.js
       - node --check helm_ui/static/helm_home.js
+      - node --check helm_ui/static/helm_visual_story.js
       - echo "=== Installing Exact Lantern 0.11.0 + Bandit 1.9.4 + Gitleaks 8.30.1 + pip-audit 2.10.1 in AWS Cloud ==="
       - |
         GITLEAKS_SHA256="551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"

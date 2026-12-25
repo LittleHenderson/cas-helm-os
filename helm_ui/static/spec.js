@@ -6,10 +6,10 @@
     root.setAttribute("data-theme", t);
     if (meta) meta.content = (t === "dark") ? "#0B0D11" : "#F5F4EF";
     if (btnT) btnT.textContent = (t === "dark") ? "\u2600" : "\u263E";
-    try { localStorage.setItem("helm_guide_theme", t); } catch (_) {}
+    try { localStorage.setItem("helm_spec_theme_v2", t); } catch (_) {}
   }
   var saved = null;
-  try { saved = localStorage.getItem("helm_guide_theme"); } catch (_) {}
+  try { saved = localStorage.getItem("helm_spec_theme_v2"); } catch (_) {}
   if (saved === "dark" || saved === "light") setTheme(saved);
   else setTheme("dark");
   if (btnT) btnT.addEventListener("click", function () {
@@ -74,4 +74,68 @@
     });
   });
   if (searchEl) searchEl.addEventListener("input", applyCapFilter);
+
+  /* Watch-and-Listen Hero CTA + Deep Proof Drawer Controls */
+  var btnTour = document.getElementById("btnStartSpecTour");
+  if (btnTour) {
+    btnTour.addEventListener("click", function () {
+      var theater = document.getElementById("sec-what");
+      if (theater) theater.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (window.HELMVisualStory && typeof window.HELMVisualStory.startTour === "function") {
+        window.HELMVisualStory.startTour();
+      }
+    });
+  }
+
+  var deepDrawers = Array.prototype.slice.call(document.querySelectorAll("details.deep-spec-drawer"));
+  var btnAll = document.getElementById("btnToggleAllDeep");
+  function syncToggleAllLabel() {
+    if (!btnAll || !deepDrawers.length) return;
+    var anyClosed = deepDrawers.some(function (d) { return !d.open; });
+    btnAll.textContent = anyClosed ? "Expand All Deep Proofs \u25BE" : "Collapse All Deep Proofs \u25B4";
+  }
+  if (btnAll && deepDrawers.length) {
+    btnAll.addEventListener("click", function () {
+      var openAll = deepDrawers.some(function (d) { return !d.open; });
+      deepDrawers.forEach(function (d) { d.open = openAll; });
+      syncToggleAllLabel();
+    });
+    deepDrawers.forEach(function (d) {
+      d.addEventListener("toggle", syncToggleAllLabel);
+    });
+    syncToggleAllLabel();
+  }
+
+  function openTargetDrawer(hashStr) {
+    if (!hashStr || hashStr.length < 2) return;
+    var id = hashStr.charAt(0) === "#" ? hashStr.slice(1) : hashStr;
+    var target = document.getElementById(id);
+    if (!target) return;
+    var dr = target.closest ? target.closest("details.deep-spec-drawer") : null;
+    if (dr) {
+      dr.open = true;
+      syncToggleAllLabel();
+    }
+    setTimeout(function () {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 40);
+  }
+
+  document.querySelectorAll('.toc a[href^="#"]').forEach(function (a) {
+    a.addEventListener("click", function (ev) {
+      var href = a.getAttribute("href") || "";
+      if (href && href !== "#sec-what") {
+        ev.preventDefault();
+        try { history.replaceState(null, "", href); } catch (_) {}
+        openTargetDrawer(href);
+      }
+    });
+  });
+
+  window.addEventListener("hashchange", function () {
+    if (location.hash && location.hash !== "#sec-what") openTargetDrawer(location.hash);
+  });
+  if (location.hash && location.hash !== "#sec-what") {
+    openTargetDrawer(location.hash);
+  }
 })();

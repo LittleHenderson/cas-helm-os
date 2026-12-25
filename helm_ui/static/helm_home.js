@@ -178,7 +178,37 @@
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
+    
+  function bindHomeVisualControls() {
+    const startBtn = document.getElementById("btnHomeStartTour");
+    if (startBtn) {
+      startBtn.addEventListener("click", () => {
+        const vt = document.getElementById("visual-tour");
+        if (vt) vt.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (window.HELMVisualStory && typeof window.HELMVisualStory.startTour === "function") {
+          window.HELMVisualStory.startTour();
+        }
+      });
+    }
+    const drawers = Array.prototype.slice.call(document.querySelectorAll("details.deep-spec-drawer"));
+    const toggleBtn = document.getElementById("btnToggleHomeDeep");
+    function syncLabel() {
+      if (!toggleBtn || !drawers.length) return;
+      const anyClosed = drawers.some((d) => !d.open);
+      toggleBtn.textContent = anyClosed ? "Expand All Written Proof \u25BE" : "Collapse All Written Proof \u25B4";
+    }
+    if (toggleBtn && drawers.length) {
+      toggleBtn.addEventListener("click", () => {
+        const openAll = drawers.some((d) => !d.open);
+        drawers.forEach((d) => { d.open = openAll; });
+        syncLabel();
+      });
+      drawers.forEach((d) => d.addEventListener("toggle", syncLabel));
+      syncLabel();
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => { bindHomeVisualControls(); init(); });
   } else {
     init();
   }

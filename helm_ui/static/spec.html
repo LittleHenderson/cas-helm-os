@@ -525,7 +525,8 @@ code { color: var(--ink); }
 }
 
 </style>
-  <link rel="stylesheet" href="/static/helm_ask_me.css?v=20261219e">
+  <link rel="stylesheet" href="/static/helm_ask_me.css?v=20261225a">
+  <link rel="stylesheet" href="/static/helm_visual_story.css?v=20261225b">
 </head>
 <body>
 <header class="top">
@@ -535,21 +536,24 @@ code { color: var(--ink); }
     <span class="brand-sub">Public Spec Sheet</span>
   </a>
   <span class="spacer"></span>
-  <a class="btn" href="/guide">Interactive Guide</a>
+  <a class="btn" href="/">Home</a>
+  <a class="btn" href="/glass-box">Glass-Box</a>
+  <a class="btn" href="/guide">Guide</a>
   <a class="btn primary" href="/os">Open HELM OS</a>
   <button class="iconbtn" id="btnTheme" type="button" aria-label="Switch light or dark appearance" title="Switch appearance">&#9790;</button>
 </header>
 
 <main class="wrap">
   <section class="hero">
-    <h1>HELM OS — Plain-English Spec Sheet &amp; Verified Proof</h1>
+    <h1>HELM OS &mdash; Watch, Listen &amp; Verify</h1>
     <p class="lede">
-      This page explains what HELM is, how fast it learns without erasing old memories, what already runs locally on your device at <b>$0.00/month</b> versus on temporary cloud GPUs, and exactly what HELM built itself versus what companion tools built &mdash; including honest records of failed tests alongside verified wins.
+      Skip the textbook wall of text. Watch the <b>10 live animated storyboards</b> below with Isabella&rsquo;s calm plain-English voiceover &mdash; then click open any deep technical proof drawer only if you want the full math and raw audit logs.
     </p>
     <div class="heroacts">
-      <a class="btn primary" href="/os">Open Live HELM OS Workspace</a>
-      <a class="btn" href="/guide">Watch Interactive Step-by-Step Guide</a>
-      <a class="btn" href="/glass-box">Live Glass-Box Showcase</a>
+      <button class="btn primary" id="btnStartSpecTour" type="button">&#9654; Watch &amp; Listen (Isabella Tour)</button>
+      <a class="btn" href="/glass-box">Live Glass-Box</a>
+      <a class="btn" href="/os">Open HELM OS</a>
+      <a class="btn" href="#deep-spec-drawers">Deep Proof Drawers &darr;</a>
     </div>
   </section>
 
@@ -573,17 +577,39 @@ code { color: var(--ink); }
   </section>
 
   <nav class="toc" aria-label="Spec Sheet Sections">
-    <a href="#sec-what">1. What HELM Is</a>
-    <a href="#sec-capabilities">2. Capabilities &amp; Case Uses (18)</a>
-    <a href="#sec-speed">3. Setup Time vs. HELM Speed</a>
-    <a href="#sec-who">4. Who Built What</a>
-    <a href="#sec-scorecard">5. Wins &amp; Honest Limits</a>
-    <a href="#sec-tiers">6. Model Sizes (Edge to Cloud)</a>
-    <a href="#sec-safety">7. Safety, Privacy &amp; $0/mo Idle</a>
-    <a href="#sec-master-20261221">8. Complete 2026-12-21 Proof &amp; 2.78T Spec</a>
+    <a href="#sec-what">&#9654; Watch &amp; Listen (10 Visuals)</a>
+    <a href="#sec-what-deep">01 Deep Architecture</a>
+    <a href="#sec-capabilities">02 Capability Matrix</a>
+    <a href="#sec-speed">03 Speed &amp; Timing</a>
+    <a href="#sec-who">04 Provenance</a>
+    <a href="#sec-scorecard">05 Scorecard &amp; Limits</a>
+    <a href="#sec-tiers">06 Local vs Cloud</a>
+    <a href="#sec-safety">07 Safety Vault</a>
+    <a href="#sec-master-20261221">08 7.25B &rarr; 2.78T Proof</a>
+    <a href="#sec9-bundle-a-arm-c">09 OS Integration &amp; Arm C</a>
   </nav>
 
   <section class="sec" id="sec-what">
+    <span class="hvs-section-kicker">Watch &amp; Listen First &middot; 10 Animated Pictorials + Isabella Neural Voice</span>
+    <h2 style="margin:0 0 6px;font-size:24px;letter-spacing:-0.015em">See &amp; Hear What HELM OS Actually Does</h2>
+    <p class="hvs-theater-intro">
+      Every breakthrough below is shown <b>in motion</b> and explained aloud in plain English with everyday analogies by Isabella. Tap any moving picture to listen, use <b>Play / Pause / Stop</b> anytime, or click <b>Read More</b> only when you want extra detail.
+    </p>
+    <div id="specVisualTheater"></div>
+  </section>
+
+  <div class="deep-spec-banner" id="deep-spec-drawers">
+    <div>
+      <h2>Full Audited Technical Specification &amp; Raw Proof Drawers</h2>
+      <p>Every original engineering table, formula, receipt digest, and honest failure record stays 100% intact below &mdash; collapsed by default so you never hit a wall of text.</p>
+    </div>
+    <button class="hvs-btn sm" id="btnToggleAllDeep" type="button">Expand All Deep Proofs &#9662;</button>
+  </div>
+
+<details class="deep-spec-drawer" data-drawer-for="sec-what-deep">
+  <summary>01 · Deep Read: What HELM Is & Architecture Details</summary>
+  <div class="deep-drawer-body">
+<section class="sec" id="sec-what-deep">
     <h2>1. What HELM Is &mdash; Without the Jargon</h2>
     <p>
       Most everyday AI systems forget old skills when trained on new ones, or let untrusted web text hijack what they do next. HELM separates a <b>locked core brain</b> from tiny <b>plug-in skill cartridges</b> and inspects every candidate update with a fast health meter called <b>FWSP</b> before touching a single number.
@@ -602,8 +628,13 @@ code { color: var(--ink); }
       <b>Proprietary note for reviewers:</b> This public spec shares exact verified inputs, timings, hardware sizes, authorship boundaries, and failure receipts so researchers and skeptics can audit results directly, while keeping private internal scoring rules and proprietary tuning mechanics undisclosed.
     </div>
   </section>
+  </div>
+</details>
 
-  <section class="sec" id="sec-capabilities">
+<details class="deep-spec-drawer" data-drawer-for="sec-capabilities">
+  <summary>02 · Full Capability Matrix & Interactive Search Filter</summary>
+  <div class="deep-drawer-body">
+<section class="sec" id="sec-capabilities">
     <h2>2. Complete Capabilities Catalog &amp; Real-World Case Uses</h2>
     <p>
       Below is a complete, plain-English catalog of everything HELM OS can do today &mdash; built for new readers, product evaluators, and technical skeptics. Every capability card lists <b>what it does</b>, <b>concrete real-world scenarios and case uses</b>, <b>whether it runs locally at $0.00/month or on a timed cloud GPU</b>, and the exact verified measurements backing it (with private internal scoring formulas kept undisclosed).
@@ -956,8 +987,13 @@ code { color: var(--ink); }
       </ul>
     </div>
   </section>
+  </div>
+</details>
 
-  <section class="sec" id="sec-speed">
+<details class="deep-spec-drawer" data-drawer-for="sec-speed">
+  <summary>03 · Speed, Latency & FWSP Timing Measurements</summary>
+  <div class="deep-drawer-body">
+<section class="sec" id="sec-speed">
     <h2>3. Cloud Prep Time vs. HELM&rsquo;s Actual Speed</h2>
     <p>
       A common question from skeptics is: <i>&ldquo;If FWSP and skill loading happen in milliseconds, why did cloud test Run #153D take over half an hour?&rdquo;</i> The table below separates <b>HELM&rsquo;s own brain operations</b> from <b>cloud computer boot and download time</b>.
@@ -989,8 +1025,13 @@ code { color: var(--ink); }
       </div>
     </div>
   </section>
+  </div>
+</details>
 
-  <section class="sec" id="sec-who">
+<details class="deep-spec-drawer" data-drawer-for="sec-who">
+  <summary>04 · Provenance: Autonomous HELM Builds vs. Engineering Team</summary>
+  <div class="deep-drawer-body">
+<section class="sec" id="sec-who">
     <h2>4. Strict Authorship &amp; Transformation Ledger (&ldquo;Who Built What?&rdquo;)</h2>
     <p>Nothing destroys credibility faster than passing off hand-written templates or hidden upscalers as &ldquo;AI magic.&rdquo; Here is the exact, auditable split for everything in HELM OS:</p>
     <div class="tbl-scroll"><table>
@@ -1080,8 +1121,13 @@ code { color: var(--ink); }
       </tbody>
     </table></div>
   </section>
+  </div>
+</details>
 
-  <section class="sec" id="sec-scorecard">
+<details class="deep-spec-drawer" data-drawer-for="sec-scorecard">
+  <summary>05 · Full Verified Scorecard & Permanent Honest Negatives</summary>
+  <div class="deep-drawer-body">
+<section class="sec" id="sec-scorecard">
     <h2>5. Verified Scorecard &mdash; Wins AND Honest Limits Side-by-Side</h2>
     <p>Every result carries an explicit claim status under our inspection scale. Failed or imperfect runs are never erased from the record.</p>
     <div class="tbl-scroll"><table>
@@ -1142,8 +1188,13 @@ code { color: var(--ink); }
       </tbody>
     </table></div>
   </section>
+  </div>
+</details>
 
-  <section class="sec" id="sec-tiers">
+<details class="deep-spec-drawer" data-drawer-for="sec-tiers">
+  <summary>06 · Local $0.00/mo Device vs. Cloud Full-Precision BF16 GPU</summary>
+  <div class="deep-drawer-body">
+<section class="sec" id="sec-tiers">
     <h2>6. HELM Capacity Tiers &mdash; Edge Device to Cloud Escalation</h2>
     <div class="tbl-scroll"><table>
       <thead>
@@ -1157,8 +1208,13 @@ code { color: var(--ink); }
       </tbody>
     </table></div>
   </section>
+  </div>
+</details>
 
-  <section class="sec" id="sec-safety">
+<details class="deep-spec-drawer" data-drawer-for="sec-safety">
+  <summary>07 · Safety Vault, MetaValve & Zero-Leak Security Rules</summary>
+  <div class="deep-drawer-body">
+<section class="sec" id="sec-safety">
     <h2>7. Safety, Privacy &amp; Cloud Zero-Residue Discipline</h2>
     <ul>
       <li><b>Three Content Shields + Untrusted Web Valve:</b> Blocks sexual, violent, and proprietary/secret requests before execution, and intercepts disguised HTML/JSON hijack instructions before they touch code or files.</li>
@@ -1167,7 +1223,12 @@ code { color: var(--ink); }
       <li><b>Strict $0.00/month Cloud Cleanup:</b> Every cloud GPU test closes automatically, terminates compute instances, and confirms <code>0</code> available EBS storage volumes across all <code>3</code> AWS regions so idle hosting cost returns to <code>$0.00/month</code>.</li>
     </ul>
   </section>
+  </div>
+</details>
 
+<details class="deep-spec-drawer" data-drawer-for="sec-master-20261221">
+  <summary>08 · Master Scaling & Platonic Bridge Proof (7.25B → 2.78T)</summary>
+  <div class="deep-drawer-body">
 <!-- SEC8_MASTER_20261221_START -->
 <section class="sec" id="sec-master-20261221">
   <h2>8. Complete Audited Technical Specification, Methodology &amp; <code>7.25B &rarr; 2.78T</code> Proof Ledger (2026-12-08 &ndash; 2026-12-21)</h2>
@@ -1237,23 +1298,12 @@ code { color: var(--ink); }
   </ul>
 </section>
 <!-- SEC8_MASTER_20261221_END -->
-
-  <footer class="foot">
-    <span>HELM OS Public Spec Sheet &middot; Every number directly observed in verified run receipts</span>
-    <a href="/app">Open HELM OS Cockpit</a>
-    <a href="/guide">Interactive Guide</a>
-    <a href="/">HELM OS Home</a>
-  </footer>
-</main>
-
-<div class="lb" id="specLb" role="dialog" aria-label="Enlarged Image View">
-  <div style="text-align:center">
-    <img id="specLbImg" src="" alt="Enlarged proof image">
-    <div class="lb-cap" id="specLbCap"></div>
   </div>
-</div>
+</details>
 
-
+<details class="deep-spec-drawer" data-drawer-for="sec5-congruent-ledger">
+  <summary>09 · Congruent Claims, Failure Ledger &amp; Honest Boundary Register</summary>
+  <div class="deep-drawer-body">
 <section id="sec5-congruent-ledger" style="margin:36px auto 28px;max-width:1080px;padding:24px 26px;border-radius:18px;background:rgba(12,19,34,.88);border:1px solid rgba(56,189,248,.28);color:#e2e8f0">
   <h2 style="margin-top:0;color:#f8fafc">5. Live Verified Accomplishments, Honest Failures &amp; Withdrawals (2026-12-03 &ndash; 2026-12-07)</h2>
   <p style="color:#94a3b8;line-height:1.6">Synchronized with <code>docs/CAS_HARNESS_SPEC_SHEET.md</code>, <code>docs/HELM_CAPABILITIES_REFERENCE.md</code>, and <code>FORENSIC_CLAIMS_TRUTH_LEDGER_20261203.md</code> (Sections 1&ndash;31). Every verified milestone and every honest failure or withdrawal is preserved transparently.</p>
@@ -1275,8 +1325,12 @@ code { color: var(--ink); }
     <li><strong>&#x1F7E8; GREY &mdash; Open Boundaries:</strong> Raw <code>r146</code> LoRA weights occasionally emit the pre-rename phrase <em>&ldquo;Cognitive Architecture System&rdquo;</em> on direct acronym queries while using <em>&ldquo;Cognitive Architecture System (CAS)&rdquo;</em> in conversation (zero prompt handcuffs re-applied); Run <code>#164H</code> Suite B scored <code>19/20</code> on adversarial web traps.</li>
   </ul>
 </section>
+  </div>
+</details>
 
-
+<details class="deep-spec-drawer" data-drawer-for="sec9-bundle-a-arm-c">
+  <summary>10 · 2026-12-25 Operating-System Integration &amp; Arm C Closure Addendum</summary>
+  <div class="deep-drawer-body">
 <section class="sec" id="sec9-bundle-a-arm-c">
   <div class="sec-head">
     <span class="sec-num">09</span>
@@ -1294,8 +1348,32 @@ code { color: var(--ink); }
     <li><strong>&#x1F7E5; FAILED (Honest Negative &mdash; <code>INT-PROT-01 &sect;5.1</code>):</strong> Rigid structured fact labels scored <code>16/24 (66.6667%)</code> vs ordinary paraphrase <code>20/24 (83.3333%)</code> (<code>-16.6667</code> pp, <code>0/4</code> diagnostic rescue).</li>
   </ul>
 </section>
+  </div>
+</details>
 
-<script src="/static/spec.js?v=20261225a"></script>
+  <footer class="foot">
+    <span>HELM OS Public Spec Sheet &middot; Every number directly observed in verified run receipts</span>
+    <a href="/app">Open HELM OS Cockpit</a>
+    <a href="/guide">Interactive Guide</a>
+    <a href="/">HELM OS Home</a>
+  </footer>
+</main>
+
+<div class="lb" id="specLb" role="dialog" aria-label="Enlarged Image View">
+  <div style="text-align:center">
+    <img id="specLbImg" src="" alt="Enlarged proof image">
+    <div class="lb-cap" id="specLbCap"></div>
+  </div>
+</div>
+
+
+
+
+
+
+
+<script src="/static/helm_visual_story.js?v=20261225b" defer></script>
+  <script src="/static/spec.js?v=20261225b" defer></script>
   <script src="/static/helm_ask_me.js?v=20261221b" defer></script>
 </body>
 </html>
