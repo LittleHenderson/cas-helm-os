@@ -39,7 +39,7 @@ def test_upgrade1_dom_inventory_and_css_selector_audit(tmp_path: Path):
     dom_inv = HLOG.load_helm_os_dom_inventory(ROOT_DIR / "helm_ui" / "static" / "helm_os.html")
     assert dom_inv["loaded"] is True
     assert dom_inv["ids_count"] == 172
-    assert dom_inv["classes_count"] == 62
+    assert dom_inv["classes_count"] == 63
     assert "cmdDrawer" in dom_inv["ids"]
     assert "cmdInput" in dom_inv["ids"]
     assert {"orbBtn", "navToggle", "osSpeechToggle", "osSpeechStop", "osVoiceStatus",
@@ -539,7 +539,7 @@ def test_upgrade5_cognitive_organs_http_dto_includes_hierarchy_breakdown(monkeyp
     for k in ("cjt_ctt", "cube_osc", "unity_eye_receipt_gate", "wide_recipe_coprocessor", "hierarchy_tier_breakdown"):
         assert k in body, f"Missing {k} from /api/studio/cognitive_organs DTO"
     assert body["unity_eye_receipt_gate"]["dom_selectors_loaded"]["ids"] == 172
-    assert body["unity_eye_receipt_gate"]["dom_selectors_loaded"]["classes"] == 62
+    assert body["unity_eye_receipt_gate"]["dom_selectors_loaded"]["classes"] == 63
     assert body["hierarchy_tier_breakdown"]["legacy_ctt_mouth_off"] is True
     for tk in ("lower_self", "senior_council", "higher_self_builders", "depth1_swarm"):
         assert tk in body["hierarchy_tier_breakdown"]
@@ -652,7 +652,7 @@ def test_universal_12_surface_ui_vision_and_control_across_entire_hierarchy(tmp_
     # 1) Universal 12-surface Atlas + [data-helm-role] CSS validation
     dom_inv = loop.get_dom_inventory()
     assert dom_inv["ids_count"] == 172
-    assert dom_inv["classes_count"] == 62
+    assert dom_inv["classes_count"] == 63
     assert "UNIVERSAL 12-SURFACE OS UI/UX ATLAS" in dom_inv["semantic_map_brief"]
     univ_css = (
         '[data-helm-role="pill"], [data-helm-role="modal"], [data-helm-role="card"], '
