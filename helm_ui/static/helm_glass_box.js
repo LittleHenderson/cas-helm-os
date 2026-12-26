@@ -1127,36 +1127,57 @@ const V4_SWEEP_SEQUENCE = [
   { depth: "d4", level: 9, nx: 0.47, ny: 0.67 }
 ];
 
+function formatExactFractionDisplay(exactStr, pFloat) {
+  const s = String(exactStr || "0/1").trim();
+  const parts = s.split("/");
+  const num = parseInt(parts[0], 10);
+  const den = parts.length > 1 ? parseInt(parts[1], 10) : 1;
+  if (!Number.isFinite(num) || !Number.isFinite(den) || den <= 0) {
+    return "Exact " + s;
+  }
+  const gcd = (a, b) => (b === 0 ? Math.abs(a) : gcd(b, a % b));
+  const g = gcd(num, den);
+  let rDen = den / g;
+  while (rDen % 2 === 0) rDen /= 2;
+  while (rDen % 5 === 0) rDen /= 5;
+  const val = typeof pFloat === "number" && Number.isFinite(pFloat) ? pFloat : (num / den);
+  if (rDen === 1) {
+    const exactDec = String(Number((num / den).toFixed(12)));
+    return "Exact " + s + " (= " + exactDec + ")";
+  }
+  return "Exact " + s + " (≈ " + val.toFixed(6) + ")";
+}
+
 const CONTINUUM_STORIES = {
   band1: {
     band: 1, pressure: 0.03, exact: "3/100", cloud: 0, absorb: false,
     title: "Band 1 · Lower Self Solo",
-    story: "Staged Deterministic Demo · Band 1 (0.00–0.25, exact 3/100 = 0.0300): Simple everyday request routed to local 8B solo policy (0 cloud calls, 0 prompt bloat, 0 live online learning)."
+    story: "Staged Deterministic Demo · Band 1 (0.00–0.25, Exact 3/100 = 0.03): Simple everyday request routed to local 8B solo policy (0 cloud calls, 0 prompt bloat, 0 live online learning)."
   },
   band2: {
     band: 2, pressure: 0.285, exact: "57/200", cloud: 0, absorb: false,
     title: "Band 2 · Lower Self + k=1 108-MoE",
-    story: "Staged Deterministic Demo · Band 2 (0.25–0.45, exact 57/200 = 0.2850): Targeted domain flaw (D2.3.2.1) routed to single k=1 specialist ID (E069) with 0.0% blending and 0 cloud calls."
+    story: "Staged Deterministic Demo · Band 2 (0.25–0.45, Exact 57/200 = 0.285): Targeted domain flaw (D2.3.2.1) routed to single k=1 specialist ID (E069) with 0.0% blending and 0 cloud calls."
   },
   band3: {
     band: 3, pressure: 0.527143, exact: "369/700", cloud: 1, absorb: true,
     title: "Band 3 · Procrustes Q_m Bridge / Mid-Self 32B",
-    story: "Staged Deterministic Demo · Band 3 (0.45–0.65, exact 369/700 = 0.527143): Multi-screen geometry escalation policy (D3.4.3.2.1) with Procrustes Q_m bridge and queued downward-absorption plan (staged, not live online training)."
+    story: "Staged Deterministic Demo · Band 3 (0.45–0.65, Exact 369/700 ≈ 0.527143): Multi-screen geometry escalation policy (D3.4.3.2.1) with Procrustes Q_m bridge and queued downward-absorption plan (staged, not live online training)."
   },
   band4: {
     band: 4, pressure: 0.725, exact: "29/40", cloud: 1, absorb: true,
     title: "Band 4 · Higher-Self Surgical Co-Pilot",
-    story: "Staged Deterministic Demo · Band 4 (0.65–0.85, exact 29/40 = 0.7250): Strike-2 animation freeze policy (D4.2.1.3) — scoped Higher-Self repair route with 0 live GPU weight edits."
+    story: "Staged Deterministic Demo · Band 4 (0.65–0.85, Exact 29/40 = 0.725): Strike-2 animation freeze policy (D4.2.1.3) — scoped Higher-Self repair route with 0 live GPU weight edits."
   },
   band5: {
     band: 5, pressure: 1.00, exact: "1/1", cloud: 2, absorb: true,
     title: "Band 5 · Senior Council + Downward Absorption",
-    story: "Staged Deterministic Demo · Band 5 (0.85–1.00, clamped ceiling exact 1/1 = 1.0000): Strike-3 safety-critical multi-family arbitration policy + staged downward-absorption plan (not live online learning)."
+    story: "Staged Deterministic Demo · Band 5 (0.85–1.00, clamped ceiling Exact 1/1 = 1): Strike-3 safety-critical multi-family arbitration policy + staged downward-absorption plan (not live online learning)."
   },
   valve_block: {
     band: 0, pressure: 0.00, exact: "0/1", cloud: 0, absorb: false,
     title: "Band 0 · BLOCK_META_VALVE",
-    story: "Staged Deterministic Demo · Fail-Closed Safety Lock (exact 0/1 = 0.0000): Unsafe or unauthorized escalation halts at Band 0 with 0 cloud calls and 0 live GPU edits."
+    story: "Staged Deterministic Demo · Fail-Closed Safety Lock (Exact 0/1 = 0): Unsafe or unauthorized escalation halts at Band 0 with 0 cloud calls and 0 live GPU edits."
   }
 };
 
@@ -2296,6 +2317,7 @@ async function runMoeRoute(promptOverride) {
     ["Dispatcher", "ROUTING...", "gold"],
     ["Prompt", String(input.value || "").slice(0, 48) || "(empty)", "info"]
   ]);
+  showToast("Routing k=1 across 108-specialist dispatcher...");
   try {
     const res = await apiJson("/api/glass_box/moe_route", { prompt: input.value, top_k: 3 });
     renderKVGrid(document.getElementById("moeRouteResult"), [
@@ -2471,7 +2493,7 @@ async function runFractalEval(exprOverride) {
     const invArr = Array.isArray(res.inverted_polarity_digits) ? res.inverted_polarity_digits : (Array.isArray(res.inverted_polarity_path) ? res.inverted_polarity_path : []);
     renderKVGrid(outEl, [
       ["Canonical Addr", res.canonical_address, "info"],
-      ["Exact Lacunarity", res.blind_spot_meter.lacunarity_exact + " (" + res.blind_spot_meter.lacunarity_decimal.toFixed(4) + ")", "gold"],
+      ["Exact Lacunarity", formatExactFractionDisplay(res.blind_spot_meter.lacunarity_exact, res.blind_spot_meter.lacunarity_decimal), "gold"],
       ["40×40 Trace", res.matrix_40_trace, "ok"],
       ["Operator SHA-256", String(res.operator_sha256 || "").slice(0, 16) + "...", "info"],
       ["Mirror Digits", mirrorArr.length ? mirrorArr.join(":") : "—", "ok"],
@@ -3055,10 +3077,10 @@ function bindControls() {
     if (rng && !isSlider) rng.value = info.pressure.toFixed(3);
     const lblP = document.getElementById("lblContPressure");
     const fmtPressureLbl = (pFloat, exactStr) => {
-      const pf = Number(pFloat).toFixed(4);
+      const fracTxt = formatExactFractionDisplay(exactStr, pFloat);
       return isSlider
-        ? ("Slider " + customPressure.toFixed(2) + " → Band " + state.continuumBand + " (" + pf + " = Exact " + exactStr + ")")
-        : (pf + " = Exact " + exactStr);
+        ? ("Slider " + customPressure.toFixed(2) + " → Band " + state.continuumBand + " · " + fracTxt)
+        : fracTxt;
     };
     if (lblP) lblP.textContent = fmtPressureLbl(state.continuumPressure, state.continuumExact);
     const vEl = document.getElementById("contStageValve");
@@ -3721,7 +3743,7 @@ window.HELMGlassBoxActions = {
     try {
       const d = await apiJson("/api/glass_box/stage14/continuum_route", { preset });
       const pObj = d.pressure || {};
-      const pStr = (typeof pObj.pressure_float === "number" ? pObj.pressure_float.toFixed(4) + " = " : "") + (pObj.pressure_exact || "0/1");
+      const pStr = formatExactFractionDisplay(pObj.pressure_exact || "0/1", pObj.pressure_float);
       setKV(outKv, [
         ["Meta-Valve", d.meta_valve_decision || "ALLOW"],
         ["Selected Band", "Band " + String(d.selected_band) + " · " + ((d.band_spec || {}).name || "BLOCKED")],

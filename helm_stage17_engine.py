@@ -515,11 +515,19 @@ def _normalize_live_gpu_trace_to_stage17e(raw_gpu: Mapping[str, Any], prompt: st
 
     cdab_norm: List[Dict[str, Any]] = []
     for cd in (topic.get("cdab_diff_amps_top") or [])[:12]:
+        if not isinstance(cd, Mapping):
+            continue
         li = int(cd.get("layer", 0))
-        hp = int(cd.get("h_pos", 0))
-        hn = int(cd.get("h_neg", 0))
+        hp_raw = cd.get("h_pos", cd.get("head_pos", cd.get("pos_head", cd.get("h_plus"))))
+        hn_raw = cd.get("h_neg", cd.get("head_neg", cd.get("neg_head", cd.get("h_minus"))))
+        cid_raw = str(cd.get("id") or "")
+        if hp_raw is None:
+            m_hp = re.search(r"_H(\d+)", cid_raw)
+            hp_raw = int(m_hp.group(1)) if m_hp else 0
+        hp = int(hp_raw or 0)
+        hn = int(hn_raw or 0)
         cdab_norm.append({
-            "id": str(cd.get("id") or f"CDAB_L{li}_H{hp}"),
+            "id": cid_raw or f"CDAB_L{li}_H{hp}",
             "layer": li,
             "h_pos": hp,
             "h_neg": hn,
@@ -545,7 +553,36 @@ def _normalize_live_gpu_trace_to_stage17e(raw_gpu: Mapping[str, Any], prompt: st
 
     traces = list(topic.get("copper_traces_top64") or [])[:28]
     cmb = dict(topic.get("cmb_40cell_capacitor_bank") or {})
-    fuses = list(topic.get("csb_safety_fuses") or [])
+    raw_fuses = topic.get("csb_safety_fuses") or []
+    fuses: List[Dict[str, Any]] = []
+    if isinstance(raw_fuses, Mapping):
+        for fid, fval in raw_fuses.items():
+            if isinstance(fval, Mapping):
+                zv = float(fval.get("z", fval.get("z_score", 0.0)))
+                st_str = str(fval.get("state") or "").upper()
+                tripped = bool(fval.get("tripped", st_str == "TRIPPED"))
+                fuses.append({
+                    "id": str(fval.get("id") or fid),
+                    "z": round(zv, 4),
+                    "tripped": tripped,
+                    "state": "TRIPPED" if tripped else (st_str or "ARMED"),
+                })
+            else:
+                fuses.append({"id": str(fid), "z": 0.0, "tripped": False, "state": "ARMED"})
+    elif isinstance(raw_fuses, (list, tuple)):
+        for item in raw_fuses:
+            if isinstance(item, Mapping):
+                zv = float(item.get("z", item.get("z_score", 0.0)))
+                st_str = str(item.get("state") or "").upper()
+                tripped = bool(item.get("tripped", st_str == "TRIPPED"))
+                fuses.append({
+                    "id": str(item.get("id") or item.get("name") or "CSB_FUSE"),
+                    "z": round(zv, 4),
+                    "tripped": tripped,
+                    "state": "TRIPPED" if tripped else (st_str or "ARMED"),
+                })
+            elif isinstance(item, str) and item.strip():
+                fuses.append({"id": item.strip(), "z": 0.0, "tripped": False, "state": "ARMED"})
 
     # Build floor energy curve from CJT + traces
     f_eng = [0.4] * n_layers
@@ -560,8 +597,15 @@ def _normalize_live_gpu_trace_to_stage17e(raw_gpu: Mapping[str, Any], prompt: st
         "maker": "Alibaba",
         "exact_params": 8190735360,
         "precision_badge": "OFFICIAL_BF16",
-        "honesty_badge": "LIVE FULL-WEIGHT BF16 GPU",
+        "honesty_badge": "LIVE FULL-WEIGHT BF16 GPU (READ-ONLY FORWARD TRACE)",
+        "honesty_notice": (
+            "Live read-only BF16 forward-pass neural-circuit trace on 24/7 Qwen3-8B GPU (0 permanent weight edits). "
+            "Captures real internal neuron activations, attention diff-amps, copper traces, and CSB safety fuses for your prompt — "
+            "this read-only forward trace does not generate a chat text answer."
+        ),
+        "live_trace_mode": "READONLY_FORWARD_TRACE_BF16",
         "prompt": prompt,
+        "requested_prompt": prompt,
         "cas_expr": cas_info["cas_expr"],
         "n_layers": n_layers,
         "intermediate_size": 12288,

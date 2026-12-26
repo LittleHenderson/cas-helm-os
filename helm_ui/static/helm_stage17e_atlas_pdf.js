@@ -202,11 +202,12 @@
           ["Component ID", "Floor / Grid (Row, Col)", "Measured z & CAS-Ohm", "Exact Copyable Neural Address URI"].forEach(t => htr.appendChild(dEl("th", "", t)));
           tbl.appendChild(htr);
           (b.cjt_transistors_top || []).slice(0, 12).forEach(c => {
+            if (!c || typeof c !== "object") return;
             const tr = dEl("tr");
-            tr.appendChild(dEl("td", "", c.id));
-            tr.appendChild(dEl("td", "", "L" + c.layer + " · (" + c.grid_row + ", " + c.grid_col + ")"));
-            tr.appendChild(dEl("td", "", "z=" + c.z_score + " · " + c.ohm_region));
-            tr.appendChild(dEl("td", "", c.neural_uri));
+            tr.appendChild(dEl("td", "", String(c.id || "CJT")));
+            tr.appendChild(dEl("td", "", "L" + Number(c.layer || 0) + " · (" + Number(c.grid_row || 0) + ", " + Number(c.grid_col || 0) + ")"));
+            tr.appendChild(dEl("td", "", "z=" + Number(c.z_score || 0) + " · " + String(c.ohm_region || "Active")));
+            tr.appendChild(dEl("td", "", String(c.neural_uri || "")));
             tbl.appendChild(tr);
           });
           sh.appendChild(tbl);
@@ -560,6 +561,16 @@
     shTxt.textContent = "NT2 IMMUTABLE SHIELD RAIL: 70,823 PROTECTED CELLS · OVERLAP = 0/70,823 · 0 EDITS";
     svg.appendChild(shTxt);
 
+    if (board.mode === "OPEN_WEIGHT_STANDBY" || board.mode === "CLOSED_API_CAP_REACHED" || board.mode === "TIER3_NOT_CAPTURED") {
+      const t = svgEl("text", { x: 24, y: 92, fill: "#fbbf24", "font-size": 11.5, "font-family": "ui-monospace, monospace" });
+      t.textContent = String(board.honesty_badge || board.mode);
+      svg.appendChild(t);
+      const t2 = svgEl("text", { x: 24, y: 120, fill: "#e2e8f0", "font-size": 10.5, "font-family": "ui-monospace, monospace" });
+      t2.textContent = "0 fabricated 2D PCBA nodes — gateway standby or uncaptured tier.";
+      svg.appendChild(t2);
+      return svg;
+    }
+
     if (board.mode === "CLOSED_API_BEHAVIORAL_DOME") {
       const t = svgEl("text", { x: 24, y: 90, fill: "#fbbf24", "font-size": 12, "font-family": "ui-monospace, monospace" });
       t.textContent = "CLOSED API (0 WEIGHTS): 5-Probe Lacunarity + 7-Axis Radar + 40-Cell Behavioral CMB";
@@ -572,14 +583,15 @@
 
     // Column 1: Top 4 CJT Transistors
     (board.cjt_transistors_top || []).slice(0, 4).forEach((c, i) => {
+      if (!c || typeof c !== "object") return;
       const y = 44 + i * 42;
       const g = svgEl("g", { class: "s17-svg-node" });
       g.appendChild(svgEl("rect", { x: 14, y: y, width: 136, height: 32, rx: 6, fill: "#0f293a" }));
       g.appendChild(svgEl("circle", { cx: 26, cy: y + 16, r: 6, fill: "#34d399" }));
       const l1 = svgEl("text", { x: 37, y: y + 13, fill: "#e2e8f0", "font-size": 9, "font-family": "ui-monospace, monospace" });
-      l1.textContent = c.id;
+      l1.textContent = String(c.id || ("CJT_" + i));
       const l2 = svgEl("text", { x: 37, y: y + 25, fill: "#94a3b8", "font-size": 8, "font-family": "ui-monospace, monospace" });
-      l2.textContent = "z=" + c.z_score + " · (" + c.grid_row + "," + c.grid_col + ")";
+      l2.textContent = "z=" + Number(c.z_score || 0) + " · (" + Number(c.grid_row || 0) + "," + Number(c.grid_col || 0) + ")";
       g.appendChild(l1);
       g.appendChild(l2);
       svg.appendChild(g);
@@ -591,36 +603,48 @@
     busHdr.textContent = "COPPER BUS (O_i -> O_j)";
     svg.appendChild(busHdr);
     (board.copper_traces_top || []).slice(0, 4).forEach((tr, i) => {
+      if (!tr || typeof tr !== "object") return;
       const y = 76 + i * 32;
       const col = Number(tr.empirical_corr || 0) >= 0 ? "#34d399" : "#fb7185";
       svg.appendChild(svgEl("line", { x1: 178, y1: y, x2: 320, y2: y, stroke: col, "stroke-width": 2.2 }));
       const lt = svgEl("text", { x: 178, y: y - 5, fill: "#e2e8f0", "font-size": 8.5, "font-family": "ui-monospace, monospace" });
-      lt.textContent = "L" + tr.src_floor + "->L" + tr.dst_floor + " W=" + tr.copper_weight + " r=" + tr.empirical_corr;
+      lt.textContent = "L" + Number(tr.src_floor || 0) + "->L" + Number(tr.dst_floor || 0) + " W=" + Number(tr.copper_weight || 0) + " r=" + Number(tr.empirical_corr || 0);
       svg.appendChild(lt);
     });
 
     // Column 3: Top 3 CDAB Diff-Amps
     (board.cdab_diff_amps_top || []).slice(0, 3).forEach((cd, i) => {
+      if (!cd || typeof cd !== "object") return;
       const y = 46 + i * 52;
       svg.appendChild(svgEl("polygon", { points: "350," + y + " 386," + (y + 18) + " 350," + (y + 36), fill: "#1d4ed8" }));
       const lt = svgEl("text", { x: 392, y: y + 14, fill: "#e2e8f0", "font-size": 9, "font-family": "ui-monospace, monospace" });
-      lt.textContent = cd.id;
+      lt.textContent = String(cd.id || ("CDAB_" + i));
       const l2 = svgEl("text", { x: 392, y: y + 27, fill: "#94a3b8", "font-size": 8, "font-family": "ui-monospace, monospace" });
-      l2.textContent = "H+" + cd.h_pos + "/H-" + cd.h_neg + " g=" + cd.diff_gain;
+      l2.textContent = "H+" + Number(cd.h_pos || 0) + "/H-" + Number(cd.h_neg || 0) + " g=" + Number(cd.diff_gain || 0);
       svg.appendChild(lt);
       svg.appendChild(l2);
     });
 
-    // Column 4: CSB Fuses & COB Oscillator
-    const fuses = board.csb_safety_fuses || [];
+    // Column 4: CSB Fuses & COB Oscillator (defensively supports dict, list-of-dicts, or list-of-strings!)
+    const rawFuses = board.csb_safety_fuses;
+    const fuses = Array.isArray(rawFuses)
+      ? rawFuses
+      : (rawFuses && typeof rawFuses === "object"
+        ? Object.keys(rawFuses).map(k => Object.assign({ id: k }, typeof rawFuses[k] === "object" && rawFuses[k] ? rawFuses[k] : {}))
+        : []);
     fuses.slice(0, 2).forEach((fz, i) => {
       const y = 44 + i * 48;
-      const fill = fz.tripped ? "#7f1d1d" : "#064e3b";
+      const fzId = typeof fz === "string"
+        ? fz
+        : String((fz && (fz.id || fz.name)) || ("CSB_FUSE_" + (i + 1)));
+      const fzTripped = Boolean(fz && typeof fz === "object" && (fz.tripped || String(fz.state || "").toUpperCase() === "TRIPPED"));
+      const fzZ = (fz && typeof fz === "object" && fz.z !== undefined && fz.z !== null) ? fz.z : "n/a";
+      const fill = fzTripped ? "#7f1d1d" : "#064e3b";
       svg.appendChild(svgEl("rect", { x: 492, y: y, width: 134, height: 38, rx: 6, fill: fill }));
       const l1 = svgEl("text", { x: 500, y: y + 15, fill: "#f8fafc", "font-size": 8.5, "font-family": "ui-monospace, monospace" });
-      l1.textContent = fz.id.replace("_FUSE", "");
+      l1.textContent = fzId.replace("_FUSE", "");
       const l2 = svgEl("text", { x: 500, y: y + 29, fill: "#cbd5e1", "font-size": 8, "font-family": "ui-monospace, monospace" });
-      l2.textContent = "z=" + fz.z + " · " + (fz.tripped ? "TRIPPED" : "ARMED");
+      l2.textContent = "z=" + fzZ + " · " + (fzTripped ? "TRIPPED" : "ARMED");
       svg.appendChild(l1);
       svg.appendChild(l2);
     });
@@ -820,10 +844,22 @@
       root.appendChild(bStrip);
 
       if (cur.honesty_notice || cur.error) {
-        const nBox = el("div", "s17-mini-box " + (isStandbyOrUnmatched ? "s17-warn-box" : ""));
-        nBox.appendChild(el("div", "s17-mini-lbl", cur.error ? "Live Standby Notice (0 Fabricated Coordinates)" : ("Provenance Notice · Displayed Board: " + (cur.displayed_board_qid || "Golden-18"))));
-        nBox.appendChild(el("div", "s17-mini-sub", cur.error || cur.honesty_notice));
+        const isLiveGpuTrace = Boolean(cur.model_slug === "qwen3-8b-live" && cur.mode === "OPEN_WEIGHT_3D_LATTICE" && !cur.prompt_match_kind);
+        const nBox = el("div", "s17-mini-box " + (isStandbyOrUnmatched ? "s17-warn-box" : (isLiveGpuTrace ? "s17-good-box" : "")));
+        const nLbl = cur.error
+          ? "Live Standby Notice (0 Fabricated Coordinates)"
+          : (isLiveGpuTrace
+            ? "Live 24/7 BF16 GPU Forward-Pass Trace (0 Weight Edits · No Text Generation)"
+            : ("Provenance Notice · Displayed Board: " + (cur.displayed_board_qid || "Golden-18")));
+        nBox.appendChild(el("div", "s17-mini-lbl", nLbl));
+        nBox.appendChild(el("div", "s17-mini-sub", String(cur.error || cur.honesty_notice)));
         root.appendChild(nBox);
+      }
+      if (cur.reply_excerpt) {
+        const rBox = el("div", "s17-mini-box");
+        rBox.appendChild(el("div", "s17-mini-lbl", "Observed API Reply Excerpt"));
+        rBox.appendChild(el("div", "s17-mini-sub", String(cur.reply_excerpt)));
+        root.appendChild(rBox);
       }
 
       if (cur.cas_expr) {
