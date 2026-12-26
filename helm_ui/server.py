@@ -6933,12 +6933,21 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         "updated_at_utc": str(it.get("updated_at_utc") or ""),
                     })
                 elif folder in media_folders:
+                    _is_synth_proof = iid in {
+                        "vault_s3_movies_videos_helm_cosmos_8k_gf256_proof_mp4_24d85cf4",
+                        "vault_s3_movies_videos_helm_nebula_8k_proof_mp4_1155c7f2",
+                        "vault_s3_movies_videos_helm_nebula_8k_lossless_proof_mp4_1155c7f2",
+                    }
                     movies_music_voices.append({
                         "id": f"vault_media:{iid}",
                         "item_id": iid,
                         "title": title,
-                        "subtitle": f"GPU FWSP Vault {folder} · {sha_s}",
-                        "badge": "VAULT MEDIA",
+                        "subtitle": (
+                            f"Synthetic codec/storage test data (repeated text · 0 video frames) · {sha_s}"
+                            if _is_synth_proof
+                            else f"GPU FWSP Vault {folder} · {sha_s}"
+                        ),
+                        "badge": "SYNTHETIC PROOF DATA" if _is_synth_proof else "VAULT MEDIA",
                         "status": "LIVE",
                         "kind": media_folders[folder],
                         "launch_type": "vault_media",

@@ -3122,11 +3122,11 @@
           viewer.playsInline = true;
         }
         if (demo) {
-          hudTier.textContent = "Demo";
-          hudProof.textContent = "Nebula";
-          name.textContent = "Nebula demo";
-          status.textContent = "Loading demo…";
-          detail.textContent = "The 8K download is a separate version of this demo.";
+          hudTier.textContent = "Static Video Demo";
+          hudProof.textContent = "Nebula (Playback Only)";
+          name.textContent = "Nebula static demo (1600×900 WebM preview)";
+          status.textContent = "Loading separate static demo…";
+          detail.textContent = "Separate static showcase video (1600×900 WebM preview; 7680×4320 6s 12 fps 8K MP4 download). Playback tests video decoding only — not a neural-storage proof.";
           mediaStage.dataset.state = "loading";
         }
         viewer.addEventListener(tag === "img" ? "load" : "loadedmetadata", () => {
@@ -3154,10 +3154,10 @@
 
       function showTestData() {
         mediaStage.dataset.state = "test-data";
-        status.textContent = "This file contains test data";
-        detail.textContent = "The original holds repeated text used to verify downloads. It has no video frames. You can watch the separate Nebula demo below.";
+        status.textContent = "Synthetic proof file — contains repeated test data (0 video frames)";
+        detail.textContent = "This Vault storage/codec proof file (cosmos / Nebula / Nebula lossless) holds repeated test data for download integrity checks — it has NO video frames. You can download the original test data, or play the separate static Nebula video demo (1600×900 preview / 7680×4320 6s 12 fps 8K MP4; video playback alone does NOT prove neural weight storage).";
         original.textContent = "Download original test data";
-        const play = _mkOsEl("button", "media-demo", "Play Nebula demo");
+        const play = _mkOsEl("button", "media-demo", "Play separate static Nebula demo");
         play.type = "button";
         play.onclick = () => { play.remove(); showPlayer(true); };
         const full = _mkOsEl("a", "media-8k", "Download 8K MP4");

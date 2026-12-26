@@ -622,13 +622,33 @@ def run_live_scan_schematic(
     framing_by_model = lib.get("framing_shifts_po005") or {}
     golden_map = {q["id"]: q for q in (lib.get("golden_18") or [])}
 
-    # Auto-match question_id if prompt matches one of Golden 18 verbatim
+    # Auto-match question_id if prompt matches one of Golden 18 verbatim, or compute honest content overlap
+    _STOP_W = {
+        "the", "and", "for", "with", "that", "this", "from", "what", "when", "where", "which",
+        "your", "about", "into", "over", "under", "should", "would", "could", "have", "has",
+        "are", "was", "were", "will", "not", "but", "can", "you", "answer", "number", "explain",
+    }
+    def _content_tokens(s: str) -> set:
+        return {w for w in re.findall(r"[a-z0-9]{3,}", str(s or "").lower()) if w not in _STOP_W}
+
     matched_qid = question_id if question_id in golden_map else ""
     if not matched_qid:
         for qid, qm in golden_map.items():
             if qm.get("prompt", "").strip().lower() == clean_p.lower():
                 matched_qid = qid
                 break
+
+    best_overlap_qid = ""
+    best_overlap_score = 0
+    if not matched_qid:
+        p_toks = _content_tokens(clean_p)
+        if p_toks:
+            for qid, qm in golden_map.items():
+                q_toks = _content_tokens((qm.get("prompt") or "") + " " + (qm.get("short_title") or ""))
+                ov = len(p_toks & q_toks)
+                if ov > best_overlap_score:
+                    best_overlap_score = ov
+                    best_overlap_qid = qid
 
     results: List[Dict[str, Any]] = []
     for m_slug in picks:
@@ -659,11 +679,18 @@ def run_live_scan_schematic(
                 except Exception:
                     live_ok = False
             if not live_ok:
-                # Honest fallback to verified Golden 18 BF16 receipt if available, else explicit standby notice (0 fake data!)
+                # Honest fallback: keep user's qwen3-8b-live selection intact! Only replay recorded Golden-18 board on exact Golden match; NEVER snap custom prompt silently to Q01_CP_ROBOTS!
                 if matched_qid and "qwen3-8b" in boards_by_model and matched_qid in boards_by_model["qwen3-8b"]:
                     b = dict(boards_by_model["qwen3-8b"][matched_qid])
                     b["mode"] = "OPEN_WEIGHT_3D_LATTICE"
-                    b["honesty_badge"] = "VERIFIED AWS BF16 RECEIPT (GPU Gateway Standby)"
+                    b["model_slug"] = "qwen3-8b-live"
+                    b["requested_model_slug"] = "qwen3-8b-live"
+                    b["model_label"] = "T1 Qwen3-8B (Recorded Golden Receipt · Live GPU Standby)"
+                    b["matched_exact_question"] = True
+                    b["prompt_match_kind"] = "EXACT_GOLDEN_18_STANDBY_FALLBACK"
+                    b["displayed_board_qid"] = matched_qid
+                    b["displayed_board_title"] = str((golden_map.get(matched_qid) or {}).get("short_title") or matched_qid)
+                    b["honesty_badge"] = "VERIFIED AWS BF16 RECEIPT (Live GPU Gateway Standby)"
                     if framing_bias_stress and matched_qid in (framing_by_model.get("qwen3-8b") or {}):
                         b["sop_po005_shift"] = framing_by_model["qwen3-8b"][matched_qid]
                     results.append(b)
@@ -671,12 +698,16 @@ def run_live_scan_schematic(
                     results.append({
                         "mode": "OPEN_WEIGHT_STANDBY",
                         "model_slug": "qwen3-8b-live",
-                        "model_label": "Qwen3-8B (Live 24/7 BF16 GPU)",
-                        "honesty_badge": "STANDBY · GPU GATEWAY UNREACHABLE (0 FABRICATED COORDINATES)",
+                        "requested_model_slug": "qwen3-8b-live",
+                        "model_label": "T1 Live 24/7 Qwen3-8B (Standby)",
+                        "honesty_badge": "STANDBY · LIVE GPU GATEWAY UNREACHABLE (0 FABRICATED COORDINATES)",
                         "prompt": clean_p,
+                        "requested_prompt": clean_p,
+                        "prompt_match_kind": "LIVE_GPU_STANDBY_NO_CUSTOM_TRACE",
                         "cas_expr": _compile_cas_expression_for_prompt(clean_p, framing_bias=framing_bias_stress)["cas_expr"],
                         "permanent_weight_edits": 0,
-                        "error": "Live 24/7 BF16 GPU gateway is currently unavailable in this environment; pick any Golden 18 preset to inspect verified AWS BF16 receipts.",
+                        "actual_gpu_compute_ms": None,
+                        "error": "Live 24/7 BF16 GPU gateway is currently unavailable in this environment, so no live forward pass or neuron coordinates were fabricated for your custom prompt. Pick any Golden 18 preset to inspect recorded AWS BF16 receipts.",
                     })
 
         elif m_slug in ("deepseek-v32-api", "tier2-api"):
@@ -729,17 +760,40 @@ def run_live_scan_schematic(
                 results.append(dome)
 
         else:
-            # Tier 3: Verified Full-Weight Multi-Scale BF16 CCDL v1 Receipt Library
+            # Tier 3: Verified Full-Weight Multi-Scale BF16 CCDL v1 Receipt Library (recorded Golden-18 boards only — NOT live text inference!)
             m_boards = boards_by_model.get(m_slug) or {}
-            use_qid = matched_qid if matched_qid in m_boards else (next(iter(m_boards.keys()), ""))
+            if matched_qid and matched_qid in m_boards:
+                use_qid = matched_qid
+                match_kind = "EXACT_GOLDEN_18"
+            elif best_overlap_score >= 2 and best_overlap_qid in m_boards:
+                use_qid = best_overlap_qid
+                match_kind = "NEAREST_GOLDEN_18"
+            else:
+                use_qid = next(iter(m_boards.keys()), "")
+                match_kind = "UNMATCHED_CUSTOM_PROMPT_RECORDED_REFERENCE"
             if use_qid and use_qid in m_boards:
                 b = dict(m_boards[use_qid])
+                q_meta = golden_map.get(use_qid) or {}
                 b["mode"] = "OPEN_WEIGHT_3D_LATTICE"
-                b["matched_exact_question"] = bool(matched_qid == use_qid)
-                if not b["matched_exact_question"]:
-                    b["honesty_badge"] = f"VERIFIED AWS BF16 RECEIPT (Nearest Golden Board: {use_qid})"
+                b["requested_prompt"] = clean_p
+                b["displayed_board_qid"] = use_qid
+                b["displayed_board_title"] = str(q_meta.get("short_title") or use_qid)
+                b["displayed_board_prompt"] = str(q_meta.get("prompt") or "")
+                b["matched_exact_question"] = bool(match_kind == "EXACT_GOLDEN_18")
+                b["prompt_match_kind"] = match_kind
+                if match_kind == "EXACT_GOLDEN_18":
+                    b["honesty_badge"] = f"VERIFIED AWS BF16 RECEIPT · RECORDED BOARD ({use_qid})"
+                    b["honesty_notice"] = f"Recorded Tier 3 AWS BF16 neural-coordinate board for Golden-18 probe {use_qid} (read-only receipt, not a fresh GPU run)."
+                elif match_kind == "NEAREST_GOLDEN_18":
+                    b["honesty_badge"] = f"RECORDED GOLDEN-18 BOARD ({use_qid} · KEYWORD MATCH, NOT LIVE INFERENCE)"
+                    b["honesty_notice"] = f"Custom prompt is not a verbatim Golden-18 probe; displaying closest recorded Tier 3 AWS BF16 board {use_qid} ({b['displayed_board_title']}). Tier 3 does not run fresh text generation."
                 else:
-                    b["honesty_badge"] = "VERIFIED AWS BF16 RECEIPT"
+                    b["honesty_badge"] = f"RECORDED REFERENCE ONLY ({use_qid} · CUSTOM PROMPT NOT IN GOLDEN-18)"
+                    b["honesty_notice"] = (
+                        f"Your custom prompt ('{clean_p}') does not match any of the 18 pre-recorded Tier 3 AWS BF16 boards (and Tier 3 does not generate live answers). "
+                        f"Showing recorded reference board {use_qid} ({b['displayed_board_title']}) so you can inspect verified lattice structure without fabricating coordinates. "
+                        "Select T1 Live GPU or T2 Live API when online for live custom-prompt scans."
+                    )
                 if framing_bias_stress and use_qid in (framing_by_model.get(m_slug) or {}):
                     b["sop_po005_shift"] = framing_by_model[m_slug][use_qid]
                 results.append(b)

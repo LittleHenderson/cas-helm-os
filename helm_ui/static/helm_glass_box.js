@@ -1129,34 +1129,34 @@ const V4_SWEEP_SEQUENCE = [
 
 const CONTINUUM_STORIES = {
   band1: {
-    band: 1, pressure: 0.10, exact: "3/100", cloud: 0, absorb: false,
+    band: 1, pressure: 0.03, exact: "3/100", cloud: 0, absorb: false,
     title: "Band 1 · Lower Self Solo",
-    story: "Band 1 (0.00–0.25): Simple everyday request — HELM's lean local 8B brain handles it solo in under 800 ms with 0 cloud calls and 0 prompt bloat."
+    story: "Staged Deterministic Demo · Band 1 (0.00–0.25, exact 3/100 = 0.0300): Simple everyday request routed to local 8B solo policy (0 cloud calls, 0 prompt bloat, 0 live online learning)."
   },
   band2: {
-    band: 2, pressure: 0.30, exact: "57/200", cloud: 0, absorb: false,
+    band: 2, pressure: 0.285, exact: "57/200", cloud: 0, absorb: false,
     title: "Band 2 · Lower Self + k=1 108-MoE",
-    story: "Band 2 (0.25–0.45): Targeted domain flaw (like low-contrast buttons at D2.3.2.1) — wakes 1 single specialist (E069) out of 108 locally in < 15 ms with 0.0% blending and 0 cloud calls."
+    story: "Staged Deterministic Demo · Band 2 (0.25–0.45, exact 57/200 = 0.2850): Targeted domain flaw (D2.3.2.1) routed to single k=1 specialist ID (E069) with 0.0% blending and 0 cloud calls."
   },
   band3: {
-    band: 3, pressure: 0.55, exact: "369/700", cloud: 1, absorb: true,
+    band: 3, pressure: 0.527143, exact: "369/700", cloud: 1, absorb: true,
     title: "Band 3 · Procrustes Q_m Bridge / Mid-Self 32B",
-    story: "Band 3 (0.45–0.65): Multi-screen desktop & 390px phone geometry puzzle (D3.4.3.2.1) — aligns activation geometry through a lossless Procrustes Q_m bridge (0 permanent params, 0.00 ms bridge lag) and queues a downward lesson."
+    story: "Staged Deterministic Demo · Band 3 (0.45–0.65, exact 369/700 = 0.527143): Multi-screen geometry escalation policy (D3.4.3.2.1) with Procrustes Q_m bridge and queued downward-absorption plan (staged, not live online training)."
   },
   band4: {
-    band: 4, pressure: 0.75, exact: "29/40", cloud: 1, absorb: true,
+    band: 4, pressure: 0.725, exact: "29/40", cloud: 1, absorb: true,
     title: "Band 4 · Higher-Self Surgical Co-Pilot",
-    story: "Band 4 (0.65–0.85): Stubborn Strike-2 animation freeze pinned by Unity Eye v4 to D4.2.1.3 — Higher Self repairs ONLY that broken wheel branch while leaving every healthy pixel untouched."
+    story: "Staged Deterministic Demo · Band 4 (0.65–0.85, exact 29/40 = 0.7250): Strike-2 animation freeze policy (D4.2.1.3) — scoped Higher-Self repair route with 0 live GPU weight edits."
   },
   band5: {
-    band: 5, pressure: 0.95, exact: "1/1", cloud: 2, absorb: true,
+    band: 5, pressure: 1.00, exact: "1/1", cloud: 2, absorb: true,
     title: "Band 5 · Senior Council + Downward Absorption",
-    story: "Band 5 (0.85–1.00): Strike-3 safety-critical cross-family dispute — independent AI families arbitrate, then automatically distill the verified solution back down into offline Bands 1–2 for next time!"
+    story: "Staged Deterministic Demo · Band 5 (0.85–1.00, clamped ceiling exact 1/1 = 1.0000): Strike-3 safety-critical multi-family arbitration policy + staged downward-absorption plan (not live online learning)."
   },
   valve_block: {
     band: 0, pressure: 0.00, exact: "0/1", cloud: 0, absorb: false,
     title: "Band 0 · BLOCK_META_VALVE",
-    story: "Fail-Closed Safety Lock: When an unsafe or unauthorized action trips TKSMetaValveController, escalation halts immediately at Band 0 with 0 cloud calls and 0 live GPU edits."
+    story: "Staged Deterministic Demo · Fail-Closed Safety Lock (exact 0/1 = 0.0000): Unsafe or unauthorized escalation halts at Band 0 with 0 cloud calls and 0 live GPU edits."
   }
 };
 
@@ -1189,29 +1189,69 @@ function sampleLiveCompositeTo(ctx, w, h) {
   ctx.drawImage(rigCanvas, 0, 0, w, h);
 }
 
-function updateLiveMotionHeatmap() {
-  if (!state.eye) return;
-  if (state.time - state.eyeLastSampleTime < 0.18 && _eyeHasPrev) return;
-  state.eyeLastSampleTime = state.time;
-  if (!_eyeHasPrev) {
-    sampleLiveCompositeTo(_eyeCtxA, 160, 90);
-    _eyeHasPrev = true;
-    return;
+let _eyeMotionPendingTimer = null;
+function computeMotionHeatmapFromCanvases(ctxA, ctxB) {
+  const a = ctxA.getImageData(0, 0, 160, 90).data;
+  const b = ctxB.getImageData(0, 0, 160, 90).data;
+  let maxD = 0;
+  for (let i = 0; i < a.length; i += 4) {
+    const d = (Math.abs(b[i] - a[i]) + Math.abs(b[i + 1] - a[i + 1]) + Math.abs(b[i + 2] - a[i + 2])) / 3;
+    if (d > maxD) maxD = d;
   }
-  sampleLiveCompositeTo(_eyeCtxB, 160, 90);
-  const a = _eyeCtxA.getImageData(0, 0, 160, 90).data;
-  const b = _eyeCtxB.getImageData(0, 0, 160, 90).data;
+  const gain = maxD > 0.5 ? Math.max(12.0, Math.min(48.0, 235.0 / maxD)) : 12.0;
   const out = _eyeMotionCtx.createImageData(160, 90);
   const od = out.data;
   for (let i = 0; i < a.length; i += 4) {
     const d = (Math.abs(b[i] - a[i]) + Math.abs(b[i + 1] - a[i + 1]) + Math.abs(b[i + 2] - a[i + 2])) / 3;
-    const amp = Math.min(255, d * 9.5);
-    od[i]     = amp > 24 ? Math.min(255, Math.round(amp * 1.1)) : 8;
-    od[i + 1] = amp > 12 ? Math.min(255, Math.round(40 + amp * 0.95)) : 18;
-    od[i + 2] = amp > 12 ? Math.min(255, Math.round(90 + amp * 0.6)) : 36;
+    const baseR = Math.round(8 + b[i] * 0.14);
+    const baseG = Math.round(16 + b[i + 1] * 0.18);
+    const baseB = Math.round(30 + b[i + 2] * 0.24);
+    const amp = Math.min(255, d * gain);
+    if (amp > 14) {
+      od[i]     = Math.min(255, Math.round(baseR + (amp > 90 ? (amp - 70) * 1.4 : amp * 0.25)));
+      od[i + 1] = Math.min(255, Math.round(baseG + 48 + amp * 0.92));
+      od[i + 2] = Math.min(255, Math.round(baseB + 85 + amp * 0.72));
+    } else {
+      od[i] = baseR;
+      od[i + 1] = baseG;
+      od[i + 2] = baseB;
+    }
     od[i + 3] = 255;
   }
   _eyeMotionCtx.putImageData(out, 0, 0);
+  return maxD;
+}
+
+function updateLiveMotionHeatmap(forceSample = false) {
+  if (!state.eye && !forceSample) return;
+  if (!forceSample && state.time - state.eyeLastSampleTime < 0.18 && _eyeHasPrev) return;
+  state.eyeLastSampleTime = state.time;
+  if (!_eyeHasPrev) {
+    sampleLiveCompositeTo(_eyeCtxA, 160, 90);
+    _eyeHasPrev = true;
+    _eyeMotionCtx.fillStyle = "#081426";
+    _eyeMotionCtx.fillRect(0, 0, 160, 90);
+    _eyeMotionCtx.globalAlpha = 0.28;
+    _eyeMotionCtx.drawImage(_eyeSnapA, 0, 0);
+    _eyeMotionCtx.globalAlpha = 1.0;
+    _eyeMotionCtx.fillStyle = "#38bdf8";
+    _eyeMotionCtx.font = "bold 9px ui-monospace, monospace";
+    _eyeMotionCtx.fillText("Sampling t0 -> t1...", 8, 16);
+    if (!_eyeMotionPendingTimer) {
+      _eyeMotionPendingTimer = setTimeout(() => {
+        _eyeMotionPendingTimer = null;
+        if (_eyeHasPrev) {
+          sampleLiveCompositeTo(_eyeCtxB, 160, 90);
+          computeMotionHeatmapFromCanvases(_eyeCtxA, _eyeCtxB);
+          _eyeCtxA.drawImage(_eyeSnapB, 0, 0);
+          if (document.getElementById("eyeCropGallery")) renderEyeCropGallery(true);
+        }
+      }, 140);
+    }
+    return;
+  }
+  sampleLiveCompositeTo(_eyeCtxB, 160, 90);
+  computeMotionHeatmapFromCanvases(_eyeCtxA, _eyeCtxB);
   _eyeCtxA.drawImage(_eyeSnapB, 0, 0);
 }
 
@@ -1862,16 +1902,16 @@ function drawContinuumStageOverlay(geom, drawerOpen) {
   hudCtx.restore();
 }
 
-function renderEyeCropGallery() {
+function renderEyeCropGallery(skipMotionRefresh = false) {
   const gal = document.getElementById("eyeCropGallery");
   if (!gal) return;
   gal.textContent = "";
-  updateLiveMotionHeatmap();
+  if (!skipMotionRefresh) updateLiveMotionHeatmap();
   const tiles = [
     { depth: "d1", title: "D1 · Macro (1×)", sub: "Whole-frame check", draw: (c, w, h) => { if (gl) c.drawImage(glCanvas, 0, 0, w, h); c.drawImage(rigCanvas, 0, 0, w, h); } },
     { depth: "d2", title: "D2 · 2× Pelican Quad", sub: "Corner & balance zoom", draw: (c, w, h) => { if (gl) c.drawImage(glCanvas, glCanvas.width * 0.25, glCanvas.height * 0.28, glCanvas.width * 0.5, glCanvas.height * 0.5, 0, 0, w, h); c.drawImage(rigCanvas, rigCanvas.width * 0.25, rigCanvas.height * 0.28, rigCanvas.width * 0.5, rigCanvas.height * 0.5, 0, 0, w, h); } },
     { depth: "d3", title: "D3 · Border Edge", sub: "Clipped control scan", draw: (c, w, h) => { if (gl) c.drawImage(glCanvas, 0, glCanvas.height * 0.72, glCanvas.width, glCanvas.height * 0.28, 0, 0, w, h); c.drawImage(rigCanvas, 0, rigCanvas.height * 0.72, rigCanvas.width, rigCanvas.height * 0.28, 0, 0, w, h); } },
-    { depth: "d4", title: "D4 · Motion Diff (4×)", sub: "Real t0→t1 movement", draw: (c, w, h) => { c.drawImage(_eyeMotionCvs, 0, 0, w, h); } }
+    { depth: "d4", title: "D4 · Motion Diff (4×)", sub: "Amplified |t1−t0| pixel delta", draw: (c, w, h) => { c.drawImage(_eyeMotionCvs, 0, 0, w, h); } }
   ];
   tiles.forEach(t => {
     const card = document.createElement("div");
@@ -1943,6 +1983,12 @@ async function runFwspLab() {
     return window.HELMGlassBoxActions.packActiveStageToFwsp();
   }
   const codec = document.getElementById("fwspCodecSel").value;
+  const outEl = document.getElementById("fwspOutput");
+  const uriWrap = document.getElementById("fwspUriWrap");
+  const detEl = document.getElementById("fwspDetail");
+  clearEl(outEl);
+  clearEl(uriWrap);
+  if (detEl) detEl.textContent = "Running ephemeral in-memory FWSP (" + codec + ") round-trip...";
   try {
     const res = await apiJson("/api/glass_box/fwsp_roundtrip", {
       codec_mode: codec,
@@ -1954,42 +2000,56 @@ async function runFwspLab() {
     tf.textContent = res.recall_ms.toFixed(3) + " ms · LIVE";
     tf.className = "t-val ok";
 
-    renderKVGrid(document.getElementById("fwspOutput"), [
-      ["Feed Status", res.feed_status, "ok"],
+    const eh = res.erasure_heal || {};
+    const healLabel = (eh.healed || eh.ok)
+      ? "HEALED (2 MDS rows)"
+      : (eh.status === "not_applicable_non_mds" ? "N/A (O4 WHT · 0 parity rows)" : String(eh.status || "NOT RUN"));
+    renderKVGrid(outEl, [
+      ["Execution Scope", "Ephemeral In-Memory Request (0 Disk/GPU Edits)", "info"],
       ["Codec", res.codec_mode, "info"],
       ["Compile / Recall", res.compile_ms.toFixed(3) + " / " + res.recall_ms.toFixed(3) + " ms", "ok"],
       ["SHA-256 Match", res.digest_match ? "EXACT (0-byte diff)" : "MISMATCH", res.digest_match ? "ok" : "bad"],
-      ["Raw / Stored", res.raw_bytes + " B / " + (res.record.stored_byte_length || res.record.byte_length || 0) + " B", "gold"],
+      ["Erasure Heal", healLabel, (eh.healed || eh.ok) ? "ok" : "gold"],
       ["Plaintext Leaked", String(Boolean((res.anti_plaintext_audit || {}).plaintext_leaked)), "ok"]
     ]);
 
-    const uriWrap = document.getElementById("fwspUriWrap");
     clearEl(uriWrap);
     const btn = el("button", "neural-uri-btn", "Inspect Coordinate: " + res.neural_uri);
     btn.type = "button";
     btn.addEventListener("click", () => {
-      openNeuralModal("FWSP Live Weight Matrix Receipt", [
-        ["LIVE", "pill-live"],
+      openNeuralModal("FWSP Ephemeral Request Receipt", [
+        ["LIVE · EPHEMERAL IN-MEMORY", "pill-live"],
         [res.codec_mode, "pill-eng"],
         ["0-Byte Diff", "pill-live"]
       ], res);
     });
     uriWrap.appendChild(btn);
 
-    document.getElementById("fwspDetail").textContent = JSON.stringify({
-      neural_uri: res.neural_uri,
-      input_sha256: res.input_sha256,
-      recalled_sha256: res.recalled_sha256,
-      erasure_heal: res.erasure_heal,
-      anti_plaintext_audit: res.anti_plaintext_audit
-    }, null, 2);
+    if (detEl) {
+      detEl.textContent = JSON.stringify({
+        execution_scope: res.execution_scope || "ephemeral_in_memory_request_codec",
+        neural_uri: res.neural_uri,
+        input_sha256: res.input_sha256,
+        recalled_sha256: res.recalled_sha256,
+        erasure_heal: res.erasure_heal,
+        anti_plaintext_audit: res.anti_plaintext_audit
+      }, null, 2);
+    }
     showToast("LIVE FWSP (" + res.codec_mode + ") Verified in " + res.recall_ms.toFixed(3) + " ms · SHA " + res.input_sha256.slice(0, 12));
   } catch (err) {
+    renderKVGrid(outEl, [["Status", "ERROR", "bad"], ["Detail", err.message, "bad"]]);
+    if (detEl) detEl.textContent = JSON.stringify({ ok: false, codec_mode: codec, error: err.message }, null, 2);
     showToast("FWSP error: " + err.message, true);
   }
 }
 
 async function runFullLifecycleProof() {
+  const outEl = document.getElementById("lifecycleOutput");
+  const uWrap = document.getElementById("lifecycleUris");
+  const detEl = document.getElementById("lifecycleDetail");
+  clearEl(outEl);
+  clearEl(uWrap);
+  if (detEl) detEl.textContent = "Packing showcase bundle (HTML+CSS+JS) into ephemeral in-memory FWSP v2.1 & O4 banks...";
   try {
     showToast("Packing entire showcase (HTML+CSS+JS) into BOTH FWSP v2.1 & O4...");
     const res = await apiJson("/api/glass_box/lifecycle/run", {
@@ -2041,13 +2101,17 @@ async function runFullLifecycleProof() {
         reopen_state_exact: o4.step5_cold_reopen.state_exact_match
       }
     }, null, 2);
-    showToast("5-Step Dual-Codec FWSP Lifecycle PASSED (0-byte diff + 0.0 collapse residual)!");
+    showToast("5-Step Ephemeral Dual-Codec FWSP Lifecycle PASSED (0-byte diff + 0.0 collapse residual)!");
   } catch (err) {
+    renderKVGrid(outEl, [["Status", "ERROR", "bad"], ["Detail", err.message, "bad"]]);
+    if (detEl) detEl.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
     showToast("Lifecycle error: " + err.message, true);
   }
 }
 
 async function runLifecycleStateAction(action) {
+  const detEl = document.getElementById("lifecycleDetail");
+  if (detEl) detEl.textContent = "Running ephemeral FWSP state action (" + action + ")...";
   try {
     const res = await apiJson("/api/glass_box/lifecycle/state", {
       action: action,
@@ -2056,27 +2120,38 @@ async function runLifecycleStateAction(action) {
     if (action === "reopen" && res.ok && res.state) {
       applySessionSnapshot(res.state);
     }
-    document.getElementById("lifecycleDetail").textContent = JSON.stringify(res, null, 2);
-    if (action === "save") showToast("Saved live session state to BOTH FWSP v2.1 & O4 (" + res.state_sha256.slice(0, 12) + ")");
+    if (detEl) detEl.textContent = JSON.stringify(res, null, 2);
+    if (action === "save") showToast("Saved session state to ephemeral in-memory FWSP v2.1 & O4 (" + res.state_sha256.slice(0, 12) + ")");
     else if (action === "collapse") showToast("Collapsed active FWSP banks -> 0.0 residual, absent_after_rollback=True");
-    else if (action === "reopen") showToast(res.ok ? "Cold Re-Opened saved state from sealed FWSP (0-byte diff)!" : (res.error || "No saved state"), !res.ok);
+    else if (action === "reopen") showToast(res.ok ? "Re-Opened saved state from in-memory FWSP (0-byte diff)!" : (res.error || "No saved state"), !res.ok);
   } catch (err) {
+    if (detEl) detEl.textContent = JSON.stringify({ ok: false, action: action, error: err.message }, null, 2);
     showToast("FWSP State error: " + err.message, true);
   }
 }
 
 async function runUnityEyeScan() {
+  const outEl = document.getElementById("eyeOutput");
+  const detEl = document.getElementById("eyeDetail");
+  clearEl(outEl);
+  if (detEl) detEl.textContent = "Capturing real t0 -> t1 composite canvas frames (250 ms apart) for Unity Eye v4...";
   try {
     showToast("Capturing real t0 -> t1 WebGL2 frames for Unity Eye v4...");
+    sampleLiveCompositeTo(_eyeCtxA, 160, 90);
     const png0 = captureCompositePng();
     await new Promise(r => setTimeout(r, 250));
+    sampleLiveCompositeTo(_eyeCtxB, 160, 90);
     const png1 = captureCompositePng();
+    computeMotionHeatmapFromCanvases(_eyeCtxA, _eyeCtxB);
+    _eyeCtxA.drawImage(_eyeSnapB, 0, 0);
+    _eyeHasPrev = true;
+    state.eyeLastSampleTime = state.time;
     const res = await apiJson("/api/glass_box/unity_eye_inspect", {
       png_t0: png0,
       png_t1: png1
     });
     state.lastEyeResult = res;
-    renderEyeCropGallery();
+    renderEyeCropGallery(true);
     const tm = document.getElementById("tMotion");
     tm.textContent = (res.d4_canvas_motion.motion_alive ? "ALIVE · " : "STATIC · ") + res.d4_canvas_motion.motion_energy.toFixed(3);
     tm.className = "t-val " + (res.d4_canvas_motion.motion_alive ? "ok" : "gold");
@@ -2100,6 +2175,8 @@ async function runUnityEyeScan() {
     }, null, 2);
     showToast("LIVE Unity Eye v4: 11 crops scanned in " + res.elapsed_ms.toFixed(2) + " ms · " + res.verdict);
   } catch (err) {
+    renderKVGrid(outEl, [["Status", "ERROR", "bad"], ["Detail", err.message, "bad"]]);
+    if (detEl) detEl.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
     showToast("Unity Eye error: " + err.message, true);
   }
 }
@@ -2110,6 +2187,10 @@ async function runDrsAudit(scenario, animateWobble = false) {
     state.vetoTimer = 2.4;
     state.vetoPhase = "inject";
   }
+  const drsOut = document.getElementById("drsOutput");
+  const drsDet = document.getElementById("drsDetail");
+  clearEl(drsOut);
+  if (drsDet) drsDet.textContent = "Running read-only DRS 7-Lock dry-audit (" + scenario + ")...";
   try {
     const res = await apiJson("/api/glass_box/drs_audit", { scenario: scenario });
     const blocked = res.final_verdict !== "STAGED_PENDING_OWNER_REVIEW";
@@ -2129,24 +2210,78 @@ async function runDrsAudit(scenario, animateWobble = false) {
       preflight: res.preflight,
       extra_checks: res.extra_checks
     }, null, 2);
-    showToast("DRS Live Gate (" + scenario + "): " + res.final_verdict, blocked);
+    showToast("DRS Dry-Audit (" + scenario + "): " + res.final_verdict, blocked);
   } catch (err) {
+    renderKVGrid(drsOut, [["Status", "ERROR", "bad"], ["Scenario", scenario, "info"], ["Detail", err.message, "bad"]]);
+    if (drsDet) drsDet.textContent = JSON.stringify({ ok: false, scenario: scenario, error: err.message }, null, 2);
     showToast("DRS error: " + err.message, true);
   }
 }
 
 async function runWideRecipe(mode, queryText) {
+  const outEl = document.getElementById("wideOutput");
+  const detEl = document.getElementById("wideDetail");
+  if (outEl) clearEl(outEl);
+  if (detEl) detEl.textContent = "Evaluating exact rational math in WideRecipeBook (" + mode + ")...";
   try {
     const parts = state.gearStr.split("/");
     const payload = mode === "drivetrain"
       ? { mode: "drivetrain", chainring: parseInt(parts[0], 10) || 44, cog: parseInt(parts[1], 10) || 16, cadence_rpm: Math.max(15, Math.round(state.speed * 65)), wheel_diameter_in: 27 }
       : mode === "feasibility"
       ? { mode: "feasibility", scope: 3, specificity: 3, speed: 3, resources: 4 }
-      : { mode: "unit_or_recipe", text: queryText || document.getElementById("wideQueryInput").value };
+      : { mode: "unit_or_recipe", text: queryText !== undefined ? queryText : document.getElementById("wideQueryInput").value };
     const res = await apiJson("/api/glass_box/wide_recipe", payload);
-    document.getElementById("wideDetail").textContent = JSON.stringify(res, null, 2);
-    showToast("LIVE WideRecipeBook (" + res.mode + ") solved in " + res.elapsed_ms.toFixed(2) + " ms");
+    if (detEl) detEl.textContent = JSON.stringify(res, null, 2);
+    if (mode === "drivetrain") {
+      if (outEl) renderKVGrid(outEl, [
+        ["Verdict", "EXACT DRIVETRAIN", "ok"],
+        ["Gear Ratio", (res.exact || {}).gear_ratio || "—", "info"],
+        ["Wheel RPM", (res.exact || {}).wheel_rpm || "—", "ok"],
+        ["Elapsed", res.elapsed_ms.toFixed(2) + " ms", "ok"]
+      ]);
+      showToast("LIVE WideRecipeBook drivetrain receipt computed in " + res.elapsed_ms.toFixed(2) + " ms");
+    } else if (mode === "feasibility") {
+      const rc = res.receipt || {};
+      if (outEl) renderKVGrid(outEl, [
+        ["Verdict", String(rc.status || rc.verdict || "EVALUATED"), "info"],
+        ["Exact Resistance", String(rc.resistance || rc.ratio || "—"), "gold"],
+        ["Elapsed", res.elapsed_ms.toFixed(2) + " ms", "ok"]
+      ]);
+      showToast("LIVE WideRecipeBook feasibility audit completed in " + res.elapsed_ms.toFixed(2) + " ms");
+    } else {
+      const r = res.result || {};
+      const isRefused = Boolean(r.refused || r.density_guess_refused || r.status === "UNIT_KIND_MISMATCH" || r.status === "AMBIGUOUS_UNIT_REFUSED");
+      if (isRefused) {
+        if (outEl) renderKVGrid(outEl, [
+          ["Verdict", "REFUSED (" + String(r.status || "GUARD") + ")", "bad"],
+          ["Reason", String(r.refusal_code || "DENSITY_OR_UNIT_GUARD"), "gold"],
+          ["Clarification", String(r.clarifying_question || r.receipt_line || "Provided in receipt"), "info"],
+          ["Elapsed", res.elapsed_ms.toFixed(2) + " ms", "ok"]
+        ]);
+        showToast("WideRecipeBook REFUSED (" + String(r.status || "GUARD") + ") — zero guessing (" + res.elapsed_ms.toFixed(2) + " ms)", true);
+      } else if (!r.triggered) {
+        if (outEl) renderKVGrid(outEl, [
+          ["Verdict", "NOT TRIGGERED (No recipe/unit pattern)", "gold"],
+          ["Kind", String(r.kind || "none"), "info"],
+          ["Elapsed", res.elapsed_ms.toFixed(2) + " ms", "ok"]
+        ]);
+        showToast("WideRecipeBook: no recipe/unit pattern triggered (" + res.elapsed_ms.toFixed(2) + " ms)");
+      } else {
+        if (outEl) renderKVGrid(outEl, [
+          ["Verdict", String(r.status || "SOLVED"), "ok"],
+          ["Exact Result", String(r.exact_said || r.exact_yield_said || r.exact_fraction || "Verified"), "info"],
+          ["Exact Fraction", String(r.exact_fraction || r.exact_yield || "—"), "gold"],
+          ["Elapsed", res.elapsed_ms.toFixed(2) + " ms", "ok"]
+        ]);
+        showToast("LIVE WideRecipeBook (" + String(r.status || res.mode) + ") verified in " + res.elapsed_ms.toFixed(2) + " ms");
+      }
+    }
   } catch (err) {
+    if (outEl) renderKVGrid(outEl, [
+      ["Verdict", "ERROR", "bad"],
+      ["Detail", err.message, "bad"]
+    ]);
+    if (detEl) detEl.textContent = JSON.stringify({ ok: false, mode: mode, error: err.message }, null, 2);
     showToast("WideRecipeBook error: " + err.message, true);
   }
 }
@@ -2154,6 +2289,13 @@ async function runWideRecipe(mode, queryText) {
 async function runMoeRoute(promptOverride) {
   const input = document.getElementById("moePromptInput");
   if (promptOverride) input.value = promptOverride;
+  const kvEl = document.getElementById("moeRouteResult");
+  const listEl = document.getElementById("moeTopList");
+  clearEl(listEl);
+  renderKVGrid(kvEl, [
+    ["Dispatcher", "ROUTING...", "gold"],
+    ["Prompt", String(input.value || "").slice(0, 48) || "(empty)", "info"]
+  ]);
   try {
     const res = await apiJson("/api/glass_box/moe_route", { prompt: input.value, top_k: 3 });
     renderKVGrid(document.getElementById("moeRouteResult"), [
@@ -2176,8 +2318,13 @@ async function runMoeRoute(promptOverride) {
       row.appendChild(uriBtn);
       list.appendChild(row);
     });
-    showToast("LIVE 108 MoE routed -> " + res.selected_expert_id + " (" + res.selected_name + ")");
+    showToast("LIVE 108-MoE dispatcher routed -> " + res.selected_expert_id + " (" + res.selected_name + ")");
   } catch (err) {
+    clearEl(listEl);
+    renderKVGrid(kvEl, [
+      ["Dispatcher", "ERROR", "bad"],
+      ["Detail", err.message, "bad"]
+    ]);
     showToast("MoE route error: " + err.message, true);
   }
 }
@@ -2286,16 +2433,43 @@ function drawFractalRadar(res) {
   ctx.fillText("Lacunarity: " + res.blind_spot_meter.lacunarity_exact, lx, h - 20);
 }
 
+function drawFractalErrorCanvas(inputText, errMsg) {
+  const c = document.getElementById("fractalRadarCanvas");
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  const w = c.width, h = c.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "rgba(248, 113, 113, 0.65)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(10, 10, w - 20, h - 20);
+  ctx.fillStyle = "#fca5a5";
+  ctx.font = "700 13px ui-monospace, Menlo, monospace";
+  ctx.fillText("PARSE ERROR · PRIOR PLOT CLEARED", 24, 58);
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "600 11px ui-monospace, Menlo, monospace";
+  ctx.fillText("Input: " + String(inputText || "(empty)").slice(0, 42), 24, 92);
+  ctx.fillStyle = "#f87171";
+  ctx.font = "500 11px ui-monospace, Menlo, monospace";
+  ctx.fillText(String(errMsg || "Invalid fractal expression").slice(0, 56), 24, 122);
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "500 10.5px ui-monospace, Menlo, monospace";
+  ctx.fillText("Expected digits 0-9 separated by ':' (e.g. 1:4:7 or 0:1:4:9)", 24, 162);
+}
+
 async function runFractalEval(exprOverride) {
   const inp = document.getElementById("fractalExprInput");
-  if (exprOverride) inp.value = exprOverride;
+  if (exprOverride !== undefined) inp.value = exprOverride;
   const world = document.getElementById("fractalWorldSel").value;
+  const outEl = document.getElementById("fractalOutput");
+  renderKVGrid(outEl, [["Status", "COMPOSING 40×40...", "gold"], ["Input", inp.value || "(empty)", "info"]]);
   try {
     const res = await apiJson("/api/glass_box/fractal_eval", { expr: inp.value, world: world });
     drawFractalRadar(res);
     const mirrorArr = Array.isArray(res.mirror_digits) ? res.mirror_digits : (Array.isArray(res.mirror_path) ? res.mirror_path : []);
     const invArr = Array.isArray(res.inverted_polarity_digits) ? res.inverted_polarity_digits : (Array.isArray(res.inverted_polarity_path) ? res.inverted_polarity_path : []);
-    renderKVGrid(document.getElementById("fractalOutput"), [
+    renderKVGrid(outEl, [
       ["Canonical Addr", res.canonical_address, "info"],
       ["Exact Lacunarity", res.blind_spot_meter.lacunarity_exact + " (" + res.blind_spot_meter.lacunarity_decimal.toFixed(4) + ")", "gold"],
       ["40×40 Trace", res.matrix_40_trace, "ok"],
@@ -2305,6 +2479,12 @@ async function runFractalEval(exprOverride) {
     ]);
     showToast("LIVE 40-Element Fractal " + res.canonical_address + " composed (" + res.elapsed_ms.toFixed(2) + " ms)");
   } catch (err) {
+    drawFractalErrorCanvas(inp.value, err.message);
+    renderKVGrid(outEl, [
+      ["Status", "PARSE ERROR", "bad"],
+      ["Input", inp.value || "(empty)", "info"],
+      ["Detail", err.message, "bad"]
+    ]);
     showToast("Fractal error: " + err.message, true);
   }
 }
@@ -2312,6 +2492,8 @@ async function runFractalEval(exprOverride) {
 async function runCubeOsc(action, factOverride) {
   const inp = document.getElementById("cubeFactInput");
   if (factOverride !== undefined) inp.value = factOverride;
+  const detEl = document.getElementById("cubeDetail");
+  if (detEl) detEl.textContent = "Running ephemeral in-memory CubeOsc (" + action + ")...";
   try {
     const payload = action === "observe"
       ? { action: "observe", fact_text: inp.value }
@@ -2319,9 +2501,10 @@ async function runCubeOsc(action, factOverride) {
       ? { action: "common", entity_a: "pelican", entity_b: "glassbox" }
       : { action: "graph" };
     const res = await apiJson("/api/glass_box/cube_osc", payload);
-    document.getElementById("cubeDetail").textContent = JSON.stringify(res, null, 2);
+    if (detEl) detEl.textContent = JSON.stringify(res, null, 2);
     showToast("LIVE CubeOsc (" + action + ") completed in " + res.elapsed_ms.toFixed(2) + " ms");
   } catch (err) {
+    if (detEl) detEl.textContent = JSON.stringify({ ok: false, action: action, error: err.message }, null, 2);
     showToast("CubeOsc error: " + err.message, true);
   }
 }
@@ -2329,6 +2512,10 @@ async function runCubeOsc(action, factOverride) {
 async function runCjtGuard() {
   const preset = document.getElementById("cjtPresetSel").value;
   const draft = document.getElementById("cjtDraftInput").value;
+  const outEl = document.getElementById("cjtOutput");
+  const detEl = document.getElementById("cjtDetail");
+  clearEl(outEl);
+  if (detEl) detEl.textContent = "Auditing draft reply through Pre-Delivery 3-Flag CJT Guard...";
   try {
     const res = await apiJson("/api/glass_box/cjt_guard", {
       preset: preset,
@@ -2338,15 +2525,18 @@ async function runCjtGuard() {
     });
     const g = res.cjt_guard || {};
     const flags = (g.flags_triggered || g.flags || []);
-    renderKVGrid(document.getElementById("cjtOutput"), [
+    renderKVGrid(outEl, [
+      ["Verdict", flags.length ? "CAUGHT & REPAIRED" : "PASS (0 FLAGS · UNCHANGED)", flags.length ? "bad" : "ok"],
       ["Law 2 (beta_eval)", res.cjt_bank_law2.beta_eval + " LOCKED", "ok"],
       ["Dial Breadth K", String(res.creativity_dial.breadth_K) + " (" + res.creativity_dial.preset + ")", "info"],
       ["Flags Caught", flags.length ? flags.join(", ") : "NONE (CLEAN)", flags.length ? "bad" : "ok"],
       ["Elapsed", res.elapsed_ms.toFixed(2) + " ms", "ok"]
     ]);
-    document.getElementById("cjtDetail").textContent = JSON.stringify(res, null, 2);
-    showToast("LIVE CJT Guard audited draft (" + (flags.length ? flags.length + " flag(s) caught" : "clean") + ")");
+    if (detEl) detEl.textContent = JSON.stringify(res, null, 2);
+    showToast("LIVE CJT Guard audited draft (" + (flags.length ? flags.length + " flag(s) caught" : "CLEAN · 0 flags") + ")");
   } catch (err) {
+    renderKVGrid(outEl, [["Status", "ERROR", "bad"], ["Detail", err.message, "bad"]]);
+    if (detEl) detEl.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
     showToast("CJT Guard error: " + err.message, true);
   }
 }
@@ -2367,6 +2557,7 @@ function build36LayerGrid(profile) {
       bar.classList.add("selected");
       const isLate = idx >= 22;
       document.getElementById("layerInspectBox").textContent =
+        "PINNED AWS BF16 RECEIPT · lab34 (Read-Only Attribution Profile — 0 Live GPU Edits)\n" +
         "Layer L" + idx + " / 35 · " +
         (isLate ? "ACTIVE DECISION FLOOR (L22-L35)" : "LOCKED EARLY LAYER (L0-L21, early_layer_parameters=0)") + "\n" +
         "Verified Relative Attribution Weight: " + val.toFixed(2) + " [VERIFIED RECEIPT · lab34]\n" +
@@ -2851,18 +3042,25 @@ function bindControls() {
   async function applyContinuumStagePreset(presetKey, customPressure) {
     const key = String(presetKey || "band1").toLowerCase();
     const info = CONTINUUM_STORIES[key] || CONTINUUM_STORIES.band1;
+    const isSlider = typeof customPressure === "number";
     state.continuumPreset = key;
     state.continuumBand = info.band;
-    state.continuumPressure = typeof customPressure === "number" ? customPressure : info.pressure;
+    state.continuumPressure = info.pressure;
     state.continuumExact = info.exact;
     state.continuumCloudCalls = info.cloud;
     state.continuumAbsorb = info.absorb;
     state.continuumValve = key === "valve_block" ? "BLOCK_META_VALVE" : "ALLOW";
 
     const rng = document.getElementById("rngContPressure");
-    if (rng && typeof customPressure !== "number") rng.value = info.pressure.toFixed(2);
+    if (rng && !isSlider) rng.value = info.pressure.toFixed(3);
     const lblP = document.getElementById("lblContPressure");
-    if (lblP) lblP.textContent = state.continuumPressure.toFixed(2) + " · Exact " + state.continuumExact;
+    const fmtPressureLbl = (pFloat, exactStr) => {
+      const pf = Number(pFloat).toFixed(4);
+      return isSlider
+        ? ("Slider " + customPressure.toFixed(2) + " → Band " + state.continuumBand + " (" + pf + " = Exact " + exactStr + ")")
+        : (pf + " = Exact " + exactStr);
+    };
+    if (lblP) lblP.textContent = fmtPressureLbl(state.continuumPressure, state.continuumExact);
     const vEl = document.getElementById("contStageValve");
     if (vEl) {
       vEl.textContent = "Meta-Valve: " + state.continuumValve;
@@ -2890,10 +3088,14 @@ function bindControls() {
         const bSpec = res.band_spec || {};
         const pObj = res.pressure || {};
         state.continuumBand = typeof res.selected_band === "number" ? res.selected_band : info.band;
+        if (typeof pObj.pressure_float === "number") {
+          state.continuumPressure = pObj.pressure_float;
+          if (rng && !isSlider) rng.value = pObj.pressure_float.toFixed(3);
+        }
         state.continuumExact = pObj.pressure_exact || info.exact;
         state.continuumValve = res.meta_valve_decision || state.continuumValve;
         state.continuumAbsorb = Boolean((res.downward_absorption_plan || {}).triggered);
-        if (lblP) lblP.textContent = state.continuumPressure.toFixed(2) + " · Exact " + state.continuumExact;
+        if (lblP) lblP.textContent = fmtPressureLbl(state.continuumPressure, state.continuumExact);
         if (bEl && bSpec.name) bEl.textContent = "Band " + res.selected_band + " · " + bSpec.name;
         if (vEl) vEl.textContent = "Meta-Valve: " + state.continuumValve;
         if (blEl) blEl.textContent = "Prompt Bloat: " + String(res.prompt_bloat_chars || 0) + " chars";
@@ -3487,7 +3689,8 @@ window.HELMGlassBoxActions = {
   async function runS14DefectDemo(scenario) {
     const outKv = document.getElementById("s14DefectOutput");
     const det = document.getElementById("s14DefectDetail");
-    if (det) det.textContent = "Running sandboxed Stage 14 defect -> Unity Eye v4 -> 108-MoE k=1 demo...";
+    if (outKv) clearEl(outKv);
+    if (det) det.textContent = "Running sandboxed Stage 14 synthetic defect -> Unity Eye v4 -> 108-MoE k=1 dispatcher...";
     try {
       const d = await apiJson("/api/glass_box/stage14/defect_demo", { scenario });
       if (!d.ok) throw new Error(d.error || "defect demo failed");
@@ -3502,6 +3705,7 @@ window.HELMGlassBoxActions = {
       ]);
       if (det) det.textContent = JSON.stringify(d, null, 2);
     } catch (err) {
+      if (outKv) setKV(outKv, [["Status", "ERROR"], ["Detail", String(err && err.message ? err.message : err)]]);
       if (det) det.textContent = "Defect demo error: " + String(err && err.message ? err.message : err);
     }
   }
@@ -3512,19 +3716,23 @@ window.HELMGlassBoxActions = {
   async function runContinuumPreset(preset) {
     const outKv = document.getElementById("continuumOutput");
     const det = document.getElementById("continuumDetail");
-    if (det) det.textContent = "Routing task through Meta-Valve 5-Band Vertical Hierarchy Continuum...";
+    if (outKv) clearEl(outKv);
+    if (det) det.textContent = "Routing task through Staged Deterministic 5-Band Continuum...";
     try {
       const d = await apiJson("/api/glass_box/stage14/continuum_route", { preset });
+      const pObj = d.pressure || {};
+      const pStr = (typeof pObj.pressure_float === "number" ? pObj.pressure_float.toFixed(4) + " = " : "") + (pObj.pressure_exact || "0/1");
       setKV(outKv, [
         ["Meta-Valve", d.meta_valve_decision || "ALLOW"],
         ["Selected Band", "Band " + String(d.selected_band) + " · " + ((d.band_spec || {}).name || "BLOCKED")],
-        ["Exact Pressure", (d.pressure || {}).pressure_exact || "0/1"],
+        ["Exact Pressure", pStr],
         ["Prompt Bloat", String(d.prompt_bloat_chars || 0) + " chars"],
-        ["Downward Absorb", ((d.downward_absorption_plan || {}).triggered ? "YES -> Bands 1-2" : "Offline Local")],
+        ["Downward Absorb", ((d.downward_absorption_plan || {}).triggered ? "PLANNED (Staged · Not Online Training)" : "Offline Local")],
         ["Live GPU Edits", "0"],
       ]);
       if (det) det.textContent = JSON.stringify(d, null, 2);
     } catch (err) {
+      if (outKv) setKV(outKv, [["Status", "ERROR"], ["Detail", String(err && err.message ? err.message : err)]]);
       if (det) det.textContent = "Continuum route error: " + String(err && err.message ? err.message : err);
     }
   }
@@ -3537,7 +3745,8 @@ window.HELMGlassBoxActions = {
     btnS13.addEventListener("click", async () => {
       const outKv = document.getElementById("stage13Output");
       const det = document.getElementById("stage13Detail");
-      if (det) det.textContent = "Running Stage 13 Batch 1 OPU Circuit & Dynamics Probe...";
+      if (outKv) clearEl(outKv);
+      if (det) det.textContent = "Running Stage 13 Batch 1 synthetic signal probe (0 GPU edits)...";
       try {
         const d = await apiJson("/api/glass_box/stage13/opu_probe", { mode: "full_batch1" });
         const u2 = d.upgrade2_early_loop || {};
@@ -3553,6 +3762,7 @@ window.HELMGlassBoxActions = {
         ]);
         if (det) det.textContent = JSON.stringify(d, null, 2);
       } catch (err) {
+        if (outKv) setKV(outKv, [["Status", "ERROR"], ["Detail", String(err && err.message ? err.message : err)]]);
         if (det) det.textContent = "Stage 13 probe error: " + String(err && err.message ? err.message : err);
       }
     });

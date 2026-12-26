@@ -754,12 +754,28 @@ def run_fwsp_showcase_roundtrip(
     )
     t_compile = time.perf_counter()
 
-    heal_receipt: Optional[Dict[str, Any]] = None
+    heal_receipt: Dict[str, Any]
     if test_erasure_heal and mode == "gf256_mds" and parity_rows >= 2:
         try:
             heal_receipt = bank.heal_erased_weight_rows(col_idx=0, erased_rows=[0, 1])
         except (ValueError, KeyError, IndexError, RuntimeError) as exc:
             heal_receipt = {"healed": False, "error": type(exc).__name__}
+    elif mode == "gf257_wht" or parity_rows < 2:
+        heal_receipt = {
+            "status": "not_applicable_non_mds",
+            "applicable": False,
+            "codec_mode": mode,
+            "parity_rows": parity_rows,
+            "reason": "FWSP O4 (gf257_wht) uses an orthogonal Walsh-Hadamard transform with 0 MDS parity rows; algebraic 2-row erasure healing applies to gf256_mds (parity_rows >= 2).",
+        }
+    else:
+        heal_receipt = {
+            "status": "skipped_by_request",
+            "applicable": True,
+            "codec_mode": mode,
+            "parity_rows": parity_rows,
+            "reason": "Erasure healing test was disabled by test_erasure_heal=False.",
+        }
 
     recalled_bytes, recall_rcpt = bank.recall_asset_fwsp(asset_id, run_valve_audit=False)
     t_recall = time.perf_counter()
@@ -779,6 +795,7 @@ def run_fwsp_showcase_roundtrip(
         "ok": True,
         "feed_status": "LIVE",
         "provenance": "OS_ENGINEERS_SHOWCASE",
+        "execution_scope": "ephemeral_in_memory_request_codec (0 persistent disk/GPU/global-vault writes)",
         "ephemeral_global_vault_untouched": True,
         "codec_mode": mode,
         "codec_label": (
@@ -808,6 +825,17 @@ def run_fwsp_showcase_roundtrip(
 # ---------------------------------------------------------------------------
 # 3. LIVE WideRecipeBook Exact-Fraction & Density-Refusal Co-Processor
 # ---------------------------------------------------------------------------
+
+def _json_safe(obj: Any) -> Any:
+    """Recursively convert fractions.Fraction and non-JSON container types into exact JSON-safe values."""
+    if isinstance(obj, Fraction):
+        return f"{obj.numerator}/{obj.denominator}"
+    if isinstance(obj, dict):
+        return {str(k): _json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple, set)):
+        return [_json_safe(v) for v in obj]
+    return obj
+
 
 def _build_showcase_recipe_book() -> BW.WideRecipeBook:
     book = BW.WideRecipeBook()
@@ -928,8 +956,8 @@ def evaluate_wide_recipe_showcase(
         "mode": "unit_or_recipe",
         "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 4),
         "query": query,
-        "intent": intent,
-        "result": solved,
+        "intent": _json_safe(intent),
+        "result": _json_safe(solved),
     }
 
 
@@ -1278,12 +1306,17 @@ def run_cjt_guard_and_dial(
 
     u_txt = str(user_text or "")[:500]
     d_txt = str(draft_reply or "")[:1500]
+    exec_gate = (
+        {"status": "SATISFIED", "passed": True, "pixels_changed": 1}
+        if action_executed
+        else None
+    )
     guard_res = GOV.run_pre_delivery_cjt_guard(
         user_text=u_txt,
         draft_reply=d_txt,
         web_grounded=False,
         verified_urls=(),
-        execution_receipt_gate={"passed": bool(action_executed), "pixels_changed": 1 if action_executed else 0},
+        execution_receipt_gate=exec_gate,
         action_executed=bool(action_executed),
         tier="glass_box_showcase",
         provider_id="cjt_guard_live",

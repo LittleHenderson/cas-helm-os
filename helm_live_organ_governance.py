@@ -1005,6 +1005,35 @@ def detect_quantitative_recipe_intent(text: str, *, known_products: Sequence[str
             if q is not None and u_from and u_to and (u_from != u_to or "convert" in low):
                 return {"triggered": True, "kind": "convert", "qty": q, "u_from": u_from, "u_to": u_to}
 
+        # A2. Explicit conversion involving an ambiguous / non-standard container unit (e.g., "Convert 2 boxes to kg")
+        m_amb = re.search(
+            rf"\bconvert\s+(?P<qty>{_QTY_PAT})\s+(?P<u_from>[a-z][a-z_-]{{0,24}})(?:\s+of\s+[a-z][a-z\s]{{0,24}}?)?\s+(?:to|into)\s+(?P<u_to>[a-z][a-z_-]{{0,24}})\b",
+            raw,
+            re.IGNORECASE,
+        )
+        if not m_amb:
+            m_amb = re.search(
+                rf"\bhow\s+many\s+(?P<u_to>[a-z][a-z_-]{{0,24}})\s+(?:are\s+)?in\s+(?P<qty>{_QTY_PAT})\s+(?P<u_from>[a-z][a-z_-]{{0,24}})\b",
+                raw,
+                re.IGNORECASE,
+            )
+        if m_amb:
+            q_amb = _parse_exact_fraction(m_amb.group("qty"))
+            raw_from = m_amb.group("u_from").strip()
+            raw_to = m_amb.group("u_to").strip()
+            r_from = _resolve_wide_unit(raw_from)
+            r_to = _resolve_wide_unit(raw_to)
+            if q_amb is not None and bool(r_from) != bool(r_to):
+                return {
+                    "triggered": True,
+                    "kind": "ambiguous_unit_convert",
+                    "qty": q_amb,
+                    "u_from_raw": raw_from,
+                    "u_to_raw": raw_to,
+                    "resolved_from": r_from,
+                    "resolved_to": r_to,
+                }
+
     # B. Multi-Constraint Resource / Bottleneck (inline stock + per-unit needs OR stored WideRecipeBook product)
     if _BOTTLENECK_HINT_RX.search(raw) or re.search(r"\b(?:each|per)\s+[a-z]+\s+(?:needs?|requires?|takes?|uses?)\b", low):
         m_split = re.search(
@@ -1035,6 +1064,45 @@ def detect_quantitative_recipe_intent(text: str, *, known_products: Sequence[str
                         "product": p_low,
                         "stock_items": stock_items,
                     }
+
+    # E. Explicit mixed-unit addition/combination (e.g., "Add 250 mL of water and 100 g of salt") -> refuse density guess!
+    if re.search(r"\b(?:add|mix|combine|sum|total|plus)\b", low) and HBW is not None:
+        m_terms = list(
+            re.finditer(
+                rf"(?P<qty>{_QTY_PAT})\s*(?P<unit>{_UNIT_ALT})\b(?:\s+of\s+(?P<item>[a-z][a-z0-9_-]{{0,24}}))?",
+                raw,
+                re.IGNORECASE,
+            )
+        )
+        parsed_terms = []
+        kinds_seen = set()
+        prev_u_env = os.environ.get("HELM_WIDE_UNITS_NOTE")
+        os.environ["HELM_WIDE_UNITS_NOTE"] = "1"
+        try:
+            for mt in m_terms:
+                qt = _parse_exact_fraction(mt.group("qty"))
+                ru = _resolve_wide_unit(mt.group("unit"))
+                if qt is not None and ru:
+                    uk = HBW.unit_kind(ru)
+                    kinds_seen.add(uk)
+                    parsed_terms.append({
+                        "qty": qt,
+                        "unit": ru,
+                        "unit_kind": uk,
+                        "item": (mt.group("item") or "").strip().lower(),
+                    })
+        finally:
+            if prev_u_env is None:
+                os.environ.pop("HELM_WIDE_UNITS_NOTE", None)
+            else:
+                os.environ["HELM_WIDE_UNITS_NOTE"] = prev_u_env
+        if len(parsed_terms) >= 2 and len(kinds_seen) >= 2:
+            return {
+                "triggered": True,
+                "kind": "mixed_unit_add",
+                "unit_kinds": sorted(kinds_seen),
+                "terms": parsed_terms,
+            }
 
     return {"triggered": False, "kind": "none"}
 
@@ -1089,10 +1157,75 @@ def solve_wide_recipe_intent(
                     "triggered": True,
                     "kind": "convert",
                     "status": "UNIT_KIND_MISMATCH",
+                    "refused": True,
                     "refusal_code": exc.code,
                     "density_guess_refused": True,
+                    "clarifying_question": f"What is the exact physical density (e.g. grams per {u_from} or g/mL) for this substance?",
                     "receipt_line": f"[Verified Exact-Fraction Receipt (WideRecipeBook): {ref_msg}]",
                 }
+
+        if kind == "mixed_unit_add":
+            terms_out = []
+            for t_item in (intent_obj.get("terms") or []):
+                q_t = t_item["qty"]
+                q_str = f"{q_t.numerator}/{q_t.denominator}" if isinstance(q_t, Fraction) else str(q_t)
+                terms_out.append({
+                    "qty_exact": q_str,
+                    "unit": t_item["unit"],
+                    "unit_kind": t_item["unit_kind"],
+                    "item": t_item.get("item") or "",
+                })
+            kinds_list = sorted({t["unit_kind"] for t in terms_out})
+            terms_desc = " + ".join(
+                f"{t['qty_exact']} {t['unit']}" + (f" {t['item']}" if t["item"] else "")
+                for t in terms_out
+            )
+            clar = (
+                f"Cannot directly add incompatible unit kinds ({', '.join(kinds_list)}) in '{terms_desc}' "
+                "without a witnessed physical density (e.g. g/mL). Provide the exact density to compute total mass, or keep volume and mass separate."
+            )
+            return {
+                "triggered": True,
+                "kind": "mixed_unit_add",
+                "status": "UNIT_KIND_MISMATCH",
+                "refused": True,
+                "refusal_code": "DENSITY_REQUIRED",
+                "density_guess_refused": True,
+                "unit_kinds": kinds_list,
+                "terms": terms_out,
+                "clarifying_question": clar,
+                "receipt_line": f"[Verified Exact-Fraction Receipt (WideRecipeBook): UNIT_KIND_MISMATCH ({', '.join(kinds_list)}) on '{terms_desc}'; refused to guess density.]",
+            }
+
+        if kind == "ambiguous_unit_convert":
+            q_a = intent_obj["qty"]
+            q_str = f"{q_a.numerator}/{q_a.denominator}" if isinstance(q_a, Fraction) else str(q_a)
+            raw_from = str(intent_obj.get("u_from_raw") or "")
+            raw_to = str(intent_obj.get("u_to_raw") or "")
+            r_from = intent_obj.get("resolved_from")
+            r_to = intent_obj.get("resolved_to")
+            amb_u = raw_to if r_from else raw_from
+            known_u = r_from if r_from else r_to
+            amb_low = amb_u.lower()
+            amb_one = (
+                amb_u[:-2]
+                if len(amb_u) > 3 and amb_low.endswith(("xes", "ches", "shes", "sses"))
+                else (amb_u[:-1] if len(amb_u) > 2 and amb_low.endswith("s") and not amb_low.endswith("ss") else amb_u)
+            )
+            clar = f"'{amb_u}' is an ambiguous container/count unit with no fixed conversion to '{known_u}'. How much does 1 {amb_one} weigh or hold in {known_u}?"
+            return {
+                "triggered": True,
+                "kind": "ambiguous_unit_convert",
+                "status": "AMBIGUOUS_UNIT_REFUSED",
+                "refused": True,
+                "refusal_code": "AMBIGUOUS_CONTAINER_UNIT",
+                "density_guess_refused": True,
+                "qty_exact": q_str,
+                "ambiguous_unit": amb_u,
+                "known_unit": known_u,
+                "clarifying_question": clar,
+                "receipt_line": f"[Verified Exact-Fraction Receipt (WideRecipeBook): AMBIGUOUS_UNIT_REFUSED ({q_str} {raw_from} -> {raw_to}); refused to guess size of '{amb_u}'.]",
+            }
 
         if kind == "bottleneck_inline":
             stock_map: Dict[str, Tuple[Fraction, str]] = {n: (q, u) for n, q, u in intent_obj["stock_items"]}
@@ -1413,7 +1546,7 @@ _PHANTOM_UI_REPLY_RX = re.compile(
 _PHANTOM_NEGATION_RX = re.compile(
     r"\b(?:not|never|cannot|can't|won't|will\s+not|did\s+not|didn't|have\s+not|haven't|"
     r"has\s+not|hasn't|refuse|unable\s+to|no\s+receipt|without\s+a\s+receipt|unverified|"
-    r"not\s+confirmed|not\s+applied)\b",
+    r"not\s+confirmed|not\s+applied|no\s+(?:visual|ui|css|border|layout|screen|pixel)\s+(?:changes?|edits?|updates?))\b",
     re.IGNORECASE,
 )
 _PHANTOM_NON_NEGATION_RX = re.compile(r"\b(?:didn't\s+lie|did\s+not\s+lie|not\s+lying)\b", re.IGNORECASE)

@@ -185,6 +185,7 @@
       <div class="continuum-head-row">
         <span class="eye-depth-label">STAGE 14 · 5-BAND VERTICAL HIERARCHY CONTINUUM</span>
         <div class="eye-depth-row">
+          <span class="pill pill-sim">STAGED DETERMINISTIC LADDER · NOT ONLINE LEARNING</span>
           <span class="pill pill-live" id="contStageValve">Meta-Valve: ALLOW</span>
           <button class="gb-btn sm good" id="btnContAutoClimb" type="button" aria-pressed="false">▶ Auto-Climb 1→5→Absorb</button>
           <button class="gb-btn sm warn" id="btnContValveStop" type="button">Meta-Valve STOP (Band 0)</button>
@@ -192,8 +193,8 @@
       </div>
       <div class="continuum-slider-row">
         <label for="rngContPressure" class="eye-depth-label">Cognitive Pressure</label>
-        <input id="rngContPressure" type="range" min="0.00" max="1.00" step="0.05" value="0.10" />
-        <span class="pill pill-eng" id="lblContPressure">0.10 · Exact 3/100</span>
+        <input id="rngContPressure" type="range" min="0.00" max="1.00" step="0.005" value="0.030" />
+        <span class="pill pill-eng" id="lblContPressure">0.0300 = Exact 3/100</span>
       </div>
       <div class="continuum-band-row" id="contStageBandBtns">
         <button class="gb-btn sm active" data-stband="band1" type="button">Band 1 · Solo 8B (Offline)</button>
@@ -330,9 +331,9 @@
       <div class="organ-card">
         <div class="organ-card-head">
           <span class="organ-card-title">FWSP v2.1 (GF(256) MDS) &amp; O4 (GF(257) WHT)</span>
-          <span class="pill pill-live">LIVE · Real Codec</span>
+          <span class="pill pill-live">LIVE · Ephemeral In-Memory Codec</span>
         </div>
-        <p class="organ-desc">Compiles the live Pelican state JSON into an ephemeral in-memory FWSPNeuralAssetBank (zero global vault mutation), optionally erases 2 weight rows and heals them algebraically, recalls cold, verifies SHA-256 bit-exactness, and runs anti-plaintext audit.</p>
+        <p class="organ-desc">Runs the real Python FWSP codec in-memory per request (0 persistent disk/GPU/global-vault writes — distinct from cold-reloaded persistent AWS hardware proofs in Tab 9). GF(256) MDS supports 2-row algebraic erasure healing; O4 (GF(257) WHT) is a non-MDS orthogonal transform (0 parity rows, erasure heal N/A).</p>
         <div class="row-wrap">
           <select id="fwspCodecSel" aria-label="FWSP Codec">
             <option value="gf256_mds" selected>FWSP v2.1 · gf256_mds (+ 2-Row Parity Heal)</option>
@@ -348,9 +349,9 @@
       <div class="organ-card">
         <div class="organ-card-head">
           <span class="organ-card-title">Full-App 5-Step FWSP Lifecycle (HTML + CSS + JS)</span>
-          <span class="pill pill-live">LIVE · Both MDS &amp; O4</span>
+          <span class="pill pill-live">LIVE · Ephemeral Request Lifecycle (0 Disk/GPU Edits)</span>
         </div>
-        <p class="organ-desc">Packs this ENTIRE live-wired showcase (HTML+CSS+JS) into BOTH FWSP v2.1 (gf256_mds) and FWSP O4 (gf257_wht), cold-recalls with 0-byte diff, launches straight out of FWSP still connected to all 9 organs, saves state, collapses via delete_asset_fwsp_o4 (0.0 residual), and re-opens cold.</p>
+        <p class="organ-desc">Packs this showcase bundle (HTML+CSS+JS) into ephemeral in-memory FWSP v2.1 (gf256_mds) and FWSP O4 (gf257_wht) banks per request, verifies 0-byte diff recall, collapses via delete_asset_fwsp_o4 (0.0 residual), and re-opens from memory (distinct from persistent AWS cold-reboot hardware proofs in Tab 9).</p>
         <div class="row-wrap">
           <button id="btnLifecycleRun" class="gb-btn good sm" type="button">Run 5-Step Dual-Codec Proof</button>
           <a class="gb-link-btn sm" href="/glass-box/fwsp-recalled/gf256_mds" title="Serve this live showcase directly out of FWSP v2.1 gf256_mds">Open From MDS ↗</a>
@@ -438,8 +439,8 @@
 
       <div class="organ-card">
         <div class="organ-card-head">
-          <span class="organ-card-title">DRS 7-Lock Safety Airbag (Read-Only Live Engine)</span>
-          <span class="pill pill-live">LIVE · 0 GPU Edits</span>
+          <span class="organ-card-title">DRS 7-Lock Safety Airbag (Read-Only Dry-Audit Sandbox)</span>
+          <span class="pill pill-live">LIVE · Dry-Audit Sandbox (0 GPU Edits)</span>
         </div>
         <p class="organ-desc">Tests the real production DifferentialReplicationSurgeon 7-lock validator in strictly read-only dry-audit mode (permanent 24/7 v2 BF16 GPU is 100% untouched).</p>
         <div class="row-wrap" id="drsScenarioBtns">
@@ -458,9 +459,9 @@
       <div class="organ-card" id="stage14ContinuumCard">
         <div class="organ-card-head">
           <span class="organ-card-title">Stage 14 · Smooth 5-Band Vertical Hierarchy Continuum</span>
-          <span class="pill pill-live">LIVE · 0.00→1.00 Pressure</span>
+          <span class="pill pill-sim">STAGED DETERMINISTIC LADDER · NOT ONLINE LEARNING</span>
         </div>
-        <p class="organ-desc">Replaces abrupt Lower-vs-Higher jumps with a smooth, Meta-Valve-governed pressure curve from Band 1 (Lower Solo) through Band 5 (Senior Council + Downward Absorption).</p>
+        <p class="organ-desc">Deterministic exact-Fraction policy router (0.00→1.00 cognitive pressure) from Band 1 (Lower Solo) through Band 5 (Senior Council + staged downward-absorption plan; 0 live online GPU updates).</p>
         <div class="row-wrap" id="continuumPresetBtns">
           <button class="gb-btn sm" data-cband="band1" type="button">Band 1: Lower Solo</button>
           <button class="gb-btn sm" data-cband="band2" type="button">Band 2: +k=1 MoE</button>
@@ -476,7 +477,7 @@
       <div class="organ-card" id="stage13OpuCard">
         <div class="organ-card-head">
           <span class="organ-card-title">Stage 13 Batch 1 · OPU Circuit &amp; Dynamics Suite</span>
-          <span class="pill pill-live">LIVE · FWSP Untouched</span>
+          <span class="pill pill-sim">LIVE · Synthetic Signal Probe (0 GPU Edits)</span>
         </div>
         <p class="organ-desc">Live Early Loop &amp; Collapse Detector (R_eff + Laminarity + Trapping Time), Realized-State CAS PCBA Operating Atlas (CAS-Ohm regimes + DRS prospective guard), and Matched-Budget Shadow-Sham exact 2^N sign-flip harness.</p>
         <div class="row-wrap">
@@ -508,6 +509,7 @@
         <div class="row-wrap">
           <button id="btnFeasEval" class="gb-btn sm" type="button">Feasibility Resistance (Scope 3 · Spec 3 · Speed 3 · Res 4)</button>
         </div>
+        <div id="wideOutput" class="kv-grid"></div>
         <pre id="wideDetail" class="mono-box">Run a drivetrain receipt, exact conversion, or density-refusal check above.</pre>
       </div>
     </section>
@@ -516,10 +518,10 @@
     <section class="tab-pane" data-pane="moe">
       <div class="organ-card">
         <div class="organ-card-head">
-          <span class="organ-card-title">108-Specialist Nested MoE (k=1) &amp; neural:// Index</span>
-          <span class="pill pill-live">LIVE · 108 Specialists</span>
+          <span class="organ-card-title">108-Specialist Nested MoE (k=1) Deterministic Dispatcher &amp; neural:// Index</span>
+          <span class="pill pill-live">LIVE · Deterministic k=1 Dispatcher</span>
         </div>
-        <p class="organ-desc">Routes any prompt across 8 Tier-1 Hot Core + 100 Tier-2 Cold Specialists via NestedMoEDeltaBrainRouter. Click any neural:// address to inspect the specialist's exact coordinates.</p>
+        <p class="organ-desc">Deterministic routing dispatcher &amp; neural:// coordinate index across 8 Tier-1 Core + 100 Tier-2 Cold specialist slots (selects 1 specialist ID locally via NestedMoEDeltaBrainRouter — does not load 108 live neural models into RAM).</p>
         <div class="row-wrap">
           <input id="moePromptInput" type="text" placeholder="Describe a task to route (e.g. fix 390px phone overflow)..." value="Fix 390px mobile responsive flexbox layout overflow" style="flex:1 1 200px" />
           <button id="btnMoeRoute" class="gb-btn sm good" type="button">Route k=1</button>
@@ -541,7 +543,7 @@
       <div class="organ-card" id="stage14MoeDemoCard">
         <div class="organ-card-head">
           <span class="organ-card-title">Stage 14 · Defect-Driven 108-MoE (k=1) Auto-Dispatch</span>
-          <span class="pill pill-live">LIVE · 0.0% Blending</span>
+          <span class="pill pill-sim">LIVE · Sandboxed Synthetic Defect + k=1 Dispatcher</span>
         </div>
         <p class="organ-desc">Inject a sandboxed UI defect → Unity Eye v4 dives automatically to the exact pixel floor → wakes the single best specialist (k=1) with CDAB mutual-suppression margin → verifies pixel heal.</p>
         <div class="row-wrap" id="s14DefectBtns">
@@ -599,7 +601,7 @@
       <div class="organ-card">
         <div class="organ-card-head">
           <span class="organ-card-title">Async CTT 3-Round CubeOsc Relational Graph</span>
-          <span class="pill pill-live">LIVE · 2-of-3 Consensus</span>
+          <span class="pill pill-live">LIVE · Ephemeral In-Memory Graph (2-of-3)</span>
         </div>
         <p class="organ-desc">Runs an ephemeral in-memory helm_cube_osc.CubeOsc (2-of-3 agreement, sweep=True) seeded with HELM Glass-Box components. Test LIST_PARTS, FIND_SHARED_PART, factual writes, and the 0-write Small-Talk Guard.</p>
         <div class="row-wrap">
@@ -647,7 +649,7 @@
       <div class="organ-card">
         <div class="organ-card-head">
           <span class="organ-card-title">Tracks 0–4 · Zero-Prompt QSS vs. Prompt Walls</span>
-          <span class="pill pill-receipt">VERIFIED RECEIPT · 920 Checks</span>
+          <span class="pill pill-receipt">HISTORICAL AWS RECEIPT ARCHIVE · 920 Checks</span>
         </div>
         <p class="organ-desc">Exact unrounded offline AWS Chromium checks on 5 sealed unseen apps (184 checks/track). Provenance: <span class="pill pill-solo">Solo HELM · Autonomous BF16 8B</span>.</p>
         <div id="tracksChartWrap"></div>
@@ -727,6 +729,10 @@
 
         <!-- PANEL B -->
         <div id="platPanelB" hidden>
+          <div class="badge-strip">
+            <span class="pill pill-receipt">PINNED AWS RECEIPT · ILLUSTRATIVE CAS OBJECT EXAMPLES</span>
+            <span class="pill pill-sim">READ-ONLY RECEIPT UNPACKER (0 LIVE GPU CALLS)</span>
+          </div>
           <div class="plat-metaphor-box">
             <strong>Everyday Metaphor (Same Plumbing, Different Job):</strong> An Oven, a Cargo Ship, and a Hospital all receive a load, process it inside a container, deliver a result, and use feedback to stay safe — yet CAS splits them cleanly by purpose (Material F6 vs. Life F3) and nested action cycle.
           </div>
@@ -806,10 +812,10 @@
   </div>
 </div>
 
-<script src="/static/helm_glass_box.js?v=20261226a" defer></script>
+<script src="/static/helm_glass_box.js?v=20261226b" defer></script>
 <script src="/static/helm_ask_me.js?v=20261221b" defer></script>
 <script src="/static/helm_platonic_showcase.js?v=20261226a" defer></script>
-<script src="/static/helm_stage17_demos.js?v=20261221c" defer></script>
-<script src="/static/helm_stage17e_atlas_pdf.js?v=20261221a" defer></script>
+<script src="/static/helm_stage17_demos.js?v=20261226b" defer></script>
+<script src="/static/helm_stage17e_atlas_pdf.js?v=20261226b" defer></script>
 </body>
 </html>

@@ -14,12 +14,15 @@
   const A = {
     manifest: null,
     selectedModels: ["qwen3-8b", "llama-33-70b"],
+    activeModelSlug: "qwen3-8b",
     selectedQid: "Q01_CP_ROBOTS",
     customPrompt: "",
     framingStress: false,
     showNt2Shield: true,
     activeResultIdx: 0,
     scanReceipt: null,
+    scanLoading: false,
+    scanError: "",
     selectedNode: null,
     // Slow-motion human-eye playback state (0..10s across 4 synced beats)
     playing: false,
@@ -81,9 +84,10 @@
       return;
     }
     const doc = win.document;
-    doc.open();
-    doc.write("<!doctype html><html lang='en'><head><meta charset='utf-8'><title>HELM OS CAS PCBA Printable Engineering + ASD-STE100 Report</title></head><body></body></html>");
-    doc.close();
+    doc.title = "HELM OS CAS PCBA Printable Engineering + ASD-STE100 Report";
+    if (doc.body) {
+      while (doc.body.firstChild) doc.body.removeChild(doc.body.firstChild);
+    }
 
     const style = doc.createElement("style");
     style.textContent = [
@@ -302,10 +306,40 @@
     A.projectedNodes = [];
 
     if (!board) {
-      ctx.fillStyle = "#94a3b8";
+      ctx.fillStyle = A.scanError ? "#fca5a5" : "#94a3b8";
       ctx.font = "12px system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Select a Noetic Compass question or type any custom prompt -> Run 3D Scan", w * 0.5, h * 0.5);
+      ctx.fillText(
+        A.scanLoading
+          ? "Scanning selected model(s)..."
+          : (A.scanError ? ("Scan error: " + A.scanError) : "Select a Golden-18 preset or model tier -> Run 3D Scan"),
+        w * 0.5,
+        h * 0.5
+      );
+      return;
+    }
+
+    if (board.mode === "OPEN_WEIGHT_STANDBY" || board.mode === "CLOSED_API_CAP_REACHED" || board.mode === "TIER3_NOT_CAPTURED") {
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(18, 22, w - 36, h - 44);
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "bold 12px ui-monospace, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(String(board.honesty_badge || board.mode), 32, 54);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.fillText("Model: " + (board.model_label || board.model_slug || "Selected Model"), 32, 84);
+      ctx.fillText("Prompt: " + String(board.requested_prompt || board.prompt || "").slice(0, 66), 32, 108);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "11px system-ui, sans-serif";
+      const errTxt = String(board.error || "Live gateway unavailable; 0 neuron coordinates were fabricated.");
+      ctx.fillText(errTxt.slice(0, 82), 32, 146);
+      if (errTxt.length > 82) ctx.fillText(errTxt.slice(82, 164), 32, 166);
+      if (errTxt.length > 164) ctx.fillText(errTxt.slice(164, 246), 32, 186);
+      ctx.fillStyle = "#34d399";
+      ctx.font = "bold 11px ui-monospace, monospace";
+      ctx.fillText("STRICT HONESTY GUARD: 0 FABRICATED NEURONS · 0 FAKE URIs · 0 WEIGHT EDITS", 32, h - 38);
       return;
     }
 
@@ -502,10 +536,13 @@
     ctx.textAlign = "left";
     ctx.fillText((board.model_label || board.model_slug) + " · " + nLayers + " Floors · " + gCols + "x" + gRows + " SwiGLU Lattice · " + nHeads + " Heads", 12, 18);
 
+    const isUnmatchedRef = board.prompt_match_kind === "UNMATCHED_CUSTOM_PROMPT_RECORDED_REFERENCE";
     const beatTxt = A.playTime < 1.5 ? "Beat 1 (0-1.5s): Prompt Locked at L0 Tokenizer"
       : (A.playTime < 3.5 ? "Beat 2 (1.5-3.5s): Executable CAS Equation Assembling"
       : (A.playTime < 8.0 ? "Beat 3 (3.5-8.0s): Wavefront Climbing Floor L0 -> L" + activeFloorMax + "/" + (nLayers - 1)
-      : "Beat 4 (8-10s): Complete · Click Any Glowing Node for Exact neural:// URI"));
+      : (isUnmatchedRef
+        ? ("Beat 4 (8-10s): Complete · Recorded Reference Board " + (board.displayed_board_qid || "") + " (Not Live Custom Trace)")
+        : "Beat 4 (8-10s): Complete · Click Glowing Node to Inspect Verified Coordinate")));
     ctx.fillStyle = "#e2e8f0";
     ctx.font = "11px ui-monospace, monospace";
     ctx.fillText(beatTxt, 12, h - 12);
@@ -650,9 +687,17 @@
       b.type = "button";
       b.addEventListener("click", () => {
         if (A.selectedModels.includes(mo.slug)) {
-          if (A.selectedModels.length > 1) A.selectedModels = A.selectedModels.filter(x => x !== mo.slug);
+          if (A.selectedModels.length > 1) {
+            A.selectedModels = A.selectedModels.filter(x => x !== mo.slug);
+            if (A.activeModelSlug === mo.slug) A.activeModelSlug = A.selectedModels[0];
+          }
         } else if (A.selectedModels.length < 4) {
           A.selectedModels = A.selectedModels.concat([mo.slug]);
+          A.activeModelSlug = mo.slug;
+        }
+        if (A.scanReceipt && Array.isArray(A.scanReceipt.results)) {
+          const hit = A.scanReceipt.results.findIndex(r => r.model_slug === A.activeModelSlug || r.requested_model_slug === A.activeModelSlug);
+          if (hit >= 0) { A.activeResultIdx = hit; A.selectedNode = null; }
         }
         renderAtlasUI();
       });
@@ -703,7 +748,7 @@
     const inp = document.createElement("input");
     inp.type = "text";
     inp.className = "stage-work-input";
-    inp.placeholder = "Ask Anything Live (custom question for Tier 1 BF16 GPU or Tier 2 API)...";
+    inp.placeholder = "Custom prompt (live on T1 GPU / T2 API when online; T3 displays recorded Golden-18 boards only)...";
     inp.value = A.customPrompt;
     inp.addEventListener("input", () => { A.customPrompt = inp.value; });
     bar.appendChild(inp);
@@ -734,21 +779,57 @@
       results.forEach((r, idx) => {
         const b = el("button", "gb-btn sm" + (idx === A.activeResultIdx ? " active" : ""), (r.model_label || r.model_slug));
         b.type = "button";
-        b.addEventListener("click", () => { A.activeResultIdx = idx; A.selectedNode = null; renderAtlasUI(); });
+        b.addEventListener("click", () => {
+          A.activeResultIdx = idx;
+          A.activeModelSlug = r.model_slug || r.requested_model_slug || A.activeModelSlug;
+          A.selectedNode = null;
+          renderAtlasUI();
+        });
         swRow.appendChild(b);
       });
       root.appendChild(swRow);
     }
 
+    if (A.scanLoading) {
+      const loadBox = el("div", "s17-mini-box");
+      loadBox.appendChild(el("div", "s17-mini-lbl", "Scanning selected model(s): " + A.selectedModels.join(", ") + "..."));
+      root.appendChild(loadBox);
+    } else if (A.scanError) {
+      const errBox = el("div", "s17-mini-box s17-bad-box");
+      errBox.appendChild(el("div", "s17-mini-lbl", "3D Atlas Scan Error (Prior Board Cleared)"));
+      errBox.appendChild(el("div", "s17-mini-sub", A.scanError));
+      root.appendChild(errBox);
+    }
+
     if (cur) {
       const bStrip = el("div", "badge-strip");
-      bStrip.appendChild(el("span", "pill " + (cur.mode === "CLOSED_API_BEHAVIORAL_DOME" ? "pill-warn" : "pill-live"), cur.honesty_badge || "VERIFIED"));
-      const ms = cur.actual_gpu_compute_ms || cur.actual_api_ms || 42.0;
-      bStrip.appendChild(el("span", "pill pill-eng", "Actual Compute: " + Number(ms).toFixed(1) + " ms · Slow-Motion Human-Eye Replay"));
+      const isStandbyOrUnmatched = (
+        cur.mode === "OPEN_WEIGHT_STANDBY" ||
+        cur.mode === "CLOSED_API_CAP_REACHED" ||
+        cur.mode === "TIER3_NOT_CAPTURED" ||
+        cur.prompt_match_kind === "UNMATCHED_CUSTOM_PROMPT_RECORDED_REFERENCE"
+      );
+      bStrip.appendChild(el("span", "pill " + (isStandbyOrUnmatched ? "pill-bad" : (cur.mode === "CLOSED_API_BEHAVIORAL_DOME" ? "pill-sim" : "pill-receipt")), cur.honesty_badge || "VERIFIED AWS RECEIPT"));
+      const rawMs = cur.actual_gpu_compute_ms !== undefined && cur.actual_gpu_compute_ms !== null
+        ? cur.actual_gpu_compute_ms
+        : (cur.actual_api_ms !== undefined && cur.actual_api_ms !== null ? cur.actual_api_ms : null);
+      const msTxt = rawMs !== null
+        ? ((cur.model_slug === "qwen3-8b-live" && cur.mode === "OPEN_WEIGHT_3D_LATTICE" && !cur.prompt_match_kind ? "Live GPU Compute: " : "Recorded Compute: ") + Number(rawMs).toFixed(1) + " ms · Slow-Motion Replay")
+        : "Compute: N/A (Live GPU Standby · 0 Fabricated Timings)";
+      bStrip.appendChild(el("span", "pill pill-eng", msTxt));
       root.appendChild(bStrip);
 
-      const casRib = el("div", "s17-cas-ribbon", "CAS EQUATION: " + (cur.cas_expr || "CO-1^B_{F2}|E -> CO-9^D_{F6}|E"));
-      root.appendChild(casRib);
+      if (cur.honesty_notice || cur.error) {
+        const nBox = el("div", "s17-mini-box " + (isStandbyOrUnmatched ? "s17-warn-box" : ""));
+        nBox.appendChild(el("div", "s17-mini-lbl", cur.error ? "Live Standby Notice (0 Fabricated Coordinates)" : ("Provenance Notice · Displayed Board: " + (cur.displayed_board_qid || "Golden-18"))));
+        nBox.appendChild(el("div", "s17-mini-sub", cur.error || cur.honesty_notice));
+        root.appendChild(nBox);
+      }
+
+      if (cur.cas_expr) {
+        const casRib = el("div", "s17-cas-ribbon", "CAS EQUATION: " + cur.cas_expr);
+        root.appendChild(casRib);
+      }
     }
 
     // 4. Interactive 3D Neural-Coordinate Atlas Canvas (Drag to Orbit, Click Node for Exact neural:// URI)
@@ -829,6 +910,11 @@
     nodeCard.id = "s17NodeAddressCard";
     function renderNodeCard() {
       clearEl(nodeCard);
+      if (cur && (cur.mode === "OPEN_WEIGHT_STANDBY" || cur.mode === "CLOSED_API_CAP_REACHED" || cur.mode === "TIER3_NOT_CAPTURED")) {
+        nodeCard.appendChild(el("div", "s17-mini-lbl", "3D Coordinate Inspector · Standby (0 Fabricated Coordinates)"));
+        nodeCard.appendChild(el("div", "s17-mini-sub", String(cur.error || "No neural:// coordinate available while live GPU gateway is offline.")));
+        return;
+      }
       const nd = A.selectedNode || (cur && cur.cjt_transistors_top && cur.cjt_transistors_top[0] ? {
         id: cur.cjt_transistors_top[0].id,
         neural_uri: cur.cjt_transistors_top[0].neural_uri,
@@ -836,10 +922,14 @@
         cas_op: "CJT Transistor <-> CO-k^W_{F}|R (Click any glowing 3D node to inspect)",
       } : null);
       if (!nd) {
-        nodeCard.appendChild(el("div", "s17-mini-sub", "Click any glowing node in the 3D atlas above to inspect its exact neural:// coordinate and Triadic Mirror binding."));
+        nodeCard.appendChild(el("div", "s17-mini-sub", "Click any glowing node in the 3D atlas above to inspect its verified coordinate and Triadic Mirror binding."));
         return;
       }
-      nodeCard.appendChild(el("div", "s17-mini-lbl", "3D Coordinate Inspector · " + nd.id));
+      const isUnmatched = Boolean(cur && cur.prompt_match_kind === "UNMATCHED_CUSTOM_PROMPT_RECORDED_REFERENCE");
+      const cardHeading = isUnmatched
+        ? ("Recorded Golden-18 Reference Coordinate (" + (cur.displayed_board_qid || "Golden-18") + " — NOT from custom prompt) · " + nd.id)
+        : ("3D Coordinate Inspector (" + ((cur && cur.displayed_board_qid) ? ("Board " + cur.displayed_board_qid) : "Verified Trace") + ") · " + nd.id);
+      nodeCard.appendChild(el("div", "s17-mini-lbl", cardHeading));
       nodeCard.appendChild(el("div", "s17-mono-sm", nd.neural_uri));
       nodeCard.appendChild(el("div", "s17-mini-sub", nd.detail + " | " + nd.cas_op));
       const bCopy = el("button", "gb-btn sm", "Copy Backtrace Coordinate");
@@ -931,6 +1021,13 @@
   }
 
   async function executeLiveScan(prompt, qid) {
+    if (A.playing && A.playRaf) {
+      cancelAnimationFrame(A.playRaf);
+      A.playing = false;
+    }
+    A.scanLoading = true;
+    A.scanError = "";
+    renderAtlasUI();
     const tok = await ensureVisitorToken();
     try {
       const r = await fetch("/api/glass_box/live_scan_schematic", {
@@ -943,17 +1040,37 @@
           framing_bias_stress: A.framingStress,
         }),
       });
-      if (r.ok) {
-        A.scanReceipt = await r.json();
-        A.activeResultIdx = 0;
+      const data = await r.json().catch(() => ({ ok: false, error: "HTTP " + r.status }));
+      A.scanLoading = false;
+      if (r.ok && data && data.ok) {
+        A.scanReceipt = data;
+        const resList = Array.isArray(data.results) ? data.results : [];
+        const keepIdx = resList.findIndex(x => x.model_slug === A.activeModelSlug || x.requested_model_slug === A.activeModelSlug);
+        A.activeResultIdx = keepIdx >= 0 ? keepIdx : 0;
+        if (resList[A.activeResultIdx]) {
+          A.activeModelSlug = resList[A.activeResultIdx].model_slug || resList[A.activeResultIdx].requested_model_slug || A.activeModelSlug;
+        }
         A.selectedNode = null;
-        A.playTime = 0.0;
+        const activeBoard = resList[A.activeResultIdx] || null;
+        const isStandby = Boolean(activeBoard && (activeBoard.mode === "OPEN_WEIGHT_STANDBY" || activeBoard.mode === "CLOSED_API_CAP_REACHED" || activeBoard.mode === "TIER3_NOT_CAPTURED"));
+        A.playTime = isStandby ? 10.0 : 0.0;
         renderAtlasUI();
-        const cv = document.getElementById("s17AtlasCanvas");
-        const sc = document.querySelector(".s17-scrubber");
-        if (cv) togglePlayback(cv, sc);
+        if (!isStandby) {
+          const cv = document.getElementById("s17AtlasCanvas");
+          const sc = document.querySelector(".s17-scrubber");
+          if (cv) togglePlayback(cv, sc);
+        }
+      } else {
+        A.scanReceipt = null;
+        A.scanError = (data && data.error) ? String(data.error) : ("Scan failed with HTTP " + r.status);
+        renderAtlasUI();
       }
-    } catch (_) {}
+    } catch (err) {
+      A.scanLoading = false;
+      A.scanReceipt = null;
+      A.scanError = String(err && err.message ? err.message : err);
+      renderAtlasUI();
+    }
   }
 
   window.HELM_STAGE17E_RUN_SCAN = executeLiveScan;

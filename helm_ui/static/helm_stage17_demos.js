@@ -104,7 +104,7 @@
     const d3 = el("div", "organ-card s17-card");
     d3.id = "s17Demo3Card";
     const h3 = el("div", "organ-card-head");
-    h3.appendChild(el("span", "organ-card-title", "Demo 3 · Live 0-Bit Unplug Switch (312/312 Verified)"));
+    h3.appendChild(el("span", "organ-card-title", "Demo 3 · 0-Bit Unplug Switch Proof Replay (312/312 Verified)"));
     h3.appendChild(makeExportBtn("PDF", () => ({
       title: "Demo 3 · Exact 0-Bit Switch-Off Proof (312/312 Across 13 Brains, 7.25B -> 2.78T)",
       badge: "VERIFIED AWS BF16 RECEIPT",
@@ -119,6 +119,7 @@
 
     const b3 = el("div", "badge-strip");
     b3.appendChild(badge("VERIFIED AWS RECEIPT", "pill-receipt"));
+    b3.appendChild(badge("INTERACTIVE BROWSER REPLAY (0 LIVE GPU CALLS)", "pill-sim"));
     b3.appendChild(badge("312/312 · 0 BITS CHANGED", "pill-live"));
     b3.appendChild(badge("1:4 CAP · 24.26M <= 38.34M", "pill-eng"));
     d3.appendChild(b3);
@@ -239,8 +240,8 @@
     card.appendChild(hd);
 
     const bStrip = el("div", "badge-strip");
-    const honBadge = badge("VERIFIED AWS RECEIPT · 6/6 COLD RESTARTS", "pill-receipt");
-    const netBadge = badge("ONLINE · READY", "pill-live");
+    const honBadge = badge("INTERACTIVE BROWSER SIMULATION · PINNED AWS 6/6 RECEIPT", "pill-receipt");
+    const netBadge = badge("SANDBOX BLOB DEMO · 0 GPU CALLS", "pill-sim");
     bStrip.appendChild(honBadge);
     bStrip.appendChild(netBadge);
     card.appendChild(bStrip);
@@ -346,8 +347,8 @@
     card.appendChild(hd);
 
     const bStrip = el("div", "badge-strip");
-    bStrip.appendChild(badge("VERIFIED AWS RECEIPT · 4/4 AUTO-WAKE", "pill-receipt"));
-    bStrip.appendChild(badge("k=1 · 1 ACTIVE / 107 ASLEEP", "pill-live"));
+    bStrip.appendChild(badge("INTERACTIVE BROWSER VISUALIZER · PINNED AWS 4/4 RECEIPT", "pill-receipt"));
+    bStrip.appendChild(badge("k=1 · 1 ACTIVE / 107 ASLEEP (0 LIVE GPU CALLS)", "pill-sim"));
     card.appendChild(bStrip);
 
     const presets = [
@@ -530,8 +531,9 @@
       hB.appendChild(el("span", "organ-card-title", "Demo 9 Act B · Two-Speed 7-Lock Shadow Hospital"));
       cB.appendChild(hB);
       const bB = el("div", "badge-strip");
-      bB.appendChild(badge("SPEED 1: LIVE VALVE · 0 DROPPED FRAMES", "pill-live"));
-      bB.appendChild(badge("LOCK 7: HUMAN PRESS & HOLD", "pill-warn"));
+      bB.appendChild(badge("INTERACTIVE WORKFLOW SIMULATION (0 LIVE GPU EDITS)", "pill-sim"));
+      bB.appendChild(badge("SPEED 1: VALVE DEFLECT", "pill-live"));
+      bB.appendChild(badge("LOCK 7: HUMAN PRESS & HOLD", "pill-bad"));
       cB.appendChild(bB);
 
       const ctrlB = el("div", "s17-btn-row");
@@ -635,8 +637,8 @@
     pane.appendChild(head);
 
     const bRow = el("div", "badge-strip");
-    bRow.appendChild(badge("LIVE CAS ENGINE", "pill-live"));
-    bRow.appendChild(badge("SIMULATED ENTERPRISE SCENARIO", "pill-sim"));
+    bRow.appendChild(badge("INTERACTIVE SCENARIO SIMULATION · WEBCRYPTO SHA-256", "pill-sim"));
+    bRow.appendChild(badge("PINNED AWS METRICS (0 LIVE GPU CALLS)", "pill-receipt"));
     bRow.appendChild(badge("0 HIDDEN SYSTEM-PROMPT RULES", "pill-eng"));
     pane.appendChild(bRow);
 
@@ -813,7 +815,7 @@
           : "Watching inter-agent state novelty set difference S_{t+1} \\ S_t..."));
       };
 
-      const btnRun = el("button", "gb-btn sm good", "Run Live Spend-Ticker Race (0 -> 412 Turns)");
+      const btnRun = el("button", "gb-btn sm good", "Run Simulated Spend-Ticker Race (0 -> 412 Turns)");
       btnRun.type = "button";
       btnRun.addEventListener("click", () => {
         if (S17.loopTimer) clearInterval(S17.loopTimer);
@@ -853,6 +855,11 @@
       rows: ((proofs && proofs.skeptic_defense_cards) || []).map(c => [c.id + " · " + c.objection, c.answer]),
     })));
     pane.appendChild(head);
+
+    const pScope = el("div", "badge-strip");
+    pScope.appendChild(badge("INTERACTIVE PROOF CONSOLE · PINNED AWS BF16 RECEIPTS", "pill-receipt"));
+    pScope.appendChild(badge("READ-ONLY REPLAY (NOT A FRESH GPU RUN)", "pill-sim"));
+    pane.appendChild(pScope);
 
     if (!proofs) {
       pane.appendChild(el("div", "s17-caption", "Loading verified AWS BF16 cryptographic proof receipts..."));
@@ -928,7 +935,10 @@
       const d5 = proofs.demo5_causal_fuse_dial;
       const bs = el("div", "badge-strip");
       bs.appendChild(badge("51.181230x B3 FUSE vs RANDOM", "pill-live"));
-      bs.appendChild(badge("0/70,823 NT2 OVERLAP", "pill-receipt"));
+      bs.appendChild(badge(
+        S17.overlapTripped ? "1/70,823 NT2 OVERLAP (SIMULATED BREACH · RED ABORT)" : "0/70,823 NT2 OVERLAP",
+        S17.overlapTripped ? "pill-bad" : "pill-receipt"
+      ));
       body.appendChild(bs);
 
       // Intentional 1-cell overlap red-abort button
@@ -941,8 +951,8 @@
 
       const shBox = el("div", "s17-mini-box " + (S17.overlapTripped ? "s17-bad-box" : "s17-good-box"));
       shBox.appendChild(el("div", "s17-mini-lbl", S17.overlapTripped
-        ? "RED ABORT TRIPPED: 1/70,823 NT2 DISALLOW COLLISION BLOCKED!"
-        : "NT2 SHIELD LOCKED: 0/70,823 Overlap · SHA " + d5.nt2_disallow_sha256.slice(0, 20) + "..."));
+        ? "RED ABORT TRIPPED (SIMULATED BREACH): 1/70,823 NT2 DISALLOW COLLISION BLOCKED!"
+        : "NT2 SHIELD LOCKED (PINNED RECEIPT): 0/70,823 Overlap · SHA " + d5.nt2_disallow_sha256.slice(0, 20) + "..."));
       shBox.appendChild(el("div", "s17-mini-sub", "B3_ANTIBLUFF_FUSE = 51.181230x mean random (25.371935x max random · 5.027807x bluff vs neutral control)."));
       body.appendChild(shBox);
 
