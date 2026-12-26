@@ -171,7 +171,10 @@
           game:"Games",orbit:"Interactive",math:"Calculation",budget:"Finance",list:"Productivity",code:"Developer tools",
           play:"Video",talk:"Communication",note:"Productivity",pen:"Creative studio",spark:"Planning",water:"Daily routine",
         })[icon] || "Utility";
-    } else sub.textContent=label;
+    } else {
+      const isSyntheticProof = String(item.badge || "").toUpperCase().includes("SYNTHETIC");
+      sub.textContent = isSyntheticProof ? ("Synthetic proof data · 0 video frames · " + label) : label;
+    }
     card.querySelector("button").setAttribute("aria-label", (item.launch_type==="vault_file"?"Download ":"Open ") + title + (/fractal_odyssey/.test(item.item_id||"") ? " "+item.item_id.slice(-8) : ""));
   }
   window.HelmApps = Object.freeze({ register:(key,fn)=>modules.set(key,fn), compose, decorate, suite, edition });

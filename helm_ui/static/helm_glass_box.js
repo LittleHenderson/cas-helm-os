@@ -3301,6 +3301,30 @@ function bindControls() {
 
   // Tab 1: FWSP Lab + 5-Step Lifecycle
   document.getElementById("btnRunFwspLab").addEventListener("click", runFwspLab);
+  const fwspCodecSel = document.getElementById("fwspCodecSel");
+  if (fwspCodecSel) {
+    fwspCodecSel.addEventListener("change", () => {
+      const mode = fwspCodecSel.value || "gf256_mds";
+      const outEl = document.getElementById("fwspOutput");
+      const uriWrap = document.getElementById("fwspUriWrap");
+      const detEl = document.getElementById("fwspDetail");
+      if (uriWrap) clearEl(uriWrap);
+      const modeNote = mode === "gf257_wht"
+        ? "FWSP O4 (gf257_wht · orthogonal WHT, 0 MDS parity rows)"
+        : "FWSP v2.1 (gf256_mds · +2-row parity heal)";
+      if (outEl) {
+        renderKVGrid(outEl, [
+          ["Codec Selected", mode, "info"],
+          ["Status", "READY — Prior output cleared on codec switch", "gold"]
+        ]);
+      }
+      if (detEl) {
+        detEl.textContent = "Codec switched to " + modeNote + " · prior output cleared — click 'Pack, Heal & Cold Recall' to run.";
+      }
+      state.lastFwspResult = null;
+      showToast("FWSP codec switched -> " + mode + " (prior output cleared)");
+    });
+  }
   document.getElementById("btnLifecycleRun").addEventListener("click", runFullLifecycleProof);
   document.getElementById("btnStateSave").addEventListener("click", () => runLifecycleStateAction("save"));
   document.getElementById("btnStateCollapse").addEventListener("click", () => runLifecycleStateAction("collapse"));

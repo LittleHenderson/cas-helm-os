@@ -311,3 +311,56 @@ def test_glass_box_companion_guide_route_and_assets(monkeypatch):
         r_m = client.get(f"/static/glass_box_guide/{asset}")
         assert r_m.status_code == 200
         assert len(r_m.content) > 1000
+
+
+def test_ux_fwsp_codec_switch_clear_and_8k_synthetic_shelf_disclosure(monkeypatch):
+    import helm_always_on_option1 as option1
+
+    # (a) Glass-Box JS attaches #fwspCodecSel change listener clearing prior #fwspOutput/#fwspUriWrap/#fwspDetail
+    gb_js = (STATIC_DIR / "helm_glass_box.js").read_text(encoding="utf-8")
+    assert 'document.getElementById("fwspCodecSel")' in gb_js
+    assert 'fwspCodecSel.addEventListener("change"' in gb_js
+    assert "Prior output cleared on codec switch" in gb_js
+    assert "state.lastFwspResult = null;" in gb_js
+
+    # (b) helm_apps.js surfaces card-level synthetic proof disclosure before selection (0 innerHTML)
+    apps_js = (STATIC_DIR / "helm_apps.js").read_text(encoding="utf-8")
+    assert ".innerHTML" not in apps_js
+    assert 'String(item.badge || "").toUpperCase().includes("SYNTHETIC")' in apps_js
+    assert '"Synthetic proof data · 0 video frames · "' in apps_js
+
+    # (c) /api/fwsp_os/neural_shelf tags all 3 synthetic 8K proof items as SYNTHETIC PROOF DATA
+    proof_ids = [
+        "vault_s3_movies_videos_helm_cosmos_8k_gf256_proof_mp4_24d85cf4",
+        "vault_s3_movies_videos_helm_nebula_8k_proof_mp4_1155c7f2",
+        "vault_s3_movies_videos_helm_nebula_8k_lossless_proof_mp4_1155c7f2",
+    ]
+    fake_items = [
+        {"item_id": pid, "title": pid, "folder": "/Movies & Videos", "sha256": "deadbeef1234"}
+        for pid in proof_ids
+    ] + [
+        {"item_id": "vault_s3_movies_videos_real_clip_9999", "title": "Real Clip", "folder": "/Movies & Videos", "sha256": "cafebabe5678"}
+    ]
+
+    def _fake_post(self, url, token, payload, **kwargs):
+        if payload.get("action") == "vault_list_all":
+            return {"ok": True, "items": fake_items}
+        return {"ok": False}
+
+    monkeypatch.setenv("HELM_PUBLIC_MODE", "0")
+    monkeypatch.setenv("HELM_OPT1_GPU_GATEWAY_URL", "https://mock-gw.invalid")
+    monkeypatch.setenv("HELM_OPT1_GPU_GATEWAY_TOKEN", "simulated")
+    monkeypatch.setattr(option1.Option1AlwaysOnOrchestrator, "_post_json", _fake_post)
+
+    with TestClient(create_app()) as client:
+        r = client.get("/api/fwsp_os/neural_shelf")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["ok"] is True
+    media_cat = next(c for c in body["categories"] if c["id"] == "movies_music_voices")
+    by_iid = {it.get("item_id"): it for it in media_cat["items"] if it.get("item_id")}
+    for pid in proof_ids:
+        assert pid in by_iid, f"Missing synthetic proof item {pid} in neural_shelf"
+        assert by_iid[pid]["badge"] == "SYNTHETIC PROOF DATA"
+        assert "0 video frames" in by_iid[pid]["subtitle"]
+    assert by_iid["vault_s3_movies_videos_real_clip_9999"]["badge"] == "VAULT MEDIA"
