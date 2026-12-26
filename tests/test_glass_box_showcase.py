@@ -591,6 +591,113 @@ def test_fwsp_dual_codec_mds_heal_vs_o4_non_mds_design_and_copy_alignment():
     assert "Pack & Fast Cold Recall (O4 WHT · 0-Mult)" in gb_js
     assert "HEALED (2 MDS rows · 100% bit-exact)" in gb_js
     assert "0-mult fast butterfly · 0 MDS parity rows; use gf256_mds for 2-row heal" in gb_js
-    assert "helm_glass_box.js?v=20261226e" in gb_html
+    assert "helm_glass_box.js?v=20261226f" in gb_html
     assert "helm_stage17e_atlas_pdf.js?v=20261226e" in gb_html
     assert "helm_stage17_demos.js?v=20261226e" in gb_html
+
+
+def test_nondestructive_vault_synthetic_proof_disclosure_and_exact_video_labels(monkeypatch):
+    """#246/#247/#251: Verifies nondestructive /api/fwsp_os/vault/inventory synthetic-proof annotation,
+    upfront disclosure across Chat > Vault, Living Vault, and Glass-Box Vault popover, exact 832x480
+    Pelican catalog labeling (0 false 720p), and Old Japan 720p (1280x704) + separate 4K (3840x2160)
+    disk upscale distinction."""
+    import copy
+    import helm_always_on_option1 as option1
+    import helm_fwsp_vault_explorer as FVE
+    from helm_ui import explorer_shell as ES
+
+    proof_ids = [
+        "vault_s3_movies_videos_helm_cosmos_8k_gf256_proof_mp4_24d85cf4",
+        "vault_s3_movies_videos_helm_nebula_8k_proof_mp4_1155c7f2",
+        "vault_s3_movies_videos_helm_nebula_8k_lossless_proof_mp4_1155c7f2",
+    ]
+    stored_worker_records = [
+        {
+            "item_id": pid,
+            "title": pid,
+            "folder": "/Movies & Videos",
+            "kind": "movie",
+            "byte_size": 4200000,
+            "resolution": "7680x4320 (8K)",
+            "sha256": "deadbeef1234",
+            "stream_url": f"/api/fwsp_os/vault/media/{pid}",
+        }
+        for pid in proof_ids
+    ] + [
+        {
+            "item_id": "vault_s3_movies_videos_real_clip_9999",
+            "title": "Real Clip",
+            "folder": "/Movies & Videos",
+            "kind": "movie",
+            "byte_size": 512000,
+            "sha256": "cafebabe5678",
+            "stream_url": "/api/fwsp_os/vault/media/vault_s3_movies_videos_real_clip_9999",
+        }
+    ]
+    before_snapshot = copy.deepcopy(stored_worker_records)
+
+    def _fake_post(self, url, token, payload, **kwargs):
+        if payload.get("action") == "vault_list_all":
+            return {"ok": True, "items": stored_worker_records}
+        return {"ok": False}
+
+    monkeypatch.setenv("HELM_PUBLIC_MODE", "0")
+    monkeypatch.setenv("HELM_OPT1_GPU_GATEWAY_URL", "https://mock-gw.invalid")
+    monkeypatch.setenv("HELM_OPT1_GPU_GATEWAY_TOKEN", "simulated")
+    monkeypatch.setattr(option1.Option1AlwaysOnOrchestrator, "_post_json", _fake_post)
+
+    with TestClient(create_app()) as client:
+        r_inv = client.get("/api/fwsp_os/vault/inventory?limit=200")
+    assert r_inv.status_code == 200
+    body = r_inv.json()
+    assert body["ok"] is True
+    by_id = {it["item_id"]: it for it in body["items"]}
+    # (a) Nondestructive read-time annotation: stored records untouched, all 3 proof items annotated cleanly
+    assert stored_worker_records == before_snapshot
+    for pid in proof_ids:
+        it = by_id[pid]
+        assert it["synthetic_proof"] is True
+        assert it["synthetic_badge"] == "SYNTHETIC PROOF DATA"
+        assert "0 video frames" in it["synthetic_disclosure"]
+        assert it["video_frames"] == 0
+        assert it["byte_size"] == 4200000
+        assert it["sha256"] == "deadbeef1234"
+        assert "7680x4320" not in str(it.get("resolution") or "")
+    real_it = by_id["vault_s3_movies_videos_real_clip_9999"]
+    assert not real_it.get("synthetic_proof")
+
+    # (b) Upfront disclosure across Chat > Vault, Living Vault (explorer_shell + helm_os.js), and Glass-Box Vault popover
+    os_js = (STATIC_DIR / "helm_os.js").read_text(encoding="utf-8")
+    assert "SYNTHETIC PROOF DATA · Repeated test data · 0 video frames (not playable video)" in os_js
+    assert 'row.synthetic_proof ? "Preview (Notice)" : "Preview"' in os_js
+    assert "it.synthetic_disclosure" in os_js
+
+    assert "synthetic proof · 0 frames" in ES.TEMPLATE
+    assert "SYNTHETIC PROOF DATA · 0 video frames (not playable video)" in ES.TEMPLATE
+    assert "row.synthetic_disclosure" in ES.TEMPLATE
+    assert ".innerHTML" not in ES.TEMPLATE
+
+    gb_js = (STATIC_DIR / "helm_glass_box.js").read_text(encoding="utf-8")
+    assert "Synthetic proof · 0 video frames" in gb_js
+    assert 'badge: isSynthProof ? "Synthetic Proof" : "Vault"' in gb_js
+    assert "Number(it.byte_size || it.size_bytes || 0)" in gb_js
+    assert ".innerHTML" not in gb_js
+
+    # (c) Run #153 Pelican catalog entry fixed to exact 832x480 (no false 720p) while preserving item_id & stream_url
+    cat_by_id = {c["item_id"]: c for c in FVE._BUILTIN_FWSP_CATALOG}
+    pel = cat_by_id["fwsp_builtin_mov_r153_pelican"]
+    assert pel["stream_url"] == "/api/fwsp_os/stream/mov_r153_pelican_wan21"
+    assert "832×480" in pel["title"]
+    assert "832×480" in pel["content"]
+    assert "720p" not in pel["title"].lower()
+    assert "720p" not in pel["content"].lower()
+
+    # (d) Old Japan keeps 720p WITH exact 1280x704 AND distinguishes separate 4K (3840x2160) disk upscale
+    oj_mov = cat_by_id["fwsp_builtin_mov_r156_old_japan"]
+    oj_pic = cat_by_id["fwsp_builtin_pic_r156_old_japan"]
+    assert "720p" in oj_mov["title"] and "1280×704" in oj_mov["title"]
+    assert "1280×704" in oj_mov["content"] and "3840×2160" in oj_mov["content"] and "fwsp_i2v_old_japan_sunset_4k.mp4" in oj_mov["content"]
+    assert "720p" in oj_pic["title"] and "1280×704" in oj_pic["title"]
+    srv_src = (STATIC_DIR.parent.parent / "helm_ui" / "server.py").read_text(encoding="utf-8")
+    assert "720p (1280×704)" in srv_src
+    assert "4K (3840×2160 Disk Upscale from 1280×704)" in srv_src

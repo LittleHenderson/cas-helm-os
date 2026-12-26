@@ -4452,19 +4452,33 @@ window.HELMGlassBoxActions = {
           const title = String(it.title || it.name || it.item_id || "Vault Item").slice(0, 80);
           const kind = String(it.kind || it.category || "vault").toLowerCase();
           const iid = String(it.item_id || "");
-          const sz = Number(it.size_bytes || 0);
+          const sz = Number(it.byte_size || it.size_bytes || 0);
+          const isSynthProof = Boolean(it.synthetic_proof);
           vaultCount += 1;
           cards.push({
             title,
-            meta: "Vault · " + kind + (sz ? (" · " + sz.toLocaleString() + " B") : ""),
-            badge: "Vault",
+            meta: isSynthProof
+              ? ("Synthetic proof · 0 video frames" + (sz ? (" · " + sz.toLocaleString() + " B") : ""))
+              : ("Vault · " + kind + (sz ? (" · " + sz.toLocaleString() + " B") : "")),
+            badge: isSynthProof ? "Synthetic Proof" : "Vault",
             onLoad: () => {
-              if (iid && (kind.includes("video") || kind.includes("movie"))) {
+              if (isSynthProof) {
+                loadDocumentOntoStage(title, JSON.stringify({
+                  item_id: iid,
+                  title,
+                  synthetic_proof: true,
+                  video_frames: 0,
+                  disclosure: String(it.synthetic_disclosure || "Synthetic codec/storage test data (repeated text · 0 video frames — not playable video)"),
+                  byte_size: sz,
+                  folder: it.folder || "",
+                  sha256: String(it.sha256 || "")
+                }, null, 2));
+              } else if (iid && (kind.includes("video") || kind.includes("movie"))) {
                 loadVideoFromUrl(title, "/api/fwsp_os/vault/media/" + encodeURIComponent(iid), sz);
               } else if (iid && (kind.includes("image") || kind.includes("photo"))) {
                 loadImageFromUrl(title, "/api/fwsp_os/vault/media/" + encodeURIComponent(iid));
               } else {
-                loadDocumentOntoStage(title, JSON.stringify({ item_id: iid, title, kind, size_bytes: sz, folder: it.folder || "" }, null, 2));
+                loadDocumentOntoStage(title, JSON.stringify({ item_id: iid, title, kind, byte_size: sz, folder: it.folder || "" }, null, 2));
               }
               pop.hidden = true;
             },

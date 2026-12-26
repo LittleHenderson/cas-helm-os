@@ -3876,7 +3876,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
       <button type="button" class="btn active" id="scJapan">Scene 1: Old-Time Japan Sunset</button>
       <button type="button" class="btn" id="scPelican">Scene 2: Owner Pelican Anchor</button>
       <button type="button" class="btn btn-play" id="btnSyncPlay">&#9654; Play / Pause Synced</button>
-      <button type="button" class="btn" id="btnQual">ON Video: 720P (Switch to 4K)</button>
+      <button type="button" class="btn" id="btnQual">ON Video: 720p (1280&times;704) &mdash; Switch to 4K Disk Upscale</button>
     </div>
     <div class="pills">
       <button type="button" class="btn" id="btnFs">&#x26F6; Fullscreen</button>
@@ -3884,11 +3884,11 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
   </div>
   <div class="main">
     <div class="pane">
-      <div class="phdr"><span>FWSP OFF &middot; Bare Wan2.2-TI2V-5B (Seed {rec156.get('seed')})</span><span class="tag" id="mOff">720P 24fps</span></div>
+      <div class="phdr"><span>FWSP OFF &middot; Bare Wan2.2-TI2V-5B (Seed {rec156.get('seed')})</span><span class="tag" id="mOff">720p (1280&times;704) 24fps</span></div>
       <div class="vbox"><video id="vOff" controls loop muted playsinline preload="metadata" poster="/api/studio/run156_media/old_japan_temple_keyframe_720p.png" src="/api/studio/run156_media/bare_i2v_old_japan_sunset_720p.mp4"></video></div>
     </div>
     <div class="pane">
-      <div class="phdr"><span>FWSP ON &middot; Direct Wan2.2-5B Adaptation (Base SHA Exact)</span><span class="tag on" id="mOn">720P 24fps + 4K</span></div>
+      <div class="phdr"><span>FWSP ON &middot; Direct Wan2.2-5B Adaptation (Base SHA Exact)</span><span class="tag on" id="mOn">720p (1280&times;704) + 4K (3840&times;2160 Disk Upscale)</span></div>
       <div class="vbox"><video id="vOn" controls loop muted playsinline preload="metadata" poster="/api/studio/run156_media/old_japan_temple_keyframe_720p.png" src="/api/studio/run156_media/fwsp_i2v_old_japan_sunset_720p.mp4"></video></div>
     </div>
   </div>
@@ -3935,8 +3935,8 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
     vOff.src = s.off;
     vOn.src = use4k ? s.on4k : s.on720;
     mOff.textContent = s.offLbl;
-    mOn.textContent = s.onLbl + (use4k ? " · 4K" : " · 720P");
-    bQual.textContent = use4k ? "ON Video: 4K (Switch to 720P)" : "ON Video: 720P (Switch to 4K)";
+    mOn.textContent = s.onLbl + (use4k ? " · 4K (3840×2160 Disk Upscale from 1280×704)" : " · 720p (1280×704)");
+    bQual.textContent = use4k ? "ON Video: 4K (3840×2160 Disk Upscale) — Switch to 720p (1280×704)" : "ON Video: 720p (1280×704) — Switch to 4K Disk Upscale";
     bJp.classList.toggle("active", scene === "japan");
     bPel.classList.toggle("active", scene === "pelican");
     vOff.load(); vOn.load();
@@ -6103,6 +6103,31 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         res = await asyncio.to_thread(_exec_vault_action)
         return JSONResponse(res, status_code=502 if res.pop("_gateway_failed", False) else 200, headers={"Cache-Control": "no-store"})
 
+    _SYNTHETIC_PROOF_VAULT_IDS = frozenset({
+        "vault_s3_movies_videos_helm_cosmos_8k_gf256_proof_mp4_24d85cf4",
+        "vault_s3_movies_videos_helm_nebula_8k_proof_mp4_1155c7f2",
+        "vault_s3_movies_videos_helm_nebula_8k_lossless_proof_mp4_1155c7f2",
+    })
+    _SYNTHETIC_PROOF_DISCLOSURE = (
+        "Synthetic codec/storage test data (repeated text · 0 video frames — not playable video)"
+    )
+
+    def _annotate_vault_inventory_item(item: Dict[str, Any], app_ids: Dict[str, str], assisted_ids: set, credit_fn) -> Dict[str, Any]:
+        """Strictly nondestructive read-time serialization copy: annotates synthetic proof records without altering stored data."""
+        iid = str(item.get("item_id") or "")
+        out = {
+            **item,
+            "fwsp_catalog_asset_id": app_ids.get(iid, ""),
+            "app_credit": credit_fn(item, assisted_ids),
+        }
+        if iid in _SYNTHETIC_PROOF_VAULT_IDS:
+            out["synthetic_proof"] = True
+            out["synthetic_badge"] = "SYNTHETIC PROOF DATA"
+            out["synthetic_disclosure"] = _SYNTHETIC_PROOF_DISCLOSURE
+            out["video_frames"] = 0
+            out["resolution"] = "0 video frames (synthetic test data)"
+        return out
+
     @app.get("/api/fwsp_os/vault/media/{item_id}", dependencies=[Depends(_require_owner_auth)])
     async def api_fwsp_os_vault_media(item_id: str, request: Request):
         """Owner-authenticated stream of bit-exact FWSP O4 media; active HTML/SVG/JS forced to sandboxed attachment download."""
@@ -6113,11 +6138,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             return JSONResponse({"ok": False, "error": "Invalid FWSP vault item id."}, status_code=400)
         # The public demo switch is not a general-purpose grant to read S3.
         # Only the three existing test files have a public media purpose.
-        demo = _unfettered_access_enabled() and clean_id in {
-            "vault_s3_movies_videos_helm_cosmos_8k_gf256_proof_mp4_24d85cf4",
-            "vault_s3_movies_videos_helm_nebula_8k_proof_mp4_1155c7f2",
-            "vault_s3_movies_videos_helm_nebula_8k_lossless_proof_mp4_1155c7f2",
-        }
+        demo = _unfettered_access_enabled() and clean_id in _SYNTHETIC_PROOF_VAULT_IDS
         media_grant = demo or _has_owner_credential(request)
         if os.environ.get("HELM_PUBLIC_MODE") == "1" and not media_grant:
             return JSONResponse({"ok": False, "error": "Owner access required for this file."},
@@ -6601,8 +6622,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
         from helm_ui.explorer_shell import APP_IDS, vault_credit
         assisted_ids = _assisted_app_ids()
         items = [
-            {**item, "fwsp_catalog_asset_id": APP_IDS.get(str(item.get("item_id") or ""), ""),
-             "app_credit": vault_credit(item, assisted_ids)}
+            _annotate_vault_inventory_item(item, APP_IDS, assisted_ids, vault_credit)
             for item in items if isinstance(item, dict)
         ]
         return JSONResponse({"ok": True, "source": source, "count": len(items), "items": items}, headers={"Cache-Control": "no-store"})
@@ -6804,11 +6824,18 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         rec = bank.assets[aid]
                         kind_l = str(rec.kind or "").lower()
                         is_media = kind_l in ("video", "movie", "audio", "music", "image", "picture", "photo")
+                        _dim_prefix = {
+                            "mov_r153_pelican_wan21": "832×480 native · ",
+                            "mov_r156_old_japan_720p": "720p (1280×704; separate 4K 3840×2160 disk upscale in Run #156 Studio) · ",
+                            "mov_r156_pelican_720p": "720p (1280×704) · ",
+                            "pic_r156_old_japan_720p": "720p (1280×704) · ",
+                            "pic_r156_pelican_720p": "720p (1280×704) · ",
+                        }.get(str(rec.asset_id), "")
                         entry = {
                             "id": f"fwsp:{rec.asset_id}",
                             "asset_id": str(rec.asset_id),
                             "title": str(rec.title),
-                            "subtitle": f"FWSP O4 {rec.tier} · {int(rec.byte_length):,} B · {str(rec.sha256)[:10]}",
+                            "subtitle": f"{_dim_prefix}FWSP O4 {rec.tier} · {int(rec.byte_length):,} B · {str(rec.sha256)[:10]}",
                             "badge": "100% FWSP",
                             "status": "LIVE",
                             "kind": kind_l or "app",
@@ -6933,11 +6960,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                         "updated_at_utc": str(it.get("updated_at_utc") or ""),
                     })
                 elif folder in media_folders:
-                    _is_synth_proof = iid in {
-                        "vault_s3_movies_videos_helm_cosmos_8k_gf256_proof_mp4_24d85cf4",
-                        "vault_s3_movies_videos_helm_nebula_8k_proof_mp4_1155c7f2",
-                        "vault_s3_movies_videos_helm_nebula_8k_lossless_proof_mp4_1155c7f2",
-                    }
+                    _is_synth_proof = iid in _SYNTHETIC_PROOF_VAULT_IDS
                     movies_music_voices.append({
                         "id": f"vault_media:{iid}",
                         "item_id": iid,

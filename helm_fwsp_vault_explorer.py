@@ -263,56 +263,56 @@ def classify_universal_file(filename: str, mime_type: str = "") -> Tuple[str, st
     return clean_ext, "/Whole Files & Archives", "whole_file", res_hint
 
 _BUILTIN_FWSP_CATALOG: Tuple[Dict[str, Any], ...] = (
-    # Higher-Self FWSP 720p Movies & Pictures (Run #158 — live streaming from /api/fwsp_os/stream/{asset_id}!)
+    # Higher-Self FWSP Movies & Pictures (Run #158 — live streaming from /api/fwsp_os/stream/{asset_id}!)
     {
         "item_id": "fwsp_builtin_mov_r153_pelican",
         "folder": "/Movies & Videos",
-        "title": "HELM-Directed Pelican Movie (720p MP4 in FWSP Weights)",
+        "title": "HELM-Directed Pelican Movie (832×480 Native MP4 in FWSP Weights)",
         "kind": "movie",
         "mime_type": "video/mp4",
         "stream_url": "/api/fwsp_os/stream/mov_r153_pelican_wan21",
         "fwsp_catalog_asset_id": "mov_r153_pelican_wan21",
-        "content": "Exact 720p MP4 movie directed by HELM (Run #153) stored strictly inside Higher-Self FWSP O4 neural weight matrices (462,473 B, 100.000000% SHA-256 bit-exact recall, 0 backprop).",
+        "content": "Exact 832×480 (480p native) MP4 movie directed by HELM (Run #153) stored strictly inside Higher-Self FWSP O4 neural weight matrices (462,473 B, 100.000000% SHA-256 bit-exact recall, 0 backprop).",
     },
     {
         "item_id": "fwsp_builtin_mov_r156_old_japan",
         "folder": "/Movies & Videos",
-        "title": "Old Japan Sunset Temple (720p MP4 in FWSP Weights)",
+        "title": "Old Japan Sunset Temple 720p (1280×704 MP4 in FWSP Weights)",
         "kind": "movie",
         "mime_type": "video/mp4",
         "stream_url": "/api/fwsp_os/stream/mov_r156_old_japan_720p",
         "fwsp_catalog_asset_id": "mov_r156_old_japan_720p",
-        "content": "Exact 720p MP4 movie (Run #156) stored strictly inside Higher-Self FWSP O4 neural weight matrices (557,886 B, 100.000000% SHA-256 bit-exact recall).",
+        "content": "Exact 720p (1280×704) MP4 preview movie (Run #156) stored strictly inside Higher-Self FWSP O4 neural weight matrices (557,886 B, 100.000000% SHA-256 bit-exact recall). A separate 4K (3840×2160, 7,939,476 B) disk upscale file (fwsp_i2v_old_japan_sunset_4k.mp4, upscaled from 1280×704) is served from Run #156 Studio disk and is not stored in neural weights.",
     },
     {
         "item_id": "fwsp_builtin_mov_r156_pelican_anchor",
         "folder": "/Movies & Videos",
-        "title": "Pelican Anchor 720p Clip (MP4 in FWSP Weights)",
+        "title": "Pelican Anchor 720p Clip (1280×704 MP4 in FWSP Weights)",
         "kind": "movie",
         "mime_type": "video/mp4",
         "stream_url": "/api/fwsp_os/stream/mov_r156_pelican_720p",
         "fwsp_catalog_asset_id": "mov_r156_pelican_720p",
-        "content": "Exact 720p MP4 anchor movie (Run #156) stored strictly inside Higher-Self FWSP O4 neural weights (657,559 B, 100.000000% SHA-256 bit-exact recall).",
+        "content": "Exact 720p (1280×704) MP4 anchor movie (Run #156) stored strictly inside Higher-Self FWSP O4 neural weights (657,559 B, 100.000000% SHA-256 bit-exact recall).",
     },
     {
         "item_id": "fwsp_builtin_pic_r156_pelican",
         "folder": "/Pictures & Photos",
-        "title": "Pelican Riding Bicycle 720p (Exact PNG in FWSP Weights)",
+        "title": "Pelican Riding Bicycle 720p (1280×704 Exact PNG in FWSP Weights)",
         "kind": "photo",
         "mime_type": "image/png",
         "stream_url": "/api/fwsp_os/stream/pic_r156_pelican_720p",
         "fwsp_catalog_asset_id": "pic_r156_pelican_720p",
-        "content": "Exact 720p PNG picture (787,289 B) stored inside Higher-Self FWSP O4 neural weight matrices (100.000000% SHA-256 pixel-exact recall).",
+        "content": "Exact 720p (1280×704) PNG picture (787,289 B) stored inside Higher-Self FWSP O4 neural weight matrices (100.000000% SHA-256 pixel-exact recall).",
     },
     {
         "item_id": "fwsp_builtin_pic_r156_old_japan",
         "folder": "/Pictures & Photos",
-        "title": "Old Japan Temple Sunset 720p (Exact PNG in FWSP Weights)",
+        "title": "Old Japan Temple Sunset 720p (1280×704 Exact PNG in FWSP Weights)",
         "kind": "photo",
         "mime_type": "image/png",
         "stream_url": "/api/fwsp_os/stream/pic_r156_old_japan_720p",
         "fwsp_catalog_asset_id": "pic_r156_old_japan_720p",
-        "content": "Exact 720p PNG picture (1,183,667 B) stored inside Higher-Self FWSP O4 neural weight matrices (100.000000% SHA-256 pixel-exact recall).",
+        "content": "Exact 720p (1280×704) PNG picture (1,183,667 B) stored inside Higher-Self FWSP O4 neural weight matrices (100.000000% SHA-256 pixel-exact recall).",
     },
     # Built-In Lower-Self FWSP Apps & 3D Games (Run #158 + Run #168 — instant spin-up via /api/fwsp_os/spinup/{asset_id}!)
     {

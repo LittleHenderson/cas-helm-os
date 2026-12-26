@@ -171,7 +171,11 @@ function finish(message, cancel) {
 }
 function details(row) {
   if (!row) return "";
-  const lines = [row.appCreditText || row.author, row.status].filter(Boolean);
+  const lines = [];
+  if (row.synthetic_proof) {
+    lines.push("SYNTHETIC PROOF DATA · 0 video frames (not playable video)");
+  }
+  lines.push(...[row.appCreditText || row.author, row.status].filter(Boolean));
   const size = Number(row.byte_size || row.media_bytes || row.byte_length);
   if (size > 0) lines.push(size.toLocaleString() + " bytes");
   if (row.fwsp_compiled === true) lines.push("Compiled in FWSP");
@@ -191,9 +195,13 @@ function select(row) {
   for (const node of byId("rows").children) {
     node.setAttribute("aria-pressed", String(node.dataset.itemId === selected?.item_id));
   }
-  byId("kind").textContent = row ? [row.folder, row.kind].filter(Boolean).join(" · ") : "";
+  byId("kind").textContent = row ? [row.folder, row.synthetic_proof ? (row.synthetic_badge || "SYNTHETIC PROOF DATA · 0 video frames") : row.kind].filter(Boolean).join(" · ") : "";
   byId("title").textContent = row ? row.title || row.item_id : "No matching items";
-  byId("content").textContent = row ? row.content || "" : "Try another folder or search.";
+  byId("content").textContent = row
+    ? (row.synthetic_proof
+      ? (row.synthetic_disclosure || "Synthetic proof file — repeated codec/storage test data (0 video frames, not playable video).")
+      : (row.content || ""))
+    : "Try another folder or search.";
   byId("info").textContent = details(row);
   const photo = byId("preview");
   photo.hidden = true;
@@ -210,10 +218,11 @@ function select(row) {
 function render() {
   const query = search.value.trim().toLowerCase();
   const matches = records.filter(r => (!folder || r.folder === folder) &&
-    (!query || [r.title, r.content, r.kind, r.author, r.hierarchy_role, r.when_conditions].join(" ").toLowerCase().includes(query)));
+    (!query || [r.title, r.content, r.kind, r.author, r.hierarchy_role, r.when_conditions, r.synthetic_badge, r.synthetic_disclosure].join(" ").toLowerCase().includes(query)));
   byId("folder").textContent = (folder || "All files") + " · " + matches.length;
   byId("rows").replaceChildren(...matches.map(row => {
-    const button = control("listrow", row.title || row.item_id, row.kind || "");
+    const rowDetail = row.synthetic_proof ? "synthetic proof · 0 frames" : (row.kind || "");
+    const button = control("listrow", row.title || row.item_id, rowDetail);
     button.dataset.itemId = row.item_id;
     button.onclick = () => select(row);
     return button;

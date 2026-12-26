@@ -3857,7 +3857,7 @@
         } else if ((media || saved) && ["audio","music","movie","video","image","photo","picture"].includes(row.kind)) {
           const url = media ? "/api/fwsp_os/stream/" + media : "/api/fwsp_os/vault/media/" + id;
           apps.set(id, {url, title, kind:row.kind});
-          row.actionLabel = "Preview";
+          row.actionLabel = row.synthetic_proof ? "Preview (Notice)" : "Preview";
         }
       }
       const data = JSON.stringify(JSON.stringify({records:snapshot.records, folders:snapshot.folders, initial_folder:snapshot.initial_folder, scope})).replace(/</g, "\\u003c");
@@ -6518,7 +6518,7 @@
           if (!Array.isArray(d.items)) throw new Error("Missing vault inventory.");
           const render = () => {
             const query = filter.value.trim().toLowerCase();
-            const items = d.items.filter(it => [it.title, it.folder, it.kind].join(" ").toLowerCase().includes(query));
+            const items = d.items.filter(it => [it.title, it.folder, it.kind, it.synthetic_badge, it.synthetic_disclosure].join(" ").toLowerCase().includes(query));
             invHead.textContent = (items.length ? items.length + " of " + d.items.length + " recent items" : query ? "No matching files" : "This vault is empty")
               + (d.source === "live_gpu" ? "" : " · Standby");
             invGrid.replaceChildren(...items.map((it) => {
@@ -6527,10 +6527,18 @@
               const title = String(it.title || it.item_id);
               const name = mkEl("div", title, "font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap");
               name.title = title;
-              const meta = [it.folder, it.kind, it.byte_size && Number(it.byte_size).toLocaleString() + " B",
+              const isSynthProof = Boolean(it.synthetic_proof);
+              const meta = [it.folder, isSynthProof ? (it.synthetic_badge || "SYNTHETIC PROOF DATA") : it.kind, it.byte_size && Number(it.byte_size).toLocaleString() + " B",
                 // The Vault derives its resolution hint from the filename alone.
-                !["movie", "video"].includes(it.kind) && it.resolution].filter(Boolean);
+                !isSynthProof && !["movie", "video"].includes(it.kind) && it.resolution].filter(Boolean);
               card.append(name, mkEl("div", meta.join(" · "), "color:#a8b5c7;font-size:12px;margin:4px 0"));
+              if (isSynthProof) {
+                card.append(mkEl(
+                  "div",
+                  "SYNTHETIC PROOF DATA · Repeated test data · 0 video frames (not playable video)",
+                  "color:#fbbf24;font-size:11px;font-weight:600;margin:2px 0 4px;line-height:1.35"
+                ));
+              }
               if (it.neural_uri) {
                 const uri = mkEl("div", it.neural_uri, "font:11px monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap");
                 uri.title = it.neural_uri;
@@ -6544,7 +6552,7 @@
                 card.append(mkEl("div", appCreditText(it.app_credit), "color:#cbd5e1;font-size:12px;white-space:pre-line;overflow-wrap:anywhere;margin-top:6px"));
               }
               if (isMedia || isApp || (builtIn && it.fwsp_catalog_asset_id)) {
-                const open = _mkOsEl("button", "vault-open", isMedia ? "Preview" : "Open");
+                const open = _mkOsEl("button", "vault-open", isMedia ? (isSynthProof ? "Preview (Notice)" : "Preview") : "Open");
                 open.setAttribute("aria-label", open.textContent + " " + title);
                 open.onclick = () => {
                   closeV5eModal();
