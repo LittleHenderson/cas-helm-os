@@ -21,7 +21,7 @@
       useIndividual: "Carry offline 4K/8K archives, medical scans, and interactive apps inside a self-healing personal neural vault.",
       useEnterprise: "Tamper-resistant, zero-cloud edge cartridges for aviation, healthcare, defense, and robotics that heal corrupted rows in ms.",
       useResearcher: "Proves bit-exact lossless media/app storage and generative weights can coexist in one neural bank with 0.0 drift.",
-      deepDetail: "Dual-Codec FWSP: FWSP v2.1 (gf256_mds) creates portable self-healing cartridges (1.2463 ms cold recall across 4B & 8B, survives deleted rows, 0-byte SHA-256 diff); FWSP O4 (gf257_wht) folds assets directly into orthogonal O4 neural weights (2.5293 ms cold recall, 0.0 drift on base Qwen3-8B, absent_after_rollback = true when collapsed). Verified on live interactive apps, 4K/8K media, and 6/6 offline cross-model restarts.",
+      deepDetail: "Dual-Codec FWSP: FWSP v2.1 (gf256_mds, 1.000000x) creates portable Reed-Solomon MDS self-healing cartridges (1.2463 ms cold recall across 4B & 8B, algebraically heals 2 erased weight rows 100% bit-exact, 0-byte SHA-256 diff); FWSP O4 (gf257_wht, 1.0009765625x) is the multiplier-free orthogonal Walsh-Hadamard butterfly codec (0 multiplications, fast 0-byte-diff recall / 2.5293 ms lifecycle cold recall, 0.0 drift on base Qwen3-8B, absent_after_rollback = true on deletion, 0 MDS parity rows by design — use gf256_mds for 2-row erasure healing). Verified on live interactive apps and 6/6 offline cross-model restarts.",
       deepTarget: "sec-capabilities",
       demoLabel: "Try FWSP Live ↗",
       demoPath: "/glass-box?tab=fwsp&auto=fwsp"

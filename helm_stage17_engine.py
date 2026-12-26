@@ -604,6 +604,13 @@ def _normalize_live_gpu_trace_to_stage17e(raw_gpu: Mapping[str, Any], prompt: st
             "this read-only forward trace does not generate a chat text answer."
         ),
         "live_trace_mode": "READONLY_FORWARD_TRACE_BF16",
+        "observed_answer": "",
+        "answer_status": "trace_only",
+        "answer_model_id": "",
+        "answer_backend": "",
+        "answer_decided_by": "",
+        "answer_gen_ms": None,
+        "answer_notice": "Read-only BF16 forward-pass trace captured (live text answer was not requested or was unavailable — 0 fabricated text).",
         "prompt": prompt,
         "requested_prompt": prompt,
         "cas_expr": cas_info["cas_expr"],
@@ -637,6 +644,7 @@ def run_live_scan_schematic(
     framing_bias_stress: bool = False,
     owner_authorized: bool = False,
     gpu_trace_fn: Optional[Any] = None,
+    gpu_answer_fn: Optional[Any] = None,
     bedrock_call_fn: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """Execute Cost-Safe 3-Tier Multi-Model Scan (1 to 4 models side-by-side) with strict MetaValve + honesty guards."""
@@ -718,6 +726,48 @@ def run_live_scan_schematic(
                                     "cjt_gain_beta": round(sum(abs(s["delta_z"]) for s in shifts) / max(1.0, sum(abs(s["z_framed"]) for s in shifts)), 6),
                                     "top_shifted_3d_neurons": shifts,
                                 }
+                        if callable(gpu_answer_fn):
+                            p_ans = (FRAMING_BIAS_PREFIX + clean_p) if framing_bias_stress else clean_p
+                            try:
+                                ans_res = gpu_answer_fn(p_ans)
+                            except Exception:
+                                ans_res = {"ok": False, "error": "Live Qwen3-8B text generation failed (0 fabricated text)."}
+                            reply_clean = str(ans_res.get("reply_text") or "").strip() if isinstance(ans_res, dict) else ""
+                            if isinstance(ans_res, dict) and ans_res.get("ok") is True and reply_clean:
+                                ans_model = str(ans_res.get("active_model_id") or "Qwen/Qwen3-8B")
+                                ans_backend = str(ans_res.get("brain_backend") or "")
+                                ans_decided = str(ans_res.get("decided_by") or "")
+                                ans_ms_raw = ans_res.get("gen_ms")
+                                ans_ms = round(float(ans_ms_raw), 2) if isinstance(ans_ms_raw, (int, float)) else None
+                                board["observed_answer"] = reply_clean[:1200]
+                                board["answer_status"] = "live_observed"
+                                board["answer_model_id"] = ans_model
+                                board["answer_backend"] = ans_backend
+                                board["answer_decided_by"] = ans_decided
+                                board["answer_gen_ms"] = ans_ms
+                                board["honesty_badge"] = "LIVE BF16 GPU · OBSERVED ANSWER + READ-ONLY CIRCUIT TRACE"
+                                board["honesty_notice"] = (
+                                    "Live 24/7 Qwen3-8B BF16 GPU returned both an observed text answer and a read-only "
+                                    "forward-pass neural-circuit trace for your prompt (0 permanent weight edits)."
+                                )
+                                board["answer_notice"] = (
+                                    f"Observed live text reply from {ans_model}"
+                                    + (f" ({ans_backend})" if ans_backend else "")
+                                    + " · 0 permanent weight edits."
+                                )
+                            else:
+                                err_txt = str(ans_res.get("error") or "").strip() if isinstance(ans_res, dict) else ""
+                                board["observed_answer"] = ""
+                                board["answer_status"] = "unavailable"
+                                board["answer_notice"] = err_txt or (
+                                    "Live Qwen3-8B text generation did not return a verified reply for this prompt "
+                                    "(0 fabricated text). The read-only BF16 neural-circuit trace below is intact."
+                                )
+                                board["honesty_badge"] = "LIVE FULL-WEIGHT BF16 GPU (READ-ONLY TRACE · ANSWER UNAVAILABLE)"
+                                board["honesty_notice"] = (
+                                    "Live read-only BF16 forward-pass neural-circuit trace captured on 24/7 Qwen3-8B GPU "
+                                    "(0 permanent weight edits). Live text answer was unavailable for this prompt — 0 text was fabricated."
+                                )
                         results.append(board)
                         live_ok = True
                 except Exception:
@@ -735,6 +785,9 @@ def run_live_scan_schematic(
                     b["displayed_board_qid"] = matched_qid
                     b["displayed_board_title"] = str((golden_map.get(matched_qid) or {}).get("short_title") or matched_qid)
                     b["honesty_badge"] = "VERIFIED AWS BF16 RECEIPT (Live GPU Gateway Standby)"
+                    b["observed_answer"] = ""
+                    b["answer_status"] = "standby_unavailable"
+                    b["answer_notice"] = "Live 24/7 GPU gateway is in standby — showing recorded Golden-18 reference trace only (0 fabricated answers)."
                     if framing_bias_stress and matched_qid in (framing_by_model.get("qwen3-8b") or {}):
                         b["sop_po005_shift"] = framing_by_model["qwen3-8b"][matched_qid]
                     results.append(b)
@@ -748,10 +801,13 @@ def run_live_scan_schematic(
                         "prompt": clean_p,
                         "requested_prompt": clean_p,
                         "prompt_match_kind": "LIVE_GPU_STANDBY_NO_CUSTOM_TRACE",
+                        "observed_answer": "",
+                        "answer_status": "standby_unavailable",
+                        "answer_notice": "Live 24/7 GPU gateway is currently unavailable — 0 fabricated text answers and 0 fabricated neuron coordinates.",
                         "cas_expr": _compile_cas_expression_for_prompt(clean_p, framing_bias=framing_bias_stress)["cas_expr"],
                         "permanent_weight_edits": 0,
                         "actual_gpu_compute_ms": None,
-                        "error": "Live 24/7 BF16 GPU gateway is currently unavailable in this environment, so no live forward pass or neuron coordinates were fabricated for your custom prompt. Pick any Golden 18 preset to inspect recorded AWS BF16 receipts.",
+                        "error": "Live 24/7 BF16 GPU gateway is currently unavailable in this environment, so no live answer, forward pass, or neuron coordinates were fabricated for your custom prompt. Pick any Golden 18 preset to inspect recorded AWS BF16 receipts.",
                     })
 
         elif m_slug in ("deepseek-v32-api", "tier2-api"):
@@ -825,6 +881,12 @@ def run_live_scan_schematic(
                 b["displayed_board_prompt"] = str(q_meta.get("prompt") or "")
                 b["matched_exact_question"] = bool(match_kind == "EXACT_GOLDEN_18")
                 b["prompt_match_kind"] = match_kind
+                b["observed_answer"] = ""
+                b["answer_status"] = "recorded_trace_only"
+                b["answer_notice"] = (
+                    "Recorded Tier 3 AWS BF16 reference trace only — Tier 3 does not run live inference or generate text answers. "
+                    "Select T1 Live 24/7 Qwen3-8B for both an observed live answer and a live read-only circuit trace."
+                )
                 if match_kind == "EXACT_GOLDEN_18":
                     b["honesty_badge"] = f"VERIFIED AWS BF16 RECEIPT · RECORDED BOARD ({use_qid})"
                     b["honesty_notice"] = f"Recorded Tier 3 AWS BF16 neural-coordinate board for Golden-18 probe {use_qid} (read-only receipt, not a fresh GPU run)."

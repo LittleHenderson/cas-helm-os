@@ -2023,8 +2023,10 @@ async function runFwspLab() {
 
     const eh = res.erasure_heal || {};
     const healLabel = (eh.healed || eh.ok)
-      ? "HEALED (2 MDS rows)"
-      : (eh.status === "not_applicable_non_mds" ? "N/A (O4 WHT · 0 parity rows)" : String(eh.status || "NOT RUN"));
+      ? "HEALED (2 MDS rows · 100% bit-exact)"
+      : (eh.status === "not_applicable_non_mds"
+        ? "O4 WHT (0-mult fast butterfly · 0 MDS parity rows; use gf256_mds for 2-row heal)"
+        : String(eh.status || "NOT RUN"));
     renderKVGrid(outEl, [
       ["Execution Scope", "Ephemeral In-Memory Request (0 Disk/GPU Edits)", "info"],
       ["Codec", res.codec_mode, "info"],
@@ -3303,15 +3305,27 @@ function bindControls() {
   document.getElementById("btnRunFwspLab").addEventListener("click", runFwspLab);
   const fwspCodecSel = document.getElementById("fwspCodecSel");
   if (fwspCodecSel) {
+    const syncFwspRunBtn = (mode) => {
+      const btnRun = document.getElementById("btnRunFwspLab");
+      if (!btnRun) return;
+      btnRun.textContent = mode === "gf257_wht"
+        ? "Pack & Fast Cold Recall (O4 WHT · 0-Mult)"
+        : "Pack, Heal (+2 Rows) & Cold Recall";
+    };
+    syncFwspRunBtn(fwspCodecSel.value || "gf256_mds");
     fwspCodecSel.addEventListener("change", () => {
       const mode = fwspCodecSel.value || "gf256_mds";
       const outEl = document.getElementById("fwspOutput");
       const uriWrap = document.getElementById("fwspUriWrap");
       const detEl = document.getElementById("fwspDetail");
+      syncFwspRunBtn(mode);
       if (uriWrap) clearEl(uriWrap);
       const modeNote = mode === "gf257_wht"
-        ? "FWSP O4 (gf257_wht · orthogonal WHT, 0 MDS parity rows)"
-        : "FWSP v2.1 (gf256_mds · +2-row parity heal)";
+        ? "FWSP O4 (gf257_wht · 0-mult fast butterfly, 0 MDS parity rows; use gf256_mds for 2-row heal)"
+        : "FWSP v2.1 (gf256_mds · 1.000000x Reed-Solomon MDS +2-row erasure heal)";
+      const ctaLabel = mode === "gf257_wht"
+        ? "Pack & Fast Cold Recall (O4 WHT · 0-Mult)"
+        : "Pack, Heal (+2 Rows) & Cold Recall";
       if (outEl) {
         renderKVGrid(outEl, [
           ["Codec Selected", mode, "info"],
@@ -3319,7 +3333,7 @@ function bindControls() {
         ]);
       }
       if (detEl) {
-        detEl.textContent = "Codec switched to " + modeNote + " · prior output cleared — click 'Pack, Heal & Cold Recall' to run.";
+        detEl.textContent = "Codec switched to " + modeNote + " · prior output cleared — click '" + ctaLabel + "' to run.";
       }
       state.lastFwspResult = null;
       showToast("FWSP codec switched -> " + mode + " (prior output cleared)");

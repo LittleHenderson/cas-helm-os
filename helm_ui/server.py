@@ -8261,6 +8261,100 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
                 owner_authorized=True,
             )
 
+        def _gpu_answer(p_in: str):
+            import uuid as _uuid_s17
+            if not (gw_url and gw_tok):
+                return {"ok": False, "reason": "gateway_not_configured", "error": "Live 24/7 GPU gateway is not configured."}
+            public_talk_ok = (
+                owner_ok
+                or (os.environ.get("HELM_PUBLIC_MODE") != "1")
+                or (os.environ.get("HELM_PUBLIC_GPU_TALK_ENABLED") == "1")
+            )
+            if not public_talk_ok:
+                return {
+                    "ok": False,
+                    "reason": "public_talk_disabled",
+                    "error": "Public live GPU text generation is disabled in this environment (0 fabricated text).",
+                }
+            orch = _get_opt1_orch()
+            budget_ok, resv = orch.spend_guard.reserve_budget(
+                reserve_seconds=20.0,
+                hourly_usd=0.8048,
+                wake_increment=0,
+            )
+            if not budget_ok:
+                return {
+                    "ok": False,
+                    "reason": "spend_cap_reached",
+                    "error": "Monthly GPU spending cap reached for live text generation (0 fabricated text).",
+                }
+            req_id = _uuid_s17.uuid4().hex
+            t0 = time.monotonic()
+            try:
+                gw_payload = {
+                    "text": f"{p_in}\n(Reply directly and concisely in 1 to 2 plain sentences.)",
+                    "voice": "george",
+                    "mode": "lower_self_direct",
+                    "history": [],
+                    "skip_tts": True,
+                    "request_id": req_id,
+                    "speaker": "owner" if owner_ok else "visitor",
+                }
+                gw_res = orch._post_json(
+                    f"{gw_url}/talk",
+                    gw_tok,
+                    gw_payload,
+                    timeout=20.0,
+                    max_bytes=262_144,
+                    public_gpu_authorized=True,
+                    owner_authorized=bool(owner_ok),
+                    request_id=req_id,
+                )
+            finally:
+                orch.spend_guard.reconcile_usage(
+                    reservation=resv,
+                    actual_seconds=max(0.0, time.monotonic() - t0),
+                    hourly_usd=0.8048,
+                )
+            if not isinstance(gw_res, dict):
+                return {"ok": False, "reason": "invalid_response", "error": "Live GPU gateway returned an unreadable answer payload (0 fabricated text)."}
+            reply_text = next(
+                (
+                    gw_res[k].strip()
+                    for k in ("reply_text", "reply", "text")
+                    if isinstance(gw_res.get(k), str) and gw_res[k].strip()
+                ),
+                "",
+            )
+            backend = str(gw_res.get("brain_backend") or "")
+            if (
+                gw_res.get("ok") is not True
+                or gw_res.get("waking")
+                or gw_res.get("warming")
+                or gw_res.get("error")
+                or gw_res.get("cap_reached")
+                or gw_res.get("http_status") not in (None, 200)
+                or gw_res.get("chat_verified") is False
+                or gw_res.get("fallback") is True
+                or backend in ("offline_fwsp_concierge", "autowake_warming_gpu", "cpu_24x7_no_gpu_gateway", "unavailable")
+                or not reply_text
+            ):
+                return {
+                    "ok": False,
+                    "reason": "unavailable",
+                    "error": "Live Qwen3-8B text generation did not return a verified reply for this prompt (0 fabricated text).",
+                }
+            gen_ms_raw = gw_res.get("gen_ms")
+            gen_ms = float(gen_ms_raw) if isinstance(gen_ms_raw, (int, float)) else round((time.monotonic() - t0) * 1000.0, 2)
+            return {
+                "ok": True,
+                "reply_text": reply_text[:1200],
+                "active_model_id": str(gw_res.get("active_model_id") or "Qwen/Qwen3-8B"),
+                "brain_backend": backend,
+                "decided_by": str(gw_res.get("decided_by") or ""),
+                "gen_ms": round(gen_ms, 2),
+            }
+
         res = await asyncio.to_thread(
             _S17.run_live_scan_schematic,
             prompt=prompt_txt,
@@ -8269,6 +8363,7 @@ details.pr summary{{cursor:pointer;color:#CFD6E3;font-weight:600}}
             framing_bias_stress=framing,
             owner_authorized=owner_ok,
             gpu_trace_fn=_gpu_trace if (gw_url and gw_tok) else None,
+            gpu_answer_fn=_gpu_answer if (gw_url and gw_tok) else None,
             bedrock_call_fn=_AMC.call_bedrock_deepseek_converse,
         )
         status_code = 200 if res.get("ok") else (403 if "META_VALVE" in str(res.get("error", "")) else 400)

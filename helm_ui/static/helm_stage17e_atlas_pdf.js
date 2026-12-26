@@ -172,6 +172,9 @@
         const sh = dEl("section", "sheet");
         sh.appendChild(dEl("div", "kicker", "ENGINEERING CAD & 3D NEURAL COORDINATE BACKTRACE · BOARD " + (idx + 1) + " OF " + boards.length));
         sh.appendChild(dEl("h2", "", (b.model_label || b.model_slug) + "  —  " + (b.honesty_badge || "")));
+        if (b.observed_answer) {
+          sh.appendChild(dEl("div", "callout", "OBSERVED LIVE MODEL ANSWER (" + (b.answer_model_id || b.model_label || b.model_slug) + "): " + String(b.observed_answer)));
+        }
         if (b.cas_expr) sh.appendChild(dEl("div", "cas-ribbon", "CAS EQUATION: " + b.cas_expr));
 
         if (b.mode === "CLOSED_API_BEHAVIORAL_DOME") {
@@ -729,6 +732,26 @@
     });
     root.appendChild(mRow);
 
+    // Pre-use capability disclosure visible BEFORE clicking any scan button
+    const hasT1 = A.selectedModels.includes("qwen3-8b-live");
+    const hasT2 = A.selectedModels.includes("deepseek-v32-api");
+    const hasT3 = A.selectedModels.some(s => s !== "qwen3-8b-live" && s !== "deepseek-v32-api");
+    const capBox = el("div", "s17-mini-box " + ((hasT1 || hasT2) ? "s17-good-box" : ""));
+    capBox.id = "s17CapabilityNotice";
+    const capHeading = hasT1
+      ? "Selected Mode: T1 Live 24/7 Qwen3-8B — Observed Live Answer + Read-Only 3D Circuit Trace (0 Weight Edits)"
+      : (hasT2
+        ? "Selected Mode: T2 Live DeepSeek API — Observed Reply + 0-Weight Behavioral Dome (0 Fabricated Neurons)"
+        : "Selected Mode: T3 Recorded Reference Traces Only — No Live Text Answer Generation");
+    capBox.appendChild(el("div", "s17-mini-lbl", capHeading));
+    capBox.appendChild(el("div", "s17-mini-sub",
+      "How tiers work before you run: "
+      + "T1 Live 24/7 Qwen3-8B runs a live BF16 GPU observed text answer (e.g. translations, math, questions) AND a read-only neural-circuit trace with 0 weight edits (if text reply is unavailable, displays trace only with 0 fabricated text). "
+      + "T2 Live DeepSeek API returns an observed reply + 0-weight behavioral dome. "
+      + "T3 models (Mistral-7B -> Llama-3.3-70B) display pre-recorded AWS BF16 Golden-18 reference traces only and do not generate fresh text answers."
+    ));
+    root.appendChild(capBox);
+
     // 2. Curated Noetic Compass Question Architecture (Layer 1: Quick 6 | Layer 2: Golden 18 | Layer 3: Custom + SOP-PO-005 | Layer 4: 250-Probe Manifest)
     const golden = (A.manifest && A.manifest.golden_18) || [];
     const quick6 = golden.filter(q => q.quick6);
@@ -769,10 +792,22 @@
     });
     bar.appendChild(selG18);
 
+    const pLbl = el("label", "s17-mini-lbl",
+      (hasT1 || hasT2)
+        ? "Prompt or Word to Translate / Ask (Live Answer + 3D Trace on T1/T2; T3 = Recorded Reference Traces Only)"
+        : "Recorded Trace Selector Input (T3 shows pre-recorded Golden-18 neural traces only — select T1 Live Qwen3-8B for live answers + traces)"
+    );
+    pLbl.id = "s17PromptLabel";
+    pLbl.htmlFor = "s17PromptInput";
+    bar.appendChild(pLbl);
+
     const inp = document.createElement("input");
     inp.type = "text";
+    inp.id = "s17PromptInput";
     inp.className = "stage-work-input";
-    inp.placeholder = "Custom prompt (live on T1 GPU / T2 API when online; T3 displays recorded Golden-18 boards only)...";
+    inp.placeholder = (hasT1 || hasT2)
+      ? "Ask or translate anything (e.g. Translate hello to Spanish) — live answer + 3D trace on T1/T2..."
+      : "T3 shows recorded Golden-18 traces only — pick a preset above or select T1 Live 24/7 Qwen3-8B...";
     inp.value = A.customPrompt;
     inp.addEventListener("input", () => { A.customPrompt = inp.value; });
     bar.appendChild(inp);
@@ -782,7 +817,10 @@
       A.framingStress ? "SOP-PO-005 Framing Bias: ON" : "SOP-PO-005 Framing Bias: OFF");
     btnFraming.type = "button";
     btnFraming.addEventListener("click", () => { A.framingStress = !A.framingStress; renderAtlasUI(); });
-    const btnScan = el("button", "gb-btn sm good", "Run 3D Brain Scan & Replay");
+    const scanBtnText = (hasT1 || hasT2)
+      ? (hasT3 ? "Run Live Answer + Trace & Recorded Compare" : "Run Live Answer + 3D Circuit Trace")
+      : "Inspect Recorded 3D Circuit Trace (No Live Answer)";
+    const btnScan = el("button", "gb-btn sm good", scanBtnText);
     btnScan.type = "button";
     btnScan.id = "btnS17RunScan";
     btnScan.addEventListener("click", () => {
@@ -843,14 +881,35 @@
       bStrip.appendChild(el("span", "pill pill-eng", msTxt));
       root.appendChild(bStrip);
 
+      const isLiveGpuTrace = Boolean(cur.model_slug === "qwen3-8b-live" && cur.mode === "OPEN_WEIGHT_3D_LATTICE" && !cur.prompt_match_kind);
+      if (cur.answer_status === "live_observed" && cur.observed_answer) {
+        const aBox = el("div", "s17-mini-box s17-good-box");
+        aBox.id = "s17ObservedAnswerBox";
+        const msPart = (cur.answer_gen_ms !== undefined && cur.answer_gen_ms !== null)
+          ? (" · " + Number(cur.answer_gen_ms).toFixed(1) + " ms")
+          : "";
+        aBox.appendChild(el("div", "s17-mini-lbl",
+          "Observed Live Model Answer · " + (cur.answer_model_id || "Qwen/Qwen3-8B") + msPart + " · 0 Weight Edits"));
+        aBox.appendChild(el("div", "s17-mono-sm", String(cur.observed_answer)));
+        const metaLine = (cur.answer_backend ? ("Backend: " + cur.answer_backend + " · ") : "")
+          + "Prompt: " + String(cur.requested_prompt || cur.prompt || "");
+        aBox.appendChild(el("div", "s17-mini-sub", metaLine));
+        root.appendChild(aBox);
+      } else if (cur.model_slug === "qwen3-8b-live" && (cur.answer_status === "unavailable" || cur.answer_status === "standby_unavailable" || cur.answer_status === "trace_only")) {
+        const aBox = el("div", "s17-mini-box s17-warn-box");
+        aBox.id = "s17ObservedAnswerBox";
+        aBox.appendChild(el("div", "s17-mini-lbl", "Observed Live Model Answer: Unavailable (0 Fabricated Text)"));
+        aBox.appendChild(el("div", "s17-mini-sub", String(cur.answer_notice || cur.error || "Live text answer was unavailable for this prompt (0 fabricated text).")));
+        root.appendChild(aBox);
+      }
+
       if (cur.honesty_notice || cur.error) {
-        const isLiveGpuTrace = Boolean(cur.model_slug === "qwen3-8b-live" && cur.mode === "OPEN_WEIGHT_3D_LATTICE" && !cur.prompt_match_kind);
         const nBox = el("div", "s17-mini-box " + (isStandbyOrUnmatched ? "s17-warn-box" : (isLiveGpuTrace ? "s17-good-box" : "")));
         const nLbl = cur.error
-          ? "Live Standby Notice (0 Fabricated Coordinates)"
+          ? "Live Standby Notice (0 Fabricated Coordinates · 0 Fabricated Answers)"
           : (isLiveGpuTrace
-            ? "Live 24/7 BF16 GPU Forward-Pass Trace (0 Weight Edits · No Text Generation)"
-            : ("Provenance Notice · Displayed Board: " + (cur.displayed_board_qid || "Golden-18")));
+            ? "Read-Only Neural Circuit Trace · Live 24/7 BF16 GPU (0 Weight Edits)"
+            : ("Recorded Reference Trace (No Live Text Generation) · Board: " + (cur.displayed_board_qid || "Golden-18")));
         nBox.appendChild(el("div", "s17-mini-lbl", nLbl));
         nBox.appendChild(el("div", "s17-mini-sub", String(cur.error || cur.honesty_notice)));
         root.appendChild(nBox);

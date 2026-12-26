@@ -333,17 +333,17 @@
           <span class="organ-card-title">FWSP v2.1 (GF(256) MDS) &amp; O4 (GF(257) WHT)</span>
           <span class="pill pill-live">LIVE · Ephemeral In-Memory Codec</span>
         </div>
-        <p class="organ-desc">Runs the real Python FWSP codec in-memory per request (0 persistent disk/GPU/global-vault writes — distinct from cold-reloaded persistent AWS hardware proofs in Tab 9). GF(256) MDS supports 2-row algebraic erasure healing; O4 (GF(257) WHT) is a non-MDS orthogonal transform (0 parity rows, erasure heal N/A).</p>
+        <p class="organ-desc">Runs the real Python FWSP codec in-memory per request (0 persistent disk/GPU/global-vault writes — distinct from cold-reloaded persistent AWS hardware proofs in Tab 9). <strong>gf256_mds (FWSP v2.1, 1.000000×)</strong> is the Reed-Solomon MDS self-healing codec (algebraically heals 2 completely erased weight rows 100% bit-exact + 0-byte-diff recall + 0.0-residual rollback). <strong>gf257_wht (FWSP O4, 1.0009765625×)</strong> is the multiplier-free orthogonal Walsh-Hadamard butterfly codec (0 multiplications, ultra-fast 0-byte-diff recall + 0.0-residual slot-reclaiming deletion, 0 MDS parity rows by design — use gf256_mds for 2-row erasure healing).</p>
         <div class="row-wrap">
           <select id="fwspCodecSel" aria-label="FWSP Codec">
-            <option value="gf256_mds" selected>FWSP v2.1 · gf256_mds (+ 2-Row Parity Heal)</option>
-            <option value="gf257_wht">FWSP O4 · gf257_wht (Orthogonal WHT)</option>
+            <option value="gf256_mds" selected>FWSP v2.1 · gf256_mds (1.000000× · +2-Row MDS Heal)</option>
+            <option value="gf257_wht">FWSP O4 · gf257_wht (0-Mult WHT · Fast Recall &amp; 0.0 Delete · 0 MDS Parity)</option>
           </select>
-          <button id="btnRunFwspLab" class="gb-btn good sm" type="button">Pack, Heal &amp; Cold Recall</button>
+          <button id="btnRunFwspLab" class="gb-btn good sm" type="button">Pack, Heal (+2 Rows) &amp; Cold Recall</button>
         </div>
         <div id="fwspOutput" class="kv-grid"></div>
         <div id="fwspUriWrap"></div>
-        <pre id="fwspDetail" class="mono-box">Click "Pack, Heal &amp; Cold Recall" to execute live FWSP neural weight packing and SHA-256 recall.</pre>
+        <pre id="fwspDetail" class="mono-box">Click "Pack, Heal (+2 Rows) &amp; Cold Recall" to execute live FWSP neural weight packing, 2-row MDS erasure healing, and SHA-256 recall.</pre>
       </div>
 
       <div class="organ-card">
@@ -812,10 +812,10 @@
   </div>
 </div>
 
-<script src="/static/helm_glass_box.js?v=20261226d" defer></script>
+<script src="/static/helm_glass_box.js?v=20261226e" defer></script>
 <script src="/static/helm_ask_me.js?v=20261221b" defer></script>
 <script src="/static/helm_platonic_showcase.js?v=20261226a" defer></script>
-<script src="/static/helm_stage17_demos.js?v=20261226b" defer></script>
-<script src="/static/helm_stage17e_atlas_pdf.js?v=20261226c" defer></script>
+<script src="/static/helm_stage17_demos.js?v=20261226e" defer></script>
+<script src="/static/helm_stage17e_atlas_pdf.js?v=20261226e" defer></script>
 </body>
 </html>

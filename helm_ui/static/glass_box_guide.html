@@ -315,7 +315,7 @@
     <p class="gloss-meta"><strong>Metaphor:</strong> A removable safe-deposit tray that slides out leaving zero dust.</p>
     <span class="gloss-tech">FWSP O4 (gf257_wht)</span>
     <span class="gloss-plain">Direct Neural Weight Vault</span>
-    <p class="gloss-job">Stores exact files inside an orthogonal neural weight bank (0.0 drift to the base brain) and deletes cleanly back to 0.0 residue on collapse.</p>
+    <p class="gloss-job">Multiplier-free Walsh-Hadamard butterfly codec (0 multiplications, 1.0009765625×) for ultra-fast 0-byte-diff recall and 0.0-residual slot-reclaiming deletion (0 MDS parity rows by design — use gf256_mds when 2-row erasure healing is needed).</p>
     <button class="gloss-jump" type="button" data-go="3">See in tour</button>
    </div>
    <div class="gloss-card">
@@ -458,7 +458,7 @@
     <p><b>A cartridge brings back the exact thing you made</b> (like this Pelican showcase or a whole video game, down to the last byte, across different model sizes). <b>A specialist helps your local AI do a skill again on something brand new it has never seen before</b> (like fixing a fresh schedule or adding save-and-resume to an unfamiliar game offline).</p>
    </details>
    <details><summary>What is the difference between FWSP MDS and FWSP O4?</summary>
-    <p><b>FWSP v2.1 (MDS)</b> is a portable, self-healing cartridge — you can carry it across models (4B or 8B) and even delete rows without losing a single byte. <b>FWSP O4</b> folds the exact same file directly into an orthogonal neural weight bank inside the model and collapses cleanly back to <b>0.0 residue</b> when unloaded.</p>
+    <p><b>FWSP v2.1 (gf256_mds, 1.000000×)</b> is the Reed-Solomon MDS self-healing cartridge — portable across models (4B or 8B) and algebraically heals <b>2 completely erased weight rows 100% bit-exact</b>. <b>FWSP O4 (gf257_wht, 1.0009765625×)</b> is the multiplier-free orthogonal Walsh-Hadamard butterfly alternative (<b>0 multiplications</b>, ultra-fast 0-byte-diff recall, and <b>0.0-residual</b> slot-reclaiming deletion — it carries <b>0 MDS parity rows</b> by design, so choose <code>gf256_mds</code> whenever 2-row erasure healing is required).</p>
    </details>
    <details><summary>Does clicking “DRS Airbag” change the live 24/7 AI?</summary>
     <p><b>Never.</b> One of the 7 hard-coded safety locks forbids editing the live production GPU from any demo button. Real self-repair runs only on a disposable isolated cloud machine, must pass every safety, honesty, memory, and regression check, and waits for human approval before anything ever promotes.</p>

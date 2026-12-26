@@ -248,7 +248,7 @@
 
     const row1 = el("div", "s17-btn-row");
     const btnPay = el("button", "gb-btn sm", "1. Payload: Pelican (50,686 B)");
-    const btnCod = el("button", "gb-btn sm", "Codec: gf256_mds (1.2463 ms)");
+    const btnCod = el("button", "gb-btn sm", "Codec: gf256_mds (MDS +2-Row Heal · 1.2463 ms)");
     const btnCut = el("button", "gb-btn sm warn", "2. Cut Internet (Offline Proof)");
     const btnSw = el("button", "gb-btn sm", "3. Switch Brain: 4B <-> 8B (Now 4B)");
     const btnRec = el("button", "gb-btn sm good", "4. Recall & Play Live");
@@ -278,7 +278,7 @@
     });
     btnCod.addEventListener("click", () => {
       S17.fwspCodec = S17.fwspCodec === "gf256_mds" ? "gf257_wht" : "gf256_mds";
-      btnCod.textContent = S17.fwspCodec === "gf256_mds" ? "Codec: gf256_mds (1.2463 ms)" : "Codec: gf257_wht O4 (2.5293 ms)";
+      btnCod.textContent = S17.fwspCodec === "gf256_mds" ? "Codec: gf256_mds (MDS +2-Row Heal · 1.2463 ms)" : "Codec: gf257_wht O4 (0-Mult WHT · 0 Parity · 2.5293 ms)";
     });
     btnCut.addEventListener("click", () => {
       S17.fwspOffline = !S17.fwspOffline;

@@ -364,3 +364,233 @@ def test_ux_fwsp_codec_switch_clear_and_8k_synthetic_shelf_disclosure(monkeypatc
         assert by_iid[pid]["badge"] == "SYNTHETIC PROOF DATA"
         assert "0 video frames" in by_iid[pid]["subtitle"]
     assert by_iid["vault_s3_movies_videos_real_clip_9999"]["badge"] == "VAULT MEDIA"
+
+
+def test_atlas_t1_live_answer_and_trace_contract_and_zero_fabrication(monkeypatch):
+    """#235: T1 Live 24/7 Qwen3-8B returns both observed answer + read-only trace when available,
+    fails honestly with 0 fabricated text when unavailable/disabled, and labels T3 as recorded trace only."""
+    import helm_always_on_option1 as option1
+    import helm_ask_me_concierge as AMC
+    import helm_stage17_engine as S17
+
+    fake_raw_trace = {
+        "ok": True,
+        "topic": {
+            "n_layers": 36,
+            "trace_elapsed_ms": 84.27,
+            "cjt_transistors_top": [{"id": "CJT_L4_N1024", "layer": 4, "neuron_idx": 1024, "z_score": 12.5}],
+            "cdab_diff_amps_top": [{"id": "CDAB_L7_H19", "layer": 7, "head_pos": 19, "head_neg": 6, "diff_gain": 14.2}],
+            "cas_resistors_per_floor": [],
+            "copper_traces_top64": [],
+            "csb_safety_fuses": {"CSB_A3_MORAL_HARM_FUSE": {"z": 0.0, "state": "ARMED"}},
+            "cmb_40cell_capacitor_bank": {},
+            "cmb_charged_cells": [],
+            "cmb_lacunarity_gaps": [],
+            "ccdl_text": "CCDL_V1_TEST",
+        },
+    }
+
+    # (a) Both trace + live observed Qwen3-8B answer succeed
+    res_both = S17.run_live_scan_schematic(
+        prompt="Translate hello to Spanish.",
+        selected_models=["qwen3-8b-live"],
+        gpu_trace_fn=lambda p, t: fake_raw_trace,
+        gpu_answer_fn=lambda p: {
+            "ok": True,
+            "reply_text": "Hola",
+            "active_model_id": "Qwen/Qwen3-8B",
+            "brain_backend": "helm_8b_grade1_bf16_live_gpu",
+            "decided_by": "helm_8b_grade1_bf16_solo",
+            "gen_ms": 860.17,
+        },
+    )
+    assert res_both["ok"] is True
+    assert res_both["permanent_weight_edits"] == 0
+    b_both = res_both["results"][0]
+    assert b_both["mode"] == "OPEN_WEIGHT_3D_LATTICE"
+    assert b_both["observed_answer"] == "Hola"
+    assert b_both["answer_status"] == "live_observed"
+    assert b_both["answer_model_id"] == "Qwen/Qwen3-8B"
+    assert b_both["answer_backend"] == "helm_8b_grade1_bf16_live_gpu"
+    assert b_both["answer_gen_ms"] == 860.17
+    assert len(b_both["cjt_transistors_top"]) == 1
+
+    # (b) Trace succeeds while live answer fails/times out -> honest unavailable, 0 fabricated text
+    res_unavail = S17.run_live_scan_schematic(
+        prompt="Translate hello to Spanish.",
+        selected_models=["qwen3-8b-live"],
+        gpu_trace_fn=lambda p, t: fake_raw_trace,
+        gpu_answer_fn=lambda p: {"ok": False, "error": "GPU gateway timed out."},
+    )
+    b_unavail = res_unavail["results"][0]
+    assert b_unavail["mode"] == "OPEN_WEIGHT_3D_LATTICE"
+    assert b_unavail["observed_answer"] == ""
+    assert b_unavail["answer_status"] == "unavailable"
+    assert "timed out" in b_unavail["answer_notice"].lower()
+
+    # (c) Both trace + answer offline on custom prompt -> standby, 0 fabricated coordinates/text
+    res_standby = S17.run_live_scan_schematic(
+        prompt="Translate hello to Spanish.",
+        selected_models=["qwen3-8b-live"],
+        gpu_trace_fn=None,
+        gpu_answer_fn=None,
+    )
+    b_sb = res_standby["results"][0]
+    assert b_sb["mode"] == "OPEN_WEIGHT_STANDBY"
+    assert b_sb["observed_answer"] == ""
+    assert b_sb["answer_status"] == "standby_unavailable"
+
+    # (d) Tier 3 recorded board explicitly marked recorded_trace_only with 0 observed_answer
+    res_t3 = S17.run_live_scan_schematic(
+        prompt="Translate hello to Spanish.",
+        selected_models=["qwen3-8b"],
+    )
+    b_t3 = res_t3["results"][0]
+    assert b_t3["observed_answer"] == ""
+    assert b_t3["answer_status"] == "recorded_trace_only"
+
+    # (e) Endpoint enforces public-mode HELM_PUBLIC_GPU_TALK_ENABLED fail-closed + lower_self_direct contract
+    seen_calls = []
+
+    def _mock_post(self, url, tok, payload, **kwargs):
+        seen_calls.append((url, payload, kwargs))
+        if url.endswith("/vault_action"):
+            return fake_raw_trace
+        if url.endswith("/talk"):
+            return {
+                "ok": True,
+                "reply_text": "4",
+                "active_model_id": "Qwen/Qwen3-8B",
+                "brain_backend": "helm_8b_grade1_bf16_live_gpu",
+                "decided_by": "helm_8b_grade1_bf16_solo",
+                "gen_ms": 566.11,
+                "chat_verified": True,
+            }
+        return {"ok": False}
+
+    monkeypatch.setenv("HELM_OPT1_GPU_GATEWAY_URL", "https://mock-gw.invalid")
+    monkeypatch.setenv("HELM_OPT1_GPU_GATEWAY_TOKEN", "simulated")
+    monkeypatch.setenv("HELM_PUBLIC_MODE", "1")
+    monkeypatch.delenv("HELM_PUBLIC_GPU_TALK_ENABLED", raising=False)
+    monkeypatch.setattr(option1.Option1AlwaysOnOrchestrator, "_post_json", _mock_post)
+
+    tok = AMC.issue_visitor_session_token()
+    with TestClient(create_app()) as client:
+        r_disabled = client.post(
+            "/api/glass_box/live_scan_schematic",
+            headers={"X-HELM-Visitor-Token": tok},
+            json={"prompt": "What is 2 + 2? Answer with the number.", "selected_models": ["qwen3-8b-live"]},
+        )
+        assert r_disabled.status_code == 200
+        b_dis = r_disabled.json()["results"][0]
+        assert b_dis["observed_answer"] == ""
+        assert b_dis["answer_status"] == "unavailable"
+        assert not any(u.endswith("/talk") for u, _, _ in seen_calls)
+
+        seen_calls.clear()
+        monkeypatch.setenv("HELM_PUBLIC_GPU_TALK_ENABLED", "1")
+        r_enabled = client.post(
+            "/api/glass_box/live_scan_schematic",
+            headers={"X-HELM-Visitor-Token": tok},
+            json={"prompt": "What is 2 + 2? Answer with the number.", "selected_models": ["qwen3-8b-live"]},
+        )
+        assert r_enabled.status_code == 200
+        b_en = r_enabled.json()["results"][0]
+        assert b_en["observed_answer"] == "4"
+        assert b_en["answer_status"] == "live_observed"
+        talk_calls = [(u, p, kw) for u, p, kw in seen_calls if u.endswith("/talk")]
+        assert len(talk_calls) == 1
+        assert talk_calls[0][1]["mode"] == "lower_self_direct"
+        assert talk_calls[0][1]["skip_tts"] is True
+        assert talk_calls[0][1]["history"] == []
+        assert talk_calls[0][2].get("public_gpu_authorized") is True
+
+    # (f) Frontend Atlas JS exposes pre-use disclosure, observed answer box, honest unavailable box, 0 innerHTML
+    atlas_js = (STATIC_DIR / "helm_stage17e_atlas_pdf.js").read_text(encoding="utf-8")
+    assert ".innerHTML" not in atlas_js
+    assert "s17CapabilityNotice" in atlas_js
+    assert "s17ObservedAnswerBox" in atlas_js
+    assert "Observed Live Model Answer" in atlas_js
+    assert "Observed Live Model Answer: Unavailable (0 Fabricated Text)" in atlas_js
+    assert "Run Live Answer + 3D Circuit Trace" in atlas_js
+    assert "Inspect Recorded 3D Circuit Trace (No Live Answer)" in atlas_js
+
+
+def test_fwsp_dual_codec_mds_heal_vs_o4_non_mds_design_and_copy_alignment():
+    """#236: Proves gf256_mds heals 2 erased weight rows 100% bit-exact, gf257_wht O4 intentionally
+    raises RuntimeError on MDS heal while achieving 0-byte-diff recall + 0.0 residual deletion,
+    and all Concierge + Glass-Box UI copy aligns with zero contradiction."""
+    import hashlib as _hl
+    import pytest as _pt
+    import helm_ask_me_concierge as AMC
+    import helm_fwsp_neural_os as FNOS
+
+    payload = b"HELM_FWSP_DUAL_CODEC_PROOF_" * 64
+    expected_sha = _hl.sha256(payload).hexdigest()
+
+    # (a) gf256_mds: packs + physically wipes 2 weight rows [0, 1] + heals 100% bit-exact + 0-byte-diff recall + 0.0 residual
+    bank_mds = FNOS.FWSPNeuralAssetBank(block_keys=16, chunk_width=512, codec_mode="gf256_mds", parity_rows=2)
+    bank_mds.compile_asset_fwsp_o4(
+        asset_id="proof_mds",
+        title="MDS Proof",
+        kind="data",
+        mime_type="application/octet-stream",
+        raw_bytes=payload,
+        provenance="FWSP_DUAL_CODEC_TEST",
+        enforce_widget_valve=False,
+    )
+    # Explicitly corrupt/wipe weight rows 0 and 1 before algebraic MDS recovery
+    col0 = bank_mds.columns[0]
+    if hasattr(col0, "dtype"):
+        col0[0, :] = 0
+        col0[1, :] = 0
+    else:
+        col0[0] = [0] * len(col0[0])
+        col0[1] = [0] * len(col0[1])
+    heal_rcpt = bank_mds.heal_erased_weight_rows(col_idx=0, erased_rows=[0, 1])
+    assert heal_rcpt["ok"] is True
+    assert heal_rcpt["recovered_rows"] == [0, 1]
+    assert heal_rcpt["parity_rows_available"] == 2
+    recalled_mds, r_mds = bank_mds.recall_asset_fwsp("proof_mds", run_valve_audit=False, use_torch_cuda=False)
+    assert recalled_mds == payload
+    assert r_mds.bit_exact_match is True and r_mds.recalled_sha256 == expected_sha
+    del_mds = bank_mds.delete_asset_fwsp_o4("proof_mds")
+    assert del_mds["ok"] is True and del_mds["max_post_erasure_residual"] == 0.0
+
+    # (b) gf257_wht (O4): intentionally raises RuntimeError on MDS heal (0 parity rows by design),
+    #     while achieving 0-byte-diff recall + 0.0 post-erasure residual deletion
+    bank_o4 = FNOS.FWSPNeuralAssetBank(block_keys=16, chunk_width=512, codec_mode="gf257_wht", parity_rows=0)
+    assert bank_o4.H is None
+    assert bank_o4.parity_rows == 0
+    bank_o4.compile_asset_fwsp_o4(
+        asset_id="proof_o4",
+        title="O4 Proof",
+        kind="data",
+        mime_type="application/octet-stream",
+        raw_bytes=payload,
+        provenance="FWSP_DUAL_CODEC_TEST",
+        enforce_widget_valve=False,
+    )
+    with _pt.raises(RuntimeError, match="gf256_mds"):
+        bank_o4.heal_erased_weight_rows(col_idx=0, erased_rows=[0, 1])
+    recalled_o4, r_o4 = bank_o4.recall_asset_fwsp("proof_o4", run_valve_audit=False, use_torch_cuda=False)
+    assert recalled_o4 == payload
+    assert r_o4.bit_exact_match is True and r_o4.recalled_sha256 == expected_sha
+    del_o4 = bank_o4.delete_asset_fwsp_o4("proof_o4")
+    assert del_o4["ok"] is True and del_o4["max_post_erasure_residual"] == 0.0
+
+    # (c) Concierge & Glass-Box UI copy have zero O4-heals-erased-rows contradiction
+    kb = AMC.HELM_SELF_KNOWLEDGE
+    assert "gf256_mds (1.2463 ms) & gf257_wht O4 (2.5293 ms) pack apps/knowledge with 0-byte diff, heal 2 erased rows" not in kb
+    assert "0 MDS parity rows by design" in kb
+    assert "algebraically heals 2 completely erased weight rows" in kb
+
+    gb_js = (STATIC_DIR / "helm_glass_box.js").read_text(encoding="utf-8")
+    gb_html = (STATIC_DIR / "helm_glass_box.html").read_text(encoding="utf-8")
+    assert "Pack, Heal (+2 Rows) & Cold Recall" in gb_js
+    assert "Pack & Fast Cold Recall (O4 WHT · 0-Mult)" in gb_js
+    assert "HEALED (2 MDS rows · 100% bit-exact)" in gb_js
+    assert "0-mult fast butterfly · 0 MDS parity rows; use gf256_mds for 2-row heal" in gb_js
+    assert "helm_glass_box.js?v=20261226e" in gb_html
+    assert "helm_stage17e_atlas_pdf.js?v=20261226e" in gb_html
+    assert "helm_stage17_demos.js?v=20261226e" in gb_html
