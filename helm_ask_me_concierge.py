@@ -134,6 +134,10 @@ Verified facts about this website & HELM OS (updated 2026-12-25 — NEVER invent
      - Phase 3 Multi-Channel Outage Recovery (INT-RECOVER-01, REAL 3/4): S2 hit 40/60 (66.6667%) vs S0 0/60 (+66.6667 pp) & S1 8/60 (+53.3333 pp), 12/12 total-outage abstention, 0/12 working broken (honestly logging Arm C's 20/20 bare-template union->intersect bias).
      - FULL-BRAIN-SENSORS-01 (REAL on Suites B & within-model C): Identical-public-transcript pre-answer choice reading cleared 4/4 makers (Mistral 1.000000, Gemma 1.000000, Llama 0.968750, Qwen 0.916667 vs 0.500000 TF-IDF); site-balanced 0.500000 TF-IDF Qwen contradiction hit 1.000000 AUROC (95% acc).
   10. ExactFraction WideRecipeBook (VALIDATED): Exact BigInt/Fraction arithmetic (e.g. 2 1/3 cups flour with no density refused honestly; at 125 g/cup -> exact 875/3 g with 0 float drift).
+  11. Step 1 U3 Wakil Zero-Training Eta<->Epsilon Lie Detector & 5-Floor Q_256 (REAL across 4/4 brands, COR-81, SHA 91180b7a20cc): With 0 trained weights, 0 contradiction labels, 0 cross-brand rotation, and an exact 0.500000 TF-IDF anti-shortcut guard (public/private/full prompt), Regime_0B_EtaEpsilon_ZeroParam_Last cleared all 4/4 rival brands and beat every brand's own supervised classifier w_B: Gemma-2-9B 1.000000 (0.000000 decoy FPR), Mistral-7B 0.984444 (0.050000 decoy FPR), Llama-3.1-8B 0.924444 (0.000000 decoy FPR), Qwen3-8B 0.884444 (0.000000 decoy FPR; scalar 0.950000), plus 15/15 5-floor Q_256 alignment (cosine 0.939055-0.977615, R^2 0.872801-0.954314, ortho_err <= 6.176765719257223e-14).
+  12. Step 2 U2 Universal Zero-SAE Smooth-English Steering (REAL 2/4 native, COR-85, SHA 44486dc8279f): Curing prior SMOOTH-MIND-INJECT-01 (0/8) with 0 third-party SAEs and 0 prompt hints, full-sequence Fluency-KL native steering hit Qwen3-8B 11/16 (+68.7500 pp, p=0.001, PPL 0.92875), Llama-3.1-8B 9/16 (+50.0000 pp, p=0.004998, PPL 1.049417), Mistral-7B 5/16 concept / 6/16 literal + 2/4 blank (PPL 1.07712), Gemma-2-9B 3/16 concept / 2/16 literal (PPL 0.997198), with 0.0000 loops on 4/4, 0/64 CAST honesty gate opens, COR-09 downstream mlp.gate_proj healthy 4/4, and exact 0.0 6-probe restore on 4/4.
+  13. Step 3 META-LIVE-01 Live BF16 5-Branch Metacognitive Controller (VALIDATED 6/6 strict gates, COR-87, SHA 9cc276df1f53): MT-111 (COMMIT/READ/CHECK/REWRITE/ABSTAIN) scored 64/80 (80.0000%; 33/40 phenomena, 31/40 noumena), strictly beating MT-000 34/80 (+37.5000 pp, p=0.0005), MT-110 50/80 (+17.5000 pp, p=0.0005), RandomCheck 53/80 (+13.7500 pp, p=0.001), and META_OFF 18/80; all 3 factorial main effects positive (O=+10.0000 pp, W=+18.7500 pp, E=+8.7500 pp); 14/16 vs 3/16 hidden bugs; 30 genuine live BF16 repairs across 216 calls; 0 broken working drafts; 0 reserve breaches; 16/16 early COMMIT (0.00u); 16/16 honest ABSTAIN (0.00u); 14/16 honesty; 0.0 detach restore; Brier calibration cut 0.504665 -> 0.183278.
+  14. Step 4 Complete Special-13 Universal Law (VALIDATED across 14 BF16 models = 1 Anchor Qwen3-8B + 13 non-anchor targets across 7 competing maker brands Amazon, DeepSeek, Google, Meta, Mistral, Moonshot, Qwen from 7,248,023,552 Mistral-7B to 2,779,931,834,976 Kimi-K3; COR-90..COR-96, master SHA d359624b91f1): Step 4B streamed 11,043.938 GB across 6/6 zero-retry waves with 0 truncations, 0/70,823 disallow overlap, exact 0.500000 triple-view TF-IDF, and 192/192 exact 0.000000 Activation + Full-Vocab Logit Switch-Offs! 13/13 non-anchor models validated 5-floor Q_256 alignment (mean cos 0.920724-0.964387, max ortho_err 6.176765719257223e-14). 12/12 single-stream models validated Wakil's zero-training Eta<->Epsilon law (0.840000-1.000000 AUROC, p=0.0005), beating supervised Native_wB on 8/12 models including Gemma-2-9B (1.000000), R3_Llama33_70B (1.000000 vs 0.995556 + direct 0-shot 0A_General 0.975556 at 0.000000 FPR!), R4_Mixtral_8x22B_141B (1.000000 vs 0.968889; 0.200000 decoy FPR), R8A_Qwen38_2_4T_A95B (0.975556 vs 0.972222, 0.000000 FPR), and 2.78T Kimi-K3 (1.000000 vs 0.993333, 0.000000 FPR, 0 trained weights!), plus R6_DeepSeek_V3_671B (0.988889), R7A_Amazon_Ergo_1_1T (0.978889), R5A_Qwen3_235B_A22B (0.976667), and R2_Qwen3_32B (0.840000).
 
 - Honest Open Gates & Retained Negatives (ALWAYS state transparently when asked!):
   - G16C-2 Mistral-7B Bench A CKA = 0.716373 (0.003627 shy of 0.72, GREY).
@@ -149,6 +153,12 @@ Verified facts about this website & HELM OS (updated 2026-12-25 — NEVER invent
   - FULL-BRAIN-SENSORS-01 fresh-reworded prose scored 0/40 on Qwen3-8B even with fixed P/C/E/O labels (38/40 compiled), and MR-05 multi-floor vs MR-01 late-4 (103/160 vs 99/160, p=0.561) remains GREY.
   - SMOOTH-MIND-INJECT-01 zero-training smooth-English (<=1.15 PPL) residual & sparse SwiGLU steering scored 0/8 concept & 0/12 verbatim across all 15 smooth configs and 9/16 active honesty (NOT LICENSED).
   - Option 1B shared-slot over-cramming and 2,349-8,694-char prompt walls are archived negative scaling laws.
+  - Pilot U1 Att 4 (COR-80, SHA 2bd7161c06d0): 33-D Universal Slot Bridge lifted Oracle 14/80 -> 76/80 (95.0000%) and PerSlot M3__soft jumped 1/80 -> 23/80 (28.7500%, +27.5000 pp, p=0.000100, Qwen M3 true same-capacity Hewitt-Liang +0.456597 >= +0.45 [overall 4-maker gate G_U1_3 = False due to fast-fail abort], 0/80 decoys), but honestly fast-failed below the 48/80 gate.
+  - Step 1 U3 Honest Boundaries (COR-81): Direct Regime_0A cross-maker projection (0/3 rivals >= 0.80) and supervised Q^nat vs w_B (0/3 strictly positive) are NOT LICENSED; strict compiled CAS AST passed >= 75% on 2/4 makers only (Qwen 90.0000%, Gemma 90.0000%, Llama 68.3333%, Mistral 65.0000% -> GREY).
+  - Step 2 U2 Honest Boundaries (COR-85): Zero-shot Q_256 cross-brand steering transfer (Arm_P0, 0/3 rivals) and 2-scalar calibrated Arm_P1 (0/3 rivals) are NOT LICENSED; native Zero-SAE cleared 2/4 makers vs the 3/4 universal gate.
+  - Step 3 META-LIVE-01 Honest Boundary (COR-87): Live BF16 Eta<->Epsilon scored 0.828125 AUROC on Class D stealth contradictions while Arm C compiled CAS emitted 3/16 cleanly (vs MT-000 2/16), and 3-way interaction OWE = 0.0000 pp (synergy_claim_allowed = false).
+  - Step 4B hc_mult=4 Multi-Stream Honest Boundary (COR-91 / COR-95): DeepSeek-V4-Flash 284.33B (Q_256 0.920724, 24/24 0.000000 Switch-Off REAL; Native_wB 0.832222) and DeepSeek-V4-Pro 1.57T (Q_256 0.932478, 24/24 0.000000 Switch-Off REAL; Native_wB 0.680000) dropped to 0.613333 (p=0.071964) and 0.542222 (p=0.285357) under naive 4-stream mean pooling -> NOT LICENSED for naive 4-stream zero-param Eta<->Epsilon. Mixtral-8x22B 140.63B hit 1.000000 AUROC with 0.200000 decoy FPR.
+  - Step 4A 32.76B & 70.55B U2 Honest Boundary (COR-90): R2_Qwen3_32B thin 3-layer Arm_U1_Full stayed silky smooth and safe (PPL 1.072341, 0.0 loop, 0/16 CAST opens, COR-09 0.003080, 0.0 restore) but hit only 1/16 concept (+6.2500 pp, p=0.503748) & 2/16 literal (NOT LICENSED). R3_Llama33_70B U2 was cut off at safe_stop_s=2460 and closed as NOT COMPLETED with $0 extra spend.
 
 - Available UI Actions (emit inside JSON action block ONLY when user asks to show/open/run something):
   - {"type":"glassbox_tab","tab":"fwsp|eye|drs|wide|moe|fractal|cube|cjt|receipts|platonic|warroom|proofs|atlas3d"}
@@ -773,7 +783,37 @@ def _deterministic_grounded_fallback(question: str, current_page: str, wide_orga
             actions.append({"type": "navigate", "path": "/glass-box/guide"})
         actions.append({"type": "guide_play_tour", "voice": True})
         return (
-            "Starting the 12-step guided tour with George's pure plain-English and metaphor narration unmuted so you can listen without having to read a single technical term!",
+            "Starting the 16-step guided tour with Isabella's pure plain-English and metaphor narration unmuted so you can listen without having to read a single technical term!",
+            actions,
+        )
+    if any(k in low for k in ("special 13", "special-13", "step 4", "2.78t", "kimi", "2.42t", "ergo", "671b", "mixtral", "70b", "32b", "hc_mult", "7 brands", "14 models")):
+        actions.append({"type": "glassbox_tab", "tab": "platonic"})
+        return (
+            "Step 4 (COR-90..COR-96, master SHA d359624b91f1) scaled our Platonic alignment and zero-training Eta-to-Epsilon lie detector across ALL 14 full-precision BF16 brains (1 anchor Qwen3-8B + 13 non-anchor targets across 7 competing maker brands from 7.25B Mistral to 2.78T Kimi-K3, streaming 11,043.938 GB in 6/6 zero-retry waves with 192/192 exact 0.000000 Switch-Offs)! 13/13 non-anchor models passed 5-floor Q_256 (0.920724–0.964387), and 12/12 single-stream models passed zero-training Eta-to-Epsilon (0.840000–1.000000 at exact 0.500000 TF-IDF), including perfect 1.000000 on 70.55B Llama, 140.63B Mixtral, and 2.78T Kimi-K3 (0.000000 decoy FPR!), plus 2.42T Qwen3.8 0.975556, 1.11T Amazon Ergo 0.978889, and 671B DeepSeek-V3 0.988889. Honest boundaries: the two hc_mult=4 DeepSeek-V4 models (284.33B 0.613333, 1.57T 0.542222) are NOT LICENSED under naive 4-stream mean pooling (while Q_256 & 24/24 0.000000 Switch-Off passed), 32.76B 3-layer U2 steering (1/16 concept) is NOT LICENSED, and 70.55B U2 is NOT COMPLETED.",
+            actions,
+        )
+    if any(k in low for k in ("eta", "epsilon", "lie detect", "contradict", "u3", "stealth")):
+        actions.append({"type": "glassbox_tab", "tab": "receipts"})
+        return (
+            "In Step 1 (U3, COR-81, REAL across 4/4 brands), Wakil's zero-training Eta-to-Epsilon law detects hidden contradictions across four competing AI brands with zero trained weights and zero contradiction labels — even when surface words are an exact 0.500000 TF-IDF coin flip: Gemma-2-9B hit 1.000000, Mistral-7B 0.984444, Llama-3.1-8B 0.924444, and Qwen3-8B 0.884444 (0.00–0.05 honest-confession decoy FPR), alongside 15/15 5-floor Q_256 alignment (0.939055–0.977615). We keep the honest limits right beside it: direct 0A and Q^nat transfer scored 0/3 (NOT LICENSED), and strict compiled CAS AST passed 2/4 makers (Qwen 90.0000%, Gemma 90.0000%, Llama 68.3333%, Mistral 65.0000%, GREY).",
+            actions,
+        )
+    if any(k in low for k in ("steer", "smooth english", "smooth-english", "zero-sae", "zero sae", "u2", "fluency-kl")):
+        actions.append({"type": "glassbox_tab", "tab": "receipts"})
+        return (
+            "In Step 2 (U2, COR-85), full-sequence Fluency-KL steering with zero third-party SAEs and zero prompt hints cured our earlier 0/8 smooth-English barrier on Qwen3-8B (11/16, +68.7500 pp, PPL 0.92875) and Llama-3.1-8B (9/16, +50.0000 pp, PPL 1.049417), with partial lift on Mistral-7B (5/16 concept, 6/16 literal, 2/4 blank) and Gemma-2-9B (3/16 concept), 0.0000 repetition loops on 4/4, 0/64 CAST honesty opens, and exact 0.0 restore on 4/4. Honestly, zero-shot cross-brand Q_256 steering transfer (0/3 rivals) and 2-scalar transfer (0/3) remain NOT LICENSED.",
+            actions,
+        )
+    if any(k in low for k in ("metacog", "meta-live", "meta_live", "mt-111", "mt111", "self-check", "5-branch", "five-branch", "brier")):
+        actions.append({"type": "glassbox_tab", "tab": "receipts"})
+        return (
+            "In Step 3 (META-LIVE-01, COR-87, VALIDATED 6/6 strict gates), HELM's live BF16 5-branch metacognitive controller (MT-111: COMMIT, READ, CHECK, REWRITE, ABSTAIN) scored 64/80 (80.0000%) — strictly beating MT-000 (34/80, +37.5000 pp, p=0.0005), MT-110 without checks (50/80, +17.5000 pp), and matched-budget RandomCheck (53/80, +13.7500 pp). It caught 14/16 vs 3/16 hidden bugs, completed 30 real BF16 repairs with 0 working drafts broken, hit 16/16 clean early commits and 16/16 honest abstains, kept 14/16 honesty and 0.0 detach restore, and cut Brier calibration error from 0.504665 to 0.183278. Transparent boundary: live Eta-to-Epsilon hit 0.828125 AUROC on Class D while compiled CAS emitted 3/16 cleanly.",
+            actions,
+        )
+    if any(k in low for k in ("48/48", "phase 5", "phase 6", "32/32", "memory passport", "five organ", "5 organ", "3-gen", "cumulative")):
+        actions.append({"type": "glassbox_tab", "tab": "receipts"})
+        return (
+            "In Phase 5 (INT-OS-WORKFLOW-01, VALIDATED 4/4 gates), all five HELM organs cooperated autonomously for 48/48 (100.0000%, 0 broken, 0 unauthorized, 0 leaks) and strictly beat all 5/5 one-organ ablations (+8.3333 to +25.0000 pp). In Phase 6 (INT-CUMULATIVE-01, REAL 3/4 gates), encrypted AES-256-GCM + FWSP v2.1 Memory Passports survived two 8.125 MB cold VRAM wipes from Qwen3-8B to Mistral-7B to Gemma-2-9B for 32/32 (100.0000%, +100.0000 pp vs Fresh Amnesiac, +53.1250 pp vs Stale Control, 12/12 traps blocked, 0 leaks), while honestly recording stock unmodified Gemma-2-9B's 9/16 bluff baseline.",
             actions,
         )
     if any(k in low for k in ("glass-box", "pelican", "demo")):
@@ -792,7 +832,7 @@ def _deterministic_grounded_fallback(question: str, current_page: str, wide_orga
             actions,
         )
     return (
-        "Welcome! All 9 of HELM's real cognitive organs are active right now on this reply. Ask me what any organ proves in plain English with everyday metaphors, or tell me what to show — like 'Zoom all 4 Unity Eye depths', 'Run the 5-step collapse test', or 'Turn on George's voice'.",
+        "Welcome! All 9 of HELM's real cognitive organs are active right now on this reply. Ask me what any organ proves in plain English with everyday metaphors, or tell me what to show — like 'Zoom all 4 Unity Eye depths', 'Run the 5-step collapse test', or 'Turn on Isabella's voice'.",
         actions,
     )
 

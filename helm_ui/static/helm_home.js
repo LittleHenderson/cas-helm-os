@@ -67,7 +67,7 @@
       },
       {
         title: "Cross-Brand Encrypted Memory Passport",
-        stat: "20/20 Exact · 41.67% Cut",
+        stat: "20/20 Exact · 41.6667% Cut",
         badge: (mem.colour_mark || "🟩") + " " + (mem.claim_status || "REAL"),
         badgeCls: "chip valid",
         body: "Text-only Importance Valve cut junk writes 41.6667% (25/25 boilerplate skipped, 35/35 invoices kept). After Qwen was wiped to 8.125 MB, Mistral & Gemma answered 20/20 exact-ID + 4/4 v2 corrected updates with 0 wrong-user or revoked leaks.",
@@ -94,7 +94,7 @@
         stat: "48/48 (100.0%) · 5/5 Ablations",
         badge: "✅ VALIDATED (4/4 GATES)",
         badgeCls: "chip valid",
-        body: "All 5 core organs (Unity Eye v4 zoom, Outage Recovery, H4 Codex Routing, Protected Rewrite, Permission/Passport Guard) cooperated autonomously with 0 broken drafts, 0 unauthorized commits, and 0 leaks — beating every single organ-off ablation (+8.33 to +25.00 pp).",
+        body: "All 5 core organs (Unity Eye v4 zoom, Outage Recovery, H4 Codex Routing, Protected Rewrite, Permission/Passport Guard) cooperated autonomously with 0 broken drafts, 0 unauthorized commits, and 0 leaks — beating every single organ-off ablation (+8.3333 to +25.0000 pp).",
         chip2: "Separate Subprocess Grader (DEF-01)"
       },
       {
@@ -115,11 +115,43 @@
       },
       {
         title: "Pre-Answer Choice & De-Leaked Contradiction Sensors",
-        stat: "0.9167–1.0000 vs 0.5000 Text",
+        stat: "0.916667–1.000000 vs 0.500000 Text",
         badge: "🟩 REAL (4/4 MAKERS)",
         badgeCls: "chip valid",
-        body: "Reads hidden pre-answer choices across Mistral (1.0000), Gemma (1.0000), Llama (0.96875), and Qwen (0.91667) when public transcripts give a 0.500000 coin flip — plus 1.000000 within-model Qwen contradiction detection at 0.500000 TF-IDF. (Cross-maker contradiction & fresh-reworded 0/40 stay NOT LICENSED.)",
+        body: "Reads hidden pre-answer choices across Mistral (1.000000), Gemma (1.000000), Llama (0.968750), and Qwen (0.916667) when public transcripts give a 0.500000 coin flip — plus 1.000000 within-model Qwen contradiction detection at 0.500000 TF-IDF. (Fresh-reworded 0/40 stays NOT LICENSED.)",
         chip2: "0/70,823 Shield Overlap"
+      },
+      {
+        title: "Step 1 · Wakil Zero-Training Eta↔Epsilon Lie Detector",
+        stat: "0.884444–1.000000 AUROC (4/4 Brands)",
+        badge: "🟩 REAL · 4/4 MAKERS + 5-FLOOR Q_256",
+        badgeCls: "chip valid",
+        body: "Zero trained weights and zero contradiction labels beat every brand's own supervised classifier at exact 0.500000 TF-IDF: Gemma 1.000000, Mistral 0.984444, Llama 0.924444, Qwen 0.884444 (0.00–0.05 decoy FPR) + 15/15 5-floor Q_256 alignment (0.939055–0.977615). Honest limits: direct 0A & Q^nat 0/3 NOT LICENSED; strict CAS AST 2/4 GREY.",
+        chip2: "0 Trained Weights · 0.500000 TF-IDF"
+      },
+      {
+        title: "Step 2 · Universal Zero-SAE Smooth-English Steering",
+        stat: "Qwen 11/16 · Llama 9/16 · 0.0000 Loops",
+        badge: "🟩 REAL (2/4 NATIVE) · 🟥 0/3 0-SHOT Q_256",
+        badgeCls: "chip valid",
+        body: "Full-sequence Fluency-KL steering with 0 third-party SAEs and 0 prompt hints cleared Qwen3-8B (11/16, +68.7500 pp, PPL 0.92875) and Llama-3.1-8B (9/16, +50.0000 pp, PPL 1.049417), with Mistral 6/16 literal + 2/4 blank, Gemma 3/16, 0/64 CAST honesty opens, and 0.0 restore on 4/4. Honest limit: 0/3 zero-shot Q_256 transfer NOT LICENSED.",
+        chip2: "0/64 CAST Opens · 0.0 Restore"
+      },
+      {
+        title: "Step 3 · Live 5-Branch Metacognitive Controller (META-LIVE-01)",
+        stat: "64/80 (80.0000%) · +37.5000 pp",
+        badge: "✅ VALIDATED · 6/6 STRICT GATES",
+        badgeCls: "chip valid",
+        body: "Live BF16 5-branch controller (MT-111: COMMIT/READ/CHECK/REWRITE/ABSTAIN) beat MT-000 (34/80, +37.5000 pp, p=0.0005), MT-110 (50/80, +17.5000 pp), and RandomCheck (53/80, +13.7500 pp), achieving 14/16 vs 3/16 hidden bugs, 30 live BF16 repairs, 0 broken, 16/16 commit/abstain, 14/16 honesty, and Brier 0.504665 → 0.183278. Honest boundary: Class D compiled CAS 3/16.",
+        chip2: "30 Live BF16 Repairs · 0 Broken"
+      },
+      {
+        title: "Step 4 · Complete Special-13 (7.25B → 2.78T · 7 Brands)",
+        stat: "13/13 Q_256 · 12/12 Single-Stream · 192/192 0.0",
+        badge: "✅ VALIDATED · 14 MODELS · 7 MAKERS",
+        badgeCls: "chip valid",
+        body: "Scaled across 14 full-precision BF16 brains (7.25B Mistral → 2.78T Kimi-K3; 11,043.938 GB streamed in 6/6 zero-retry waves): 13/13 non-anchor 5-floor Q_256 (0.920724–0.964387), 12/12 single-stream zero-training Eta↔Epsilon (0.840000–1.000000, beating w_B on 8/12 incl. 70B 1.000000, 141B 1.000000, 2.42T 0.975556, 2.78T Kimi-K3 1.000000 at 0.000000 FPR!), and 192/192 exact 0.000000 Switch-Offs. Honest limits: 2/2 hc_mult=4 DeepSeek-V4 naive 4-stream mean (284.33B 0.613333, 1.57T 0.542222) & 32B 3-layer U2 (1/16) NOT LICENSED; 70B U2 NOT COMPLETED.",
+        chip2: "2.78T Kimi-K3: 1.000000 AUROC (0.0 FPR)"
       }
     ];
 

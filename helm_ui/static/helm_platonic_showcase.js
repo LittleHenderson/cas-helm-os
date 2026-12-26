@@ -500,7 +500,30 @@
         "/dec" + raw28 + raw11 + " | 24/24 0-bit Switch-Off: VERIFIED (* = native creator FP8/FP4/MXFP4 upcast on GPU to BF16)";
     }
     if (notRunEl && d.rung_4_not_run_disclosure) {
-      notRunEl.textContent = "Honest Scope Note — " + d.rung_4_not_run_disclosure.status + ": " + d.rung_4_not_run_disclosure.plain_english;
+      let extra = "";
+      if (d.universal_platonic_u3_4maker_q256) {
+        const u3 = d.universal_platonic_u3_4maker_q256;
+        const rng = u3.q256_cos_range_15_rival_floors || [];
+        extra += " | Step 1 U3 (COR-81): 15/15 5-Floor Q_256 cos " + rng[0] + "–" + rng[1] +
+          " & Wakil Zero-Training Eta↔Epsilon (Gemma 1.000000, Mistral 0.984444, Llama 0.924444, Qwen 0.884444 at 0.500000 TF-IDF; 0A/Q^nat 0/3 NOT LICENSED, CAS AST 2/4 GREY).";
+      }
+      if (d.universal_zerosae_smooth_steering_u2) {
+        extra += " | Step 2 U2 (COR-85): Zero-SAE Smooth-English Qwen 11/16, Llama 9/16, Mistral 6/16 literal + 2/4 blank, Gemma 3/16 (0.0000 loops, 0/64 CAST opens, 0.0 restore; 0/3 0-shot Q_256 transfer NOT LICENSED).";
+      }
+      if (d.meta_live_01_controller_summary) {
+        const m3 = d.meta_live_01_controller_summary;
+        extra += " | Step 3 META-LIVE-01 (COR-87, 6/6 VALIDATED): MT-111 " + m3.mt111_passed_80 + "/80 (" + Number(m3.mt111_pct).toFixed(4) + "%), 30 live BF16 repairs, 0 broken, Brier " + m3.brier_before_to_after[0] + "→" + m3.brier_before_to_after[1] + " (Class D CAS 3/16).";
+      }
+      if (d.step4_special13_live_slots && d.step4_special13_live_slots.status !== "AWAITING_LIVE_AWS_STEP4_RECEIPTS") {
+        const s4 = d.step4_special13_live_slots;
+        const h = s4.headline_scientific_findings || {};
+        const cr = h.q256_5floor_mean_cos_range || [];
+        const er = h.single_stream_0B_ZeroParam_Last_auroc_range || [];
+        extra += " | Step 4 Special-13 COMPLETE (14 Models · 7 Brands · 7.25B→2.78T · 11,043.938 GB streamed · 192/192 exact 0.000000 Switch-Off): " +
+          (h.q256_platonic_non_anchor_validated_count || "13/13") + " Q_256 (" + cr[0] + "–" + cr[1] + "), " +
+          (h.single_stream_0B_ZeroParam_Last_validated_count || "12/12") + " single-stream zero-training Eta↔Epsilon (" + er[0] + "–" + er[1] + ", incl. 2.78T Kimi-K3 1.000000 at 0.000000 FPR, 2.42T Qwen3.8 0.975556, 1.11T Ergo 0.978889, 671B DeepSeek-V3 0.988889, 140.63B Mixtral 1.000000, 70.55B Llama 1.000000 + 0A 0.975556). Honest limits: 2/2 hc_mult=4 DeepSeek-V4 (284.33B 0.613333, 1.57T 0.542222) naive 4-stream mean & 32.76B 3-layer U2 (1/16) NOT LICENSED; 70.55B U2 NOT COMPLETED.";
+      }
+      notRunEl.textContent = "Honest Scope Note — " + d.rung_4_not_run_disclosure.status + ": " + d.rung_4_not_run_disclosure.plain_english + extra;
     }
   }
 
@@ -648,7 +671,7 @@
     try {
       let resp = await fetch("/api/glass_box/platonic_showcase", { cache: "no-store" });
       if (!resp.ok) {
-        resp = await fetch("/static/stage16_platonic_showcase_data.json?v=20261221a", { cache: "no-store" });
+        resp = await fetch("/static/stage16_platonic_showcase_data.json?v=20261226a", { cache: "no-store" });
       }
       if (resp.ok) {
         state.data = await resp.json();

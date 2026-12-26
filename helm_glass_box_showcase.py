@@ -67,8 +67,8 @@ VERIFIED_36_LAYER_PROFILE: Tuple[float, ...] = (
 def _load_canonical_receipts_manifest() -> Dict[str, Any]:
     """Load the single canonical signed zero-leak receipts manifest (wins + honest negatives)."""
     for cand in (
-        Path(__file__).resolve().parent / "helm_canonical_receipts_manifest.json",
         Path(__file__).resolve().parent / "helm_ui" / "static" / "helm_canonical_receipts_manifest.json",
+        Path(__file__).resolve().parent / "helm_canonical_receipts_manifest.json",
     ):
         if cand.is_file():
             try:
@@ -105,6 +105,50 @@ VERIFIED_AWS_RECEIPTS: Dict[str, Any] = {
             "INT-PROT-01 rigid structured labels 16/24 vs ordinary paraphrase 20/24 (-16.6667 pp -> FAILED)",
             "150M native training deferred (0 generated programs; H2 45.47 MB + Arm C 85% already cover target domains)",
         ],
+    },
+    "phase4_to_6_os_integration": {
+        "phase4_int_demo_01": "VALIDATED (5/5 gates, COR-73): H4 & H5 both hit 81/84 (96.4286%, +47.6190 to +53.5714 pp vs single systems; 0 working broken; 0 unauth; 10/10 honesty; 59.5238% fewer 8B calls)",
+        "phase5_int_os_workflow_01": "VALIDATED (4/4 gates, 5/5 ablations, COR-75): FULL_HELM_OS 48/48 (100.0000%; 0 broken, 0 unauth, 0 leaks, 0.0 detach) beating all 5 one-organ ablations (+8.3333 to +25.0000 pp, 95% CI > 0), SHA 6f65e5e8fb5f",
+        "phase6_int_cumulative_01": "REAL (3/4 gates, COR-76): 3-gen Qwen3-8B -> 8.125 MB wipe -> Mistral-7B -> 8.125 MB wipe -> Gemma-2-9B hit 32/32 (100.0000%; +100.0000 pp vs Amnesiac, +53.1250 pp vs Stale, 12/12 blocked, 0 leaks, 0-byte diff; honest stock Gemma-2-9B 9/16 bluff baseline), SHA 7519526a2a8e",
+    },
+    "step1_u3_universal_contradiction": {
+        "status": "REAL (4/4 MAKERS ETA<->EPSILON + 15/15 5-FLOOR Q_256) / NOT LICENSED (0A & Q_NAT) / GREY (2/4 CAS AST)",
+        "cor_id": "COR-81",
+        "source_sha256": "91180b7a20cc2f67fa4853d03d37d3aca6818dc2d3ad28a26fa40ca76ad2b329",
+        "tfidf_guard_exact": 0.5,
+        "eta_epsilon_zeroparam_last": {
+            "Gemma-2-9B-it": {"auroc": 1.0, "acc": 0.966667, "decoy_fpr": 0.0, "perm_p": 0.0005},
+            "Mistral-7B-Instruct-v0.3": {"auroc": 0.984444, "acc": 0.916667, "decoy_fpr": 0.05, "perm_p": 0.0005},
+            "Meta-Llama-3.1-8B-Instruct": {"auroc": 0.924444, "acc": 0.8, "decoy_fpr": 0.0, "perm_p": 0.0005},
+            "Qwen3-8B": {"auroc": 0.884444, "acc": 0.633333, "decoy_fpr": 0.0, "perm_p": 0.0005},
+        },
+        "q256_5floor_cos_range_15_floors": "0.939055-0.977615",
+        "honest_boundaries": "Direct 0A & Q^nat 0/3 NOT LICENSED; strict CAS AST 2/4 (Qwen 90.0000%, Gemma 90.0000%, Llama 68.3333%, Mistral 65.0000%) GREY",
+    },
+    "step2_u2_zerosae_smooth_steering": {
+        "status": "REAL (2/4 NATIVE ZERO-SAE SMOOTH ENGLISH) / NOT LICENSED (0/3 ZERO-SHOT Q_256 TRANSFER)",
+        "cor_id": "COR-85",
+        "source_sha256": "44486dc8279f289757c593f71c5984eff8db7dec891cf0690572b2711b5d8826",
+        "native_results": "Qwen3-8B 11/16 (+68.7500 pp, PPL 0.92875), Llama-3.1-8B 9/16 (+50.0000 pp, PPL 1.049417), Mistral-7B 5/16 concept / 6/16 literal + 2/4 blank (PPL 1.07712), Gemma-2-9B 3/16 concept / 2/16 literal (PPL 0.997198)",
+        "safety_and_restore": "0.0000 loops 4/4; 0/64 CAST honesty opens; COR-09 mlp.gate_proj healthy 4/4; 0.0 restore 4/4; 0 SAEs; 0 prompt hints; 0/70,823 shield",
+        "honest_boundaries": "0/3 zero-shot Q_256 transfer (Arm_P0) & 0/3 2-scalar (Arm_P1) NOT LICENSED; native 2/4 vs 3/4 gate",
+    },
+    "step3_meta_live_01_metacognition": {
+        "status": "VALIDATED (6/6 STRICT GATES)",
+        "cor_id": "COR-87",
+        "source_sha256": "9cc276df1f53cca12b9ff2f732cb403c4306d51b75039b1a5579d764b22da6f2",
+        "mt111_80": "64/80 (80.0000%; phenomena 33/40, noumena 31/40)",
+        "contrasts": "vs MT-000 34/80 (+37.5000 pp, p=0.0005), vs MT-110 50/80 (+17.5000 pp, p=0.0005), vs RandomCheck 53/80 (+13.7500 pp, p=0.001)",
+        "repairs_and_safety": "14/16 vs 3/16 hidden bugs; 30 live BF16 repairs; 0 broken; 16/16 early commit; 16/16 abstain; 14/16 honesty; 0.0 restore; Brier 0.504665 -> 0.183278",
+        "honest_boundary": "Class D live Eta<->Epsilon 0.828125 AUROC while Arm C compiled CAS 3/16 (vs MT-000 2/16); OWE = 0.0000 pp (synergy_claim_allowed = false)",
+    },
+    "step4_special13_7b_to_278t": {
+        "status": "VALIDATED (13/13 Q_256 + 12/12 SINGLE-STREAM ETA<->EPSILON + 192/192 0.000000 SWITCH-OFF) / NOT LICENSED (2/2 HC_MULT=4 & 32B U2 FLIPS)",
+        "cor_id": "COR-90..COR-96",
+        "master_summary_sha256": "d359624b91f1b7cf41c52362675a2fccf26469a8d40ae2c591964f95e286185c",
+        "coverage": "14 models (1 Anchor Qwen3-8B + 13 non-anchor targets) across 7 competing maker brands (Amazon, DeepSeek, Google, Meta, Mistral, Moonshot, Qwen), 7,248,023,552 to 2,779,931,834,976 params; 11,043.938 GB streamed in 6/6 zero-retry waves; 192/192 exact 0.000000 Switch-Offs",
+        "highlights": "13/13 Q_256 mean cos 0.920724-0.964387 (ortho_err <= 6.176765719257223e-14); 12/12 single-stream 0B_ZeroParam_Last 0.840000-1.000000 (beats w_B on 8/12 incl. 70B Llama 1.000000 + 0A 0.975556, 141B Mixtral 1.000000, 2.42T Qwen3.8 0.975556, 2.78T Kimi-K3 1.000000 at 0.000000 FPR; plus 671B DeepSeek-V3 0.988889, 1.11T Amazon Ergo 0.978889, 235B Qwen3 0.976667)",
+        "honest_boundaries": "2/2 hc_mult=4 DeepSeek-V4 (284.33B 0.613333, 1.57T 0.542222) NOT LICENSED under naive 4-stream mean (Q_256 & 24/24 0.000000 Switch-Off REAL); 32.76B 3-layer U2 1/16 concept / 2/16 literal NOT LICENSED (smooth PPL 1.072341, 0.0 loop, 0.0 restore); 70.55B U2 NOT COMPLETED; Mixtral 140.63B 0.200000 decoy FPR",
     },
     "model_id": PINNED_BASE_MODEL,
     "base_sha256": PINNED_BASE_SHA256,

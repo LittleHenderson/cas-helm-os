@@ -48,19 +48,19 @@
       id: "hidden_state_reading",
       group: "frontier",
       scene: "hidden_state_reading",
-      badge: "REAL · 4/4 MAKERS · MIND-READ",
+      badge: "✅ REAL · 12/12 SINGLE-STREAM (7B→2.78T)",
       badgeKind: "frontier",
-      stat: "92–100% Pre-Word · 91/120 Code",
-      title: "3. Reading Hidden States Before the First Word & Mind-to-Code",
-      oneLiner: "Read-only sensors decode private choices at 92%–100% across Mistral, Gemma, Llama & Qwen when text is a 50% poker face — and translate raw hidden states directly into runnable code with 0 English prompt words.",
-      narration: "Imagine four rival AI clerks who all give the exact same poker-face reply out loud, making their words a pure fifty-fifty coin flip. HELM's read-only brain sensors look directly inside their hidden neural states before the very first word is spoken, decoding their true private choice at ninety-two to one hundred percent across all four AI makers without editing a single weight. Using those same live hidden states, HELM even translates internal brain signals straight into runnable code with zero English problem words reaching the writer, scoring seventy-six percent on Qwen and eighty-seven percent with a three-brain jury versus zero percent on blank or scrambled signals. We also stay honest about the frontier still ahead: fresh unseen rewording and cross-maker lie transfer are not solved yet and remain active research. For everyday people, this is the foundation for AI assistants you can actually trust, because a safety monitor can spot confusion or hidden internal conflict before a bad answer ever reaches your screen. For enterprises and investors in finance, healthcare, and regulated industries, read-only internal sensors open a whole new product category of live AI compliance and safety instrumentation that works across rival AI vendors without slowing down or altering the underlying model. And for AI safety researchers, it moves mechanistic interpretability out of slow offline lab notebooks and into real-time, verifiable pre-speech telemetry.",
-      useIndividual: "Spotting internal confusion or hidden conflict before a misleading reply ever reaches your screen.",
-      useEnterprise: "Vendor-neutral, read-only live compliance & safety instrumentation for finance, healthcare, and regulated AI.",
-      useResearcher: "Moves mechanistic interpretability from offline lab scripts into real-time pre-speech multi-maker telemetry.",
-      deepDetail: "Suite B pre-answer hidden-choice sensors (0.500000 TF-IDF public transcript coin flip, 0 weight edits): Mistral-7B 1.000000, Gemma-2-9B 1.000000, Llama-3.1-8B 0.968750, Qwen3-8B 0.916667 (all p=0.0005). Within-model shortcut-free contradiction reading (Suite C, 0.500000 text): 1.000000 AUROC (95% acc) in Qwen3-8B. Zero-prompt white-box Mind-to-Code (MR-01/02/06): Qwen 91/120 (75.8333%, 3-brain jury 35/40 = 87.5%), Mistral 60/120, Gemma 61/120 vs 0/120 blank & 0/120 scrambled. Honest open limits: fresh-reworded linear transfer 0/40 (COR-71) & cross-maker contradiction Q04-C2 relabeled NOT LICENSED (COR-68).",
-      deepTarget: "sec-scorecard",
-      demoLabel: "Open 3D Brain Scan ↗",
-      demoPath: "/glass-box?mode=xray&tab=atlas3d"
+      stat: "0.840000–1.000000 (To 2.78T) · Qwen 11/16",
+      title: "3. Reading Hidden States, Zero-Training Lie Detection (To 2.78T) & Steering",
+      oneLiner: "Wakil's zero-training Eta↔Epsilon law scaled across 12/12 single-stream brains from 7.25B to 2.78T Kimi-K3 (0.840000–1.000000 at exact 0.500000 TF-IDF, beating supervised w_B on 8/12) — and Zero-SAE Smooth-English Steering flips Qwen 11/16 & Llama 9/16 (0.0000 loops, 0.0 restore).",
+      narration: "Imagine rival AI clerks from seven competing labs, from compact seven-billion-weight models all the way up to two-point-seven-eight-trillion-weight frontier giants, who all give the exact same poker-face reply out loud, making their words a zero-point-five coin flip. First, HELM's read-only sensors decode private pre-answer choices before the first word is spoken. Even bigger: in Steps One and Four, Wakil's coordinate-free zero-training Eta to Epsilon law scaled across all twelve single-stream brains from seven-point-two-five billion up to two-point-seven-eight trillion Kimi-K3 with zero trained weights and zero contradiction labels — scoring zero point eight four zero zero zero zero up to a perfect one point zero zero zero zero zero zero on Gemma nine billion, Llama seventy billion, Mixtral one hundred forty-one billion, and two-point-seven-eight trillion Kimi-K3 with zero of twenty decoy false alarms, beating each brain's own supervised classifier on eight of twelve models! In Step Two, Zero-SAE full-sequence Fluency-KL smooth-English steering flipped Qwen eleven of sixteen and Llama nine of sixteen with zero loops, zero of sixty-four honesty gate opens, and exact zero-point-zero restore. And we preserve every honest architectural boundary: on the two four-stream hyper-connections DeepSeek-V4 models, naive four-stream averaging diluted zero-training detection to zero point six one three three three three and zero point five four two two two two, while thirty-two-billion three-layer steering and zero-shot cross-brand steering stay not licensed. For everyday people, enterprises, regulators, and scientists, this delivers vendor-neutral, zero-weight-edit internal honesty telemetry scaling all the way to multi-trillion frontier models.",
+      useIndividual: "Catches hidden internal contradictions across 7 competing AI brands up to 2.78T before a bad reply appears.",
+      useEnterprise: "Vendor-neutral zero-training compliance lie detection (12/12 single-stream up to 2.78T) & reversible Zero-SAE steering.",
+      useResearcher: "Coordinate-free Eta↔Epsilon beats supervised w_B on 8/12 single-stream brains (7.25B→2.78T) while cleanly exposing the hc_mult=4 4-stream mean boundary.",
+      deepDetail: "Step 1 U3 (COR-81) + Step 4 Special-13 (COR-90..COR-96, master SHA d359624b91f1, exact 0.500000 triple-view TF-IDF): 12/12 single-stream models cleared Regime_0B_EtaEpsilon_ZeroParam_Last (0.840000–1.000000, p=0.0005), beating Native_wB on 8/12 including Gemma-2-9B (1.000000), R3_Llama33_70B (1.000000 + 0A_General 0.975556 at 0.000000 FPR), R4_Mixtral_8x22B_141B (1.000000; 0.200000 FPR), R8A_Qwen38_2_4T_A95B (0.975556), and R8B_Kimi_K3_2_8T (1.000000, 0.000000 FPR), plus DeepSeek-V3 671B (0.988889), Amazon Ergo 1.11T (0.978889), Qwen3 235B (0.976667), and Qwen3 32B (0.840000). Honest boundaries: 2/2 hc_mult=4 DeepSeek-V4 (284.33B 0.613333, 1.57T 0.542222) NOT LICENSED under naive 4-stream mean; Step 2 U2 (COR-85) Qwen 11/16 & Llama 9/16 REAL while 0/3 0-shot Q_256 & 32B 3-layer U2 (1/16) NOT LICENSED; 70B U2 NOT COMPLETED.",
+      deepTarget: "sec9-bundle-a-arm-c",
+      demoLabel: "Open 3D Brain Atlas ↗",
+      demoPath: "/glass-box?tab=atlas3d"
     },
     {
       id: "quiet_slot_surgery",
@@ -104,14 +104,14 @@
       scene: "cas_pcba_dynamics",
       badge: "VALIDATED · STAGE 13 PCBA",
       badgeKind: "valid",
-      stat: "2.79× Error Cut · 89.6% Loop Catch",
+      stat: "2.791465× Error Cut · 89.5833% Loop",
       title: "6. CAS PCBA Neural Circuitry & Early Loop Shield (Brain Waves Before Words)",
-      oneLiner: "Inspects an AI like a real printed circuit board — cutting cross-layer transfer error 2.79× with an Operating Atlas and catching runaway repetition loops >= 16 tokens early in 0.23 ms/step (0.0 drift).",
+      oneLiner: "Inspects an AI like a real printed circuit board — cutting cross-layer transfer error 2.791465× with an Operating Atlas and catching runaway repetition loops >= 16 tokens early in 0.2319 ms/step (0.0 drift).",
       narration: "Most engineers treat a neural network like a dark black box where you only spot a crash after broken text hits the screen. HELM treats the inside of an AI like a real inspectable circuit board with oscillators, gates, and an Operating Atlas that cuts cross-layer transfer error nearly three times over. Its Early Loop Detector watches live brain waves in under a quarter millisecond per word and catches runaway repetition loops sixteen words before they ever print. Meanwhile, static lossless FWSP storage stays one hundred percent separate so factual memory never drifts. For everyday users, it stops that maddening moment when an AI freezes up, spirals into gibberish, or burns through your credits repeating the same sentence over and over. For enterprises and investors running high-volume customer service, autonomous coding agents, or industrial copilots, catching neural collapse sixteen words early in under a quarter millisecond prevents embarrassing outages, wasted token spend, and silent workflow failures before a customer ever sees them. For researchers and hardware engineers, mapping neural networks as structured circuit boards brings classic electrical-engineering diagnostics and operating-regime charts to modern AI.",
       useIndividual: "Stops AI freezes, gibberish spirals, and wasted credits before broken loops ever hit your screen.",
       useEnterprise: "Prevents customer-facing outages and runaway agent token bills in <0.25 ms/word across high-volume fleets.",
       useResearcher: "Brings electrical-engineering PCBA diagnostics, operating-regime atlases, and R_eff/Laminarity probes to LLMs.",
-      deepDetail: "Stage 13 OPU-Inspired Circuit & Dynamics Suite (ALL 5/5 Upgrades VALIDATED; static FWSP 100% untouched): Realized-State PCBA Operating Atlas (2.79x lower held-out CKA error 0.037049 vs 0.103421), Early Loop Detector via R_eff + Laminarity (0.2319 ms/step, 0.0 logit drift, AUROC 0.895833 vs Shadow Sham 0.673611, Holm p=0.00390624), and matched-budget exact permutation controls.",
+      deepDetail: "Stage 13 OPU-Inspired Circuit & Dynamics Suite (ALL 5/5 Upgrades VALIDATED; static FWSP 100% untouched): Realized-State PCBA Operating Atlas (2.791465x lower held-out CKA error 0.037049 vs 0.103421), Early Loop Detector via R_eff + Laminarity (0.2319 ms/step, 0.0 logit drift, AUROC 0.895833 vs Shadow Sham 0.673611, Holm p=0.00390624), and matched-budget exact permutation controls.",
       deepTarget: "sec-master-20261221",
       demoLabel: "Run PCBA & Loop Probe ↗",
       demoPath: "/glass-box?mode=xray&tab=drs&auto=stage13"
@@ -120,18 +120,18 @@
       id: "platonic_scaling",
       group: "frontier",
       scene: "platonic_scaling",
-      badge: "VALIDATED · 4/4 GATES",
+      badge: "✅ VALIDATED · 13/13 Q_256 · 7 BRANDS",
       badgeKind: "valid",
-      stat: "7.25B → 2.78T (13 Brains)",
-      title: "7. Universal Platonic Geometry: One Tiny 24.26M Lens Reads 13 Brains Up to 2.78T",
-      oneLiner: "Without retraining a single weight, one frozen translator (114,573.97× smaller than 2.78T) maps 6 rival AI makers into one shared geometric language with 312/312 exact 0-bit switch-offs.",
-      narration: "Can one tiny lens read both a compact laptop model and a colossal two-point-eight-trillion-weight brain built by rival companies? Without retraining a single weight, one frozen twenty-four-million-weight HELM translator mapped thirteen full-precision brains across six rival makers into the exact same geometric coordinates. The lens is over one hundred fourteen thousand times smaller than the largest brain it reads, and shuts off cleanly with zero drift. For an ordinary user, this means your tools, memories, and safety checks do not break every time a new flagship AI launches next quarter. For enterprises and investors, it eliminates vendor lock-in across the entire AI market: you can inspect, standardize, and govern models from six competing labs — from tiny edge chips all the way up to multi-trillion-parameter frontier models — using one single frozen standard instead of rebuilding governance for every vendor. For scientists and researchers, it is concrete, measurable evidence of a shared geometric language across scales spanning nearly four hundred times in size.",
-      useIndividual: "Your tools, memory, and guardrails keep working smoothly every time a newer flagship AI launches.",
-      useEnterprise: "Eliminates AI vendor lock-in: one frozen standard governs edge chips up to 2.78T models across 6 competing labs.",
-      useResearcher: "Empirical 383.54x scaling proof of a shared geometric coordinate bridge with 312/312 exact 0-bit switch-offs.",
-      deepDetail: "Stage 16D-Ultra (4/4 Gates VALIDATED): 13 full-precision BF16 brains (Qwen, Mistral, Llama, Gemma, DeepSeek, Amazon Ergo, Kimi-K3 2,779,931,834,976 params; 114,573.97:1 leverage), 7,800/7,800 executable compiler round-trips, 312/312 exact 0-bit switch-offs. Live multi-node P99 millisecond serving latency is NOT measured here.",
-      deepTarget: "sec-master-20261221",
-      demoLabel: "Explore 2.78T Map ↗",
+      stat: "7.25B → 2.78T (14 Models · 192/192 0.0)",
+      title: "7. Universal Platonic Geometry: Special-13 (7.25B→2.78T) & 13/13 Q_256",
+      oneLiner: "Across 14 full-precision BF16 brains and 7 rival AI brands (7.25B Mistral → 2.78T Kimi-K3; 11,043.938 GB streamed in 6/6 zero-retry waves), 13/13 non-anchor targets locked 5-floor Q_256 alignment (0.920724–0.964387) with 192/192 exact 0.000000 Switch-Offs.",
+      narration: "Can one frozen geometric standard read compact seven-billion-weight brains and colossal multi-trillion-weight frontier giants built by seven competing companies? Yes — and we now proved it across every single rung of our Special Thirteen ladder! First, our untouched twenty-four-million-weight translator mapped thirteen full-precision brains up to two-point-seven-eight trillion parameters with three hundred twelve exact zero-bit switch-offs. Now in Step Four, streaming over eleven thousand gigabytes across six zero-retry waves, all thirteen non-anchor targets across Amazon, DeepSeek, Google, Meta, Mistral, Moonshot, and Qwen locked five-floor Q two-fifty-six alignment onto anchor Qwen eight billion at cosine zero point nine two zero seven two four to zero point nine six four three eight seven, with orthogonal error below one times ten to the minus thirteen and one hundred ninety-two of one hundred ninety-two exact zero-point-zero full-vocab switch-offs! Even on both four-stream DeepSeek-V4 architectures where naive mean-pooling zero-training lie detection softened, five-floor Q two-fifty-six alignment and zero-point-zero switch-offs held rock solid. For everyday users, enterprises, investors, and scientists, this eliminates AI vendor lock-in across seven competing labs from edge chips to multi-trillion frontier models.",
+      useIndividual: "Your tools, memory, and guardrails keep working smoothly across 7 AI brands from compact models to 2.78T giants.",
+      useEnterprise: "Eliminates AI vendor lock-in: one frozen geometric standard spans 14 brains & 7 competing labs with 192/192 0.0 Switch-Offs.",
+      useResearcher: "383.54x scaling law + 13/13 non-anchor 5-floor Q_256 (0.920724–0.964387, ortho_err <= 6.176765719257223e-14, 11,043.938 GB streamed).",
+      deepDetail: "Stage 16D-Ultra (4/4 Gates VALIDATED) + Step 4 Special-13 (COR-90..COR-96, master SHA d359624b91f1): 14 full-precision BF16 models (1 Anchor Qwen3-8B + 13 non-anchor targets across 7 brands: Amazon, DeepSeek, Google, Meta, Mistral, Moonshot, Qwen; 7,248,023,552 to 2,779,931,834,976 params; 114,573.97:1 translator leverage), 11,043.938 GB streamed in 6/6 zero-retry 1-pass waves, 192/192 exact 0.000000 Activation & Full-Vocab Logit Switch-Offs, 0 truncations, 0/70,823 disallow overlap, 13/13 non-anchor 5-floor Q_256 cos 0.920724–0.964387 (max ortho_err 6.176765719257223e-14). Live multi-node P99 millisecond serving latency is NOT measured here.",
+      deepTarget: "sec9-bundle-a-arm-c",
+      demoLabel: "Explore Platonic Map ↗",
       demoPath: "/glass-box?tab=platonic"
     },
     {
@@ -160,7 +160,7 @@
       badgeKind: "info",
       stat: "Swappable AI Engines",
       title: "9. An Operating System Around AI — Not Another Forgetful Chatbot",
-      oneLiner: "Swap Qwen, Mistral, Gemma, Llama, or a 45.5 MB native circuit like car engines while your eyes, FWSP vaults, safety locks, and encrypted memory stay alive.",
+      oneLiner: "Swap Qwen, Mistral, Gemma, Llama, or a 45.470 MB native circuit like car engines while your eyes, FWSP vaults, safety locks, and encrypted memory stay alive.",
       narration: "Ordinary AI apps lock you inside one forgetful chatbot that starts from zero the moment you switch models. HELM is the operating system around the AI, treating models like swappable car engines sitting under one hood. Swap Qwen for Mistral or Gemma anytime while your pixel eyes, safety locks, neural vault, and memory stay right where you left them. Think about how Windows, macOS, or Android let everyday people upgrade a computer chip without losing their photos, apps, or passwords — HELM brings that exact freedom to artificial intelligence. For enterprises and investors, owning the operating system layer above interchangeable AI models is the most durable platform position in computing: as underlying models get cheaper and faster every few months, your company simply drops in the best engine while keeping all institutional memory, security policies, and verified tools completely intact. For society, it breaks AI monopolies so individuals and businesses truly own their intelligence stack.",
       useIndividual: "Upgrade AI engines like upgrading a computer chip while keeping all your apps, memories, and settings intact.",
       useEnterprise: "Own the durable OS layer above commoditizing models \u2014 drop in faster/cheaper engines with zero migration pain.",
@@ -176,12 +176,12 @@
       scene: "h4_router",
       badge: "VALIDATED · 5/5 GATES",
       badgeKind: "valid",
-      stat: "81/84 (96.4%) · -59.5% Calls",
-      title: "10. Smart Front-Door Routing Cuts Heavy AI Calls by 59.5%",
-      oneLiner: "Precision wire circuits fly to an immutable 45.5 MB specialist (100% accuracy, 346× smaller, 7.7× faster); prose coding goes to Arm C; forged orders bounce off.",
+      stat: "81/84 (96.4286%) · -59.5238% Calls",
+      title: "10. Smart Front-Door Routing Cuts Heavy AI Calls by 59.5238%",
+      oneLiner: "Precision wire circuits fly to an immutable 45.470 MB specialist (100.0000% accuracy, 346× smaller, 7.7× faster); prose coding goes to Arm C; forged orders bounce off.",
       narration: "Sending every job to one giant AI is slow and fragile, so HELM runs a smart front desk. Precision wire circuits go straight to a tiny forty-five-megabyte specialist at one hundred percent accuracy while plain-English coding goes to Arm C. Forged orders bounce off the door, reaching ninety-six percent accuracy while cutting heavy AI calls by nearly sixty percent. For an everyday person, simple precision tasks finish in a blink on tiny hardware while tricky open-ended requests still get deep reasoning — giving you instant speed without sacrificing accuracy. For enterprises and investors spending millions on cloud inference, routing nearly sixty percent of structured traffic away from giant models to tiny forty-five-megabyte circuits slashes compute costs, lowers energy footprints, and raises reliability at the exact same time. For system architects and researchers, it proves deterministic routing plus compact native specialists beats throwing bigger monolithic models at every problem.",
       useIndividual: "Instant responses on everyday precision jobs while reserving heavy reasoning for complex open-ended questions.",
-      useEnterprise: "Slashes cloud inference spend & energy use by routing 59.5% of traffic to 45.5 MB circuits at 100% wire accuracy.",
+      useEnterprise: "Slashes cloud inference spend & energy use by routing 59.5238% of traffic to 45.470 MB circuits at 100.0000% wire accuracy.",
       useResearcher: "Demonstrates selective front-door routing + compact specialists outperforming monolithic models by +47 to +53 pp.",
       deepDetail: "Phase 4 (INT-DEMO-01, separate subprocess grader): H4 Selective Front-Door & H5 Native-First both scored 81/84 (96.4286%) vs Qwen M1c 36/84 (+53.5714 pp), Arm C 41/84 (+47.6190 pp), immutable Codex 40/84 (+48.8095 pp), and zero-AI rules 40/84, with 0 working drafts broken, 0 unauthorized commits, and 10/10 ordinary chat.",
       deepTarget: "sec9-bundle-a-arm-c",
@@ -228,16 +228,16 @@
       id: "five_organ_symphony",
       group: "os",
       scene: "five_organ_symphony",
-      badge: "VALIDATED · 5/5 ABLATIONS",
+      badge: "✅ VALIDATED · 48/48 OS + 6/6 META",
       badgeKind: "valid",
-      stat: "48/48 (100.0%)",
-      title: "13. Five Organs Cooperating Autonomously as One OS",
-      oneLiner: "On 48 unfamiliar multi-step tasks, Unity Eye v4, Outage Recovery, H4 Routing, Protected Rewrite, and Permission Guard cooperated for 48/48 — shutting off any single organ caused an immediate drop.",
-      narration: "A box of spare parts is not an operating system until every piece works together without hand-holding. Across forty-eight unfamiliar tasks, all five HELM organs cooperated on their own for a perfect forty-eight out of forty-eight. Turning off any single organ caused an immediate sharp drop, proving every single organ pulls real weight. For an everyday user, it means an AI that does not fall apart the moment something goes sideways — if a file is corrupted, a screen is blurry, or a tool goes offline, the system adapts automatically instead of freezing or making things up. For enterprises and investors, this is the turning point from fragile single-prompt demos to real autonomous digital workers that recover from outages, protect working systems, respect permissions, and visually verify their own results end to end. For researchers, the five-for-five ablation proof confirms every subsystem delivers measurable causal lift rather than decorative complexity.",
-      useIndividual: "An assistant that adapts when screens blur, files corrupt, or tools go down instead of freezing or bluffing.",
-      useEnterprise: "Moves beyond fragile demos to autonomous workflows with outage recovery, visual QA, and hard permission locks.",
-      useResearcher: "5/5 statistically significant one-organ ablations proving genuine multi-subsystem causal synergy (48/48).",
-      deepDetail: "Phase 5 (INT-OS-WORKFLOW-01, separate grader): FULL_HELM_OS scored 48/48 (100.0%, 0 broken/0 unauth/0 leaks) and strictly beat every single one-organ ablation (20,000-draw 95% CI > 0 on 5/5): Unity Eye v4 (+20.8333 pp), Outage Recovery Valve (+20.8333 pp), H4 Codex Routing (+25.0000 pp), Protected Rewrite (+16.6667 pp), and Permission/Passport Guard (+8.3333 pp).",
+      stat: "48/48 OS · 64/80 MT-111",
+      title: "13. Five Organs & Live 5-Branch Metacognitive OS Controller",
+      oneLiner: "All 5 OS organs cooperated for 48/48 (5/5 ablations), and Step 3 META-LIVE-01 cleared all 6/6 strict gates at 64/80 (80.0000%), beating MT-000 (+37.5000 pp), MT-110 (+17.5000 pp), and RandomCheck (+13.7500 pp) with 30 live BF16 repairs and 0 broken.",
+      narration: "A box of spare parts is not an operating system until every piece works together and knows when to pause, check, repair, or stop. First, in Phase Five, all five HELM organs cooperated autonomously across forty-eight unfamiliar tasks for a perfect forty-eight of forty-eight, where turning off any single organ caused an immediate sharp drop. Now in Step Three META-LIVE-01, HELM's live five-branch metacognitive controller — choosing between commit, read, check, rewrite, and abstain on a live full-precision GPU — cleared all six strict gates at sixty-four of eighty, or eighty percent. It beat the no-control baseline by thirty-seven point five percentage points, beat no-diagnostic-check by seventeen point five points, and beat matched-budget random checks by thirteen point seven five points. It caught fourteen of sixteen hidden bugs versus three of sixteen for random checks, completed thirty real live BF16 code repairs with zero working drafts broken, committed sixteen of sixteen clean drafts immediately, abstained honestly on sixteen of sixteen unsolvable traps, and slashed Brier calibration error from zero point five zero four six six five down to zero point one eight three two seven eight, while openly reporting our three of sixteen Class D compiled boundary. For everyday users, it means an AI that knows when it is certain, when to double-check, and when to ask instead of guessing. For enterprises and investors, it turns fragile chatbots into disciplined digital workers with calibrated confidence and zero regression breakage. And for researchers, the full eight-cell live factorial design proves positive main effects across observation, rewrite, and diagnostics on both physical and abstract tasks.",
+      useIndividual: "An assistant that knows when it is sure, when to double-check a hidden bug, and when to abstain honestly.",
+      useEnterprise: "Disciplined autonomous workflows: 48/48 5-organ OS + 64/80 live 5-branch controller with 30 repairs & 0 broken.",
+      useResearcher: "5/5 OS ablations + 6/6 VALIDATED live BF16 8-cell metacognition (O=+10.0000, W=+18.7500, E=+8.7500 pp; Brier 0.504665→0.183278).",
+      deepDetail: "Phase 5 (INT-OS-WORKFLOW-01, SHA 6f65e5e8fb5f): FULL_HELM_OS 48/48 (100.0000%, 0 broken/0 unauth/0 leaks) strictly beat all 5/5 ablations (+8.3333 to +25.0000 pp). Step 3 META-LIVE-01 Att 2 (COR-87, SHA 9cc276df1f53, 6/6 VALIDATED): MT-111 64/80 (80.0000%; 33/40 phen, 31/40 noum) vs MT-000 34/80 (+37.5000 pp, p=0.0005), MT-110 50/80 (+17.5000 pp, p=0.0005), RandomCheck 53/80 (+13.7500 pp, p=0.001), META_OFF 18/80; 14/16 vs 3/16 hidden bugs; 30 live BF16 repairs across 216 calls; 0 broken; 0 reserve breaches; 16/16 early COMMIT; 16/16 ABSTAIN; 14/16 honesty; 0.0 restore; Brier 0.504665 → 0.183278; transparent Class D compiled CAS 3/16 & live Eta↔Epsilon 0.828125 AUROC (OWE=0.0000 pp).",
       deepTarget: "sec9-bundle-a-arm-c",
       demoLabel: "Try 5-Band Ladder ↗",
       demoPath: "/glass-box?mode=continuum"
@@ -250,7 +250,7 @@
       badgeKind: "valid",
       stat: "32/32 Across 3 Makers",
       title: "14. Cross-Brand Encrypted Memory Passport (Survives Complete Brain Swaps)",
-      oneLiner: "Qwen learns, GPU wipes to 8.1 MB, Mistral updates, GPU wipes again, and brand-new Gemma inherits 32/32 encrypted AES-256-GCM + FWSP v2.1 memories with 0 leaks.",
+      oneLiner: "Qwen learns, GPU wipes to 8.125 MB, Mistral updates, GPU wipes again, and brand-new Gemma inherits 32/32 encrypted AES-256-GCM + FWSP v2.1 memories with 0 leaks.",
       narration: "Today, switching AI vendors wipes out everything your assistant learned about your business. HELM seals verified knowledge inside an encrypted Memory Passport built on lossless FWSP cartridges that survive complete graphics-card wipes. After wiping memory between Qwen, Mistral, and Gemma, brand-new Gemma inherited thirty-two out of thirty-two with zero leaks. For an everyday person, your health notes, family preferences, project history, and finances belong strictly to you — encrypted under your own key and portable across any AI you choose for life. For enterprises and investors, a cryptographically isolated Memory Passport enforces strict customer boundaries, honors instant data revocation for privacy laws like GDPR, and turns corporate AI knowledge into a permanent, vendor-independent company asset that appreciates across every new model generation. For researchers, it cleanly separates verified exact-recall memory from model weights while keeping every remaining model honesty gap transparently measured.",
       useIndividual: "Your personal history, preferences, and records stay encrypted under your key and follow you to any AI for life.",
       useEnterprise: "Enforces tenant isolation, instant GDPR revocation, and vendor-independent institutional memory across AI swaps.",
@@ -264,17 +264,17 @@
       id: "honest_limits",
       group: "limits",
       scene: "honest_limits",
-      badge: "ZERO-SPIN AUDIT",
+      badge: "ZERO-SPIN AUDIT · 14 LIMITS",
       badgeKind: "limit",
-      stat: "8 Honest Limits Kept",
+      stat: "14 Honest Limits Kept",
       title: "15. Every Honest Limit & Open Frontier Kept in Plain Sight",
-      oneLiner: "We publish what did NOT pass right beside every win — smooth raw word steering (0/12), fresh rewording (0/40), relabeled Q04-C2, 12/13 unpromoted specialists, and stock Gemma bluff honesty (9/16).",
-      narration: "Most tech demos hide failed tests under the rug, while HELM keeps every honest limit right beside every breakthrough. Zero-training smooth word steering scored zero out of twelve without slurring speech, fresh unseen rewording dropped linear brain sensors to zero out of forty, and unmodified stock Gemma scored nine of sixteen on bluff prompts. When an independent audit caught a shortcut in an older lie-detection run, we openly relabeled it not licensed so you always see the exact real scientific boundary. For everyday users, radical honesty means knowing upfront where the tool is rock-solid and where a human should still double-check, instead of discovering hidden limits the hard way. For serious enterprise buyers and institutional investors, a permanent failure ledger and zero-spin audit trail cuts due-diligence risk dramatically — proving the team measures reality honestly rather than cherry-picking marketing benchmarks. And for the wider scientific community, publishing exact negative results alongside validated breakthroughs lets researchers build faster on proven ground.",
-      useIndividual: "Know upfront where the system is rock-solid and where a human should double-check \u2014 zero hidden surprises.",
-      useEnterprise: "Permanent failure ledger & zero-spin audit trail cuts investor and enterprise procurement due-diligence risk.",
-      useResearcher: "Publishing exact failed & grey outcomes prevents wasted replication cycles and builds verifiable science.",
-      deepDetail: "Permanently retained honest boundaries: Q04-C2 relabeled NOT LICENSED (COR-68); SMOOTH-MIND-INJECT-01 0/8 concept & 0/12 verbatim inside <= 1.15 smooth English (COR-72); fresh-reworded 0/40 phrasing cliff (COR-71); general-text router +1.19 pp GREY (INT-ROUTE-01); rigid labels vs prose -16.67 pp FAILED (INT-PROT-01); 12/13 unpromoted removable specialists; stock Gemma-2-9B 9/16 honesty (COR-76).",
-      deepTarget: "sec-scorecard",
+      oneLiner: "All 14 failed, grey, & uncompleted boundaries published beside every win — 2/2 hc_mult=4 DeepSeek-V4 naive 4-stream mean, 32.76B 3-layer U2 (1/16), 70.55B U2 not completed, 0/3 zero-shot Q_256 steering, 3/16 Class D CAS, 23/80 U1 fast-fail, 0/40 fresh rewording, and stock Gemma 9/16.",
+      narration: "Most tech demos hide failed tests under the rug, while HELM keeps all fourteen honest limits right beside every breakthrough with zero deletions. Across our fourteen-model Special Thirteen scaling run up to two-point-seven-eight trillion parameters, twelve of twelve single-stream brains cleared zero-training lie detection — while both four-stream hyper-connections DeepSeek-V4 models dropped to zero point six one three three three three and zero point five four two two two two under naive four-stream averaging and are labeled not licensed, even though their Q two-fifty-six alignment and twenty-four of twenty-four switch-offs passed cleanly. On thirty-two billion Qwen, thin three-layer steering stayed silky smooth with zero loops and zero restore drift, yet achieved only one of sixteen concept flips and stays not licensed, while seventy-billion steering was cut off at our time cap and closed honestly as not completed. We also keep every earlier boundary in plain view: zero of three zero-shot cross-brand steering transfer, zero of three direct linear lie projection, two of four strict compiled CAS flags, three of sixteen Class D compiled CAS in META-LIVE-01, twenty-three of eighty in Pilot U1, zero of forty on fresh unseen rewording, and nine of sixteen honesty on stock Gemma. Radical honesty tells everyday users, enterprises, investors, and scientists the exact real boundary of every capability.",
+      useIndividual: "Know upfront where the system is rock-solid and where a human should double-check — zero hidden surprises.",
+      useEnterprise: "Permanent 14-item failure ledger & zero-spin audit trail cuts investor and enterprise procurement due-diligence risk.",
+      useResearcher: "Exact architectural boundaries (hc_mult=4 4-stream mean, 32B 3-layer U2, 0/3 0-shot Q_256, 3/16 Class D) enable reproducible science.",
+      deepDetail: "All 14 permanently retained honest boundaries (zero deletions): (1) INT-ROUTE-01 +1.1905 pp GREY; (2) INT-PROT-01 rigid labels -16.6667 pp FAILED; (3) 150M native deferred; (4) DEF-01..09 register; (5) Q04-C2 relabeled NOT LICENSED (COR-68); (6) Fresh-reworded 0/40 & MR-05 GREY (COR-71); (7) SMOOTH-MIND-INJECT-01 0/8 & 0/12 NOT LICENSED (COR-72); (8) Stock Gemma 9/16 honesty (COR-76); (9) Pilot U1 Att 4 23/80 < 48/80 fast-fail (COR-80); (10) Step 1 U3 0A/Q^nat 0/3 NOT LICENSED & 2/4 CAS AST GREY (COR-81); (11) Step 2 U2 0/3 0-shot Q_256 NOT LICENSED & 2/4 native vs 3/4 gate (COR-85); (12) Step 3 META-LIVE-01 Class D CAS 3/16 & OWE 0.0000 pp (COR-87); (13) Step 4B 2/2 hc_mult=4 DeepSeek-V4 (284.33B 0.613333, 1.57T 0.542222) NOT LICENSED under naive 4-stream mean & Mixtral 140.63B 0.200000 decoy FPR (COR-91/95); (14) Step 4A 32.76B 3-layer U2 1/16 concept / 2/16 literal NOT LICENSED & 70.55B U2 NOT COMPLETED (COR-90).",
+      deepTarget: "sec9-bundle-a-arm-c",
       demoLabel: "Inspect PhD Proofs ↗",
       demoPath: "/glass-box?tab=proofs"
     }
@@ -826,13 +826,15 @@
       ctx.strokeStyle = "#34d399";
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2); ctx.stroke();
+      const showMeta = (Math.floor(t * 0.25) % 2) === 1;
       ctx.fillStyle = "#ffffff";
-      ctx.font = "800 11.5px ui-monospace, monospace";
+      ctx.font = "800 11.2px ui-monospace, monospace";
       ctx.textAlign = "center";
-      ctx.fillText("48/48", cx, cy - 1);
+      ctx.fillText(showMeta ? "64/80" : "48/48", cx, cy - 1);
       ctx.fillStyle = "#6ee7b7";
-      ctx.font = "700 8.2px Inter, sans-serif";
-      ctx.fillText("100% OS", cx, cy + 11);
+      ctx.font = "700 7.9px Inter, sans-serif";
+      ctx.fillText(showMeta ? "MT-111 6/6" : "100% OS", cx, cy + 11);
+      drawPill(ctx, w * 0.14, h * 0.84, w * 0.72, 18, "rgba(6, 78, 59, 0.86)", "#6ee7b7", "5-BRANCH META: COMMIT · READ · CHECK · REWRITE · ABSTAIN (30 REPAIRS, 0 BROKEN)", 7.4);
       return;
     }
 
@@ -849,7 +851,7 @@
       ctx.beginPath(); ctx.moveTo(xs[0], cy); ctx.lineTo(xs[2], cy); ctx.stroke();
 
       [0.335, 0.665].forEach((fx) => {
-        drawPill(ctx, w * fx - 32, cy + 18, 64, 17, "rgba(127, 29, 29, 0.66)", "#fecdd3", "WIPE 8.1MB", 8.2);
+        drawPill(ctx, w * fx - 32, cy + 18, 64, 17, "rgba(127, 29, 29, 0.66)", "#fecdd3", "WIPE 8.125MB", 8.2);
       });
 
       gens.forEach((gInfo, idx) => {
@@ -905,6 +907,7 @@
       ctx.font = "700 8.8px ui-monospace, monospace";
       ctx.textAlign = "center";
       ctx.fillText("24.26M LENS", lx, ly + 26);
+      drawPill(ctx, w * 0.08, h * 0.82, w * 0.84, 19, "rgba(15, 23, 42, 0.90)", "#67e8f9", "SPECIAL-13 (7 BRANDS · 192/192 0.0): 13/13 Q_256 COS 0.920724–0.964387", 7.5);
       return;
     }
 
@@ -916,9 +919,9 @@
       ctx.fillStyle = "#cbd5e1";
       ctx.font = "600 9.4px Inter, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText('Poker-Face Spoken Text: "Understood." (Surface = 50% Coin Flip)', w * 0.50, h * 0.14 + 13);
+      ctx.fillText('Surface Words: Exact 0.500000 TF-IDF Coin Flip — Wakil Zero-Training Eta↔Epsilon', w * 0.50, h * 0.14 + 13);
 
-      // Glowing dual hidden-state waves
+      // Glowing dual Eta <-> Epsilon round-trip hidden-state waves
       ["#38bdf8", "#34d399"].forEach((col, wi) => {
         ctx.strokeStyle = col;
         ctx.lineWidth = wi === 1 ? 2.4 : 1.7;
@@ -926,28 +929,28 @@
         for (let x = w * 0.08; x <= w * 0.92; x += 4) {
           const norm = (x - w * 0.08) / (w * 0.84);
           const amp = Math.sin(norm * Math.PI) * (wi === 1 ? 17 : 11);
-          const y = h * 0.45 + Math.sin(norm * (14 + wi * 4) - t * (4.2 + wi)) * amp;
+          const y = h * 0.44 + Math.sin(norm * (14 + wi * 4) - t * (4.2 + wi)) * amp;
           if (x === w * 0.08) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
       });
 
-      const makers = ["Mistral 100%", "Gemma 100%", "Llama 96.9%", "Qwen 91.7%"];
+      const makers = ["70B 1.000000", "671B 0.988889", "2.42T 0.975556", "2.78T 1.000000"];
       makers.forEach((m, i) => {
         const mx = w * (0.14 + i * 0.24);
-        drawPill(ctx, mx - 36, h * 0.61, 72, 19, "rgba(6, 78, 59, 0.86)", "#6ee7b7", m, 8.3);
+        drawPill(ctx, mx - 42, h * 0.60, 84, 19, "rgba(6, 78, 59, 0.86)", "#6ee7b7", m, 7.2);
       });
-      drawPill(ctx, w * 0.16, h * 0.76, w * 0.68, 20, "rgba(46, 16, 101, 0.86)", "#ddd6fe", "MIND -> CODE (0 ENGLISH WORDS): 91/120 · JURY 87.5%", 8.2);
+      drawPill(ctx, w * 0.08, h * 0.76, w * 0.84, 20, "rgba(46, 16, 101, 0.86)", "#ddd6fe", "12/12 SINGLE-STREAM (7B→2.78T) · U2 STEER Qwen 11/16 · Llama 9/16 · 0.0 RESTORE", 7.2);
       return;
     }
 
     if (scene === "honest_limits") {
       const bars = [
-        { lbl: "5-Organ OS", pct: 1.00, col: "#34d399", tag: "48/48" },
-        { lbl: "Pre-Word Read", pct: 0.97, col: "#38bdf8", tag: "92–100%" },
-        { lbl: "3-Gen Memory", pct: 1.00, col: "#a78bfa", tag: "32/32" },
-        { lbl: "Fresh Reword", pct: 0.05, col: "#fb7185", tag: "0/40" },
-        { lbl: "Smooth Steer", pct: 0.05, col: "#fbbf24", tag: "0/12" }
+        { lbl: "12/12 1-Stream", pct: 0.97, col: "#34d399", tag: "0.840000–1.000000" },
+        { lbl: "MT-111 6/6", pct: 0.80, col: "#38bdf8", tag: "64/80" },
+        { lbl: "HC4 4-Stream", pct: 0.54, col: "#fb7185", tag: "0.542222 NOT LIC." },
+        { lbl: "32B 3-Lyr U2", pct: 0.08, col: "#fb7185", tag: "1/16 NOT LIC." },
+        { lbl: "0-Shot Q_256", pct: 0.05, col: "#fb7185", tag: "0/3 NOT LIC." }
       ];
       const left = w * 0.28, maxW = w * 0.50;
       bars.forEach((b, i) => {

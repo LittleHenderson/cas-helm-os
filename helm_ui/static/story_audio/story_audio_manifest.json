@@ -1,7 +1,7 @@
 {
   "voice": "bf_isabella",
   "backend": "kokoro_82m_aws_codebuild_prerendered",
-  "codebuild_id": "helm-os-public-build:2bace745-a133-47b1-9b57-3beee79f5aa8",
+  "codebuild_id": "helm-os-public-build:fd69f93f-80ac-4cf4-9b17-013170e20748",
   "clips": {
     "fwsp_neural_storage": {
       "url": "/static/story_audio/fwsp_neural_storage.mp3",
@@ -17,9 +17,9 @@
     },
     "hidden_state_reading": {
       "url": "/static/story_audio/hidden_state_reading.mp3",
-      "bytes": 757676,
-      "duration_sec": 94.611,
-      "sha256": "fdd91de088ac2e164e41772dfcd0cde6af020131fecf03aef0b9ec8096398a14"
+      "bytes": 908204,
+      "duration_sec": 113.435,
+      "sha256": "e82256ff15d9516459a87ccd4d3581a20533a6c845dfb197d8a4857148c9e7bd"
     },
     "quiet_slot_surgery": {
       "url": "/static/story_audio/quiet_slot_surgery.mp3",
@@ -41,9 +41,9 @@
     },
     "platonic_scaling": {
       "url": "/static/story_audio/platonic_scaling.mp3",
-      "bytes": 529580,
-      "duration_sec": 66.103,
-      "sha256": "fff651f108609bb83b9d2edc55b31c533f80aa0adb3746e44c3520e76268a6a8"
+      "bytes": 680108,
+      "duration_sec": 84.933,
+      "sha256": "e56a3857dfd9f373e80ba9ab364436e39f45da0795bd85f432c659b633ff674b"
     },
     "unity_eye_v4": {
       "url": "/static/story_audio/unity_eye_v4.mp3",
@@ -77,9 +77,9 @@
     },
     "five_organ_symphony": {
       "url": "/static/story_audio/five_organ_symphony.mp3",
-      "bytes": 476588,
-      "duration_sec": 59.489,
-      "sha256": "a1c5ad92f0fa3ed3ef3fe4daea41ae8a2e3469104cf7eaf3e6c202db8c3558c7"
+      "bytes": 867308,
+      "duration_sec": 108.328,
+      "sha256": "951fa176639b26a34519f91079bbe5cfa9948f302b36e7b71b5b331a55001cda"
     },
     "memory_passport": {
       "url": "/static/story_audio/memory_passport.mp3",
@@ -89,9 +89,9 @@
     },
     "honest_limits": {
       "url": "/static/story_audio/honest_limits.mp3",
-      "bytes": 525356,
-      "duration_sec": 65.569,
-      "sha256": "73482cc82ab6d6d41b21eff74a0115b0f55ed99bf293827d8526114ce6cdb403"
+      "bytes": 710252,
+      "duration_sec": 88.703,
+      "sha256": "b6aedb1477cc9687f9afb1815664cd725552032044ab70f2bed4d120293bf44b"
     }
   }
 }

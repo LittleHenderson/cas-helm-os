@@ -2377,7 +2377,7 @@ function build36LayerGrid(profile) {
   });
 }
 
-function renderReceiptsVault(receipts) {
+function renderReceiptsVault(receipts, canonicalManifest) {
   if (!receipts) return;
   const tracksWrap = document.getElementById("tracksChartWrap");
   clearEl(tracksWrap);
@@ -2427,6 +2427,85 @@ function renderReceiptsVault(receipts) {
     specWrap.appendChild(row);
   });
 
+  // Render Phases 4-6 & Steps 1-3 Verified Frontier Receipts + Honest Boundaries
+  const frontierRows = [];
+  if (receipts.step4_special13_7b_to_278t) {
+    const s4 = receipts.step4_special13_7b_to_278t;
+    frontierRows.push({
+      title: "Step 4 · Complete Special-13 Universal Scaling (7.25B → 2.78T · 7 Brands · COR-90..96)",
+      badgeCls: "pill-live",
+      badge: "✅ 13/13 Q_256 · 12/12 ETA↔EPS · 192/192 0.0",
+      desc: s4.coverage + " · " + s4.highlights + " · Honest boundaries: " + s4.honest_boundaries,
+      sha: s4.master_summary_sha256,
+    });
+  }
+  if (receipts.step3_meta_live_01_metacognition) {
+    const s3 = receipts.step3_meta_live_01_metacognition;
+    frontierRows.push({
+      title: "Step 3 · META-LIVE-01 5-Branch Controller (COR-87)",
+      badgeCls: "pill-live",
+      badge: "✅ " + s3.status,
+      desc: s3.mt111_80 + " · " + s3.contrasts + " · " + s3.repairs_and_safety + " · Honest boundary: " + s3.honest_boundary,
+      sha: s3.source_sha256,
+    });
+  }
+  if (receipts.step1_u3_universal_contradiction) {
+    const s1 = receipts.step1_u3_universal_contradiction;
+    frontierRows.push({
+      title: "Step 1 · Wakil Zero-Training Eta↔Epsilon Lie Detector + Q_256 (COR-81)",
+      badgeCls: "pill-receipt",
+      badge: "🟩 REAL · 4/4 BRANDS",
+      desc: "Gemma 1.000000, Mistral 0.984444, Llama 0.924444, Qwen 0.884444 at exact 0.500000 TF-IDF (0.00-0.05 decoy FPR) + 15/15 5-floor Q_256 (" + s1.q256_5floor_cos_range_15_floors + "). Honest: " + s1.honest_boundaries,
+      sha: s1.source_sha256,
+    });
+  }
+  if (receipts.step2_u2_zerosae_smooth_steering) {
+    const s2 = receipts.step2_u2_zerosae_smooth_steering;
+    frontierRows.push({
+      title: "Step 2 · Universal Zero-SAE Smooth-English Steering (COR-85)",
+      badgeCls: "pill-receipt",
+      badge: "🟩 REAL (2/4 NATIVE) · 🟥 0/3 0-SHOT",
+      desc: s2.native_results + " · " + s2.safety_and_restore + " · Honest: " + s2.honest_boundaries,
+      sha: s2.source_sha256,
+    });
+  }
+  if (receipts.phase4_to_6_os_integration) {
+    const p46 = receipts.phase4_to_6_os_integration;
+    frontierRows.push({
+      title: "Phases 4–6 · Autonomous OS Workflow (48/48) & 3-Gen Memory (32/32)",
+      badgeCls: "pill-live",
+      badge: "✅ VALIDATED / 🟩 REAL",
+      desc: p46.phase5_int_os_workflow_01 + " | " + p46.phase6_int_cumulative_01 + " | " + p46.phase4_int_demo_01,
+      sha: "",
+    });
+  }
+  frontierRows.forEach(fr => {
+    const card = el("div", "bar-row");
+    const m = el("div", "bar-meta");
+    m.appendChild(el("strong", "", fr.title));
+    m.appendChild(el("span", "pill " + fr.badgeCls, fr.badge));
+    card.appendChild(m);
+    card.appendChild(el("div", "organ-desc", fr.desc));
+    if (fr.sha) {
+      const prov = el("div", "badge-strip");
+      prov.appendChild(el("span", "pill pill-sim", "SHA " + String(fr.sha).slice(0, 12)));
+      card.appendChild(prov);
+    }
+    specWrap.appendChild(card);
+  });
+
+  if (canonicalManifest && Array.isArray(canonicalManifest.honest_negatives_and_limits)) {
+    const limHead = el("div", "bar-row");
+    const lm = el("div", "bar-meta");
+    lm.appendChild(el("strong", "", "Preserved Honest Limits & Open Boundaries (" + canonicalManifest.honest_negatives_and_limits.length + " Entries)"));
+    lm.appendChild(el("span", "pill pill-bad", "ZERO DELETIONS"));
+    limHead.appendChild(lm);
+    const recentLimits = canonicalManifest.honest_negatives_and_limits.slice(-4);
+    const limSummary = recentLimits.map(it => (it.colour_mark || "") + " " + (it.id || "") + ": " + (it.title || "")).join(" · ");
+    limHead.appendChild(el("div", "organ-desc", limSummary));
+    specWrap.appendChild(limHead);
+  }
+
   // Render Phase 2 & Phase 3 summaries if populated
   ["phase2_core_science", "phase3_tier3_specialists"].forEach(k => {
     const sec = receipts[k];
@@ -2461,7 +2540,7 @@ async function hydrateInitialTelemetry() {
     build36LayerGrid(LAYER_PROFILES_36);
     state.allSpecialists = (tel.nested_moe && tel.nested_moe.all_specialists) || [];
     renderMoeCatalog("");
-    renderReceiptsVault(tel.verified_receipts);
+    renderReceiptsVault(tel.verified_receipts, tel.canonical_receipts_v2);
   } catch (_) {
     build36LayerGrid(LAYER_PROFILES_36);
     document.getElementById("gpuSentinelBadge").textContent = "GPU Sentinel · STANDBY";
