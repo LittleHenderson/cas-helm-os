@@ -641,7 +641,8 @@ def test_nondestructive_vault_synthetic_proof_disclosure_and_exact_video_labels(
             return {"ok": True, "items": stored_worker_records}
         return {"ok": False}
 
-    monkeypatch.setenv("HELM_PUBLIC_MODE", "0")
+    monkeypatch.setenv("HELM_PUBLIC_MODE", "1")
+    monkeypatch.setenv("HELM_UNFETTERED_ACCESS", "1")
     monkeypatch.setenv("HELM_OPT1_GPU_GATEWAY_URL", "https://mock-gw.invalid")
     monkeypatch.setenv("HELM_OPT1_GPU_GATEWAY_TOKEN", "simulated")
     monkeypatch.setattr(option1.Option1AlwaysOnOrchestrator, "_post_json", _fake_post)
